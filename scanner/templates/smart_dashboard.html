@@ -1,0 +1,2628 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl" data-bs-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
+    <title>IBO-TS TRADING SIGNALS | ibo-ts.com</title>
+    <link rel="icon" type="image/png" href="/static/img/brand_logo_transparent.png">
+    <link rel="apple-touch-icon" href="/static/img/brand_logo_transparent.png">
+
+    <!-- Google Fonts: Vazirmatn, Inter, Outfit, JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&family=Outfit:wght@500;600;700;800;900&family=Vazirmatn:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+    <!-- Bootstrap 5.3 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <!-- Chart.js 4.x for advanced circular and coordinate performance charts -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        /* ==============================================================
+           MODERN SOFTWARE-GRADE DESIGN SYSTEM & STYLESHEET TOKENS
+           ============================================================== */
+        :root {
+            /* 100% PURE WHITE & LUMINOUS BRIGHT THEME */
+            --bg-page: #FFFFFF;
+            --bg-card: #FFFFFF;
+            --border-subtle: #E2E8F0;
+            --border-hover: #6366F1;
+            
+            /* SUPER VIBRANT & JOYFUL COLOR PALETTE (رنگ‌های شاداب، سرزنده و پرانرژی) */
+            --joy-indigo: #4F46E5;
+            --joy-cyan: #06B6D4;
+            --joy-emerald: #10B981;
+            --joy-rose: #F43F5E;
+            --joy-amber: #F59E0B;
+            --joy-purple: #9333EA;
+            --joy-pink: #EC4899;
+            --joy-orange: #F97316;
+            --joy-blue: #0284C7;
+            --joy-teal: #14B8A6;
+            
+            --text-dark: #0F172A;
+            --text-body: #334155;
+            --text-muted: #64748B;
+
+            /* Radii & Shadows */
+            --radius-sm: 10px;
+            --radius-md: 16px;
+            --radius-lg: 24px;
+            --radius-xl: 32px;
+            --shadow-soft: 0 4px 20px rgba(99, 102, 241, 0.06);
+            --shadow-card: 0 10px 30px -5px rgba(99, 102, 241, 0.08), 0 4px 12px rgba(0, 0, 0, 0.02);
+            --shadow-card-hover: 0 18px 42px -6px rgba(99, 102, 241, 0.16);
+        }
+
+        /* Modern Box Sizing & Fluid Reset */
+        *, *::before, *::after {
+            box-sizing: border-box;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        html, body {
+            background-color: #FFFFFF !important;
+            background: #FFFFFF !important;
+            color: var(--text-dark) !important;
+            font-family: 'Vazirmatn', 'Outfit', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            min-height: 100vh;
+            overflow-x: hidden;
+            user-select: none;
+            scroll-behavior: smooth;
+        }
+
+        /* Sleek Modern Software Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #F8FAFC;
+            border-radius: 8px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #CBD5E1;
+            border-radius: 8px;
+            transition: background 0.2s ease;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--joy-indigo);
+        }
+
+        /* Ambient Joyful Radiant Background Sheen */
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 100vh;
+            background: 
+                radial-gradient(circle at 10% 10%, rgba(99, 102, 241, 0.06) 0%, transparent 40%),
+                radial-gradient(circle at 90% 12%, rgba(236, 72, 153, 0.07) 0%, transparent 40%),
+                radial-gradient(circle at 50% 35%, rgba(6, 182, 212, 0.05) 0%, transparent 45%),
+                radial-gradient(circle at 85% 85%, rgba(16, 185, 129, 0.06) 0%, transparent 40%),
+                radial-gradient(circle at 15% 85%, rgba(245, 158, 11, 0.06) 0%, transparent 40%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .mono {
+            font-family: 'JetBrains Mono', monospace;
+            direction: ltr !important;
+            display: inline-block;
+        }
+
+        /* Top Joyful Rainbow Bar */
+        .rainbow-top-bar {
+            height: 5px;
+            background: linear-gradient(90deg, #EC4899 0%, #8B5CF6 20%, #3B82F6 40%, #06B6D4 60%, #10B981 80%, #F59E0B 100%);
+            width: 100%;
+            position: sticky;
+            top: 0;
+            z-index: 1040;
+        }
+
+        /* Top Navbar */
+        .navbar-white-luxury {
+            background: rgba(255, 255, 255, 0.98) !important;
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            border-bottom: 2px solid #F1F5F9;
+            box-shadow: var(--shadow-soft);
+            position: relative;
+            z-index: 1030;
+            transition: all 0.25s ease;
+        }
+
+        .app-main-container {
+            max-width: 1720px;
+            margin: 0 auto;
+        }
+
+        /* Glass Luxury Cards with Vibrant Color Accents */
+        .glass-card {
+            background: #FFFFFF !important;
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-card);
+            transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .glass-card:hover {
+            box-shadow: var(--shadow-card-hover);
+            transform: translateY(-2px);
+        }
+
+        .card-accent-indigo { border-top: 5px solid var(--joy-indigo) !important; }
+        .card-accent-amber  { border-top: 5px solid var(--joy-amber) !important; }
+        .card-accent-emerald{ border-top: 5px solid var(--joy-emerald) !important; }
+        .card-accent-pink   { border-top: 5px solid var(--joy-pink) !important; }
+        .card-accent-cyan   { border-top: 5px solid var(--joy-cyan) !important; }
+
+        /* Navigation Pills - Super Vibrant Colorful Styles */
+        .nav-pills {
+            gap: 12px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .nav-pills .nav-link {
+            border-radius: var(--radius-md);
+            padding: 12px 24px;
+            font-weight: 700;
+            color: var(--text-body);
+            background: #FFFFFF;
+            border: 2px solid #E2E8F0;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.03);
+            transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            white-space: nowrap;
+        }
+
+        .nav-pills .nav-link:hover:not(.active) {
+            background: #F8FAFC;
+            border-color: var(--joy-indigo);
+            color: var(--joy-indigo);
+            transform: translateY(-2px);
+        }
+
+        /* Distinctive Vibrant Active Tabs */
+        #tab-settings-btn.active {
+            background: linear-gradient(135deg, #4F46E5, #06B6D4) !important;
+            color: #FFFFFF !important;
+            box-shadow: 0 8px 24px rgba(79, 70, 229, 0.35) !important;
+            border-color: transparent !important;
+            transform: translateY(-2px);
+        }
+
+        #tab-workshop-btn.active {
+            background: linear-gradient(135deg, #EC4899, #8B5CF6) !important;
+            color: #FFFFFF !important;
+            box-shadow: 0 8px 24px rgba(236, 72, 153, 0.35) !important;
+            border-color: transparent !important;
+            transform: translateY(-2px);
+        }
+
+        #tab-signals-btn.active {
+            background: linear-gradient(135deg, #10B981, #059669) !important;
+            color: #FFFFFF !important;
+            box-shadow: 0 8px 24px rgba(16, 185, 129, 0.35) !important;
+            border-color: transparent !important;
+            transform: translateY(-2px);
+        }
+
+        #tab-portfolio-btn.active {
+            background: linear-gradient(135deg, #0284C7, #2563EB) !important;
+            color: #FFFFFF !important;
+            box-shadow: 0 8px 24px rgba(2, 132, 199, 0.35) !important;
+            border-color: transparent !important;
+            transform: translateY(-2px);
+        }
+
+        /* Checkbox Cards with Tactile Micro-Interactions */
+        .custom-check-card {
+            background: #FFFFFF;
+            border: 2px solid #E2E8F0;
+            border-radius: var(--radius-md);
+            padding: 14px 18px;
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.02);
+        }
+
+        .custom-check-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 18px rgba(99, 102, 241, 0.12);
+        }
+
+        .custom-check-card:active {
+            transform: scale(0.98);
+        }
+
+        .custom-check-card input[type="checkbox"] {
+            width: 22px;
+            height: 22px;
+            min-width: 22px;
+            cursor: pointer;
+            accent-color: var(--joy-indigo);
+        }
+
+        /* Strictness Dial & Range Slider */
+        .strictness-dial-container {
+            background: #FFFFFF;
+            border: 2px solid #E2E8F0;
+            border-radius: var(--radius-lg);
+            padding: 24px;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.03);
+        }
+
+        .custom-range-slider {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 100%;
+            height: 16px;
+            border-radius: 10px;
+            background: linear-gradient(90deg, #10B981 0%, #06B6D4 25%, #3B82F6 50%, #F59E0B 75%, #F43F5E 100%);
+            outline: none;
+            cursor: pointer;
+            box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.15);
+        }
+
+        .custom-range-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: #FFFFFF;
+            border: 5px solid #4F46E5;
+            box-shadow: 0 4px 18px rgba(79, 70, 229, 0.7);
+            cursor: pointer;
+            transition: transform 0.15s ease;
+        }
+
+        .custom-range-slider::-webkit-slider-thumb:hover {
+            transform: scale(1.22);
+        }
+
+        /* Vibrant Glowing Action Buttons */
+        .btn-glow-blue {
+            background: linear-gradient(135deg, #4F46E5, #06B6D4);
+            color: #FFFFFF !important;
+            border: none;
+            border-radius: 14px;
+            padding: 12px 28px;
+            font-weight: 700;
+            box-shadow: 0 6px 20px rgba(79, 70, 229, 0.35);
+            transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .btn-glow-blue:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 28px rgba(79, 70, 229, 0.5);
+        }
+        .btn-glow-blue:active { transform: scale(0.97); }
+
+        .btn-glow-green {
+            background: linear-gradient(135deg, #10B981, #059669);
+            color: #FFFFFF !important;
+            border: none;
+            border-radius: 14px;
+            padding: 12px 28px;
+            font-weight: 700;
+            box-shadow: 0 6px 20px rgba(16, 185, 129, 0.35);
+            transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .btn-glow-green:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 28px rgba(16, 185, 129, 0.5);
+        }
+        .btn-glow-green:active { transform: scale(0.97); }
+
+        .btn-glow-red {
+            background: linear-gradient(135deg, #F43F5E, #E11D48);
+            color: #FFFFFF !important;
+            border: none;
+            border-radius: 14px;
+            padding: 12px 28px;
+            font-weight: 700;
+            box-shadow: 0 6px 20px rgba(244, 63, 94, 0.35);
+            transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .btn-glow-red:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 28px rgba(244, 63, 94, 0.5);
+        }
+        .btn-glow-red:active { transform: scale(0.97); }
+
+        .btn-glow-amber {
+            background: linear-gradient(135deg, #F59E0B, #EA580C);
+            color: #FFFFFF !important;
+            border: none;
+            border-radius: 14px;
+            padding: 12px 28px;
+            font-weight: 700;
+            box-shadow: 0 6px 20px rgba(245, 158, 11, 0.35);
+            transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .btn-glow-amber:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 28px rgba(245, 158, 11, 0.5);
+        }
+        .btn-glow-amber:active { transform: scale(0.97); }
+
+        /* Pulse Indicator */
+        .pulse-indicator {
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            display: inline-block;
+            margin-left: 8px;
+        }
+
+        .pulse-active {
+            background-color: var(--joy-emerald);
+            box-shadow: 0 0 0 rgba(16, 185, 129, 0.7);
+            animation: pulseGreen 1.8s infinite;
+        }
+
+        .pulse-inactive {
+            background-color: var(--joy-rose);
+            box-shadow: 0 0 0 rgba(244, 63, 94, 0.7);
+        }
+
+        @keyframes pulseGreen {
+            0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); }
+            70% { box-shadow: 0 0 0 12px rgba(16, 185, 129, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+        }
+
+        /* ==============================================================
+           ULTRA-SLIM FINGER-BAR NOTIFICATION POPUP (SLENDER & SLEEK)
+           ============================================================== */
+        #oneQuarterModalOverlay {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            top: auto;
+            left: auto;
+            width: auto;
+            height: auto;
+            background: transparent !important;
+            backdrop-filter: none !important;
+            -webkit-backdrop-filter: none !important;
+            z-index: 99999;
+            display: none;
+            pointer-events: none;
+        }
+
+        .finger-popup-bar {
+            /* Ultra-slender bar (finger width ~42px height), elegant horizontal layout */
+            min-height: 44px;
+            max-height: 48px;
+            padding: 4px 12px 4px 10px;
+            background: rgba(255, 255, 255, 0.96) !important;
+            backdrop-filter: blur(12px) !important;
+            -webkit-backdrop-filter: blur(12px) !important;
+            border-radius: 999px; /* Pill shape for maximum sleekness */
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            box-shadow: 0 10px 30px -4px rgba(15, 23, 42, 0.25), 0 0 0 1px rgba(0, 0, 0, 0.08);
+            pointer-events: auto;
+            animation: fingerSlideIn 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+            user-select: none;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .finger-popup-bar:hover {
+            transform: translateY(-2px);
+        }
+
+        @keyframes fingerSlideIn {
+            0% { transform: translateY(40px) scale(0.92); opacity: 0; }
+            100% { transform: translateY(0) scale(1); opacity: 1; }
+        }
+
+        /* Triangular Logo Cluster (Left: Symbol, Up: IBO-TS Official Logo, Right: USDT/USDC) */
+        .triangle-logo-cluster {
+            position: relative;
+            width: 44px;
+            height: 38px;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .cluster-logo {
+            position: absolute;
+            object-fit: cover;
+            border-radius: 50%;
+            background: #FFFFFF;
+            transition: transform 0.2s ease;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+        }
+
+        /* Top apex of virtual triangle: Official IBO-TS brand logo */
+        .cluster-logo-top {
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 17px;
+            height: 17px;
+            z-index: 3;
+            border: 1.5px solid #6366F1;
+            padding: 1px;
+            background: #FFFFFF;
+        }
+
+        /* Bottom-left vertex of virtual triangle: Base symbol logo */
+        .cluster-logo-left {
+            bottom: 1px;
+            left: 0;
+            width: 23px;
+            height: 23px;
+            z-index: 2;
+            border: 1.5px solid #E2E8F0;
+        }
+
+        /* Bottom-right vertex of virtual triangle: Quote currency stablecoin logo (USDT/USDC) */
+        .cluster-logo-right {
+            bottom: 1px;
+            right: 0;
+            width: 23px;
+            height: 23px;
+            z-index: 2;
+            border: 1.5px solid #E2E8F0;
+        }
+
+        /* Neon Border/Glow states matching BUY (Long) and SELL (Short) themes */
+        .finger-buy-glow {
+            border: 2px solid #10B981 !important;
+            box-shadow: 0 8px 26px rgba(16, 185, 129, 0.35), 0 0 15px rgba(16, 185, 129, 0.3) !important;
+            animation: fingerPulseGreen 1.4s infinite alternate ease-in-out;
+        }
+        @keyframes fingerPulseGreen {
+            0% { box-shadow: 0 8px 24px rgba(16, 185, 129, 0.3), 0 0 10px rgba(16, 185, 129, 0.2); }
+            100% { box-shadow: 0 10px 32px rgba(16, 185, 129, 0.55), 0 0 20px rgba(16, 185, 129, 0.45); }
+        }
+
+        .finger-sell-glow {
+            border: 2px solid #F43F5E !important;
+            box-shadow: 0 8px 26px rgba(244, 63, 94, 0.35), 0 0 15px rgba(244, 63, 94, 0.3) !important;
+            animation: fingerPulseRed 1.4s infinite alternate ease-in-out;
+        }
+        @keyframes fingerPulseRed {
+            0% { box-shadow: 0 8px 24px rgba(244, 63, 94, 0.3), 0 0 10px rgba(244, 63, 94, 0.2); }
+            100% { box-shadow: 0 10px 32px rgba(244, 63, 94, 0.55), 0 0 20px rgba(244, 63, 94, 0.45); }
+        }
+
+        /* Bright Luxury Tables with Touch/Scroll Precision */
+        .table-responsive {
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            border-radius: var(--radius-md);
+        }
+
+        .table-custom {
+            --bs-table-bg: #FFFFFF;
+            --bs-table-color: var(--text-dark);
+            border-color: #E2E8F0;
+            min-width: 680px;
+        }
+
+        .table-custom th {
+            color: var(--joy-indigo);
+            font-weight: 800;
+            background: #F8FAFC !important;
+            border-bottom: 2px solid rgba(99, 102, 241, 0.25);
+            padding: 10px 14px;
+            white-space: nowrap;
+        }
+
+        .table-custom td {
+            padding: 10px 14px;
+            vertical-align: middle;
+            border-bottom: 1px solid #E2E8F0;
+            background: #FFFFFF !important;
+            white-space: nowrap;
+        }
+
+        .table-custom tr:hover td {
+            background: #F1F5F9 !important;
+        }
+
+        /* Ultra-Slim Animated Gradient Signal Cards & Separators */
+        .signal-slim-card {
+            background: #FFFFFF;
+            border-radius: 12px;
+            padding: 10px 16px;
+            margin-bottom: 4px;
+            transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+            position: relative;
+        }
+
+        .signal-slim-card:hover {
+            background: #F8FAFC;
+            transform: translateX(-3px);
+            box-shadow: 0 4px 14px rgba(99, 102, 241, 0.08);
+        }
+
+        /* Beautiful Animated Flowing Gradient Divider Line */
+        .animated-gradient-divider {
+            height: 2px;
+            width: 100%;
+            border: none;
+            background: linear-gradient(90deg, #6366F1, #06B6D4, #10B981, #F59E0B, #6366F1);
+            background-size: 300% 100%;
+            animation: gradientMove 3.5s linear infinite;
+            border-radius: 2px;
+            opacity: 0.85;
+            margin: 6px 0 10px 0;
+        }
+
+        @keyframes gradientMove {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* Toast Alert */
+        .custom-toast {
+            position: fixed;
+            bottom: 30px;
+            left: 30px;
+            z-index: 10000;
+            display: none;
+            padding: 16px 28px;
+            border-radius: 18px;
+            font-weight: 700;
+            box-shadow: 0 12px 35px rgba(0, 0, 0, 0.16);
+            animation: toastSlideUp 0.3s ease;
+        }
+
+        @keyframes toastSlideUp {
+            from { transform: translateY(20px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        /* ==============================================================
+           FULL RESPONSIVE MEDIA QUERIES (JADIDTARIN RESPONSIVE RULES)
+           ============================================================== */
+        @media (max-width: 1200px) {
+            .app-title-text { font-size: 1.25rem !important; }
+            .nav-pills .nav-link { padding: 11px 20px; font-size: 0.95rem; }
+        }
+
+        @media (max-width: 991.98px) {
+            .navbar-white-luxury { padding: 12px 18px !important; }
+            .navbar-header-brand { width: 100%; justify-content: space-between; margin-bottom: 10px; }
+            .navbar-controls-wrapper { width: 100%; justify-content: space-between; }
+            .nav-pills .nav-link { flex: 1 1 auto; justify-content: center; }
+        }
+
+        @media (max-width: 767.98px) {
+            .app-main-container { padding: 16px 12px !important; }
+            .glass-card { padding: 18px !important; border-radius: 18px; }
+            .nav-pills { flex-direction: column; width: 100%; }
+            .nav-pills .nav-link { width: 100%; justify-content: center; }
+            .navbar-controls-wrapper { flex-direction: column; align-items: stretch !important; gap: 10px !important; }
+            .navbar-controls-wrapper .btn-group { width: 100%; }
+            .navbar-controls-wrapper .btn-group .btn { flex: 1; }
+            .one-quarter-box { width: 95vw; height: auto; min-height: 420px; border-radius: 20px; }
+            #popupSymbol { font-size: 1.9rem !important; }
+            .table-custom th, .table-custom td { padding: 10px 12px; }
+        }
+
+        @media (max-width: 575.98px) {
+            .app-title-text { font-size: 1.05rem !important; }
+            .custom-check-card { padding: 10px 12px; }
+            .strictness-dial-container { padding: 16px; }
+            #sliderValDisplay { font-size: 1.25rem !important; }
+            .custom-toast { left: 16px; right: 16px; bottom: 20px; text-align: center; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- TOP RAINBOW LINE -->
+    <div class="rainbow-top-bar"></div>
+
+    <!-- TOP GLOBAL LIGHT NAVBAR (FULL RESPONSIVE) -->
+    <nav class="navbar navbar-white-luxury sticky-top py-2 py-md-3 px-3 px-md-4">
+        <div class="container-fluid px-0 d-flex flex-wrap align-items-center justify-content-between gap-2">
+            <!-- Brand & App Identity with IBO-TS Official Logo -->
+            <div class="d-flex align-items-center gap-3 navbar-header-brand">
+                <a href="https://ibo-ts.com" target="_blank" class="d-flex align-items-center text-decoration-none">
+                    <img src="/static/img/brand_logo_transparent.png" alt="IBO-TS Logo" style="height: 52px; width: 52px; object-fit: contain; filter: drop-shadow(0 2px 8px rgba(37,99,235,0.35)); transition: transform 0.2s ease;" onmouseover="this.style.transform='scale(1.08)'" onmouseout="this.style.transform='scale(1.0)'">
+                </a>
+                <div>
+                    <h4 class="mb-0 fw-bold d-flex align-items-center gap-2 app-title-text" style="font-family: 'Outfit', 'Vazirmatn';">
+                        <span style="background: linear-gradient(135deg, #1E3A8A, #2563EB, #0284C7); -webkit-background-clip: text; -webkit-text-fill-color: transparent; letter-spacing: 0.5px;">IBO-TS TRADING SIGNALS</span>
+                        <span class="badge rounded-pill shadow-sm small px-2 py-1" style="background: linear-gradient(135deg, #2563EB, #4F46E5); color: white; font-family: 'JetBrains Mono'; font-size: 0.72rem;">ibo-ts.com</span>
+                    </h4>
+                    <small class="text-secondary fw-bold d-none d-sm-block">ایستگاه رسمی سیگنال‌های پیشرفته فیوچرز و آنالایزر تخصصی بازار</small>
+                </div>
+            </div>
+
+            <!-- Global Scanner Status & Controls -->
+            <div class="d-flex flex-wrap align-items-center gap-2 gap-sm-3 navbar-controls-wrapper">
+                <div class="d-flex align-items-center bg-white border border-2 border-light-subtle shadow-sm rounded-pill px-3 px-sm-4 py-2">
+                    <span class="pulse-indicator" id="scannerStatusPulse"></span>
+                    <span class="fw-bold me-2 small" id="scannerStatusText">در انتظار اجرا</span>
+                    <span class="text-secondary small me-2">|</span>
+                    <span class="text-secondary small">سیکل: <b id="telemetryCycle" class="mono text-primary fs-6">0</b></span>
+                    <span class="text-secondary small me-2">|</span>
+                    <span class="text-secondary small">زمان: <b id="telemetryElapsed" class="mono text-dark fs-6">00:00</b></span>
+                    <span class="text-secondary small me-2">|</span>
+                    <span class="badge rounded-pill text-white px-2 px-sm-3 py-1 small fw-bold d-inline-flex align-items-center gap-1 shadow-sm" style="background: linear-gradient(135deg, #6366F1, #8B5CF6); letter-spacing: 0.3px;">
+                        <i class="bi bi-cpu"></i> <span id="telemetryThreads">16 Threads Active</span>
+                    </span>
+                </div>
+
+                <div class="btn-group shadow-sm" role="group">
+                    <button class="btn btn-glow-green px-3 px-sm-4" id="btnStartScan" onclick="toggleScanner('start')">
+                        <i class="bi bi-play-fill me-1"></i> استارت اسکنر
+                    </button>
+                    <button class="btn btn-glow-red px-3 px-sm-4" id="btnStopScan" onclick="toggleScanner('stop')" disabled>
+                        <i class="bi bi-stop-fill me-1"></i> توقف
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- MAIN CONTAINER (FULL RESPONSIVE) -->
+    <div class="container-fluid app-main-container px-3 px-sm-4 py-3 py-sm-4 position-relative" style="z-index: 1;">
+
+        <!-- Navigation Tabs (Streamlined Luxury Pills) -->
+        <ul class="nav nav-pills justify-content-center mb-4 gap-2" id="mainTabs" role="tablist">
+            <li class="nav-item" role="presentation">
+                <button class="nav-link active px-4 py-2 fw-bold" id="tab-portfolio-btn" data-bs-toggle="pill" data-bs-target="#tab-portfolio" type="button" role="tab" onclick="fetchPortfolioAnalytics()">
+                    <i class="bi bi-pie-chart-fill fs-5 text-info me-1"></i> 📊 کارنامه و پورتفولیو معاملات (تحلیلی، نمودارها و مانیتورینگ زنده)
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link px-4 py-2 fw-bold" id="tab-api-btn" data-bs-toggle="pill" data-bs-target="#tab-api" type="button" role="tab" onclick="loadApiKeys()">
+                    <i class="bi bi-key-fill fs-5 text-warning me-1"></i> 🔑 کلیدهای API و اتصال ربات تریدر
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link px-4 py-2 fw-bold" id="tab-settings-btn" data-bs-toggle="pill" data-bs-target="#tab-settings" type="button" role="tab" onclick="fetchConfig()">
+                    <i class="bi bi-sliders2-vertical fs-5 text-primary me-1"></i> ⚙️ بخش تنظیمات و ثبت قوانین
+                </button>
+            </li>
+        </ul>
+
+        <!-- TABS CONTENT -->
+        <div class="tab-content" id="mainTabsContent">
+
+            <!-- ==============================================================
+                 TAB 1: UNIFIED MASTER RIGOR DIAL & AUTO/MANUAL TARGETS
+                 ============================================================== -->
+            <div class="tab-pane fade" id="tab-settings" role="tabpanel">
+
+                <div class="row g-3 g-md-4">
+                    <!-- UNIFIED MASTER RIGOR DIAL (0% Lenient to 100% Golden) -->
+                    <div class="col-12 col-xl-7">
+                        <div class="glass-card card-accent-indigo p-3 p-md-4 h-100 d-flex flex-column justify-content-between">
+                            <div>
+                                <div class="d-flex align-items-center justify-content-between mb-3 border-bottom border-light-subtle pb-3">
+                                    <div>
+                                        <h5 class="fw-bold mb-1" style="color: #4F46E5;">
+                                            <i class="bi bi-speedometer2 me-2"></i> ولوم جامع هوشمند (از ۰٪ سهل‌انگار تا ۱۰۰٪ سخت‌گیرانه طلایی)
+                                        </h5>
+                                        <small class="text-secondary fw-semibold">کلیه محاسبات، تایم‌فریم‌ها و شروط سیگنال‌دهی عمیقاً در همین ولوم واحد ادغام و مدیریت می‌شوند</small>
+                                    </div>
+                                    <span class="badge rounded-pill px-3 py-2 text-white shadow-sm flex-shrink-0" style="background: linear-gradient(135deg, #4F46E5, #06B6D4);">ولوم اصلی سیستم</span>
+                                </div>
+
+                                <div class="strictness-dial-container my-3 p-3 rounded-4 bg-light border border-2 border-light-subtle">
+                                    <div class="d-flex justify-content-between align-items-center mb-2 flex-wrap gap-2">
+                                        <span class="fw-bold text-dark fs-6">تنظیم درجه سخت‌گیری کل سیستم:</span>
+                                        <span class="fs-3 fw-bold mono px-4 py-1 rounded-4 shadow-sm" id="sliderValDisplay" style="background: linear-gradient(135deg, #4F46E5, #06B6D4); color: white;">50%</span>
+                                    </div>
+
+                                    <input type="range" class="custom-range-slider my-3" id="strictnessSlider" min="0" max="100" value="50" oninput="updateSliderUI(this.value)" onchange="saveCategorySmartRules()">
+
+                                    <div class="d-flex justify-content-between small fw-bold mb-3">
+                                        <span class="text-success"><i class="bi bi-lightning-charge-fill"></i> ۰٪ حداکثر سیگنال (اسکالپ ۱m/۳m)</span>
+                                        <span class="text-warning"><i class="bi bi-sliders"></i> ۵۰٪ متعادل</span>
+                                        <span class="text-danger"><i class="bi bi-gem"></i> ۱۰۰٪ سخت‌گیرانه (۴ تا ۷ سیگنال در ۲۴h)</span>
+                                    </div>
+
+                                    <!-- Live Mathematical Explanation Box -->
+                                    <div class="p-3 rounded-4 border-2 shadow-sm" id="dialDescriptionBox" style="border: 2px solid #FEF08A; background: #FEFCE8;">
+                                        <div class="fw-bold text-warning mb-1 fs-6" id="dialStateTitle">حالت: متعادل استاندارد (50%)</div>
+                                        <div class="text-secondary fw-semibold small" id="dialStateDesc">
+                                            تعادل مهندسی‌شده بین فرکانس سیگنال و اعتبار. تایم‌فریم‌های ۱۵m به بالا با امتیاز استاندارد تایید می‌گردند.
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- AI Advisor Live 24h PnL Banner -->
+                                <div class="p-3 rounded-4 border-2 bg-white shadow-sm mb-3" style="border: 2px solid #A7F3D0;">
+                                    <div class="d-flex align-items-center justify-content-between mb-2">
+                                        <span class="fw-bold text-success small">
+                                            <i class="bi bi-robot me-1 fs-5"></i> وضعیت مانیتورینگ ۲۴ ساعته آنالایزر:
+                                        </span>
+                                        <span class="badge rounded-pill text-white shadow-sm" style="background: linear-gradient(135deg, #10B981, #06B6D4);" id="csvTradeCountBadge">0 ترید ۲۴h</span>
+                                    </div>
+                                    <p class="text-dark small fw-bold mb-0" id="advisorMessageText">
+                                        در حال آنالیز سوابق ۲۴ ساعته و تنظیم خودکار تارگت‌ها...
+                                    </p>
+                                </div>
+                            </div>
+
+                            <div class="d-flex flex-wrap justify-content-between align-items-center border-top border-light-subtle pt-3 gap-2">
+                                <button class="btn btn-outline-primary fw-bold px-3 rounded-3 shadow-sm" onclick="triggerTestPopup()">
+                                    <i class="bi bi-window-fullscreen me-1"></i> 🧪 تست پاپ‌آپ اخطار
+                                </button>
+                                <button class="btn btn-glow-indigo" onclick="saveCategorySmartRules()">
+                                    <i class="bi bi-floppy-fill me-1"></i> 💾 ذخیره ولوم سخت‌گیری
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- AUTO / MANUAL TP & SL TARGETS (Max 10% Strict Cap) -->
+                    <div class="col-12 col-xl-5">
+                        <div class="glass-card card-accent-emerald p-3 p-md-4 h-100 d-flex flex-column justify-content-between">
+                            <div>
+                                <div class="d-flex align-items-center justify-content-between mb-3 border-bottom border-light-subtle pb-3">
+                                    <div>
+                                        <h5 class="fw-bold mb-1" style="color: #059669;">
+                                            <i class="bi bi-bullseye me-2"></i> مدیریت حد سود و حد ضرر (TP / SL)
+                                        </h5>
+                                        <small class="text-secondary fw-semibold">انتخاب بین ۲ حالت: خودکار هوشمند (Auto) یا دستی کاربر (Manual)</small>
+                                    </div>
+                                    <span class="badge rounded-pill px-3 py-2 text-white shadow-sm flex-shrink-0" style="background: linear-gradient(135deg, #10B981, #059669);">اهداف معاملاتی</span>
+                                </div>
+
+                                <!-- Switch Auto / Manual -->
+                                <div class="p-3 mb-3 rounded-4 bg-light border border-2 border-light-subtle">
+                                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+                                        <div>
+                                            <span class="fw-bold text-dark fs-6">نوع تعیین اهداف سود و ضرر:</span>
+                                            <small class="text-secondary fw-semibold d-block">سقف مجاز در هر دو حالت حداکثر ۱۰٪ می‌باشد</small>
+                                        </div>
+                                        <div class="form-check form-switch fs-4 d-flex align-items-center gap-2">
+                                            <input class="form-check-input" type="checkbox" id="chkAutoTargets" checked onchange="toggleAutoTargetsUI(this.checked); saveCategorySmartRules()">
+                                            <label class="form-check-label small fw-bold text-success" for="chkAutoTargets" id="lblAutoTargets">حالت هوشمند خودکار (فعال و ذخیره‌شده)</label>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Dynamic Auto Target Info Box -->
+                                <div class="p-3 mb-3 rounded-4 border-2 small fw-bold" id="autoTargetsExplainer" style="background: #F0FDF4; border: 2px solid #86EFAC; color: #166534;">
+                                    <div class="d-flex align-items-center justify-content-between mb-2">
+                                        <span><i class="bi bi-cpu-fill text-success me-1 fs-5"></i> <b>اهداف هوشمند خودکار پویا (Auto Targets):</b></span>
+                                        <span class="badge bg-success text-white px-2.5 py-1 rounded-pill">فعال بلادرنگ</span>
+                                    </div>
+                                    <div class="text-dark fw-normal small mb-2">
+                                        حد سود و حد ضرر به شکل زنده متناسب با ولوم سخت‌گیری و تایم‌فریم تاییدشده سیگنال تعیین می‌گردند:
+                                    </div>
+                                    <div class="p-2.5 rounded-3 bg-white border border-success-subtle shadow-sm mono small" id="autoTargetsLiveTable" style="font-size: 0.78rem;">
+                                        <!-- Dynamically populated via updateSliderUI -->
+                                    </div>
+                                </div>
+
+                                <!-- Manual Targets Inputs (Capped at 10.0%) -->
+                                <div class="p-3 rounded-4 border-2 bg-light mb-3" id="manualTargetsRow" style="border: 2px solid #E2E8F0;">
+                                    <div class="fw-bold text-dark small mb-2">تنظیم دستی توسط کاربر (حداکثر سقف مجاز ۱۰٪):</div>
+                                    <div class="row g-2">
+                                        <div class="col-6">
+                                            <div class="p-2 p-sm-3 rounded-3 bg-white border border-2 border-success-subtle">
+                                                <label class="form-label small text-success fw-bold mb-1">🎯 حد سود (TP %):</label>
+                                                <input type="number" step="0.1" min="0.2" max="10.0" class="form-control bg-white border-success text-success fw-bold mono fs-5 shadow-sm" id="inputTpPct" value="1.5" oninput="clampTargetInput(this, 10.0)">
+                                            </div>
+                                        </div>
+                                        <div class="col-6">
+                                            <div class="p-2 p-sm-3 rounded-3 bg-white border border-2 border-danger-subtle">
+                                                <label class="form-label small text-danger fw-bold mb-1">🛑 حد ضرر (SL %):</label>
+                                                <input type="number" step="0.1" min="0.2" max="10.0" class="form-control bg-white border-danger text-danger fw-bold mono fs-5 shadow-sm" id="inputSlPct" value="1.5" oninput="clampTargetInput(this, 10.0)">
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="d-flex flex-wrap justify-content-between align-items-center border-top border-light-subtle pt-3 gap-2">
+                                <small class="text-secondary fw-semibold">حداکثر مجاز TP و SL در سیستم ۱۰.۰٪ قفل است.</small>
+                                <button class="btn btn-glow-green" onclick="saveCategorySmartRules()">
+                                    <i class="bi bi-floppy-fill me-1"></i> 💾 ذخیره تنظیمات اهداف
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- CATEGORY 2: OUTPUT SIGNAL GRADES SELECTION (از ۱۰۰٪ الماس تا کم‌ترین حد) -->
+                    <div class="col-12">
+                        <div class="glass-card card-accent-purple p-3 p-md-4">
+                            <div class="d-flex align-items-center justify-content-between mb-3 border-bottom border-light-subtle pb-3">
+                                <div>
+                                    <h5 class="fw-bold mb-1" style="color: #9333EA;">
+                                        <i class="bi bi-patch-check-fill me-2"></i> انتخاب سطوح و گریدهای خروجی سیگنال (Signal Quality Grades)
+                                    </h5>
+                                    <small class="text-secondary fw-semibold">امکان انتخاب دستی تمام سبک‌های موجود؛ از ۱۰۰٪ الماس فول تا ضعیف‌ترین حالات سیگنال‌دهی</small>
+                                </div>
+                                <span class="badge rounded-pill px-3 py-2 text-white shadow-sm flex-shrink-0" style="background: linear-gradient(135deg, #9333EA, #4F46E5);">فیلتر گریدها</span>
+                            </div>
+
+                            <div class="row g-3 mb-3">
+                                <!-- 1. Diamond 100% -->
+                                <div class="col-12 col-sm-6 col-xl-3">
+                                    <div class="p-3 rounded-4 bg-white border border-2 shadow-sm h-100 d-flex flex-column justify-content-between" style="border-color: #6366F1 !important;">
+                                        <div class="d-flex align-items-center justify-content-between mb-2">
+                                            <span class="badge rounded-pill px-2.5 py-1 text-white fw-bold" style="background: linear-gradient(135deg, #6366F1, #8B5CF6); font-size: 0.8rem;">
+                                                💎 DIAMOND (100%)
+                                            </span>
+                                            <div class="form-check form-switch fs-5 m-0">
+                                                <input class="form-check-input" type="checkbox" id="chkGradeDiamond" checked>
+                                            </div>
+                                        </div>
+                                        <p class="text-dark small fw-bold mb-1">سیگنال‌های فوق‌طلایی الماس (۱۰۰٪ سازگاری)</p>
+                                        <small class="text-secondary" style="font-size: 0.72rem;">تایید هم‌زمان چندتایم‌فریم، امتیاز قدرت بالای ۹۵ و همگرایی کامل بدون تله معکوس</small>
+                                    </div>
+                                </div>
+
+                                <!-- 2. Excellent 80% -->
+                                <div class="col-12 col-sm-6 col-xl-3">
+                                    <div class="p-3 rounded-4 bg-white border border-2 shadow-sm h-100 d-flex flex-column justify-content-between" style="border-color: #10B981 !important;">
+                                        <div class="d-flex align-items-center justify-content-between mb-2">
+                                            <span class="badge rounded-pill px-2.5 py-1 text-white fw-bold" style="background: linear-gradient(135deg, #10B981, #059669); font-size: 0.8rem;">
+                                                ⭐ EXCELLENT (80%)
+                                            </span>
+                                            <div class="form-check form-switch fs-5 m-0">
+                                                <input class="form-check-input" type="checkbox" id="chkGradeExcellent" checked>
+                                            </div>
+                                        </div>
+                                        <p class="text-dark small fw-bold mb-1">سیگنال‌های عالی و بسیار قدرتمند (۸۰٪+)</p>
+                                        <small class="text-secondary" style="font-size: 0.72rem;">مومنتوم پایدار با تایید ساختار بازار و هم‌راستایی در تایم‌فریم‌های کلیدی</small>
+                                    </div>
+                                </div>
+
+                                <!-- 3. Balanced 60% -->
+                                <div class="col-12 col-sm-6 col-xl-3">
+                                    <div class="p-3 rounded-4 bg-white border border-2 shadow-sm h-100 d-flex flex-column justify-content-between" style="border-color: #06B6D4 !important;">
+                                        <div class="d-flex align-items-center justify-content-between mb-2">
+                                            <span class="badge rounded-pill px-2.5 py-1 text-white fw-bold" style="background: linear-gradient(135deg, #06B6D4, #0284C7); font-size: 0.8rem;">
+                                                🔷 BALANCED (60%)
+                                            </span>
+                                            <div class="form-check form-switch fs-5 m-0">
+                                                <input class="form-check-input" type="checkbox" id="chkGradeBalanced">
+                                            </div>
+                                        </div>
+                                        <p class="text-dark small fw-bold mb-1">سیگنال‌های متعادل و متوسط (۶۰٪+)</p>
+                                        <small class="text-secondary" style="font-size: 0.72rem;">تایید شرایط اولیه با نوسانات میانی بازار و ورود بر اساس شکست الگوها</small>
+                                    </div>
+                                </div>
+
+                                <!-- 4. Suspicious <60% -->
+                                <div class="col-12 col-sm-6 col-xl-3">
+                                    <div class="p-3 rounded-4 bg-white border border-2 shadow-sm h-100 d-flex flex-column justify-content-between" style="border-color: #F59E0B !important;">
+                                        <div class="d-flex align-items-center justify-content-between mb-2">
+                                            <span class="badge rounded-pill px-2.5 py-1 text-white fw-bold" style="background: linear-gradient(135deg, #F59E0B, #D97706); font-size: 0.8rem;">
+                                                ⚠️ SUSPICIOUS (&lt;60%)
+                                            </span>
+                                            <div class="form-check form-switch fs-5 m-0">
+                                                <input class="form-check-input" type="checkbox" id="chkGradeSuspicious">
+                                            </div>
+                                        </div>
+                                        <p class="text-dark small fw-bold mb-1">سیگنال‌های ضعیف / شک‌برانگیز (کم‌ترین حد)</p>
+                                        <small class="text-secondary" style="font-size: 0.72rem;">فرصت‌های با ریسک بالا، نوسانات شدید یا داده‌های کم‌اعتبار جهت مانیتورینگ آزمایشی</small>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="d-flex flex-wrap justify-content-between align-items-center border-top border-light-subtle pt-3 gap-2">
+                                <small class="text-secondary fw-semibold">با فعال‌سازی هر گرید، سیگنال‌های هم‌رده به صورت رسمی در جدول و نوتیفیکیشن‌ها صادر می‌شوند.</small>
+                                <button class="btn btn-glow-purple" onclick="saveCategoryGrades()">
+                                    <i class="bi bi-floppy-fill me-1"></i> 💾 ذخیره انتخاب گریدها
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- ==============================================================
+                 TAB: API MANAGEMENT & BOT TRADING GATEWAY (مدیریت کلیدهای API و اتصال ربات)
+                 ============================================================== -->
+            <div class="tab-pane fade" id="tab-api" role="tabpanel">
+                <div class="glass-card card-accent-amber p-3 p-md-4 mb-4">
+                    <!-- Header -->
+                    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 pb-3 border-bottom border-light-subtle gap-3">
+                        <div class="d-flex align-items-center gap-3">
+                            <span class="p-3 rounded-4 shadow-sm" style="background: linear-gradient(135deg, #F59E0B, #D97706); color: white;">
+                                <i class="bi bi-key-fill fs-2"></i>
+                            </span>
+                            <div>
+                                <h4 class="fw-bold mb-1" style="color: #D97706;">مدیریت کلیدهای امنیتی API و اتصال ربات‌های تریدر</h4>
+                                <small class="text-secondary fw-semibold">
+                                    تولید و مدیریت API Key و Secret Key جهت دریافت خودکار سیگنال‌ها، پورتفولیو و داده‌های زنده توسط سیستم‌های خودکار
+                                </small>
+                            </div>
+                        </div>
+                        <div class="d-flex flex-wrap align-items-center gap-2">
+                            <a href="/api/docs" target="_blank" class="btn btn-outline-primary fw-bold rounded-4 px-3 px-sm-4 py-2 shadow-sm d-flex align-items-center gap-2">
+                                <i class="bi bi-book-half fs-5"></i>
+                                <span>کاتالوگ تعاملی مستندات API (/api/docs)</span>
+                            </a>
+                            <a href="/api/v1/datasheet" download="IBO_TS_API_DATASHEET.md" class="btn btn-outline-success fw-bold rounded-4 px-3 px-sm-4 py-2 shadow-sm d-flex align-items-center gap-2">
+                                <i class="bi bi-file-earmark-arrow-down fs-5"></i>
+                                <span>دانلود دیتاشیت (.MD)</span>
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- Connection Quick Info Boxes -->
+                    <div class="row g-3 mb-4">
+                        <div class="col-12 col-md-4">
+                            <div class="p-3 rounded-4 border-2 shadow-sm h-100" style="background: #FFFBEB; border: 2px solid #FDE68A;">
+                                <small class="text-secondary fw-bold d-block mb-1"><i class="bi bi-hdd-network me-1"></i>آدرس اتصال محلی (VPS / Localhost):</small>
+                                <span class="mono fw-bold text-dark fs-6">http://127.0.0.1:5500</span>
+                                <small class="d-block text-muted mt-1">مناسب برای ربات‌هایی که روی همین سرور مجازی اجرا می‌شوند</small>
+                            </div>
+                        </div>
+                        <div class="col-12 col-md-4">
+                            <div class="p-3 rounded-4 border-2 shadow-sm h-100" style="background: #EFF6FF; border: 2px solid #BFDBFE;">
+                                <small class="text-secondary fw-bold d-block mb-1"><i class="bi bi-globe2 me-1"></i>آدرس دامنه رسمی وب‌سرویس:</small>
+                                <span class="mono fw-bold text-primary fs-6">https://api.ibo-ts.com</span>
+                                <small class="d-block text-muted mt-1">دامنه اختصاصی سامانه الگوریتمی IBO-TS TRADING SIGNALS</small>
+                            </div>
+                        </div>
+                        <div class="col-12 col-md-4">
+                            <div class="p-3 rounded-4 border-2 shadow-sm h-100" style="background: #ECFDF5; border: 2px solid #A7F3D0;">
+                                <small class="text-secondary fw-bold d-block mb-1"><i class="bi bi-shield-check me-1"></i>هدرهای الزامی احراز هویت:</small>
+                                <span class="mono fw-bold text-success fs-6">X-IBO-API-KEY & X-IBO-API-SECRET</span>
+                                <small class="d-block text-muted mt-1">احراز هویت دوطرفه با پشتیبانی از امضای HMAC-SHA256</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Create New Key Form -->
+                    <div class="p-3 p-md-4 rounded-4 bg-light border border-2 border-light-subtle mb-4">
+                        <h6 class="fw-bold text-dark mb-3"><i class="bi bi-plus-circle-fill text-warning me-2"></i>تولید جفت‌کلید جدید API Key & Secret Key:</h6>
+                        <div class="row g-2 align-items-center">
+                            <div class="col-12 col-md-8">
+                                <input type="text" id="newKeyNameInput" class="form-control rounded-3 py-2 px-3 fw-bold" placeholder="عنوان یا نام ربات مقصد (مثال: ربات تریدر متاتریدر ۵ / اسکریپت پایتون اسکالپ)">
+                            </div>
+                            <div class="col-12 col-md-4">
+                                <button class="btn btn-warning w-100 text-dark fw-bold rounded-3 py-2 shadow-sm" onclick="createNewApiKey()">
+                                    <i class="bi bi-key-fill me-1"></i> صدور فوری کلید جدید
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Active Keys Table -->
+                    <div class="table-responsive rounded-4 border border-light-subtle shadow-sm mb-4">
+                        <table class="table table-hover align-middle mb-0 bg-white">
+                            <thead class="table-light">
+                                <tr class="text-secondary small fw-bold">
+                                    <th>عنوان کلید</th>
+                                    <th>کلید دسترسی (API Key)</th>
+                                    <th>کلید امنیتی (Secret Key)</th>
+                                    <th>وضعیت</th>
+                                    <th>تاریخ صدور</th>
+                                    <th>درخواست‌ها</th>
+                                    <th class="text-center">عملیات</th>
+                                </tr>
+                            </thead>
+                            <tbody id="apiKeysTableBody">
+                                <tr>
+                                    <td colspan="7" class="text-center py-4 text-muted">
+                                        <div class="spinner-border spinner-border-sm text-warning me-2" role="status"></div>
+                                        در حال بارگذاری لیست کلیدها...
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Quick Code Integration Accordion -->
+                    <div class="accordion rounded-4 overflow-hidden border border-light-subtle shadow-sm" id="apiCodeAccordion">
+                        <div class="accordion-item border-0">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button collapsed fw-bold text-dark bg-light" type="button" data-bs-toggle="collapse" data-bs-target="#collapsePythonCode">
+                                    <i class="bi bi-filetype-py text-success me-2 fs-5"></i> نمونه کد پایتون آماده جهت فراخوانی سیگنال‌ها در ربات تریدر
+                                </button>
+                            </h2>
+                            <div id="collapsePythonCode" class="accordion-collapse collapse" data-bs-parent="#apiCodeAccordion">
+                                <div class="accordion-body bg-dark text-white p-3 rounded-bottom-4">
+                                    <pre class="mb-0 text-white" style="direction: ltr; text-align: left; font-family: 'JetBrains Mono', monospace; font-size: 13px;">import requests
+import time
+
+API_KEY = "ibo_live_master_2026_key"
+API_SECRET = "ibo_sec_89f7a2d1e04b5c6d3e1a7b9c2d4e6f80a91e3b5d"
+BASE_URL = "http://127.0.0.1:5500"  # Or https://api.ibo-ts.com
+
+headers = {
+    "X-IBO-API-KEY": API_KEY,
+    "X-IBO-API-SECRET": API_SECRET,
+    "Accept": "application/json"
+}
+
+# 1. Fetch live open signals with live PnL:
+response = requests.get(f"{BASE_URL}/api/v1/signals/live", headers=headers)
+print("Live Signals:", response.json())
+
+# 2. Check latest signal trigger for immediate trade execution:
+latest_resp = requests.get(f"{BASE_URL}/api/v1/signals/latest", headers=headers)
+print("Latest Alert:", latest_resp.json())</pre>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- TAB 2 and TAB 3 have been seamlessly unified into the Master Portfolio & Live Monitoring Tab -->
+
+            <!-- ==============================================================
+                 TAB 4: PORTFOLIO & ADVANCED ANALYTICS (کارنامه و پورتفولیو پیشرفته)
+                 ============================================================== -->
+            <div class="tab-pane fade show active" id="tab-portfolio" role="tabpanel">
+                <div class="glass-card card-accent-blue p-3 p-md-4">
+                    <!-- Top Action & Controller Header with Statement Export Buttons -->
+                    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 pb-3 border-bottom border-light-subtle gap-3">
+                        <div class="d-flex align-items-center gap-3">
+                            <img src="/static/img/brand_logo_transparent.png" alt="IBO-TS" style="width: 50px; height: 50px; object-fit: contain; filter: drop-shadow(0 2px 8px rgba(37,99,235,0.3));">
+                            <div>
+                                <h4 class="fw-bold mb-1 d-flex align-items-center gap-2" style="color: #0284C7; font-family: 'Outfit', 'Vazirmatn';">
+                                    <i class="bi bi-graph-up-arrow fs-3"></i> کارنامه جامع پورتفولیو، تحلیل آمار و نمودارهای هوشمند
+                                </h4>
+                                <small class="text-secondary fw-semibold">
+                                    محاسبه دقیق و ریزبه‌ریز نرخ برد (Win Rate)، سود انباشته، تفکیک سیگنال‌های باز و بسته‌شده با نمودارهای دایره‌ای و خطی رشد/افت
+                                </small>
+                            </div>
+                        </div>
+                        <div class="d-flex flex-wrap align-items-center gap-2">
+                            <!-- Official Statement Export Dropdown / Buttons -->
+                            <div class="dropdown">
+                                <button class="btn btn-outline-primary fw-bold rounded-4 px-3 px-sm-4 py-2 shadow-sm dropdown-toggle d-flex align-items-center gap-2" type="button" data-bs-toggle="dropdown" aria-expanded="false" style="border: 2px solid #2563EB;">
+                                    <i class="bi bi-file-earmark-spreadsheet-fill text-primary fs-5"></i>
+                                    <span>خروجی استیتمنت رسمی معاملات</span>
+                                </button>
+                                <ul class="dropdown-menu dropdown-menu-end shadow-lg rounded-4 p-2 border-2 border-primary-subtle">
+                                    <li>
+                                        <a class="dropdown-item py-2 rounded-3 fw-bold d-flex align-items-center gap-2" href="/api/statement/export/html" target="_blank">
+                                            <i class="bi bi-file-earmark-pdf-fill text-danger fs-5"></i>
+                                            <div>
+                                                <span>استیتمنت رسمی گرافیکی (لوگودار + آماده پرینت/PDF)</span>
+                                                <small class="d-block text-secondary fw-normal">دارای لوگوی رسمی IBO-TS، هدر امنیتی و تاریخ رسمی</small>
+                                            </div>
+                                        </a>
+                                    </li>
+                                    <li><hr class="dropdown-divider my-1"></li>
+                                    <li>
+                                        <a class="dropdown-item py-2 rounded-3 fw-bold d-flex align-items-center gap-2" href="/api/statement/export/csv" download>
+                                            <i class="bi bi-filetype-csv text-success fs-5"></i>
+                                            <div>
+                                                <span>خروجی اکسل / شیت استاندارد (CSV/Excel)</span>
+                                                <small class="d-block text-secondary fw-normal">فرمت جدول‌بندی‌شده، تاریخ‌دار و قابل باز شدن در گوگل شیت و اکسل</small>
+                                            </div>
+                                        </a>
+                                    </li>
+                                </ul>
+                            </div>
+
+                            <!-- In-Tab Start / Stop Scanner Buttons -->
+                            <div class="btn-group shadow-sm" role="group">
+                                <button class="btn btn-glow-green px-3 px-sm-4" id="btnStartScanTab4" onclick="toggleScanner('start')">
+                                    <i class="bi bi-play-fill me-1"></i> استارت اسکنر
+                                </button>
+                                <button class="btn btn-glow-red px-3 px-sm-4" id="btnStopScanTab4" onclick="toggleScanner('stop')" disabled>
+                                    <i class="bi bi-stop-fill me-1"></i> توقف
+                                </button>
+                            </div>
+                            <!-- Reset Portfolio Charts & Data Button -->
+                            <button class="btn btn-outline-danger fw-bold rounded-4 px-3 px-sm-4 py-2 shadow-sm d-flex align-items-center gap-2" id="btnResetPortfolio" onclick="resetPortfolioData()">
+                                <i class="bi bi-arrow-counterclockwise fs-5"></i>
+                                <span>ریست و پاکسازی چارت‌ها</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 4 VIBRANT LIVE SCANNING & RADAR CARDS (INTEGRATED SEAMLESSLY INTO PORTFOLIO) -->
+                    <div class="row g-2 g-md-3 mb-4">
+                        <div class="col-6 col-lg-3">
+                            <div class="p-3 rounded-4 border-2 shadow-sm text-center h-100" style="background: #FFF7ED; border: 2px solid #FFEDD5;">
+                                <small class="text-secondary fw-bold d-block mb-1">ارز در حال اسکن:</small>
+                                <div class="d-flex align-items-center justify-content-center gap-2">
+                                    <img id="radarCoinLogo" src="https://assets.coincap.io/assets/icons/btc@2x.png" onerror="this.onerror=null; this.src='https://assets.coincap.io/assets/icons/generic@2x.png';" style="width: 26px; height: 26px; border-radius: 50%; object-fit: cover; box-shadow: 0 2px 5px rgba(0,0,0,0.1);" alt="Coin Logo">
+                                    <h4 class="mb-0 fw-bold mono" style="color: #EA580C;" id="radarCoin">BTCUSDT</h4>
+                                    <img src="/static/img/brand_logo_transparent.png" style="width: 18px; height: 18px; object-fit: contain;" title="IBO-TS Official Verification (ibo-ts.com)" alt="IBO-TS">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-6 col-lg-3">
+                            <div class="p-3 rounded-4 border-2 shadow-sm text-center h-100" style="background: #ECFDF5; border: 2px solid #D1FAE5;">
+                                <small class="text-secondary fw-bold d-block mb-1">قیمت زنده و تغییرات ۲۴h:</small>
+                                <h4 class="mb-0 fw-bold mono" id="radarPrice">94,850.50 (+3.42%)</h4>
+                            </div>
+                        </div>
+                        <div class="col-6 col-lg-3">
+                            <div class="p-3 rounded-4 border-2 shadow-sm text-center h-100" style="background: #EEF2FF; border: 2px solid #E0E7FF;">
+                                <small class="text-secondary fw-bold d-block mb-1">موقعیت در صف و چرخه‌ها:</small>
+                                <h5 class="mb-0 fw-bold mono text-primary" id="radarQueue">Queue: 1 / 806 | Cycle #1</h5>
+                            </div>
+                        </div>
+                        <div class="col-6 col-lg-3">
+                            <div class="p-3 rounded-4 border-2 shadow-sm text-center h-100 d-flex flex-column justify-content-center" style="background: #F0FDF4; border: 2px solid #BBF7D0;">
+                                <small class="text-secondary fw-bold d-block mb-1">وضعیت پردازش اسکنر:</small>
+                                <span class="badge rounded-pill px-2 px-sm-3 py-2 text-white shadow-sm small" style="background: linear-gradient(135deg, #10B981, #059669);" id="radarStatusBadge">
+                                    ● اسکنر فعال است
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 4 Primary Metric Summary Cards -->
+                    <div class="row g-3 g-md-4 mb-4">
+                        <!-- Total Signals Card -->
+                        <div class="col-6 col-lg-3">
+                            <div class="p-3 rounded-4 border-2 shadow-sm h-100 d-flex flex-column justify-content-between" style="background: #F8FAFC; border: 2px solid #E2E8F0;">
+                                <div class="d-flex align-items-center justify-content-between mb-2">
+                                    <span class="text-secondary small fw-bold">کل سیگنال‌های ثبت‌شده</span>
+                                    <i class="bi bi-collection-fill text-primary fs-5"></i>
+                                </div>
+                                <div class="d-flex align-items-baseline justify-content-between">
+                                    <h3 class="mb-0 fw-bold mono text-dark" id="statTotalSignals">0</h3>
+                                    <span class="badge rounded-pill bg-light text-secondary border small">تعداد کل</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Open Signals Card -->
+                        <div class="col-6 col-lg-3">
+                            <div class="p-3 rounded-4 border-2 shadow-sm h-100 d-flex flex-column justify-content-between" style="background: #EFF6FF; border: 2px solid #BFDBFE;">
+                                <div class="d-flex align-items-center justify-content-between mb-2">
+                                    <span class="small fw-bold" style="color: #1D4ED8;">سیگنال‌های باز و در جریان</span>
+                                    <span class="pulse-indicator pulse-active" style="width: 10px; height: 10px;"></span>
+                                </div>
+                                <div class="d-flex align-items-baseline justify-content-between">
+                                    <h3 class="mb-0 fw-bold mono" style="color: #1D4ED8;" id="statOpenSignals">0</h3>
+                                    <span class="badge rounded-pill text-white small" style="background: #2563EB;">در حال مانیتور</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- TP Hits Card -->
+                        <div class="col-6 col-lg-3">
+                            <div class="p-3 rounded-4 border-2 shadow-sm h-100 d-flex flex-column justify-content-between" style="background: #ECFDF5; border: 2px solid #A7F3D0;">
+                                <div class="d-flex align-items-center justify-content-between mb-2">
+                                    <span class="small fw-bold text-success">تارگت خورده (TP Hits)</span>
+                                    <i class="bi bi-check-circle-fill text-success fs-5"></i>
+                                </div>
+                                <div class="d-flex align-items-baseline justify-content-between">
+                                    <h3 class="mb-0 fw-bold mono text-success" id="statTpHits">0</h3>
+                                    <span class="badge rounded-pill text-white small" style="background: #10B981;">بسته‌شده با سود</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- SL Hits Card -->
+                        <div class="col-6 col-lg-3">
+                            <div class="p-3 rounded-4 border-2 shadow-sm h-100 d-flex flex-column justify-content-between" style="background: #FFF1F2; border: 2px solid #FECDD3;">
+                                <div class="d-flex align-items-center justify-content-between mb-2">
+                                    <span class="small fw-bold text-danger">استاپ خورده (SL Hits)</span>
+                                    <i class="bi bi-x-circle-fill text-danger fs-5"></i>
+                                </div>
+                                <div class="d-flex align-items-baseline justify-content-between">
+                                    <h3 class="mb-0 fw-bold mono text-danger" id="statSlHits">0</h3>
+                                    <span class="badge rounded-pill text-white small" style="background: #F43F5E;">بسته‌شده با ضرر</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 6 Granular Statistical Breakdown Badges -->
+                    <div class="p-3 p-md-4 rounded-4 border-2 bg-light shadow-sm mb-4" style="border: 2px solid #E2E8F0;">
+                        <h6 class="fw-bold text-dark mb-3 d-flex align-items-center gap-2">
+                            <i class="bi bi-calculator-fill text-primary"></i> جزئیات ریزبه‌ریز محاسبات و ضرایب آماری پورتفولیو
+                        </h6>
+                        <div class="row g-2 g-md-3 text-center">
+                            <div class="col-6 col-sm-4 col-lg-2">
+                                <div class="p-2 p-md-3 bg-white rounded-3 border border-1 border-light-subtle shadow-sm h-100">
+                                    <small class="text-secondary fw-bold d-block mb-1">وین ریت (Win Rate)</small>
+                                    <h4 class="fw-bold mono mb-0 text-success" id="statWinRate">0.0%</h4>
+                                </div>
+                            </div>
+                            <div class="col-6 col-sm-4 col-lg-2">
+                                <div class="p-2 p-md-3 bg-white rounded-3 border border-1 border-light-subtle shadow-sm h-100">
+                                    <small class="text-secondary fw-bold d-block mb-1">نرخ باخت (Loss Rate)</small>
+                                    <h4 class="fw-bold mono mb-0 text-danger" id="statLossRate">0.0%</h4>
+                                </div>
+                            </div>
+                            <div class="col-6 col-sm-4 col-lg-2">
+                                <div class="p-2 p-md-3 bg-white rounded-3 border border-1 border-light-subtle shadow-sm h-100">
+                                    <small class="text-secondary fw-bold d-block mb-1">برآیند کل سود (Total PnL)</small>
+                                    <h4 class="fw-bold mono mb-0 text-primary" id="statTotalPnl">+0.00%</h4>
+                                </div>
+                            </div>
+                            <div class="col-6 col-sm-4 col-lg-2">
+                                <div class="p-2 p-md-3 bg-white rounded-3 border border-1 border-light-subtle shadow-sm h-100">
+                                    <small class="text-secondary fw-bold d-block mb-1">میانگین سود هر ترید</small>
+                                    <h4 class="fw-bold mono mb-0 text-info" id="statAvgPnl">+0.00%</h4>
+                                </div>
+                            </div>
+                            <div class="col-6 col-sm-4 col-lg-2">
+                                <div class="p-2 p-md-3 bg-white rounded-3 border border-1 border-light-subtle shadow-sm h-100">
+                                    <small class="text-secondary fw-bold d-block mb-1">بهترین معامله (Best)</small>
+                                    <h4 class="fw-bold mono mb-0 text-success" id="statBestTrade">+0.00%</h4>
+                                </div>
+                            </div>
+                            <div class="col-6 col-sm-4 col-lg-2">
+                                <div class="p-2 p-md-3 bg-white rounded-3 border border-1 border-light-subtle shadow-sm h-100">
+                                    <small class="text-secondary fw-bold d-block mb-1">بدترین معامله (Worst)</small>
+                                    <h4 class="fw-bold mono mb-0 text-danger" id="statWorstTrade">-0.00%</h4>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Visual Charts Section (Animated Dynamic Circle Chart with Flowing Callouts + Multi-Timeframe Coordinate Line Chart) -->
+                    <div class="row g-3 g-md-4">
+                        <!-- Chart 1: Circular Chart (TP vs SL vs Open with Dynamic Flowing Arrows & Path Lines) -->
+                        <div class="col-12 col-lg-5">
+                            <div class="p-3 p-md-4 rounded-4 bg-white border border-2 border-light-subtle shadow-sm h-100 d-flex flex-column justify-content-between position-relative overflow-hidden">
+                                <div>
+                                    <div class="d-flex justify-content-between align-items-center mb-2">
+                                        <h6 class="fw-bold text-dark mb-0 d-flex align-items-center gap-2">
+                                            <i class="bi bi-pie-chart-fill text-info"></i> نمودار دایره‌ای توزیع معاملات (Circle Chart متحرک)
+                                        </h6>
+                                        <span class="badge rounded-pill bg-light text-primary border border-primary-subtle small fw-bold">
+                                            <span class="pulse-indicator pulse-active me-1" style="width: 7px; height: 7px;"></span> فلش‌بندی و پالس زنده
+                                        </span>
+                                    </div>
+                                    <small class="text-secondary fw-semibold d-block mb-3">مسیرهای متحرک گرادیانی با فلش‌های هدایت‌کننده اختصاصی برای هر بخش رنگی دایره</small>
+                                    
+                                    <div class="d-flex justify-content-center align-items-center position-relative my-2" style="height: 250px;">
+                                        <canvas id="portfolioPieChart"></canvas>
+                                    </div>
+                                </div>
+
+                                <!-- Dynamic Animated Flowing Arrow Lines & Category Badges -->
+                                <div class="mt-2 pt-3 border-top border-light-subtle">
+                                    <div class="d-flex flex-column gap-2">
+                                        <!-- Arrow 1: Winners TP -->
+                                        <div class="d-flex align-items-center justify-content-between p-2 rounded-3" style="background: #F0FDF4; border: 1px solid #BBF7D0;">
+                                            <div class="d-flex align-items-center gap-2">
+                                                <span class="badge rounded-pill bg-success text-white small px-2">● سبز</span>
+                                                <span class="fw-bold text-success small">حد سود قطعی (TP Hits)</span>
+                                                <span class="text-secondary small fw-bold">➔</span>
+                                            </div>
+                                            <div class="d-flex align-items-center gap-1">
+                                                <span class="badge rounded-pill text-white fw-bold shadow-sm" style="background: linear-gradient(135deg, #10B981, #059669);"><b id="chartLegendTp">0</b> تارگت</span>
+                                                <small class="text-success fw-bold">(موفق)</small>
+                                            </div>
+                                        </div>
+
+                                        <!-- Arrow 2: Losers SL -->
+                                        <div class="d-flex align-items-center justify-content-between p-2 rounded-3" style="background: #FFF1F2; border: 1px solid #FECDD3;">
+                                            <div class="d-flex align-items-center gap-2">
+                                                <span class="badge rounded-pill bg-danger text-white small px-2">● قرمز</span>
+                                                <span class="fw-bold text-danger small">حد ضرر قطعی (SL Hits)</span>
+                                                <span class="text-secondary small fw-bold">➔</span>
+                                            </div>
+                                            <div class="d-flex align-items-center gap-1">
+                                                <span class="badge rounded-pill text-white fw-bold shadow-sm" style="background: linear-gradient(135deg, #F43F5E, #E11D48);"><b id="chartLegendSl">0</b> استاپ</span>
+                                                <small class="text-danger fw-bold">(کنترل ریسک)</small>
+                                            </div>
+                                        </div>
+
+                                        <!-- Arrow 3: Open Trades -->
+                                        <div class="d-flex align-items-center justify-content-between p-2 rounded-3" style="background: #EFF6FF; border: 1px solid #BFDBFE;">
+                                            <div class="d-flex align-items-center gap-2">
+                                                <span class="badge rounded-pill bg-primary text-white small px-2">● آبی</span>
+                                                <span class="fw-bold text-primary small">معاملات فعال بازار (Active Open)</span>
+                                                <span class="text-secondary small fw-bold">➔</span>
+                                            </div>
+                                            <div class="d-flex align-items-center gap-1">
+                                                <span class="badge rounded-pill text-white fw-bold shadow-sm" style="background: linear-gradient(135deg, #3B82F6, #2563EB);"><b id="chartLegendOpen">0</b> معامله</span>
+                                                <small class="text-primary fw-bold">(در جریان)</small>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Chart 2: Coordinate Line Chart (Cumulative Growth & Drawdown with Granular & Macro Timeframe Selectors) -->
+                        <div class="col-12 col-lg-7">
+                            <div class="p-3 p-md-4 rounded-4 bg-white border border-2 border-light-subtle shadow-sm h-100 d-flex flex-column justify-content-between">
+                                <div>
+                                    <div class="d-flex justify-content-between align-items-center mb-2 flex-wrap gap-2">
+                                        <div>
+                                            <h6 class="fw-bold text-dark mb-0 d-flex align-items-center gap-2">
+                                                <i class="bi bi-graph-up text-success"></i> نمودار مختصاتی افت و رشد سود انباشته (PnL Curve)
+                                            </h6>
+                                            <small class="text-secondary fw-semibold">تحلیل کلی و جزئی با قابلیت زوم در مقیاس‌های زمانی و تایم‌فریم‌های مختلف</small>
+                                        </div>
+                                        <span class="badge rounded-pill bg-light text-success border border-success-subtle small fw-bold" id="badgeCurveTrend">صعودی</span>
+                                    </div>
+
+                                    <!-- Coordinate Chart Granular Scope / Timeframe Filters -->
+                                    <div class="d-flex align-items-center gap-1 my-3 flex-wrap p-2 rounded-3 bg-light border border-1 border-light-subtle">
+                                        <span class="small fw-bold text-secondary me-1"><i class="bi bi-funnel-fill"></i> بازه نمایی:</span>
+                                        <button class="btn btn-sm btn-primary active rounded-pill px-2 py-0 fw-bold" style="font-size: 0.76rem;" onclick="setChartTimeframeScope('ALL', this)">همه سوابق (All)</button>
+                                        <button class="btn btn-sm btn-outline-secondary rounded-pill px-2 py-0 fw-bold" style="font-size: 0.76rem;" onclick="setChartTimeframeScope('1M', this)">۱ دقیقه (1m)</button>
+                                        <button class="btn btn-sm btn-outline-secondary rounded-pill px-2 py-0 fw-bold" style="font-size: 0.76rem;" onclick="setChartTimeframeScope('15M', this)">۱۵ دقیقه (15m)</button>
+                                        <button class="btn btn-sm btn-outline-secondary rounded-pill px-2 py-0 fw-bold" style="font-size: 0.76rem;" onclick="setChartTimeframeScope('1H', this)">۱ ساعته (1h)</button>
+                                        <button class="btn btn-sm btn-outline-secondary rounded-pill px-2 py-0 fw-bold" style="font-size: 0.76rem;" onclick="setChartTimeframeScope('4H', this)">۴ ساعته (4h)</button>
+                                        <button class="btn btn-sm btn-outline-secondary rounded-pill px-2 py-0 fw-bold" style="font-size: 0.76rem;" onclick="setChartTimeframeScope('1D', this)">۱ روزه (1d)</button>
+                                        <button class="btn btn-sm btn-outline-secondary rounded-pill px-2 py-0 fw-bold" style="font-size: 0.76rem;" onclick="setChartTimeframeScope('RECENT_30', this)">۳۰ ترید اخیر</button>
+                                        <button class="btn btn-sm btn-outline-secondary rounded-pill px-2 py-0 fw-bold" style="font-size: 0.76rem;" onclick="setChartTimeframeScope('RECENT_100', this)">۱۰۰ ترید اخیر</button>
+                                    </div>
+
+                                    <div style="position: relative; height: 260px;">
+                                        <canvas id="portfolioLineChart"></canvas>
+                                    </div>
+                                </div>
+                                <div class="d-flex justify-content-between align-items-center pt-3 border-top border-light-subtle small text-secondary fw-semibold">
+                                    <span>محور افقی: توالی ردیف‌های معاملاتی | محور عمودی: درصد رشد و افت انباشته (%)</span>
+                                    <span class="fw-bold text-primary" id="curveTotalTrades">0 معامله تحلیل‌شده</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- REAL-TIME LIVE SIGNALS & PNL MONITOR (کارت‌های فوق باریک و زنده سیگنال‌ها با خطوط تفکیک گرادیان انیمیشنی) -->
+                    <div class="mt-4 p-3 p-md-4 rounded-4 bg-white border border-2 border-light-subtle shadow-sm">
+                        <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+                            <div>
+                                <h6 class="fw-bold text-dark mb-1 d-flex align-items-center gap-2">
+                                    <i class="bi bi-lightning-charge-fill text-warning fs-5"></i> مانیتورینگ زنده سود/زیان هر سیگنال (Live PnL & Signal Feed)
+                                </h6>
+                                <small class="text-secondary fw-semibold">طراحی فوق‌باریک و زنده: محاسبه آنی درصد سود (+) یا زیان (-) با هر تیک قیمت، همراه با خطوط انیمیشنی گرادیان</small>
+                            </div>
+                            <span class="badge rounded-pill bg-light text-primary border border-primary-subtle px-3 py-2 small fw-bold">
+                                <span class="pulse-indicator pulse-active me-1" style="width: 8px; height: 8px;"></span> آپدیت لحظه‌ای زنده
+                            </span>
+                        </div>
+
+                        <!-- Filter Pills: Open vs Winners vs Losers vs All -->
+                        <div class="d-flex align-items-center gap-2 mb-3 flex-wrap" id="portfolioFilterButtonsBar">
+                            <button class="btn btn-sm btn-outline-primary active rounded-pill px-3 py-1 fw-bold shadow-sm" id="btnFilterAll" onclick="setPortfolioSignalFilter('ALL')">
+                                <i class="bi bi-collection-fill me-1"></i> همه سیگنال‌ها (<span id="filterCountAll">0</span>)
+                            </button>
+                            <button class="btn btn-sm btn-outline-primary rounded-pill px-3 py-1 fw-bold shadow-sm" id="btnFilterOpen" onclick="setPortfolioSignalFilter('OPEN')">
+                                <i class="bi bi-broadcast me-1 text-primary"></i> 🟢 معاملات باز زنده (<span id="filterCountOpen">0</span>)
+                            </button>
+                            <button class="btn btn-sm btn-outline-success rounded-pill px-3 py-1 fw-bold shadow-sm" id="btnFilterWinners" onclick="setPortfolioSignalFilter('WINNERS')">
+                                <i class="bi bi-trophy-fill me-1 text-success"></i> 🎯 برنده‌ها / حد سود خورده (<span id="filterCountWinners">0</span>)
+                            </button>
+                            <button class="btn btn-sm btn-outline-danger rounded-pill px-3 py-1 fw-bold shadow-sm" id="btnFilterLosers" onclick="setPortfolioSignalFilter('LOSERS')">
+                                <i class="bi bi-x-circle-fill me-1 text-danger"></i> 🛑 بازنده‌ها / حد ضرر خورده (<span id="filterCountLosers">0</span>)
+                            </button>
+                        </div>
+
+                        <!-- Slim Signals Stream Container -->
+                        <div id="portfolioLiveSignalsStream">
+                            <div class="text-center text-secondary py-4 fw-bold">
+                                در حال دریافت و محاسبه زنده داده‌های پورتفولیو...
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- ==============================================================
+         COMPACT ELEGANT FLOATING CORNER NOTIFICATION
+         ============================================================== -->
+    <div id="oneQuarterModalOverlay">
+        <div class="finger-popup-bar finger-buy-glow" id="popupBox" onclick="closeOneQuarterPopup()" title="کلیک جهت بستن سریع">
+            <!-- 3 Clustered Logos in Triangular Formation -->
+            <div class="triangle-logo-cluster" title="IBO-TS Multi-Token Verification">
+                <!-- Top Apex: Official IBO-TS Branding Logo -->
+                <img class="cluster-logo cluster-logo-top" id="popupTopBrandLogo" src="/static/img/brand_logo_transparent.png" alt="IBO-TS" title="IBO-TS TRADING SIGNALS (ibo-ts.com)">
+                <!-- Left Vertex: Base Asset Symbol Logo (from CoinCap) -->
+                <img class="cluster-logo cluster-logo-left" id="popupCoinLogo" src="https://assets.coincap.io/assets/icons/btc@2x.png" onerror="this.onerror=null; this.src='https://assets.coincap.io/assets/icons/generic@2x.png';" alt="Base Symbol" title="نماد ارز">
+                <!-- Right Vertex: Stablecoin Quote Currency Logo (USDT/USDC from CoinCap) -->
+                <img class="cluster-logo cluster-logo-right" id="popupQuoteLogo" src="https://assets.coincap.io/assets/icons/usdt@2x.png" onerror="this.onerror=null; this.src='https://assets.coincap.io/assets/icons/generic@2x.png';" alt="Quote Currency" title="استیبل کوین">
+            </div>
+
+            <!-- Symbol Name & Pair (Base Symbol + USDT/USDC) -->
+            <div class="d-flex align-items-center gap-1">
+                <span class="fw-black mono fs-6 mb-0 text-dark" id="popupBaseSymbol" style="letter-spacing: 0.5px;">BTC</span>
+                <span class="mono fw-bold px-1.5 py-0.5 rounded text-white" id="popupQuoteBadge" style="font-size: 0.68rem; background: #0F172A; letter-spacing: 0.3px;">USDT</span>
+            </div>
+
+            <!-- Direction Indicator: Long/Buy vs Short/Sell (matching color theme) -->
+            <div class="d-flex align-items-center gap-1 px-2 py-0.5 rounded-pill text-white fw-bold shadow-sm" id="popupDirectionBadge" style="font-size: 0.75rem; background: linear-gradient(135deg, #10B981, #059669); min-width: 90px; justify-content: center;">
+                <span id="popupDirectionText">🟢 BUY / LONG</span>
+            </div>
+
+            <!-- Close icon button -->
+            <button type="button" class="btn-close ms-auto" style="font-size: 0.65rem; opacity: 0.6; filter: invert(0.2);" aria-label="Close" onclick="event.stopPropagation(); closeOneQuarterPopup()"></button>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div class="custom-toast bg-white border border-2 border-primary text-dark shadow-lg" id="toastBox">
+        <i class="bi bi-check-circle-fill text-success me-2 fs-5"></i> <span id="toastMsg" class="fw-bold">عملیات با موفقیت انجام شد</span>
+    </div>
+
+    <!-- Bootstrap 5 JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        let currentConfig = {};
+        let popupTimer = null;
+        let countdownSec = 30;
+
+        function getCoinLogoUrl(symbol) {
+            if (!symbol) return "https://assets.coincap.io/assets/icons/generic@2x.png";
+            let s = String(symbol).trim().toUpperCase();
+            if (s.includes("CONNECT") || s.includes("IDLE") || s.includes("STOP") || s.includes("متوقف")) {
+                return "https://assets.coincap.io/assets/icons/generic@2x.png";
+            }
+            for (const q of ["USDT", "USDC", "USD", "BUSD"]) {
+                if (s.endsWith(q)) {
+                    s = s.slice(0, -q.length);
+                    break;
+                }
+            }
+            s = s.replace(/^\d+/, '').replace(/[^A-Z0-9]/g, '');
+            const base = s ? s.toLowerCase() : "generic";
+            return `https://assets.coincap.io/assets/icons/${base}@2x.png`;
+        }
+
+        // Init on load
+        document.addEventListener("DOMContentLoaded", () => {
+            fetchConfig();
+            fetchPortfolioAnalytics();
+            setInterval(fetchTelemetry, 600);
+            // Ultra-responsive live portfolio refresh: every 1000ms
+            setInterval(fetchPortfolioAnalytics, 1000);
+
+            if ("Notification" in window && Notification.permission === "default") {
+                Notification.requestPermission();
+            }
+        });
+
+        function showToast(msg, isError = false) {
+            const toast = document.getElementById("toastBox");
+            toast.className = isError 
+                ? "custom-toast bg-white border border-2 border-danger text-danger shadow-lg" 
+                : "custom-toast bg-white border border-2 border-success text-dark shadow-lg";
+            document.getElementById("toastMsg").innerText = msg;
+            toast.style.display = "block";
+            setTimeout(() => { toast.style.display = "none"; }, 3500);
+        }
+
+        async function fetchConfig() {
+            try {
+                const res = await fetch("/api/config/get");
+                const data = await res.json();
+                currentConfig = data.config;
+
+                // Render Master Strictness Slider
+                const sVal = (currentConfig.strictness_percent !== undefined) ? currentConfig.strictness_percent : 50;
+                document.getElementById("strictnessSlider").value = sVal;
+                updateSliderUI(sVal);
+
+                // Render Auto / Manual TP & SL Targets
+                const isAuto = (currentConfig.auto_targets !== undefined) ? !!currentConfig.auto_targets : true;
+                document.getElementById("chkAutoTargets").checked = isAuto;
+                toggleAutoTargetsUI(isAuto);
+
+                document.getElementById("inputTpPct").value = currentConfig.tp_pct || 1.5;
+                document.getElementById("inputSlPct").value = currentConfig.sl_pct || 1.5;
+
+                // Render Category 2 Grade Checkboxes
+                document.getElementById("chkGradeDiamond").checked = (currentConfig.grade_diamond !== undefined) ? !!currentConfig.grade_diamond : true;
+                document.getElementById("chkGradeExcellent").checked = (currentConfig.grade_excellent !== undefined) ? !!currentConfig.grade_excellent : true;
+                document.getElementById("chkGradeBalanced").checked = (currentConfig.grade_balanced !== undefined) ? !!currentConfig.grade_balanced : false;
+                document.getElementById("chkGradeSuspicious").checked = (currentConfig.grade_suspicious !== undefined) ? !!currentConfig.grade_suspicious : false;
+
+                // Render Advisor Report
+                if (data.advisor_report) {
+                    document.getElementById("advisorMessageText").innerText = data.advisor_report.advisor_message;
+                    document.getElementById("csvTradeCountBadge").innerText = `${data.advisor_report.total_24h_trades} ترید ۲۴h`;
+                }
+
+            } catch (err) {
+                console.error("Config fetch error:", err);
+            }
+        }
+
+        // SAVE CATEGORY 2 GRADES SELECTION
+        async function saveCategoryGrades() {
+            const payload = {
+                grade_diamond: document.getElementById("chkGradeDiamond").checked,
+                grade_excellent: document.getElementById("chkGradeExcellent").checked,
+                grade_balanced: document.getElementById("chkGradeBalanced").checked,
+                grade_suspicious: document.getElementById("chkGradeSuspicious").checked
+            };
+
+            try {
+                const res = await fetch("/api/config/save_grades", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(payload)
+                });
+                const data = await res.json();
+                showToast(data.message || "تنظیمات سطوح و گریدها با موفقیت ذخیره شد.");
+            } catch (err) {
+                showToast("خطا در ذخیره‌سازی گریدها", true);
+            }
+        }
+
+        // UPDATE SLIDER UI (Master Volume 0 to 100)
+        function updateSliderUI(val) {
+            val = parseInt(val) || 0;
+            document.getElementById("sliderValDisplay").innerText = `${val}%`;
+            const title = document.getElementById("dialStateTitle");
+            const desc = document.getElementById("dialStateDesc");
+            const box = document.getElementById("dialDescriptionBox");
+
+            const reqScore = (42.0 + (val * 0.53)).toFixed(1);
+            const globalGapSec = val > 0 ? (10800 * Math.pow(val / 100.0, 2.5)) : 0;
+            const gapMin = (globalGapSec / 60).toFixed(0);
+            const maxDaily = globalGapSec > 0 ? (86400 / globalGapSec).toFixed(1) : "نامحدود";
+
+            if (val >= 90) {
+                title.innerText = `حالت: فوق‌سخت‌گیرانه طلایی (${val}%) | حداقل امتیاز: ${reqScore} | فاصله پایش: ~${gapMin} دقیقه`;
+                title.className = "fw-bold text-danger mb-1 fs-6";
+                desc.innerText = `سخت‌گیری نهادی تراز اول: هر ۱٪ ولوم مستقیماً فیلترها را فشرده‌تر می‌کند. نهایتاً حدود ۴ تا ۱۰ سیگنال ناب و دایموند در کل شبانه‌روز صادر می‌شود (فاصله پایش جهانی ~${gapMin} دقیقه با حداقل امتیاز ${reqScore} از ۱۰۰).`;
+                box.style.border = "2px solid #FECDD3";
+                box.style.background = "#FFF1F2";
+            } else if (val >= 70) {
+                title.innerText = `حالت: سخت‌گیرانه موسساتی (${val}%) | حداقل امتیاز: ${reqScore} | فاصله پایش: ~${gapMin} دقیقه`;
+                title.className = "fw-bold text-danger mb-1 fs-6";
+                desc.innerText = `تایم‌فریم‌های خرد زیر ۳۰ دقیقه حذف شده و فقط سیگنال‌های دایموند و عالی با فاصله پایش حساب‌شده صادر می‌شوند (سقف تخمینی ~${maxDaily} سیگنال در ۲۴h).`;
+                box.style.border = "2px solid #FED7AA";
+                box.style.background = "#FFF7ED";
+            } else if (val >= 40) {
+                title.innerText = `حالت: متعادل استاندارد (${val}%) | حداقل امتیاز: ${reqScore} | فاصله پایش: ~${gapMin} دقیقه`;
+                title.className = "fw-bold text-warning mb-1 fs-6";
+                desc.innerText = `تعادل مهندسی‌شده بین فرکانس سیگنال و اعتبار. تایم‌فریم‌های ۱۵m به بالا با امتیاز استاندارد تایید می‌گردند (سقف تخمینی ~${maxDaily} سیگنال در ۲۴h).`;
+                box.style.border = "2px solid #FEF08A";
+                box.style.background = "#FEFCE8";
+            } else {
+                title.innerText = `حالت: سهل‌انگار و اسکالپ سریع (${val}%) | حداقل امتیاز: ${reqScore}`;
+                title.className = "fw-bold text-success mb-1 fs-6";
+                desc.innerText = `حداکثر فرکانس صدور سیگنال برای اسکالپ در تایم‌های خرد. فیلترها در آسان‌ترین حالت قرار دارند و سیگنال‌ها با کمترین تاخیر مخابره می‌شوند.`;
+                box.style.border = "2px solid #A7F3D0";
+                box.style.background = "#ECFDF5";
+            }
+
+            // Update Dynamic Auto Targets live breakdown table
+            const liveTable = document.getElementById("autoTargetsLiveTable");
+            if (liveTable) {
+                const tp1 = (0.5 + 0.2 * (val / 100.0)).toFixed(2);
+                const sl1 = (1.0 + 0.5 * (val / 100.0)).toFixed(2);
+                const tp2 = (1.2 + 0.8 * (val / 100.0)).toFixed(2);
+                const sl2 = (1.5 + 0.5 * (val / 100.0)).toFixed(2);
+                const tp3 = (2.0 + 1.5 * (val / 100.0)).toFixed(2);
+                const sl3 = (2.0 + 1.0 * (val / 100.0)).toFixed(2);
+                const tp4 = (4.0 + 2.0 * (val / 100.0)).toFixed(2);
+                const sl4 = (3.5 + 2.0 * (val / 100.0)).toFixed(2);
+
+                liveTable.innerHTML = `
+                    <div class="row g-1 text-center">
+                        <div class="col-6 col-md-3 p-1 border-end"><b class="text-secondary">۱m و ۳m (اسکالپ):</b><br><span class="text-success fw-bold">TP: +${tp1}٪</span> | <span class="text-danger fw-bold">SL: -${sl1}٪</span></div>
+                        <div class="col-6 col-md-3 p-1 border-end"><b class="text-secondary">۵m و ۱۵m (سریع):</b><br><span class="text-success fw-bold">TP: +${tp2}٪</span> | <span class="text-danger fw-bold">SL: -${sl2}٪</span></div>
+                        <div class="col-6 col-md-3 p-1 border-end"><b class="text-secondary">۳۰m تا ۲h (میان‌مدت):</b><br><span class="text-success fw-bold">TP: +${tp3}٪</span> | <span class="text-danger fw-bold">SL: -${sl3}٪</span></div>
+                        <div class="col-6 col-md-3 p-1"><b class="text-secondary">۴h تا ۱d (سوئینگ):</b><br><span class="text-success fw-bold">TP: +${tp4}٪</span> | <span class="text-danger fw-bold">SL: -${sl4}٪</span></div>
+                    </div>
+                `;
+            }
+        }
+
+        // TOGGLE AUTO / MANUAL TARGETS UI
+        function toggleAutoTargetsUI(isAuto) {
+            const manualRow = document.getElementById("manualTargetsRow");
+            const explainer = document.getElementById("autoTargetsExplainer");
+            const lbl = document.getElementById("lblAutoTargets");
+
+            if (isAuto) {
+                lbl.innerText = "حالت هوشمند خودکار (فعال و ذخیره‌شده)";
+                lbl.className = "form-check-label small fw-bold text-success";
+                explainer.style.display = "block";
+                manualRow.style.opacity = "0.45";
+                manualRow.style.pointerEvents = "none";
+            } else {
+                lbl.innerText = "حالت دستی کاربر (فعال و ذخیره‌شده)";
+                lbl.className = "form-check-label small fw-bold text-primary";
+                explainer.style.display = "none";
+                manualRow.style.opacity = "1";
+                manualRow.style.pointerEvents = "auto";
+            }
+        }
+
+        // ENFORCE MAX 10% CAP ON TP / SL
+        function clampTargetInput(inputEl, maxVal) {
+            let val = parseFloat(inputEl.value);
+            if (val > maxVal) {
+                inputEl.value = maxVal.toFixed(1);
+                showToast(`سقف حد سود و ضرر طبق دستورالعمل حداکثر ${maxVal}٪ می‌باشد!`, true);
+            } else if (val < 0.2) {
+                inputEl.value = "0.2";
+            }
+        }
+
+        // SAVE SMART RULES & TARGETS
+        async function saveCategorySmartRules() {
+            let tp = parseFloat(document.getElementById("inputTpPct").value) || 1.5;
+            let sl = parseFloat(document.getElementById("inputSlPct").value) || 1.5;
+            if (tp > 10.0) tp = 10.0;
+            if (sl > 10.0) sl = 10.0;
+
+            const payload = {
+                strictness_percent: parseInt(document.getElementById("strictnessSlider").value),
+                enable_ai_smart_filter: true,
+                accept_ai_recommended_tfs: false,
+                auto_targets: document.getElementById("chkAutoTargets").checked,
+                tp_pct: tp,
+                sl_pct: sl,
+                sound_enabled: true,
+                popup_duration_sec: 30
+            };
+
+            try {
+                const res = await fetch("/api/config/save_smart_rules", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(payload)
+                });
+                const data = await res.json();
+                if (data.config) {
+                    currentConfig = data.config;
+                }
+                showToast(data.message || "تنظیمات با موفقیت ذخیره و اعمال شد.");
+            } catch (err) {
+                showToast("خطا در برقراری ارتباط با سرور", true);
+            }
+        }
+
+        // SCANNER CONTROLS
+        async function toggleScanner(action) {
+            try {
+                const res = await fetch("/api/scanner/control", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ action: action })
+                });
+                const data = await res.json();
+                updateScannerStatusUI(data.is_running);
+            } catch (err) {
+                console.error("Control error:", err);
+            }
+        }
+
+        function updateScannerStatusUI(isRunning) {
+            const pulse = document.getElementById("scannerStatusPulse");
+            const text = document.getElementById("scannerStatusText");
+            const btnStart = document.getElementById("btnStartScan");
+            const btnStop = document.getElementById("btnStopScan");
+            const btnStartTab4 = document.getElementById("btnStartScanTab4");
+            const btnStopTab4 = document.getElementById("btnStopScanTab4");
+            const radarBadge = document.getElementById("radarStatusBadge");
+
+            if (isRunning) {
+                pulse.className = "pulse-indicator pulse-active";
+                text.innerText = "در حال اسکن زنده";
+                text.className = "fw-bold me-2 text-success small";
+                btnStart.disabled = true;
+                btnStop.disabled = false;
+                if (btnStartTab4) btnStartTab4.disabled = true;
+                if (btnStopTab4) btnStopTab4.disabled = false;
+                radarBadge.innerText = "● اسکنر فعال است";
+                radarBadge.style.background = "linear-gradient(135deg, #10B981, #059669)";
+            } else {
+                pulse.className = "pulse-indicator pulse-inactive";
+                text.innerText = "متوقف شده";
+                text.className = "fw-bold me-2 text-danger small";
+                btnStart.disabled = false;
+                btnStop.disabled = true;
+                if (btnStartTab4) btnStartTab4.disabled = false;
+                if (btnStopTab4) btnStopTab4.disabled = true;
+                radarBadge.innerText = "● اسکنر متوقف است";
+                radarBadge.style.background = "linear-gradient(135deg, #F43F5E, #E11D48)";
+                // Instantly dismiss any pending popup when user clicks Stop
+                closeOneQuarterPopup();
+            }
+        }
+
+        // TELEMETRY POLLING
+        async function fetchTelemetry() {
+            try {
+                const res = await fetch("/api/telemetry");
+                const data = await res.json();
+
+                updateScannerStatusUI(data.is_running);
+                document.getElementById("telemetryCycle").innerText = data.cycle || 0;
+
+                const sec = data.elapsed_sec || 0;
+                const m = Math.floor(sec / 60);
+                const s = sec % 60;
+                document.getElementById("telemetryElapsed").innerText = `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
+
+                if (data.active_threads) {
+                    const threadEl = document.getElementById("telemetryThreads");
+                    if (threadEl) {
+                        threadEl.innerText = `${data.active_threads} Threads Active (${data.cpu_cores || 4} Cores)`;
+                    }
+                }
+
+                if (data.is_running) {
+                    document.getElementById("radarCoin").innerText = data.current_symbol || "IDLE";
+                    const radarLogo = document.getElementById("radarCoinLogo");
+                    if (radarLogo && data.current_symbol) {
+                        const targetLogo = data.current_symbol_logo_url || getCoinLogoUrl(data.current_symbol);
+                        if (radarLogo.src !== targetLogo) {
+                            radarLogo.src = targetLogo;
+                        }
+                    }
+                    const chgSign = (data.current_chg >= 0) ? "+" : "";
+                    const chgColor = (data.current_chg >= 0) ? "#059669" : "#E11D48";
+                    document.getElementById("radarPrice").innerHTML = `
+                        <span style="color: ${chgColor}">${(data.current_price || 0).toLocaleString()} (${chgSign}${(data.current_chg || 0).toFixed(2)}%)</span>
+                    `;
+                    document.getElementById("radarQueue").innerText = `Queue: ${data.market_rank} / ${data.total_markets} | Cycle #${data.cycle}`;
+
+                    // Check for new popup alert ONLY when scanner is active
+                    if (data.popup_alert) {
+                        showOneQuarterPopup(data.popup_alert);
+                    }
+                } else {
+                    document.getElementById("radarCoin").innerText = "متوقف";
+                }
+
+                // Update live workshop matrix (Tab 2)
+                renderLiveMatrix(data.recent_matrix || []);
+
+                // Update ledger (Tab 3)
+                renderSignalsLedger(data.recent_alerts || []);
+
+            } catch (err) {
+                // silent
+            }
+        }
+
+        // RENDER LIVE WORKSHOP MATRIX (TAB 2)
+        function renderLiveMatrix(items) {
+            const tbody = document.getElementById("matrixTableBody");
+            if (!items || items.length === 0) return;
+
+            tbody.innerHTML = "";
+            items.forEach((m, idx) => {
+                const isBuy = (m.direction === "BUY");
+                const isSell = (m.direction === "SELL");
+                const dirBadge = isBuy
+                    ? `<span class="badge rounded-pill text-white px-3 py-1 shadow-sm" style="background: linear-gradient(135deg, #10B981, #059669);">🟢 BUY</span>`
+                    : isSell
+                    ? `<span class="badge rounded-pill text-white px-3 py-1 shadow-sm" style="background: linear-gradient(135deg, #F43F5E, #E11D48);">🔴 SELL</span>`
+                    : `<span class="badge rounded-pill bg-light text-secondary border px-3 py-1">SCANNING</span>`;
+
+                const chgColor = (m.chg_24h >= 0) ? "#059669" : "#E11D48";
+                const chgSign = (m.chg_24h >= 0) ? "+" : "";
+
+                const tr = document.createElement("tr");
+                tr.innerHTML = `
+                    <td class="mono fw-bold">${idx + 1}</td>
+                    <td class="fw-bold mono text-dark fs-6">
+                        <div class="d-flex align-items-center gap-2">
+                            <img src="${m.coin_logo_url || getCoinLogoUrl(m.symbol)}" onerror="this.onerror=null; this.src='https://assets.coincap.io/assets/icons/generic@2x.png';" style="width: 20px; height: 20px; border-radius: 50%; object-fit: cover;" alt="Logo">
+                            <span>${m.symbol}</span>
+                            <img src="/static/img/brand_logo_transparent.png" style="width: 14px; height: 14px; object-fit: contain;" title="IBO-TS (ibo-ts.com)" alt="IBO-TS">
+                        </div>
+                    </td>
+                    <td class="mono fw-bold">${(m.price || 0).toLocaleString()}</td>
+                    <td class="mono fw-bold" style="color: ${chgColor}">${chgSign}${(m.chg_24h || 0).toFixed(2)}%</td>
+                    <td>${dirBadge}</td>
+                    <td class="text-warning fw-bold small">${m.grade}</td>
+                    <td class="mono small fw-bold text-primary">[${m.timeframes}]</td>
+                    <td><span class="badge rounded-pill px-3 py-1 small fw-bold text-dark shadow-sm" style="background: #ECFDF5; border: 1px solid #6EE7B7;">${m.note}</span></td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        // RENDER SIGNALS LEDGER
+        function renderSignalsLedger(alerts) {
+            const tbody = document.getElementById("signalsLedgerBody");
+            if (!alerts || alerts.length === 0) return;
+
+            tbody.innerHTML = "";
+            alerts.forEach(a => {
+                const isBuy = (a.direction === "BUY");
+                const dirBadge = isBuy 
+                    ? `<span class="badge rounded-pill text-white shadow-sm px-3 py-1" style="background: linear-gradient(135deg, #10B981, #059669);">🟢 BUY</span>`
+                    : `<span class="badge rounded-pill text-white shadow-sm px-3 py-1" style="background: linear-gradient(135deg, #F43F5E, #E11D48);">🔴 SELL</span>`;
+
+                const tr = document.createElement("tr");
+                tr.innerHTML = `
+                    <td class="mono fw-bold">${a.id}</td>
+                    <td class="mono text-secondary">${a.time_str || "--:--"}</td>
+                    <td class="fw-bold mono text-dark fs-6">
+                        <div class="d-flex align-items-center gap-2">
+                            <img src="${a.coin_logo_url || getCoinLogoUrl(a.symbol)}" onerror="this.onerror=null; this.src='https://assets.coincap.io/assets/icons/generic@2x.png';" style="width: 20px; height: 20px; border-radius: 50%; object-fit: cover;" alt="Logo">
+                            <span>${a.symbol}</span>
+                            <img src="/static/img/brand_logo_transparent.png" style="width: 14px; height: 14px; object-fit: contain;" title="IBO-TS (ibo-ts.com)" alt="IBO-TS">
+                        </div>
+                    </td>
+                    <td>${dirBadge}</td>
+                    <td class="mono text-primary fw-bold">${(a.entry_price || 0).toLocaleString()}</td>
+                    <td class="mono text-success fw-bold">${(a.tp_price || 0).toLocaleString()} (+${(a.tp_pct || 0).toFixed(1)}%)</td>
+                    <td class="mono text-danger fw-bold">${(a.sl_price || 0).toLocaleString()} (-${(a.sl_pct || 0).toFixed(1)}%)</td>
+                    <td class="text-warning fw-bold small">${a.grade}</td>
+                    <td class="text-secondary small mono fw-bold">[${(a.matched_timeframes || []).join(", ")}]</td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function clearSignalsLedger() {
+            document.getElementById("signalsLedgerBody").innerHTML = `
+                <tr><td colspan="9" class="text-secondary py-5 fw-bold">دفترچه سیگنال‌ها پاک شد.</td></tr>
+            `;
+        }
+
+        // ==============================================================
+        // 1/4 MONITOR POPUP ALERT DISPLAY (FULL RESPONSIVE)
+        // ==============================================================        function showOneQuarterPopup(alert) {
+            const overlay = document.getElementById("oneQuarterModalOverlay");
+            const box = document.getElementById("popupBox");
+            const isBuy = (alert.direction === "BUY");
+
+            // Apply theme glow & border: Green for Buy/Long, Rose/Red for Sell/Short
+            box.className = isBuy ? "finger-popup-bar finger-buy-glow" : "finger-popup-bar finger-sell-glow";
+
+            // Parse Symbol & Quote (e.g. BTCUSDT -> Base: BTC, Quote: USDT)
+            const rawSymbol = String(alert.symbol || "BTCUSDT").trim().toUpperCase();
+            let baseSymbol = rawSymbol;
+            let quoteSymbol = "USDT";
+
+            if (rawSymbol.endsWith("USDC")) {
+                baseSymbol = rawSymbol.slice(0, -4);
+                quoteSymbol = "USDC";
+            } else if (rawSymbol.endsWith("USDT")) {
+                baseSymbol = rawSymbol.slice(0, -4);
+                quoteSymbol = "USDT";
+            } else if (rawSymbol.endsWith("USD")) {
+                baseSymbol = rawSymbol.slice(0, -3);
+                quoteSymbol = "USD";
+            }
+
+            // Clean symbol prefix/digits if present (e.g. 1000PEPE -> pepe)
+            const cleanBase = baseSymbol.replace(/^\d+/, '').replace(/[^A-Z0-9]/g, '');
+            const baseLogoId = cleanBase ? cleanBase.toLowerCase() : "generic";
+            const quoteLogoId = quoteSymbol.toLowerCase();
+
+            // 1. Left Vertex of virtual triangle: Base Symbol Logo (CoinCap)
+            const coinLogoElem = document.getElementById("popupCoinLogo");
+            if (coinLogoElem) {
+                coinLogoElem.src = alert.coin_logo_url || `https://assets.coincap.io/assets/icons/${baseLogoId}@2x.png`;
+                coinLogoElem.alt = baseSymbol;
+                coinLogoElem.title = baseSymbol;
+            }
+
+            // 2. Right Vertex of virtual triangle: Stablecoin Quote Logo (USDT/USDC from CoinCap)
+            const quoteLogoElem = document.getElementById("popupQuoteLogo");
+            if (quoteLogoElem) {
+                quoteLogoElem.src = `https://assets.coincap.io/assets/icons/${quoteLogoId}@2x.png`;
+                quoteLogoElem.alt = quoteSymbol;
+                quoteLogoElem.title = quoteSymbol;
+            }
+
+            // 3. Upper/Top Apex of virtual triangle: Official IBO-TS Branding Logo
+            const brandLogoElem = document.getElementById("popupTopBrandLogo");
+            if (brandLogoElem) {
+                brandLogoElem.src = "/static/img/brand_logo_transparent.png";
+            }
+
+            // Set Label text: Base Symbol + Quote Badge
+            const baseSymbolElem = document.getElementById("popupBaseSymbol");
+            if (baseSymbolElem) baseSymbolElem.innerText = baseSymbol;
+
+            const quoteBadgeElem = document.getElementById("popupQuoteBadge");
+            if (quoteBadgeElem) quoteBadgeElem.innerText = quoteSymbol;
+
+            // Direction badge with direction-matching theme
+            const badge = document.getElementById("popupDirectionBadge");
+            const dirText = document.getElementById("popupDirectionText");
+            if (isBuy) {
+                if (dirText) dirText.innerText = "🟢 BUY / LONG";
+                if (badge) badge.style.background = "linear-gradient(135deg, #10B981, #059669)";
+            } else {
+                if (dirText) dirText.innerText = "🔴 SELL / SHORT";
+                if (badge) badge.style.background = "linear-gradient(135deg, #F43F5E, #E11D48)";
+            }
+
+            overlay.style.display = "block";
+
+            // Desktop Corner Web Notification (triggers even if browser window is minimized)
+            if ("Notification" in window) {
+                if (Notification.permission === "granted") {
+                    try {
+                        new Notification(`${baseSymbol} / ${quoteSymbol}`, {
+                            body: isBuy ? '🟢 BUY / LONG' : '🔴 SELL / SHORT',
+                            icon: "/static/img/brand_logo_transparent.png"
+                        });
+                    } catch (e) {
+                        console.warn("Notification error:", e);
+                    }
+                }
+            }
+
+            // Auto-dismiss after 15 seconds or on click
+            if (popupTimer) clearTimeout(popupTimer);
+            popupTimer = setTimeout(() => {
+                closeOneQuarterPopup();
+            }, 15000);
+        }
+
+        function closeOneQuarterPopup() {
+            if (popupTimer) clearTimeout(popupTimer);
+            const overlay = document.getElementById("oneQuarterModalOverlay");
+            if (overlay) overlay.style.display = "none";
+        }
+
+        async function triggerTestPopup() {
+            try {
+                const res = await fetch("/api/test_popup", { method: "POST" });
+                const data = await res.json();
+                if (data.alert) {
+                    showOneQuarterPopup(data.alert);
+                }
+            } catch (err) {
+                console.error("Test popup error:", err);
+            }
+        }
+
+        // ==============================================================
+        // PORTFOLIO & ADVANCED PERFORMANCE ANALYTICS & CHARTS
+        // ==============================================================
+        let portfolioPieChart = null;
+        let portfolioLineChart = null;
+
+        async function fetchPortfolioAnalytics() {
+            try {
+                const res = await fetch("/api/portfolio/analytics");
+                const data = await res.json();
+
+                // 1. Primary Metric Cards
+                const statTotal = document.getElementById("statTotalSignals");
+                const statOpen = document.getElementById("statOpenSignals");
+                const statTp = document.getElementById("statTpHits");
+                const statSl = document.getElementById("statSlHits");
+
+                if (statTotal) statTotal.innerText = data.total_signals || 0;
+                if (statOpen) statOpen.innerText = data.open_signals || 0;
+                if (statTp) statTp.innerText = data.tp_hits || 0;
+                if (statSl) statSl.innerText = data.sl_hits || 0;
+
+                // 2. Granular Breakdown
+                const elWinRate = document.getElementById("statWinRate");
+                const elLossRate = document.getElementById("statLossRate");
+                if (elWinRate) elWinRate.innerText = `${(data.win_rate_pct || 0).toFixed(1)}%`;
+                if (elLossRate) elLossRate.innerText = `${(data.loss_rate_pct || 0).toFixed(1)}%`;
+
+                const totalPnl = (data.total_pnl_pct || 0);
+                const elTotalPnl = document.getElementById("statTotalPnl");
+                if (elTotalPnl) {
+                    elTotalPnl.innerText = `${totalPnl >= 0 ? "+" : ""}${totalPnl.toFixed(2)}%`;
+                    elTotalPnl.className = totalPnl >= 0 ? "fw-bold mono mb-0 text-success" : "fw-bold mono mb-0 text-danger";
+                }
+
+                const avgPnl = (data.avg_pnl_pct || 0);
+                const elAvgPnl = document.getElementById("statAvgPnl");
+                if (elAvgPnl) {
+                    elAvgPnl.innerText = `${avgPnl >= 0 ? "+" : ""}${avgPnl.toFixed(2)}%`;
+                    elAvgPnl.className = avgPnl >= 0 ? "fw-bold mono mb-0 text-info" : "fw-bold mono mb-0 text-danger";
+                }
+
+                const bestTrade = (data.best_trade_pct || 0);
+                const elBestTrade = document.getElementById("statBestTrade");
+                if (elBestTrade) elBestTrade.innerText = `+${bestTrade.toFixed(2)}%`;
+
+                const worstTrade = (data.worst_trade_pct || 0);
+                const elWorstTrade = document.getElementById("statWorstTrade");
+                if (elWorstTrade) elWorstTrade.innerText = `${worstTrade <= 0 ? "" : "-"}${worstTrade.toFixed(2)}%`;
+
+                // 3. Legends & Badge
+                const legTp = document.getElementById("chartLegendTp");
+                const legSl = document.getElementById("chartLegendSl");
+                const legOpen = document.getElementById("chartLegendOpen");
+                const curveTrades = document.getElementById("curveTotalTrades");
+                const badgeTrend = document.getElementById("badgeCurveTrend");
+
+                if (legTp) legTp.innerText = data.tp_hits || 0;
+                if (legSl) legSl.innerText = data.sl_hits || 0;
+                if (legOpen) legOpen.innerText = data.open_signals || 0;
+                if (curveTrades) curveTrades.innerText = `${data.total_signals || 0} معامله تحلیل‌شده`;
+
+                if (badgeTrend) {
+                    if (totalPnl >= 0) {
+                        badgeTrend.innerText = "صعودی / سودده";
+                        badgeTrend.className = "badge rounded-pill bg-light text-success border border-success-subtle small fw-bold";
+                    } else {
+                        badgeTrend.innerText = "نزولی / افت";
+                        badgeTrend.className = "badge rounded-pill bg-light text-danger border border-danger-subtle small fw-bold";
+                    }
+                }
+
+                // 4. Render Visual Charts
+                try {
+                    renderPortfolioCharts(data);
+                } catch (cErr) {
+                    console.warn("Chart render error:", cErr);
+                }
+
+                // 5. Render Real-Time Signals & Live PnL Table
+                try {
+                    renderPortfolioLiveSignals(data.trades || []);
+                } catch (sErr) {
+                    console.warn("Signals stream error:", sErr);
+                }
+
+            } catch (err) {
+                console.error("Portfolio analytics fetch error:", err);
+            }
+        }
+
+        let currentPortfolioFilter = "ALL";
+
+        function setPortfolioSignalFilter(filterType) {
+            currentPortfolioFilter = filterType;
+            ["btnFilterAll", "btnFilterOpen", "btnFilterWinners", "btnFilterLosers"].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.classList.remove("active");
+            });
+            if (filterType === "ALL") document.getElementById("btnFilterAll")?.classList.add("active");
+            if (filterType === "OPEN") document.getElementById("btnFilterOpen")?.classList.add("active");
+            if (filterType === "WINNERS") document.getElementById("btnFilterWinners")?.classList.add("active");
+            if (filterType === "LOSERS") document.getElementById("btnFilterLosers")?.classList.add("active");
+
+            if (window._lastPortfolioTrades) {
+                renderPortfolioLiveSignals(window._lastPortfolioTrades);
+            }
+        }
+
+        function renderPortfolioLiveSignals(trades) {
+            window._lastPortfolioTrades = trades;
+            const container = document.getElementById("portfolioLiveSignalsStream");
+            if (!container) return;
+
+            // Update badge counts for each category
+            const countAll = (trades || []).length;
+            const countOpen = (trades || []).filter(t => (t.status || "OPEN").toUpperCase() === "OPEN").length;
+            const countWinners = (trades || []).filter(t => (t.status || "").toUpperCase().includes("TP")).length;
+            const countLosers = (trades || []).filter(t => (t.status || "").toUpperCase().includes("SL")).length;
+
+            const elAll = document.getElementById("filterCountAll");
+            const elOpen = document.getElementById("filterCountOpen");
+            const elWin = document.getElementById("filterCountWinners");
+            const elLoss = document.getElementById("filterCountLosers");
+            if (elAll) elAll.innerText = countAll;
+            if (elOpen) elOpen.innerText = countOpen;
+            if (elWin) elWin.innerText = countWinners;
+            if (elLoss) elLoss.innerText = countLosers;
+
+            if (!trades || trades.length === 0) {
+                container.innerHTML = `<div class="text-center text-secondary py-4 fw-bold">هنوز هیچ سیگنالی برای تحلیل ثبت نشده است.</div>`;
+                return;
+            }
+
+            // Filter trades according to the active category
+            let displayTrades = trades;
+            if (currentPortfolioFilter === "OPEN") {
+                displayTrades = trades.filter(t => (t.status || "OPEN").toUpperCase() === "OPEN");
+            } else if (currentPortfolioFilter === "WINNERS") {
+                displayTrades = trades.filter(t => (t.status || "").toUpperCase().includes("TP"));
+            } else if (currentPortfolioFilter === "LOSERS") {
+                displayTrades = trades.filter(t => (t.status || "").toUpperCase().includes("SL"));
+            }
+
+            if (displayTrades.length === 0) {
+                let emptyMsg = "هیچ سیگنالی در این دسته‌بندی یافت نشد.";
+                if (currentPortfolioFilter === "OPEN") emptyMsg = "🟢 در حال حاضر هیچ معامله بازی وجود ندارد (تمام معاملات با سود یا ضرر بسته شده‌اند).";
+                else if (currentPortfolioFilter === "WINNERS") emptyMsg = "🎯 هنوز معامله‌ای به حد سود (TP) نرسیده است.";
+                else if (currentPortfolioFilter === "LOSERS") emptyMsg = "🛑 هیچ معامله‌ای به حد ضرر (SL) نرسیده است.";
+                container.innerHTML = `<div class="text-center text-secondary py-4 fw-bold">${emptyMsg}</div>`;
+                return;
+            }
+
+            let html = "";
+            displayTrades.forEach((t, idx) => {
+                const dir = String(t.direction || "BUY").toUpperCase();
+                const isBuy = (dir === "BUY");
+                const dirBadge = isBuy
+                    ? `<span class="badge rounded-pill text-white px-2 py-1 shadow-sm" style="background: linear-gradient(135deg, #10B981, #059669); font-size: 0.76rem;">🟢 LONG</span>`
+                    : `<span class="badge rounded-pill text-white px-2 py-1 shadow-sm" style="background: linear-gradient(135deg, #F43F5E, #E11D48); font-size: 0.76rem;">🔴 SHORT</span>`;
+
+                const status = String(t.status || "OPEN").toUpperCase();
+                let statusBadge = "";
+                if (status === "OPEN") {
+                    statusBadge = `<span class="badge rounded-pill px-2 py-1 text-white shadow-sm" style="background: #2563EB; font-size: 0.72rem;"><span class="pulse-indicator pulse-active me-1" style="width: 5px; height: 5px;"></span> LIVE</span>`;
+                } else if (status.includes("TP")) {
+                    statusBadge = `<span class="badge rounded-pill px-2 py-1 text-white shadow-sm" style="background: #10B981; font-size: 0.72rem;">🎯 TP HIT</span>`;
+                } else if (status.includes("SL")) {
+                    statusBadge = `<span class="badge rounded-pill px-2 py-1 text-white shadow-sm" style="background: #F43F5E; font-size: 0.72rem;">🛑 SL HIT</span>`;
+                } else {
+                    statusBadge = `<span class="badge rounded-pill bg-light text-secondary border px-2 py-1" style="font-size: 0.72rem;">${status}</span>`;
+                }
+
+                const livePnl = Number(t.live_pnl_pct || 0);
+                const pnlColor = livePnl >= 0 ? "#059669" : "#E11D48";
+                const pnlBg = livePnl >= 0 ? "#ECFDF5" : "#FFF1F2";
+                const pnlBorder = livePnl >= 0 ? "#A7F3D0" : "#FECDD3";
+                const pnlSign = livePnl >= 0 ? "+" : "";
+                const pnlIcon = livePnl >= 0 ? "bi-graph-up-arrow" : "bi-graph-down-arrow";
+
+                // Target %
+                let tpPctStr = "+1.5%";
+                let slPctStr = "-1.5%";
+                if (t.tp_pct) {
+                    tpPctStr = `+${Number(t.tp_pct).toFixed(1)}%`;
+                } else if (t.entry_price && t.tp_price && Number(t.entry_price) > 0) {
+                    const diff = Math.abs((Number(t.tp_price) - Number(t.entry_price)) / Number(t.entry_price) * 100);
+                    tpPctStr = `+${diff.toFixed(1)}%`;
+                }
+
+                if (t.sl_pct) {
+                    slPctStr = `-${Number(t.sl_pct).toFixed(1)}%`;
+                } else if (t.entry_price && t.sl_price && Number(t.entry_price) > 0) {
+                    const diff = Math.abs((Number(t.entry_price) - Number(t.sl_price)) / Number(t.entry_price) * 100);
+                    slPctStr = `-${diff.toFixed(1)}%`;
+                }
+
+                const gradeStr = t.grade || "💎 DIAMOND (100%)";
+
+                html += `
+                    <div class="signal-slim-card d-flex justify-content-between align-items-center flex-wrap gap-2 py-2">
+                        <!-- Left: Coin Info & Grade -->
+                        <div class="d-flex align-items-center gap-2">
+                            <span class="mono fw-bold text-secondary small">#${idx + 1}</span>
+                            <img src="${t.coin_logo_url || getCoinLogoUrl(t.symbol)}" onerror="this.onerror=null; this.src='https://assets.coincap.io/assets/icons/generic@2x.png';" style="width: 22px; height: 22px; border-radius: 50%; object-fit: cover; box-shadow: 0 1px 4px rgba(0,0,0,0.12);" alt="Coin Logo">
+                            <span class="fw-bold mono fs-6 text-dark">${t.symbol}</span>
+                            <img src="/static/img/brand_logo_transparent.png" style="width: 15px; height: 15px; object-fit: contain;" title="IBO-TS Official Verification (ibo-ts.com)" alt="IBO-TS">
+                            ${dirBadge}
+                            <span class="badge rounded-pill text-secondary bg-light border small mono">[${t.timeframe || "-"}]</span>
+                            <span class="text-warning fw-bold small d-none d-sm-inline" style="font-size: 0.78rem;">${gradeStr}</span>
+                        </div>
+
+                        <!-- Center: TP % & SL % & Live Prices -->
+                        <div class="d-flex align-items-center gap-3 small mono">
+                            <div>
+                                <span class="text-secondary small">ورود:</span>
+                                <span class="fw-bold text-dark">${Number(t.entry_price || 0).toLocaleString()}</span>
+                            </div>
+                            <div>
+                                <span class="text-secondary small">زنده:</span>
+                                <span class="fw-bold text-primary">${Number(t.live_price || t.entry_price || 0).toLocaleString()}</span>
+                            </div>
+                            <div class="d-none d-md-flex align-items-center gap-2">
+                                <span class="badge rounded-pill px-2 py-1 text-success fw-bold" style="background: #ECFDF5; border: 1px solid #A7F3D0;">TP: ${tpPctStr}</span>
+                                <span class="badge rounded-pill px-2 py-1 text-danger fw-bold" style="background: #FFF1F2; border: 1px solid #FECDD3;">SL: ${slPctStr}</span>
+                            </div>
+                        </div>
+
+                        <!-- Right: Live Real-Time PnL % & Status -->
+                        <div class="d-flex align-items-center gap-2">
+                            <span class="badge rounded-3 px-3 py-1 mono fw-bold shadow-sm d-inline-flex align-items-center gap-1" style="background: ${pnlBg}; color: ${pnlColor}; border: 1.5px solid ${pnlBorder}; font-size: 0.88rem;">
+                                <i class="bi ${pnlIcon}"></i> PnL: ${pnlSign}${livePnl.toFixed(2)}%
+                            </span>
+                            ${statusBadge}
+                        </div>
+                    </div>
+                    <!-- Animated Flowing Gradient Divider Line -->
+                    <div class="animated-gradient-divider"></div>
+                `;
+            });
+
+            container.innerHTML = html;
+        }
+
+        let activeTimeframeScope = "ALL";
+        let cachedPortfolioData = null;
+
+        function setChartTimeframeScope(scope, btn) {
+            activeTimeframeScope = scope;
+            // Update button styles
+            const parent = btn.parentElement;
+            if (parent) {
+                parent.querySelectorAll("button").forEach(b => {
+                    b.classList.remove("btn-primary", "active");
+                    b.classList.add("btn-outline-secondary");
+                });
+            }
+            btn.classList.remove("btn-outline-secondary");
+            btn.classList.add("btn-primary", "active");
+
+            if (cachedPortfolioData) {
+                renderPortfolioCharts(cachedPortfolioData);
+            }
+        }
+
+        function renderPortfolioCharts(data) {
+            if (typeof Chart === "undefined") {
+                return;
+            }
+            cachedPortfolioData = data;
+
+            // Chart 1: Circular Chart (TP hits, SL hits, Open) with Dynamic Center Logo & Callouts
+            const pieCanvas = document.getElementById("portfolioPieChart");
+            if (pieCanvas) {
+                const ctxPie = pieCanvas.getContext("2d");
+                const tpHits = data.tp_hits || 0;
+                const slHits = data.sl_hits || 0;
+                const openSig = data.open_signals || 0;
+                const hasData = (tpHits + slHits + openSig) > 0;
+
+                const pieLabels = hasData ? ["حد سود (TP)", "حد ضرر (SL)", "سیگنال باز (Open)"] : ["بدون دیتا"];
+                const pieValues = hasData ? [tpHits, slHits, openSig] : [1];
+                const pieColors = hasData ? ["#10B981", "#F43F5E", "#3B82F6"] : ["#E2E8F0"];
+
+                if (portfolioPieChart) {
+                    portfolioPieChart.data.labels = pieLabels;
+                    portfolioPieChart.data.datasets[0].data = pieValues;
+                    portfolioPieChart.data.datasets[0].backgroundColor = pieColors;
+                    portfolioPieChart.update();
+                } else {
+                    portfolioPieChart = new Chart(ctxPie, {
+                        type: "doughnut",
+                        data: {
+                            labels: pieLabels,
+                            datasets: [{
+                                data: pieValues,
+                                backgroundColor: pieColors,
+                                borderWidth: 3,
+                                borderColor: "#FFFFFF",
+                                hoverOffset: 8
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            animation: {
+                                animateRotate: true,
+                                animateScale: true,
+                                duration: 1200,
+                                easing: 'easeOutQuart'
+                            },
+                            plugins: {
+                                legend: { display: false },
+                                tooltip: {
+                                    callbacks: {
+                                        label: function(context) {
+                                            if (!hasData) return " دیتایی هنوز ثبت نشده است";
+                                            return ` ${context.label}: ${context.raw} معامله`;
+                                        }
+                                    }
+                                }
+                            },
+                            cutout: "68%"
+                        }
+                    });
+                }
+            }
+
+            // Chart 2: Coordinate Line Chart (Cumulative PnL Timeline Curve) with Granular Scope Filtering
+            const lineCanvas = document.getElementById("portfolioLineChart");
+            if (lineCanvas) {
+                const ctxLine = lineCanvas.getContext("2d");
+                let allTrades = data.trades || [];
+                
+                // Filter by Timeframe / Recency scope
+                let filteredTrades = allTrades;
+                if (activeTimeframeScope === "1M") {
+                    filteredTrades = allTrades.filter(t => (t.timeframe || "").includes("1m"));
+                } else if (activeTimeframeScope === "15M") {
+                    filteredTrades = allTrades.filter(t => (t.timeframe || "").includes("15m"));
+                } else if (activeTimeframeScope === "1H") {
+                    filteredTrades = allTrades.filter(t => (t.timeframe || "").includes("1h"));
+                } else if (activeTimeframeScope === "4H") {
+                    filteredTrades = allTrades.filter(t => (t.timeframe || "").includes("4h"));
+                } else if (activeTimeframeScope === "1D") {
+                    filteredTrades = allTrades.filter(t => (t.timeframe || "").includes("1d"));
+                } else if (activeTimeframeScope === "RECENT_30") {
+                    filteredTrades = allTrades.slice(0, 30);
+                } else if (activeTimeframeScope === "RECENT_100") {
+                    filteredTrades = allTrades.slice(0, 100);
+                }
+
+                // Reverse so chronological order (from past to now)
+                let chronological = filteredTrades.slice().reverse();
+                let labels = [];
+                let values = [];
+                let runningCumPnl = 0.0;
+
+                if (chronological.length > 0) {
+                    chronological.forEach((t, i) => {
+                        let pnl = parseFloat(t.live_pnl_pct || t.pnl_pct || 0);
+                        runningCumPnl += pnl;
+                        labels.push(`#${i + 1} ${t.symbol || ''}`);
+                        values.push(parseFloat(runningCumPnl.toFixed(2)));
+                    });
+                } else {
+                    labels = ["نقطه ۰", "نقطه ۱"];
+                    values = [0.0, 0.0];
+                }
+
+                const curveCounter = document.getElementById("curveTotalTrades");
+                if (curveCounter) {
+                    curveCounter.innerText = `${filteredTrades.length} معامله در این بازه`;
+                }
+
+                const isPositive = (values[values.length - 1] >= 0);
+                const lineColor = isPositive ? "#10B981" : "#F43F5E";
+                const bgColor = isPositive ? "rgba(16, 185, 129, 0.12)" : "rgba(244, 63, 94, 0.12)";
+
+                if (portfolioLineChart) {
+                    portfolioLineChart.data.labels = labels;
+                    portfolioLineChart.data.datasets[0].data = values;
+                    portfolioLineChart.data.datasets[0].borderColor = lineColor;
+                    portfolioLineChart.data.datasets[0].backgroundColor = bgColor;
+                    portfolioLineChart.update();
+                } else {
+                    portfolioLineChart = new Chart(ctxLine, {
+                        type: "line",
+                        data: {
+                            labels: labels,
+                            datasets: [{
+                                label: "سود انباشته (%)",
+                                data: values,
+                                borderColor: lineColor,
+                                backgroundColor: bgColor,
+                                fill: true,
+                                tension: 0.35,
+                                pointRadius: values.length > 30 ? 1 : 4,
+                                pointHoverRadius: 6,
+                                borderWidth: 2.5
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            animation: {
+                                duration: 800,
+                                easing: 'easeOutQuart'
+                            },
+                            scales: {
+                                x: {
+                                    grid: { display: false },
+                                    ticks: { maxTicksLimit: 12, font: { family: "JetBrains Mono", size: 10 } }
+                                },
+                                y: {
+                                    grid: { color: "#F1F5F9" },
+                                    ticks: {
+                                        callback: function(value) { return value + "%"; },
+                                        font: { family: "JetBrains Mono", size: 11 }
+                                    }
+                                }
+                            },
+                            plugins: {
+                                legend: { display: false },
+                                tooltip: {
+                                    callbacks: {
+                                        label: function(context) {
+                                            return ` سود انباشته: ${context.raw}%`;
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    });
+                }
+            }
+        }
+
+        async function resetPortfolioData() {
+            if (!confirm("آیا از پاکسازی و ریست کامل چارت‌ها، نمودارها و آمار معاملات پورتفولیو اطمینان دارید؟")) {
+                return;
+            }
+            try {
+                const res = await fetch("/api/portfolio/reset", { method: "POST" });
+                const data = await res.json();
+                showToast(data.message || "پورتفولیو با موفقیت ریست شد");
+                await fetchPortfolioAnalytics();
+            } catch (err) {
+                showToast("خطا در ریست پورتفولیو", true);
+            }
+        }
+
+        // ==============================================================
+        // API KEY & SECRET KEY MANAGEMENT JS LOGIC
+        // ==============================================================
+
+        let cachedApiKeys = [];
+        let revealedSecrets = {};
+
+        async function loadApiKeys() {
+            const tbody = document.getElementById("apiKeysTableBody");
+            if (!tbody) return;
+            try {
+                const res = await fetch("/api/keys/list");
+                const data = await res.json();
+                cachedApiKeys = data.keys || [];
+                renderApiKeysTable(cachedApiKeys);
+            } catch (err) {
+                tbody.innerHTML = `<tr><td colspan="7" class="text-center text-danger py-4">خطا در بارگذاری کلیدها: ${err.message}</td></tr>`;
+            }
+        }
+
+        function renderApiKeysTable(keys) {
+            const tbody = document.getElementById("apiKeysTableBody");
+            if (!tbody) return;
+            if (!keys || keys.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="7" class="text-center py-4 text-muted">هنوز هیچ کلیدی ساخته نشده است. از فرم بالا کلید جدید صادر کنید.</td></tr>`;
+                return;
+            }
+
+            let html = "";
+            keys.forEach((k) => {
+                const isRevealed = !!revealedSecrets[k.id];
+                const sec = k.secret_key || "";
+                const displayedSecret = isRevealed ? sec : (sec.length > 14 ? sec.substring(0, 8) + "••••••••••••••••" + sec.substring(sec.length - 6) : "••••••••");
+                const statusBadge = k.is_active ? 
+                    `<span class="badge bg-success-subtle text-success border border-success-subtle px-2 py-1 rounded-pill"><i class="bi bi-check-circle-fill me-1"></i>فعال</span>` :
+                    `<span class="badge bg-danger-subtle text-danger border border-danger-subtle px-2 py-1 rounded-pill"><i class="bi bi-x-circle-fill me-1"></i>غیرفعال</span>`;
+
+                html += `
+                    <tr>
+                        <td class="fw-bold text-dark">${k.name || 'کلید بی‌نام'}</td>
+                        <td>
+                            <div class="d-flex align-items-center gap-1">
+                                <code class="mono bg-light px-2 py-1 rounded border text-primary small">${k.api_key}</code>
+                                <button class="btn btn-sm btn-outline-secondary p-1 border-0" title="کپی API Key" onclick="copyTextToClipboard('${k.api_key}', this)">
+                                    <i class="bi bi-clipboard"></i>
+                                </button>
+                            </div>
+                        </td>
+                        <td>
+                            <div class="d-flex align-items-center gap-1">
+                                <code class="mono bg-light px-2 py-1 rounded border text-danger small">${displayedSecret}</code>
+                                <button class="btn btn-sm btn-outline-secondary p-1 border-0" title="${isRevealed ? 'مخفی‌سازی' : 'نمایش کامل'}" onclick="toggleRevealSecret('${k.id}')">
+                                    <i class="bi ${isRevealed ? 'bi-eye-slash' : 'bi-eye'}"></i>
+                                </button>
+                                <button class="btn btn-sm btn-outline-secondary p-1 border-0" title="کپی Secret Key" onclick="copyTextToClipboard('${k.secret_key}', this)">
+                                    <i class="bi bi-clipboard"></i>
+                                </button>
+                            </div>
+                        </td>
+                        <td>${statusBadge}</td>
+                        <td class="small text-muted mono">${k.created_at || '-'}</td>
+                        <td class="small fw-bold mono text-center">${k.total_requests || 0}</td>
+                        <td>
+                            <div class="d-flex align-items-center justify-content-center gap-1">
+                                <button class="btn btn-sm ${k.is_active ? 'btn-outline-warning' : 'btn-outline-success'} rounded-3 p-1 px-2" title="${k.is_active ? 'غیرفعال‌سازی موقت' : 'فعال‌سازی'}" onclick="toggleApiKeyActive('${k.id}', ${!k.is_active})">
+                                    <i class="bi ${k.is_active ? 'bi-pause-fill' : 'bi-play-fill'}"></i>
+                                </button>
+                                <button class="btn btn-sm btn-outline-primary rounded-3 p-1 px-2" title="تولید مجدد Secret Key" onclick="regenerateSecretKey('${k.id}')">
+                                    <i class="bi bi-arrow-repeat"></i>
+                                </button>
+                                <button class="btn btn-sm btn-outline-danger rounded-3 p-1 px-2" title="حذف و ابطال کلید" onclick="revokeApiKey('${k.id}')">
+                                    <i class="bi bi-trash3-fill"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            });
+            tbody.innerHTML = html;
+        }
+
+        function toggleRevealSecret(keyId) {
+            revealedSecrets[keyId] = !revealedSecrets[keyId];
+            renderApiKeysTable(cachedApiKeys);
+        }
+
+        async function createNewApiKey() {
+            const nameInput = document.getElementById("newKeyNameInput");
+            const name = nameInput.value.trim();
+            if (!name) {
+                alert("لطفاً یک نام یا برچسب برای کلید مشخص فرمایید.");
+                return;
+            }
+            try {
+                const res = await fetch("/api/keys/create", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ name: name })
+                });
+                const data = await res.json();
+                if (data.status === "success") {
+                    nameInput.value = "";
+                    showToast("کلید جدید API و Secret Key با موفقیت صادر گردید.");
+                    await loadApiKeys();
+                } else {
+                    alert(data.message || "خطا در تولید کلید");
+                }
+            } catch (err) {
+                alert("خطا در برقراری ارتباط: " + err.message);
+            }
+        }
+
+        async function toggleApiKeyActive(keyId, newState) {
+            try {
+                const res = await fetch("/api/keys/toggle", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ key_id: keyId, is_active: newState })
+                });
+                const data = await res.json();
+                showToast(data.message);
+                await loadApiKeys();
+            } catch (err) {
+                showToast("خطا در تغییر وضعیت کلید", true);
+            }
+        }
+
+        async function regenerateSecretKey(keyId) {
+            if (!confirm("آیا مطمئن هستید که می‌خواهید Secret Key این ربات را تغییر دهید؟ ارتباط ربات‌های متصل تا زمان به‌روزرسانی کلید قطع خواهد شد.")) {
+                return;
+            }
+            try {
+                const res = await fetch("/api/keys/regenerate_secret", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ key_id: keyId })
+                });
+                const data = await res.json();
+                if (data.status === "success") {
+                    revealedSecrets[keyId] = true;
+                    showToast("Secret Key جدید با موفقیت صادر گردید.");
+                    await loadApiKeys();
+                }
+            } catch (err) {
+                showToast("خطا در صدور مجدد کلید", true);
+            }
+        }
+
+        async function revokeApiKey(keyId) {
+            if (!confirm("آیا از ابطال و حذف قطعی این کلید API اطمینان دارید؟")) {
+                return;
+            }
+            try {
+                const res = await fetch("/api/keys/revoke", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ key_id: keyId })
+                });
+                const data = await res.json();
+                showToast(data.message);
+                await loadApiKeys();
+            } catch (err) {
+                showToast("خطا در حذف کلید", true);
+            }
+        }
+
+        function copyTextToClipboard(text, btnElem) {
+            navigator.clipboard.writeText(text).then(() => {
+                showToast("در کلیپ‌بورد کپی شد: " + text.substring(0, 16) + "...");
+                if (btnElem) {
+                    const originalHtml = btnElem.innerHTML;
+                    btnElem.innerHTML = '<i class="bi bi-check2 text-success"></i>';
+                    setTimeout(() => { btnElem.innerHTML = originalHtml; }, 1500);
+                }
+            }).catch(() => {
+                prompt("کلید جهت کپی دستی:", text);
+            });
+        }
+    </script>
+</body>
+</html>

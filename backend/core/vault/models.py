@@ -1,0 +1,182 @@
+"""SQL Database Models for Multi-Tenant User Categorization and Encrypted Exchange Credentials."""
+
+import datetime
+from sqlalchemy import (
+    Column, String, Boolean, DateTime, Integer, Text, ForeignKey,
+    UniqueConstraint, Index
+)
+from sqlalchemy.orm import relationship
+from core.vault.database import Base
+
+
+def get_utc_now():
+    """Returns timezone-aware UTC datetime."""
+    return datetime.datetime.now(datetime.timezone.utc)
+
+
+class User(Base):
+    """User account model partitioned by registration method (Email, Google SSO, One-Click)."""
+    __tablename__ = "users"
+
+    id = Column(String(64), primary_key=True, index=True, doc="Unique user identifier, e.g. usr_1002 or Google UID")
+    email = Column(String(255), unique=True, index=True, nullable=False)
+    auth_provider = Column(String(50), default="email_manual", doc="google_sso | email_manual | one_click_google")
+    full_name = Column(String(255), nullable=True)
+    password_hash = Column(String(255), nullable=True)
+    role = Column(String(20), default="user", doc="user | admin")
+    is_verified = Column(Boolean, default=False)
+    is_active = Column(Boolean, default=True)
+    created_at = Column(DateTime(timezone=True), default=get_utc_now)
+    updated_at = Column(DateTime(timezone=True), default=get_utc_now, onupdate=get_utc_now)
+
+    # Relationships
+    credentials = relationship("UserExchangeCredential", back_populates="user", cascade="all, delete-orphan")
+    audit_logs = relationship("VaultAuditLog", back_populates="user", cascade="all, delete-orphan")
+    subscriptions = relationship("Subscription", back_populates="user", cascade="all, delete-orphan")
+    trading_settings = relationship("UserTradingSettings", back_populates="user", cascade="all, delete-orphan")
+    support_messages = relationship("SupportMessage", back_populates="user", cascade="all, delete-orphan")
+
+
+class UserExchangeCredential(Base):
+    """Encrypted API Key & Secret Key binding for a specific user and exchange."""
+    __tablename__ = "user_exchange_credentials"
+
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    user_id = Column(String(64), ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    exchange_id = Column(String(50), nullable=False, index=True, doc="one of the 18 supported exchanges")
+    
+    # Encrypted fields (AES-256 Fernet ciphertext)
+    encrypted_api_key = Column(Text, nullable=False)
+    encrypted_secret_key = Column(Text, nullable=False)
+    encrypted_passphrase = Column(Text, nullable=True)
+    additional_headers_json = Column(Text, nullable=True)
+    
+    # Metadata
+    label = Column(String(100), default="Primary", doc="Nickname or sub-account identifier")
+    testnet = Column(Boolean, default=False)
+    is_active = Column(Boolean, default=True)
+    last_verified_at = Column(DateTime(timezone=True), nullable=True)
+    created_at = Column(DateTime(timezone=True), default=get_utc_now)
+    updated_at = Column(DateTime(timezone=True), default=get_utc_now, onupdate=get_utc_now)
+
+    # Relationship
+    user = relationship("User", back_populates="credentials")
+
+    __table_args__ = (
+        UniqueConstraint("user_id", "exchange_id", "label", name="uq_user_exchange_label"),
+        Index("idx_user_exchange", "user_id", "exchange_id"),
+    )
+
+
+class VaultAuditLog(Base):
+    """Audit trail for security logging of credential operations."""
+    __tablename__ = "vault_audit_logs"
+
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    user_id = Column(String(64), ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    exchange_id = Column(String(50), nullable=True)
+    action = Column(String(50), nullable=False, doc="CREATE | UPDATE | DELETE | VERIFY | EXECUTE")
+    ip_address = Column(String(45), nullable=True)
+    details = Column(Text, nullable=True)
+    timestamp = Column(DateTime(timezone=True), default=get_utc_now, index=True)
+
+    user = relationship("User", back_populates="audit_logs")
+
+
+class EmailOtp(Base):
+    """One-Time Password for email verification and manual registration."""
+    __tablename__ = "email_otps"
+
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    email = Column(String(255), index=True, nullable=False)
+    code = Column(String(10), nullable=False)
+    is_verified = Column(Boolean, default=False)
+    expires_at = Column(DateTime(timezone=True), nullable=False)
+    created_at = Column(DateTime(timezone=True), default=get_utc_now)
+
+
+class Subscription(Base):
+    """User trading signal and bot subscription records with live countdown."""
+    __tablename__ = "subscriptions"
+
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    user_id = Column(String(64), ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    plan_code = Column(String(20), nullable=False, doc="1w | 1m | 3m | 6m | 1y")
+    plan_title = Column(String(100), nullable=False)
+    has_bot_addon = Column(Boolean, default=False)
+    price_usdt = Column(String(30), default="0.0")
+    price_toman = Column(Integer, default=0)
+    payment_method = Column(String(50), default="crypto_usdt", doc="crypto_usdt | bazaar | myket | iranapps")
+    tx_hash = Column(String(255), nullable=True, index=True)
+    payment_status = Column(String(50), default="active", doc="active | pending | expired")
+    starts_at = Column(DateTime(timezone=True), default=get_utc_now, nullable=False)
+    expires_at = Column(DateTime(timezone=True), nullable=False)
+    created_at = Column(DateTime(timezone=True), default=get_utc_now)
+
+    user = relationship("User", back_populates="subscriptions")
+
+
+class PricingPlan(Base):
+    """Configurable subscription pricing tiers for signals and auto-trader addon."""
+    __tablename__ = "pricing_plans"
+
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    code = Column(String(20), unique=True, nullable=False)  # 1w, 1m, 3m, 6m, 1y
+    title_fa = Column(String(100), nullable=False)
+    duration_days = Column(Integer, nullable=False)
+    base_price_toman = Column(Integer, nullable=False)
+    base_price_usdt = Column(Integer, nullable=False)
+    bot_addon_price_toman = Column(Integer, nullable=False)
+    bot_addon_price_usdt = Column(Integer, nullable=False)
+    discount_label = Column(String(50), nullable=True)
+    is_popular = Column(Boolean, default=False)
+    is_active = Column(Boolean, default=True)
+
+
+class UserTradingSettings(Base):
+    """User-specific risk and auto-execution configuration."""
+    __tablename__ = "user_trading_settings"
+
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    user_id = Column(String(64), ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    exchange_id = Column(String(50), nullable=False, default="nobitex")
+    bot_enabled = Column(Boolean, default=False)
+    capital_allocation_pct = Column(Integer, default=1, doc="1 to 100 percent per trade")
+    market_type = Column(String(20), default="futures", doc="futures | spot")
+    auto_convert_to_usdt = Column(Boolean, default=True)
+    updated_at = Column(DateTime(timezone=True), default=get_utc_now, onupdate=get_utc_now)
+
+    user = relationship("User", back_populates="trading_settings")
+
+    __table_args__ = (
+        UniqueConstraint("user_id", "exchange_id", name="uq_user_trading_settings"),
+    )
+
+
+class SupportMessage(Base):
+    """User inquiries and tickets directed to support@ibo-ts.com."""
+    __tablename__ = "support_messages"
+
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    user_id = Column(String(64), ForeignKey("users.id", ondelete="SET NULL"), nullable=True, index=True)
+    sender_email = Column(String(255), nullable=False)
+    sender_name = Column(String(255), nullable=True)
+    subject = Column(String(255), nullable=False)
+    message = Column(Text, nullable=False)
+    status = Column(String(50), default="unread", doc="unread | replied | closed")
+    reply_text = Column(Text, nullable=True)
+    created_at = Column(DateTime(timezone=True), default=get_utc_now)
+
+    user = relationship("User", back_populates="support_messages")
+
+
+class PushSubscription(Base):
+    """Browser PWA & Mobile push notification subscriptions."""
+    __tablename__ = "push_subscriptions"
+
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    user_id = Column(String(64), nullable=True, index=True)
+    endpoint = Column(Text, nullable=False)
+    p256dh = Column(Text, nullable=True)
+    auth = Column(Text, nullable=True)
+    created_at = Column(DateTime(timezone=True), default=get_utc_now)

@@ -1,0 +1,83 @@
+version: "3.9"
+
+# ==============================================================
+# IBO-TS Full Stack — Docker Compose
+# Run: docker compose up -d
+# ==============================================================
+
+services:
+
+  # ─── Main Backend (FastAPI) ───────────────────────────────
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: ibo-ts-backend
+    restart: unless-stopped
+    ports:
+      - "3001:3001"
+    env_file:
+      - ./backend/.env
+    volumes:
+      - ./data:/app/data                          # SQLite DB persistence
+      - ./backend/static:/app/static:ro          # Static files (frontend)
+      - scanner_signals:/app/scanner_data:ro     # Read scanner output
+    networks:
+      - ibo-net
+    depends_on:
+      - scanner
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3001/"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+
+  # ─── Bitunix Scanner (Flask) ──────────────────────────────
+  scanner:
+    build:
+      context: ./scanner
+      dockerfile: Dockerfile
+    container_name: ibo-ts-scanner
+    restart: unless-stopped
+    ports:
+      - "5500:5500"
+    env_file:
+      - ./scanner/.env
+    volumes:
+      - scanner_signals:/app/data                # Share signals with backend
+      - ./scanner/smart_analyzer_config.json:/app/smart_analyzer_config.json
+    networks:
+      - ibo-net
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:5500/api/status"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+
+  # ─── Nginx Reverse Proxy ──────────────────────────────────
+  nginx:
+    image: nginx:1.25-alpine
+    container_name: ibo-ts-nginx
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./nginx/ssl:/etc/nginx/ssl:ro             # Put your SSL certs here
+      - ./backend/static:/var/www/static:ro
+    networks:
+      - ibo-net
+    depends_on:
+      - backend
+      - scanner
+
+volumes:
+  scanner_signals:
+    driver: local
+
+networks:
+  ibo-net:
+    driver: bridge

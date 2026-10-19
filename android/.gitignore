@@ -1,0 +1,12 @@
+*.iml
+.gradle/
+local.properties
+.idea/
+.DS_Store
+build/
+captures/
+*.jks
+*.keystore
+keystore/*.jks
+keystore/*.keystore
+# GitHub Actions will inject keystore via secret

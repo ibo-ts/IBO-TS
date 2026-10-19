@@ -1,0 +1,99 @@
+"""Encrypted Credential Vault — FIXED: All endpoints now require authentication."""
+
+from fastapi import APIRouter, HTTPException, Depends, Body, Path, Query
+from pydantic import BaseModel, Field
+from typing import Optional, Dict
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from core.models import ApiResponse
+from core.vault.database import get_db
+from core.vault.service import VaultService
+from core.vault.models import User
+from core.exceptions import ExchangeError
+from api.routes.auth_routes import get_current_user
+
+router = APIRouter(prefix="/api/v1/vault", tags=["Multi-Tenant Credential Vault"])
+
+
+class SaveCredentialRequest(BaseModel):
+    exchange_id: str = Field(..., description="e.g. binance, nobitex, bybit")
+    api_key: str
+    secret_key: str
+    passphrase: Optional[str] = None
+    label: str = "Primary"
+    testnet: bool = False
+    additional_headers: Optional[Dict[str, str]] = Field(default_factory=dict)
+
+
+@router.post("/credentials", response_model=ApiResponse)
+async def save_exchange_credentials(
+    req: SaveCredentialRequest = Body(...),
+    current_user: User = Depends(get_current_user),   # FIXED: auth required
+    db: AsyncSession = Depends(get_db)
+):
+    try:
+        res = await VaultService.save_or_replace_credential(
+            session=db, user_id=current_user.id,
+            exchange_id=req.exchange_id, api_key=req.api_key,
+            secret_key=req.secret_key, passphrase=req.passphrase,
+            label=req.label, testnet=req.testnet,
+            additional_headers=req.additional_headers
+        )
+        return ApiResponse(success=True, data=res,
+                           message=f"اطلاعات اتصال {req.exchange_id} ذخیره شد.")
+    except ExchangeError as e:
+        raise HTTPException(status_code=e.status_code or 400, detail=e.to_dict())
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@router.get("/credentials", response_model=ApiResponse)
+async def list_my_credentials(
+    current_user: User = Depends(get_current_user),   # FIXED: user can only see own creds
+    db: AsyncSession = Depends(get_db)
+):
+    try:
+        creds = await VaultService.list_user_credentials(session=db, user_id=current_user.id)
+        return ApiResponse(success=True, data=creds,
+                           message=f"{len(creds)} اتصال صرافی پیدا شد.")
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@router.delete("/credentials/{exchange_id}", response_model=ApiResponse)
+async def delete_exchange_credentials(
+    exchange_id: str = Path(...),
+    label: str = Query("Primary"),
+    current_user: User = Depends(get_current_user),   # FIXED: auth required
+    db: AsyncSession = Depends(get_db)
+):
+    try:
+        success = await VaultService.delete_credential(
+            session=db, user_id=current_user.id,
+            exchange_id=exchange_id, label=label
+        )
+        return ApiResponse(success=success,
+                           data={"deleted": success, "exchange_id": exchange_id},
+                           message="اطلاعات اتصال حذف شد." if success else "اتصال پیدا نشد.")
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@router.post("/credentials/{exchange_id}/verify", response_model=ApiResponse)
+async def verify_exchange_credentials(
+    exchange_id: str = Path(...),
+    label: str = Query("Primary"),
+    current_user: User = Depends(get_current_user),   # FIXED: auth required
+    db: AsyncSession = Depends(get_db)
+):
+    try:
+        res = await VaultService.test_and_verify_credential(
+            session=db, user_id=current_user.id,
+            exchange_id=exchange_id, label=label
+        )
+        return ApiResponse(success=True, data=res,
+                           message=f"اتصال به {exchange_id} تایید شد.")
+    except ExchangeError as e:
+        raise HTTPException(status_code=e.status_code or 400, detail=e.to_dict())
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))

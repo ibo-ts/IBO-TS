@@ -1,0 +1,141 @@
+"""WebSocket Real-Time Streaming Server for User Portfolio and Live Trade Feeds."""
+
+import asyncio
+import json
+from fastapi import APIRouter, WebSocket, WebSocketDisconnect, Query
+from typing import Optional, Dict, Set
+
+from core.vault.database import AsyncSessionLocal
+from core.central.portfolio_service import PortfolioService
+
+router = APIRouter(tags=["WebSocket Real-Time Portfolio Streaming"])
+
+
+class ConnectionManager:
+    """Manages active WebSocket subscribers."""
+
+    def __init__(self):
+        self.active_connections: Dict[str, Set[WebSocket]] = {}
+
+    async def connect(self, user_id: str, websocket: WebSocket):
+        await websocket.accept()
+        if user_id not in self.active_connections:
+            self.active_connections[user_id] = set()
+        self.active_connections[user_id].add(websocket)
+
+    def disconnect(self, user_id: str, websocket: WebSocket):
+        if user_id in self.active_connections:
+            self.active_connections[user_id].discard(websocket)
+            if not self.active_connections[user_id]:
+                del self.active_connections[user_id]
+
+    async def broadcast_to_user(self, user_id: str, message: dict):
+        if user_id in self.active_connections:
+            payload = json.dumps(message)
+            dead_connections = []
+            for connection in self.active_connections[user_id]:
+                try:
+                    await connection.send_text(payload)
+                except Exception:
+                    dead_connections.append(connection)
+            for dead in dead_connections:
+                self.disconnect(user_id, dead)
+
+
+manager = ConnectionManager()
+
+
+@router.websocket("/ws/portfolio/{user_id}")
+async def websocket_portfolio_stream(
+    websocket: WebSocket,
+    user_id: str,
+    exchange_id: Optional[str] = None
+):
+    """
+    Real-time continuous WebSocket stream of a user's portfolio state.
+    Periodically emits Net Asset Value (NAV), balances, active positions, and unrealized PnL.
+    Accepts client actions: 'refresh', 'ping', 'set_interval'.
+    """
+    await manager.connect(user_id, websocket)
+    interval = 3.0  # default stream cadence in seconds
+
+    async def push_portfolio_loop():
+        while True:
+            try:
+                async with AsyncSessionLocal() as session:
+                    summary = await PortfolioService.get_user_portfolio_summary(
+                        session=session,
+                        user_id=user_id,
+                        exchange_id=exchange_id
+                    )
+                    await websocket.send_text(json.dumps({
+                        "event": "portfolio_update",
+                        "user_id": user_id,
+                        "data": summary
+                    }))
+                await asyncio.sleep(interval)
+            except asyncio.CancelledError:
+                break
+            except Exception as e:
+                try:
+                    await websocket.send_text(json.dumps({
+                        "event": "error",
+                        "error": str(e)
+                    }))
+                except Exception:
+                    break
+                await asyncio.sleep(interval)
+
+    push_task = asyncio.create_task(push_portfolio_loop())
+
+    try:
+        while True:
+            data_text = await websocket.receive_text()
+            try:
+                cmd = json.loads(data_text)
+                action = cmd.get("action")
+                if action == "ping":
+                    await websocket.send_text(json.dumps({"event": "pong", "timestamp": int(asyncio.get_event_loop().time() * 1000)}))
+                elif action == "set_interval":
+                    interval = max(1.0, float(cmd.get("interval_seconds", 3.0)))
+                    await websocket.send_text(json.dumps({"event": "interval_updated", "interval_seconds": interval}))
+                elif action == "refresh":
+                    async with AsyncSessionLocal() as session:
+                        summary = await PortfolioService.get_user_portfolio_summary(
+                            session=session,
+                            user_id=user_id,
+                            exchange_id=exchange_id
+                        )
+                        await websocket.send_text(json.dumps({
+                            "event": "portfolio_update",
+                            "user_id": user_id,
+                            "data": summary
+                        }))
+            except Exception:
+                pass
+    except WebSocketDisconnect:
+        manager.disconnect(user_id, websocket)
+        push_task.cancel()
+    except Exception:
+        manager.disconnect(user_id, websocket)
+        push_task.cancel()
+
+
+@router.websocket("/ws/central")
+async def websocket_central_events(websocket: WebSocket):
+    """Inter-service WebSocket broadcast bus for central servers."""
+    await websocket.accept()
+    try:
+        await websocket.send_text(json.dumps({
+            "event": "connected",
+            "message": "IBO-TS Central Inter-Service Event Bus Connected"
+        }))
+        while True:
+            msg = await websocket.receive_text()
+            # Echo or broadcast back
+            await websocket.send_text(json.dumps({
+                "event": "ack",
+                "received": msg
+            }))
+    except WebSocketDisconnect:
+        pass

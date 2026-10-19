@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>⚡ Bitunix Futures Multi-TF Confluence & Equity Dashboard ⚡</title>
+    
+    <!-- Bootstrap 5.3.3 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <!-- Google Fonts: Outfit & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Chart.js 4.4 -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    
+    <!-- Custom Stylesheet -->
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+
+    <!-- Top Navigation & Live Market Ticker -->
+    <nav class="navbar navbar-expand-lg glass-nav sticky-top py-2 px-3">
+        <div class="container-fluid">
+            <a class="navbar-brand d-flex align-items-center gap-2" href="#">
+                <span class="brand-icon">⚡</span>
+                <div>
+                    <div class="brand-title">BITUNIX CONFLUENCE PRO</div>
+                    <div class="brand-subtitle">Bollinger Tip & Multi-TF 100% Sazegari Engine</div>
+                </div>
+            </a>
+            
+            <!-- Live Status & Telemetry Badge -->
+            <div class="d-flex align-items-center gap-3 ms-auto">
+                <div class="scanner-live-badge d-flex align-items-center gap-2 px-3 py-1 rounded-pill">
+                    <span class="pulse-dot active" id="scannerPulse"></span>
+                    <span class="fw-bold" id="scannerStatusText">SCANNING</span>
+                    <span class="text-muted small">| Dore #<span id="cycleCount" class="text-info">0</span></span>
+                    <span class="text-muted small">| <span id="elapsedTime">00:00</span></span>
+                </div>
+                
+                <div class="current-coin-badge d-none d-md-flex align-items-center gap-2 px-3 py-1 rounded-pill">
+                    <i class="bi bi-radar text-warning"></i>
+                    <span class="text-muted small">Coin:</span>
+                    <span class="fw-bold text-warning" id="liveScanSymbol">INITIALIZING</span>
+                    <span class="fw-bold" id="liveScanPrice">0.00</span>
+                    <span class="badge" id="liveScanChg">0.0%</span>
+                </div>
+
+                <div class="btn-group">
+                    <button class="btn btn-sm btn-outline-success" id="btnStartScanner" onclick="controlScanner('start')">
+                        <i class="bi bi-play-fill"></i> Start
+                    </button>
+                    <button class="btn btn-sm btn-outline-danger" id="btnStopScanner" onclick="controlScanner('stop')">
+                        <i class="bi bi-pause-fill"></i> Stop
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Container -->
+    <div class="container-fluid px-4 py-3">
+
+        <!-- Nav Tabs Navigation -->
+        <ul class="nav nav-pills glass-tabs mb-4 p-1 rounded-4 gap-1" id="mainDashboardTabs" role="tablist">
+            <li class="nav-item" role="presentation">
+                <button class="nav-link active d-flex align-items-center gap-2" id="tab-dashboard-btn" data-bs-toggle="pill" data-bs-target="#tab-dashboard" type="button" role="tab">
+                    <i class="bi bi-graph-up-arrow text-success"></i>
+                    <span>Live Dashboard & Equity Curve</span>
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link d-flex align-items-center gap-2" id="tab-precision-btn" data-bs-toggle="pill" data-bs-target="#tab-precision" type="button" role="tab">
+                    <i class="bi bi-bullseye text-info"></i>
+                    <span>Timeframe Precision Scorecard</span>
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link d-flex align-items-center gap-2" id="tab-confluence-btn" data-bs-toggle="pill" data-bs-target="#tab-confluence" type="button" role="tab">
+                    <i class="bi bi-gem text-warning"></i>
+                    <span>Barayand & Confluence Matrix</span>
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link d-flex align-items-center gap-2" id="tab-history-btn" data-bs-toggle="pill" data-bs-target="#tab-history" type="button" role="tab">
+                    <i class="bi bi-journal-text text-primary"></i>
+                    <span>Trade Journal & History</span>
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link d-flex align-items-center gap-2" id="tab-settings-btn" data-bs-toggle="pill" data-bs-target="#tab-settings" type="button" role="tab">
+                    <i class="bi bi-gear text-secondary"></i>
+                    <span>Options & Settings</span>
+                </button>
+            </li>
+        </ul>
+
+        <!-- Tab Contents -->
+        <div class="tab-content" id="mainTabsContent">
+
+            <!-- ========================================== -->
+            <!-- TAB 1: LIVE DASHBOARD & EQUITY CURVE       -->
+            <!-- ========================================== -->
+            <div class="tab-pane fade show active" id="tab-dashboard" role="tabpanel">
+
+                <!-- KPI Metric Cards Grid -->
+                <div class="row g-3 mb-4">
+                    <!-- Net Cumulative PnL -->
+                    <div class="col-12 col-sm-6 col-xl-3">
+                        <div class="glass-card kpi-card p-3">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <span class="kpi-title">NET CUMULATIVE PNL</span>
+                                <span class="kpi-icon bg-success-subtle text-success"><i class="bi bi-cash-stack"></i></span>
+                            </div>
+                            <div class="kpi-value" id="kpiNetPnl">+0.00%</div>
+                            <div class="kpi-subtext text-muted small">
+                                Fixed TP: <span class="text-success fw-bold" id="kpiTpVal">+1.0%</span> | SL: <span class="text-danger fw-bold" id="kpiSlVal">-1.0%</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Win Rate % -->
+                    <div class="col-12 col-sm-6 col-xl-3">
+                        <div class="glass-card kpi-card p-3">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <span class="kpi-title">OVERALL WIN RATE</span>
+                                <span class="kpi-icon bg-warning-subtle text-warning"><i class="bi bi-trophy"></i></span>
+                            </div>
+                            <div class="kpi-value text-warning" id="kpiWinRate">0.0%</div>
+                            <div class="kpi-subtext text-muted small">
+                                <span class="text-success" id="kpiWinsCount">✔ 0 Wins</span> / <span class="text-danger" id="kpiLossesCount">✖ 0 Losses</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Active Open Signals -->
+                    <div class="col-12 col-sm-6 col-xl-3">
+                        <div class="glass-card kpi-card p-3">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <span class="kpi-title">ACTIVE POSITIONS</span>
+                                <span class="kpi-icon bg-info-subtle text-info"><i class="bi bi-activity"></i></span>
+                            </div>
+                            <div class="kpi-value text-info" id="kpiActiveCount">0 Active</div>
+                            <div class="kpi-subtext text-muted small">
+                                Real-Time Floating PnL Monitoring
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Hardware & Concurrency Status -->
+                    <div class="col-12 col-sm-6 col-xl-3">
+                        <div class="glass-card kpi-card p-3">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <span class="kpi-title">HARDWARE CONCURRENCY</span>
+                                <span class="kpi-icon bg-purple-subtle text-purple"><i class="bi bi-cpu"></i></span>
+                            </div>
+                            <div class="kpi-value text-purple" id="kpiHardwareThreads">16 Threads</div>
+                            <div class="kpi-subtext text-muted small">
+                                <span id="kpiCpuCores">4 Cores</span> | Multi-threaded High-Speed Engine
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Interactive Equity Growth Curve Section -->
+                <div class="row g-3 mb-4">
+                    <div class="col-12 col-lg-8">
+                        <div class="glass-card p-4 h-100">
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <div>
+                                    <h5 class="fw-bold mb-1 d-flex align-items-center gap-2">
+                                        <i class="bi bi-graph-up text-success"></i>
+                                        CUMULATIVE PNL & EQUITY GROWTH TRAJECTORY
+                                    </h5>
+                                    <p class="text-muted small mb-0">
+                                        📈 <span class="text-success fw-bold">Green Bullish Jumps (+1% TP)</span> vs 📉 <span class="text-danger fw-bold">Red Bearish Dips (-1% SL)</span>
+                                    </p>
+                                </div>
+                                <div class="badge bg-dark-subtle border border-secondary px-3 py-2">
+                                    Total Trades: <span class="text-warning fw-bold" id="chartTotalTrades">0</span>
+                                </div>
+                            </div>
+
+                            <div class="chart-container position-relative" style="height: 330px;">
+                                <canvas id="equityCurveChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Win/Loss Ratio Doughnut & Summary -->
+                    <div class="col-12 col-lg-4">
+                        <div class="glass-card p-4 h-100 d-flex flex-column justify-content-between">
+                            <h5 class="fw-bold mb-3 d-flex align-items-center gap-2">
+                                <i class="bi bi-pie-chart text-warning"></i>
+                                WIN / LOSS DISTRIBUTION
+                            </h5>
+                            
+                            <div class="position-relative d-flex justify-content-center align-items-center" style="height: 220px;">
+                                <canvas id="winLossDoughnut"></canvas>
+                                <div class="doughnut-center-label text-center">
+                                    <div class="display-6 fw-bold" id="doughnutWinRate">0%</div>
+                                    <div class="text-muted small">Win Rate</div>
+                                </div>
+                            </div>
+
+                            <div class="row text-center mt-3 pt-3 border-top border-secondary-subtle">
+                                <div class="col-6">
+                                    <div class="text-success fw-bold fs-5" id="sumWinsCount">0</div>
+                                    <div class="text-muted small">TP (+1.0%) Wins</div>
+                                </div>
+                                <div class="col-6">
+                                    <div class="text-danger fw-bold fs-5" id="sumLossesCount">0</div>
+                                    <div class="text-muted small">SL (-1.0%) Losses</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Live Active Positions Table -->
+                <div class="glass-card p-4 mb-4">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5 class="fw-bold mb-0 d-flex align-items-center gap-2">
+                            <span class="pulse-light-green"></span>
+                            LIVE ACTIVE SIGNALS & FLOATING PNL
+                        </h5>
+                        <span class="badge bg-info-subtle text-info px-3 py-2" id="activeBadgeCount">0 Active Signals</span>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table class="table table-dark table-hover align-middle custom-table mb-0" id="activePositionsTable">
+                            <thead>
+                                <tr>
+                                    <th class="text-center">Light</th>
+                                    <th>Symbol</th>
+                                    <th class="text-center">Direction</th>
+                                    <th class="text-center">TF</th>
+                                    <th class="text-center">Floating PnL %</th>
+                                    <th class="text-end">Entry Price</th>
+                                    <th class="text-end">Live Price</th>
+                                    <th class="text-end text-success">Target (TP +1%)</th>
+                                    <th class="text-end text-danger">Stop (SL -1%)</th>
+                                    <th class="text-center">Synergy Grade</th>
+                                    <th class="text-center">Duration</th>
+                                </tr>
+                            </thead>
+                            <tbody id="activePositionsTbody">
+                                <tr>
+                                    <td colspan="11" class="text-center py-4 text-muted">
+                                        <i class="bi bi-hourglass-split me-2"></i> Scanning markets for 100% Sazegar & High-Harmony triggers...
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- ========================================== -->
+            <!-- TAB 2: TIMEFRAME PRECISION SCORECARD       -->
+            <!-- ========================================== -->
+            <div class="tab-pane fade" id="tab-precision" role="tabpanel">
+                <div class="glass-card p-4 mb-4">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <div>
+                            <h5 class="fw-bold mb-1 d-flex align-items-center gap-2">
+                                <i class="bi bi-bullseye text-info"></i>
+                                TIMEFRAME PRECISION & SAZEGARI SCORECARD
+                            </h5>
+                            <p class="text-muted small mb-0">Rade-bandi-e Deghat va Sazegari-e har 12 Timeframe (1m ta 1d)</p>
+                        </div>
+                        <span class="badge bg-success-subtle text-success px-3 py-2">Fixed 1% TP / 1% SL</span>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table class="table table-dark table-hover align-middle custom-table mb-0">
+                            <thead>
+                                <tr>
+                                    <th class="text-center">Timeframe</th>
+                                    <th class="text-center">Total Signals</th>
+                                    <th class="text-center text-success">TP (+1%)</th>
+                                    <th class="text-center text-danger">SL (-1%)</th>
+                                    <th class="text-center text-warning">Win Rate (%)</th>
+                                    <th class="text-center">Net PnL %</th>
+                                    <th class="text-center text-magenta">100% Sazegar WinRate</th>
+                                    <th class="text-center">Precision Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="timeframePrecisionTbody">
+                                <tr>
+                                    <td colspan="8" class="text-center py-4 text-muted">
+                                        <i class="bi bi-arrow-repeat spin me-2"></i> Mohasebeye deghat-e timeframe-ha...
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Visual Bar Chart for Timeframe Win Rates -->
+                <div class="glass-card p-4">
+                    <h5 class="fw-bold mb-3 d-flex align-items-center gap-2">
+                        <i class="bi bi-bar-chart-fill text-warning"></i>
+                        WIN RATE COMPARISON ACROSS TIMEFRAMES
+                    </h5>
+                    <div class="chart-container" style="height: 280px;">
+                        <canvas id="timeframeBarChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ========================================== -->
+            <!-- TAB 3: BARAYAND & CONFLUENCE MATRIX        -->
+            <!-- ========================================== -->
+            <div class="tab-pane fade" id="tab-confluence" role="tabpanel">
+                <div class="glass-card p-4">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <div>
+                            <h5 class="fw-bold mb-1 d-flex align-items-center gap-2">
+                                <i class="bi bi-gem text-warning"></i>
+                                MULTI-TIMEFRAME BARAYAND & SYNERGY MATRIX
+                            </h5>
+                            <p class="text-muted small mb-0">Live vector momentum & 100% Sazegari detection across top volatile pairs</p>
+                        </div>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table class="table table-dark table-hover align-middle custom-table mb-0">
+                            <thead>
+                                <tr>
+                                    <th class="text-center">Synergy Grade</th>
+                                    <th>Symbol</th>
+                                    <th class="text-end">Price</th>
+                                    <th class="text-center">24h Change</th>
+                                    <th class="text-center">Dominant Jahat</th>
+                                    <th class="text-center" style="width: 180px;">Confluence Score</th>
+                                    <th class="text-center">Trigger TFs (Nook Shekasteh)</th>
+                                    <th class="text-center">Confirm Trend TFs</th>
+                                    <th class="text-center">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="confluenceMatrixTbody">
+                                <tr>
+                                    <td colspan="9" class="text-center py-4 text-muted">
+                                        <i class="bi bi-hourglass-split me-2"></i> Analyzing market confluences...
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ========================================== -->
+            <!-- TAB 4: TRADE JOURNAL & HISTORY             -->
+            <!-- ========================================== -->
+            <div class="tab-pane fade" id="tab-history" role="tabpanel">
+                <div class="glass-card p-4">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+                        <div>
+                            <h5 class="fw-bold mb-1 d-flex align-items-center gap-2">
+                                <i class="bi bi-journal-check text-primary"></i>
+                                TRADE JOURNAL & PERFORMANCE LOG
+                            </h5>
+                            <p class="text-muted small mb-0">Detailed list of all executed paper trades with timestamps and outcomes</p>
+                        </div>
+                        
+                        <div class="d-flex align-items-center gap-2">
+                            <input type="text" class="form-control form-control-sm bg-dark text-white border-secondary" id="searchTradeInput" placeholder="🔍 Search Symbol..." onkeyup="filterTradesTable()">
+                            <select class="form-select form-select-sm bg-dark text-white border-secondary" id="filterOutcomeSelect" onchange="filterTradesTable()">
+                                <option value="ALL">All Outcomes</option>
+                                <option value="CLOSED_TP">Wins (TP +1%)</option>
+                                <option value="CLOSED_SL">Losses (SL -1%)</option>
+                            </select>
+                            <a href="/api/export/csv" class="btn btn-sm btn-outline-info text-nowrap">
+                                <i class="bi bi-download"></i> Export CSV
+                            </a>
+                        </div>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table class="table table-dark table-hover align-middle custom-table mb-0" id="tradesHistoryTable">
+                            <thead>
+                                <tr>
+                                    <th class="text-center">#</th>
+                                    <th>Symbol</th>
+                                    <th class="text-center">Direction</th>
+                                    <th class="text-center">TF</th>
+                                    <th class="text-center">Outcome</th>
+                                    <th class="text-center">PnL %</th>
+                                    <th class="text-end">Entry</th>
+                                    <th class="text-end">Exit</th>
+                                    <th class="text-center">Duration</th>
+                                    <th class="text-center">Exit Time</th>
+                                    <th>Reason / Strategy Notes</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tradesHistoryTbody">
+                                <tr>
+                                    <td colspan="11" class="text-center py-4 text-muted">
+                                        No trades recorded yet.
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ========================================== -->
+            <!-- TAB 5: OPTIONS & SETTINGS                  -->
+            <!-- ========================================== -->
+            <div class="tab-pane fade" id="tab-settings" role="tabpanel">
+                <div class="row g-4">
+                    <div class="col-12 col-lg-6">
+                        <div class="glass-card p-4">
+                            <h5 class="fw-bold mb-3 d-flex align-items-center gap-2">
+                                <i class="bi bi-sliders text-warning"></i>
+                                STRATEGY PARAMETERS (TP / SL)
+                            </h5>
+                            
+                            <div class="mb-3">
+                                <label class="form-label text-muted">Take Profit (TP) % Sabet:</label>
+                                <div class="input-group">
+                                    <input type="number" step="0.1" class="form-control bg-dark text-white border-secondary" id="inputTpPct" value="1.0">
+                                    <span class="input-group-text bg-dark-subtle border-secondary text-success fw-bold">%</span>
+                                </div>
+                                <div class="form-text text-muted">Fixed target percentage for each market (default 1.0%).</div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label text-muted">Stop Loss (SL) % Sabet:</label>
+                                <div class="input-group">
+                                    <input type="number" step="0.1" class="form-control bg-dark text-white border-secondary" id="inputSlPct" value="1.0">
+                                    <span class="input-group-text bg-dark-subtle border-secondary text-danger fw-bold">%</span>
+                                </div>
+                                <div class="form-text text-muted">Fixed stop loss percentage (default 1.0%).</div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label text-muted">Audio Alerts (Beeper):</label>
+                                <div class="form-check form-switch">
+                                    <input class="form-check-input" type="checkbox" id="switchSound" checked>
+                                    <label class="form-check-label text-white" for="switchSound">Play sound on TP / SL trigger</label>
+                                </div>
+                            </div>
+
+                            <button class="btn btn-primary px-4 mt-2" onclick="saveSettings()">
+                                <i class="bi bi-check2-circle"></i> Save Parameters
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="col-12 col-lg-6">
+                        <div class="glass-card p-4">
+                            <h5 class="fw-bold mb-3 d-flex align-items-center gap-2">
+                                <i class="bi bi-cpu text-info"></i>
+                                HARDWARE & CONCURRENCY SCALING
+                            </h5>
+
+                            <div class="mb-3">
+                                <label class="form-label text-muted">Active Multi-Threading Workers:</label>
+                                <div class="input-group">
+                                    <input type="number" class="form-control bg-dark text-white border-secondary" id="inputWorkers" value="16" min="4" max="64">
+                                    <span class="input-group-text bg-dark-subtle border-secondary text-info fw-bold">Threads</span>
+                                </div>
+                                <div class="form-text text-muted">Detected CPU Cores: 4. Optimized for fast parallel kline downloads.</div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label text-muted">Active Timeframes for Barayand:</label>
+                                <div class="d-flex flex-wrap gap-2" id="timeframeCheckboxes">
+                                    <span class="badge bg-secondary p-2">1m</span>
+                                    <span class="badge bg-secondary p-2">3m</span>
+                                    <span class="badge bg-secondary p-2">5m</span>
+                                    <span class="badge bg-secondary p-2">15m</span>
+                                    <span class="badge bg-secondary p-2">30m</span>
+                                    <span class="badge bg-secondary p-2">1h</span>
+                                    <span class="badge bg-secondary p-2">2h</span>
+                                    <span class="badge bg-secondary p-2">4h</span>
+                                    <span class="badge bg-secondary p-2">6h</span>
+                                    <span class="badge bg-secondary p-2">8h</span>
+                                    <span class="badge bg-secondary p-2">12h</span>
+                                    <span class="badge bg-secondary p-2">1d</span>
+                                </div>
+                            </div>
+
+                            <hr class="border-secondary my-4">
+
+                            <h6 class="text-danger fw-bold"><i class="bi bi-trash"></i> Reset & Danger Zone</h6>
+                            <button class="btn btn-outline-danger btn-sm" onclick="clearTradeHistory()">
+                                <i class="bi bi-trash3"></i> Clear Trade History Data
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Bootstrap 5.3.3 JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Custom Application JS -->
+    <script src="/static/js/app.js"></script>
+</body>
+</html>

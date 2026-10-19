@@ -1,0 +1,3 @@
+-keep class com.ibots.trading.** { *; }
+-keepattributes *Annotation*
+-dontwarn android.**

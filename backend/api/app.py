@@ -1,0 +1,151 @@
+"""FastAPI Application — FIXED:
+ - CORS restricted to specific origins (not *)
+ - Scanner dir shared via volume (docker-compose handled)
+ - Seed called on startup
+"""
+
+import os
+from pathlib import Path
+from contextlib import asynccontextmanager
+from fastapi import FastAPI, Request
+from fastapi.responses import JSONResponse, FileResponse
+from fastapi.staticfiles import StaticFiles
+from fastapi.middleware.cors import CORSMiddleware
+
+from core.config import settings
+from core.exceptions import ExchangeError
+from core.vault.database import init_db
+from core.vault.seed import seed_default_data
+from core.vault.database import async_session
+from api.routes import (
+    exchanges_info, market, account, trade_spot, trade_futures,
+    trade_otc, bot_connector, vault, central, websocket_stream,
+    auth_routes, trading_settings, subscription_routes,
+    signals_routes, support_routes, admin_routes, push_routes,
+    market_routes
+)
+
+BASE_DIR = Path(__file__).resolve().parent.parent
+STATIC_DIR = BASE_DIR / "static"
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    await init_db()
+    async with async_session() as session:
+        await seed_default_data(session)
+    yield
+
+
+app = FastAPI(
+    title="IBO-TS Multi-Exchange Backend Trading Engine",
+    version="2.1.0",
+    lifespan=lifespan,
+    docs_url="/docs",
+    redoc_url="/redoc",
+)
+
+# FIXED: CORS — restrict in production
+_allowed_origins = os.getenv(
+    "ALLOWED_ORIGINS",
+    "https://ibo-ts.com,https://www.ibo-ts.com,http://localhost:3001,http://localhost:5500"
+).split(",")
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=_allowed_origins,
+    allow_credentials=True,
+    allow_methods=["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+    allow_headers=["Authorization", "Content-Type", "Accept"],
+)
+
+# Routers
+app.include_router(auth_routes.router)
+app.include_router(market_routes.router)
+app.include_router(trading_settings.router)
+app.include_router(subscription_routes.router)
+app.include_router(signals_routes.router)
+app.include_router(support_routes.router)
+app.include_router(admin_routes.router)
+app.include_router(push_routes.router)
+app.include_router(exchanges_info.router)
+app.include_router(market.router)
+app.include_router(account.router)
+app.include_router(trade_spot.router)
+app.include_router(trade_futures.router)
+app.include_router(trade_otc.router)
+app.include_router(vault.router)
+app.include_router(central.router)
+app.include_router(websocket_stream.router)
+app.include_router(bot_connector.router)
+
+
+@app.exception_handler(ExchangeError)
+async def exchange_error_handler(request: Request, exc: ExchangeError):
+    return JSONResponse(status_code=exc.status_code or 400, content=exc.to_dict())
+
+
+@app.get("/manifest.json", include_in_schema=False)
+async def get_manifest():
+    p = STATIC_DIR / "manifest.json"
+    if p.exists():
+        return FileResponse(str(p), media_type="application/manifest+json",
+                            headers={"Cache-Control": "no-cache"})
+    return JSONResponse(status_code=404, content={"error": "Manifest not found"})
+
+
+@app.get("/sw.js", include_in_schema=False)
+async def get_service_worker():
+    p = STATIC_DIR / "sw.js"
+    if p.exists():
+        return FileResponse(str(p), media_type="application/javascript",
+                            headers={"Service-Worker-Allowed": "/", "Cache-Control": "no-cache"})
+    return JSONResponse(status_code=404, content={"error": "Service worker not found"})
+
+
+@app.get("/download/ibo-ts-trader.apk", include_in_schema=False)
+async def download_apk():
+    candidates = [
+        STATIC_DIR / "downloads" / "ibo-ts-trader.apk",
+        BASE_DIR.parent / "android" / "ibo-ts-trader.apk",
+    ]
+    for c in candidates:
+        if c.exists():
+            return FileResponse(str(c), media_type="application/vnd.android.package-archive",
+                                filename="ibo-ts-trader.apk")
+    return JSONResponse(status_code=404, content={"error": "APK در حال آماده‌سازی است."})
+
+
+if STATIC_DIR.exists():
+    app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
+
+
+@app.get("/", include_in_schema=False)
+async def root(request: Request):
+    host = request.headers.get("host", "").lower()
+    accept = request.headers.get("accept", "").lower()
+    if host.startswith("api.") or ("application/json" in accept and "text/html" not in accept):
+        return {"engine": "IBO-TS", "status": "online", "version": "2.1.0",
+                "docs": "/docs", "exchanges": 18}
+    idx = STATIC_DIR / "index.html"
+    if idx.exists():
+        return FileResponse(str(idx), media_type="text/html; charset=utf-8")
+    return {"engine": "IBO-TS", "status": "online"}
+
+
+@app.exception_handler(404)
+async def handler_404(request: Request, exc):
+    if "text/html" in request.headers.get("accept", ""):
+        p = STATIC_DIR / "404.html"
+        if p.exists():
+            return FileResponse(str(p), status_code=404)
+    return JSONResponse(status_code=404, content={"error": "Not Found"})
+
+
+@app.exception_handler(500)
+async def handler_500(request: Request, exc):
+    if "text/html" in request.headers.get("accept", ""):
+        p = STATIC_DIR / "500.html"
+        if p.exists():
+            return FileResponse(str(p), status_code=500)
+    return JSONResponse(status_code=500, content={"error": "Internal Server Error"})

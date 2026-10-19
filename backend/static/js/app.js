@@ -1,0 +1,1216 @@
+/**
+ * IBO-TS QUANTITATIVE TRADING PLATFORM
+ * Core Frontend Client Engine v2.5.0
+ * Pure Vanilla JS, Google Identity Services, Live USDT/TMN Converter & Multi-Exchange Vault
+ */
+
+const state = {
+  token: localStorage.getItem('ibots_token') || null,
+  user: null,
+  subscription: null,
+  usdtTomanRate: 263300,
+  usdtTimerSeconds: 60,
+  usdtTimerInterval: null,
+  botAddonActive: false,
+  currentTimeframe: 'all',
+  pnlData: null,
+  exchangeBalances: {},
+  pricingPlans: [
+    { code: '1w', title: 'اشتراک هفتگی پایه', days: 7, baseUsdt: 29, addonUsdt: 15, tag: 'شروع سریع', icon: 'bi-lightning-charge' },
+    { code: '1m', title: 'اشتراک ۱ ماهه طلایی VIP', days: 30, baseUsdt: 89, addonUsdt: 38, tag: 'محبوب‌ترین تریدرها', popular: true, icon: 'bi-gem', isVip: true },
+    { code: '3m', title: 'اشتراک ۳ ماهه کوانتوم', days: 90, baseUsdt: 225, addonUsdt: 90, tag: '15% تخفیف', icon: 'bi-stars' },
+    { code: '6m', title: 'اشتراک ۶ ماهه الماس دایموند', days: 180, baseUsdt: 400, addonUsdt: 150, tag: '25% تخفیف', icon: 'bi-diamond-fill', isDiamond: true },
+    { code: '1y', title: 'اشتراک سالانه صندوق‌های سرمایه‌گذاری و ولث', days: 365, baseUsdt: 680, addonUsdt: 240, tag: '40% تخفیف طلایی', icon: 'bi-bank2' }
+  ]
+};
+
+// ==================== INITIALIZATION ====================
+document.addEventListener('DOMContentLoaded', async () => {
+  initAOS();
+  checkAuth();
+  startUsdtRateEngine();
+  fetchPerformanceAnalytics('all');
+  initFAQAccordion();
+  initGoogleIdentity();
+});
+
+// Subtle Scroll-Reveal Animation
+function initAOS() {
+  const elements = document.querySelectorAll('[data-fade]');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+      }
+    });
+  }, { threshold: 0.1 });
+  elements.forEach(el => observer.observe(el));
+}
+
+// ==================== AUTHENTICATION & HEADER STATE ====================
+function checkAuth() {
+  const token = localStorage.getItem('ibots_token');
+  const authNav = document.getElementById('authNavContainer');
+  
+  if (token) {
+    state.token = token;
+    if (authNav) {
+      authNav.innerHTML = `
+        <div style="display: flex; align-items: center; gap: 0.5rem;">
+          <button class="btn btn-emerald btn-sm" onclick="showDashboardView()">
+            <i class="bi bi-speedometer2"></i> داشبورد معاملاتی <i class="bi bi-lightning-charge-fill" style="color: #FDE047;"></i>
+          </button>
+          <button class="btn btn-outline btn-sm" onclick="handleLogout()" title="خروج از حساب">
+            <i class="bi bi-box-arrow-right"></i>
+          </button>
+        </div>
+      `;
+    }
+    fetchUserProfile();
+    fetchCurrentSubscription();
+  } else {
+    state.token = null;
+    state.user = null;
+    state.subscription = null;
+    if (authNav) {
+      authNav.innerHTML = `
+        <button class="btn btn-primary btn-sm" onclick="openAuthModal('login')">
+          <i class="bi bi-person-fill-lock"></i> ورود و ثبت‌نام
+        </button>
+      `;
+    }
+  }
+}
+
+async function fetchUserProfile() {
+  if (!state.token) return;
+  try {
+    const res = await fetch('/api/v1/auth/me', {
+      headers: { 'Authorization': `Bearer ${state.token}` }
+    });
+    if (res.ok) {
+      const data = await res.json();
+      state.user = data.user;
+      const greetingEl = document.getElementById('dashboardUserEmail');
+      if (greetingEl && state.user) {
+        greetingEl.innerText = state.user.email;
+      }
+    } else if (res.status === 401) {
+      handleLogout();
+    }
+  } catch (e) {
+    console.error('Profile fetch failed:', e);
+  }
+}
+
+async function fetchCurrentSubscription() {
+  if (!state.token) return;
+  try {
+    const res = await fetch('/api/v1/subscriptions/current', {
+      headers: { 'Authorization': `Bearer ${state.token}` }
+    });
+    if (res.ok) {
+      const data = await res.json();
+      state.subscription = data.subscription;
+      renderDashboardAccessState();
+    }
+  } catch (e) {
+    console.error('Subscription check failed:', e);
+  }
+}
+
+function handleLogout() {
+  localStorage.removeItem('ibots_token');
+  state.token = null;
+  state.user = null;
+  state.subscription = null;
+  checkAuth();
+  showToast('با موفقیت از حساب کاربری خارج شدید.', 'info');
+  // Return to landing page view
+  const dashEl = document.getElementById('dashboardSection');
+  if (dashEl) dashEl.classList.remove('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// Modal open/close
+function openAuthModal(view = 'login') {
+  const modal = document.getElementById('authModal');
+  if (modal) {
+    modal.classList.add('active');
+    switchAuthView(view);
+  }
+}
+
+function closeAuthModal() {
+  const modal = document.getElementById('authModal');
+  if (modal) modal.classList.remove('active');
+}
+
+function switchAuthView(view) {
+  const views = ['loginView', 'registerView', 'otpView'];
+  views.forEach(v => {
+    const el = document.getElementById(v);
+    if (el) el.style.display = 'none';
+  });
+
+  const activeEl = document.getElementById(`${view}View`);
+  if (activeEl) activeEl.style.display = 'block';
+}
+
+// ==================== GOOGLE IDENTITY SERVICES (OFFICIAL SSO) ====================
+async function initGoogleIdentity() {
+  try {
+    const res = await fetch('/api/v1/auth/google/config');
+    const { client_id } = await res.json();
+
+    if (window.google && window.google.accounts && client_id) {
+      window.google.accounts.id.initialize({
+        client_id: client_id,
+        callback: handleGoogleCredentialResponse,
+        auto_select: false,
+        cancel_on_tap_outside: true
+      });
+
+      const container = document.getElementById('gsiButtonRenderContainer');
+      const customBtn = document.getElementById('googleLoginBtn');
+      if (container) {
+        window.google.accounts.id.renderButton(container, {
+          type: 'standard',
+          shape: 'rectangular',
+          theme: 'outline',
+          text: 'signin_with',
+          size: 'large',
+          logo_alignment: 'left',
+          width: 340
+        });
+        if (customBtn) customBtn.style.display = 'none';
+      }
+    }
+  } catch (err) {
+    console.warn('Google Identity initialization notice:', err);
+  }
+}
+
+// Triggered when user selects a Google account via official GIS
+async function handleGoogleCredentialResponse(response) {
+  if (!response || !response.credential) return;
+  showToast('در حال تایید هویت امن با سرورهای گوگل...', 'info');
+
+  try {
+    const res = await fetch('/api/v1/auth/google/verify-credential', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ credential: response.credential })
+    });
+    const data = await res.json();
+    if (res.ok && data.token) {
+      localStorage.setItem('ibots_token', data.token);
+      state.token = data.token;
+      state.user = data.user;
+      closeAuthModal();
+      checkAuth();
+      showToast('ورود موفقیت‌آمیز با حساب رسمی گوگل انجام شد.', 'success');
+      showDashboardView();
+    } else {
+      showToast(data.detail || 'اعتبارسنجی حساب گوگل ناموفق بود.', 'error');
+    }
+  } catch (err) {
+    showToast('خطا در برقراری ارتباط با سرور احراز هویت گوگل', 'error');
+  }
+}
+
+// Manual trigger button for Google OAuth
+function triggerGoogleSignIn() {
+  if (window.google && window.google.accounts && window.google.accounts.id) {
+    window.google.accounts.id.prompt((notification) => {
+      if (notification.isNotDisplayed()) {
+        const reason = notification.getNotDisplayedReason();
+        console.warn('Google One-Tap not displayed:', reason);
+        showToast('لطفاً دکمه اختصاصی ورود گوگل را انتخاب نمایید یا کوکی‌های مرورگر را بررسی فرمایید.', 'info');
+      } else if (notification.isSkippedMoment()) {
+        console.warn('Google One-Tap skipped:', notification.getSkippedReason());
+      }
+    });
+  } else {
+    showToast('در حال بارگذاری کیت رسمی احراز هویت گوگل... لطفاً شکیبا باشید.', 'info');
+  }
+}
+
+// ==================== MANUAL EMAIL & OTP REGISTRATION ====================
+async function handleRegister(e) {
+  e.preventDefault();
+  const email = document.getElementById('regEmail').value.trim();
+  const password = document.getElementById('regPassword').value;
+  const fullName = document.getElementById('regFullName').value.trim();
+
+  if (!email || !password) {
+    showToast('لطفاً ایمیل و رمز عبور را وارد فرمایید.', 'error');
+    return;
+  }
+
+  showToast('در حال پردازش و صدور کد تایید ۶ رقمی...', 'info');
+  try {
+    const res = await fetch('/api/v1/auth/register', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, password, full_name: fullName })
+    });
+    const data = await res.json();
+    if (res.ok) {
+      document.getElementById('otpTargetEmail').innerText = email;
+      document.getElementById('otpInputEmail').value = email;
+      switchAuthView('otp');
+      showToast(data.message, 'success');
+    } else {
+      showToast(data.detail || 'خطا در ثبت‌نام کاربر', 'error');
+    }
+  } catch (err) {
+    showToast('خطای ارتباط با سرور', 'error');
+  }
+}
+
+function fillOtpInput(code) {
+  const digits = document.querySelectorAll('.otp-digit');
+  const codeStr = String(code);
+  digits.forEach((input, idx) => {
+    if (codeStr[idx]) input.value = codeStr[idx];
+  });
+}
+
+async function handleEmailLogin(e) {
+  e.preventDefault();
+  const email = document.getElementById('loginEmail').value.trim();
+  const password = document.getElementById('loginPassword').value;
+
+  if (!email || !password) {
+    showToast('لطفاً ایمیل و کلمه عبور را وارد نمایید.', 'error');
+    return;
+  }
+
+  showToast('در حال بررسی اطلاعات کاربری...', 'info');
+  try {
+    const res = await fetch('/api/v1/auth/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, password })
+    });
+    const data = await res.json();
+    if (res.ok && data.token) {
+      localStorage.setItem('ibots_token', data.token);
+      state.token = data.token;
+      state.user = data.user;
+      closeAuthModal();
+      checkAuth();
+      showToast('ورود با موفقیت انجام شد.', 'success');
+      showDashboardView();
+    } else {
+      showToast(data.detail || 'ایمیل یا کلمه عبور نادرست است.', 'error');
+    }
+  } catch (err) {
+    showToast('خطای ارتباط با سرور', 'error');
+  }
+}
+
+async function handleVerifyOtp(e) {
+  e.preventDefault();
+  const email = document.getElementById('otpInputEmail').value.trim();
+  const digits = Array.from(document.querySelectorAll('.otp-digit')).map(i => i.value).join('');
+
+  if (digits.length !== 6) {
+    showToast('لطفاً کد تایید ۶ رقمی را به صورت کامل وارد فرمایید.', 'error');
+    return;
+  }
+
+  showToast('در حال اعتبارسنجی کد...', 'info');
+  try {
+    const res = await fetch('/api/v1/auth/verify-otp', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, code: digits })
+    });
+    const data = await res.json();
+    if (res.ok && data.token) {
+      localStorage.setItem('ibots_token', data.token);
+      state.token = data.token;
+      state.user = data.user;
+      closeAuthModal();
+      checkAuth();
+      showToast('حساب کاربری با موفقیت فعال شد. خوش آمدید!', 'success');
+      showDashboardView();
+    } else {
+      showToast(data.detail || 'کد تایید نامعتبر یا منقضی شده است.', 'error');
+    }
+  } catch (err) {
+    showToast('خطای ارتباط با سرور', 'error');
+  }
+}
+
+// Auto-advance OTP input digits
+function initOtpInputs() {
+  const inputs = document.querySelectorAll('.otp-digit');
+  inputs.forEach((input, index) => {
+    input.addEventListener('input', (e) => {
+      if (input.value.length === 1 && index < inputs.length - 1) {
+        inputs[index + 1].focus();
+      }
+    });
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'Backspace' && !input.value && index > 0) {
+        inputs[index - 1].focus();
+      }
+    });
+  });
+}
+
+// ==================== LIVE USDT RATE & REFRESH ENGINE ====================
+function startUsdtRateEngine() {
+  fetchLiveUsdtRate();
+  // Live countdown timer ticking every 1 second
+  if (state.usdtTimerInterval) clearInterval(state.usdtTimerInterval);
+  state.usdtTimerInterval = setInterval(() => {
+    state.usdtTimerSeconds--;
+    const timerEl = document.getElementById('usdtTimerCountdown');
+    if (timerEl) {
+      timerEl.innerText = state.usdtTimerSeconds;
+    }
+    if (state.usdtTimerSeconds <= 0) {
+      fetchLiveUsdtRate();
+    }
+  }, 1000);
+}
+
+async function fetchLiveUsdtRate(isManual = false) {
+  if (isManual) {
+    showToast('در حال استعلام لحظه‌ای نرخ تتر از دفتر سفارشات...', 'info');
+  }
+  try {
+    const res = await fetch('/api/v1/market/usdt-rate');
+    if (res.ok) {
+      const data = await res.json();
+      state.usdtTomanRate = data.usdt_toman || 263300;
+      state.usdtTimerSeconds = data.seconds_until_refresh || 60;
+
+      const rateDisplay = document.getElementById('liveUsdtRateDisplay');
+      if (rateDisplay) {
+        rateDisplay.innerText = state.usdtTomanRate.toLocaleString('en-US');
+      }
+      renderPricingCards();
+      if (isManual) {
+        showToast('نرخ تتر و محاسبات ریالی با موفقیت به‌روزرسانی شد.', 'success');
+      }
+    }
+  } catch (e) {
+    console.error('USDT rate fetch error:', e);
+  }
+}
+
+// ==================== BOT ADDON & PRICING CALCULATOR ====================
+function toggleBotAddon(checked) {
+  state.botAddonActive = checked;
+  renderPricingCards();
+  const label = checked ? 'افزونه اتوتریدر فعال شد (+مبلغ به پلن‌ها اضافه گردید)' : 'افزونه اتوتریدر غیرفعال شد (حالت فقط سیگنال)';
+  showToast(label, 'info');
+}
+
+function renderPricingCards() {
+  const container = document.getElementById('pricingCardsGrid');
+  if (!container) return;
+
+  container.innerHTML = state.pricingPlans.map(plan => {
+    const totalUsdt = plan.baseUsdt + (state.botAddonActive ? plan.addonUsdt : 0);
+    const totalToman = totalUsdt * state.usdtTomanRate;
+    const formattedToman = totalToman.toLocaleString('en-US');
+
+    const planGradients = {
+      '1w': 'linear-gradient(135deg, rgba(79, 70, 229, 0.08), rgba(255, 255, 255, 0.98))',
+      '1m': 'linear-gradient(135deg, rgba(245, 158, 11, 0.12), rgba(255, 255, 255, 0.98))',
+      '3m': 'linear-gradient(135deg, rgba(16, 185, 129, 0.08), rgba(255, 255, 255, 0.98))',
+      '6m': 'linear-gradient(135deg, rgba(59, 130, 246, 0.12), rgba(255, 255, 255, 0.98))',
+      '1y': 'linear-gradient(135deg, rgba(147, 51, 234, 0.12), rgba(255, 255, 255, 0.98))'
+    };
+
+    return `
+      <div class="plan-card ${plan.popular ? 'popular' : ''} ${plan.isVip ? 'plan-vip' : ''} ${plan.isDiamond ? 'plan-diamond' : ''}" data-code="${plan.code}" style="background: ${planGradients[plan.code] || '#FFFFFF'};">
+        <span class="plan-badge-top">${plan.tag}</span>
+        <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem;">
+          <i class="bi ${plan.icon}" style="font-size: 1.4rem; color: var(--brand-indigo);"></i>
+          <h3 class="plan-title" style="margin: 0;">${plan.title}</h3>
+        </div>
+        <p class="plan-duration"><i class="bi bi-clock-history"></i> دوره اعتبار: <span class="mono font-bold">${plan.days}</span> روز</p>
+        
+        <div class="plan-pricing-box">
+          <div class="plan-usdt-amount mono">$${totalUsdt}</div>
+          <div class="plan-toman-amount">معادل <span class="mono">${formattedToman}</span> تومان</div>
+          ${state.botAddonActive ? `<div style="font-size: 0.74rem; color: var(--brand-indigo); font-weight: 800; margin-top: 4px;"><i class="bi bi-robot"></i> شامل افزونه اتوتریدر +$${plan.addonUsdt}</div>` : ''}
+        </div>
+
+        <ul class="plan-features-list">
+          <li><i class="bi bi-check-circle-fill"></i> سیگنال‌های بلادرنگ و نامحدود</li>
+          <li><i class="bi bi-check-circle-fill"></i> ارسال پوش‌نوتیفیکیشن لحظه‌ای</li>
+          <li><i class="bi bi-check-circle-fill"></i> پایش ۹ صرافی بین‌المللی</li>
+          <li><i class="bi bi-check-circle-fill"></i> پایش ۹ صرافی معتبر ایرانی</li>
+          ${state.botAddonActive 
+            ? `<li style="color: var(--brand-indigo); font-weight: 800;"><i class="bi bi-robot" style="color: var(--brand-indigo);"></i> اتصال مستقیم ربات اتوتریدر با API</li>`
+            : `<li style="color: var(--text-muted);"><i class="bi bi-dash-circle"></i> بدون اتصال ربات معامله‌گر</li>`
+          }
+          <li><i class="bi bi-check-circle-fill"></i> مدیریت سرمایه ریاضیاتی از ۱٪ تا ۱۰۰٪</li>
+          <li><i class="bi bi-check-circle-fill"></i> پشتیبانی اولویت‌دار اختصاصی</li>
+        </ul>
+
+        <button class="btn ${plan.popular ? 'btn-emerald' : 'btn-primary'} btn-sm" onclick="selectPlanToPurchase('${plan.code}')">
+          <i class="bi bi-lightning-charge-fill"></i> انتخاب و فعال‌سازی
+        </button>
+      </div>
+    `;
+  }).join('');
+}
+
+function selectPlanToPurchase(planCode) {
+  if (!state.token) {
+    showToast('جهت خرید اشتراک ابتدا باید وارد حساب کاربری خود شوید.', 'info');
+    openAuthModal('login');
+    return;
+  }
+  const plan = state.pricingPlans.find(p => p.code === planCode);
+  if (!plan) return;
+
+  const totalUsdt = plan.baseUsdt + (state.botAddonActive ? plan.addonUsdt : 0);
+  const totalToman = (totalUsdt * state.usdtTomanRate).toLocaleString('en-US');
+
+  // Open crypto payment modal with official wallets
+  openPaymentModal(plan, totalUsdt, totalToman);
+}
+
+function openPaymentModal(plan, totalUsdt, totalToman) {
+  const modal = document.getElementById('paymentModal');
+  if (!modal) return;
+  document.getElementById('payPlanTitle').innerText = plan.title;
+  document.getElementById('payUsdtAmount').innerText = `$${totalUsdt}`;
+  document.getElementById('payTomanAmount').innerText = `${totalToman} تومان`;
+  document.getElementById('payPlanCode').value = plan.code;
+  document.getElementById('payHasAddon').value = state.botAddonActive ? 'true' : 'false';
+  modal.classList.add('active');
+}
+
+function closePaymentModal() {
+  const modal = document.getElementById('paymentModal');
+  if (modal) modal.classList.remove('active');
+}
+
+async function handleCryptoPaymentSubmit(e) {
+  e.preventDefault();
+  const planCode = document.getElementById('payPlanCode').value;
+  const hasAddon = document.getElementById('payHasAddon').value === 'true';
+  const network = document.getElementById('payNetworkSelect').value;
+  const txHash = document.getElementById('payTxHashInput').value.trim();
+
+  if (!txHash || txHash.length < 16) {
+    showToast('لطفاً هش یا شناسه تراکنش (TxID) معتبر را وارد فرمایید.', 'error');
+    return;
+  }
+
+  showToast('در حال راستی‌آزمایی تراکنش در بلاکچین و فعال‌سازی اشتراک...', 'info');
+  try {
+    const res = await fetch('/api/v1/subscriptions/crypto-verify', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${state.token}`
+      },
+      body: JSON.stringify({
+        plan_code: planCode,
+        has_bot_addon: hasAddon,
+        network: network,
+        tx_hash: txHash
+      })
+    });
+    const data = await res.json();
+    if (res.ok && data.status === 'success') {
+      showToast('تراکنش با موفقیت تایید و اشتراک شما فعال گردید!', 'success');
+      closePaymentModal();
+      fetchCurrentSubscription();
+      showDashboardView();
+    } else {
+      showToast(data.detail || 'تایید تراکنش ناموفق بود. از صحت هش و واریز اطمینان حاصل فرمایید.', 'error');
+    }
+  } catch (err) {
+    showToast('خطای ارتباط با سرور راستی‌آزمایی', 'error');
+  }
+}
+
+// ==================== 4 INSTITUTIONAL FINANCIAL CHARTS (CHART.JS) ====================
+const chartInstances = {
+  donut: null,
+  equity: null,
+  histogram: null,
+  drawdown: null
+};
+
+async function fetchPerformanceAnalytics(timeframe = 'all') {
+  state.currentTimeframe = timeframe;
+  // Update UI Pills
+  document.querySelectorAll('.tf-btn').forEach(btn => {
+    btn.classList.toggle('active', btn.getAttribute('data-tf') === timeframe);
+  });
+
+  try {
+    const res = await fetch(`/api/v1/signals/performance?timeframe=${timeframe}`);
+    if (res.ok) {
+      const data = await res.json();
+      state.pnlData = data;
+      renderKPIValues(data.metrics);
+      renderDonutChart(data.donut_chart);
+      renderEquityChart(data.equity_curve);
+      renderHistogramChart(data.histogram_chart);
+      renderDrawdownChart(data.drawdown_chart);
+    }
+  } catch (e) {
+    console.error('Performance fetch failed:', e);
+  }
+}
+
+function renderKPIValues(m) {
+  if (!m) return;
+  const elWin = document.getElementById('metricWinRate');
+  if (elWin) elWin.innerText = `${m.win_rate_pct}%`;
+  const elTotal = document.getElementById('metricTotalTrades');
+  if (elTotal) elTotal.innerText = m.total_trades.toLocaleString('en-US');
+  const elCum = document.getElementById('metricCumPnl');
+  if (elCum) elCum.innerText = `+${m.cumulative_pnl_pct}%`;
+  const elPf = document.getElementById('metricProfitFactor');
+  if (elPf) elPf.innerText = m.profit_factor;
+  const elBest = document.getElementById('metricBestTrade');
+  if (elBest) elBest.innerText = `+${m.best_trade_pct}%`;
+  const elAvg = document.getElementById('metricAvgTrade');
+  if (elAvg) elAvg.innerText = `+${m.avg_trade_pct}%`;
+}
+
+// 1. Sleek Donut Win Rate Chart
+function renderDonutChart(donut) {
+  const canvas = document.getElementById('donutChartCanvas');
+  if (!canvas || typeof Chart === 'undefined') return;
+
+  const tpVal = (donut && donut.data && donut.data[0]) || 2550;
+  const slVal = (donut && donut.data && donut.data[1]) || 437;
+  const winRate = donut && donut.win_rate ? donut.win_rate : ((tpVal / (tpVal + slVal)) * 100).toFixed(1);
+
+  // Update center overlay metric
+  const centerValEl = document.getElementById('donutCenterVal');
+  if (centerValEl) centerValEl.innerText = `${winRate}%`;
+
+  const tpCountEl = document.getElementById('donutTpCount');
+  if (tpCountEl) tpCountEl.innerText = tpVal.toLocaleString('fa-IR');
+
+  const slCountEl = document.getElementById('donutSlCount');
+  if (slCountEl) slCountEl.innerText = slVal.toLocaleString('fa-IR');
+
+  if (chartInstances.donut) {
+    chartInstances.donut.data.datasets[0].data = [tpVal, slVal];
+    chartInstances.donut.update('active');
+    return;
+  }
+
+  const ctx = canvas.getContext('2d');
+  chartInstances.donut = new Chart(ctx, {
+    type: 'doughnut',
+    data: {
+      labels: ['معاملات سودده (TP)', 'معاملات حد ضرر (SL)'],
+      datasets: [{
+        data: [tpVal, slVal],
+        backgroundColor: ['#10B981', '#F43F5E'],
+        hoverBackgroundColor: ['#059669', '#E11D48'],
+        borderWidth: 2,
+        borderColor: '#FFFFFF',
+        hoverOffset: 4
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      cutout: '74%',
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          rtl: true,
+          backgroundColor: 'rgba(15, 23, 42, 0.92)',
+          padding: 10,
+          cornerRadius: 8,
+          bodyFont: { family: 'Vazirmatn', size: 12 },
+          callbacks: {
+            label: function(ctx) {
+              const val = ctx.raw || 0;
+              const total = tpVal + slVal;
+              const pct = ((val / total) * 100).toFixed(1);
+              return ` ${ctx.label}: ${val.toLocaleString('fa-IR')} معامله (${pct}%)`;
+            }
+          }
+        }
+      }
+    }
+  });
+}
+
+// 2. Cumulative Equity Line Curve (Compound Growth)
+function renderEquityChart(curve) {
+  const canvas = document.getElementById('equityChartCanvas');
+  if (!canvas || typeof Chart === 'undefined') return;
+
+  const points = curve || [];
+  if (points.length < 2) return;
+
+  const labels = points.map(p => `معامله ${p.trade_index}`);
+  const dataValues = points.map(p => p.cumulative_equity);
+
+  if (chartInstances.equity) {
+    chartInstances.equity.data.labels = labels;
+    chartInstances.equity.data.datasets[0].data = dataValues;
+    chartInstances.equity.update('active');
+    return;
+  }
+
+  const ctx = canvas.getContext('2d');
+  const gradient = ctx.createLinearGradient(0, 0, 0, 200);
+  gradient.addColorStop(0, 'rgba(79, 70, 229, 0.20)');
+  gradient.addColorStop(1, 'rgba(79, 70, 229, 0.00)');
+
+  chartInstances.equity = new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels: labels,
+      datasets: [{
+        label: 'رشد تجمعی سرمایه',
+        data: dataValues,
+        borderColor: '#4F46E5',
+        borderWidth: 2.2,
+        backgroundColor: gradient,
+        fill: true,
+        tension: 0.35,
+        pointRadius: 0,
+        pointHoverRadius: 5,
+        pointHoverBackgroundColor: '#4F46E5',
+        pointHoverBorderColor: '#FFFFFF',
+        pointHoverBorderWidth: 2
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      interaction: {
+        intersect: false,
+        mode: 'index'
+      },
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          rtl: true,
+          backgroundColor: 'rgba(15, 23, 42, 0.92)',
+          padding: 10,
+          cornerRadius: 8,
+          titleFont: { family: 'Vazirmatn', size: 11 },
+          bodyFont: { family: 'JetBrains Mono', size: 12 },
+          callbacks: {
+            label: function(ctx) {
+              return ` اکوئیتی تجمعی: +${ctx.raw}%`;
+            }
+          }
+        }
+      },
+      scales: {
+        x: {
+          display: true,
+          grid: { display: false },
+          ticks: {
+            font: { family: 'JetBrains Mono', size: 9 },
+            color: '#94A3B8',
+            maxTicksLimit: 6
+          }
+        },
+        y: {
+          display: true,
+          grid: {
+            color: 'rgba(226, 232, 240, 0.6)'
+          },
+          ticks: {
+            font: { family: 'JetBrains Mono', size: 10 },
+            color: '#64748B',
+            callback: function(v) { return `+${v}%`; }
+          }
+        }
+      }
+    }
+  });
+}
+
+// 3. Periodic PnL Histogram (Return Distribution)
+function renderHistogramChart(hist) {
+  const canvas = document.getElementById('pnlHistogramCanvas');
+  if (!canvas || typeof Chart === 'undefined') return;
+
+  const defaultValues = [2.4, 3.1, -1.2, 4.2, 1.8, 3.5, 2.1, -1.5, 3.9, 2.7, 4.5, 1.9, -1.1, 3.2, 2.8];
+  const values = (hist && hist.values) ? hist.values : defaultValues;
+  const labels = (hist && hist.labels) ? hist.labels : values.map((_, i) => `T${i + 1}`);
+  const bgColors = values.map(v => v >= 0 ? '#10B981' : '#F43F5E');
+
+  if (chartInstances.histogram) {
+    chartInstances.histogram.data.labels = labels;
+    chartInstances.histogram.data.datasets[0].data = values;
+    chartInstances.histogram.data.datasets[0].backgroundColor = bgColors;
+    chartInstances.histogram.update('active');
+    return;
+  }
+
+  const ctx = canvas.getContext('2d');
+  chartInstances.histogram = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: labels,
+      datasets: [{
+        label: 'بازدهی معامله (%)',
+        data: values,
+        backgroundColor: bgColors,
+        borderRadius: 4,
+        borderSkipped: false
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          rtl: true,
+          backgroundColor: 'rgba(15, 23, 42, 0.92)',
+          padding: 8,
+          cornerRadius: 8,
+          bodyFont: { family: 'JetBrains Mono', size: 11 },
+          callbacks: {
+            label: function(ctx) {
+              const v = ctx.raw;
+              return ` سود/زیان: ${v > 0 ? '+' : ''}${v}%`;
+            }
+          }
+        }
+      },
+      scales: {
+        x: {
+          grid: { display: false },
+          ticks: {
+            font: { family: 'JetBrains Mono', size: 9 },
+            color: '#94A3B8',
+            maxTicksLimit: 8
+          }
+        },
+        y: {
+          grid: { color: 'rgba(226, 232, 240, 0.6)' },
+          ticks: {
+            font: { family: 'JetBrains Mono', size: 10 },
+            color: '#64748B',
+            callback: function(v) { return `${v > 0 ? '+' : ''}${v}%`; }
+          }
+        }
+      }
+    }
+  });
+}
+
+// 4. Max Drawdown & Risk Containment (Ceiling < 4.2%)
+function renderDrawdownChart(dd) {
+  const canvas = document.getElementById('drawdownChartCanvas');
+  if (!canvas || typeof Chart === 'undefined') return;
+
+  const defaultValues = [-0.8, -1.2, -0.5, -2.1, -1.4, -0.9, -1.8, -2.4, -1.1, -0.6, -1.5, -2.8, -1.2, -0.7];
+  const values = (dd && dd.drawdown_pct) ? dd.drawdown_pct : defaultValues;
+  const labels = (dd && dd.labels) ? dd.labels : values.map((_, i) => `P${i + 1}`);
+
+  if (chartInstances.drawdown) {
+    chartInstances.drawdown.data.labels = labels;
+    chartInstances.drawdown.data.datasets[0].data = values;
+    chartInstances.drawdown.update('active');
+    return;
+  }
+
+  const ctx = canvas.getContext('2d');
+  const gradient = ctx.createLinearGradient(0, 0, 0, 200);
+  gradient.addColorStop(0, 'rgba(245, 158, 11, 0.0)');
+  gradient.addColorStop(1, 'rgba(245, 158, 11, 0.18)');
+
+  chartInstances.drawdown = new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels: labels,
+      datasets: [{
+        label: 'میزان افت از سقف (Drawdown %)',
+        data: values,
+        borderColor: '#F59E0B',
+        borderWidth: 2,
+        backgroundColor: gradient,
+        fill: true,
+        tension: 0.35,
+        pointRadius: 0,
+        pointHoverRadius: 4,
+        pointHoverBackgroundColor: '#F59E0B'
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          rtl: true,
+          backgroundColor: 'rgba(15, 23, 42, 0.92)',
+          padding: 8,
+          cornerRadius: 8,
+          bodyFont: { family: 'JetBrains Mono', size: 11 },
+          callbacks: {
+            label: function(ctx) { return ` افت از سقف: ${ctx.raw}%`; }
+          }
+        }
+      },
+      scales: {
+        x: {
+          grid: { display: false },
+          ticks: {
+            font: { family: 'JetBrains Mono', size: 9 },
+            color: '#94A3B8',
+            maxTicksLimit: 6
+          }
+        },
+        y: {
+          min: -5,
+          max: 0,
+          grid: { color: 'rgba(226, 232, 240, 0.6)' },
+          ticks: {
+            font: { family: 'JetBrains Mono', size: 10 },
+            color: '#64748B',
+            callback: function(v) { return `${v}%`; }
+          }
+        }
+      }
+    }
+  });
+}
+
+// ==================== DASHBOARD VIEW & GATED ACCESS ====================
+function showDashboardView() {
+  if (!state.token) {
+    openAuthModal('login');
+    return;
+  }
+  const dashEl = document.getElementById('dashboardSection');
+  if (dashEl) {
+    dashEl.classList.add('active');
+    dashEl.scrollIntoView({ behavior: 'smooth' });
+    renderDashboardAccessState();
+  }
+}
+
+function renderDashboardAccessState() {
+  const lockEl = document.getElementById('dashboardLockScreen');
+  const unlockedEl = document.getElementById('dashboardUnlockedContent');
+
+  const hasSub = state.subscription && state.subscription.payment_status === 'active';
+
+  if (!hasSub) {
+    if (lockEl) lockEl.style.display = 'block';
+    if (unlockedEl) unlockedEl.style.display = 'none';
+  } else {
+    if (lockEl) lockEl.style.display = 'none';
+    if (unlockedEl) unlockedEl.style.display = 'block';
+    fetchSubscribedSignalsFeed();
+    fetchUserTradingSettings();
+  }
+}
+
+async function fetchSubscribedSignalsFeed() {
+  if (!state.token) return;
+  try {
+    const res = await fetch('/api/v1/signals/live?limit=15', {
+      headers: { 'Authorization': `Bearer ${state.token}` }
+    });
+    if (res.ok) {
+      const data = await res.json();
+      const container = document.getElementById('unlockedSignalsTableBody');
+      if (container && data.signals) {
+        container.innerHTML = data.signals.map(s => `
+          <tr>
+            <td class="mono font-bold">${s.symbol}</td>
+            <td><span class="badge-direction ${s.direction === 'BUY' ? 'badge-buy' : 'badge-sell'}">${s.direction}</span></td>
+            <td class="mono">${s.entry_price}</td>
+            <td class="mono" style="color: var(--profit-emerald);">${s.tp_price} (+${s.tp_pct}%)</td>
+            <td class="mono" style="color: var(--loss-rose);">${s.sl_price} (-${s.sl_pct}%)</td>
+            <td class="mono ${s.live_pnl_pct >= 0 ? 'text-emerald' : 'text-rose'}">${s.live_pnl_pct > 0 ? '+' : ''}${s.live_pnl_pct}%</td>
+            <td><span style="font-size: 0.75rem; background: var(--canvas-subtle); padding: 2px 8px; border-radius: 4px;">${s.verification_note}</span></td>
+          </tr>
+        `).join('');
+      }
+    }
+  } catch (e) {
+    console.error('Signals fetch error:', e);
+  }
+}
+
+async function fetchUserTradingSettings() {
+  if (!state.token) return;
+  try {
+    const res = await fetch('/api/v1/trading-settings/settings', {
+      headers: { 'Authorization': `Bearer ${state.token}` }
+    });
+    if (res.ok) {
+      const data = await res.json();
+      const slider = document.getElementById('capitalPctSlider');
+      const valDisp = document.getElementById('capitalPctDisplay');
+      if (slider && valDisp) {
+        slider.value = data.settings.capital_allocation_pct || 1;
+        valDisp.innerText = `${slider.value}%`;
+      }
+    }
+  } catch (e) {}
+}
+
+async function updateCapitalAllocation(pct) {
+  const valDisp = document.getElementById('capitalPctDisplay');
+  if (valDisp) valDisp.innerText = `${pct}%`;
+
+  if (!state.token) return;
+  try {
+    await fetch('/api/v1/trading-settings/set-capital-pct', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${state.token}`
+      },
+      body: JSON.stringify({ capital_allocation_pct: parseFloat(pct) })
+    });
+    showToast(`تخصیص سرمایه برای هر معامله به ${pct}% تغییر یافت.`, 'info');
+  } catch (e) {}
+}
+
+async function triggerPanicKillSwitch() {
+  if (!confirm('آیا از توقف اضطراری و بستن تمامی پوزیشن‌های باز در ۱۸ صرافی اطمینان دارید؟')) return;
+  showToast('در حال بستن تمامی پوزیشن‌ها...', 'info');
+  try {
+    const res = await fetch('/api/v1/trading-settings/panic-close-all', {
+      method: 'POST',
+      headers: { 'Authorization': `Bearer ${state.token}` }
+    });
+    if (res.ok) {
+      showToast('دستور توقف اضطراری اجرا گردید. تمامی پوزیشن‌ها بسته شدند.', 'success');
+    }
+  } catch (e) {
+    showToast('خطا در اجرای توقف اضطراری', 'error');
+  }
+}
+
+// ==================== SUPPORT & CONTACT FORM ====================
+async function handleSupportMessageSubmit(e) {
+  e.preventDefault();
+  const name = document.getElementById('contactName').value.trim();
+  const email = document.getElementById('contactEmail').value.trim();
+  const subject = document.getElementById('contactSubject').value.trim();
+  const message = document.getElementById('contactMessage').value.trim();
+
+  if (!email || !message) {
+    showToast('لطفاً ایمیل و متن پیام خود را وارد فرمایید.', 'error');
+    return;
+  }
+
+  showToast('در حال ارسال پیام به واحد پشتیبانی...', 'info');
+  try {
+    const res = await fetch('/api/v1/support/send', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        sender_email: email,
+        sender_name: name || email.split('@')[0],
+        subject: subject || 'درخواست راهنمایی در سامانه IBO-TS',
+        message: message
+      })
+    });
+    if (res.ok) {
+      showToast('پیام شما با موفقیت به support@ibo-ts.com ارسال شد. همکاران ما به زودی پاسخ خواهند داد.', 'success');
+      e.target.reset();
+    } else {
+      showToast('خطا در ارسال پیام به پشتیبانی', 'error');
+    }
+  } catch (e) {
+    showToast('خطای ارتباط با سرور', 'error');
+  }
+}
+
+// ==================== FAQ ACCORDION ====================
+function initFAQAccordion() {
+  document.querySelectorAll('.faq-question-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const parent = btn.parentElement;
+      const isOpen = parent.classList.contains('active');
+      document.querySelectorAll('.faq-item').forEach(item => item.classList.remove('active'));
+      if (!isOpen) parent.classList.add('active');
+    });
+  });
+}
+
+// ==================== TOAST NOTIFIER ====================
+function showToast(message, type = 'info') {
+  const container = document.getElementById('toast-container') || createToastContainer();
+  const toast = document.createElement('div');
+  toast.className = `toast ${type}`;
+  toast.innerHTML = `
+    <i class="bi ${type === 'success' ? 'bi-check-circle-fill' : (type === 'error' ? 'bi-exclamation-octagon-fill' : 'bi-info-circle-fill')}"></i>
+    <span>${message}</span>
+  `;
+  container.appendChild(toast);
+  setTimeout(() => {
+    toast.style.opacity = '0';
+    setTimeout(() => toast.remove(), 300);
+  }, 4200);
+}
+
+function createToastContainer() {
+  const c = document.createElement('div');
+  c.id = 'toast-container';
+  document.body.appendChild(c);
+  return c;
+}
+
+// ==================== STORE PAYMENT GATEWAYS (BAZAAR, MYKET, IRANAPPS) ====================
+function switchPayTab(tabName) {
+  document.querySelectorAll('.pay-tab-btn').forEach(btn => {
+    btn.classList.toggle('active', btn.getAttribute('data-tab') === tabName);
+  });
+  document.querySelectorAll('.pay-tab-pane').forEach(pane => {
+    pane.classList.toggle('active', pane.id === `payPane-${tabName}`);
+  });
+}
+
+async function triggerStorePurchaseIntent(storeName) {
+  if (!state.token) {
+    showToast('لطفاً ابتدا وارد حساب کاربری خود شوید.', 'info');
+    openAuthModal('login');
+    return;
+  }
+  const planCode = document.getElementById('payPlanCode').value;
+  const plan = state.pricingPlans.find(p => p.code === planCode) || state.pricingPlans[1];
+  const totalUsdt = plan.baseUsdt + (state.botAddonActive ? plan.addonUsdt : 0);
+  const totalToman = totalUsdt * state.usdtTomanRate;
+
+  showToast(`در حال اتصال امن به درگاه درون‌برنامه‌ای ${storeName}...`, 'info');
+  try {
+    const res = await fetch('/api/v1/subscriptions/store-purchase-intent', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${state.token}`
+      },
+      body: JSON.stringify({
+        store: storeName,
+        plan_code: planCode,
+        amount_toman: totalToman
+      })
+    });
+    const data = await res.json();
+    if (res.ok && data.intent_url) {
+      window.location.href = data.intent_url;
+    } else {
+      showToast(`توکن خرید ایجاد شد. پس از تکمیل در اپلیکیشن ${storeName}، کد پیگیری را در کادر زیر وارد فرمایید.`, 'info');
+    }
+  } catch (e) {
+    showToast(`خطای اتصال به درگاه استور ${storeName}`, 'error');
+  }
+}
+
+async function handleStoreTokenSubmit(e, storeName) {
+  e.preventDefault();
+  const tokenInput = e.target.querySelector('input[type="text"]');
+  const purchaseToken = tokenInput ? tokenInput.value.trim() : '';
+
+  if (!purchaseToken || purchaseToken.length < 6) {
+    showToast('لطفاً کد پیگیری یا توکن خرید معتبر را وارد فرمایید.', 'error');
+    return;
+  }
+
+  const planCode = document.getElementById('payPlanCode').value;
+  showToast(`در حال استعلام آنی تراکنش از سرورهای ${storeName}...`, 'info');
+
+  try {
+    const res = await fetch('/api/v1/subscriptions/store-verify-token', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${state.token}`
+      },
+      body: JSON.stringify({
+        store: storeName,
+        plan_code: planCode,
+        purchase_token: purchaseToken
+      })
+    });
+    const data = await res.json();
+    if (res.ok && data.status === 'success') {
+      showToast(`اشتراک شما با موفقیت از طریق ${storeName} تایید و فعال شد!`, 'success');
+      closePaymentModal();
+      fetchCurrentSubscription();
+      showDashboardView();
+    } else {
+      showToast(data.detail || `خطا در اعتبارسنجی خرید در ${storeName}`, 'error');
+    }
+  } catch (err) {
+    showToast('خطای ارتباط با سرور اعتبارسنجی', 'error');
+  }
+}
+
+// ==================== MOBILE NAVIGATION DRAWER ====================
+function toggleMobileNav() {
+  const drawer = document.getElementById('mobileNavDrawer');
+  const backdrop = document.getElementById('mobileDrawerBackdrop');
+  if (drawer && backdrop) {
+    const isOpen = drawer.classList.contains('open');
+    if (isOpen) {
+      drawer.classList.remove('open');
+      backdrop.classList.remove('open');
+    } else {
+      drawer.classList.add('open');
+      backdrop.classList.add('open');
+    }
+  }
+}
+
+function closeMobileNav() {
+  const drawer = document.getElementById('mobileNavDrawer');
+  const backdrop = document.getElementById('mobileDrawerBackdrop');
+  if (drawer) drawer.classList.remove('open');
+  if (backdrop) backdrop.classList.remove('open');
+}
+
+// ==================== PWA INSTALL PROMPT ====================
+let deferredInstallPrompt = null;
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredInstallPrompt = e;
+  const pwaBtn = document.getElementById('pwaInstallBtn');
+  if (pwaBtn) pwaBtn.style.display = 'inline-flex';
+});
+
+function triggerPwaInstall() {
+  if (deferredInstallPrompt) {
+    deferredInstallPrompt.prompt();
+    deferredInstallPrompt.userChoice.then((choice) => {
+      if (choice.outcome === 'accepted') {
+        showToast('وب‌اپلیکیشن IBO-TS با موفقیت روی دستگاه شما نصب گردید.', 'success');
+      }
+      deferredInstallPrompt = null;
+    });
+  } else {
+    showToast('جهت نصب وب‌اپلیکیشن، از منوی مرورگر خود گزینه Add to Home Screen را انتخاب فرمایید.', 'info');
+  }
+}
+
+// Window Resize Handler with Chart.js Responsive Resizing
+window.addEventListener('resize', () => {
+  Object.values(chartInstances).forEach(chart => {
+    if (chart && typeof chart.resize === 'function') {
+      chart.resize();
+    }
+  });
+});
+
