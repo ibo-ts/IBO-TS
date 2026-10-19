@@ -126,9 +126,8 @@ public class MainActivity extends Activity {
         ws.setBuiltInZoomControls(false);
         ws.setDisplayZoomControls(false);
 
-        // Caching
+        // Caching (AppCache removed in API 34 — service worker handles PWA cache)
         ws.setCacheMode(WebSettings.LOAD_DEFAULT);
-        ws.setAppCacheEnabled(true);
 
         // Security — HTTPS only, no local file access
         ws.setAllowFileAccess(false);
