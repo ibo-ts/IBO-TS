@@ -23,7 +23,26 @@ if sys.platform == "win32":
         pass
 
 from config import TIMEFRAME_MAP
-from ui.terminal_ui import render_banner, interactive_timeframe_selector, console
+
+try:
+    from ui.terminal_ui import render_banner, interactive_timeframe_selector, console
+except ImportError:
+    # Optional rich UI — falls back to plain text when missing
+    from engine.scanner import BitunixScanner  # noqa
+
+    class console:
+        @staticmethod
+        def print(text: str):
+            import re
+            print(re.sub(r"\[[^\]]*\]", "", text))
+
+    def render_banner():
+        print("\n=== IBO-TS Bitunix Futures Scanner (CLI) ===\n")
+
+    def interactive_timeframe_selector(default_selected=None):
+        raw = input("Enter comma-separated timeframes (e.g. 5m,15m,1h,4h): ").strip()
+        return [t.strip() for t in raw.split(",") if t.strip()] or list(default_selected or [])
+
 from engine.base_strategy import get_registered_strategy, STRATEGY_REGISTRY
 from engine.scanner import BitunixScanner
 import strategies  # Registers all strategies

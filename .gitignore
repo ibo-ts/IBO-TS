@@ -1,0 +1,55 @@
+# ==============================================================
+# IBO-TS — Git Ignore
+# ==============================================================
+
+# ── Secrets & environment ────────────────────────────────────
+.env
+backend/.env
+scanner/.env
+*.local
+backend/.env.*
+!backend/.env.example
+
+# ── Databases & runtime data ─────────────────────────────────
+data/
+backend/data/
+scanner/data/
+*.db
+*.sqlite3
+detected_signals.json
+live_trades.json
+live_trades.csv
+scanner.log
+scanner_signals/
+
+# ── Keys & certificates ──────────────────────────────────────
+*.jks
+*.keystore
+*.p12
+backend/static/downloads/*.apk
+nginx/ssl/
+scanner/api_keys.json
+
+# ── Android build outputs ────────────────────────────────────
+android/app/build/
+android/.gradle/
+android/build/
+android/local.properties
+android/app/keystore/
+*.apk
+
+# ── Python ───────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+
+# ── Node / editor / OS ───────────────────────────────────────
+node_modules/
+.DS_Store
+Thumbs.db
+
+# Directories placeholder files that must stay
+!data/.gitkeep

@@ -33,6 +33,19 @@ from engine.smart_analyzer import (
 )
 from engine.api_key_manager import api_auth_manager
 
+# Signals journal — appended here so the FastAPI backend can read it
+# (backend reads detected_signals.json from the shared scanner volume)
+SIGNALS_JOURNAL_PATH = os.path.join(os.getcwd(), "detected_signals.json")
+
+
+def append_signal_to_journal(alert: Dict[str, Any]):
+    """Appends one JSON line with the latest alert for backend consumption."""
+    try:
+        with open(SIGNALS_JOURNAL_PATH, "a", encoding="utf-8") as f:
+            f.write(json.dumps(alert, ensure_ascii=False) + "\n")
+    except Exception as e:
+        print(f"[SIGNALS JOURNAL WARNING] {e}")
+
 base_dir = getattr(sys, '_MEIPASS', current_dir)
 app = Flask(
     __name__,
@@ -202,10 +215,13 @@ def background_scanner_loop():
                         alert_dict["ibo_brand_badge_url"] = "/static/img/brand_logo_transparent.png"
                         alert_dict["ibo_verified"] = True
                         alert_dict["official_portal"] = "ibo-ts.com"
-                        scanner_state["recent_alerts"].insert(0, alert_dict)
-                        if len(scanner_state["recent_alerts"]) > 50:
-                            scanner_state["recent_alerts"].pop()
-                        scanner_state["latest_popup_alert"] = alert_dict
+                        alert_dict["live_price"] = alert_dict.get("entry_price", 0.0)
+                        append_signal_to_journal(alert_dict)
+                        with state_lock:
+                            scanner_state["recent_alerts"].insert(0, alert_dict)
+                            if len(scanner_state["recent_alerts"]) > 50:
+                                scanner_state["recent_alerts"].pop()
+                            scanner_state["latest_popup_alert"] = alert_dict
 
                 if alert and analyzer_engine.config.get("sound_enabled", True):
                     play_alert_sound(alert.direction == "BUY")

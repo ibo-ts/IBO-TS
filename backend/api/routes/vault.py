@@ -25,6 +25,37 @@ class SaveCredentialRequest(BaseModel):
     additional_headers: Optional[Dict[str, str]] = Field(default_factory=dict)
 
 
+class UserSyncRequest(BaseModel):
+    user_id: Optional[str] = Field(None, description="Defaults to the token owner; admin-only override")
+    auth_provider: str = "email_manual"
+    full_name: Optional[str] = None
+
+
+@router.post("/users", response_model=ApiResponse)
+async def sync_user_profile(
+    req: UserSyncRequest = Body(...),
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db)
+):
+    """Create-or-update user record (Google SSO / Email sync). Each caller may
+    only sync their own profile, unless the caller is an admin."""
+    target_id = req.user_id or current_user.id
+    if target_id != current_user.id and current_user.role != "admin":
+        raise HTTPException(status_code=403, detail="اجازه همگام‌سازی سایر کاربران را ندارید.")
+    user = await VaultService.get_or_create_user(
+        session=db, user_id=target_id,
+        email=current_user.email,
+        auth_provider=req.auth_provider,
+        full_name=req.full_name or current_user.full_name,
+    )
+    return ApiResponse(
+        success=True,
+        data={"user_id": user.id, "email": user.email,
+              "auth_provider": user.auth_provider, "full_name": user.full_name},
+        message="پروفایل کاربر با موفقیت همگام‌سازی شد.",
+    )
+
+
 @router.post("/credentials", response_model=ApiResponse)
 async def save_exchange_credentials(
     req: SaveCredentialRequest = Body(...),

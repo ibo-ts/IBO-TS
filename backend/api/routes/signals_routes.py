@@ -19,7 +19,11 @@ from core.auth_utils import verify_access_token
 router = APIRouter(prefix="/api/v1/signals", tags=["Proprietary Trading Signals & PnL"])
 
 ROOT_DIR = Path(__file__).resolve().parent.parent.parent.parent
-SCANNER_DIR = ROOT_DIR / "scanner"
+# Scanner signal files location:
+#  - Host/dev run: <repo>/scanner
+#  - Inside Docker: shared volume mounted at /app/scanner_data (set SCANNER_DATA_DIR)
+_scanner_dir_env = os.getenv("SCANNER_DATA_DIR", "").strip()
+SCANNER_DIR = Path(_scanner_dir_env) if _scanner_dir_env else ROOT_DIR / "scanner"
 LIVE_TRADES_PATH = SCANNER_DIR / "live_trades.json"
 DETECTED_SIGNALS_PATH = SCANNER_DIR / "detected_signals.json"
 
@@ -27,10 +31,14 @@ DETECTED_SIGNALS_PATH = SCANNER_DIR / "detected_signals.json"
 def _sanitize_signal(raw: Dict[str, Any]) -> Dict[str, Any]:
     direction = raw.get("direction", "BUY")
     symbol = raw.get("symbol", "BTCUSDT")
-    entry_price = float(raw.get("price") or raw.get("entry_price") or 100.0)
+    entry_price = float(raw.get("entry_price") or raw.get("price") or 100.0)
     tp_pct = float(raw.get("tp_pct") or 1.5)
     sl_pct = float(raw.get("sl_pct") or 1.5)
-    confidence = min(99.9, max(50.0, float(raw.get("confidence", 0.75)) * 100))
+    # Smart scanner emits confidence_score on 0-100 scale; legacy as fraction
+    if raw.get("confidence_score") is not None:
+        confidence = min(99.9, max(50.0, float(raw.get("confidence_score"))))
+    else:
+        confidence = min(99.9, max(50.0, float(raw.get("confidence", 0.75)) * 100))
 
     if direction == "BUY":
         tp_price = round(entry_price * (1.0 + tp_pct / 100.0), 6)

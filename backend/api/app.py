@@ -125,8 +125,9 @@ async def root(request: Request):
     host = request.headers.get("host", "").lower()
     accept = request.headers.get("accept", "").lower()
     if host.startswith("api.") or ("application/json" in accept and "text/html" not in accept):
-        return {"engine": "IBO-TS", "status": "online", "version": "2.1.0",
-                "docs": "/docs", "exchanges": 18}
+        return {"engine": "IBO-TS Multi-Exchange Backend Trading Gateway", "status": "online",
+                "version": "2.1.0", "docs": "/docs", "exchanges": 18,
+                "supported_exchanges": 18}
     idx = STATIC_DIR / "index.html"
     if idx.exists():
         return FileResponse(str(idx), media_type="text/html; charset=utf-8")

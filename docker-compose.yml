@@ -1,5 +1,3 @@
-version: "3.9"
-
 # ==============================================================
 # IBO-TS Full Stack — Docker Compose
 # Run: docker compose up -d
@@ -16,12 +14,14 @@ services:
     restart: unless-stopped
     ports:
       - "3001:3001"
+    environment:
+      SCANNER_DATA_DIR: /app/scanner_data
     env_file:
       - ./backend/.env
     volumes:
       - ./data:/app/data                          # SQLite DB persistence
       - ./backend/static:/app/static:ro          # Static files (frontend)
-      - scanner_signals:/app/scanner_data:ro     # Read scanner output
+      - scanner_signals:/app/scanner_data        # Read scanner output
     networks:
       - ibo-net
     depends_on:
@@ -45,7 +45,7 @@ services:
     env_file:
       - ./scanner/.env
     volumes:
-      - scanner_signals:/app/data                # Share signals with backend
+      - scanner_signals:/app/data                # Signals journal shared with backend
       - ./scanner/smart_analyzer_config.json:/app/smart_analyzer_config.json
     networks:
       - ibo-net

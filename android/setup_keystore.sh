@@ -17,6 +17,20 @@ echo ""
 
 mkdir -p app/keystore
 
+# Ensure keytool (JDK) is available — helpful in fresh Codespaces
+if ! command -v keytool &>/dev/null; then
+    echo -e "${YELLOW}keytool not found — installing JDK...${NC}"
+    if command -v apt-get &>/dev/null; then
+        sudo apt-get update -qq && sudo apt-get install -y -qq default-jdk-headless || \
+            sudo apt-get install -y -qq openjdk-17-jdk-headless
+    elif command -v brew &>/dev/null; then
+        brew install openjdk
+    else
+        echo -e "${RED}keytool unavailable. Install JDK 17 manually, then rerun.${NC}"
+        exit 1
+    fi
+fi
+
 KEYSTORE_FILE="app/keystore/ibo-ts-release.jks"
 
 if [ -f "$KEYSTORE_FILE" ]; then

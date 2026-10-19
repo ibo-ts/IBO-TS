@@ -15,6 +15,7 @@ const state = {
   currentTimeframe: 'all',
   pnlData: null,
   exchangeBalances: {},
+  depositWallets: null,
   pricingPlans: [
     { code: '1w', title: 'اشتراک هفتگی پایه', days: 7, baseUsdt: 29, addonUsdt: 15, tag: 'شروع سریع', icon: 'bi-lightning-charge' },
     { code: '1m', title: 'اشتراک ۱ ماهه طلایی VIP', days: 30, baseUsdt: 89, addonUsdt: 38, tag: 'محبوب‌ترین تریدرها', popular: true, icon: 'bi-gem', isVip: true },
@@ -24,6 +25,45 @@ const state = {
   ]
 };
 
+// Official USDT deposit wallets (single source of truth = backend /subscriptions/plans)
+window.IBO_DEPOSIT_WALLETS = {
+  USDT_TRC20: 'TQa1Tzz3yre7CJE9D2QHioNtPy9hhFkepo',
+  USDT_BEP20: '0xc2dc78853861644e973Dc4602181fa20cccb7319',
+  USDT_TON: 'UQC0DjJDyRR8oqtcyIhOXjeLePT9ysmgKZV-SlvzLqFzlDDn'
+};
+
+// Pull pricing plans + official deposit wallets from backend DB (seed-driven)
+async function fetchPricingPlans() {
+  try {
+    const res = await fetch('/api/v1/subscriptions/plans');
+    const data = await res.json();
+    if (res.ok && data.status === 'success' && Array.isArray(data.plans) && data.plans.length) {
+      const icons = { '1w': 'bi-lightning-charge', '1m': 'bi-gem', '3m': 'bi-stars', '6m': 'bi-diamond-fill', '1y': 'bi-bank2' };
+      state.pricingPlans = data.plans.map(p => ({
+        code: p.code,
+        title: p.title_fa,
+        days: p.duration_days,
+        baseUsdt: p.base_price_usdt,
+        addonUsdt: p.bot_addon_price_usdt,
+        tag: p.discount_label || '',
+        popular: !!p.is_popular,
+        icon: icons[p.code] || 'bi-lightning-charge',
+        isDiamond: p.code === '6m',
+        isVip: p.code === '1m'
+      }));
+      if (data.deposit_wallets) {
+        state.depositWallets = data.deposit_wallets;
+        window.IBO_DEPOSIT_WALLETS = data.deposit_wallets;
+        const cur = document.getElementById('payNetworkSelect');
+        if (cur) updateWalletAddressDisplay(cur.value);
+      }
+      if (state.pricingPlans.length) renderPricingCards();
+    }
+  } catch (e) {
+    console.warn('Plans fetch fallback to static list:', e);
+  }
+}
+
 // ==================== INITIALIZATION ====================
 document.addEventListener('DOMContentLoaded', async () => {
   initAOS();
@@ -32,6 +72,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   fetchPerformanceAnalytics('all');
   initFAQAccordion();
   initGoogleIdentity();
+  fetchPricingPlans();
 });
 
 // Subtle Scroll-Reveal Animation

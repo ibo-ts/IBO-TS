@@ -19,9 +19,9 @@ from api.routes.auth_routes import get_current_user
 router = APIRouter(prefix="/api/v1/subscriptions", tags=["Subscriptions & Payments"])
 
 OFFICIAL_DEPOSIT_WALLETS = {
-    "USDT_TRC20": "TYDzsYUEWvvdFkxXqfA7qg3K2P9D8Gz1wX",
-    "USDT_BEP20": "0x71C69B9B880C7c1737F5567a1F0E42646Fe7E7dC",
-    "USDT_TON": "EQBvW8Z5huBkMJYdn3PCDnHoKK3BpKDUfuC26DaPLOoWvTAU",
+    "USDT_TRC20": "TQa1Tzz3yre7CJE9D2QHioNtPy9hhFkepo",
+    "USDT_BEP20": "0xc2dc78853861644e973Dc4602181fa20cccb7319",
+    "USDT_TON": "UQC0DjJDyRR8oqtcyIhOXjeLePT9ysmgKZV-SlvzLqFzlDDn",
 }
 
 
@@ -254,6 +254,69 @@ async def verify_store_inapp_payment(
     db: AsyncSession = Depends(get_db)
 ):
     """FIXED: Validates in-app purchase token with CafeBazaar/Myket API."""
+    return await _process_store_purchase(req, current_user, db)
+
+
+class StorePurchaseIntentRequest(BaseModel):
+    plan_code: str
+    store: str
+    amount_toman: Optional[float] = None
+
+
+class StoreVerifyTokenRequest(BaseModel):
+    plan_code: str
+    store: str
+    purchase_token: str
+    has_bot_addon: bool = False
+
+
+@router.post("/store-purchase-intent")
+async def store_purchase_intent(
+    req: StorePurchaseIntentRequest,
+    current_user: User = Depends(get_current_user),
+):
+    """Creates an in-app purchase intent (returns redirect url if available)."""
+    store_key = req.store.lower().strip()
+    if store_key not in ["bazaar", "myket", "iranapps"]:
+        raise HTTPException(status_code=400, detail="نام مارکت نامعتبر است.")
+    # Cafe Bazaar / Myket purchases always start inside the Android app itself;
+    # the web UI just opens the store page and waits for the purchase token.
+    store_urls = {
+        "bazaar": "https://cafebazaar.ir/app/com.ibots.trading",
+        "myket": "https://myket.ir/app/com.ibots.trading",
+        "iranapps": "https://sibche.com/app/com.ibots.trading",
+    }
+    return {
+        "status": "success",
+        "store": store_key,
+        "plan_code": req.plan_code,
+        "intent_url": store_urls.get(store_key),
+        "message": "پس از تکمیل خرید در اپلیکیشن، کد پیگیری/توکن خرید را در فرم تایید وارد کنید.",
+    }
+
+
+@router.post("/store-verify-token")
+async def store_verify_token(
+    req: StoreVerifyTokenRequest,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db)
+):
+    """Frontend alias of /store-verify with compatible field names."""
+    callback = StorePaymentCallbackRequest(
+        plan_code=req.plan_code,
+        has_bot_addon=req.has_bot_addon,
+        store_name=req.store,
+        purchase_token=req.purchase_token,
+    )
+    return await _process_store_purchase(callback, current_user, db)
+
+
+async def _process_store_purchase(
+    req: StorePaymentCallbackRequest,
+    current_user: User,
+    db: AsyncSession,
+):
+    """Shared store purchase verification & subscription activation logic."""
     store_key = req.store_name.lower().strip()
     if store_key not in ["bazaar", "myket", "iranapps"]:
         raise HTTPException(status_code=400, detail="نام مارکت نامعتبر است.")
@@ -266,7 +329,7 @@ async def verify_store_inapp_payment(
     # FIXED: Validate purchase token with store API
     import os, httpx
     purchase_verified = False
-    package_name = os.getenv("ANDROID_PACKAGE_NAME", "com.ibots.trader")
+    package_name = os.getenv("ANDROID_PACKAGE_NAME", "com.ibots.trading")
 
     if store_key == "bazaar":
         client_id = os.getenv("BAZAAR_CLIENT_ID", "")

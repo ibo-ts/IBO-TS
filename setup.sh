@@ -6,6 +6,12 @@
 set -e
 RED='\033[0;31m'; GREEN='\033[0;32m'; YELLOW='\033[1;33m'; BLUE='\033[0;34m'; NC='\033[0m'
 
+# Optional flag: --http skips SSL prompt (useful in Codespaces / non-interactive runs)
+FORCE_HTTP=false
+for arg in "$@"; do
+    [[ "$arg" == "--http" ]] && FORCE_HTTP=true
+done
+
 echo -e "${BLUE}"
 echo "  ██╗██████╗  ██████╗       ████████╗███████╗"
 echo "  ██║██╔══██╗██╔═══██╗         ██╔══╝██╔════╝"
@@ -81,7 +87,11 @@ if [ ! -f nginx/ssl/ibo-ts.com.crt ]; then
     echo "     sudo cp /etc/letsencrypt/live/ibo-ts.com/privkey.pem nginx/ssl/ibo-ts.com.key"
     echo ""
     echo "  B) Generate self-signed cert for testing:"
-    read -p "  Generate self-signed cert now? [y/N]: " gen_ssl
+    if $FORCE_HTTP; then
+        gen_ssl="n"
+    else
+        read -p "  Generate self-signed cert now? [y/N]: " gen_ssl
+    fi
     if [[ "$gen_ssl" =~ ^[Yy]$ ]]; then
         openssl req -x509 -nodes -days 365 -newkey rsa:2048 \
             -keyout nginx/ssl/ibo-ts.com.key \

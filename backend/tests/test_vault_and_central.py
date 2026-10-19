@@ -5,14 +5,39 @@ import pytest_asyncio
 from fastapi.testclient import TestClient
 from api.app import app
 from core.vault.database import init_db
+from core.auth_utils import create_access_token
+from core.vault.models import User, get_utc_now
+from core.vault.database import async_session
 
 client = TestClient(app)
+
+TEST_USER_ID = "usr_test_google_101"
 
 
 @pytest.fixture(scope="module", autouse=True)
 def setup_database():
     import asyncio
-    asyncio.run(init_db())
+
+    async def _seed():
+        await init_db()
+        async with async_session() as session:
+            existing = await session.get(User, TEST_USER_ID)
+            if not existing:
+                user = User(
+                    id=TEST_USER_ID,
+                    email="trader101@gmail.com",
+                    auth_provider="google_sso",
+                    full_name="Google Trader 101",
+                    is_active=True,
+                )
+                session.add(user)
+                await session.commit()
+
+    asyncio.run(_seed())
+
+
+def _auth_headers(user_id: str = TEST_USER_ID, email: str = "trader101@gmail.com") -> dict:
+    return {"Authorization": f"Bearer {create_access_token(user_id=user_id, email=email)}"}
 
 
 def test_vault_user_sync():
@@ -20,17 +45,23 @@ def test_vault_user_sync():
     resp = client.post(
         "/api/v1/vault/users",
         json={
-            "user_id": "usr_test_google_101",
-            "email": "trader101@gmail.com",
+            "user_id": TEST_USER_ID,
             "auth_provider": "google_sso",
             "full_name": "Google Trader 101"
-        }
+        },
+        headers=_auth_headers()
     )
     assert resp.status_code == 200
     data = resp.json()
     assert data["success"] is True
-    assert data["data"]["user_id"] == "usr_test_google_101"
+    assert data["data"]["user_id"] == TEST_USER_ID
     assert data["data"]["auth_provider"] == "google_sso"
+
+
+def test_vault_user_sync_forbidden_without_token():
+    """Vault endpoints require authentication (FIXED security model)."""
+    resp = client.post("/api/v1/vault/users", json={"auth_provider": "email_manual"})
+    assert resp.status_code == 401
 
 
 def test_vault_save_and_list_credential():
@@ -39,13 +70,13 @@ def test_vault_save_and_list_credential():
     save_resp = client.post(
         "/api/v1/vault/credentials",
         json={
-            "user_id": "usr_test_google_101",
             "exchange_id": "binance",
             "api_key": "binance_public_key_abc123456789",
             "secret_key": "binance_secret_key_xyz987654321",
             "label": "Primary",
             "testnet": True
-        }
+        },
+        headers=_auth_headers()
     )
     assert save_resp.status_code == 200
     save_data = save_resp.json()
@@ -57,17 +88,17 @@ def test_vault_save_and_list_credential():
     save_nobitex = client.post(
         "/api/v1/vault/credentials",
         json={
-            "user_id": "usr_test_google_101",
             "exchange_id": "nobitex",
             "api_key": "nobitex_token_key_11223344",
             "secret_key": "nobitex_secret_55667788",
             "label": "Primary"
-        }
+        },
+        headers=_auth_headers()
     )
     assert save_nobitex.status_code == 200
 
     # 3. List user credentials (should have both Binance and Nobitex)
-    list_resp = client.get("/api/v1/vault/credentials/usr_test_google_101")
+    list_resp = client.get("/api/v1/vault/credentials", headers=_auth_headers())
     assert list_resp.status_code == 200
     list_data = list_resp.json()
     assert list_data["success"] is True
@@ -106,7 +137,10 @@ def test_central_panic_kill_switch():
 
 def test_vault_delete_credential():
     """Test deleting stored credential."""
-    del_resp = client.delete("/api/v1/vault/credentials/usr_test_google_101/nobitex?label=Primary")
+    del_resp = client.delete(
+        "/api/v1/vault/credentials/nobitex?label=Primary",
+        headers=_auth_headers()
+    )
     assert del_resp.status_code == 200
     del_data = del_resp.json()
     assert del_data["success"] is True

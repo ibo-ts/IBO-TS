@@ -5,7 +5,7 @@ import json
 from fastapi import APIRouter, WebSocket, WebSocketDisconnect, Query
 from typing import Optional, Dict, Set
 
-from core.vault.database import AsyncSessionLocal
+from core.vault.database import async_session as AsyncSessionLocal
 from core.central.portfolio_service import PortfolioService
 
 router = APIRouter(tags=["WebSocket Real-Time Portfolio Streaming"])

@@ -862,7 +862,7 @@
         <div class="form-group" style="margin-bottom: 1.25rem;">
           <label class="form-label">آدرس والت رسمی پلتفرم جهت واریز:</label>
           <div style="display: flex; gap: 0.5rem;">
-            <input type="text" id="displayDepositWallet" class="form-input mono" style="font-size: 0.8rem; background: #F8FAFC;" value="TYDzsYUEWvvdFkxXqfA7qg3K2P9D8Gz1wX" readonly>
+            <input type="text" id="displayDepositWallet" class="form-input mono" style="font-size: 0.8rem; background: #F8FAFC;" value="TQa1Tzz3yre7CJE9D2QHioNtPy9hhFkepo" readonly>
             <button type="button" class="btn btn-outline btn-sm" onclick="copyWalletAddress()"><i class="bi bi-copy"></i></button>
           </div>
         </div>
@@ -894,10 +894,10 @@
     }
 
     function updateWalletAddressDisplay(net) {
-      const w = {
-        'USDT_TRC20': 'TYDzsYUEWvvdFkxXqfA7qg3K2P9D8Gz1wX',
-        'USDT_BEP20': '0x71C69B9B880C7c1737F5567a1F0E42646Fe7E7dC',
-        'USDT_TON': 'EQBvW8Z5huBkMJYdn3PCDnHoKK3BpKDUfuC26DaPLOoWvTAU'
+      const w = window.IBO_DEPOSIT_WALLETS || {
+        'USDT_TRC20': 'TQa1Tzz3yre7CJE9D2QHioNtPy9hhFkepo',
+        'USDT_BEP20': '0xc2dc78853861644e973Dc4602181fa20cccb7319',
+        'USDT_TON': 'UQC0DjJDyRR8oqtcyIhOXjeLePT9ysmgKZV-SlvzLqFzlDDn'
       };
       const input = document.getElementById('displayDepositWallet');
       if (input) input.value = w[net] || w['USDT_TRC20'];

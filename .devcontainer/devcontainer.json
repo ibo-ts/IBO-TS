@@ -1,0 +1,29 @@
+{
+  "name": "IBO-TS Full Stack (Docker)",
+  "image": "mcr.microsoft.com/devcontainers/base:ubuntu-24.04",
+  "features": {
+    "ghcr.io/devcontainers/features/docker-in-docker:2": {}
+  },
+  "forwardPorts": [80, 3001, 5500],
+  "portsAttributes": {
+    "80": {
+      "label": "nginx — PWA (ibo-ts.com)",
+      "onAutoForward": "openBrowser"
+    },
+    "3001": {
+      "label": "FastAPI Backend + API docs",
+      "onAutoForward": "silent"
+    },
+    "5500": {
+      "label": "Bitunix Scanner Dashboard",
+      "onAutoForward": "silent"
+    }
+  },
+  "postCreateCommand": "docker --version || true",
+  "remoteUser": "root",
+  "customizations": {
+    "codespaces": {
+      "openFiles": ["README.md"]
+    }
+  }
+}
