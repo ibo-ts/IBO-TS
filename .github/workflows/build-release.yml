@@ -34,8 +34,12 @@ jobs:
           distribution: 'temurin'
           cache: gradle
 
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
+      - name: Prepare Android SDK (preinstalled on ubuntu-latest)
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null 2>&1 || true
+          echo "SDK: $ANDROID_HOME"
+          echo "Platforms:" && ls "$ANDROID_HOME/platforms" || true
+          echo "Build-tools:" && ls "$ANDROID_HOME/build-tools" || true
 
       # ── Extract version from tag ──────────────────────────
       - name: Set version info
