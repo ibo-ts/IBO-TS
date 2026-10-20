@@ -12,12 +12,11 @@ bash setup.sh
 
 That's it. The script handles Docker, secrets generation, and service startup.
 
-## Quick Start (GitHub Pages — static landing)
+## Landing page (Cloudflare Pages)
 
-Quickly deploying the introductory landing code on GitHub Pages:
-
-- URL: `https://irancoincfb-star.github.io/IBO-TS/`
-- Workflow: `.github/workflows/pages-landing.yml` (from `pages/`)
+- Public URL: `https://landing.ibo-ts.com`
+- Project: `ibo-ts` on Cloudflare Pages (auto-deployed from `pages/`)
+- Workflow: `.github/workflows/deploy-cloudflare-pages.yml`
 
 ## Cloudflare Tunnel (PWA on ibo-ts.com without a VPS)
 

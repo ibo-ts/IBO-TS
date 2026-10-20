@@ -62,3 +62,6 @@ stage/
 
 # root env example
 !.env.example
+
+# Downloaded APK for Cloudflare Pages landing
+pages/downloads/

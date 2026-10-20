@@ -16,6 +16,17 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
+      - name: Attach latest APK to the landing
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p pages/downloads
+          gh release download --pattern '*.apk' --dir /tmp/apk || true
+          apk=$(ls /tmp/apk/*.apk 2>/dev/null | head -n1 || true)
+          if [ -n "$apk" ]; then cp "$apk" pages/downloads/ibo-ts-latest.apk; fi
+          ls -lh pages/downloads || true
+
       - name: Deploy to Cloudflare Pages
         uses: cloudflare/wrangler-action@v3
         with:
