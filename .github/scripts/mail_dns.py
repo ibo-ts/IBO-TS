@@ -14,7 +14,7 @@ import urllib.error
 import urllib.request
 
 TOK = os.environ.get("CF_TOKEN", "")
-ZONE = os.environ.get("ZONE_ID", "769e5ecb7a889a0b8f6a3b4d0cd9732e")
+ZONE = os.environ.get("ZONE_ID", "2445891ff6b3514834aa321d04e1397e")
 API = "https://api.cloudflare.com/client/v4"
 
 DKIM = (

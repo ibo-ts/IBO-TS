@@ -94,6 +94,22 @@ async def get_manifest():
     return JSONResponse(status_code=404, content={"error": "Manifest not found"})
 
 
+@app.get("/robots.txt", include_in_schema=False)
+async def get_robots_txt():
+    p = STATIC_DIR / "robots.txt"
+    if p.exists():
+        return FileResponse(str(p), media_type="text/plain; charset=utf-8")
+    return JSONResponse(status_code=404, content={"error": "robots.txt not found"})
+
+
+@app.get("/sitemap.xml", include_in_schema=False)
+async def get_sitemap_xml():
+    p = STATIC_DIR / "sitemap.xml"
+    if p.exists():
+        return FileResponse(str(p), media_type="application/xml; charset=utf-8")
+    return JSONResponse(status_code=404, content={"error": "sitemap.xml not found"})
+
+
 @app.get("/sw.js", include_in_schema=False)
 async def get_service_worker():
     p = STATIC_DIR / "sw.js"
