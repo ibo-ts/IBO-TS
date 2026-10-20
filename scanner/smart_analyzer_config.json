@@ -23,6 +23,8 @@
     "auto_targets": true,
     "tp_pct": 2.5,
     "sl_pct": 2.0,
+    "required_grade_contains": "",
+    "sl_multiplier": 1.0,
     "sound_enabled": true,
     "popup_duration_sec": 30
 }

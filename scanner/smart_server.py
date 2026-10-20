@@ -63,6 +63,70 @@ ACTIVE_THREADS = 64
 analyzer_engine = SmartAnalyzerEngine()
 client = BitunixClient(request_delay=0.0, timeout=6, max_workers=ACTIVE_THREADS)
 
+# ─── Launch emission phases (settled product spec) ───────────────────────
+# Phase 1 = first 15 minutes after the FIRST start of the engine:
+#   strictness 15, gate = ANY 💎 DIAMOND (incl. single-TF), SL ×2, TP auto
+# Phase 2 = afterwards (structural cap ~8 signals/24h at the 3h global gap):
+#   strictness 100, gate = 💎 BEST DIAMOND (>=2 delivery TFs, confidence 100),
+#   SL ×2, TP auto.
+# Phase state lives in the scanner volume and NEVER re-arms on restart.
+PHASE_STATE_PATH = os.path.join(os.getcwd(), "engine_phase.json")
+PHASE1_SECONDS = 900
+
+
+def _load_phase_state() -> dict:
+    st = {}
+    try:
+        with open(PHASE_STATE_PATH, "r", encoding="utf-8") as f:
+            st = json.load(f) or {}
+    except Exception:
+        st = {}
+    if not st.get("first_start") or not st.get("phase1_end"):
+        now = time.time()
+        st = {"first_start": now, "phase1_end": now + PHASE1_SECONDS}
+        try:
+            with open(PHASE_STATE_PATH, "w", encoding="utf-8") as f:
+                json.dump(st, f)
+        except Exception as exc:
+            print(f"[phase] state init failed: {exc}", flush=True)
+        print(f"[phase] first engine start -> phase 1 until "
+              f"{time.strftime('%H:%M:%S', time.localtime(st['phase1_end']))}",
+              flush=True)
+    return st
+
+
+PHASE_STATE = _load_phase_state()
+_LAST_APPLIED_PHASE = None
+
+
+def current_engine_phase() -> int:
+    return 1 if time.time() < float(PHASE_STATE.get("phase1_end", 0)) else 2
+
+
+def apply_engine_phase_config() -> int:
+    """Set the phase-governed config on the engine; call every scan cycle."""
+    global _LAST_APPLIED_PHASE
+    ph = current_engine_phase()
+    cfg = analyzer_engine.config
+    if ph == 1:
+        cfg["strictness_percent"] = 15
+        cfg["required_grade_contains"] = "DIAMOND"
+    else:
+        cfg["strictness_percent"] = 100
+        cfg["required_grade_contains"] = "BEST DIAMOND"
+    cfg["sl_multiplier"] = 2.0
+    if ph != _LAST_APPLIED_PHASE:
+        _LAST_APPLIED_PHASE = ph
+        analyzer_engine._write_config_file()
+        print(f"[phase] engine phase {ph} applied "
+              f"(strictness={cfg['strictness_percent']}, "
+              f"gate={cfg['required_grade_contains']!r}, "
+              f"sl_multiplier={cfg['sl_multiplier']})", flush=True)
+    return ph
+
+
+apply_engine_phase_config()
+
 # Live Scanning State - Auto-starts immediately upon launch
 scanner_state = {
     "is_running": True,
@@ -179,6 +243,10 @@ def background_scanner_loop():
                 break
             scanner_state["cycle"] += 1
             cur_cycle = scanner_state["cycle"]
+
+        # Re-apply phase-governed emission config every cycle (cheap; also
+        # advances phase 1 -> 2 exactly once, persisting engine config).
+        apply_engine_phase_config()
 
         try:
             tickers = client.get_futures_tickers(sort_by_volatility=True)
@@ -361,6 +429,11 @@ def api_status():
             "last_alert_time": (last_alert.get("timestamp") or last_alert.get("entry_time")) if last_alert else None,
             "api_blocked": client.api_blocked(),
             "api_cooldown_sec": int(client.cooldown_remaining()),
+            "engine_phase": current_engine_phase(),
+            "phase1_end": PHASE_STATE.get("phase1_end"),
+            "engine_strictness": int(analyzer_engine.config.get("strictness_percent", 50)),
+            "required_grade_contains": analyzer_engine.config.get("required_grade_contains", ""),
+            "sl_multiplier": float(analyzer_engine.config.get("sl_multiplier", 1.0)),
         })
 
 

@@ -71,6 +71,14 @@ DEFAULT_SMART_CONFIG = {
     "auto_targets": True,        # Intelligent dynamic TP/SL governed by TF, strictness & 24h PnL
     "tp_pct": 1.5,
     "sl_pct": 1.5,
+
+    # Launch emission phases (applied by smart_server each scan cycle):
+    # main grade must CONTAIN this substring or the candidate is rejected
+    # ("DIAMOND" = any diamond incl. single-TF, "BEST DIAMOND" = >=2 TF)
+    "required_grade_contains": "",
+    # Stop-loss multiplier applied after TP/SL calculation (2.0 in both phases)
+    "sl_multiplier": 1.0,
+
     "sound_enabled": True,
     "popup_duration_sec": 30
 }
@@ -841,6 +849,12 @@ class SmartAnalyzerEngine:
             tp_pct = round(min(10.0, max(0.2, float(self.config.get("tp_pct", 1.5)))), 2)
             sl_pct = round(min(10.0, max(0.2, float(self.config.get("sl_pct", 1.5)))), 2)
 
+        # Launch phase SL multiplier: applied to the final sl_pct of EITHER
+        # mode before prices are derived (TP is never touched).
+        sl_mult = float(self.config.get("sl_multiplier", 1.0) or 1.0)
+        if sl_mult != 1.0:
+            sl_pct = round(max(0.1, sl_pct * sl_mult), 2)
+
         if dominant_dir == "BUY":
             tp_price = round(current_price * (1.0 + (tp_pct / 100.0)), 6)
             sl_price = round(current_price * (1.0 - (sl_pct / 100.0)), 6)
@@ -864,6 +878,13 @@ class SmartAnalyzerEngine:
         else:
             main_grade = "⚠️ SUSPICIOUS (<60%)"
             avg_score = 45.0
+
+        # Launch phase gate: reject anything whose main grade does not
+        # contain the required substring (checked BEFORE any side effects:
+        # no cooldown arming, no counters, no journal writes on rejection).
+        req_grade = str(self.config.get("required_grade_contains", "") or "").strip()
+        if req_grade and req_grade.upper() not in main_grade.upper():
+            return None
 
         # Background vetting summary note
         micro_tag = "1m/3m Safe & Aligned" if not micro_counter_trap else "Micro Neutral"
