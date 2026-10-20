@@ -344,6 +344,11 @@ async def get_engine_status():
                 "last_alert_time": d.get("last_alert_time"),
                 "api_blocked": bool(d.get("api_blocked")),
                 "api_cooldown_sec": d.get("api_cooldown_sec"),
+                "engine_phase": d.get("engine_phase"),
+                "phase1_end": d.get("phase1_end"),
+                "engine_strictness": d.get("engine_strictness"),
+                "required_grade_contains": d.get("required_grade_contains"),
+                "sl_multiplier": d.get("sl_multiplier"),
             }
         else:
             scanner["error"] = f"scanner HTTP {resp.status_code}"
