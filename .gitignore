@@ -56,3 +56,9 @@ Thumbs.db
 
 # ── GitHub Pages build output ──────────────────────────────
 stage/
+
+# ── Wrangler local cache ─────────────────────────────────
+.wrangler/
+
+# root env example
+!.env.example
