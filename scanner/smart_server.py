@@ -11,6 +11,7 @@ import time
 import json
 import threading
 from functools import wraps
+from concurrent.futures import ThreadPoolExecutor, TimeoutError as FutureTimeoutError
 from typing import List, Dict, Optional, Any
 from flask import Flask, render_template, jsonify, request, Response
 
@@ -122,6 +123,9 @@ def continuous_price_feed_loop():
     regardless of scanner scan state, ensuring real-time live PnL and charts never stall!
     """
     while True:
+        if client.api_blocked():
+            time.sleep(5)
+            continue
         try:
             tickers = client.get_futures_tickers(sort_by_volatility=False)
             if tickers:
@@ -145,6 +149,14 @@ def background_scanner_loop():
     global scanner_state
 
     while True:
+        if client.api_blocked():
+            with state_lock:
+                if not scanner_state["is_running"]:
+                    break
+            left = client.cooldown_remaining()
+            print(f"[bitunix] API cooling down — next probe in {min(left, 30):.0f}s", flush=True)
+            time.sleep(min(left, 30))
+            continue
         with state_lock:
             if not scanner_state["is_running"]:
                 break
@@ -229,7 +241,17 @@ def background_scanner_loop():
                 with state_lock:
                     if not scanner_state["is_running"]:
                         break
-                _process_single_ticker(ticker, idx)
+                # Hard per-ticker deadline: a stalled fetch must never freeze the cycle.
+                pool = ThreadPoolExecutor(max_workers=1)
+                future = pool.submit(_process_single_ticker, ticker, idx)
+                try:
+                    future.result(timeout=60)
+                except FutureTimeoutError:
+                    print(f"[watchdog] {ticker.symbol} stalled >60s — skipped", flush=True)
+                except Exception as exc:
+                    print(f"[scan error] {ticker.symbol}: {exc}", flush=True)
+                finally:
+                    pool.shutdown(wait=False)
                 time.sleep(0.005)
 
         except Exception as e:
@@ -317,6 +339,8 @@ def api_status():
             "current_symbol": scanner_state["current_symbol"],
             "recent_alerts_count": len(recent),
             "last_alert_time": (last_alert.get("timestamp") or last_alert.get("entry_time")) if last_alert else None,
+            "api_blocked": client.api_blocked(),
+            "api_cooldown_sec": int(client.cooldown_remaining()),
         })
 
 

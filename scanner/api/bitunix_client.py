@@ -8,6 +8,7 @@ automatically scaled based on the host machine's hardware capabilities.
 import os
 import time
 import logging
+import threading
 from typing import List, Optional, Dict, Any, Tuple
 from concurrent.futures import ThreadPoolExecutor, as_completed
 import requests
@@ -19,8 +20,6 @@ from config import (
     KLINE_ENDPOINT,
     DEFAULT_HEADERS,
     DEFAULT_REQUEST_TIMEOUT,
-    REQUEST_DELAY_SECONDS,
-    MAX_RETRIES,
     KLINE_DEFAULT_LIMIT
 )
 from models import Ticker, Candle
@@ -50,17 +49,30 @@ class BitunixClient:
         self.session = self._create_session()
         self.thread_pool = ThreadPoolExecutor(max_workers=self.max_workers)
 
+        # Global request pacing + API-block cooldown (shared across all threads).
+        # Bitunix sits behind Cloudflare: bursts + honored Retry-After headers
+        # previously froze the scan loop for hours — now everything is bounded.
+        self.min_interval = float(os.environ.get("BITUNIX_MIN_INTERVAL", "0.12"))
+        self._throttle_lock = threading.Lock()
+        self._next_request_at = 0.0
+        self._cooldown_until = 0.0
+        self._consecutive_blocks = 0
+
     def _create_session(self) -> requests.Session:
         """
         Create a resilient requests session with high-capacity connection pooling.
         """
         session = requests.Session()
         session.headers.update(DEFAULT_HEADERS)
+        # Bounded retries only. Retry-After is deliberately NOT honored (it can
+        # be hours long); 403/429 are handled by our own capped cooldown below.
         retry_strategy = Retry(
-            total=MAX_RETRIES,
-            backoff_factor=0.2,
-            status_forcelist=[429, 500, 502, 503, 504],
-            allowed_methods=["GET"]
+            total=2,
+            backoff_factor=0.5,
+            backoff_max=8,
+            status_forcelist=[500, 502, 503, 504],
+            allowed_methods=["GET"],
+            respect_retry_after_header=False,
         )
         # Sized for high concurrency
         adapter = HTTPAdapter(
@@ -72,14 +84,72 @@ class BitunixClient:
         session.mount("http://", adapter)
         return session
 
+    def api_blocked(self) -> bool:
+        """True while the API is cooling down after 403 (CF challenge) / 429."""
+        return time.monotonic() < self._cooldown_until
+
+    def cooldown_remaining(self) -> float:
+        return max(0.0, self._cooldown_until - time.monotonic())
+
+    def _throttle(self) -> None:
+        """Global pacing gate: <= ~1/min_interval requests/s across all threads,
+        plus (bounded) wait while the API cooldown is active."""
+        with self._throttle_lock:
+            now = time.monotonic()
+            start_at = max(now, self._next_request_at)
+            self._next_request_at = start_at + self.min_interval
+            delay = start_at - now
+        if delay > 0:
+            time.sleep(delay)
+        left = self.cooldown_remaining()
+        if left > 0:
+            time.sleep(min(left, 900))
+
+    def _register_block(self, status_code: int, response=None) -> None:
+        """Escalating but capped cooldown: 60s → 120s → 240s → ... → max 15min."""
+        retry_after = None
+        try:
+            header = response.headers.get("Retry-After") if response is not None else None
+            if header:
+                retry_after = int(float(header))
+        except (TypeError, ValueError):
+            retry_after = None
+
+        now = time.monotonic()
+        if now >= self._cooldown_until:
+            # A probe just failed after (or without) a previous cooldown → escalate.
+            self._consecutive_blocks += 1
+        if retry_after:
+            delay = float(min(max(retry_after, 30), 900))
+        else:
+            delay = float(min(60 * (2 ** min(self._consecutive_blocks - 1, 4)), 900))
+        self._cooldown_until = max(self._cooldown_until, now + delay)
+        kind = "rate-limited (429)" if status_code == 429 else "blocked (403)"
+        logger.warning(
+            "Bitunix API %s — cooling down %.0fs (failed probe #%d)",
+            kind, delay, self._consecutive_blocks,
+        )
+
+    def _register_success(self) -> None:
+        self._consecutive_blocks = 0
+
+    @staticmethod
+    def _handle_http_error(error: requests.exceptions.HTTPError, client) -> None:
+        response = getattr(error, "response", None)
+        status = getattr(response, "status_code", None)
+        if status in (403, 429):
+            client._register_block(status, response)
+
     def get_futures_tickers(self, sort_by_volatility: bool = True) -> List[Ticker]:
         """
         Fetch all futures tickers from Bitunix and rank them by 24h volatility (Gainers & Losers).
         """
         try:
+            self._throttle()
             response = self.session.get(TICKERS_ENDPOINT, timeout=self.timeout)
             response.raise_for_status()
             data = response.json()
+            self._register_success()
             
             if data.get("code") != 0 or not data.get("data"):
                 logger.warning(f"Unexpected ticker response code: {data.get('code')}, msg: {data.get('msg')}")
@@ -130,6 +200,9 @@ class BitunixClient:
             
             return ticker_objects
 
+        except requests.exceptions.HTTPError as e:
+            self._handle_http_error(e, self)
+            return []
         except Exception as e:
             logger.error(f"Failed to fetch futures tickers from Bitunix: {e}")
             return []
@@ -149,9 +222,11 @@ class BitunixClient:
             time.sleep(self.request_delay)
             
         try:
+            self._throttle()
             response = self.session.get(KLINE_ENDPOINT, params=params, timeout=self.timeout)
             response.raise_for_status()
             data = response.json()
+            self._register_success()
             
             if data.get("code") != 0 or not data.get("data"):
                 return []
@@ -177,6 +252,9 @@ class BitunixClient:
             candles.reverse()
             return candles
 
+        except requests.exceptions.HTTPError as e:
+            self._handle_http_error(e, self)
+            return []
         except Exception as e:
             logger.debug(f"Failed to fetch klines for {symbol} ({interval}): {e}")
             return []

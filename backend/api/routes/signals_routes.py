@@ -360,6 +360,8 @@ async def get_engine_status():
                 "elapsed_sec": d.get("elapsed_sec"),
                 "recent_alerts_count": d.get("recent_alerts_count"),
                 "last_alert_time": d.get("last_alert_time"),
+                "api_blocked": bool(d.get("api_blocked")),
+                "api_cooldown_sec": d.get("api_cooldown_sec"),
             }
         else:
             scanner["error"] = f"scanner HTTP {resp.status_code}"
