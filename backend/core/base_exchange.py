@@ -380,13 +380,11 @@ class BaseExchange(ABC):
     async def get_deposit_address(self, asset: str, network: Optional[str] = None) -> DepositAddressResponse:
         """Generates or fetches crypto deposit address."""
         self.validate_credentials()
-        # Fallback deposit address mock/format
-        return DepositAddressResponse(
+        # No fabrication: real per-exchange address fetching is not implemented yet.
+        raise ExchangeError(
+            f"Deposit address retrieval is not implemented for {self.name} yet.",
             exchange=self.id,
-            asset=asset.upper(),
-            network=network or ("TRC20" if asset.upper() == "USDT" else "MAINNET"),
-            address=f"{self.id}_{asset.lower()}_mock_deposit_address",
-            tag_memo=None
+            status_code=501,
         )
 
     async def fetch_transactions(self, asset: Optional[str] = None, tx_type: Optional[str] = None, limit: int = 20) -> List[TransactionRecord]:

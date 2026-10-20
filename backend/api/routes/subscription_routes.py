@@ -1,7 +1,7 @@
 """Subscription plans and payment verification — FIXED:
   - crypto-verify: validates tx on blockchain via Tron/BSC/TON APIs (not just hash format)
   - store-verify: validates purchase token via CafeBazaar/Myket APIs
-  - Performance endpoint: clearly labeled as demo/static data until real live_trades exist
+  - Performance endpoint: real data only (live_trades.json), no demo fallbacks
 """
 
 import datetime

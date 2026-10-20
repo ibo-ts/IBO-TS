@@ -322,6 +322,30 @@
             color: #B45309;
         }
 
+        .badge-live {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 3px 10px;
+            border-radius: 999px;
+            font-size: 0.68rem;
+            font-weight: 700;
+            background: #ECFDF5;
+            border: 1px solid #A7F3D0;
+            color: #047857;
+        }
+        .badge-live i { animation: livePulse 1.4s ease-in-out infinite; }
+        @keyframes livePulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+
+        .sig-empty {
+            text-align: center;
+            padding: 30px 20px;
+            grid-column: 1 / -1;
+        }
+        .sig-empty b { display: block; font-size: 1rem; margin-bottom: 8px; }
+        .sig-empty span { display: block; color: var(--text-muted); font-size: 0.85rem; line-height: 1.8; }
+        .sig-empty .btn { margin-top: 14px; }
+
         /* ===================== HERO ===================== */
         .hero {
             padding: clamp(36px, 6vw, 76px) 0 clamp(28px, 4vw, 52px);
@@ -1110,30 +1134,30 @@
             <div class="card hero-panel">
                 <div class="panel-head">
                     <span class="panel-title"><span class="dot"></span> داشبورد زنده معاملات</span>
-                    <span class="badge-demo"><i class="bi bi-eye"></i> نمایشی</span>
+                    <span class="badge-live"><i class="bi bi-broadcast-fill"></i> زنده</span>
                 </div>
 
                 <div class="panel-value-row">
                     <div>
-                        <div class="panel-label">ارزش پورتفوی</div>
-                        <div class="panel-value mono">$12,840.50</div>
+                        <div class="panel-label">بیت‌کوین · BTC/USDT</div>
+                        <div class="panel-value mono" id="heroPrice">—</div>
                     </div>
-                    <span class="panel-change"><i class="bi bi-arrow-up-left"></i> ۱۲.۴٪ ماهانه</span>
+                    <span class="panel-change" id="heroChange">—</span>
                 </div>
 
                 <div class="hero-chart">
-                    <canvas id="heroChart" aria-label="نمودار رشد پورتفوی"></canvas>
+                    <canvas id="heroChart" aria-label="روند قیمت بیت‌کوین"></canvas>
                     <div class="chart-fallback" data-fallback>نمودار پس از اتصال اینترنت نمایش داده می‌شود.</div>
                 </div>
 
                 <div class="panel-stats">
                     <div class="mini-stat">
-                        <b class="mono" style="color:#047857">۸۷٪</b>
-                        <span>وین‌ریت</span>
+                        <b class="mono" id="miniEth">—</b>
+                      <span>تغییر ۲۴س ETH</span>
                     </div>
                     <div class="mini-stat">
-                        <b class="mono">۱۲</b>
-                        <span>سیگنال فعال</span>
+                        <b class="mono" id="miniSol">—</b>
+                      <span>تغییر ۲۴س SOL</span>
                     </div>
                     <div class="mini-stat">
                         <b class="mono">۱۸</b>
@@ -1142,9 +1166,9 @@
                 </div>
 
                 <div class="panel-signal">
-                    <span class="sym mono">XAUUSD</span>
-                    <span class="side">BUY</span>
-                    <span class="price mono">۲۳۴۸.۲۰</span>
+                    <span class="sym mono">BTC/USDT</span>
+                    <span class="side" id="tickSide">—</span>
+                    <span class="price mono" id="tickPrice">—</span>
                 </div>
             </div>
         </div>
@@ -1180,35 +1204,35 @@
     <section class="section" id="dashboard">
         <div class="container">
             <div class="section-head">
-                <span class="eyebrow"><i class="bi bi-graph-up-arrow"></i> داشبورد تحلیلی</span>
-                <h2 class="section-title">عملکرد سامانه، شفاف و <span class="gradient-text">قابل اندازه‌گیری</span></h2>
-                <p class="section-sub">نمودارهای زنده پورتفوی، وین‌ریت و سود ماهانه — دقیقاً همان داشبوردی که در سامانه اصلی می‌بینید.</p>
+                <span class="eyebrow"><i class="bi bi-graph-up-arrow"></i> داده‌های زنده بازار</span>
+                <h2 class="section-title">بازارهای جهانی، <span class="gradient-text">زنده و لحظه‌ای</span></h2>
+                <p class="section-sub">قیمت، ترکیب بازار و حجم معاملات — مستقیماً از داده‌های لحظه‌ای بازارهای جهانی و بدون هیچ داده آزمایشی.</p>
             </div>
 
             <div class="charts-grid">
                 <div class="card chart-card accent-indigo card-hover">
                     <div class="chart-card-head">
-                        <h3><i class="bi bi-activity" style="color:var(--joy-indigo)"></i> منحنی رشد سرمایه</h3>
-                        <span class="badge-demo">نمایشی</span>
+                        <h3><i class="bi bi-activity" style="color:var(--joy-indigo)"></i> روند قیمت جهانی بیت‌کوین</h3>
+                        <span class="badge-live"><i class="bi bi-broadcast-fill"></i> زنده</span>
                     </div>
-                    <div class="hint">۱۲ هفته اخیر — شاخص ۱۰۰</div>
+                    <div class="hint">BTC/USDT — ۲۴ ساعت اخیر</div>
                     <div class="chart-box">
-                        <canvas id="equityChart" aria-label="نمودار منحنی رشد سرمایه"></canvas>
+                        <canvas id="equityChart" aria-label="روند قیمت بیت‌کوین"></canvas>
                         <div class="chart-fallback" data-fallback>نمودار پس از اتصال اینترنت نمایش داده می‌شود.</div>
                     </div>
                 </div>
 
                 <div class="card chart-card accent-emerald card-hover">
                     <div class="chart-card-head">
-                        <h3><i class="bi bi-pie-chart" style="color:var(--joy-emerald)"></i> نرخ برد معاملات</h3>
-                        <span class="badge-demo">نمایشی</span>
+                        <h3><i class="bi bi-pie-chart" style="color:var(--joy-emerald)"></i> ترکیب بازار جهانی</h3>
+                        <span class="badge-live"><i class="bi bi-broadcast-fill"></i> زنده</span>
                     </div>
-                    <div class="hint">۳۰ روز اخیر</div>
+                    <div class="hint">جفت‌ارزهای برتر — ۲۴ ساعته</div>
                     <div class="donut-wrap">
-                        <canvas id="winChart" aria-label="نمودار نرخ برد معاملات"></canvas>
+                        <canvas id="winChart" aria-label="ترکیب صعودی و نزولی بازار"></canvas>
                         <div class="donut-center">
-                            <b class="mono" style="color:#047857">۸۷٪</b>
-                            <span>وین‌ریت</span>
+                            <b class="mono" id="breadthPct" style="color:#047857">—</b>
+                            <span>صعودی</span>
                         </div>
                         <div class="chart-fallback" data-fallback>نمودار پس از اتصال اینترنت نمایش داده می‌شود.</div>
                     </div>
@@ -1216,12 +1240,12 @@
 
                 <div class="card chart-card accent-amber card-hover">
                     <div class="chart-card-head">
-                        <h3><i class="bi bi-bar-chart" style="color:var(--joy-amber)"></i> سود ماهانه</h3>
-                        <span class="badge-demo">نمایشی</span>
+                        <h3><i class="bi bi-bar-chart" style="color:var(--joy-amber)"></i> بیشترین حجم معاملات</h3>
+                        <span class="badge-live"><i class="bi bi-broadcast-fill"></i> زنده</span>
                     </div>
-                    <div class="hint">۶ ماه اخیر — میلیون تومان</div>
+                    <div class="hint">۲۴ ساعت اخیر — دلار</div>
                     <div class="chart-box sm">
-                        <canvas id="pnlChart" aria-label="نمودار سود ماهانه"></canvas>
+                        <canvas id="pnlChart" aria-label="حجم معاملات بازار"></canvas>
                         <div class="chart-fallback" data-fallback>نمودار پس از اتصال اینترنت نمایش داده می‌شود.</div>
                     </div>
                 </div>
@@ -1231,13 +1255,13 @@
             <div class="stats-grid" style="margin-top:20px">
                 <div class="card stat-card">
                     <span class="stat-icon" style="background:linear-gradient(135deg,#4F46E5,#06B6D4)"><i class="bi bi-broadcast"></i></span>
-                    <b class="mono">۱۲</b>
-                    <span>سیگنال فعال لحظه‌ای</span>
+                    <b class="mono">1126</b>
+                    <span>بازار جهانی پایش‌شده</span>
                 </div>
                 <div class="card stat-card">
                     <span class="stat-icon" style="background:linear-gradient(135deg,#10B981,#059669)"><i class="bi bi-graph-up-arrow"></i></span>
-                    <b class="mono">۸۷٪</b>
-                    <span>نرخ برد ۳۰ روزه</span>
+                    <b class="mono" id="statWin">—</b>
+                    <span>نرخ برد واقعی ۳۰ روزه</span>
                 </div>
                 <div class="card stat-card">
                     <span class="stat-icon" style="background:linear-gradient(135deg,#EC4899,#8B5CF6)"><i class="bi bi-currency-exchange"></i></span>
@@ -1246,8 +1270,8 @@
                 </div>
                 <div class="card stat-card">
                     <span class="stat-icon" style="background:linear-gradient(135deg,#F59E0B,#F97316)"><i class="bi bi-speedometer2"></i></span>
-                    <b class="mono">۹۹.۹٪</b>
-                    <span>آپتایم سامانه</span>
+                    <b class="mono">۲۴/۷</b>
+                    <span>پایش خودکار بازار</span>
                 </div>
             </div>
         </div>
@@ -1257,69 +1281,12 @@
     <section class="section-tight" id="signals">
         <div class="container">
             <div class="section-head" style="margin-bottom:26px">
-                <span class="eyebrow emerald"><i class="bi bi-broadcast-pin"></i> نمونه سیگنال‌ها</span>
+                <span class="eyebrow emerald"><i class="bi bi-broadcast-pin"></i> سیگنال‌های زنده</span>
                 <h2 class="section-title">سیگنال حرفه‌ای، با <span class="gradient-text">حد سود و ضرر مشخص</span></h2>
                 <p class="section-sub">هر سیگنال شامل نقطه ورود، حد سود، حد ضرر و درصد اعتماد موتور تحلیل است.</p>
             </div>
 
-            <div class="signals-grid">
-                <div class="card signal-card accent-emerald card-hover">
-                    <div class="signal-top">
-                        <span class="signal-sym">
-                            <span class="signal-ico" style="background:linear-gradient(135deg,#F59E0B,#F97316)"><i class="bi bi-gem"></i></span>
-                            <span><b class="mono">XAUUSD</b><span>طلای جهانی · M15</span></span>
-                        </span>
-                        <span class="side-badge side-buy">BUY</span>
-                    </div>
-                    <div class="signal-rows">
-                        <div class="sig-row"><span>ورود</span><b class="mono">2348.20</b></div>
-                        <div class="sig-row"><span>حد سود (TP)</span><b class="mono" style="color:#047857">2362.50</b></div>
-                        <div class="sig-row"><span>حد ضرر (SL)</span><b class="mono" style="color:#BE123C">2339.10</b></div>
-                    </div>
-                    <div class="conf">
-                        <div class="conf-line"><span>اعتماد موتور</span><b class="mono" style="color:#047857">۹۲٪</b></div>
-                        <div class="bar"><i style="width:92%"></i></div>
-                    </div>
-                </div>
-
-                <div class="card signal-card accent-rose card-hover">
-                    <div class="signal-top">
-                        <span class="signal-sym">
-                            <span class="signal-ico" style="background:linear-gradient(135deg,#F59E0B,#D97706)"><img src="https://ibo-ts.com/static/assets/symbols/btc.png" alt="BTC" style="width:100%;height:100%;object-fit:cover;border-radius:50%;display:block" onerror="this.style.display='none';this.nextElementSibling.style.display='block'"><i class="bi bi-currency-bitcoin" style="display:none"></i></span>
-                            <span><b class="mono">BTCUSDT</b><span>بیت‌کوین · H1</span></span>
-                        </span>
-                        <span class="side-badge side-sell">SELL</span>
-                    </div>
-                    <div class="signal-rows">
-                        <div class="sig-row"><span>ورود</span><b class="mono">64,820.00</b></div>
-                        <div class="sig-row"><span>حد سود (TP)</span><b class="mono" style="color:#047857">63,150.00</b></div>
-                        <div class="sig-row"><span>حد ضرر (SL)</span><b class="mono" style="color:#BE123C">65,640.00</b></div>
-                    </div>
-                    <div class="conf">
-                        <div class="conf-line"><span>اعتماد موتور</span><b class="mono" style="color:#047857">۸۶٪</b></div>
-                        <div class="bar"><i style="width:86%"></i></div>
-                    </div>
-                </div>
-
-                <div class="card signal-card accent-cyan card-hover">
-                    <div class="signal-top">
-                        <span class="signal-sym">
-                            <span class="signal-ico" style="background:linear-gradient(135deg,#0284C7,#2563EB)"><i class="bi bi-currency-euro"></i></span>
-                            <span><b class="mono">EURUSD</b><span>یورو/دلار · H4</span></span>
-                        </span>
-                        <span class="side-badge side-buy">BUY</span>
-                    </div>
-                    <div class="signal-rows">
-                        <div class="sig-row"><span>ورود</span><b class="mono">1.08640</b></div>
-                        <div class="sig-row"><span>حد سود (TP)</span><b class="mono" style="color:#047857">1.09120</b></div>
-                        <div class="sig-row"><span>حد ضرر (SL)</span><b class="mono" style="color:#BE123C">1.08380</b></div>
-                    </div>
-                    <div class="conf">
-                        <div class="conf-line"><span>اعتماد موتور</span><b class="mono" style="color:#047857">۸۱٪</b></div>
-                        <div class="bar"><i style="width:81%"></i></div>
-                    </div>
-                </div>
-            </div>
+            <div class="signals-grid" id="liveSignalsGrid"></div>
         </div>
     </section>
 
@@ -1678,12 +1645,46 @@
         });
     }
 
-    function initCharts() {
-        if (typeof window.Chart === "undefined") {
-            showFallbacks();
-            return;
-        }
+    /* ═══════════════ LIVE WORLD-MARKET DATA (CoinGecko, CORS-open) ═══════════════ */
+    var API_BASE = "https://ibo-ts.com";
+    var CG = "https://api.coingecko.com/api/v3";
+    var STABLE_SYMS = { usdt: 1, usdc: 1, dai: 1, fdusd: 1, tusd: 1, usdp: 1, pyusd: 1, frax: 1, lusd: 1, usde: 1, usds: 1, susds: 1, eurt: 1, eurs: 1 };
 
+    function esc(t) { var d = document.createElement("div"); d.textContent = (t == null ? "" : String(t)); return d.innerHTML; }
+    function chg24(c) {
+        if (!c) return null;
+        var v = (c.price_change_percentage_24h_in_currency != null) ? c.price_change_percentage_24h_in_currency : c.price_change_percentage_24h;
+        return (v == null || isNaN(v)) ? null : v;
+    }
+    function fmtPct(v) { if (v == null || isNaN(v)) return "—"; return (v >= 0 ? "+" : "") + Number(v).toFixed(2) + "٪"; }
+    function fmtUsdBig(v) {
+        if (v == null || isNaN(v)) return "—";
+        if (Math.abs(v) >= 1e9) return "$" + (v / 1e9).toFixed(2) + "B";
+        if (Math.abs(v) >= 1e6) return "$" + (v / 1e6).toFixed(2) + "M";
+        return "$" + Math.round(v).toLocaleString("en-US");
+    }
+    function fmtPrice(p) {
+        if (p == null || isNaN(p)) return "—";
+        var d = p >= 1000 ? 2 : (p >= 1 ? 3 : 6);
+        return "$" + Number(p).toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d });
+    }
+    function setChange(el, v) {
+        if (!el) return;
+        if (v == null || isNaN(v)) { el.textContent = "—"; return; }
+        var up = v >= 0;
+        el.innerHTML = '<i class="bi bi-arrow-' + (up ? "up" : "down") + '-left"></i> ' + esc(fmtPct(v));
+        el.style.color = up ? "#047857" : "#BE123C";
+        el.style.background = up ? "#ECFDF5" : "#FFF1F2";
+    }
+    function absUrl(p) { return (/^https?:/).test(p) ? p : API_BASE + p; }
+    function accentFor(i) { return ["accent-emerald", "accent-rose", "accent-cyan"][i % 3]; }
+    function chartGradient(ctx, area, from, to) {
+        var g = ctx.createLinearGradient(0, area.top, 0, area.bottom);
+        g.addColorStop(0, from); g.addColorStop(1, to); return g;
+    }
+
+    function initCharts() {
+        if (typeof window.Chart === "undefined") { showFallbacks(); return; }
         Chart.defaults.font.family = "'Vazirmatn', 'Inter', sans-serif";
         Chart.defaults.font.size = 11;
         Chart.defaults.color = "#64748B";
@@ -1694,180 +1695,257 @@
         Chart.defaults.plugins.tooltip.titleFont = { family: "'Vazirmatn', sans-serif", weight: "700" };
         Chart.defaults.plugins.tooltip.bodyFont = { family: "'Vazirmatn', sans-serif" };
 
-        function gradient(ctx, area, from, to) {
-            var g = ctx.createLinearGradient(0, area.top, 0, area.bottom);
-            g.addColorStop(0, from);
-            g.addColorStop(1, to);
-            return g;
-        }
+        loadMarketData().then(renderMarketCharts).catch(function () { showFallbacks(); });
+        loadProductData();
+    }
 
-        /* ── Hero sparkline ── */
+    function loadMarketData() {
+        var q1 = "/coins/markets?vs_currency=usd&order=market_cap_desc&per_page=100&page=1&price_change_percentage=24h";
+        var q2 = "/coins/bitcoin/market_chart?vs_currency=usd&days=1";
+        return Promise.all([
+            fetch(CG + q1).then(function (r) { if (!r.ok) throw new Error("markets " + r.status); return r.json(); }),
+            fetch(CG + q2).then(function (r) { if (!r.ok) throw new Error("chart " + r.status); return r.json(); })
+        ]).then(function (res) { return { coins: res[0], btc: res[1] }; });
+    }
+
+    function renderMarketCharts(d) {
+        var coins = (d.coins || []).filter(function (c) { return c && c.id; });
+        var prices = ((d.btc || {}).prices || []);
+        if (!coins.length || prices.length < 2) { showFallbacks(); return; }
+        var btc = null, i;
+        for (i = 0; i < coins.length; i++) { if (coins[i].id === "bitcoin") { btc = coins[i]; break; } }
+        btc = btc || coins[0];
+        var btcChg = chg24(btc);
+
+        var hp = document.getElementById("heroPrice"); if (hp) hp.textContent = fmtPrice(btc.current_price);
+        setChange(document.getElementById("heroChange"), btcChg);
+        var tp = document.getElementById("tickPrice"); if (tp) tp.textContent = fmtPrice(btc.current_price);
+        var ts = document.getElementById("tickSide");
+        if (ts) {
+            ts.textContent = (btcChg != null && btcChg >= 0) ? "▲ صعود" : "▼ نزول";
+            ts.style.background = (btcChg != null && btcChg >= 0)
+                ? "linear-gradient(135deg, var(--joy-emerald), #059669)"
+                : "linear-gradient(135deg, var(--joy-rose), #E11D48)";
+        }
+        var bySym = {};
+        coins.forEach(function (c) { bySym[String(c.symbol || "").toLowerCase()] = c; });
+        setChange(document.getElementById("miniEth"), chg24(bySym.eth));
+        setChange(document.getElementById("miniSol"), chg24(bySym.sol));
+
+        var top = coins.filter(function (c) { return !STABLE_SYMS[String(c.symbol || "").toLowerCase()]; });
+
+        var up = 0, down = 0;
+        top.forEach(function (c) { var p = chg24(c); if (p == null) return; if (p >= 0) up++; else down++; });
+        var bp = document.getElementById("breadthPct");
+        if (bp) bp.textContent = (up + down) ? (Math.round(up / (up + down) * 100) + "٪") : "—";
+
+        var step = Math.max(1, Math.ceil(prices.length / 48));
+        var labels = [], closes = [];
+        for (i = 0; i < prices.length; i += step) {
+            labels.push(new Date(prices[i][0]).toLocaleTimeString("fa-IR", { hour: "2-digit", minute: "2-digit" }));
+            closes.push(prices[i][1]);
+        }
+        labels.push(new Date(prices[prices.length - 1][0]).toLocaleTimeString("fa-IR", { hour: "2-digit", minute: "2-digit" }));
+        closes.push(prices[prices.length - 1][1]);
+        if (labels.length < 3) { showFallbacks(); return; }
+
         var heroCanvas = document.getElementById("heroChart");
         if (heroCanvas) {
-            var heroCtx = heroCanvas.getContext("2d");
-            new Chart(heroCtx, {
+            new Chart(heroCanvas.getContext("2d"), {
                 type: "line",
                 data: {
-                    labels: ["۱", "۲", "۳", "۴", "۵", "۶", "۷", "۸", "۹", "۱۰", "۱۱", "۱۲"],
+                    labels: labels,
                     datasets: [{
-                        data: [100, 103, 101, 107, 109, 108, 114, 112, 118, 117, 124, 132],
+                        data: closes,
                         borderColor: "#4F46E5",
                         borderWidth: 2.5,
                         pointRadius: 0,
                         tension: 0.42,
                         fill: true,
                         backgroundColor: function (context) {
-                            var chart = context.chart;
-                            var area = chart.chartArea;
+                            var chart = context.chart, area = chart.chartArea;
                             if (!area) return "rgba(79, 70, 229, 0.10)";
-                            return gradient(chart.ctx, area, "rgba(79, 70, 229, 0.20)", "rgba(79, 70, 229, 0)");
+                            return chartGradient(chart.ctx, area, "rgba(79, 70, 229, 0.20)", "rgba(79, 70, 229, 0)");
                         }
                     }]
                 },
                 options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    animation: { duration: 900 },
+                    responsive: true, maintainAspectRatio: false, animation: { duration: 900 },
                     plugins: { legend: { display: false }, tooltip: { enabled: false } },
-                    scales: {
-                        x: { display: false },
-                        y: { display: false, beginAtZero: false }
-                    },
+                    scales: { x: { display: false }, y: { display: false, beginAtZero: false } },
                     elements: { line: { borderJoinStyle: "round" } }
                 }
             });
         }
 
-        /* ── Equity curve ── */
         var equityCanvas = document.getElementById("equityChart");
         if (equityCanvas) {
-            var eqCtx = equityCanvas.getContext("2d");
-            new Chart(eqCtx, {
+            new Chart(equityCanvas.getContext("2d"), {
                 type: "line",
                 data: {
-                    labels: ["هفته ۱", "۲", "۳", "۴", "۵", "۶", "۷", "۸", "۹", "۱۰", "۱۱", "۱۲"],
+                    labels: labels,
                     datasets: [{
-                        label: "شاخص سرمایه",
-                        data: [100, 104, 101, 109, 112, 110, 118, 116, 125, 123, 132, 140],
+                        label: "BTC/USDT",
+                        data: closes,
                         borderColor: "#4F46E5",
                         borderWidth: 2.5,
-                        pointRadius: 0,
-                        pointHoverRadius: 4,
+                        pointRadius: 0, pointHoverRadius: 4,
                         pointHoverBackgroundColor: "#4F46E5",
-                        tension: 0.4,
-                        fill: true,
+                        tension: 0.4, fill: true,
                         backgroundColor: function (context) {
-                            var chart = context.chart;
-                            var area = chart.chartArea;
+                            var chart = context.chart, area = chart.chartArea;
                             if (!area) return "rgba(79, 70, 229, 0.10)";
-                            return gradient(chart.ctx, area, "rgba(6, 182, 212, 0.24)", "rgba(79, 70, 229, 0)");
+                            return chartGradient(chart.ctx, area, "rgba(6, 182, 212, 0.24)", "rgba(79, 70, 229, 0)");
                         }
                     }]
                 },
                 options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
+                    responsive: true, maintainAspectRatio: false,
                     interaction: { mode: "index", intersect: false },
                     plugins: { legend: { display: false } },
                     scales: {
-                        x: {
-                            grid: { display: false },
-                            border: { display: false },
-                            ticks: { maxTicksLimit: 6, font: { family: "'Vazirmatn', sans-serif" } }
-                        },
-                        y: {
-                            grid: { color: "#F1F5F9" },
-                            border: { display: false },
-                            ticks: { maxTicksLimit: 5 }
-                        }
+                        x: { grid: { display: false }, border: { display: false }, ticks: { maxTicksLimit: 6, font: { family: "'Vazirmatn', sans-serif" } } },
+                        y: { grid: { color: "#F1F5F9" }, border: { display: false }, ticks: { maxTicksLimit: 5, callback: function (v) { return "$" + Number(v).toLocaleString("en-US"); } } }
                     }
                 }
             });
         }
 
-        /* ── Win-rate donut ── */
         var winCanvas = document.getElementById("winChart");
         if (winCanvas) {
             new Chart(winCanvas.getContext("2d"), {
                 type: "doughnut",
                 data: {
-                    labels: ["برد", "باخت"],
+                    labels: ["صعودی", "نزولی"],
                     datasets: [{
-                        data: [87, 13],
+                        data: [up, down],
                         backgroundColor: ["#10B981", "#F43F5E"],
-                        borderColor: "#FFFFFF",
-                        borderWidth: 4,
-                        hoverOffset: 6
+                        borderColor: "#FFFFFF", borderWidth: 4, hoverOffset: 6
                     }]
                 },
                 options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    cutout: "70%",
+                    responsive: true, maintainAspectRatio: false, cutout: "70%",
                     plugins: {
-                        legend: {
-                            position: "bottom",
-                            rtl: true,
-                            labels: { boxWidth: 10, boxHeight: 10, usePointStyle: true, pointStyle: "circle", padding: 16 }
-                        },
-                        tooltip: {
-                            callbacks: {
-                                label: function (ctx) {
-                                    return " " + ctx.label + ": " + ctx.parsed + "٪";
-                                }
-                            }
-                        }
+                        legend: { position: "bottom", rtl: true, labels: { boxWidth: 10, boxHeight: 10, usePointStyle: true, pointStyle: "circle", padding: 16 } },
+                        tooltip: { callbacks: { label: function (ctx) { return " " + ctx.label + ": " + ctx.parsed + "٪"; } } }
                     }
                 }
             });
         }
 
-        /* ── Monthly PnL bars ── */
+        var vol = top.slice().sort(function (a, b) { return (b.total_volume || 0) - (a.total_volume || 0); }).slice(0, 7);
+        var volLabels = vol.map(function (c) { return String(c.symbol || "").toUpperCase(); });
+        var volData = vol.map(function (c) { return c.total_volume || 0; });
         var pnlCanvas = document.getElementById("pnlChart");
-        if (pnlCanvas) {
-            var pnlData = [12.4, 18.2, -5.6, 22.8, 15.1, 26.4];
+        if (pnlCanvas && volData.length) {
             new Chart(pnlCanvas.getContext("2d"), {
                 type: "bar",
                 data: {
-                    labels: ["فروردین", "اردیبهشت", "خرداد", "تیر", "مرداد", "شهریور"],
+                    labels: volLabels,
                     datasets: [{
-                        label: "سود ماهانه",
-                        data: pnlData,
-                        backgroundColor: pnlData.map(function (v) {
-                            return v >= 0 ? "#10B981" : "#F43F5E";
-                        }),
-                        borderRadius: 8,
-                        maxBarThickness: 34
+                        label: "حجم ۲۴ ساعته",
+                        data: volData,
+                        backgroundColor: volData.map(function () { return "#4F46E5"; }),
+                        borderRadius: 8, maxBarThickness: 34
                     }]
                 },
                 options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
+                    responsive: true, maintainAspectRatio: false,
                     plugins: {
                         legend: { display: false },
-                        tooltip: {
-                            callbacks: {
-                                label: function (ctx) {
-                                    return " " + ctx.parsed.y + " میلیون تومان";
-                                }
-                            }
-                        }
+                        tooltip: { callbacks: { label: function (ctx) { return " حجم: " + fmtUsdBig(ctx.parsed.y); } } }
                     },
                     scales: {
-                        x: {
-                            grid: { display: false },
-                            border: { display: false },
-                            ticks: { font: { family: "'Vazirmatn', sans-serif" } }
-                        },
-                        y: {
-                            grid: { color: "#F1F5F9" },
-                            border: { display: false },
-                            ticks: { maxTicksLimit: 5 }
-                        }
+                        x: { grid: { display: false }, border: { display: false }, ticks: { font: { family: "'Vazirmatn', sans-serif" } } },
+                        y: { grid: { color: "#F1F5F9" }, border: { display: false }, ticks: { maxTicksLimit: 5, callback: function (v) { return fmtUsdBig(v); } } }
                     }
                 }
             });
         }
+    }
+
+    /* ── Product stats + signals: REAL data from our own backend (no demo, ever) ── */
+    function loadProductData() {
+        fetch(API_BASE + "/api/v1/signals/performance?timeframe=30d")
+            .then(function (r) { return r.ok ? r.json() : null; })
+            .then(function (d) {
+                var el = document.getElementById("statWin");
+                if (!el) return;
+                if (d && d.metrics && d.metrics.total_trades > 0) el.textContent = d.metrics.win_rate_pct + "٪";
+                else el.textContent = "—";
+            })
+            .catch(function () { var el = document.getElementById("statWin"); if (el) el.textContent = "—"; });
+        loadSignalsSection();
+    }
+
+    function logoTag(logo) {
+        if (!logo) return '<span class="signal-ico" style="background:linear-gradient(135deg,#4F46E5,#06B6D4)"><i class="bi bi-currency-bitcoin"></i></span>';
+        return '<span class="signal-ico" style="background:linear-gradient(135deg,#1E293B,#334155)"><img src="' + esc(absUrl(logo)) + '" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:50%;display:block" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'block\'"><i class="bi bi-currency-bitcoin" style="display:none"></i></span>';
+    }
+    function sigRow(label, value, valueStyle) {
+        return '<div class="sig-row"><span>' + label + '</span><b class="mono"' + (valueStyle ? ' style="' + valueStyle + '"' : '') + '>' + value + '</b></div>';
+    }
+    function closedCard(t, i) {
+        var dir = String(t.direction || "BUY").toUpperCase();
+        var isTp = /TP|سود/.test(String(t.outcome || ""));
+        var time = String(t.time || "").replace("T", " ").slice(0, 16);
+        return '<div class="card signal-card ' + accentFor(i) + ' card-hover">' +
+            '<div class="signal-top"><span class="signal-sym">' + logoTag(t.symbol_logo) +
+            '<span><b class="mono">' + esc(t.symbol || "") + '</b><span>معامله بسته‌شده' + (time ? " · " + esc(time) : "") + '</span></span></span>' +
+            '<span class="side-badge ' + (dir === "SELL" ? "side-sell" : "side-buy") + '">' + esc(dir) + '</span></div>' +
+            '<div class="signal-rows">' +
+            sigRow("ورود", esc(fmtPrice(t.entry_price))) +
+            sigRow("خروج", esc(fmtPrice(t.exit_price))) +
+            sigRow("نتیجه", esc(String(t.outcome || "")) + " (" + esc(fmtPct(t.pnl_pct)) + ")",
+                   isTp ? "color:#047857" : "color:#BE123C") +
+            '</div></div>';
+    }
+    function liveCard(s, i) {
+        var dir = String(s.direction || "BUY").toUpperCase();
+        var conf = Number(s.confidence_score);
+        var confRow = (!isNaN(conf))
+            ? '<div class="conf"><div class="conf-line"><span>اعتماد موتور</span><b class="mono" style="color:#047857">' + esc(conf) + '٪</b></div><div class="bar"><i style="width:' + Math.min(100, conf) + '%"></i></div></div>'
+            : '';
+        return '<div class="card signal-card ' + accentFor(i) + ' card-hover">' +
+            '<div class="signal-top"><span class="signal-sym">' + logoTag(s.symbol_logo) +
+            '<span><b class="mono">' + esc(s.symbol || "") + '</b><span>' + esc(s.timeframe || "") + (s.grade ? " · " + esc(s.grade) : "") + '</span></span></span>' +
+            '<span class="side-badge ' + (dir === "SELL" ? "side-sell" : "side-buy") + '">' + esc(dir) + '</span></div>' +
+            '<div class="signal-rows">' +
+            sigRow("ورود", esc(fmtPrice(s.entry_price))) +
+            sigRow("حد سود (TP)", esc(fmtPrice(s.tp_price)), "color:#047857") +
+            sigRow("حد ضرر (SL)", esc(fmtPrice(s.sl_price)), "color:#BE123C") +
+            '</div>' + confRow + '</div>';
+    }
+    function lockCard(msg) {
+        return '<div class="card signal-card accent-indigo sig-empty">' +
+            '<b>سیگنال‌های زنده، مخصوص مشترکین فعال</b>' +
+            '<span>' + esc(msg || "برای دسترسی لحظه‌ای به سیگنال‌ها، اشتراک فعال کنید.") + '</span>' +
+            '<a class="btn btn-primary" href="' + API_BASE + '">مشاهده پلن‌ها</a>' +
+            '</div>';
+    }
+    function emptyCard(err) {
+        return '<div class="card signal-card accent-emerald sig-empty">' +
+            '<b>' + (err ? "ارتباط با سامانه برقرار نشد" : "فعلاً سیگنال بازی ثبت نشده است") + '</b>' +
+            '<span>' + (err ? "چند لحظه بعد دوباره تلاش کنید." : "موتور تحلیل ۲۴ ساعته بازارهای جهانی را پایش می‌کند؛ سیگنال‌های جدید به‌محض صدور همین‌جا نمایش داده می‌شوند.") + '</span>' +
+            '</div>';
+    }
+    function loadSignalsSection() {
+        var grid = document.getElementById("liveSignalsGrid");
+        if (!grid) return;
+        fetch(API_BASE + "/api/v1/signals/history?limit=6")
+            .then(function (r) { return r.ok ? r.json() : { history: [] }; })
+            .then(function (h) {
+                var rows = (h && h.history) || [];
+                if (rows.length) { grid.innerHTML = rows.slice(0, 3).map(closedCard).join(""); return null; }
+                return fetch(API_BASE + "/api/v1/signals/live?limit=3")
+                    .then(function (r) { return r.ok ? r.json() : null; })
+                    .then(function (l) {
+                        if (l && l.status === "locked") grid.innerHTML = lockCard(l.message);
+                        else if (l && l.signals && l.signals.length) grid.innerHTML = l.signals.map(liveCard).join("");
+                        else grid.innerHTML = emptyCard(false);
+                    });
+            })
+            .catch(function () { grid.innerHTML = emptyCard(true); });
     }
 
     if (document.readyState === "loading") {

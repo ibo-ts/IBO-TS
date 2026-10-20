@@ -101,8 +101,9 @@ def main():
     strategy_name = args.strategy
     strategy = get_registered_strategy(strategy_name)
     if not strategy:
-        console.print(f"[bold yellow]⚠️ Strategy '{strategy_name}' yaft nashod. Az demo_trend_breakout estefadeh mishavad.[/bold yellow]")
-        strategy = get_registered_strategy("demo_trend_breakout")
+        available = ", ".join(sorted(STRATEGY_REGISTRY)) or "(none)"
+        console.print(f"[bold red]❌ Strategy '{strategy_name}' not found. Registered: {available}[/bold red]")
+        sys.exit(1)
 
     # 3. Initialize and Start Scanner
     scanner = BitunixScanner(

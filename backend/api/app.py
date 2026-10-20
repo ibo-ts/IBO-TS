@@ -46,15 +46,14 @@ app = FastAPI(
 )
 
 # FIXED: CORS — restrict in production
-_allowed_origins = os.getenv(
-    "ALLOWED_ORIGINS",
-    "https://ibo-ts.com,https://www.ibo-ts.com,http://localhost:3001,http://localhost:5500"
-).split(",")
+# Public market/signal reads are consumed cross-origin (landing on CF Pages).
+# Auth uses Bearer headers only (no cookies) so a wildcard is safe; override via env.
+_allowed_origins = [o.strip() for o in os.getenv("ALLOWED_ORIGINS", "*").split(",") if o.strip()]
 
 app.add_middleware(
     CORSMiddleware,
     allow_origins=_allowed_origins,
-    allow_credentials=True,
+    allow_credentials=_allowed_origins != ["*"],
     allow_methods=["GET", "POST", "PUT", "DELETE", "OPTIONS"],
     allow_headers=["Authorization", "Content-Type", "Accept"],
 )
