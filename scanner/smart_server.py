@@ -238,6 +238,9 @@ def background_scanner_loop():
                     play_alert_sound(alert.direction == "BUY")
 
             for idx, ticker in enumerate(tickers, start=1):
+                if client.api_blocked():
+                    print(f"[bitunix] API blocked mid-cycle (cycle {cur_cycle}) — aborting, will probe after cooldown", flush=True)
+                    break
                 with state_lock:
                     if not scanner_state["is_running"]:
                         break
