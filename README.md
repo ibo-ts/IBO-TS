@@ -12,7 +12,23 @@ bash setup.sh
 
 That's it. The script handles Docker, secrets generation, and service startup.
 
-## Quick Start (GitHub Codespace)
+## Quick Start (GitHub Pages — static landing)
+
+Quickly deploying the introductory landing code on GitHub Pages:
+
+- URL: `https://irancoincfb-star.github.io/IBO-TS/`
+- Workflow: `.github/workflows/pages-landing.yml` (from `pages/`)
+
+## Cloudflare Tunnel (PWA on ibo-ts.com without a VPS)
+
+1. Create a tunnel named `ibo-ts` in **Cloudflare Zero Trust → Networks → Tunnels**
+2. Copy the tunnel token → put in a root-level `.env` file (inside repo, gitignored): `TUNNEL_TOKEN=eyJ...`
+3. Set the desired Public Hostname:
+   - `ibo-ts.com` → `http://nginx:80`
+   - `scanner.ibo-ts.com` → `http://scanner:5500`
+4. `docker compose --profile tunnel up -d`
+
+## Codespace run (multi-day dev)
 
 1. Open this repo in Codespace (devcontainer includes Docker-in-Docker).
 2. Run `bash setup.sh` and answer `y` to HTTP-only nginx (no SSL in Codespace).

@@ -56,6 +56,22 @@ services:
       retries: 3
       start_period: 20s
 
+  # ─── Cloudflare Tunnel (optional, profile "tunnel") ───────
+  # Gives ibo-ts.com real HTTPS from any machine (VPS or Codespace),
+  # without opening ports or DNS A-records.
+  # Run: docker compose --profile tunnel up -d
+  # Requires TUNNEL_TOKEN in ./.env (repo root file, gitignored)
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    container_name: ibo-ts-cloudflared
+    restart: unless-stopped
+    profiles: ["tunnel"]
+    command: tunnel --no-autoupdate run --token ${TUNNEL_TOKEN:?set TUNNEL_TOKEN in root .env}
+    networks:
+      - ibo-net
+    depends_on:
+      - nginx
+
   # ─── Nginx Reverse Proxy ──────────────────────────────────
   nginx:
     image: nginx:1.25-alpine
