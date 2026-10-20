@@ -1,0 +1,19 @@
+name: Configure ibo-ts.com Mail DNS
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  dns:
+    runs-on: ubuntu-latest
+    env:
+      CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      ZONE_ID: 769e5ecb7a889a0b8f6a3b4d0cd9732e
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Upsert Havito Mail DNS records
+        run: python3 .github/scripts/mail_dns.py
