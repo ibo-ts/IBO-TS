@@ -14,7 +14,17 @@ STAGE = os.path.join(ROOT, "stage")
 
 if os.path.exists(STAGE):
     shutil.rmtree(STAGE)
-shutil.copytree(SRC, STAGE)
+
+# Root-level files + keep assets under /static/... exactly like production paths
+os.makedirs(os.path.join(STAGE, "static"), exist_ok=True)
+for name in ["index.html", "manifest.json", "sw.js", "404.html", "500.html"]:
+    p = os.path.join(SRC, name)
+    if os.path.exists(p):
+        shutil.copy2(p, os.path.join(STAGE, name))
+for sub in ["css", "js", "assets"]:
+    src_sub = os.path.join(SRC, sub)
+    if os.path.isdir(src_sub):
+        shutil.copytree(src_sub, os.path.join(STAGE, "static", sub))
 
 index_path = os.path.join(STAGE, "index.html")
 html = open(index_path, encoding="utf-8").read()
