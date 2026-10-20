@@ -90,6 +90,54 @@ services:
       - backend
       - scanner
 
+  # ─── Auto-deployer (per-service git sync) ────────────────
+  # Polls origin/main; rebuilds/restarts ONLY the services whose source
+  # trees changed, so no push ever cycles the whole stack.
+  deployer:
+    build: ./tools/deployer
+    container_name: ibo-ts-deployer
+    restart: unless-stopped
+    environment:
+      COMPOSE_PROJECT_NAME: ibo-ts
+      DEPLOY_POLL_SECONDS: "30"
+      GIT_LOCK: /repo/.deployer.lock
+    volumes:
+      - .:/repo
+      - /var/run/docker.sock:/var/run/docker.sock
+    working_dir: /repo
+
+  # ─── Ops toolbox: one-shot backup / selftest jobs ────────
+  # Never start with a plain `docker compose up -d` (profile "tools").
+  # Run individually:  docker compose run --rm backup|selftest
+  # Restarting them can never affect the live stack.
+  backup:
+    build:
+      context: ./tools
+      dockerfile: ops.Dockerfile
+    profiles: ["tools"]
+    restart: "no"
+    working_dir: /repo
+    volumes:
+      - .:/repo
+    environment:
+      COMPOSE_PROJECT_NAME: ibo-ts
+
+  selftest:
+    build:
+      context: ./tools
+      dockerfile: ops.Dockerfile
+    profiles: ["tools"]
+    restart: "no"
+    working_dir: /repo
+    volumes:
+      - .:/repo
+    environment:
+      COMPOSE_PROJECT_NAME: ibo-ts
+      SELFTEST_BASE_URL: "https://ibo-ts.com"
+      SELFTEST_LOCAL_URL: "http://nginx"
+    networks:
+      - ibo-net
+
 volumes:
   scanner_signals:
     driver: local

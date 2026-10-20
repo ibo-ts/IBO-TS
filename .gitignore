@@ -68,3 +68,6 @@ pages/downloads/
 
 # start-stack container/config sync state (per-machine)
 .cfgstate/
+
+# deployer/ctl mutual-exclusion lock
+.deployer.lock

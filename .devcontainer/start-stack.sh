@@ -14,9 +14,22 @@ if [ -d .git ]; then
 fi
 
 # Tunnel token comes from a Codespaces secret (env var), never stored in git.
+# Preserve every other key in root .env (backup tokens etc. live there too).
 if [ -n "${TUNNEL_TOKEN:-}" ]; then
-    printf 'TUNNEL_TOKEN=%s\n' "$TUNNEL_TOKEN" > .env
+    touch .env
+    if grep -q '^TUNNEL_TOKEN=' .env; then
+        sed -i "s|^TUNNEL_TOKEN=.*|TUNNEL_TOKEN=${TUNNEL_TOKEN}|" .env
+    else
+        printf 'TUNNEL_TOKEN=%s\n' "$TUNNEL_TOKEN" >> .env
+    fi
 fi
+
+# ── Per-component state: record the tree as deployed BEFORE containers come
+#    up, so the deployer (started by this very up) sees zero diff instead of
+#    duplicating the boot deploy. Only a component whose files change later
+#    gets rebuilt/restarted — never the whole stack.
+. tools/libdeploy.sh
+ibohash_sync
 
 # Wait for the docker-in-docker daemon to become ready (max ~2 min).
 for _ in $(seq 1 60); do
@@ -63,3 +76,5 @@ if [ -n "${TUNNEL_TOKEN:-}" ]; then
     echo "[start-stack] Starting Cloudflare tunnel..."
     docker compose --profile tunnel up -d
 fi
+
+echo "[start-stack] Ready. Surgical control: tools/ctl.sh status|restart <svc>|test|backup"
