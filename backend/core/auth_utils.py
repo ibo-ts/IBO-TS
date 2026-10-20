@@ -93,6 +93,37 @@ def send_verification_email(to_email: str, code: str) -> bool:
 <p style="text-align:center;color:#94a3b8;font-size:12px;">support@ibo-ts.com</p>
 </div></body></html>"""
 
+    havito_token = os.getenv("HAVITO_API_TOKEN", "")
+    havito_inbox = os.getenv("HAVITO_INBOX_ID", "")
+    if havito_token and havito_inbox:
+        try:
+            import urllib.request
+            payload = json.dumps({
+                "to": to_email,
+                "subject": subject,
+                "text": plain,
+                "html": html,
+            }).encode()
+            req = urllib.request.Request(
+                f"https://havitomail.com/api/v1/inboxes/{havito_inbox}/messages",
+                data=payload,
+                method="POST",
+                headers={
+                    "Authorization": f"Bearer {havito_token}",
+                    "Content-Type": "application/json",
+                },
+            )
+            with urllib.request.urlopen(req, timeout=15) as resp:
+                body = json.loads(resp.read().decode())
+            if body.get("sent"):
+                print(f"[HAVITO] OTP sent to {to_email}")
+                return True
+            print(f"[HAVITO] send failed response: {body}")
+            return False
+        except Exception as e:
+            print(f"[HAVITO ERROR] {e}")
+            return False
+
     smtp_host = os.getenv("SMTP_HOST", "")
     smtp_port = int(os.getenv("SMTP_PORT", "587"))
     smtp_user = os.getenv("SMTP_USER", "")
