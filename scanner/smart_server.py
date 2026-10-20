@@ -82,7 +82,7 @@ scanner_state = {
     "threads_profile": f"{ACTIVE_THREADS} Threads ({CPU_CORES} Cores)"
 }
 scan_thread: Optional[threading.Thread] = None
-state_lock = threading.Lock()
+state_lock = threading.RLock()  # reentrant: nested acquisition must never deadlock the scan loop
 
 def get_coin_logo_url(symbol: str) -> str:
     s = (symbol or "").strip().upper()
@@ -217,11 +217,10 @@ def background_scanner_loop():
                         alert_dict["official_portal"] = "ibo-ts.com"
                         alert_dict["live_price"] = alert_dict.get("entry_price", 0.0)
                         append_signal_to_journal(alert_dict)
-                        with state_lock:
-                            scanner_state["recent_alerts"].insert(0, alert_dict)
-                            if len(scanner_state["recent_alerts"]) > 50:
-                                scanner_state["recent_alerts"].pop()
-                            scanner_state["latest_popup_alert"] = alert_dict
+                        scanner_state["recent_alerts"].insert(0, alert_dict)
+                        if len(scanner_state["recent_alerts"]) > 50:
+                            scanner_state["recent_alerts"].pop()
+                        scanner_state["latest_popup_alert"] = alert_dict
 
                 if alert and analyzer_engine.config.get("sound_enabled", True):
                     play_alert_sound(alert.direction == "BUY")
@@ -1547,6 +1546,6 @@ if __name__ == "__main__":
     host = os.environ.get("HOST", "0.0.0.0")
     port = int(os.environ.get("PORT", 5500))
     print(f"🚀 IBO-TS Algorithmic Engine Server running on http://{host}:{port}")
-    app.run(host=host, port=port, debug=False)
+    app.run(host=host, port=port, debug=False, threaded=True)
 
 
