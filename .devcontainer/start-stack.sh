@@ -28,6 +28,29 @@ if ! docker info >/dev/null 2>&1; then
     exit 0
 fi
 
+# ── Recreate containers whose single-file bind mounts changed on disk ──────
+# git replaces files with a new inode, but a file bind-mount stays pinned to
+# the inode the container was created with — so `compose up -d` alone would
+# keep serving the stale copy (this previously left nginx serving the old
+# 301-to-HTTPS config). Compare checksums and force-recreate when needed.
+mkdir -p .cfgstate
+recreate_if_changed() {
+    local service="$1" container="$2" file="$3"
+    [ -f "$file" ] || return 0
+    local cur prev
+    cur="$(md5sum "$file" | cut -d' ' -f1)"
+    prev="$(cat ".cfgstate/$container.md5" 2>/dev/null || true)"
+    if [ "$cur" != "$prev" ]; then
+        if docker ps -a --format '{{.Names}}' | grep -qx "$container"; then
+            echo "[start-stack] $file changed — recreating $container..."
+            docker compose up -d --force-recreate "$service" || true
+        fi
+        printf '%s\n' "$cur" > ".cfgstate/$container.md5"
+    fi
+}
+recreate_if_changed nginx ibo-ts-nginx nginx/nginx.conf
+recreate_if_changed scanner ibo-ts-scanner scanner/smart_analyzer_config.json
+
 if [ ! -f backend/.env ] || [ ! -f scanner/.env ]; then
     echo "[start-stack] First run — full setup..."
     bash setup.sh --http

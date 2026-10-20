@@ -65,3 +65,6 @@ stage/
 
 # Downloaded APK for Cloudflare Pages landing
 pages/downloads/
+
+# start-stack container/config sync state (per-machine)
+.cfgstate/

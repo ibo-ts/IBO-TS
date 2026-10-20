@@ -100,33 +100,8 @@ if [ ! -f nginx/ssl/ibo-ts.com.crt ]; then
         echo -e "${GREEN}✓ Self-signed SSL cert generated (for testing only)${NC}"
     else
         echo -e "${YELLOW}⚠  Skipping SSL. Nginx will start on HTTP only (port 80).${NC}"
-        # Replace nginx config with HTTP-only version
-        cat > nginx/nginx.conf << 'NGINXEOF'
-worker_processes auto;
-events { worker_connections 1024; }
-http {
-    include /etc/nginx/mime.types;
-    default_type application/octet-stream;
-    sendfile on;
-    gzip on;
-    gzip_types text/plain text/css application/json application/javascript;
-    limit_req_zone $binary_remote_addr zone=api:10m rate=30r/m;
-    limit_req_zone $binary_remote_addr zone=auth:10m rate=10r/m;
-    server {
-        listen 80;
-        server_name _;
-        location /static/ { alias /var/www/static/; expires 7d; }
-        location ~ ^/(manifest\.json|sw\.js)$ {
-            proxy_pass http://backend:3001;
-            add_header Cache-Control "no-cache";
-        }
-        location /api/v1/auth/ { limit_req zone=auth burst=5 nodelay; proxy_pass http://backend:3001; proxy_set_header Host $host; proxy_set_header X-Real-IP $remote_addr; }
-        location /api/ { limit_req zone=api burst=20 nodelay; proxy_pass http://backend:3001; proxy_set_header Host $host; proxy_set_header X-Real-IP $remote_addr; }
-        location /ws/ { proxy_pass http://backend:3001; proxy_http_version 1.1; proxy_set_header Upgrade $http_upgrade; proxy_set_header Connection "upgrade"; proxy_read_timeout 86400; }
-        location / { proxy_pass http://backend:3001; proxy_set_header Host $host; proxy_set_header X-Real-IP $remote_addr; }
-    }
-}
-NGINXEOF
+        # nginx/nginx.conf in this repo is already HTTP-only (TLS terminates at
+        # the Cloudflare edge) — nothing to rewrite here.
     fi
 else
     echo -e "${GREEN}✓ SSL certificates found${NC}"
