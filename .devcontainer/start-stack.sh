@@ -3,6 +3,11 @@
 set -u
 cd "$(dirname "$0")/.."
 
+# Keep the live Codespace working tree in sync with the repository on every start.
+if [ -d .git ]; then
+    git pull --ff-only --quiet 2>/dev/null || echo "[start-stack] git pull skipped (local changes or offline)."
+fi
+
 # Tunnel token comes from a Codespaces secret (env var), never stored in git.
 if [ -n "${TUNNEL_TOKEN:-}" ]; then
     printf 'TUNNEL_TOKEN=%s\n' "$TUNNEL_TOKEN" > .env

@@ -6,6 +6,8 @@
 
 import os
 import json
+import datetime
+import httpx
 from pathlib import Path
 from typing import List, Dict, Any, Optional
 from fastapi import APIRouter, Query, Header, Depends
@@ -26,6 +28,7 @@ _scanner_dir_env = os.getenv("SCANNER_DATA_DIR", "").strip()
 SCANNER_DIR = Path(_scanner_dir_env) if _scanner_dir_env else ROOT_DIR / "scanner"
 LIVE_TRADES_PATH = SCANNER_DIR / "live_trades.json"
 DETECTED_SIGNALS_PATH = SCANNER_DIR / "detected_signals.json"
+SCANNER_INTERNAL_URL = os.getenv("SCANNER_INTERNAL_URL", "http://scanner:5500").rstrip("/")
 
 
 def _sanitize_signal(raw: Dict[str, Any]) -> Dict[str, Any]:
@@ -240,6 +243,20 @@ async def get_portfolio_performance(
     win_rate = round(tp_hits / total * 100, 1) if total > 0 else 0.0
     total_trades = len(filtered) if filtered else (tp_hits + sl_hits)
 
+    series = equity_curve[-35:]
+    chart_labels = [str(p.get("symbol") or f"T{p.get('trade_index')}").replace("USDT", "") for p in series]
+    histogram_chart = {
+        "labels": chart_labels,
+        "values": [p.get("pnl", 0.0) for p in series],
+    }
+    peak = series[0]["cumulative_equity"] if series else 0.0
+    drawdown_pct = []
+    for p in series:
+        eq = p.get("cumulative_equity", 0.0)
+        peak = max(peak, eq)
+        drawdown_pct.append(round((eq - peak) / peak * 100.0, 2) if peak else 0.0)
+    drawdown_chart = {"labels": chart_labels, "drawdown_pct": drawdown_pct}
+
     return {
         "status": "success",
         "timeframe": timeframe,
@@ -258,7 +275,9 @@ async def get_portfolio_performance(
             "colors": ["#10B981", "#EF4444"],
             "win_rate": win_rate,
         },
-        "equity_curve": equity_curve[-35:],
+        "histogram_chart": histogram_chart,
+        "drawdown_chart": drawdown_chart,
+        "equity_curve": series,
     }
 
 
@@ -304,4 +323,76 @@ async def get_signals_history(limit: int = Query(50, ge=1, le=200)):
         "is_demo_data": is_demo,
         "total_records": len(sanitized),
         "history": sanitized,
+    }
+
+
+def _scanner_file_stats(path: Path) -> Dict[str, Any]:
+    if not path.exists():
+        return {"exists": False}
+    try:
+        st = path.stat()
+        last_dt = datetime.datetime.utcfromtimestamp(st.st_mtime)
+        return {
+            "exists": True,
+            "size_bytes": st.st_size,
+            "last_write_utc": last_dt.isoformat() + "Z",
+            "last_write_age_sec": int((datetime.datetime.utcnow() - last_dt).total_seconds()),
+        }
+    except Exception as exc:
+        return {"exists": False, "error": type(exc).__name__}
+
+
+@router.get("/engine-status")
+async def get_engine_status():
+    """Public, read-only health snapshot of the analysis engine (no signal details)."""
+    scanner: Dict[str, Any] = {"reachable": False}
+    try:
+        async with httpx.AsyncClient(timeout=4.0) as client:
+            resp = await client.get(f"{SCANNER_INTERNAL_URL}/api/status")
+        if resp.status_code == 200:
+            d = resp.json()
+            scanner = {
+                "reachable": True,
+                "is_running": bool(d.get("is_running")),
+                "cycle": d.get("cycle"),
+                "total_markets": d.get("total_markets"),
+                "current_symbol": d.get("current_symbol"),
+                "elapsed_sec": d.get("elapsed_sec"),
+                "recent_alerts_count": d.get("recent_alerts_count"),
+                "last_alert_time": d.get("last_alert_time"),
+            }
+        else:
+            scanner["error"] = f"scanner HTTP {resp.status_code}"
+    except Exception as exc:
+        scanner["error"] = type(exc).__name__
+
+    journal = _scanner_file_stats(DETECTED_SIGNALS_PATH)
+    if journal.get("exists"):
+        try:
+            lines = [ln for ln in DETECTED_SIGNALS_PATH.read_text(encoding="utf-8").splitlines() if ln.strip()]
+            journal["entries"] = len(lines)
+            if lines:
+                last = json.loads(lines[-1])
+                journal["last_signal_time"] = last.get("timestamp") or last.get("entry_time")
+        except Exception as exc:
+            journal["error"] = type(exc).__name__
+
+    trades = _scanner_file_stats(LIVE_TRADES_PATH)
+    if trades.get("exists"):
+        try:
+            data = json.loads(LIVE_TRADES_PATH.read_text(encoding="utf-8"))
+            if isinstance(data, list):
+                trades["total"] = len(data)
+                trades["open"] = sum(1 for t in data if "OPEN" in str(t.get("status", "")).upper())
+                trades["closed"] = trades["total"] - trades["open"]
+        except Exception as exc:
+            trades["error"] = type(exc).__name__
+
+    return {
+        "status": "success",
+        "server_time_utc": datetime.datetime.utcnow().isoformat() + "Z",
+        "performance_data_source": "live" if LIVE_TRADES_PATH.exists() and trades.get("total") else "demo",
+        "scanner": scanner,
+        "signals_journal": journal,
+        "live_trades": trades,
     }

@@ -599,6 +599,8 @@ async function fetchPerformanceAnalytics(timeframe = 'all') {
     if (res.ok) {
       const data = await res.json();
       state.pnlData = data;
+      const demoBadge = document.getElementById('demoDataBadge');
+      if (demoBadge) demoBadge.style.display = data.is_demo_data ? 'inline-block' : 'none';
       renderKPIValues(data.metrics);
       renderDonutChart(data.donut_chart);
       renderEquityChart(data.equity_curve);

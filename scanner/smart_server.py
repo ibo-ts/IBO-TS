@@ -303,6 +303,24 @@ def get_telemetry():
         })
 
 
+@app.route("/api/status")
+def api_status():
+    """Lightweight, non-destructive status heartbeat (Docker healthcheck + public engine status proxy)."""
+    with state_lock:
+        recent = scanner_state.get("recent_alerts") or []
+        last_alert = recent[0] if recent else None
+        return jsonify({
+            "status": "ok",
+            "is_running": scanner_state["is_running"],
+            "cycle": scanner_state["cycle"],
+            "elapsed_sec": int(time.time() - scanner_state["start_time"]) if scanner_state["is_running"] else scanner_state["elapsed_sec"],
+            "total_markets": scanner_state["total_markets"],
+            "current_symbol": scanner_state["current_symbol"],
+            "recent_alerts_count": len(recent),
+            "last_alert_time": (last_alert.get("timestamp") or last_alert.get("entry_time")) if last_alert else None,
+        })
+
+
 @app.route("/api/scanner/control", methods=["POST"])
 def control_scanner():
     global scan_thread
