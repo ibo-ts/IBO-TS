@@ -361,6 +361,22 @@ body {
   border-radius: 50%;
 }
 
+/* Market symbol logo shown next to every symbol name (feeds, histories, ...) */
+.sym-logo {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  object-fit: cover;
+  vertical-align: -3px;
+  margin-inline-end: 6px;
+  background: var(--canvas-subtle, #f1f5f9);
+}
+
+td .sym-logo {
+  width: 20px;
+  height: 20px;
+}
+
 /* Live USDT Ticker Bar */
 .live-usdt-strip {
   background: linear-gradient(90deg, #F0FDF4 0%, #FFFFFF 50%, #EEF2FF 100%);

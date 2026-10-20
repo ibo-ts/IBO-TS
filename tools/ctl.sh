@@ -10,13 +10,13 @@
 #   tools/ctl.sh restart|stop|start|off|on|rebuild <service>
 #   tools/ctl.sh logs <service> [lines]
 #   tools/ctl.sh up | down | test [level] | backup | deploy-now
-# Services: backend scanner nginx cloudflared deployer backup selftest
+# Services: backend scanner nginx cloudflared deployer symbolsync backup selftest
 # ==============================================================
 set -uo pipefail
 cd "$(dirname "$0")/.." || exit 1
 
 LOCK="${LOCK:-$PWD/.deployer.lock}"
-VALID="backend scanner nginx cloudflared deployer backup selftest"
+VALID="backend scanner nginx cloudflared deployer symbolsync backup selftest"
 cmd="${1:-status}"; arg="${2:-}"; arg2="${3:-}"
 
 # Profiled one-shot services need their profile enabled for ANY compose op.

@@ -31,6 +31,20 @@ DETECTED_SIGNALS_PATH = SCANNER_DIR / "detected_signals.json"
 SCANNER_INTERNAL_URL = os.getenv("SCANNER_INTERNAL_URL", "http://scanner:5500").rstrip("/")
 
 
+def _symbol_logo(symbol: str) -> str:
+    """Official per-market logo (daily Bitunix scan -> /static/assets/symbols/)."""
+    s = (symbol or "").strip().upper()
+    if not s or "CONNECT" in s or "IDLE" in s or "STOP" in s:
+        return ""
+    for q in ("USDT", "USDC", "USD", "BUSD"):
+        if s.endswith(q) and len(s) > len(q):
+            s = s[: -len(q)]
+            break
+    import re
+    s = re.sub(r"[^A-Z0-9]", "", s)
+    return f"/static/assets/symbols/{s.lower()}.png" if s else ""
+
+
 def _sanitize_signal(raw: Dict[str, Any]) -> Dict[str, Any]:
     direction = raw.get("direction", "BUY")
     symbol = raw.get("symbol", "BTCUSDT")
@@ -62,6 +76,7 @@ def _sanitize_signal(raw: Dict[str, Any]) -> Dict[str, Any]:
     return {
         "id": raw.get("id", abs(hash(symbol + str(raw.get("timestamp", "")))) % 100000),
         "symbol": symbol,
+        "symbol_logo": _symbol_logo(symbol),
         "direction": direction,
         "timeframe": raw.get("timeframe", "15m"),
         "entry_price": entry_price,
@@ -302,6 +317,7 @@ async def get_signals_history(limit: int = Query(50, ge=1, le=200)):
             sanitized.append({
                 "id": t.get("id", 1),
                 "symbol": t.get("symbol", ""),
+                "symbol_logo": _symbol_logo(t.get("symbol", "")),
                 "direction": t.get("direction", "BUY"),
                 "entry_price": t.get("entry_price", 0),
                 "exit_price": t.get("exit_price", 0),

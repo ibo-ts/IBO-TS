@@ -44,9 +44,12 @@ services:
       - "5500:5500"
     env_file:
       - ./scanner/.env
+    environment:
+      SYMBOL_LOGO_DIR: /app/symbols
     volumes:
       - scanner_signals:/app/data                # Signals journal shared with backend
       - ./scanner/smart_analyzer_config.json:/app/smart_analyzer_config.json
+      - ./backend/static/assets/symbols:/app/symbols:ro   # Symbol logo library
     networks:
       - ibo-net
     healthcheck:
@@ -105,6 +108,21 @@ services:
       - .:/repo
       - /var/run/docker.sock:/var/run/docker.sock
     working_dir: /repo
+
+  # ─── Symbol logo sync: daily Bitunix market scan -> logo library ───
+  # Discovers all spot+futures markets (free public API) once per 24h and
+  # downloads an official logo for every market symbol into
+  # backend/static/assets/symbols/ (bind-mounted live into site + scanner).
+  symbolsync:
+    build:
+      context: ./tools
+      dockerfile: symbolsync.Dockerfile
+    container_name: ibo-ts-symbolsync
+    restart: unless-stopped
+    volumes:
+      - .:/repo
+    networks:
+      - ibo-net
 
   # ─── Ops toolbox: one-shot backup / selftest jobs ────────
   # Never start with a plain `docker compose up -d` (profile "tools").

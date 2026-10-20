@@ -25,6 +25,24 @@ const state = {
   ]
 };
 
+// Market logo URL: official per-symbol library (daily Bitunix market scan).
+// Used next to EVERY symbol name in feeds, histories and notifications.
+function symLogo(symbol) {
+  let b = String(symbol || '').trim().toUpperCase();
+  if (!b || b.includes('CONNECT') || b.includes('IDLE') || b.includes('STOP')) return '';
+  for (const q of ['USDT', 'USDC', 'USD', 'BUSD']) {
+    if (b.endsWith(q) && b.length > q.length) { b = b.slice(0, -q.length); break; }
+  }
+  b = b.replace(/[^A-Z0-9]/g, '').toLowerCase();
+  return b ? `/static/assets/symbols/${b}.png` : '';
+}
+
+function symLogoImg(symbol, cls = 'sym-logo') {
+  const url = symLogo(symbol);
+  if (!url) return '';
+  return `<img class="${cls}" src="${url}" alt="" loading="lazy" onerror="this.onerror=null;this.src='https://assets.coincap.io/assets/icons/generic@2x.png'">`;
+}
+
 // Official USDT deposit wallets (single source of truth = backend /subscriptions/plans)
 window.IBO_DEPOSIT_WALLETS = {
   USDT_TRC20: 'TQa1Tzz3yre7CJE9D2QHioNtPy9hhFkepo',
@@ -977,7 +995,7 @@ async function fetchSubscribedSignalsFeed() {
       if (container && data.signals) {
         container.innerHTML = data.signals.map(s => `
           <tr>
-            <td class="mono font-bold">${s.symbol}</td>
+            <td>${symLogoImg(s.symbol)}<span class="mono font-bold">${s.symbol}</span></td>
             <td><span class="badge-direction ${s.direction === 'BUY' ? 'badge-buy' : 'badge-sell'}">${s.direction}</span></td>
             <td class="mono">${s.entry_price}</td>
             <td class="mono" style="color: var(--profit-emerald);">${s.tp_price} (+${s.tp_pct}%)</td>

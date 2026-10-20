@@ -94,10 +94,27 @@ def get_coin_logo_url(symbol: str) -> str:
             s = s[:-len(quote)]
             break
     import re
-    s = re.sub(r'^\d+', '', s)
     s = re.sub(r'[^A-Z0-9]', '', s)
     base = s.lower() if s else "generic"
-    return f"https://assets.coincap.io/assets/icons/{base}@2x.png"
+    # Official per-market logo library (daily Bitunix scan, symbolsync job):
+    # served by nginx on the site and by the /static/assets/symbols/ route
+    # below on the scanner itself.
+    return f"/static/assets/symbols/{base}.png"
+
+
+SYMBOL_LOGO_DIR = os.environ.get(
+    "SYMBOL_LOGO_DIR",
+    os.path.abspath(os.path.join(current_dir, "..", "backend", "static", "assets", "symbols")),
+)
+
+
+@app.route("/static/assets/symbols/<path:fname>")
+def symbol_logo_file(fname):
+    """Serve the shared symbol logo library on the scanner origin too."""
+    from flask import send_from_directory
+    if os.path.isfile(os.path.join(SYMBOL_LOGO_DIR, fname)):
+        return send_from_directory(SYMBOL_LOGO_DIR, fname)
+    return ("", 404)
 
 
 def play_alert_sound(is_buy: bool = True):

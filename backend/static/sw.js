@@ -99,6 +99,17 @@ self.addEventListener('push', (event) => {
     }
   }
 
+  // Per-market notification icon: use the official logo of the signal's
+  // symbol from the daily-synced symbol library, else the app icon.
+  if (!data.icon && data.symbol) {
+    let b = String(data.symbol).toUpperCase();
+    for (const q of ['USDT', 'USDC', 'USD', 'BUSD']) {
+      if (b.endsWith(q) && b.length > q.length) { b = b.slice(0, -q.length); break; }
+    }
+    b = b.replace(/[^A-Z0-9]/g, '').toLowerCase();
+    if (b) data.icon = '/static/assets/symbols/' + b + '.png';
+  }
+
   const options = {
     body: data.body,
     icon: data.icon || '/static/assets/icons/icon-192.png',

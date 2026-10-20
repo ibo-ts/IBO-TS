@@ -1478,14 +1478,14 @@ print("Latest Alert:", latest_resp.json())</pre>
                 return "https://assets.coincap.io/assets/icons/generic@2x.png";
             }
             for (const q of ["USDT", "USDC", "USD", "BUSD"]) {
-                if (s.endsWith(q)) {
+                if (s.endsWith(q) && s.length > q.length) {
                     s = s.slice(0, -q.length);
                     break;
                 }
             }
-            s = s.replace(/^\d+/, '').replace(/[^A-Z0-9]/g, '');
+            s = s.replace(/[^A-Z0-9]/g, '');
             const base = s ? s.toLowerCase() : "generic";
-            return `https://assets.coincap.io/assets/icons/${base}@2x.png`;
+            return `/static/assets/symbols/${base}.png`;
         }
 
         // Init on load
@@ -1907,23 +1907,28 @@ print("Latest Alert:", latest_resp.json())</pre>
                 quoteSymbol = "USD";
             }
 
-            // Clean symbol prefix/digits if present (e.g. 1000PEPE -> pepe)
-            const cleanBase = baseSymbol.replace(/^\d+/, '').replace(/[^A-Z0-9]/g, '');
+            // Clean base for the official local logo library (full base kept:
+            // e.g. 1000PEPE has its own 1000pepe.png from the daily scan)
+            const cleanBase = baseSymbol.replace(/[^A-Z0-9]/g, '');
             const baseLogoId = cleanBase ? cleanBase.toLowerCase() : "generic";
-            const quoteLogoId = quoteSymbol.toLowerCase();
+            const quoteLogoId = quoteSymbol.replace(/[^A-Z0-9]/g, '').toLowerCase() || "usdt";
 
-            // 1. Left Vertex of virtual triangle: Base Symbol Logo (CoinCap)
+            // 1. Left Vertex of virtual triangle: Base Symbol Logo (official library)
             const coinLogoElem = document.getElementById("popupCoinLogo");
             if (coinLogoElem) {
-                coinLogoElem.src = alert.coin_logo_url || `https://assets.coincap.io/assets/icons/${baseLogoId}@2x.png`;
+                coinLogoElem.src = alert.coin_logo_url || `/static/assets/symbols/${baseLogoId}.png`;
                 coinLogoElem.alt = baseSymbol;
                 coinLogoElem.title = baseSymbol;
             }
 
-            // 2. Right Vertex of virtual triangle: Stablecoin Quote Logo (USDT/USDC from CoinCap)
+            // 2. Right Vertex of virtual triangle: Quote Asset Logo (USDT/USDC/...)
             const quoteLogoElem = document.getElementById("popupQuoteLogo");
             if (quoteLogoElem) {
-                quoteLogoElem.src = `https://assets.coincap.io/assets/icons/${quoteLogoId}@2x.png`;
+                quoteLogoElem.src = `/static/assets/symbols/${quoteLogoId}.png`;
+                quoteLogoElem.onerror = function () {
+                    this.onerror = null;
+                    this.src = `https://assets.coincap.io/assets/icons/${quoteLogoId}@2x.png`;
+                };
                 quoteLogoElem.alt = quoteSymbol;
                 quoteLogoElem.title = quoteSymbol;
             }
