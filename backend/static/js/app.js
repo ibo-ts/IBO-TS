@@ -617,8 +617,6 @@ async function fetchPerformanceAnalytics(timeframe = 'all') {
     if (res.ok) {
       const data = await res.json();
       state.pnlData = data;
-      const demoBadge = document.getElementById('demoDataBadge');
-      if (demoBadge) demoBadge.style.display = data.is_demo_data ? 'inline-block' : 'none';
       renderKPIValues(data.metrics);
       renderDonutChart(data.donut_chart);
       renderEquityChart(data.equity_curve);
@@ -637,13 +635,13 @@ function renderKPIValues(m) {
   const elTotal = document.getElementById('metricTotalTrades');
   if (elTotal) elTotal.innerText = m.total_trades.toLocaleString('en-US');
   const elCum = document.getElementById('metricCumPnl');
-  if (elCum) elCum.innerText = `+${m.cumulative_pnl_pct}%`;
+  if (elCum) elCum.innerText = `${m.cumulative_pnl_pct >= 0 ? '+' : ''}${m.cumulative_pnl_pct}%`;
   const elPf = document.getElementById('metricProfitFactor');
   if (elPf) elPf.innerText = m.profit_factor;
   const elBest = document.getElementById('metricBestTrade');
-  if (elBest) elBest.innerText = `+${m.best_trade_pct}%`;
+  if (elBest) elBest.innerText = m.best_trade_pct != null ? `${m.best_trade_pct >= 0 ? '+' : ''}${m.best_trade_pct}%` : '—';
   const elAvg = document.getElementById('metricAvgTrade');
-  if (elAvg) elAvg.innerText = `+${m.avg_trade_pct}%`;
+  if (elAvg) elAvg.innerText = m.avg_trade_pct != null ? `${m.avg_trade_pct >= 0 ? '+' : ''}${m.avg_trade_pct}%` : '—';
 }
 
 // 1. Sleek Donut Win Rate Chart
@@ -651,9 +649,11 @@ function renderDonutChart(donut) {
   const canvas = document.getElementById('donutChartCanvas');
   if (!canvas || typeof Chart === 'undefined') return;
 
-  const tpVal = (donut && donut.data && donut.data[0]) || 2550;
-  const slVal = (donut && donut.data && donut.data[1]) || 437;
-  const winRate = donut && donut.win_rate ? donut.win_rate : ((tpVal / (tpVal + slVal)) * 100).toFixed(1);
+  const tpVal = (donut && donut.data) ? (donut.data[0] || 0) : 0;
+  const slVal = (donut && donut.data) ? (donut.data[1] || 0) : 0;
+  const winRate = (donut && donut.win_rate != null)
+    ? donut.win_rate
+    : ((tpVal + slVal) > 0 ? ((tpVal / (tpVal + slVal)) * 100).toFixed(1) : 0);
 
   // Update center overlay metric
   const centerValEl = document.getElementById('donutCenterVal');
@@ -807,8 +807,7 @@ function renderHistogramChart(hist) {
   const canvas = document.getElementById('pnlHistogramCanvas');
   if (!canvas || typeof Chart === 'undefined') return;
 
-  const defaultValues = [2.4, 3.1, -1.2, 4.2, 1.8, 3.5, 2.1, -1.5, 3.9, 2.7, 4.5, 1.9, -1.1, 3.2, 2.8];
-  const values = (hist && hist.values) ? hist.values : defaultValues;
+  const values = (hist && hist.values) ? hist.values : [];
   const labels = (hist && hist.labels) ? hist.labels : values.map((_, i) => `T${i + 1}`);
   const bgColors = values.map(v => v >= 0 ? '#10B981' : '#F43F5E');
 
@@ -879,8 +878,7 @@ function renderDrawdownChart(dd) {
   const canvas = document.getElementById('drawdownChartCanvas');
   if (!canvas || typeof Chart === 'undefined') return;
 
-  const defaultValues = [-0.8, -1.2, -0.5, -2.1, -1.4, -0.9, -1.8, -2.4, -1.1, -0.6, -1.5, -2.8, -1.2, -0.7];
-  const values = (dd && dd.drawdown_pct) ? dd.drawdown_pct : defaultValues;
+  const values = (dd && dd.drawdown_pct) ? dd.drawdown_pct : [];
   const labels = (dd && dd.labels) ? dd.labels : values.map((_, i) => `P${i + 1}`);
 
   if (chartInstances.drawdown) {
