@@ -4,8 +4,7 @@ on:
   push:
     branches: [main]
     paths:
-      - 'backend/static/**'
-      - 'scripts/build_pages_snapshot.py'
+      - 'pages/**'
       - '.github/workflows/pages-landing.yml'
   workflow_dispatch:
 
@@ -29,11 +28,9 @@ jobs:
       - uses: actions/configure-pages@v5
         with:
           enablement: true
-      # ── Build: deploy the REAL project template (single source of truth = backend/static) ──
-      - name: Build landing from official template
-        run: python3 scripts/build_pages_snapshot.py
-      - uses: actions/upload-pages-artifact@v3
+      - name: Upload landing page
+        uses: actions/upload-pages-artifact@v3
         with:
-          path: stage
+          path: pages
       - id: deployment
         uses: actions/deploy-pages@v4
