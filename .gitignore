@@ -53,3 +53,6 @@ Thumbs.db
 
 # Directories placeholder files that must stay
 !data/.gitkeep
+
+# ── GitHub Pages build output ──────────────────────────────
+stage/
