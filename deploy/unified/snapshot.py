@@ -90,21 +90,59 @@ def push(data: bytes) -> None:
             raise
 
 
-def restore() -> bool:
+def restore() -> int:
+    """Restores last snapshot.
+
+    Exit codes (entrypoint gates the snapshot loop on these):
+      0 = restored OK (push loop allowed)
+      3 = no snapshot on branch yet — fresh start (push loop allowed)
+      1 = restore FAILED (push loop must stay DISABLED to protect last good state)
+    """
     try:
         data = req("GET", f"/repos/{REPO}/contents/{FILE}?ref={BRANCH}", raw=True, timeout=60)
     except urllib.error.HTTPError as e:
         if e.code == 404:
             print("[snapshot] no state on branch yet — fresh start")
-            return False
-        raise
-    os.makedirs(DATA_DIR, exist_ok=True)
-    os.makedirs(SCANNER_DIR, exist_ok=True)
-    with tarfile.open(fileobj=io.BytesIO(data), mode="r:gz") as tar:
-        members = [m for m in tar.getmembers() if m.name.startswith(("data/", "scanner_data/"))]
-        tar.extractall("/app", members=members)
+            return 3
+        print(f"[snapshot] restore fetch failed: HTTP {e.code} — NOT pushing over remote state")
+        return 1
+    except Exception as e:  # noqa: BLE001
+        print(f"[snapshot] restore fetch failed: {e} — NOT pushing over remote state")
+        return 1
+    try:
+        os.makedirs(DATA_DIR, exist_ok=True)
+        os.makedirs(SCANNER_DIR, exist_ok=True)
+        with tarfile.open(fileobj=io.BytesIO(data), mode="r:gz") as tar:
+            members = [m for m in tar.getmembers()
+                       if m.name.startswith(("data/", "scanner_data/"))]
+            for m in members:
+                parts = m.name.split("/")
+                if m.name.startswith("/") or ".." in parts:
+                    raise ValueError(f"unsafe tar member: {m.name}")
+            tar.extractall("/app", members=members)
+    except Exception as e:  # noqa: BLE001
+        print(f"[snapshot] restore extract failed: {e} — NOT pushing over remote state")
+        return 1
+    # Integrity gate: a corrupt restored DB must not replace the good remote state.
+    db_path = os.path.join(DATA_DIR, "vault.db")
+    if os.path.exists(db_path):
+        try:
+            con = sqlite3.connect(db_path)
+            try:
+                row = con.execute("PRAGMA quick_check").fetchone()
+            finally:
+                con.close()
+            if not row or row[0] != "ok":
+                raise RuntimeError(f"quick_check={row}")
+        except Exception as e:  # noqa: BLE001
+            print(f"[snapshot] restored DB corrupt ({e}) — moved aside, push loop DISABLED")
+            try:
+                os.replace(db_path, db_path + ".corrupt")
+            except OSError:
+                pass
+            return 1
     print(f"[snapshot] restored {len(data)} bytes from {BRANCH}")
-    return True
+    return 0
 
 
 def loop() -> None:
@@ -136,7 +174,7 @@ def main() -> int:
         return 0
     cmd = sys.argv[1] if len(sys.argv) > 1 else "once"
     if cmd == "restore":
-        restore()
+        return restore()
     elif cmd == "loop":
         loop()
     else:

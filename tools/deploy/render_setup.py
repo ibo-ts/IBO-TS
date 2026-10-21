@@ -95,9 +95,22 @@ def main() -> None:
         print("updated service", svc.get("id"))
 
     sid = svc["id"]
-    envs = [{"key": k, "value": str(v)} for k, v in env.items()]
+    # PUT /env-vars REPLACES the whole map — merge first so keys we don't
+    # manage in this file (injected secrets) are never deleted.
+    try:
+        current = req("GET", f"/services/{sid}/env-vars") or []
+    except Exception:  # noqa: BLE001
+        current = []
+    merged: dict = {}
+    for e in current:
+        k = (e or {}).get("key")
+        if k:
+            merged[k] = e.get("value") or ""
+    merged.update({k: str(v) for k, v in env.items()})
+    envs = [{"key": k, "value": v} for k, v in merged.items()]
     req("PUT", f"/services/{sid}/env-vars", envs)
-    print(f"env vars pushed ({len(envs)} keys)")
+    print(f"env vars pushed ({len(envs)} keys: {len(env)} managed, "
+          f"{len(envs) - len(env)} preserved)")
     req("POST", f"/services/{sid}/deploys", {"clearCache": "do_not_clear"})
     print("deploy triggered")
     print("service url:", svc.get("serviceDetails", {}).get("url"))

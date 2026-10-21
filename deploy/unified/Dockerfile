@@ -8,7 +8,10 @@ ENV PYTHONUNBUFFERED=1 \
     DEBIAN_FRONTEND=noninteractive \
     SCANNER_DATA_DIR=/app/scanner_data \
     SYMBOL_LOGO_DIR=/app/symbols \
-    PORT=10000
+    PORT=10000 \
+    APP_PORT=3001 \
+    DATABASE_URL=sqlite+aiosqlite:////app/data/vault.db \
+    SCANNER_INTERNAL_URL=http://127.0.0.1:5500
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
         nginx curl ca-certificates tar gzip \
@@ -35,9 +38,12 @@ COPY deploy/unified/entrypoint.sh /app/entrypoint.sh
 COPY deploy/unified/snapshot.py /app/snapshot.py
 RUN chmod +x /app/entrypoint.sh
 
-RUN mkdir -p /app/data /app/scanner_data /app/backend/data \
+# H3: /app/backend/data must be a SYMLINK to /app/data (a real dir here would
+# silently swallow relative-path writes outside the snapshot's DB location).
+RUN mkdir -p /app/data /app/scanner_data \
     && ln -sfn /app/backend/static/assets/symbols /app/symbols \
-    && ln -sfn /app/data /app/backend/data
+    && rm -rf /app/backend/data \
+    && ln -s /app/data /app/backend/data
 
 EXPOSE 10000
 

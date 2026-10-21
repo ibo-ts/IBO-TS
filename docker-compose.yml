@@ -72,7 +72,9 @@ services:
     container_name: ibo-ts-cloudflared
     restart: unless-stopped
     profiles: ["tunnel"]
-    command: tunnel --no-autoupdate run --token ${TUNNEL_TOKEN:?set TUNNEL_TOKEN in root .env}
+    # ${VAR:-} not ${VAR:?}: an unset token must never abort `compose up` for
+    # the WHOLE stack (profile-gated service fails alone if actually started).
+    command: tunnel --no-autoupdate run --token ${TUNNEL_TOKEN:-}
     networks:
       - ibo-net
     depends_on:
