@@ -82,10 +82,10 @@ def push(data: bytes) -> None:
                  {"message": f"state snapshot {time.strftime('%Y-%m-%d %H:%M:%SZ', time.gmtime())}",
                   "tree": tree, "parents": []})["sha"]
     try:
-        req("PATCH", f"/repos/{REPO}/git/refs/heads/{BRANCH}", {"sha": commit, "force": True})
+        req("POST", f"/repos/{REPO}/git/refs", {"ref": f"refs/heads/{BRANCH}", "sha": commit})
     except urllib.error.HTTPError as e:
-        if e.code == 404:
-            req("POST", f"/repos/{REPO}/git/refs", {"ref": f"refs/heads/{BRANCH}", "sha": commit})
+        if e.code in (404, 409, 422):
+            req("PATCH", f"/repos/{REPO}/git/refs/heads/{BRANCH}", {"sha": commit, "force": True})
         else:
             raise
 
