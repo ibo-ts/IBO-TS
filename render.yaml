@@ -1,0 +1,34 @@
+# Render Blueprint — creates the single-container stack automatically.
+# Secrets (TUNNEL_TOKEN, GH_STATE_TOKEN, AUTH_SECRET_KEY, VAULT_MASTER_KEY,
+# HAVITO_*, SMTP_*, BAZAAR_*, MYKET_API_KEY, ...) are intentionally NOT here;
+# they are injected after creation via the Render API (tools/deploy/render_setup.py).
+services:
+  - type: web
+    name: ibo-ts
+    runtime: docker
+    plan: free
+    region: frankfurt
+    branch: main
+    autoDeploy: false
+    dockerfilePath: ./deploy/unified/Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/v1/signals/engine-status
+    envVars:
+      - key: PORT
+        value: "10000"
+      - key: APP_HOST
+        value: 0.0.0.0
+      - key: APP_PORT
+        value: "3001"
+      - key: SCANNER_DATA_DIR
+        value: /app/scanner_data
+      - key: DATABASE_URL
+        value: sqlite+aiosqlite:////app/data/vault.db
+      - key: ALLOWED_ORIGINS
+        value: "*"
+      - key: RESTORE_ON_BOOT
+        value: "1"
+      - key: SNAPSHOT_SECONDS
+        value: "180"
+      - key: GH_STATE_REPO
+        value: irancoincfb-star/IBO-TS

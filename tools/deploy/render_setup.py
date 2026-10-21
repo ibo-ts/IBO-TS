@@ -91,11 +91,15 @@ def main() -> None:
         svc = created.get("service", created)
         print("created service", svc.get("id"))
     else:
-        req("PATCH", f"/services/{svc['id']}", {k: body[k] for k in ("envVars", "serviceDetails", "repo", "branch")})
+        req("PATCH", f"/services/{svc['id']}", {k: body[k] for k in ("serviceDetails", "repo", "branch")})
         print("updated service", svc.get("id"))
-        req("POST", f"/services/{svc['id']}/deploys", {"clearCache": "do_not_clear"})
 
     sid = svc["id"]
+    envs = [{"key": k, "value": str(v)} for k, v in env.items()]
+    req("PUT", f"/services/{sid}/env-vars", envs)
+    print(f"env vars pushed ({len(envs)} keys)")
+    req("POST", f"/services/{sid}/deploys", {"clearCache": "do_not_clear"})
+    print("deploy triggered")
     print("service url:", svc.get("serviceDetails", {}).get("url"))
     for _ in range(120):
         deploys = req("GET", f"/services/{sid}/deploys?limit=1")
