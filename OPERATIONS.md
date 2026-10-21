@@ -1,5 +1,21 @@
 # IBO-TS Operations Runbook
 
+
+## Telegram integration (bot @IBOTradingSignalsBot)
+
+- Endpoints: `POST /api/v1/telegram/webhook` (secret header `X-Telegram-Bot-Api-Secret-Token`,
+  value = env `TELEGRAM_WEBHOOK_SECRET`), `/link-code`, `/link-initdata`, `/me`, `/unlink`, `/health`.
+- Notifier: `backend/core/telegram_notifier.py` polls detected_signals.json every 15s;
+  sends to channel (env `TELEGRAM_CHANNEL_ID`, empty = off) AND to linked chats whose user has
+  an ACTIVE subscription only. State: `/app/data/telegram_state.json` (no re-send on restart,
+  first boot marks existing as seen).
+- Linking: Mini App (initData header) or deep link `t.me/IBOTradingSignalsBot?start=link_<code>`.
+- Setup tool: `python3 tools/deploy/telegram_setup.py` (name/description/commands/menu-button/webhook;
+  reads /tmp/opencode/telegram_env.json). Bot avatar = @BotFather /setuserpic (API cannot).
+- Env keys: TELEGRAM_BOT_TOKEN, TELEGRAM_WEBHOOK_SECRET, TELEGRAM_ENABLED, TELEGRAM_BOT_USERNAME,
+  TELEGRAM_MINIAPP_URL, TELEGRAM_SITE_URL, TELEGRAM_CHANNEL_ID.
+- Gauntlet check: "telegram bot health" (47 checks total).
+
 ## Production (since 2026-10-21): Render free + Cloudflare tunnel
 
 - Edge: ibo-ts.com / www / scanner -> CF -> tunnel `2815e41e-f07e-471b-80b3-2ae77952e548` ("ibo-ts-render") -> single container on Render.
