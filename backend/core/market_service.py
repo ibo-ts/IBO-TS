@@ -23,7 +23,7 @@ async def get_live_usdt_toman_rate() -> Dict[str, Any]:
 
     if elapsed > CACHE_TTL_SECONDS:
         try:
-            async with httpx.AsyncClient(timeout=5.0, verify=False) as client:
+            async with httpx.AsyncClient(timeout=5.0) as client:
                 res = await client.get("https://api.wallex.ir/v1/markets")
                 if res.status_code == 200:
                     data = res.json()
