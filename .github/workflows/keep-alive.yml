@@ -1,6 +1,10 @@
 name: keep-alive
-# Prevents Codespace auto-stop (idle) and auto-recovers it; also a remote-observability
-# channel: health output lands in the run log. Optionally completes missing-logo fetch.
+# Post-migration ops:
+#  - HTTP-pings the live host URLs (repo secret LIVE_PING_URLS, comma separated)
+#    so free hosts (Render) never idle-spin-down, even if the CF worker cron dies.
+#  - Emergency fallback: if the public site is down 3x, starts the Codespace
+#    (cold standby) and runs a health snapshot. Does NOT keep the Codespace hot
+#    anymore — that burned the free quota.
 on:
   schedule:
     - cron: "*/20 * * * *"
@@ -9,49 +13,38 @@ on:
 jobs:
   ping:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 12
     steps:
-      - name: Ensure codespace running
+      - name: Ping live URLs
+        id: ping
+        env:
+          URLS: ${{ secrets.LIVE_PING_URLS }}
+        run: |
+          echo "urls: ${URLS:-<unset>}"
+          IFS=',' read -ra LIST <<< "${URLS:-}"
+          for u in "${LIST[@]}"; do
+            [ -z "$u" ] && continue
+            code=$(curl -s -m 20 -o /dev/null -w '%{http_code}' "$u" || true)
+            echo "ping $u -> $code"
+          done
+          for i in 1 2 3; do
+            code=$(curl -s -m 20 -o /dev/null -w '%{http_code}' https://ibo-ts.com/ || true)
+            echo "site try$i -> $code"
+            [ "$code" = "200" ] && exit 0
+            sleep 20
+          done
+          echo "site down 3x — starting codespace standby"
+          echo "standby-needed=1" >> "$GITHUB_OUTPUT"
+
+      - name: Codespace standby (only when site down)
+        if: steps.ping.outputs.standby-needed == '1'
         env:
           GH_TOKEN: ${{ secrets.CODESPACES_ADMIN_TOKEN }}
         run: |
           gh api -X POST "/user/codespaces/scaling-goldfish-69q4xx7j7x7r3xrg9/start" >/dev/null 2>&1 || true
-          for i in $(seq 1 40); do
+          for i in $(seq 1 30); do
             st=$(gh api "/user/codespaces/scaling-goldfish-69q4xx7j7x7r3xrg9" --jq .state 2>/dev/null || echo unknown)
-            echo "try$i state=$st"
             [ "$st" = "Available" ] && break
             sleep 15
           done
-
-      - name: Keep-alive ssh + health snapshot
-        env:
-          GH_TOKEN: ${{ secrets.CODESPACES_ADMIN_TOKEN }}
-        run: |
-          for a in 1 2 3 4 5; do
-            if gh cs ssh -c scaling-goldfish-69q4xx7j7x7r3xrg9 -- 'echo KEEPALIVE; docker ps --format "{{.Names}} {{.Status}}"; curl -s -m 8 -o /dev/null -w "backend %{http_code}\n" http://localhost:3001/ ; curl -s -m 8 http://localhost:5500/api/status | head -c 400; echo' 2>&1; then
-              echo "ssh-ok attempt=$a"
-              exit 0
-            fi
-            echo "ssh-failed attempt=$a; retrying..."
-            sleep 25
-          done
-          echo "ssh failed after retries"
-          exit 1
-
-      - name: Opportunistic missing-logo fetch (inside codespace)
-        env:
-          GH_TOKEN: ${{ secrets.CODESPACES_ADMIN_TOKEN }}
-        run: |
-          gh cs ssh -c scaling-goldfish-69q4xx7j7x7r3xrg9 -- 'cd /workspaces/IBO-TS || exit 0
-            f=backend/static/assets/logos/abantether.png
-            sz=$(stat -c%s "$f" 2>/dev/null || echo 0)
-            if [ "$sz" -lt 4000 ]; then
-              bash tools/fetch_abantether_logo.sh || true
-              if [ -f "$f" ] && [ "$(stat -c%s "$f")" -ge 4000 ]; then
-                git add "$f" && git diff --cached --quiet && exit 0
-                git config user.email bot@ibo-ts.com && git config user.name ibo-ts-bot
-                git commit -m "chore: AbanTether official logo via codespace fetch" && git push
-              fi
-            else
-              echo "logo ok ($sz bytes)"
-            fi' || true
+          gh cs ssh -c scaling-goldfish-69q4xx7j7x7r3xrg9 -- 'docker ps --format "{{.Names}} {{.Status}}"; curl -s -m 8 -o /dev/null -w "backend %{http_code}\n" http://localhost:3001/' || true
