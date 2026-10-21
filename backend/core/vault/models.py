@@ -14,6 +14,15 @@ def get_utc_now():
     return datetime.datetime.now(datetime.timezone.utc)
 
 
+def ensure_aware(dt):
+    """Normalize a DB datetime (SQLite returns naive) to timezone-aware UTC."""
+    if dt is None:
+        return None
+    if dt.tzinfo is None:
+        return dt.replace(tzinfo=datetime.timezone.utc)
+    return dt
+
+
 class User(Base):
     """User account model partitioned by registration method (Email, Google SSO, One-Click)."""
     __tablename__ = "users"

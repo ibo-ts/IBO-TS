@@ -4,15 +4,18 @@
  3. Admin default password removed from seed (handled separately)
 """
 
+import asyncio
 import datetime
+import secrets
+import os
 from typing import Optional
 from fastapi import APIRouter, Depends, HTTPException, Header, status
 from pydantic import BaseModel
-from sqlalchemy import select, and_
+from sqlalchemy import select, and_, delete
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from core.vault.database import get_db
-from core.vault.models import User, EmailOtp, get_utc_now
+from core.vault.models import User, EmailOtp, get_utc_now, ensure_aware
 from core.auth_utils import (
     hash_password, verify_password, create_access_token,
     verify_access_token, generate_otp_code, send_verification_email
@@ -92,6 +95,15 @@ async def verify_google_credential(req: GoogleVerifyTokenRequest, db: AsyncSessi
             if res.status_code != 200:
                 raise HTTPException(status_code=400, detail="اعتبارسنجی توکن گوگل ناموفق بود.")
             data = res.json()
+            if data.get("email_verified") not in (True, "true", "True", "1", 1):
+                raise HTTPException(status_code=400, detail="ایمیل گوگل هنوز تایید نشده است.")
+            aud = str(data.get("aud") or "")
+            client_id = os.getenv("GOOGLE_CLIENT_ID", "")
+            if client_id and aud and aud != client_id:
+                raise HTTPException(status_code=400, detail="توکن گوگل متعلق به این برنامه نیست.")
+            iss = str(data.get("iss") or "")
+            if iss and not iss.startswith("https://accounts.google.com"):
+                raise HTTPException(status_code=400, detail="منبع توکن گوگل نامعتبر است.")
             google_id = data.get("sub", "")
             email = data.get("email", "").lower().strip()
             name = data.get("name", email.split("@")[0])
@@ -105,7 +117,7 @@ async def verify_google_credential(req: GoogleVerifyTokenRequest, db: AsyncSessi
     result = await db.execute(select(User).where(User.email == email))
     user = result.scalar_one_or_none()
     if not user:
-        user_id = f"goog_{google_id[:24]}" if google_id else f"usr_{int(datetime.datetime.now().timestamp()*1000)}"
+        user_id = f"goog_{google_id[:24]}" if google_id else f"usr_{int(datetime.datetime.now().timestamp()*1000)}_{secrets.token_hex(3)}"
         user = User(id=user_id, email=email, auth_provider="google_sso",
                     full_name=name, is_verified=True, is_active=True)
         db.add(user)
@@ -145,7 +157,7 @@ async def register_manual_email(req: RegisterRequest, db: AsyncSession = Depends
         raise HTTPException(status_code=400, detail="این ایمیل قبلاً ثبت شده است. لطفاً وارد شوید.")
 
     if not existing:
-        user_id = f"usr_{int(datetime.datetime.now().timestamp()*1000)}"
+        user_id = f"usr_{int(datetime.datetime.now().timestamp()*1000)}_{secrets.token_hex(3)}"
         user = User(id=user_id, email=clean_email, auth_provider="email_manual",
                     full_name=req.full_name or clean_email.split("@")[0],
                     password_hash=hash_password(req.password), is_verified=False, is_active=True)
@@ -154,11 +166,12 @@ async def register_manual_email(req: RegisterRequest, db: AsyncSession = Depends
         existing.password_hash = hash_password(req.password)
 
     code = generate_otp_code()
+    await db.execute(delete(EmailOtp).where(EmailOtp.email == clean_email))  # M3: one active code per email
     otp = EmailOtp(email=clean_email, code=code, is_verified=False,
                    expires_at=get_utc_now() + datetime.timedelta(minutes=15))
     db.add(otp)
     await db.commit()
-    send_verification_email(clean_email, code, req.full_name or "")
+    await asyncio.to_thread(send_verification_email, clean_email, code, req.full_name or "")
 
     return AuthResponse(status="pending_verification", message=f"کد تایید به {clean_email} ارسال شد.")
 
@@ -173,9 +186,9 @@ async def verify_email_otp(req: VerifyOtpRequest, db: AsyncSession = Depends(get
             EmailOtp.code == req.code.strip(),
             EmailOtp.is_verified == False,
             EmailOtp.expires_at > now
-        )).order_by(EmailOtp.id.desc())
+        )).order_by(EmailOtp.id.desc()).limit(1)
     )
-    otp = result.scalar_one_or_none()
+    otp = result.scalars().first()
     if not otp:
         raise HTTPException(status_code=400, detail="کد تایید نامعتبر یا منقضی شده است.")
 
@@ -207,11 +220,12 @@ async def login_manual_email(req: LoginRequest, db: AsyncSession = Depends(get_d
 
     if not user.is_verified:
         code = generate_otp_code()
+        await db.execute(delete(EmailOtp).where(EmailOtp.email == clean_email))  # M3: one active code per email
         otp = EmailOtp(email=clean_email, code=code, is_verified=False,
                        expires_at=get_utc_now() + datetime.timedelta(minutes=15))
         db.add(otp)
         await db.commit()
-        send_verification_email(clean_email, code, user.full_name or "")
+        await asyncio.to_thread(send_verification_email, clean_email, code, user.full_name or "")
         return AuthResponse(status="pending_verification",
                             user={"email": clean_email},
                             message="حساب تایید نشده است. کد جدید ارسال شد.")
@@ -238,7 +252,7 @@ async def get_my_profile(current_user: User = Depends(get_current_user), db: Asy
     active_sub = res_sub.scalar_one_or_none()
     sub_info = None
     if active_sub:
-        delta = active_sub.expires_at - now
+        delta = ensure_aware(active_sub.expires_at) - now
         secs = max(0, int(delta.total_seconds()))
         sub_info = {
             "id": active_sub.id,
