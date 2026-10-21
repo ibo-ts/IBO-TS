@@ -35,8 +35,9 @@ COPY deploy/unified/entrypoint.sh /app/entrypoint.sh
 COPY deploy/unified/snapshot.py /app/snapshot.py
 RUN chmod +x /app/entrypoint.sh
 
-RUN mkdir -p /app/data /app/scanner_data \
-    && ln -sfn /app/backend/static/assets/symbols /app/symbols
+RUN mkdir -p /app/data /app/scanner_data /app/backend/data \
+    && ln -sfn /app/backend/static/assets/symbols /app/symbols \
+    && ln -sfn /app/data /app/backend/data
 
 EXPOSE 10000
 
