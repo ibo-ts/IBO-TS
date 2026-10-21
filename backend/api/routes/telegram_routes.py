@@ -26,7 +26,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from api.routes.auth_routes import User, get_current_user
 from core.vault.database import get_db
 from core.vault.models import (
-    Subscription, TelegramLink, TelegramLinkCode, get_utc_now,
+    Subscription, TelegramLink, TelegramLinkCode, get_utc_now, ensure_aware,
 )
 
 router = APIRouter(prefix="/api/v1/telegram", tags=["Telegram"])
@@ -76,7 +76,7 @@ def _parse_user(raw: Optional[str]) -> Dict[str, Any]:
         return {}
 
 
-def verify_init_data(init_data: str, max_age_sec: int = 86400) -> Optional[Dict[str, Any]]:
+def verify_init_data(init_data: str, max_age_sec: int = 3600) -> Optional[Dict[str, Any]]:
     """Validates Telegram WebApp initData (HMAC-SHA256 with bot token)."""
     if not init_data or not BOT_TOKEN:
         return None
@@ -119,6 +119,16 @@ async def _subscription_status(db: AsyncSession, user_id: str) -> Dict[str, Any]
 
 
 async def _upsert_link(db: AsyncSession, user_id: str, tg_user: Dict[str, Any]) -> TelegramLink:
+    """Creates/updates the link; retry once on unique-constraint race (two parallel webhooks)."""
+    from sqlalchemy.exc import IntegrityError
+    try:
+        return await _upsert_link_once(db, user_id, tg_user)
+    except IntegrityError:
+        await db.rollback()
+        return await _upsert_link_once(db, user_id, tg_user)
+
+
+async def _upsert_link_once(db: AsyncSession, user_id: str, tg_user: Dict[str, Any]) -> TelegramLink:
     chat_id = str(tg_user.get("id") or "")
     if not chat_id:
         raise HTTPException(status_code=400, detail="invalid telegram user")
@@ -154,7 +164,7 @@ async def _handle_start(db: AsyncSession, msg: Dict[str, Any], payload: str) -> 
         code = payload[5:].strip()
         res = await db.execute(select(TelegramLinkCode).where(TelegramLinkCode.code == code))
         row = res.scalar_one_or_none()
-        if not row or row.expires_at < get_utc_now():
+        if not row or ensure_aware(row.expires_at) < get_utc_now():
             await _send(chat_id, "⌛️ کد اتصال منقضی شده است. از داخل مینیاپ دوباره «اتصال تلگرام» را بزنید.")
             return
         await _upsert_link(db, row.user_id, tg_user)
@@ -240,7 +250,9 @@ async def _discover_channel(chat: Dict[str, Any]) -> None:
     }
     try:
         CHANNEL_FILE.parent.mkdir(parents=True, exist_ok=True)
-        CHANNEL_FILE.write_text(json.dumps(info, ensure_ascii=False), encoding="utf-8")
+        tmp = str(CHANNEL_FILE) + ".tmp"
+        Path(tmp).write_text(json.dumps(info, ensure_ascii=False), encoding="utf-8")
+        os.replace(tmp, CHANNEL_FILE)
     except Exception as exc:  # noqa: BLE001
         _log(f"channel file write failed: {exc}")
     _log(f"CHANNEL_DISCOVERED id={cid} title={info['title']} username=@{info['username']}")

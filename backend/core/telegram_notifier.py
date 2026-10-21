@@ -228,10 +228,22 @@ async def _tick(client: httpx.AsyncClient, state: Dict[str, Any], first_run: boo
     fresh = [s for s in signals if _signal_key(s) not in seen_set]
     if not fresh:
         return
+    def _commit(key: str) -> None:
+        """Per-signal checkpoint — persist 'seen' immediately after each delivery."""
+        seen.append(key)
+        state["seen"] = seen[-MAX_SEEN:]
+        state["updated_at"] = datetime.now(timezone.utc).isoformat()
+        _save_state(state)
+
     if first_run:
         log(f"bootstrap: marking {len(fresh)} existing signals as seen (no backfill)")
-    else:
         for sig in fresh:
+            _commit(_signal_key(sig))
+        return
+
+    for sig in fresh:
+        key = _signal_key(sig)
+        try:
             text = format_signal(sig)
             cid = channel_id()
             if cid:
@@ -246,11 +258,9 @@ async def _tick(client: httpx.AsyncClient, state: Dict[str, Any], first_run: boo
                 await asyncio.sleep(0.05)
             if chats:
                 log(f"{sig.get('symbol')}: sent to {len(chats)} active subscriber(s)")
-    for sig in fresh:
-        seen.append(_signal_key(sig))
-    state["seen"] = seen[-MAX_SEEN:]
-    state["updated_at"] = datetime.now(timezone.utc).isoformat()
-    _save_state(state)
+        except Exception as exc:  # noqa: BLE001 - one bad signal must not spin forever
+            log(f"delivery failed for {key}: {exc}")
+        _commit(key)
 
 
 async def run_forever() -> None:
