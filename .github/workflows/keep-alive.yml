@@ -36,7 +36,13 @@ jobs:
             sleep 15
           done
           echo "site-down=1" >> "$GITHUB_OUTPUT"
-          rc=$(curl -s -m 25 -o /dev/null -w '%{http_code}' https://ibo-ts.onrender.com/ || true)
+          rc=000
+          for i in 1 2 3; do
+            rc=$(curl -s -m 25 -o /dev/null -w '%{http_code}' https://ibo-ts.onrender.com/ || true)
+            echo "render try$i -> $rc"
+            [ "$rc" = "200" ] && break
+            sleep 15
+          done
           echo "render -> $rc"
           echo "render-code=$rc" >> "$GITHUB_OUTPUT"
 
@@ -58,12 +64,28 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.CODESPACES_ADMIN_TOKEN }}
           CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+          CS: scaling-goldfish-69q4xx7j7x7r3xrg9
         run: |
-          python3 tools/deploy/cf_tunnel.py revert || true
-          gh api -X POST "/user/codespaces/scaling-goldfish-69q4xx7j7x7r3xrg9/start" >/dev/null 2>&1 || true
-          for i in $(seq 1 30); do
-            st=$(gh api "/user/codespaces/scaling-goldfish-69q4xx7j7x7r3xrg9" --jq .state 2>/dev/null || echo unknown)
-            [ "$st" = "Available" ] && break
+          set -uo pipefail
+          echo "1) starting standby codespace FIRST (avoid blackholing DNS) ..."
+          if ! gh api -X POST "/user/codespaces/$CS/start" >/dev/null; then
+            echo "::error::codespace start request failed"
+            exit 1
+          fi
+          started=0; st=unknown
+          for i in $(seq 1 40); do
+            st=$(gh api "/user/codespaces/$CS" --jq .state 2>/dev/null || echo unknown)
+            echo "codespace state: $st"
+            if [ "$st" = "Available" ]; then started=1; break; fi
             sleep 15
           done
-          echo "failover: DNS reverted to codespace tunnel + codespace start requested"
+          if [ "$started" != "1" ]; then
+            echo "::error::codespace not Available in 10min (last=$st) — DNS NOT reverted"
+            exit 1
+          fi
+          echo "2) codespace Available — reverting DNS to codespace tunnel"
+          if ! python3 tools/deploy/cf_tunnel.py revert; then
+            echo "::error::cf_tunnel revert failed — DNS unchanged"
+            exit 1
+          fi
+          echo "failover complete: DNS -> codespace tunnel ($CS)"
