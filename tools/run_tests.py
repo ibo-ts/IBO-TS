@@ -45,9 +45,17 @@ def ok(name, cond, detail=""):
 import time as _time
 
 
+DEFAULT_HEADERS = {
+    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0.0.0 Safari/537.36",
+    "Accept": "application/json, text/html;q=0.9, */*;q=0.8",
+    "Accept-Language": "en-US,en;q=0.9,fa;q=0.8",
+}
+
+
 def http(url, method="GET", data=None, headers=None, timeout=20, _retries=1):
     _time.sleep(0.45)  # stay under edge burst limits
-    req = urllib.request.Request(url, data=data, method=method, headers=headers or {})
+    hdrs = {**DEFAULT_HEADERS, **(headers or {})}
+    req = urllib.request.Request(url, data=data, method=method, headers=hdrs)
     try:
         with urllib.request.urlopen(req, timeout=timeout, context=CTX) as r:
             body = r.read()
