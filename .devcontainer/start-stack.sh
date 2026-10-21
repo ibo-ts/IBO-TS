@@ -3,6 +3,14 @@
 set -u
 cd "$(dirname "$0")/.."
 
+# Host python (used by logo-fetch / asset scripts run via remote-cmd + keep-alive).
+# Idempotent; best-effort so a transient apt issue never blocks boot.
+if ! command -v python3 >/dev/null 2>&1 || ! python3 -c 'import PIL' 2>/dev/null; then
+    echo "[start-stack] Installing python3 + Pillow..."
+    apt-get update -qq >/dev/null 2>&1 || true
+    DEBIAN_FRONTEND=noninteractive apt-get install -y -qq python3 python3-pil >/dev/null 2>&1 || true
+fi
+
 # Keep the live Codespace working tree in sync with the repository on every start.
 if [ -d .git ]; then
     if git fetch --quiet origin main 2>/dev/null; then
