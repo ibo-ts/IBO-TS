@@ -29,6 +29,14 @@ jobs:
             code=$(curl -s -m 20 -o /dev/null -w '%{http_code}' "$u" || true)
             echo "ping $u -> $code"
           done
+          # Wake Render FIRST — a sleeping free instance kills the tunnel
+          # (users see CF 530/1033) and nothing can wake it via ibo-ts.com.
+          for i in 1 2 3; do
+            rc=$(curl -s -m 25 -o /dev/null -w '%{http_code}' https://ibo-ts.onrender.com/api/v1/telegram/health || true)
+            echo "render-wake try$i -> $rc"
+            [ "$rc" = "200" ] && break
+            sleep 8
+          done
           for i in 1 2 3; do
             code=$(curl -s -m 20 -o /dev/null -w '%{http_code}' https://ibo-ts.com/ || true)
             echo "site try$i -> $code"
