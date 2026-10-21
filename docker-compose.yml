@@ -16,6 +16,9 @@ services:
       - "3001:3001"
     environment:
       SCANNER_DATA_DIR: /app/scanner_data
+      # Public market/signal reads are consumed cross-origin (landing on CF Pages);
+      # auth is Bearer-only (no cookies) so wildcard is safe.
+      ALLOWED_ORIGINS: "*"
     env_file:
       - ./backend/.env
     volumes:
