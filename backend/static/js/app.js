@@ -86,6 +86,7 @@ async function fetchPricingPlans() {
 document.addEventListener('DOMContentLoaded', async () => {
   initAOS();
   checkAuth();
+  initTelegramWebApp();
   startUsdtRateEngine();
   fetchPerformanceAnalytics('all');
   initFAQAccordion();
@@ -184,11 +185,104 @@ function handleLogout() {
   state.user = null;
   state.subscription = null;
   checkAuth();
+  updateTelegramCard(null);
   showToast('با موفقیت از حساب کاربری خارج شدید.', 'info');
   // Return to landing page view
   const dashEl = document.getElementById('dashboardSection');
   if (dashEl) dashEl.classList.remove('active');
   window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ==================== TELEGRAM (MINI APP + SIGNAL ALERTS) ====================
+const TG_WEBAPP = (window.Telegram && window.Telegram.WebApp) ? window.Telegram.WebApp : null;
+
+function initTelegramWebApp() {
+  if (TG_WEBAPP) {
+    try { TG_WEBAPP.ready(); TG_WEBAPP.expand(); } catch (e) {}
+  }
+  if (!state.token) { updateTelegramCard(null); return; }
+  (async () => {
+    if (TG_WEBAPP && TG_WEBAPP.initData) {
+      try {
+        await fetch('/api/v1/telegram/link-initdata', {
+          method: 'POST',
+          headers: {
+            'Authorization': `Bearer ${state.token}`,
+            'X-Telegram-Init-Data': TG_WEBAPP.initData
+          }
+        });
+      } catch (e) { console.warn('Telegram initData link failed:', e); }
+    }
+    refreshTelegramCard();
+  })();
+}
+
+function updateTelegramCard(me) {
+  const statusEl = document.getElementById('telegramCardStatus');
+  const linkBtn = document.getElementById('telegramLinkBtn');
+  const unlinkBtn = document.getElementById('telegramUnlinkBtn');
+  if (!statusEl || !linkBtn) return;
+  if (!state.token) {
+    statusEl.innerText = 'برای اتصال، ابتدا وارد حساب کاربری شوید.';
+    linkBtn.style.display = 'none';
+    if (unlinkBtn) unlinkBtn.style.display = 'none';
+    return;
+  }
+  if (me && me.linked) {
+    const who = me.tg_username ? '@' + me.tg_username : 'حساب تلگرام شما';
+    const sub = (me.subscription && me.subscription.active)
+      ? ` | اشتراک فعال تا ${String(me.subscription.expires_at).slice(0, 10)}`
+      : ' | بدون اشتراک فعال';
+    statusEl.innerText = `متصل به ${who}${sub}`;
+    linkBtn.style.display = 'none';
+    if (unlinkBtn) unlinkBtn.style.display = 'inline-flex';
+  } else {
+    statusEl.innerText = 'هنوز متصل نیست — سیگنال‌ها فقط برای مشترکین فعال ارسال می‌شود.';
+    linkBtn.style.display = 'inline-flex';
+    if (unlinkBtn) unlinkBtn.style.display = 'none';
+  }
+}
+
+async function refreshTelegramCard() {
+  if (!state.token) { updateTelegramCard(null); return; }
+  try {
+    const res = await fetch('/api/v1/telegram/me', {
+      headers: { 'Authorization': `Bearer ${state.token}` }
+    });
+    if (res.ok) updateTelegramCard(await res.json());
+  } catch (e) { console.warn('Telegram status failed:', e); }
+}
+
+async function connectTelegram() {
+  if (!state.token) { openAuthModal('login'); return; }
+  try {
+    const res = await fetch('/api/v1/telegram/link-code', {
+      method: 'POST',
+      headers: { 'Authorization': `Bearer ${state.token}` }
+    });
+    const data = await res.json();
+    if (res.ok && data.deep_link) {
+      if (TG_WEBAPP && TG_WEBAPP.openTelegramLink) TG_WEBAPP.openTelegramLink(data.deep_link);
+      else window.open(data.deep_link, '_blank');
+      showToast('در تلگرام دکمه Start را بزنید تا اتصال کامل شود.', 'info');
+    } else {
+      showToast(data.detail || 'ساخت لینک اتصال ناموفق بود.', 'error');
+    }
+  } catch (e) { showToast('خطا در ارتباط با سرور', 'error'); }
+}
+
+async function unlinkTelegram() {
+  if (!state.token) return;
+  try {
+    const res = await fetch('/api/v1/telegram/unlink', {
+      method: 'POST',
+      headers: { 'Authorization': `Bearer ${state.token}` }
+    });
+    if (res.ok) {
+      showToast('اتصال تلگرام قطع شد.', 'info');
+      refreshTelegramCard();
+    }
+  } catch (e) { showToast('خطا در ارتباط با سرور', 'error'); }
 }
 
 // Modal open/close
@@ -961,6 +1055,7 @@ function showDashboardView() {
     dashEl.classList.add('active');
     dashEl.scrollIntoView({ behavior: 'smooth' });
     renderDashboardAccessState();
+    refreshTelegramCard();
   }
 }
 

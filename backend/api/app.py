@@ -61,7 +61,7 @@ app.add_middleware(
     allow_origins=_allowed_origins,
     allow_credentials=_allowed_origins != ["*"],
     allow_methods=["GET", "POST", "PUT", "DELETE", "OPTIONS"],
-    allow_headers=["Authorization", "Content-Type", "Accept"],
+    allow_headers=["Authorization", "Content-Type", "Accept", "X-Telegram-Init-Data"],
 )
 
 # Routers

@@ -235,6 +235,10 @@ def level_api():
        str(sorted(s.keys()))[:200])
     ok("engine-status zero-demo", d.get("performance_data_source") in ("live", "none", None))
 
+    st, d = get_json(f"{TARGET}/api/v1/telegram/health")
+    ok("telegram bot health", st == 200 and d.get("enabled") is True,
+       f"st={st} enabled={d.get('enabled')} bot=@{d.get('bot_username')}")
+
     st, d = get_json(f"{TARGET}/api/v1/subscriptions/plans")
     ok("plans endpoint 200", st == 200)
     ok("plans list present", isinstance(d.get("plans"), list))

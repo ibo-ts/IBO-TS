@@ -304,6 +304,18 @@ async def link_initdata(
     return {"status": "success", "linked": True, "subscription": sub}
 
 
+@router.post("/unlink")
+async def telegram_unlink(
+    user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+) -> Dict[str, Any]:
+    res = await db.execute(select(TelegramLink).where(TelegramLink.user_id == user.id))
+    for link in res.scalars().all():
+        link.is_active = False
+    await db.commit()
+    return {"status": "success", "linked": False}
+
+
 @router.get("/me")
 async def telegram_me(
     user: User = Depends(get_current_user),

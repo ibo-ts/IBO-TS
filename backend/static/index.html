@@ -95,6 +95,7 @@
     ]
   }
   </script>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
 </head>
 <body>
 
@@ -517,6 +518,25 @@
         </div>
       </div>
 
+      <!-- Telegram signal alerts (works with or without active subscription) -->
+      <div id="telegramCard" style="background:#FFFFFF;border:1.5px solid var(--border-light);border-radius:var(--radius-lg);padding:1.25rem 1.5rem;margin-bottom:1.5rem;display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;">
+        <div style="display:flex;align-items:center;gap:0.9rem;">
+          <div style="width:44px;height:44px;border-radius:50%;background:#229ED9;display:flex;align-items:center;justify-content:center;color:#fff;font-size:1.35rem;"><i class="bi bi-telegram"></i></div>
+          <div>
+            <h4 style="font-size:1rem;font-weight:900;color:var(--text-heading);margin:0;">دریافت سیگنال در تلگرام</h4>
+            <p id="telegramCardStatus" style="font-size:0.82rem;color:var(--text-muted);margin:2px 0 0;">در حال بررسی وضعیت اتصال...</p>
+          </div>
+        </div>
+        <div style="display:flex;gap:0.5rem;">
+          <button id="telegramLinkBtn" class="btn btn-primary btn-sm" onclick="connectTelegram()" style="display:none;">
+            <i class="bi bi-telegram"></i> اتصال تلگرام
+          </button>
+          <button id="telegramUnlinkBtn" class="btn btn-outline btn-sm" onclick="unlinkTelegram()" style="display:none;">
+            قطع اتصال
+          </button>
+        </div>
+      </div>
+
       <!-- Locked Screen State for Non-Subscribers -->
       <div id="dashboardLockScreen" class="subscription-lock-screen">
         <div class="lock-icon-circle"><i class="bi bi-lock-fill"></i></div>
@@ -906,7 +926,7 @@
 
   <!-- Scripts -->
   <script src="/static/vendor/chart.umd.min.js"></script>
-  <script src="/static/js/app.js"></script>
+  <script src="/static/js/app.js?v=20261021a"></script>
   <script>
     // Copy wallet helper
     function copyWalletAddress() {
