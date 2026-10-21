@@ -13,6 +13,7 @@ import hmac
 import json
 import os
 import secrets
+from pathlib import Path
 from datetime import datetime, timedelta, timezone
 from typing import Any, Dict, Optional
 from urllib.parse import parse_qsl
@@ -37,6 +38,7 @@ MINI_APP_URL = os.getenv("TELEGRAM_MINIAPP_URL", "https://ibo-ts.com/").rstrip("
 SITE_URL = os.getenv("TELEGRAM_SITE_URL", "https://ibo-ts.com")
 API = f"https://api.telegram.org/bot{BOT_TOKEN}"
 LINK_TTL = 900
+CHANNEL_FILE = Path("/app/data/telegram_channel.json")
 
 
 def _log(msg: str) -> None:
@@ -225,6 +227,47 @@ async def _handle_signals(db: AsyncSession, msg: Dict[str, Any]) -> None:
         await _send(chat_id, format_signal(sig))
 
 
+async def _discover_channel(chat: Dict[str, Any]) -> None:
+    """Persists a channel where the bot just became admin (auto-config)."""
+    cid = str(chat.get("id") or "")
+    if not cid:
+        return
+    info = {
+        "chat_id": cid,
+        "title": chat.get("title") or "",
+        "username": chat.get("username") or "",
+        "discovered_at": datetime.now(timezone.utc).isoformat(),
+    }
+    try:
+        CHANNEL_FILE.parent.mkdir(parents=True, exist_ok=True)
+        CHANNEL_FILE.write_text(json.dumps(info, ensure_ascii=False), encoding="utf-8")
+    except Exception as exc:  # noqa: BLE001
+        _log(f"channel file write failed: {exc}")
+    _log(f"CHANNEL_DISCOVERED id={cid} title={info['title']} username=@{info['username']}")
+    welcome = (
+        "🔔 <b>کانال رسمی IBO-TS راه‌اندازی شد</b>\n\n"
+        "از این پس سیگنال‌های زنده معاملاتی به‌صورت خودکار همین‌جا ارسال می‌شود.\n"
+        f"🔗 {SITE_URL}"
+    )
+    msg_id = None
+    try:
+        async with httpx.AsyncClient(timeout=12.0) as client:
+            r = await client.post(f"{API}/sendMessage", json={
+                "chat_id": cid, "text": welcome, "parse_mode": "HTML",
+                "disable_web_page_preview": True,
+            })
+            d = r.json()
+            msg_id = (d.get("result") or {}).get("message_id")
+            _log(f"channel welcome: {'ok' if d.get('ok') else d.get('description')}")
+            if msg_id:
+                r2 = await client.post(f"{API}/pinChatMessage", json={
+                    "chat_id": cid, "message_id": msg_id, "disable_notification": True,
+                })
+                _log(f"channel pin: {'ok' if r2.json().get('ok') else (r2.json().get('description') or '')}")
+    except Exception as exc:  # noqa: BLE001
+        _log(f"channel welcome failed: {exc}")
+
+
 @router.post("/webhook")
 async def telegram_webhook(
     request: Request,
@@ -238,6 +281,16 @@ async def telegram_webhook(
         update = await request.json()
     except Exception:
         return {"ok": True}
+    cm = update.get("my_chat_member")
+    if isinstance(cm, dict):
+        chat = cm.get("chat") or {}
+        new_member = cm.get("new_chat_member") or {}
+        if chat.get("type") == "channel" and \
+                new_member.get("status") in ("administrator", "creator"):
+            try:
+                await _discover_channel(chat)
+            except Exception as exc:  # noqa: BLE001
+                _log(f"channel discovery error: {exc}")
     msg = update.get("message")
     if isinstance(msg, dict) and msg.get("from") and not (msg.get("from") or {}).get("is_bot"):
         text = str(msg.get("text") or "").strip()

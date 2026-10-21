@@ -39,6 +39,18 @@ API = f"https://api.telegram.org/bot{BOT_TOKEN}"
 MAX_SEEN = 500
 
 
+CHANNEL_FILE = Path("/app/data/telegram_channel.json")
+
+
+def channel_id() -> str:
+    if CHANNEL_ID:
+        return CHANNEL_ID
+    try:
+        return str(json.loads(CHANNEL_FILE.read_text(encoding="utf-8")).get("chat_id") or "")
+    except Exception:
+        return ""
+
+
 def log(msg: str) -> None:
     print(f"[telegram] {msg}", flush=True)
 
@@ -221,8 +233,9 @@ async def _tick(client: httpx.AsyncClient, state: Dict[str, Any], first_run: boo
     else:
         for sig in fresh:
             text = format_signal(sig)
-            if CHANNEL_ID:
-                res = await _send_signal(client, CHANNEL_ID, text, sig)
+            cid = channel_id()
+            if cid:
+                res = await _send_signal(client, cid, text, sig)
                 if res:
                     log(f"channel <- {sig.get('symbol')} {sig.get('direction')}")
             chats = await _active_subscriber_chats()
@@ -246,7 +259,7 @@ async def run_forever() -> None:
         return
     state = _load_state()
     first_run = not (state.get("seen") or [])
-    log(f"started · channel={'yes' if CHANNEL_ID else 'no'} · poll={POLL_SECONDS}s · "
+    log(f"started · channel={'yes' if channel_id() else 'no'} · poll={POLL_SECONDS}s · "
         f"seen={len(state.get('seen') or [])}")
     async with httpx.AsyncClient(timeout=12.0) as client:
         while True:
