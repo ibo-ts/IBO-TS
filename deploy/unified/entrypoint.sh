@@ -26,7 +26,7 @@ supervise() {
 }
 
 supervise backend bash -c 'cd /app/backend && exec python main.py'
-supervise scanner bash -c 'cd /app/scanner_data && exec python /app/scanner/smart_server.py'
+supervise scanner env HOST=0.0.0.0 PORT=5500 bash -c 'cd /app/scanner_data && exec python /app/scanner/smart_server.py'
 supervise nginx bash -c 'exec nginx -g "daemon off;"'
 
 if [ -n "${TUNNEL_TOKEN:-}" ]; then
