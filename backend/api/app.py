@@ -8,7 +8,7 @@ import os
 from pathlib import Path
 from contextlib import asynccontextmanager
 from fastapi import FastAPI, Request
-from fastapi.responses import JSONResponse, FileResponse
+from fastapi.responses import JSONResponse, FileResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.middleware.cors import CORSMiddleware
 
@@ -43,12 +43,16 @@ async def lifespan(app: FastAPI):
         tg_task.cancel()
 
 
+_IS_PRODUCTION = os.getenv("APP_ENV", "").lower() == "production"
+
 app = FastAPI(
     title="IBO-TS Multi-Exchange Backend Trading Engine",
     version="2.1.0",
     lifespan=lifespan,
-    docs_url="/docs",
-    redoc_url="/redoc",
+    # L4: interactive API schema off in production (APP_ENV=production).
+    docs_url=None if _IS_PRODUCTION else "/docs",
+    redoc_url=None if _IS_PRODUCTION else "/redoc",
+    openapi_url=None if _IS_PRODUCTION else "/openapi.json",
 )
 
 # FIXED: CORS — restrict in production
@@ -135,7 +139,10 @@ async def download_apk():
         if c.exists():
             return FileResponse(str(c), media_type="application/vnd.android.package-archive",
                                 filename="ibo-ts-trader.apk")
-    return JSONResponse(status_code=404, content={"error": "APK در حال آماده‌سازی است."})
+    # No local build in this image — serve the published release artifact
+    # (CI uploads it to the landing Pages site), so the landing CTA never 404s.
+    return RedirectResponse("https://landing.ibo-ts.com/downloads/ibo-ts-latest.apk",
+                            status_code=302)
 
 
 if STATIC_DIR.exists():
