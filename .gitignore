@@ -71,3 +71,6 @@ pages/downloads/
 
 # deployer/ctl mutual-exclusion lock
 .deployer.lock
+
+# Local source backups (contain no secrets, but stay out of git)
+bckupsrc/

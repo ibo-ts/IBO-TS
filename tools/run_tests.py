@@ -295,13 +295,13 @@ def level_production():
 
     logos = ["binance", "bybit", "okx", "kucoin", "mexc", "gateio", "bitunix", "bingx",
              "bitget", "nobitex", "ramzinex", "bitpin", "tabdeal", "wallex", "exir",
-             "ompfinex", "sarmayex", "bit24", "arzplus", "rastin"]
+             "ompfinex", "sarmayex", "bit24", "arzplus", "rastin", "abantether"]
     bad = []
     for lg in logos:
         st, hdr, body = http(f"{TARGET}/static/assets/logos/{lg}.png", timeout=15)
         if st != 200 or len(body) < 2000:
             bad.append(f"{lg}:{st}/{len(body)}")
-    ok("official exchange logos (20)", not bad, ",".join(bad[:5]))
+    ok("official exchange logos (21)", not bad, ",".join(bad[:5]))
 
     # zero demo sweep on key pages
     st, _, body = http(f"{TARGET}/")

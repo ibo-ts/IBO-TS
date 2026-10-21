@@ -109,8 +109,8 @@ def build_ticker():
     sub = "اتصال امن API • اجرای خودکار • مدیریت هوشمند سرمایه"
 
     frames = []
-    FRAMES = 36
-    step = 3.0
+    FRAMES = 48
+    step = 30.0
     for k in range(FRAMES):
         im = Image.new("RGB", (W, H), (255, 255, 255))
         d = ImageDraw.Draw(im)
@@ -125,24 +125,24 @@ def build_ticker():
         sw = d.textlength(rtl(sub), font=f_sub)
         d.text(((W - sw) / 2, 70), rtl(sub), font=f_sub, fill=TEXT_BODY)
 
-        # RTL ticker: logos enter from the RIGHT edge and travel rightwards.
-        base = (k * step) % cell
-        for rep in range(-1, (W // strip_w) + 2):
-            for i, (name, lg) in enumerate(logos):
-                # position from right edge: strip laid out right→left
-                x = W - (rep * strip_w + (i + 1) * cell - GAP) + base
-                if x < -cell or x > W + cell:
-                    continue
-                y = row_y + 6
-                if lg is not None:
-                    im.paste(lg, (int(x), y), lg)
-                wname = d.textlength(name, font=f_name)
-                if lg is not None:
-                    d.text((x + (LOGO_PX - wname) / 2, y + LOGO_PX + 5),
-                           name, font=f_name, fill=TEXT_BODY)
-                else:
-                    d.text((x + (LOGO_PX - wname) / 2, y + (LOGO_PX - 16) / 2),
-                           name, font=f_name, fill=TEXT_BODY)
+        # RTL ticker: cells enter from the RIGHT edge and travel leftward.
+        # pos wraps at strip_w so every one of the 18 exchanges passes the viewport.
+        base = (k * step) % strip_w
+        for i, (name, lg) in enumerate(logos):
+            pos = (base + i * cell) % strip_w
+            x = W - pos - cell
+            if x < -cell or x > W + cell:
+                continue
+            y = row_y + 6
+            if lg is not None:
+                im.paste(lg, (int(x), y), lg)
+            wname = d.textlength(name, font=f_name)
+            if lg is not None:
+                d.text((x + (LOGO_PX - wname) / 2, y + LOGO_PX + 5),
+                       name, font=f_name, fill=TEXT_BODY)
+            else:
+                d.text((x + (LOGO_PX - wname) / 2, y + (LOGO_PX - 16) / 2),
+                       name, font=f_name, fill=TEXT_BODY)
 
         frames.append(im)
 
