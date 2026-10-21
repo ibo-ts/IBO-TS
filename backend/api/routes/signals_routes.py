@@ -15,7 +15,7 @@ from sqlalchemy import select, and_
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from core.vault.database import get_db
-from core.vault.models import Subscription, get_utc_now
+from core.vault.models import Subscription, User, get_utc_now
 from core.auth_utils import verify_access_token
 
 router = APIRouter(prefix="/api/v1/signals", tags=["Proprietary Trading Signals & PnL"])
@@ -99,9 +99,11 @@ async def _check_subscription(authorization: Optional[str], db: AsyncSession) ->
     payload = verify_access_token(authorization.split(" ", 1)[1])
     if not payload:
         return False
-    if payload.get("role") == "admin":
-        return True
     user_id = payload.get("sub")
+    # Role is re-read from DB — a stale JWT must not keep admin access forever.
+    role_res = await db.execute(select(User.role).where(User.id == user_id))
+    if (role_res.scalar_one_or_none() or "user") == "admin":
+        return True
     res = await db.execute(
         select(Subscription).where(and_(
             Subscription.user_id == user_id,
@@ -144,7 +146,10 @@ async def get_live_open_signals(
 
     sanitized = []
     for s in reversed(raw_signals[-50:]):
-        item = _sanitize_signal(s)
+        try:
+            item = _sanitize_signal(s)
+        except Exception:
+            continue  # one malformed journal row must not kill the whole feed
         if direction and item["direction"] != direction.upper():
             continue
         sanitized.append(item)
@@ -202,6 +207,8 @@ async def get_portfolio_performance(
         if cutoff:
             try:
                 exit_t = datetime.datetime.fromisoformat(str(t.get("exit_time", "")))
+                if exit_t.tzinfo is not None:  # cutoff is naive utcnow — normalize
+                    exit_t = exit_t.replace(tzinfo=None)
                 if exit_t < cutoff:
                     continue
             except Exception:
