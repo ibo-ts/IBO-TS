@@ -84,6 +84,7 @@ async function fetchPricingPlans() {
 
 // ==================== INITIALIZATION ====================
 document.addEventListener('DOMContentLoaded', async () => {
+  initSplash();
   initAOS();
   checkAuth();
   initTelegramWebApp();
@@ -94,9 +95,25 @@ document.addEventListener('DOMContentLoaded', async () => {
   fetchPricingPlans();
 });
 
+// ==================== SPLASH (video-backed; activates only when asset exists) ====================
+async function initSplash() {
+  try {
+    const r = await fetch('/static/assets/splash/splash.mp4', { method: 'HEAD' });
+    if (r.status !== 200) return;
+    const ov = document.getElementById('appSplash');
+    const v = document.getElementById('splashVideo');
+    if (!ov || !v) return;
+    ov.style.display = 'flex';
+    v.src = '/static/assets/splash/splash.mp4?v=' + Math.floor(Date.now() / 600000);
+    const hide = () => { ov.style.display = 'none'; try { v.pause(); } catch (e) {} };
+    v.addEventListener('error', hide, { once: true });
+    ov.addEventListener('click', hide, { once: true });
+    setTimeout(hide, 4000);
+  } catch (e) { /* optional splash disabled */ }
+}
+
 // Subtle Scroll-Reveal Animation
-function initAOS() {
-  const elements = document.querySelectorAll('[data-fade]');
+function initAOS() {  const elements = document.querySelectorAll('[data-fade]');
   const observer = new IntersectionObserver((entries) => {
     entries.forEach(entry => {
       if (entry.isIntersecting) {

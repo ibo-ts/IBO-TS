@@ -99,6 +99,11 @@
 </head>
 <body>
 
+  <!-- Splash: activates only when /static/assets/splash/splash.mp4 exists (PWA/APK/browser) -->
+  <div id="appSplash" style="display:none; position:fixed; inset:0; z-index:99999; background:#0b0d17; align-items:center; justify-content:center;">
+    <video id="splashVideo" muted autoplay loop playsinline style="max-width:100vw; max-height:100vh; object-fit:contain;"></video>
+  </div>
+
   <!-- ==================== HEADER ==================== -->
   <header class="site-header">
     <div class="container header-container">
@@ -931,7 +936,7 @@
 
   <!-- Scripts -->
   <script src="/static/vendor/chart.umd.min.js"></script>
-  <script src="/static/js/app.js?v=20261021b"></script>
+  <script src="/static/js/app.js?v=20261021c"></script>
   <script>
     // Copy wallet helper
     function copyWalletAddress() {
