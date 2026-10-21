@@ -279,10 +279,18 @@ def background_scanner_loop():
                     limit=35
                 )
 
+                # Refresh mark price: the ticker snapshot can be minutes old by
+                # the time klines are fetched (up to 60s watchdog); the live feed
+                # loop updates latest_prices every 1.2s.
+                with state_lock:
+                    eval_price = scanner_state["latest_prices"].get(ticker.symbol) or 0.0
+                if not eval_price or eval_price <= 0:
+                    eval_price = ticker.last_price
+
                 # Institutional Full-Spectrum Evaluation
                 alert = analyzer_engine.evaluate_symbol(
                     symbol=ticker.symbol,
-                    current_price=ticker.last_price,
+                    current_price=eval_price,
                     pct_change_24h=ticker.pct_change_24h,
                     tf_candles=tf_candles,
                     current_cycle=cur_cycle
@@ -291,7 +299,7 @@ def background_scanner_loop():
                 # Record live matrix status for Tab 2 Workshop
                 matrix_item = analyzer_engine.record_matrix_evaluation(
                     symbol=ticker.symbol,
-                    price=ticker.last_price,
+                    price=eval_price,
                     chg_24h=ticker.pct_change_24h,
                     alert=alert,
                     tf_candles=tf_candles
@@ -921,7 +929,7 @@ def export_statement_html():
                         <td style="font-family: 'JetBrains Mono'; font-weight: 800; color: {% if (t.live_pnl_pct or t.pnl_pct)|float >= 0 %}#059669{% else %}#E11D48{% endif %};">
                             {% if (t.live_pnl_pct or t.pnl_pct)|float >= 0 %}+{% endif %}{{ (t.live_pnl_pct or t.pnl_pct) }}%
                         </td>
-                        <td style="font-weight: 700; font-size: 11px; color: #D97706;">{{ t.grade or '💎 DIAMOND' }}</td>
+                        <td style="font-weight: 700; font-size: 11px; color: #D97706;">{{ t.grade or '—' }}</td>
                         <td style="font-family: 'JetBrains Mono'; font-size: 11px; color: #64748B;">{{ t.entry_time }}</td>
                     </tr>
                     {% endfor %}
@@ -959,6 +967,45 @@ def export_statement_html():
 # ==============================================================
 # API AUTHENTICATION DECORATOR & SECURITY GATEWAY
 # ==============================================================
+
+# Admin-console HTTP Basic auth (dashboard, /api/keys/*, /api/docs, control
+# and config endpoints). Bot API (/api/v1/*) stays on HMAC signatures and
+# /api/status stays open for the internal heartbeat/healthcheck.
+import base64 as _b64
+import hmac as _hmac_lib
+import secrets as _secrets_mod
+
+SCANNER_ADMIN_USER = os.getenv("SCANNER_ADMIN_USER", "admin")
+SCANNER_ADMIN_PASS = os.getenv("SCANNER_ADMIN_PASS", "")
+if not SCANNER_ADMIN_PASS:
+    SCANNER_ADMIN_PASS = _secrets_mod.token_hex(16)
+    print(f"[scanner] WARNING: SCANNER_ADMIN_PASS not set — one-time admin password "
+          f"for this boot ({SCANNER_ADMIN_USER}:{SCANNER_ADMIN_PASS})")
+
+_AUTH_EXEMPT_PREFIXES = ("/api/v1/", "/api/status", "/static/", "/favicon")
+
+
+@app.before_request
+def _scanner_admin_basic_auth():
+    if request.method == "OPTIONS":
+        return None
+    path = request.path
+    if path in ("/api/docs", "/api/v1/docs"):
+        pass  # admin console docs — never exempt (they live under /api/v1/)
+    elif any(path.startswith(p) for p in _AUTH_EXEMPT_PREFIXES):
+        return None
+    auth = request.headers.get("Authorization", "")
+    if auth.startswith("Basic "):
+        try:
+            user, pwd = _b64.b64decode(auth[6:].strip()).decode("utf-8").split(":", 1)
+        except Exception:
+            user = pwd = ""
+        if _hmac_lib.compare_digest(user, SCANNER_ADMIN_USER) and \
+           _hmac_lib.compare_digest(pwd, SCANNER_ADMIN_PASS):
+            return None
+    return Response("Authentication Required", 401,
+                    {"WWW-Authenticate": 'Basic realm="IBO-TS Scanner Admin"'})
+
 
 @app.after_request
 def add_cors_headers(response):
@@ -1326,13 +1373,15 @@ def api_documentation_page():
         except Exception:
             pass
 
-    # Fetch default master key for easy instant testing
-    master_key = "ibo_live_master_2026_key"
-    master_sec = "ibo_sec_89f7a2d1e04b5c6d3e1a7b9c2d4e6f80a91e3b5d"
+    # Sandbox prefill: API key visible to the authenticated admin, but the
+    # signing SECRET is always masked in the HTML (copy it from the keys panel).
+    master_key = ""
+    master_sec = ""
     keys = api_auth_manager.list_keys()
     if keys:
-        master_key = keys[0].get("api_key", master_key)
-        master_sec = keys[0].get("secret_key", master_sec)
+        master_key = keys[0].get("api_key", "")
+        raw_sec = keys[0].get("secret_key", "")
+        master_sec = (raw_sec[:8] + "\u2026" + raw_sec[-4:]) if len(raw_sec) > 14 else ""
 
     docs_html = """<!DOCTYPE html>
 <html lang="fa" dir="rtl">
@@ -1601,8 +1650,8 @@ def api_documentation_page():
 import requests
 
 BASE_URL = "http://127.0.0.1:5500"  # Or https://api.ibo-ts.com
-API_KEY = "ibo_live_master_2026_key"
-API_SECRET = "ibo_sec_89f7a2d1e04b5c6d3e1a7b9c2d4e6f80a91e3b5d"
+API_KEY = "YOUR_API_KEY"           # from Scanner Admin -> API Keys panel
+API_SECRET = "YOUR_API_SECRET"     # full Secret Key from the same panel
 
 HEADERS = {
     "X-IBO-API-KEY": API_KEY,

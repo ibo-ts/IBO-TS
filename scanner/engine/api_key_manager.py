@@ -17,7 +17,16 @@ import threading
 from typing import Dict, List, Optional, Tuple, Any
 
 current_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-KEYS_FILE_PATH = os.path.join(current_dir, "api_keys.json")
+# Persist keys with the mutable scanner state (snapshot/restore), not in the
+# read-only code dir — otherwise every restart silently regenerates all keys.
+KEYS_FILE_PATH = os.path.join(os.environ.get("SCANNER_DATA_DIR") or current_dir,
+                              "api_keys.json")
+
+# Legacy hardcoded master pair from the repo — must never be honored again
+# (it was public in git, so anyone could sign bot API requests with it).
+_LEGACY_MASTER_API_KEY = "ibo_live_master_2026_key"
+_LEGACY_MASTER_SECRET = "ibo_sec_89f7a2d1e04b5c6d3e1a7b9c2d4e6f80a91e3b5d"
+
 
 class APIKeyManager:
     def __init__(self, file_path: str = KEYS_FILE_PATH):
@@ -33,16 +42,24 @@ class APIKeyManager:
                     with open(self.file_path, "r", encoding="utf-8") as f:
                         self.keys = json.load(f)
                     if isinstance(self.keys, list) and len(self.keys) > 0:
-                        return
+                        # Drop the public legacy credentials if present.
+                        before = len(self.keys)
+                        self.keys = [k for k in self.keys
+                                     if k.get("api_key") != _LEGACY_MASTER_API_KEY]
+                        if len(self.keys) != before:
+                            self._save_to_disk()
+                            print("[APIKeyManager] removed legacy hardcoded master key from store")
+                        if self.keys:
+                            return
                 except Exception:
                     self.keys = []
 
-            # Initialize with default master key for immediate out-of-the-box bot integration
+            # First run: seed a RANDOM master key (never a public constant).
             default_key = {
                 "id": "key_master_001",
                 "name": "کلید اصلی ربات تریدر و بریج الگوریتمی (Master Bot Key)",
-                "api_key": "ibo_live_master_2026_key",
-                "secret_key": "ibo_sec_89f7a2d1e04b5c6d3e1a7b9c2d4e6f80a91e3b5d",
+                "api_key": "ibo_live_" + secrets.token_hex(16),
+                "secret_key": "ibo_sec_" + secrets.token_hex(24),
                 "created_at": time.strftime("%Y-%m-%d %H:%M:%S"),
                 "permissions": ["read_signals", "read_portfolio", "read_scanner", "stream"],
                 "is_active": True,
@@ -51,9 +68,14 @@ class APIKeyManager:
             }
             self.keys = [default_key]
             self._save_to_disk()
+            print(f"[APIKeyManager] generated new master key {default_key['api_key']} "
+                  f"(secret stored in {self.file_path})")
 
     def _save_to_disk(self):
         try:
+            parent = os.path.dirname(self.file_path)
+            if parent:
+                os.makedirs(parent, exist_ok=True)
             with open(self.file_path, "w", encoding="utf-8") as f:
                 json.dump(self.keys, f, indent=2, ensure_ascii=False)
         except Exception as e:

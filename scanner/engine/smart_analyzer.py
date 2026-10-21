@@ -23,6 +23,7 @@ Institutional Grade Features:
 import os
 import csv
 import json
+import math
 import time
 from typing import List, Dict, Any, Optional, Tuple, Set
 from dataclasses import dataclass, field, asdict
@@ -853,14 +854,24 @@ class SmartAnalyzerEngine:
         # mode before prices are derived (TP is never touched).
         sl_mult = float(self.config.get("sl_multiplier", 1.0) or 1.0)
         if sl_mult != 1.0:
-            sl_pct = round(max(0.1, sl_pct * sl_mult), 2)
+            # Re-clamp AFTER the multiplier: phase configs (×2) must never push
+            # the published SL beyond the product's 10% cap.
+            sl_pct = round(min(10.0, max(0.1, sl_pct * sl_mult)), 2)
+
+        def _px(x: float) -> float:
+            # Magnitude-aware rounding: round(x, 6) zeroes out sub-1e-4 prices
+            # (meme coins), inflating them by tens of percent.
+            a = abs(x)
+            if a >= 1e-4:
+                return round(x, 6)
+            return round(x, max(6, 4 - int(math.floor(math.log10(a)))))
 
         if dominant_dir == "BUY":
-            tp_price = round(current_price * (1.0 + (tp_pct / 100.0)), 6)
-            sl_price = round(current_price * (1.0 - (sl_pct / 100.0)), 6)
+            tp_price = _px(current_price * (1.0 + (tp_pct / 100.0)))
+            sl_price = _px(current_price * (1.0 - (sl_pct / 100.0)))
         else:
-            tp_price = round(current_price * (1.0 - (tp_pct / 100.0)), 6)
-            sl_price = round(current_price * (1.0 + (sl_pct / 100.0)), 6)
+            tp_price = _px(current_price * (1.0 - (tp_pct / 100.0)))
+            sl_price = _px(current_price * (1.0 + (sl_pct / 100.0)))
 
         # Overall grade label
         if "💎 DIAMOND (100%)" in matched_delivery_grades and len(matched_delivery_tfs) >= 2:
@@ -953,7 +964,7 @@ class SmartAnalyzerEngine:
         """Create a live evaluation record for Tab 2 Workshop Matrix."""
         status_dir = alert.direction if alert else "SCANNING"
         grade_str = alert.grade if alert else "Evaluating..."
-        tfs_str = ", ".join(alert.matched_timeframes) if alert else "1m, 3m, 5m, 15m, 1h"
+        tfs_str = ", ".join(alert.matched_timeframes) if alert else ""  # scanning: no fake TF list
         
         matrix_item = {
             "symbol": symbol,
