@@ -200,7 +200,11 @@ function initTelegramWebApp() {
   if (TG_WEBAPP) {
     try { TG_WEBAPP.ready(); TG_WEBAPP.expand(); } catch (e) {}
   }
-  if (!state.token) { updateTelegramCard(null); return; }
+  if (!state.token) {
+    tryTelegramAutoLogin();   // Mini App: one-tap login via signed initData
+    updateTelegramCard(null);
+    return;
+  }
   (async () => {
     if (TG_WEBAPP && TG_WEBAPP.initData) {
       try {
@@ -291,6 +295,7 @@ function openAuthModal(view = 'login') {
   if (modal) {
     modal.classList.add('active');
     switchAuthView(view);
+    if (view === 'login') initTelegramLogin();
   }
 }
 
@@ -386,6 +391,87 @@ function triggerGoogleSignIn() {
     });
   } else {
     showToast('در حال بارگذاری کیت رسمی احراز هویت گوگل... لطفاً شکیبا باشید.', 'info');
+  }
+}
+
+// ==================== TELEGRAM LOGIN (WIDGET + MINI APP) ====================
+let tgWidgetLoading = false;
+
+async function initTelegramLogin() {
+  if (tgWidgetLoading) return;
+  tgWidgetLoading = true;
+  try {
+    const res = await fetch('/api/v1/telegram/health');
+    const h = await res.json();
+    if (!h.enabled || !h.bot_username) { tgWidgetLoading = false; return; }
+    const sec = document.getElementById('tgLoginSection');
+    const box = document.getElementById('tgLoginWidget');
+    if (!sec || !box || box.childElementCount > 0) { tgWidgetLoading = false; return; }
+    sec.style.display = 'block';
+    const s = document.createElement('script');
+    s.async = true;
+    s.src = 'https://telegram.org/js/telegram-widget.js?22';
+    s.setAttribute('data-telegram-login', String(h.bot_username).replace(/^@/, ''));
+    s.setAttribute('data-size', 'large');
+    s.setAttribute('data-userpic', 'true');
+    s.setAttribute('data-radius', '10');
+    s.setAttribute('data-onauth', 'onTelegramAuth(user)');
+    box.appendChild(s);
+  } catch (e) {
+    console.warn('Telegram widget init:', e);
+    tgWidgetLoading = false;
+  }
+}
+
+// Callback invoked by the Telegram Login Widget (data-onauth) after user consent
+window.onTelegramAuth = async function (user) {
+  showToast('در حال تایید هویت تلگرام...', 'info');
+  try {
+    const res = await fetch('/api/v1/auth/telegram', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(user)
+    });
+    const data = await res.json();
+    if (res.ok && data.token) {
+      localStorage.setItem('ibots_token', data.token);
+      state.token = data.token;
+      state.user = data.user;
+      closeAuthModal();
+      checkAuth();
+      showToast('ورود با تلگرام انجام شد. خوش آمدید!', 'success');
+      showDashboardView();
+    } else {
+      showToast(data.detail || 'ورود با تلگرام ناموفق بود.', 'error');
+    }
+  } catch (e) {
+    showToast('خطا در برقراری ارتباط با سرور احراز هویت تلگرام', 'error');
+  }
+};
+
+// Mini App: seamless one-tap login via signed initData when no session exists
+async function tryTelegramAutoLogin() {
+  if (!TG_WEBAPP || !TG_WEBAPP.initData || localStorage.getItem('ibots_token')) return;
+  try {
+    const res = await fetch('/api/v1/auth/telegram', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ init_data: TG_WEBAPP.initData })
+    });
+    const data = await res.json();
+    if (res.ok && data.token) {
+      localStorage.setItem('ibots_token', data.token);
+      state.token = data.token;
+      state.user = data.user;
+      checkAuth();
+      refreshTelegramCard();
+      showToast('ورود خودکار با حساب تلگرام انجام شد.', 'success');
+      showDashboardView();
+    } else {
+      console.warn('tg auto-login rejected:', data.detail || res.status);
+    }
+  } catch (e) {
+    console.warn('tg auto-login error:', e);
   }
 }
 

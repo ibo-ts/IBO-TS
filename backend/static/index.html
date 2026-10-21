@@ -779,6 +779,11 @@
           <p class="modal-head-desc">جهت دسترسی به داشبورد و سیگنال‌های انحصاری</p>
         </div>
 
+        <!-- Telegram Login Widget (injected by app.js after /telegram/health check) -->
+        <div id="tgLoginSection" style="display: none; margin-bottom: 1rem;">
+          <div id="tgLoginWidget" style="display: flex; justify-content: center; min-height: 46px;"></div>
+        </div>
+
         <!-- Official Google Sign-In Button Container -->
         <button id="googleLoginBtn" class="google-signin-btn" onclick="triggerGoogleSignIn()">
           <svg class="google-icon-svg" viewBox="0 0 24 24">
@@ -926,7 +931,7 @@
 
   <!-- Scripts -->
   <script src="/static/vendor/chart.umd.min.js"></script>
-  <script src="/static/js/app.js?v=20261021a"></script>
+  <script src="/static/js/app.js?v=20261021b"></script>
   <script>
     // Copy wallet helper
     function copyWalletAddress() {

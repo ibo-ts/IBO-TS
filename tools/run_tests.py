@@ -269,6 +269,12 @@ def level_flows():
                      headers={"Content-Type": "application/json"})
     ok("login unknown user rejected", st >= 400, f"st={st}")
 
+    payload = json.dumps({"id": 123456789, "auth_date": int(_time.time()),
+                          "hash": "0" * 64}).encode()
+    st, d = get_json(f"{TARGET}/api/v1/auth/telegram", method="POST", data=payload,
+                     headers={"Content-Type": "application/json"})
+    ok("telegram login rejects forged signature", st in (401, 503), f"st={st}")
+
     # Havito canary (transport proof) if creds available
     tok = os.getenv("HAVITO_API_TOKEN", "")
     inbox = os.getenv("HAVITO_INBOX_ID", "")
