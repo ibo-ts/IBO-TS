@@ -9,11 +9,20 @@ from core.models import (
     ApiResponse, MarketType, OrderSide, OrderType
 )
 from core.vault.database import get_db
+from core.vault.models import User
+from api.routes.auth_routes import get_current_user
 from core.central.portfolio_service import PortfolioService
 from core.central.execution_service import CentralExecutionService
 from core.exceptions import ExchangeError
 
 router = APIRouter(prefix="/api/v1/central", tags=["Central Service & Portfolio Relay"])
+
+
+async def _require_admin(current_user: User = Depends(get_current_user)) -> User:
+    """These endpoints move other users' real funds — admin-only (zero callers in app)."""
+    if (current_user.role or "user") != "admin":
+        raise HTTPException(status_code=403, detail="admin access required")
+    return current_user
 
 
 # --- Schemas ---
@@ -46,7 +55,8 @@ class KillSwitchCommand(BaseModel):
 @router.post("/user-order", response_model=ApiResponse)
 async def execute_order_for_user(
     cmd: CentralOrderCommand = Body(...),
-    db: AsyncSession = Depends(get_db)
+    db: AsyncSession = Depends(get_db),
+    _: User = Depends(_require_admin)
 ):
     """
     Executes a trade on behalf of a specific user.
@@ -80,7 +90,8 @@ async def execute_order_for_user(
 @router.post("/close-position", response_model=ApiResponse)
 async def close_position_for_user(
     cmd: ClosePositionCommand = Body(...),
-    db: AsyncSession = Depends(get_db)
+    db: AsyncSession = Depends(get_db),
+    _: User = Depends(_require_admin)
 ):
     """Closes an active futures position (full or partial) for a user on an exchange."""
     try:
@@ -106,7 +117,8 @@ async def close_position_for_user(
 @router.post("/kill-switch", response_model=ApiResponse)
 async def panic_kill_switch(
     cmd: KillSwitchCommand = Body(...),
-    db: AsyncSession = Depends(get_db)
+    db: AsyncSession = Depends(get_db),
+    _: User = Depends(_require_admin)
 ):
     """Emergency kill-switch: mass cancels all open orders across user's connected exchanges."""
     try:
@@ -128,7 +140,8 @@ async def panic_kill_switch(
 async def get_user_portfolio(
     user_id: str = Path(..., description="Target user identifier"),
     exchange_id: Optional[str] = Query(None, description="Optional specific exchange filter"),
-    db: AsyncSession = Depends(get_db)
+    db: AsyncSession = Depends(get_db),
+    _: User = Depends(_require_admin)
 ):
     """
     Calculates and returns complete real-time portfolio status for a user.

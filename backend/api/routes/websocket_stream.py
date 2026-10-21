@@ -7,6 +7,7 @@ from typing import Optional, Dict, Set
 
 from core.vault.database import async_session as AsyncSessionLocal
 from core.central.portfolio_service import PortfolioService
+from core.auth_utils import verify_access_token
 
 router = APIRouter(tags=["WebSocket Real-Time Portfolio Streaming"])
 
@@ -55,7 +56,18 @@ async def websocket_portfolio_stream(
     Real-time continuous WebSocket stream of a user's portfolio state.
     Periodically emits Net Asset Value (NAV), balances, active positions, and unrealized PnL.
     Accepts client actions: 'refresh', 'ping', 'set_interval'.
+    Auth: Bearer token via Authorization header or ?token= query param;
+    token subject must match {user_id} (admins may open any stream).
     """
+    token = (websocket.headers.get("authorization") or "").strip()
+    if not token:
+        token = (websocket.query_params.get("token") or "").strip()
+    if token.startswith("Bearer "):
+        token = token.split(" ", 1)[1]
+    payload = verify_access_token(token) if token else None
+    if not payload or (payload.get("sub") != user_id and payload.get("role") != "admin"):
+        await websocket.close(code=1008)
+        return
     await manager.connect(user_id, websocket)
     interval = 3.0  # default stream cadence in seconds
 
