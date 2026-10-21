@@ -13,7 +13,7 @@ from sqlalchemy import select, and_
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from core.vault.database import get_db
-from core.vault.models import User, Subscription, PricingPlan, get_utc_now
+from core.vault.models import User, Subscription, PricingPlan, get_utc_now, ensure_aware
 from api.routes.auth_routes import get_current_user
 
 router = APIRouter(prefix="/api/v1/subscriptions", tags=["Subscriptions & Payments"])
@@ -83,7 +83,7 @@ async def get_current_subscription(
     if not sub:
         return {"status": "success", "has_active_subscription": False, "subscription": None}
 
-    delta = sub.expires_at - now
+    delta = ensure_aware(sub.expires_at) - now
     total_seconds = max(0, int(delta.total_seconds()))
     days = total_seconds // 86400
     hours = (total_seconds % 86400) // 3600
@@ -126,63 +126,139 @@ def _validate_tx_hash_format(tx_hash: str, network: str) -> bool:
     return True
 
 
+_B58_ALPHABET = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz"
+_BSC_USDT_CONTRACTS = {
+    "0x55d398326f99059ff775485246999027b3197955",
+    "0x8ac76a51cc950d9822d68b83fe1ad97b32cd580d",
+}
+_TRON_USDT_CONTRACT_HEX = "a614f803b6fd780986a42c78ec9c7f77e6ded13c"
+_MIN_CONFIRMATIONS = 10
+
+
+def _b58decode_tron(addr: str) -> bytes:
+    n = 0
+    for c in addr:
+        n = n * 58 + _B58_ALPHABET.index(c)
+    body = n.to_bytes((n.bit_length() + 7) // 8, "big")
+    return b"\x00" * (len(addr) - len(addr.lstrip("1"))) + body  # 41 + 20B + 4B checksum
+
+
 async def _verify_tx_on_chain(tx_hash: str, network: str, expected_wallet: str,
-                               expected_amount_usdt: float) -> tuple[bool, str]:
+                              expected_amount_usdt: float) -> tuple[bool, str]:
     """
-    FIXED: Verify transaction existence on-chain before activating subscription.
-    Returns (is_valid, reason_message).
-    Uses public blockchain explorer APIs (no API key needed for basic checks).
+    STRICT on-chain verification (fail-closed): every error/timeout => not valid.
+    Validates: tx exists, succeeded, recipient == official deposit wallet,
+    amount >= plan price, >= 10 confirmations.
+    Endpoints verified live 2026-10-21 (TronGrid wallet API, BSC public RPC,
+    TronScan head block, toncenter).
     """
     import httpx
     h = tx_hash.strip()
     clean_hash = h[2:] if h.startswith("0x") else h
-
+    if not expected_wallet:
+        return False, "کیف پول مقصد پیکربندی نشده است."
     try:
         if network == "USDT_TRC20":
-            # TronGrid public API
-            url = f"https://api.trongrid.io/v1/transactions/{h}"
-            async with httpx.AsyncClient(timeout=10.0) as client:
-                res = await client.get(url, headers={"Accept": "application/json"})
-            if res.status_code != 200:
-                return False, "تراکنش در شبکه TRC20 یافت نشد."
-            data = res.json()
-            tx_data = data.get("data", [{}])[0] if isinstance(data.get("data"), list) else {}
-            if not tx_data:
-                return False, "تراکنش در شبکه TRC20 یافت نشد."
-            # Check confirmations
-            confs = tx_data.get("confirmations", 0)
-            if confs < 10:
-                return False, f"تراکنش هنوز {confs} تایید دارد. حداقل ۱۰ تایید لازم است."
-            return True, "تراکنش TRC20 تایید شد."
+            async with httpx.AsyncClient(timeout=12.0) as client:
+                info_res = await client.post(
+                    "https://api.trongrid.io/wallet/gettransactioninfobyid",
+                    json={"value": clean_hash},
+                    headers={"Accept": "application/json"},
+                )
+                if info_res.status_code != 200:
+                    return False, "سرویس بررسی TRC20 در دسترس نیست. کمی بعد دوباره تلاش کنید."
+                info = info_res.json()
+                if not info or not info.get("id"):
+                    return False, "تراکنش در شبکه TRC20 یافت نشد."
+                if (info.get("receipt") or {}).get("result") != "SUCCESS":
+                    return False, "تراکنش TRC20 ناموفق بود."
+                block_no = int(info.get("blockNumber") or 0)
+                want_to = _b58decode_tron(expected_wallet)[1:21].hex()
+                matched = False
+                for lg in info.get("log") or []:
+                    addr = (lg.get("address") or "").lower()
+                    if len(addr) == 42 and addr.startswith("41"):
+                        addr = addr[2:]
+                    if addr != _TRON_USDT_CONTRACT_HEX:
+                        continue
+                    topics = lg.get("topics") or []
+                    if len(topics) < 3 or str(topics[2])[-40:] != want_to:
+                        continue
+                    try:
+                        amount = int(str(lg.get("data") or "0"), 16) / 1e6
+                    except ValueError:
+                        continue
+                    if amount + 1e-9 >= expected_amount_usdt:
+                        matched = True
+                        break
+                if not matched:
+                    return False, "گیرنده یا مبلغ تراکنش TRC20 با اطلاعات پرداخت مطابقت ندارد."
+                head_res = await client.get("https://apilist.tronscanapi.com/api/block?limit=1")
+                if head_res.status_code != 200:
+                    return False, "بررسی تعداد تایید TRC20 ممکن نشد. دوباره تلاش کنید."
+                head = head_res.json()
+                head_no = head.get("rangeTotal") or ((head.get("data") or [{}])[0].get("number") or 0)
+                confs = int(head_no) - block_no
+                if confs < _MIN_CONFIRMATIONS:
+                    return False, f"تراکنش به {max(0, confs)} تایید رسیده؛ حداقل {_MIN_CONFIRMATIONS} تایید لازم است."
+                return True, "تراکنش TRC20 (گیرنده، مبلغ، تاییدها) تایید شد."
 
         elif network == "USDT_BEP20":
-            # BscScan public API (no key for basic lookup)
-            url = f"https://api.bscscan.com/api?module=transaction&action=gettxreceiptstatus&txhash=0x{clean_hash}&apikey=YourApiKeyToken"
-            async with httpx.AsyncClient(timeout=10.0) as client:
-                res = await client.get(url)
-            if res.status_code == 200:
-                data = res.json()
-                if data.get("result", {}).get("status") == "1":
-                    return True, "تراکنش BEP20 تایید شد."
-            return False, "تراکنش در شبکه BEP20 تایید نشد."
+            async with httpx.AsyncClient(timeout=12.0) as client:
+                params = clean_hash if clean_hash.startswith("0x") else "0x" + clean_hash
+                rec_res = await client.post(
+                    "https://bsc-dataseed.binance.org/",
+                    json={"jsonrpc": "2.0", "id": 1,
+                          "method": "eth_getTransactionReceipt", "params": [params]},
+                    headers={"Content-Type": "application/json"},
+                )
+                if rec_res.status_code != 200:
+                    return False, "سرویس بررسی BEP20 در دسترس نیست. کمی بعد دوباره تلاش کنید."
+                rec = rec_res.json().get("result")
+                if not rec:
+                    return False, "تراکنش در شبکه BEP20 یافت نشد."
+                if str(rec.get("status")) != "0x1":
+                    return False, "تراکنش BEP20 ناموفق بود."
+                want_to = expected_wallet.lower().replace("0x", "")
+                matched = False
+                for lg in rec.get("logs") or []:
+                    if (lg.get("address") or "").lower() not in _BSC_USDT_CONTRACTS:
+                        continue
+                    topics = lg.get("topics") or []
+                    if len(topics) < 3 or str(topics[2])[-40:].lower() != want_to:
+                        continue
+                    try:
+                        amount = int(str(lg.get("data") or "0x0"), 16) / 1e18
+                    except ValueError:
+                        continue
+                    if amount + 1e-9 >= expected_amount_usdt:
+                        matched = True
+                        break
+                if not matched:
+                    return False, "گیرنده یا مبلغ تراکنش BEP20 با اطلاعات پرداخت مطابقت ندارد."
+                head_res = await client.post(
+                    "https://bsc-dataseed.binance.org/",
+                    json={"jsonrpc": "2.0", "id": 1, "method": "eth_blockNumber", "params": []},
+                    headers={"Content-Type": "application/json"})
+                head_no = int(str(head_res.json().get("result") or "0x0"), 16)
+                confs = head_no - int(str(rec.get("blockNumber") or "0x0"), 16)
+                if confs < _MIN_CONFIRMATIONS:
+                    return False, f"تراکنش به {max(0, confs)} تایید رسیده؛ حداقل {_MIN_CONFIRMATIONS} تایید لازم است."
+                return True, "تراکنش BEP20 (گیرنده، مبلغ، تاییدها) تایید شد."
 
         elif network == "USDT_TON":
-            # Basic TON API
-            url = f"https://toncenter.com/api/v2/getTransactions?address={expected_wallet}&limit=50"
-            async with httpx.AsyncClient(timeout=10.0) as client:
-                res = await client.get(url)
-            if res.status_code == 200:
-                data = res.json()
-                txs = data.get("result", [])
-                for tx in txs:
+            async with httpx.AsyncClient(timeout=12.0) as client:
+                res = await client.get(
+                    f"https://toncenter.com/api/v2/getTransactions?address={expected_wallet}&limit=100")
+                if res.status_code != 200 or not res.json().get("ok"):
+                    return False, "سرویس بررسی TON در دسترس نیست. کمی بعد دوباره تلاش کنید."
+                for tx in res.json().get("result") or []:
                     if h in str(tx):
-                        return True, "تراکنش TON یافت شد."
-            return False, "تراکنش در شبکه TON یافت نشد."
-
-    except Exception as e:
-        # If blockchain API is unavailable, log and fall back to format-only check
-        print(f"[BLOCKCHAIN VERIFY WARNING] {network} check failed: {e}. Falling back to format check.")
-        return True, "تایید فرمت - بررسی آنچین موقتاً در دسترس نبود."
+                        return True, "تراکنش TON در کیف پول مقصد یافت شد."
+                return False, "تراکنش TON در کیف پول مقصد یافت نشد."
+    except Exception as e:  # noqa: BLE001 - fail-closed on any API/parse error
+        print(f"[BLOCKCHAIN VERIFY] {network} failed: {e}")
+        return False, "بررسی آنچین موقتاً در دسترس نیست. لطفاً کمی بعد دوباره تلاش کنید."
 
     return False, "شبکه پشتیبانی نمی‌شود."
 
@@ -353,8 +429,9 @@ async def _process_store_purchase(
             except Exception as e:
                 print(f"[BAZAAR VERIFY ERROR] {e}")
         else:
-            print("[STORE VERIFY] BAZAAR_CLIENT_ID/SECRET not configured. Skipping API validation.")
-            purchase_verified = True  # Allow in dev mode when not configured
+            print("[STORE VERIFY] BAZAAR_CLIENT_ID/SECRET not configured — verification disabled (fail-closed).")
+            raise HTTPException(status_code=503,
+                                detail="پرداخت کافه‌بازار موقتاً در دسترس نیست؛ لطفاً بعداً تلاش کنید.")
 
     elif store_key == "myket":
         myket_key = os.getenv("MYKET_API_KEY", "")
@@ -372,14 +449,22 @@ async def _process_store_purchase(
             except Exception as e:
                 print(f"[MYKET VERIFY ERROR] {e}")
         else:
-            purchase_verified = True  # Dev mode
+            raise HTTPException(status_code=503,
+                                detail="پرداخت مایکت موقتاً در دسترس نیست؛ لطفاً بعداً تلاش کنید.")
 
-    else:
-        purchase_verified = True  # iranapps: no public API yet
+    elif store_key == "iranapps":
+        # No public verification API yet — never auto-approve (free-subscription backdoor).
+        raise HTTPException(status_code=503,
+                            detail="پرداخت ایران‌اپس هنوز پشتیبانی نمی‌شود. از کافه‌بازار/مایکت یا USDT استفاده کنید.")
 
     if not purchase_verified:
         raise HTTPException(status_code=400,
                             detail=f"خرید درون‌برنامه‌ای {store_key} تایید نشد. لطفاً مجدداً تلاش کنید.")
+
+    # Single-use purchase token: reject replays of an already-activated token.
+    replay = await db.execute(select(Subscription).where(Subscription.tx_hash == req.purchase_token[:64]))
+    if replay.scalar_one_or_none():
+        raise HTTPException(status_code=400, detail="این کد خرید قبلاً استفاده شده است.")
 
     now = get_utc_now()
     new_sub = Subscription(
