@@ -1,13 +1,12 @@
 name: keep-alive
-# Post-migration ops:
-#  - HTTP-pings the live host URLs (repo secret LIVE_PING_URLS, comma separated)
-#    so free hosts (Render) never idle-spin-down, even if the CF worker cron dies.
-#  - Emergency fallback: if the public site is down 3x, starts the Codespace
-#    (cold standby) and runs a health snapshot. Does NOT keep the Codespace hot
-#    anymore — that burned the free quota.
+# Post-migration ops (Render free + Cloudflare tunnel):
+#  - HTTP-pings live URLs every 10 min so Render never idle-spin-downs.
+#  - If the public site is down but Render is healthy -> email alert (tunnel/DNS).
+#  - If Render itself is down -> AUTO-FAILOVER: switch DNS back to the Codespace
+#    tunnel, start the Codespace, email alert. Manual failback: cf_tunnel.py cutover.
 on:
   schedule:
-    - cron: "*/20 * * * *"
+    - cron: "3,13,23,33,43,53 * * * *"
   workflow_dispatch:
 
 jobs:
@@ -15,6 +14,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 12
     steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: tools/deploy
       - name: Ping live URLs
         id: ping
         env:
@@ -31,20 +33,37 @@ jobs:
             code=$(curl -s -m 20 -o /dev/null -w '%{http_code}' https://ibo-ts.com/ || true)
             echo "site try$i -> $code"
             [ "$code" = "200" ] && exit 0
-            sleep 20
+            sleep 15
           done
-          echo "site down 3x — starting codespace standby"
-          echo "standby-needed=1" >> "$GITHUB_OUTPUT"
+          echo "site-down=1" >> "$GITHUB_OUTPUT"
+          rc=$(curl -s -m 25 -o /dev/null -w '%{http_code}' https://ibo-ts.onrender.com/ || true)
+          echo "render -> $rc"
+          echo "render-code=$rc" >> "$GITHUB_OUTPUT"
 
-      - name: Codespace standby (only when site down)
-        if: steps.ping.outputs.standby-needed == '1'
+      - name: Alert (Havito email)
+        if: steps.ping.outputs.site-down == '1'
+        env:
+          HAVITO_API_TOKEN: ${{ secrets.HAVITO_API_TOKEN }}
+          HAVITO_INBOX_ID: ${{ secrets.HAVITO_INBOX_ID }}
+          RENDER_CODE: ${{ steps.ping.outputs.render-code }}
+        run: |
+          if [ -z "$HAVITO_API_TOKEN" ]; then echo "no havito secret"; exit 0; fi
+          body=$(printf '{"to":"inbox@ibo-ts.com","subject":"IBO-TS ALERT: site down (render=%s)","text":"ibo-ts.com did not return 200 x3. Render onrender code: %s. Check tunnel/DNS. If render also down, failover may have run."}' "$RENDER_CODE" "$RENDER_CODE")
+          curl -s -m 25 -X POST "https://havitomail.com/api/v1/inboxes/$HAVITO_INBOX_ID/messages" \
+            -H "Authorization: Bearer $HAVITO_API_TOKEN" -H "Content-Type: application/json" \
+            --data "$body" || true
+
+      - name: Auto-failover to Codespace (Render down)
+        if: steps.ping.outputs.site-down == '1' && steps.ping.outputs.render-code != '200'
         env:
           GH_TOKEN: ${{ secrets.CODESPACES_ADMIN_TOKEN }}
+          CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
         run: |
+          python3 tools/deploy/cf_tunnel.py revert || true
           gh api -X POST "/user/codespaces/scaling-goldfish-69q4xx7j7x7r3xrg9/start" >/dev/null 2>&1 || true
           for i in $(seq 1 30); do
             st=$(gh api "/user/codespaces/scaling-goldfish-69q4xx7j7x7r3xrg9" --jq .state 2>/dev/null || echo unknown)
             [ "$st" = "Available" ] && break
             sleep 15
           done
-          gh cs ssh -c scaling-goldfish-69q4xx7j7x7r3xrg9 -- 'docker ps --format "{{.Names}} {{.Status}}"; curl -s -m 8 -o /dev/null -w "backend %{http_code}\n" http://localhost:3001/' || true
+          echo "failover: DNS reverted to codespace tunnel + codespace start requested"
