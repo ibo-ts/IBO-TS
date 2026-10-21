@@ -26,6 +26,12 @@ PY
 }
 
 cand=()
+# Telegram public pages expose the official channel avatar as og:image (works from datacenter IPs).
+for tg in abantether abantether_official abantether_ir abantethercom abanterhr; do
+  html="$(curl -sL -m 15 -A "$UA" "https://t.me/${tg}" || true)"
+  og="$(printf '%s' "$html" | grep -oE 'property="og:image"[[:space:]]+content="[^"]+"' | head -1 | sed -E 's/.*content="([^"]+)".*/\1/' || true)"
+  [ -n "$og" ] && cand+=("$og")
+done
 for home in https://abantether.com https://abantether.ir https://www.abantether.com https://www.abantether.ir; do
   html="$(curl -sL -m 25 -A "$UA" "$home/" || true)"
   [ -n "$html" ] || continue
@@ -63,8 +69,10 @@ for dom in ("abantether.com", "abantether.ir"):
     try:
         with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=30) as r:
             rows = [ln.split(" ") for ln in r.read().decode().splitlines() if ln.strip()]
-    except Exception:
+    except Exception as e:
+        print(f"cdx error {dom}: {e}")
         rows = []
+    print(f"cdx {dom}: {len(rows)} rows")
     for parts in rows:
         if len(parts) < 3 or parts[2] != "200":
             continue

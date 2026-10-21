@@ -164,15 +164,22 @@ def level_unit():
     else:
         ok("sanitizer subprocess", False, r.stderr.strip()[:200])
 
-    # Email template render
-    try:
-        from core.auth_utils import _otp_email_html
-        html = _otp_email_html("Ali", "123456")
-        ok("otp html has code+name+gif+apk", all(x in html for x in ("123456", "Ali", "exchanges-ticker.gif", "دانلود اپ اندروید")))
-        html2 = _otp_email_html("", "654321")
-        ok("otp html anonymous greeting", "سلام،" in html2)
-    except Exception as e:
-        ok("otp html render", False, str(e)[:200])
+    # Email template render (isolated subprocess: cwd=backend for package imports)
+    probe = (
+        "from core.auth_utils import _otp_email_html;"
+        "h=_otp_email_html('Ali','123456');"
+        "h2=_otp_email_html('','654321');"
+        "print(int(all(x in h for x in ('123456','Ali','exchanges-ticker.gif','دانلود اپ اندروید'))),"
+        " int('سلام،' in h2))"
+    )
+    r = subprocess.run([sys.executable, "-c", probe], cwd=str(ROOT / "backend"),
+                       capture_output=True, text=True)
+    if r.returncode == 0:
+        a, b = (r.stdout.strip().split() + ["0", "0"])[:2]
+        ok("otp html has code+name+gif+apk", a == "1")
+        ok("otp html anonymous greeting", b == "1")
+    else:
+        ok("otp html render", False, r.stderr.strip()[:200])
 
     # Symbol manifest integrity
     mf = ROOT / "backend" / "static" / "assets" / "symbols" / "manifest.json"
