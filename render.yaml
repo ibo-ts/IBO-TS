@@ -34,3 +34,11 @@ services:
         value: irancoincfb-star/IBO-TS
       - key: SCANNER_INTERNAL_URL
         value: http://127.0.0.1:5500
+      - key: TELEGRAM_ENABLED
+        value: "1"
+      - key: TELEGRAM_BOT_USERNAME
+        value: IBOTradingSignalsBot
+      - key: TELEGRAM_MINIAPP_URL
+        value: https://ibo-ts.com/
+      - key: TELEGRAM_SITE_URL
+        value: https://ibo-ts.com

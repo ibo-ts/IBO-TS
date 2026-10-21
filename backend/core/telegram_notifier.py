@@ -1,0 +1,258 @@
+"""Telegram signal notifier.
+
+Watches the scanner journal (detected_signals.json) and pushes every NEW signal to:
+  1) the configured Telegram channel (public broadcast), and
+  2) every linked Telegram chat whose platform account has an ACTIVE subscription.
+
+Design notes:
+  - Read-only against the scanner journal; never writes it.
+  - Persistent "seen" state lives next to the vault DB so restarts don't re-send.
+  - First ever run marks existing journal entries as seen (no backfill spam).
+  - All failures are contained: the loop never dies; chat blocks deactivate links.
+"""
+from __future__ import annotations
+
+import asyncio
+import html
+import json
+import os
+import time
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any, Dict, List, Optional
+
+import httpx
+from sqlalchemy import and_, select
+
+from core.vault.database import async_session
+from core.vault.models import Subscription, TelegramLink, get_utc_now
+
+BOT_TOKEN = os.getenv("TELEGRAM_BOT_TOKEN", "").strip()
+CHANNEL_ID = os.getenv("TELEGRAM_CHANNEL_ID", "").strip()
+ENABLED = os.getenv("TELEGRAM_ENABLED", "0").lower() in ("1", "true", "yes")
+SCANNER_DIR = Path(os.getenv("SCANNER_DATA_DIR") or "scanner")
+JOURNAL_PATH = SCANNER_DIR / "detected_signals.json"
+STATE_PATH = Path(os.getenv("TELEGRAM_STATE_FILE", "/app/data/telegram_state.json"))
+POLL_SECONDS = max(5, int(os.getenv("TELEGRAM_POLL_SECONDS", "15")))
+SITE_URL = os.getenv("TELEGRAM_SITE_URL", "https://ibo-ts.com")
+API = f"https://api.telegram.org/bot{BOT_TOKEN}"
+MAX_SEEN = 500
+
+
+def log(msg: str) -> None:
+    print(f"[telegram] {msg}", flush=True)
+
+
+def _load_state() -> Dict[str, Any]:
+    try:
+        return json.loads(STATE_PATH.read_text(encoding="utf-8"))
+    except Exception:
+        return {}
+
+
+def _save_state(state: Dict[str, Any]) -> None:
+    try:
+        STATE_PATH.parent.mkdir(parents=True, exist_ok=True)
+        tmp = str(STATE_PATH) + ".tmp"
+        Path(tmp).write_text(json.dumps(state), encoding="utf-8")
+        os.replace(tmp, STATE_PATH)
+    except Exception as exc:  # noqa: BLE001
+        log(f"state save failed: {exc}")
+
+
+def _signal_key(sig: Dict[str, Any]) -> str:
+    ts = sig.get("timestamp") or sig.get("entry_time") or 0
+    try:
+        ts = int(float(ts))
+    except Exception:
+        ts = 0
+    return f"{sig.get('id', '')}:{ts}"
+
+
+def _read_journal(limit: int = 40) -> List[Dict[str, Any]]:
+    if not JOURNAL_PATH.exists():
+        return []
+    out: List[Dict[str, Any]] = []
+    try:
+        lines = [ln for ln in JOURNAL_PATH.read_text(encoding="utf-8").splitlines() if ln.strip()]
+        for ln in lines[-limit:]:
+            try:
+                item = json.loads(ln)
+            except Exception:
+                continue
+            if isinstance(item, dict):
+                out.append(item)
+    except Exception as exc:  # noqa: BLE001
+        log(f"journal read failed: {exc}")
+    return out
+
+
+def _num(v: Any, digits: int = 6) -> str:
+    try:
+        f = float(v)
+    except Exception:
+        return "-"
+    if abs(f) >= 100:
+        return f"{f:,.2f}"
+    return f"{f:.{digits}g}" if f else "0"
+
+
+def format_signal(sig: Dict[str, Any]) -> str:
+    direction = str(sig.get("direction", "BUY")).upper()
+    long_short = "لانگ" if direction == "BUY" else "شورت"
+    emoji = "🟢" if direction == "BUY" else "🔴"
+    symbol = html.escape(str(sig.get("symbol", "?")))
+    grade = html.escape(str(sig.get("grade", "")).strip())
+    tfs = sig.get("matched_timeframes") or []
+    tfs_txt = " + ".join(str(t) for t in tfs[:3])
+    try:
+        conf = float(sig.get("confidence_score") or 0)
+    except Exception:
+        conf = 0.0
+    tp_pct = sig.get("tp_pct")
+    sl_pct = sig.get("sl_pct")
+    try:
+        tp_pct_s = f" ({float(tp_pct):+.2f}%)"
+    except Exception:
+        tp_pct_s = ""
+    try:
+        sl_pct_s = f" ({float(sl_pct):+.2f}%)"
+    except Exception:
+        sl_pct_s = ""
+    t = sig.get("time_str") or ""
+    if not t:
+        try:
+            t = datetime.fromtimestamp(float(sig.get("timestamp") or time.time())).strftime("%H:%M:%S")
+        except Exception:
+            t = ""
+    return (
+        f"💎 <b>IBO-TS</b> | سیگنال جدید\n"
+        f"📊 <b>{symbol}</b> · {emoji} {direction} ({long_short})\n"
+        f"💰 ورود: <code>{_num(sig.get('entry_price'))}</code>\n"
+        f"🎯 حد سود: <code>{_num(sig.get('tp_price'))}</code>{tp_pct_s}\n"
+        f"🛑 حد ضرر: <code>{_num(sig.get('sl_price'))}</code>{sl_pct_s}\n"
+        f"⭐ گرید: {grade}\n"
+        f"📈 اعتماد: {conf:.1f}%{' · ' + html.escape(tfs_txt) if tfs_txt else ''}\n"
+        f"⏱ {t} UTC\n"
+        f'🔗 <a href="{SITE_URL}">ibo-ts.com</a>'
+    )
+
+
+async def _tg(client: httpx.AsyncClient, method: str, payload: Dict[str, Any]) -> Optional[Dict[str, Any]]:
+    """Calls a Bot API method once; retries once on 429 using retry_after."""
+    for attempt in range(2):
+        try:
+            r = await client.post(f"{API}/{method}", json=payload)
+            data = r.json()
+            if data.get("ok"):
+                return data.get("result")
+            if data.get("error_code") == 429 and attempt == 0:
+                wait = int((data.get("parameters") or {}).get("retry_after", 2))
+                await asyncio.sleep(min(wait, 30))
+                continue
+            if data.get("error_code") == 403:
+                return {"_blocked": True}
+            log(f"{method} failed: {str(data)[:180]}")
+            return None
+        except Exception as exc:  # noqa: BLE001
+            log(f"{method} error: {exc}")
+            if attempt == 0:
+                await asyncio.sleep(1)
+    return None
+
+
+def _abs_logo(sig: Dict[str, Any]) -> str:
+    raw = str(sig.get("coin_logo_url") or "")
+    if raw.startswith("http"):
+        return raw
+    if raw.startswith("/"):
+        return SITE_URL.rstrip("/") + raw
+    return ""
+
+
+async def _send_signal(client: httpx.AsyncClient, chat_id: Any, text: str,
+                       sig: Dict[str, Any]) -> Optional[Dict[str, Any]]:
+    logo = _abs_logo(sig)
+    if logo and len(text) <= 1024:
+        res = await _tg(client, "sendPhoto",
+                        {"chat_id": chat_id, "photo": logo, "caption": text,
+                         "parse_mode": "HTML"})
+        if res and not res.get("_blocked"):
+            return res
+    return await _tg(client, "sendMessage",
+                     {"chat_id": chat_id, "text": text, "parse_mode": "HTML",
+                      "disable_web_page_preview": True})
+
+
+async def _active_subscriber_chats() -> List[str]:
+    now = get_utc_now()
+    async with async_session() as db:
+        res = await db.execute(
+            select(TelegramLink.chat_id).join(
+                Subscription, Subscription.user_id == TelegramLink.user_id
+            ).where(and_(
+                TelegramLink.is_active.is_(True),
+                Subscription.payment_status == "active",
+                Subscription.expires_at > now,
+            )).distinct()
+        )
+        return [row[0] for row in res.all()]
+
+
+async def _mark_blocked(chat_id: str) -> None:
+    async with async_session() as db:
+        res = await db.execute(select(TelegramLink).where(TelegramLink.chat_id == str(chat_id)))
+        link = res.scalar_one_or_none()
+        if link:
+            link.is_active = False
+            await db.commit()
+            log(f"deactivated blocked chat {chat_id}")
+
+
+async def _tick(client: httpx.AsyncClient, state: Dict[str, Any], first_run: bool) -> None:
+    seen: List[str] = list(state.get("seen") or [])
+    seen_set = set(seen)
+    signals = _read_journal()
+    fresh = [s for s in signals if _signal_key(s) not in seen_set]
+    if not fresh:
+        return
+    if first_run:
+        log(f"bootstrap: marking {len(fresh)} existing signals as seen (no backfill)")
+    else:
+        for sig in fresh:
+            text = format_signal(sig)
+            if CHANNEL_ID:
+                res = await _send_signal(client, CHANNEL_ID, text, sig)
+                if res:
+                    log(f"channel <- {sig.get('symbol')} {sig.get('direction')}")
+            chats = await _active_subscriber_chats()
+            for chat_id in chats:
+                res = await _send_signal(client, chat_id, text, sig)
+                if res and res.get("_blocked"):
+                    await _mark_blocked(chat_id)
+                await asyncio.sleep(0.05)
+            if chats:
+                log(f"{sig.get('symbol')}: sent to {len(chats)} active subscriber(s)")
+    for sig in fresh:
+        seen.append(_signal_key(sig))
+    state["seen"] = seen[-MAX_SEEN:]
+    state["updated_at"] = datetime.now(timezone.utc).isoformat()
+    _save_state(state)
+
+
+async def run_forever() -> None:
+    if not ENABLED or not BOT_TOKEN:
+        log("disabled (TELEGRAM_ENABLED/TELEGRAM_BOT_TOKEN missing)")
+        return
+    state = _load_state()
+    first_run = not (state.get("seen") or [])
+    log(f"started · channel={'yes' if CHANNEL_ID else 'no'} · poll={POLL_SECONDS}s · "
+        f"seen={len(state.get('seen') or [])}")
+    async with httpx.AsyncClient(timeout=12.0) as client:
+        while True:
+            try:
+                await _tick(client, state, first_run)
+                first_run = False
+            except Exception as exc:  # noqa: BLE001
+                log(f"tick failed: {exc}")
+            await asyncio.sleep(POLL_SECONDS)

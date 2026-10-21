@@ -1,0 +1,335 @@
+"""Telegram integration endpoints: bot webhook, Mini App linking, status.
+
+Security:
+  - Webhook requests must carry the exact X-Telegram-Bot-Api-Secret-Token value.
+  - Account linking requires a valid platform JWT:
+      * /link-code     -> deep link t.me/<bot>?start=link_<code> (code TTL 15m)
+      * /link-initdata -> direct binding from the Mini App (signed initData)
+"""
+from __future__ import annotations
+
+import hashlib
+import hmac
+import json
+import os
+import secrets
+from datetime import datetime, timedelta, timezone
+from typing import Any, Dict, Optional
+from urllib.parse import parse_qsl
+
+import httpx
+from fastapi import APIRouter, Depends, Header, HTTPException, Request, status
+from sqlalchemy import and_, delete, select
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from api.routes.auth_routes import User, get_current_user
+from core.vault.database import get_db
+from core.vault.models import (
+    Subscription, TelegramLink, TelegramLinkCode, get_utc_now,
+)
+
+router = APIRouter(prefix="/api/v1/telegram", tags=["Telegram"])
+
+BOT_TOKEN = os.getenv("TELEGRAM_BOT_TOKEN", "").strip()
+BOT_USERNAME = os.getenv("TELEGRAM_BOT_USERNAME", "IBOTradingSignalsBot").lstrip("@")
+WEBHOOK_SECRET = os.getenv("TELEGRAM_WEBHOOK_SECRET", "").strip()
+MINI_APP_URL = os.getenv("TELEGRAM_MINIAPP_URL", "https://ibo-ts.com/").rstrip("/") + "/"
+SITE_URL = os.getenv("TELEGRAM_SITE_URL", "https://ibo-ts.com")
+API = f"https://api.telegram.org/bot{BOT_TOKEN}"
+LINK_TTL = 900
+
+
+def _log(msg: str) -> None:
+    print(f"[telegram:api] {msg}", flush=True)
+
+
+async def _send(chat_id: Any, text: str, reply_markup: Optional[Dict[str, Any]] = None) -> None:
+    if not BOT_TOKEN:
+        return
+    payload: Dict[str, Any] = {"chat_id": chat_id, "text": text,
+                               "parse_mode": "HTML", "disable_web_page_preview": True}
+    if reply_markup:
+        payload["reply_markup"] = reply_markup
+    try:
+        async with httpx.AsyncClient(timeout=10.0) as client:
+            await client.post(f"{API}/sendMessage", json=payload)
+    except Exception as exc:  # noqa: BLE001
+        _log(f"send failed: {exc}")
+
+
+def _app_markup() -> Dict[str, Any]:
+    return {
+        "inline_keyboard": [[
+            {"text": "📱 ورود به مینیاپ IBO-TS", "web_app": {"url": MINI_APP_URL}},
+            {"text": "🌐 سایت", "url": SITE_URL},
+        ]]
+    }
+
+
+def _parse_user(raw: Optional[str]) -> Dict[str, Any]:
+    try:
+        obj = json.loads(raw or "{}")
+        return obj if isinstance(obj, dict) else {}
+    except Exception:
+        return {}
+
+
+def verify_init_data(init_data: str, max_age_sec: int = 86400) -> Optional[Dict[str, Any]]:
+    """Validates Telegram WebApp initData (HMAC-SHA256 with bot token)."""
+    if not init_data or not BOT_TOKEN:
+        return None
+    try:
+        pairs = dict(parse_qsl(init_data, keep_blank_values=True))
+        received = pairs.pop("hash", "")
+        if not received:
+            return None
+        check_string = "\n".join(f"{k}={pairs[k]}" for k in sorted(pairs))
+        secret_key = hmac.new(b"WebAppData", BOT_TOKEN.encode(), hashlib.sha256).digest()
+        calc = hmac.new(secret_key, check_string.encode(), hashlib.sha256).hexdigest()
+        if not hmac.compare_digest(calc, received):
+            return None
+        auth_date = int(pairs.get("auth_date") or 0)
+        if auth_date and (datetime.now(timezone.utc).timestamp() - auth_date) > max_age_sec:
+            return None
+        return _parse_user(pairs.get("user"))
+    except Exception:  # noqa: BLE001
+        return None
+
+
+async def _subscription_status(db: AsyncSession, user_id: str) -> Dict[str, Any]:
+    res = await db.execute(
+        select(Subscription).where(and_(
+            Subscription.user_id == user_id,
+            Subscription.payment_status == "active",
+            Subscription.expires_at > get_utc_now(),
+        )).order_by(Subscription.expires_at.desc())
+    )
+    sub = res.scalars().first()
+    if not sub:
+        return {"active": False}
+    return {
+        "active": True,
+        "plan_code": sub.plan_code,
+        "plan_title": sub.plan_title,
+        "expires_at": sub.expires_at.isoformat(),
+        "has_bot_addon": bool(sub.has_bot_addon),
+    }
+
+
+async def _upsert_link(db: AsyncSession, user_id: str, tg_user: Dict[str, Any]) -> TelegramLink:
+    chat_id = str(tg_user.get("id") or "")
+    if not chat_id:
+        raise HTTPException(status_code=400, detail="invalid telegram user")
+    chat_id = str(tg_user.get("id"))
+    await db.execute(delete(TelegramLink).where(
+        and_(TelegramLink.chat_id == chat_id, TelegramLink.user_id != user_id)))
+    res = await db.execute(select(TelegramLink).where(TelegramLink.chat_id == chat_id))
+    link = res.scalar_one_or_none()
+    if link:
+        link.user_id = user_id
+        link.tg_username = tg_user.get("username")
+        link.tg_first_name = tg_user.get("first_name")
+        link.is_active = True
+    else:
+        link = TelegramLink(
+            user_id=user_id, chat_id=chat_id,
+            tg_username=tg_user.get("username"),
+            tg_first_name=tg_user.get("first_name"), is_active=True,
+        )
+        db.add(link)
+    await db.commit()
+    return link
+
+
+async def _handle_start(db: AsyncSession, msg: Dict[str, Any], payload: str) -> None:
+    chat_id = (msg.get("chat") or {}).get("id")
+    tg_user = msg.get("from") or {}
+    if not chat_id:
+        return
+    if (msg.get("chat") or {}).get("type") != "private":
+        return
+    if payload.startswith("link_"):
+        code = payload[5:].strip()
+        res = await db.execute(select(TelegramLinkCode).where(TelegramLinkCode.code == code))
+        row = res.scalar_one_or_none()
+        if not row or row.expires_at < get_utc_now():
+            await _send(chat_id, "⌛️ کد اتصال منقضی شده است. از داخل مینیاپ دوباره «اتصال تلگرام» را بزنید.")
+            return
+        await _upsert_link(db, row.user_id, tg_user)
+        await db.execute(delete(TelegramLinkCode).where(TelegramLinkCode.code == code))
+        await db.commit()
+        sub = await _subscription_status(db, row.user_id)
+        if sub.get("active"):
+            until = sub.get("expires_at", "")[:10]
+            await _send(chat_id,
+                        f"✅ اتصال حساب انجام شد.\n"
+                        f"📦 پلن: <b>{sub.get('plan_title', '')}</b>\n"
+                        f"🗓 اعتبار تا: <b>{until}</b>\n\n"
+                        "از این پس سیگنالهای زنده برای شما ارسال میشود.",
+                        _app_markup())
+        else:
+            await _send(chat_id,
+                        "✅ اتصال انجام شد، اما اشتراک فعالی پیدا نشد.\n"
+                        "برای دریافت سیگنال در تلگرام ابتدا اشتراک تهیه کنید.",
+                        _app_markup())
+        return
+    await _send(
+        chat_id,
+        "👋 به ربات رسمی <b>IBO-TS</b> خوش آمدید.\n\n"
+        "🔹 سیگنالهای زنده فقط برای مشترکین فعال ارسال میشود.\n"
+        "🔹 برای اتصال حساب، مینیاپ را باز کرده و «اتصال تلگرام» را بزنید.\n\n"
+        "دستورها:\n"
+        "/status — وضعیت اشتراک\n"
+        "/signals — آخرین سیگنالها\n"
+        "/vip — خرید اشتراک\n"
+        "/support — پشتیبانی",
+        _app_markup(),
+    )
+
+
+async def _handle_status(db: AsyncSession, msg: Dict[str, Any]) -> None:
+    chat_id = (msg.get("chat") or {}).get("id")
+    res = await db.execute(select(TelegramLink).where(TelegramLink.chat_id == str(chat_id)))
+    link = res.scalar_one_or_none()
+    if not link or not link.is_active:
+        await _send(chat_id, "🔗 حساب شما متصل نیست.\nبرای اتصال، مینیاپ IBO-TS را باز کنید.", _app_markup())
+        return
+    sub = await _subscription_status(db, link.user_id)
+    if sub.get("active"):
+        await _send(chat_id,
+                    f"✅ اتصال: فعال\n📦 پلن: <b>{sub.get('plan_title')}</b>\n"
+                    f"🗓 اعتبار تا: <b>{sub['expires_at'][:10]}</b>",
+                    _app_markup())
+    else:
+        await _send(chat_id, "⚠️ اشتراک فعالی ندارید. برای دریافت سیگنالها اشتراک تهیه کنید.", _app_markup())
+
+
+async def _handle_signals(db: AsyncSession, msg: Dict[str, Any]) -> None:
+    from core.telegram_notifier import _read_journal, format_signal
+
+    chat_id = (msg.get("chat") or {}).get("id")
+    res = await db.execute(select(TelegramLink).where(TelegramLink.chat_id == str(chat_id)))
+    link = res.scalar_one_or_none()
+    if not link or not link.is_active:
+        await _send(chat_id, "🔒 برای دیدن سیگنالها ابتدا حساب و اشتراک را متصل کنید.", _app_markup())
+        return
+    sub = await _subscription_status(db, link.user_id)
+    if not sub.get("active"):
+        await _send(chat_id, "🔒 اشتراک فعالی ندارید.", _app_markup())
+        return
+    signals = _read_journal(limit=6)[-3:]
+    if not signals:
+        await _send(chat_id, "📭 هنوز سیگنال جدیدی ثبت نشده است.")
+        return
+    for sig in reversed(signals):
+        await _send(chat_id, format_signal(sig))
+
+
+@router.post("/webhook")
+async def telegram_webhook(
+    request: Request,
+    x_telegram_bot_api_secret_token: Optional[str] = Header(None),
+    db: AsyncSession = Depends(get_db),
+) -> Dict[str, Any]:
+    if not WEBHOOK_SECRET or not hmac.compare_digest(
+            (x_telegram_bot_api_secret_token or ""), WEBHOOK_SECRET):
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="forbidden")
+    try:
+        update = await request.json()
+    except Exception:
+        return {"ok": True}
+    msg = update.get("message")
+    if isinstance(msg, dict) and msg.get("from") and not (msg.get("from") or {}).get("is_bot"):
+        text = str(msg.get("text") or "").strip()
+        cmd, _, payload = text.partition(" ")
+        cmd = cmd.split("@")[0].lower()
+        try:
+            if cmd == "/start":
+                await _handle_start(db, msg, payload.strip())
+            elif cmd == "/status":
+                await _handle_status(db, msg)
+            elif cmd == "/signals":
+                await _handle_signals(db, msg)
+            elif cmd in ("/vip", "/subscribe"):
+                await _send(msg.get("chat", {}).get("id"),
+                            "💎 خرید اشتراک از طریق سایت:\n" f"{SITE_URL}/#pricing", _app_markup())
+            elif cmd == "/app":
+                await _send(msg.get("chat", {}).get("id"), "📱 مینیاپ IBO-TS:", _app_markup())
+            elif cmd == "/support":
+                await _send(msg.get("chat", {}).get("id"),
+                            f"🎧 پشتیبانی: {SITE_URL}\n(بخش تیکت پشتیبانی داخل مینیاپ)", _app_markup())
+        except Exception as exc:  # noqa: BLE001
+            _log(f"webhook handler error: {exc}")
+    return {"ok": True}
+
+
+@router.post("/link-code")
+async def create_link_code(
+    user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+) -> Dict[str, Any]:
+    code = secrets.token_hex(4)
+    db.add(TelegramLinkCode(
+        code=code, user_id=user.id,
+        expires_at=get_utc_now() + timedelta(seconds=LINK_TTL),
+    ))
+    await db.commit()
+    return {
+        "status": "success",
+        "code": code,
+        "deep_link": f"https://t.me/{BOT_USERNAME}?start=link_{code}",
+        "expires_in": LINK_TTL,
+    }
+
+
+@router.post("/link-initdata")
+async def link_initdata(
+    request: Request,
+    init_data: Optional[str] = Header(None, alias="X-Telegram-Init-Data"),
+    user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+) -> Dict[str, Any]:
+    raw = init_data or ""
+    if not raw:
+        try:
+            body = await request.json()
+            raw = str(body.get("initData") or "")
+        except Exception:
+            raw = ""
+    tg_user = verify_init_data(raw) or {}
+    if not tg_user.get("id"):
+        raise HTTPException(status_code=400, detail="initData نامعتبر یا منقضی است.")
+    await _upsert_link(db, user.id, tg_user)
+    sub = await _subscription_status(db, user.id)
+    return {"status": "success", "linked": True, "subscription": sub}
+
+
+@router.get("/me")
+async def telegram_me(
+    user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+) -> Dict[str, Any]:
+    res = await db.execute(
+        select(TelegramLink).where(and_(
+            TelegramLink.user_id == user.id, TelegramLink.is_active.is_(True)))
+    )
+    link = res.scalars().first()
+    sub = await _subscription_status(db, user.id)
+    return {
+        "status": "success",
+        "linked": link is not None,
+        "tg_username": link.tg_username if link else None,
+        "subscription": sub,
+        "bot_username": BOT_USERNAME,
+        "mini_app_url": MINI_APP_URL,
+    }
+
+
+@router.get("/health")
+async def telegram_health() -> Dict[str, Any]:
+    return {
+        "status": "success",
+        "enabled": bool(BOT_TOKEN),
+        "bot_username": BOT_USERNAME,
+        "webhook_secret_set": bool(WEBHOOK_SECRET),
+    }

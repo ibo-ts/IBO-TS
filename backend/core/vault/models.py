@@ -180,3 +180,29 @@ class PushSubscription(Base):
     p256dh = Column(Text, nullable=True)
     auth = Column(Text, nullable=True)
     created_at = Column(DateTime(timezone=True), default=get_utc_now)
+
+
+class TelegramLink(Base):
+    """Telegram chat linked to a platform user for subscription-gated signal alerts."""
+    __tablename__ = "telegram_links"
+
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    user_id = Column(String(64), ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    chat_id = Column(String(32), unique=True, nullable=False, index=True)
+    tg_username = Column(String(64), nullable=True)
+    tg_first_name = Column(String(128), nullable=True)
+    is_active = Column(Boolean, default=True)
+    created_at = Column(DateTime(timezone=True), default=get_utc_now)
+    last_sent_at = Column(DateTime(timezone=True), nullable=True)
+
+    user = relationship("User", backref="telegram_links")
+
+
+class TelegramLinkCode(Base):
+    """Short-lived deep-link code that binds a Telegram chat to a user account."""
+    __tablename__ = "telegram_link_codes"
+
+    code = Column(String(16), primary_key=True)
+    user_id = Column(String(64), ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    expires_at = Column(DateTime(timezone=True), nullable=False)
+    created_at = Column(DateTime(timezone=True), default=get_utc_now)

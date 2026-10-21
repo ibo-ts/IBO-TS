@@ -22,7 +22,7 @@ from api.routes import (
     trade_otc, bot_connector, vault, central, websocket_stream,
     auth_routes, trading_settings, subscription_routes,
     signals_routes, support_routes, admin_routes, push_routes,
-    market_routes
+    market_routes, telegram_routes
 )
 
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -34,7 +34,13 @@ async def lifespan(app: FastAPI):
     await init_db()
     async with async_session() as session:
         await seed_default_data(session)
-    yield
+    import asyncio
+    from core.telegram_notifier import run_forever as telegram_run_forever
+    tg_task = asyncio.create_task(telegram_run_forever())
+    try:
+        yield
+    finally:
+        tg_task.cancel()
 
 
 app = FastAPI(
@@ -77,6 +83,7 @@ app.include_router(vault.router)
 app.include_router(central.router)
 app.include_router(websocket_stream.router)
 app.include_router(bot_connector.router)
+app.include_router(telegram_routes.router)
 
 
 @app.exception_handler(ExchangeError)
