@@ -1,0 +1,28 @@
+name: fetch-missing-logo
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  abantether:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pillow
+      - name: Fetch official logo
+        id: fetch
+        run: bash tools/fetch_abantether_logo.sh
+      - name: Commit if changed
+        run: |
+          if git diff --quiet -- backend/static/assets/logos/abantether.png; then
+            echo "unchanged"
+          else
+            git config user.email "bot@ibo-ts.com"
+            git config user.name "ibo-ts-bot"
+            git add backend/static/assets/logos/abantether.png
+            git commit -m "chore: official AbanTether logo via US-egress fetch"
+            git push
+          fi
