@@ -94,8 +94,8 @@ def build_ticker():
     logos = []
     for name in EXCHANGES:
         p = os.path.join(LOGO_DIR, f"{name}.png")
-        if os.path.exists(p):
-            logos.append((name, circle_logo(p, LOGO_PX)))
+        # No fake visuals: exchanges without an official logo render as text-only chips.
+        logos.append((name, circle_logo(p, LOGO_PX) if os.path.exists(p) else None))
     n = len(logos)
     cell = LOGO_PX + GAP
     strip_w = n * cell
@@ -134,10 +134,15 @@ def build_ticker():
                 if x < -cell or x > W + cell:
                     continue
                 y = row_y + 6
-                im.paste(lg, (int(x), y), lg)
+                if lg is not None:
+                    im.paste(lg, (int(x), y), lg)
                 wname = d.textlength(name, font=f_name)
-                d.text((x + (LOGO_PX - wname) / 2, y + LOGO_PX + 5),
-                       name, font=f_name, fill=TEXT_BODY)
+                if lg is not None:
+                    d.text((x + (LOGO_PX - wname) / 2, y + LOGO_PX + 5),
+                           name, font=f_name, fill=TEXT_BODY)
+                else:
+                    d.text((x + (LOGO_PX - wname) / 2, y + (LOGO_PX - 16) / 2),
+                           name, font=f_name, fill=TEXT_BODY)
 
         frames.append(im)
 

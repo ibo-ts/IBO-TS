@@ -71,7 +71,74 @@ def generate_otp_code() -> str:
     return f"{secrets.randbelow(900_000) + 100_000}"
 
 
-def send_verification_email(to_email: str, code: str) -> bool:
+def _otp_email_html(full_name: str, code: str) -> str:
+    """Official IBO-TS OTP email: logo, name greeting, motion ticker, app buttons."""
+    import html as _html
+    name = (full_name or "").strip()
+    greet = f"سلام {_html.escape(name)} عزیز،" if name else "سلام،"
+    base = "https://ibo-ts.com"
+    return f"""<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>
+<body style="margin:0;padding:24px 12px;background:#F1F5F9;font-family:Vazirmatn,Tahoma,Arial,sans-serif;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F1F5F9;">
+<tr><td align="center">
+<table role="presentation" width="540" cellpadding="0" cellspacing="0" style="max-width:540px;width:100%;background:#FFFFFF;border-radius:18px;overflow:hidden;border:1px solid #E2E8F0;">
+<tr><td style="font-size:0;line-height:0;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
+<td height="6" style="background:#4F46E5;font-size:0;line-height:0;">&nbsp;</td>
+<td height="6" style="background:#3B82F6;font-size:0;line-height:0;">&nbsp;</td>
+<td height="6" style="background:#10B981;font-size:0;line-height:0;">&nbsp;</td>
+<td height="6" style="background:#F59E0B;font-size:0;line-height:0;">&nbsp;</td>
+<td height="6" style="background:#EC4899;font-size:0;line-height:0;">&nbsp;</td>
+</tr></table>
+</td></tr>
+<tr><td align="center" style="padding:28px 28px 6px 28px;">
+<img src="{base}/static/email/logo.png" width="56" height="56" alt="IBO-TS" style="border-radius:14px;display:block;">
+<div style="font-size:22px;font-weight:900;color:#0F172A;margin-top:10px;">IBO‑TS</div>
+<div style="font-size:12px;color:#64748B;margin-top:2px;">سامانه سیگنال و ربات معاملاتی هوشمند</div>
+</td></tr>
+<tr><td style="padding:18px 30px 4px 30px;">
+<div style="font-size:15px;font-weight:700;color:#0F172A;">{greet}</div>
+<div style="font-size:13.5px;color:#475569;line-height:1.9;margin-top:6px;">برای تکمیل ورود به حساب، کد زیر را وارد کنید:</div>
+</td></tr>
+<tr><td align="center" style="padding:14px 30px 6px 30px;">
+<div style="background:#F8FAFC;border:2px dashed #4F46E5;border-radius:14px;padding:18px 10px;">
+<span style="font-family:'JetBrains Mono',Consolas,monospace;font-size:34px;font-weight:900;letter-spacing:12px;color:#4F46E5;">{code}</span>
+<div style="font-size:11.5px;color:#94A3B8;margin-top:8px;">مدت اعتبار کد: ۱۵ دقیقه</div>
+</div>
+</td></tr>
+<tr><td style="padding:10px 30px 4px 30px;">
+<div style="background:#FFFBEB;border:1px solid #FDE68A;border-radius:10px;padding:10px 12px;font-size:12px;color:#92400E;">
+🔒 این کد محرمانه است و هرگز آن را با کسی به اشتراک نگذارید؛ تیم IBO‑TS هیچ‌گاه کد را از شما درخواست نمی‌کند.
+</div>
+</td></tr>
+<tr><td align="center" style="padding:16px 30px 8px 30px;">
+<table role="presentation" cellpadding="0" cellspacing="0"><tr>
+<td style="padding:0 6px;">
+<a href="{base}" style="display:inline-block;background:#4F46E5;color:#FFFFFF;text-decoration:none;font-weight:800;font-size:13.5px;padding:12px 22px;border-radius:12px;">ورود به داشبورد</a>
+</td>
+<td style="padding:0 6px;">
+<a href="{base}/download/ibo-ts-trader.apk" style="display:inline-block;background:#0F172A;color:#FFFFFF;text-decoration:none;font-weight:800;font-size:13.5px;padding:12px 22px;border-radius:12px;">دانلود اپ اندروید</a>
+</td>
+</tr></table>
+</td></tr>
+<tr><td align="center" style="padding:10px 24px 2px 24px;">
+<img src="{base}/static/email/exchanges-ticker.gif" width="100%" alt="صرافی‌های پشتیبانی‌شده" style="max-width:492px;width:100%;border-radius:12px;display:block;">
+</td></tr>
+<tr><td align="center" style="padding:14px 28px 26px 28px;font-size:11.5px;color:#94A3B8;line-height:1.9;">
+اگر شما درخواست این ایمیل را نداده‌اید، این پیام را نادیده بگیرید.<br>
+پشتیبانی: <a href="mailto:support@ibo-ts.com" style="color:#4F46E5;text-decoration:none;">support@ibo-ts.com</a> · ibo-ts.com<br>
+© IBO‑TS — تمام حقوق محفوظ است.
+</td></tr>
+</table>
+</td></tr>
+</table>
+</body>
+</html>"""
+
+
+def send_verification_email(to_email: str, code: str, full_name: str = "") -> bool:
     import smtplib
     from email.mime.multipart import MIMEMultipart
     from email.mime.text import MIMEText
@@ -79,19 +146,9 @@ def send_verification_email(to_email: str, code: str) -> bool:
     from email.utils import formatdate, make_msgid
 
     subject = "کد تایید احراز هویت | سامانه IBO-TS"
-    plain = f"کد تایید شما: {code}\nمدت اعتبار: ۱۵ دقیقه\nsupport@ibo-ts.com"
-    html = f"""<!DOCTYPE html><html lang="fa" dir="rtl">
-<head><meta charset="utf-8"></head>
-<body style="font-family:Tahoma,Arial,sans-serif;direction:rtl;padding:24px;">
-<div style="max-width:520px;margin:0 auto;border:1px solid #e2e8f0;border-radius:16px;padding:36px;">
-<h2 style="color:#4f46e5;text-align:center;">IBO-TS</h2>
-<p>کد تایید شما:</p>
-<div style="text-align:center;background:#f8fafc;border:2px dashed #4f46e5;border-radius:12px;padding:20px;margin:24px 0;">
-<span style="font-family:monospace;font-size:36px;font-weight:900;letter-spacing:10px;color:#4f46e5;">{code}</span>
-<p style="color:#94a3b8;font-size:12px;">اعتبار: ۱۵ دقیقه</p></div>
-<p style="font-size:13px;color:#64748b;">🔒 این کد را با کسی به اشتراک نگذارید.</p>
-<p style="text-align:center;color:#94a3b8;font-size:12px;">support@ibo-ts.com</p>
-</div></body></html>"""
+    greet = f"{(full_name or '').strip()} عزیز،" if (full_name or "").strip() else ""
+    plain = f"{greet}\nکد تایید شما: {code}\nمدت اعتبار: ۱۵ دقیقه\nhttps://ibo-ts.com · support@ibo-ts.com"
+    html = _otp_email_html(full_name, code)
 
     havito_token = os.getenv("HAVITO_API_TOKEN", "")
     havito_inbox = os.getenv("HAVITO_INBOX_ID", "")

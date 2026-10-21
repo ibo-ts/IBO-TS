@@ -158,7 +158,7 @@ async def register_manual_email(req: RegisterRequest, db: AsyncSession = Depends
                    expires_at=get_utc_now() + datetime.timedelta(minutes=15))
     db.add(otp)
     await db.commit()
-    send_verification_email(clean_email, code)
+    send_verification_email(clean_email, code, req.full_name or "")
 
     return AuthResponse(status="pending_verification", message=f"کد تایید به {clean_email} ارسال شد.")
 
@@ -211,7 +211,7 @@ async def login_manual_email(req: LoginRequest, db: AsyncSession = Depends(get_d
                        expires_at=get_utc_now() + datetime.timedelta(minutes=15))
         db.add(otp)
         await db.commit()
-        send_verification_email(clean_email, code)
+        send_verification_email(clean_email, code, user.full_name or "")
         return AuthResponse(status="pending_verification",
                             user={"email": clean_email},
                             message="حساب تایید نشده است. کد جدید ارسال شد.")
