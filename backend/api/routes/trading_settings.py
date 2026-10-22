@@ -10,7 +10,37 @@ from core.vault.models import User, UserTradingSettings, get_utc_now
 from api.routes.auth_routes import get_current_user
 from api.routes.subscription_routes import require_active_subscription
 
+# Iranian exchanges run the buy-only SPOT auto-trader; policy requires all free
+# non-USDT assets to be converted to USDT before the bot may start trading.
+IRANIAN_EXCHANGES = {
+    "nobitex", "ramzinex", "bitpin", "abantether", "bit24",
+    "arzplus", "bitbarg", "okexchange", "rastin",
+}
+
 router = APIRouter(prefix="/api/v1/trading", tags=["Auto-Bot Trading & Risk Settings"])
+
+
+async def _run_startup_conversion_if_needed(
+    db: AsyncSession, user_id: str, exchange_id: str
+) -> dict:
+    """Iranian-exchange policy: on bot START, convert free non-USDT assets to USDT.
+    Returns a short report to embed in the endpoint response."""
+    if exchange_id not in IRANIAN_EXCHANGES:
+        return {}
+    try:
+        from core.central.execution_service import CentralExecutionService
+        conv = await CentralExecutionService.prepare_iranian_spot_account(
+            db, user_id, exchange_id
+        )
+        return {
+            "usdt_conversion": {
+                "status": conv.get("status"),
+                "conversions": conv.get("conversions", []),
+                "skipped": conv.get("skipped", []),
+            }
+        }
+    except Exception as exc:  # never block the toggle on a conversion hiccup
+        return {"usdt_conversion": {"status": "failed", "reason": str(exc)}}
 
 
 class UpdateTradingSettingsRequest(BaseModel):
@@ -102,6 +132,8 @@ async def update_trading_settings(
     await db.commit()
     await db.refresh(settings)
 
+    conversion = await _run_startup_conversion_if_needed(db, current_user.id, req.exchange_id) if req.bot_enabled else {}
+
     return {
         "status": "success",
         "message": "تنظیمات مدیریت سرمایه و وضعیت ربات با موفقیت به‌روزرسانی شد.",
@@ -111,7 +143,8 @@ async def update_trading_settings(
             "capital_allocation_pct": settings.capital_allocation_pct,
             "market_type": settings.market_type,
             "auto_convert_to_usdt": settings.auto_convert_to_usdt
-        }
+        },
+        **conversion
     }
 
 
@@ -145,11 +178,15 @@ async def toggle_bot_state(
         settings.updated_at = get_utc_now()
 
     await db.commit()
+
+    conversion = await _run_startup_conversion_if_needed(db, current_user.id, req.exchange_id) if req.bot_enabled else {}
+
     state_fa = "فعال و آماده ورود به معامله" if req.bot_enabled else "متوقف"
     return {
         "status": "success",
         "bot_enabled": req.bot_enabled,
-        "message": f"ربات معامله‌گر خودکار با موفقیت {state_fa} شد."
+        "message": f"ربات معامله‌گر خودکار با موفقیت {state_fa} شد.",
+        **conversion
     }
 
 
