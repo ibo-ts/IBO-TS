@@ -185,6 +185,34 @@ async def _handle_start(db: AsyncSession, msg: Dict[str, Any], payload: str) -> 
                         "برای دریافت سیگنال در تلگرام ابتدا اشتراک تهیه کنید.",
                         _app_markup())
         return
+    # Plain /start (or any non-link payload) from an already-connected account:
+    # welcome back + real subscription status instead of the generic onboarding text.
+    existing = await db.execute(
+        select(TelegramLink).where(TelegramLink.chat_id == str(chat_id))
+    )
+    link_row = existing.scalar_one_or_none()
+    if link_row:
+        sub = await _subscription_status(db, link_row.user_id)
+        if sub.get("active"):
+            await _send(
+                chat_id,
+                "✅ حساب تلگرامِ شما از قبل به IBO-TS متصل است.\n"
+                f"📦 پلن: <b>{sub.get('plan_title', '')}</b>\n"
+                f"🗓 اعتبار تا: <b>{str(sub.get('expires_at', ''))[:10]}</b>\n\n"
+                "از این پس سیگنالهای زنده برای شما ارسال میشود.\n"
+                "/signals — آخرین سیگنالها\n"
+                "/status — وضعیت اشتراک",
+                _app_markup(),
+            )
+        else:
+            await _send(
+                chat_id,
+                "✅ حساب تلگرامِ شما متصل است، اما اشتراک فعالی پیدا نشد.\n"
+                "برای دریافت سیگنالها ابتدا اشتراک تهیه کنید:\n"
+                "/vip — خرید اشتراک",
+                _app_markup(),
+            )
+        return
     await _send(
         chat_id,
         "👋 به ربات رسمی <b>IBO-TS</b> خوش آمدید.\n\n"
