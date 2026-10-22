@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.ibots.trading"
-    android:versionCode="4"
-    android:versionName="2.1.0">
+    android:versionCode="20200"
+    android:versionName="2.2.0">
 
     <uses-sdk
         android:minSdkVersion="24"
@@ -11,6 +11,16 @@
     <!-- Required permissions — minimal set -->
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <!-- Myket in-app billing (required by Myket store policy) -->
+    <uses-permission android:name="ir.mservices.market.BILLING" />
+
+    <queries>
+        <package android:name="ir.mservices.market" />
+        <intent>
+            <action android:name="ir.mservices.market.InAppBillingService.BIND" />
+            <data android:mimeType="*/*" />
+        </intent>
+    </queries>
 
     <!-- NOT requested — reduces suspicion score -->
     <!-- No CAMERA, MICROPHONE, READ_CONTACTS, READ_SMS, LOCATION, etc. -->

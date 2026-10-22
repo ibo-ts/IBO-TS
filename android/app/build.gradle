@@ -10,8 +10,8 @@ android {
         applicationId "com.ibots.trading"
         minSdk 24
         targetSdk 34
-        versionCode Integer.parseInt(System.getenv("VERSION_CODE") ?: "4")
-        versionName System.getenv("VERSION_NAME") ?: "2.1.0"
+        versionCode Integer.parseInt(System.getenv("VERSION_CODE") ?: "20200")
+        versionName System.getenv("VERSION_NAME") ?: "2.2.0"
     }
 
     signingConfigs {
@@ -59,6 +59,7 @@ android {
     }
 
     buildFeatures {
+        aidl true
         buildConfig false
         viewBinding false
         dataBinding false

@@ -69,6 +69,7 @@ class StorePaymentCallbackRequest(BaseModel):
     store_name: str
     purchase_token: str
     order_id: Optional[str] = None
+    sku_id: Optional[str] = None
 
 
 @router.get("/plans")
@@ -422,6 +423,7 @@ class StoreVerifyTokenRequest(BaseModel):
     store: str
     purchase_token: str
     has_bot_addon: bool = False
+    sku_id: Optional[str] = None
 
 
 @router.post("/store-purchase-intent")
@@ -461,6 +463,7 @@ async def store_verify_token(
         has_bot_addon=req.has_bot_addon,
         store_name=req.store,
         purchase_token=req.purchase_token,
+        sku_id=req.sku_id,
     )
     return await _process_store_purchase(callback, current_user, db)
 
@@ -475,7 +478,24 @@ async def _process_store_purchase(
     if store_key not in ["bazaar", "myket", "iranapps"]:
         raise HTTPException(status_code=400, detail="نام مارکت نامعتبر است.")
 
-    plan_result = await db.execute(select(PricingPlan).where(PricingPlan.code == req.plan_code))
+    # Myket SKUs are the billing truth: entitlement is derived from the purchased
+    # SKU id (ibo_plan_<code>[_bot]), never trusted from client-supplied fields.
+    plan_code = req.plan_code
+    addon = req.has_bot_addon
+    sku_id = (req.sku_id or "").strip()
+    if store_key == "myket" and sku_id:
+        m = re.match(r"^ibo_plan_([a-z0-9]+)(_bot)?$", sku_id, re.IGNORECASE)
+        if not m:
+            raise HTTPException(status_code=400, detail="شناسه محصول خرید مایکت نامعتبر است.")
+        sku_plan_code = m.group(1).lower()
+        sku_addon = bool(m.group(2))
+        if sku_plan_code != req.plan_code:
+            raise HTTPException(status_code=400, detail="محصول خریداری‌شده با پلن انتخابی هم‌خوانی ندارد.")
+        plan_code = sku_plan_code
+        addon = sku_addon
+        req.sku_id = sku_id
+
+    plan_result = await db.execute(select(PricingPlan).where(PricingPlan.code == plan_code))
     plan = plan_result.scalar_one_or_none()
     if not plan:
         raise HTTPException(status_code=404, detail="پلن اشتراک پیدا نشد.")
@@ -484,6 +504,7 @@ async def _process_store_purchase(
     import os, httpx
     purchase_verified = False
     package_name = os.getenv("ANDROID_PACKAGE_NAME", "com.ibots.trading")
+    verified_sku = sku_id
 
     if store_key == "bazaar":
         client_id = os.getenv("BAZAAR_CLIENT_ID", "")
@@ -513,22 +534,49 @@ async def _process_store_purchase(
 
     elif store_key == "myket":
         myket_key = os.getenv("MYKET_API_KEY", "")
-        if myket_key:
-            try:
-                async with httpx.AsyncClient(timeout=10.0) as client:
-                    res = await client.post(
-                        "https://developer.myket.ir/api/applications/purchases/verify",
-                        json={"packageName": package_name, "productId": req.plan_code,
-                              "purchaseToken": req.purchase_token},
-                        headers={"X-Access-Token": myket_key}
-                    )
-                    if res.status_code == 200 and res.json().get("isVerified"):
-                        purchase_verified = True
-            except Exception as e:
-                print(f"[MYKET VERIFY ERROR] {e}")
-        else:
+        if not myket_key:
             raise HTTPException(status_code=503,
                                 detail="پرداخت مایکت موقتاً در دسترس نیست؛ لطفاً بعداً تلاش کنید.")
+        sku = (verified_sku or req.plan_code).strip()
+        if not sku:
+            raise HTTPException(status_code=400, detail="شناسه محصول خرید مایکت مشخص نیست.")
+        verified_sku = sku
+        try:
+            async with httpx.AsyncClient(timeout=12.0) as client:
+                # Current Myket verification API (server-to-server)
+                res = await client.post(
+                    f"https://developer.myket.ir/api/partners/applications/{package_name}"
+                    f"/purchases/products/{sku}/verify",
+                    json={"tokenId": req.purchase_token},
+                    headers={"X-Access-Token": myket_key},
+                )
+                payload = {}
+                try:
+                    payload = res.json()
+                except Exception:
+                    payload = {}
+                if res.status_code == 200 and payload.get("purchaseState") == 0:
+                    purchase_verified = True
+                else:
+                    # Legacy fallback for older Myket API deployments
+                    legacy = await client.get(
+                        f"https://developer.myket.ir/api/applications/{package_name}"
+                        f"/purchases/products/{sku}/tokens/{req.purchase_token}",
+                        headers={"X-Access-Token": myket_key},
+                    )
+                    legacy_payload = {}
+                    try:
+                        legacy_payload = legacy.json()
+                    except Exception:
+                        legacy_payload = {}
+                    if legacy.status_code == 200 and legacy_payload.get("purchaseState") == 0:
+                        purchase_verified = True
+                    else:
+                        print(f"[MYKET VERIFY] rejected status={res.status_code} "
+                              f"state={payload.get('purchaseState')} "
+                              f"legacy={legacy.status_code}")
+        except Exception as e:
+            print(f"[MYKET VERIFY ERROR] {e}")
 
     elif store_key == "iranapps":
         # No public verification API yet — never auto-approve (free-subscription backdoor).
@@ -549,7 +597,7 @@ async def _process_store_purchase(
         user_id=current_user.id,
         plan_code=plan.code,
         plan_title=f"{plan.title_fa} ({store_key.title()})",
-        has_bot_addon=req.has_bot_addon,
+        has_bot_addon=addon,
         price_usdt=str(plan.base_price_usdt),
         price_toman=plan.base_price_toman,
         payment_method=store_key,
@@ -560,6 +608,22 @@ async def _process_store_purchase(
     )
     db.add(new_sub)
     await db.commit()
+
+    # Myket requires consuming the purchase so the same plan SKU can be bought
+    # again after expiry. Server-side only; best-effort after activation commit.
+    if store_key == "myket":
+        myket_key = os.getenv("MYKET_API_KEY", "")
+        try:
+            async with httpx.AsyncClient(timeout=8.0) as client:
+                consume = await client.put(
+                    f"https://developer.myket.ir/api/partners/applications/{package_name}"
+                    f"/purchases/products/{verified_sku}/tokens/{req.purchase_token}/consume",
+                    headers={"X-Access-Token": myket_key},
+                )
+                if consume.status_code not in (200, 204):
+                    print(f"[MYKET CONSUME WARN] status={consume.status_code}")
+        except Exception as e:
+            print(f"[MYKET CONSUME WARN] {e}")
 
     return {
         "status": "success",

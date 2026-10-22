@@ -32,6 +32,7 @@ public class MainActivity extends Activity {
 
     private WebView webView;
     private RelativeLayout offlineView;
+    private MyketBilling billing;
 
     private static final String TARGET_URL = "https://ibo-ts.com";
     private static final String MIRROR_URL = "https://landing.ibo-ts.com";
@@ -101,6 +102,12 @@ public class MainActivity extends Activity {
 
         configureWebView();
 
+        // Myket in-app billing (required by Myket store policy for digital plans).
+        // Purchase results are relayed to the web layer through JS callbacks.
+        billing = new MyketBilling(this, js -> runOnUiThread(() -> {
+            if (webView != null) webView.evaluateJavascript(js, null);
+        }));
+
         if (savedInstanceState != null) {
             webView.restoreState(savedInstanceState);
         } else {
@@ -140,11 +147,42 @@ public class MainActivity extends Activity {
             "Mozilla/5.0 (Linux; Android 12; IBO-TS) " +
             "AppleWebKit/537.36 (KHTML, like Gecko) " +
             "Chrome/120.0.0.0 Mobile Safari/537.36 " +
-            "IBO-TS-App/2.1"
+            "IBO-TS-App/2.2"
         );
 
         webView.setWebViewClient(new IboWebViewClient());
         webView.setWebChromeClient(new IboWebChromeClient());
+        webView.addJavascriptInterface(new AppBridge(), "IboApp");
+    }
+
+    // ── Native bridge (Myket billing + market identity) ──────
+    private class AppBridge {
+        @android.webkit.JavascriptInterface
+        public String getMarket() { return "myket"; }
+
+        @android.webkit.JavascriptInterface
+        public String getAppVersion() {
+            try {
+                return getPackageManager().getPackageInfo(getPackageName(), 0).versionName;
+            } catch (Exception e) {
+                return "";
+            }
+        }
+
+        @android.webkit.JavascriptInterface
+        public void startMyketPurchase(String sku, String payload) {
+            if (billing != null) billing.buy(sku, payload);
+        }
+
+        @android.webkit.JavascriptInterface
+        public void getMyketProduct(String sku) {
+            if (billing != null) billing.getSkuDetails(sku);
+        }
+
+        @android.webkit.JavascriptInterface
+        public void syncMyketPurchases() {
+            if (billing != null) billing.syncPurchases();
+        }
     }
 
     // ── WebViewClient ────────────────────────────────────────
@@ -175,6 +213,8 @@ public class MainActivity extends Activity {
                 offlineView.setVisibility(View.GONE);
                 webView.setVisibility(View.VISIBLE);
             }
+            // Re-deliver any purchased-but-unconfirmed Myket tokens to the web layer
+            if (billing != null) billing.syncPurchases();
         }
 
         @Override
@@ -247,6 +287,15 @@ public class MainActivity extends Activity {
         return super.onKeyDown(keyCode, event);
     }
 
+    // ── Myket purchase result ────────────────────────────────
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        if (billing != null && billing.handleActivityResult(requestCode, resultCode, data)) {
+            return;
+        }
+        super.onActivityResult(requestCode, resultCode, data);
+    }
+
     // ── Lifecycle ────────────────────────────────────────────
     @Override
     protected void onSaveInstanceState(Bundle out) {
@@ -270,6 +319,10 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+        if (billing != null) {
+            billing.dispose();
+            billing = null;
+        }
         if (webView != null) {
             webView.stopLoading();
             webView.clearHistory();

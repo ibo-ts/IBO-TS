@@ -46,6 +46,23 @@
   const fa = n => Number(n || 0).toLocaleString('fa-IR');
   const usdtF = n => '$' + (Math.round((Number(n) || 0) * 100) / 100);
 
+  /* ── native market detection (Myket APK) ──
+     Inside the Myket build ONLY Myket IAB may be offered (store policy).
+     The native bridge exposes IboApp.getMarket() → "myket". */
+  function nativeMarket() {
+    try { return (window.IboApp && window.IboApp.getMarket) ? (IboApp.getMarket() || '') : ''; }
+    catch (e) { return ''; }
+  }
+  const MARKET = nativeMarket();
+  const IN_MYKET_APP = MARKET === 'myket';
+  if (IN_MYKET_APP) document.documentElement.classList.add('ibots-myket');
+  const skuFor = (planCode, addon) => 'ibo_plan_' + planCode + (addon ? '_bot' : '');
+  const planFromSku = sku => {
+    const m = /^ibo_plan_([a-z0-9]+)(_bot)?$/i.exec(sku || '');
+    return m ? { code: m[1], addon: !!m[2] } : null;
+  };
+  let storePrice = '';
+
   /* ── toast (standalone; parallels app.js showToast visuals) ── */
   function toast(msg, kind) {
     let c = document.getElementById('iboToastBox2');
@@ -141,25 +158,51 @@
 
   function setStep1() {
     S.method = null;
-    document.getElementById('pumSlot').innerHTML = '' +
-      addonPills() +
-      '<div style="font-size:.8rem;font-weight:800;color:#0F172A;margin-bottom:.5rem;">روش پرداخت را انتخاب کنید:</div>' +
-      '<div style="display:grid;gap:.7rem;">' +
+    storePrice = '';
+    let methods;
+    if (IN_MYKET_APP) {
+      methods =
+        '<div style="font-size:.78rem;color:#64748B;margin-bottom:.55rem;">' +
+          'طبق قوانین مایکت، خرید اشتراک داخل اپ فقط از درگاه رسمی مایکت انجام می‌شود.' +
+        '</div>' +
+        '<button class="pum-method" data-m="myket" style="display:flex;align-items:center;gap:.9rem;padding:1rem;border-radius:14px;border:1.5px solid #E2E8F0;background:#fff;cursor:pointer;text-align:start;">' +
+          LOGO.myket + '<span><b style="display:block;">پرداخت امن با درگاه مایکت</b>' +
+          '<small style="color:#64748B;">خرید درون‌برنامه‌ای رسمی — همین صفحه</small></span></button>' +
+        '<div id="pumStorePrice" style="font-size:.78rem;color:#4F46E5;font-weight:800;margin-top:.5rem;"></div>';
+    } else {
+      methods =
         '<button class="pum-method" data-m="bazaar" style="display:flex;align-items:center;gap:.9rem;padding:1rem;border-radius:14px;border:1.5px solid #E2E8F0;background:#fff;cursor:pointer;text-align:start;">' +
           LOGO.bazaar + '<span><b style="display:block;">' + METHOD_INFO.bazaar.title + '</b><small style="color:#64748B;">' + METHOD_INFO.bazaar.sub + '</small></span></button>' +
         '<button class="pum-method" data-m="myket"  style="display:flex;align-items:center;gap:.9rem;padding:1rem;border-radius:14px;border:1.5px solid #E2E8F0;background:#fff;cursor:pointer;text-align:start;">' +
           LOGO.myket + '<span><b style="display:block;">' + METHOD_INFO.myket.title + '</b><small style="color:#64748B;">' + METHOD_INFO.myket.sub + '</small></span></button>' +
         '<button class="pum-method" data-m="crypto" style="display:flex;align-items:center;gap:.9rem;padding:1rem;border-radius:14px;border:1.5px solid #E2E8F0;background:#fff;cursor:pointer;text-align:start;">' +
-          LOGO.crypto + '<span><b style="display:block;">' + METHOD_INFO.crypto.title + '</b><small style="color:#64748B;">' + METHOD_INFO.crypto.sub + '</small></span></button>' +
-      '</div>';
+          LOGO.crypto + '<span><b style="display:block;">' + METHOD_INFO.crypto.title + '</b><small style="color:#64748B;">' + METHOD_INFO.crypto.sub + '</small></span></button>';
+    }
+    document.getElementById('pumSlot').innerHTML = '' +
+      addonPills() +
+      '<div style="font-size:.8rem;font-weight:800;color:#0F172A;margin-bottom:.5rem;">روش پرداخت را انتخاب کنید:</div>' +
+      '<div style="display:grid;gap:.7rem;">' + methods + '</div>';
 
     document.getElementById('pumSlot').querySelectorAll('.pum-method').forEach(function (b) {
       b.onclick = function () { pickMethod(b.getAttribute('data-m')); };
     });
-    document.getElementById('pumAddonNo').onclick = function () { S.addon = false; markAddon(); totalsRefresh(); };
-    document.getElementById('pumAddonYes').onclick = function () { S.addon = true; markAddon(); totalsRefresh(); };
+    document.getElementById('pumAddonNo').onclick = function () { S.addon = false; markAddon(); totalsRefresh(); refreshStorePrice(); };
+    document.getElementById('pumAddonYes').onclick = function () { S.addon = true; markAddon(); totalsRefresh(); refreshStorePrice(); };
     markAddon();
     totalsRefresh();
+    if (IN_MYKET_APP) refreshStorePrice();
+  }
+
+  function refreshStorePrice() {
+    const el = document.getElementById('pumStorePrice');
+    if (!el) return;
+    if (storePrice) { el.textContent = 'قیمت درگاه مایکت: ' + storePrice; return; }
+    el.textContent = '';
+    try {
+      if (window.IboApp && IboApp.getMyketProduct && S.plan) {
+        IboApp.getMyketProduct(skuFor(S.plan.code, S.addon));
+      }
+    } catch (e) { /* bridge unavailable (web) */ }
   }
 
   function markAddon() {
@@ -176,12 +219,70 @@
   function pickMethod(m) {
     S.method = m;
     if (m === 'crypto') { setStepCrypto(); return; }
-    // Store gateways: only REAL product links; no fake destinations.
+    if (m === 'myket' && IN_MYKET_APP) { startMyketFlow(); return; }
+    // Store gateways on the website: only REAL product links; no fake destinations.
     const links = window.__IBO_APP_LINKS || {};
     const url = links[m];
     if (url && /^https:\/\//.test(url)) { window.open(url, '_blank'); setStep1(); return; }
     const label = m === 'bazaar' ? 'کافه‌بازار' : 'مایکت';
     toast('پرداخت با درگاه ' + label + ' به‌زودی فعال می‌شود؛ در این لحظه از روش ارز دیجیتال استفاده کنید.', 'info');
+  }
+
+  async function startMyketFlow() {
+    const auth = (function () { try { return localStorage.getItem('ibots_token'); } catch (e) { return null; } })();
+    if (!auth) {
+      toast('برای خرید اشتراک ابتدا وارد حساب کاربری شوید.', 'error');
+      location.href = '/?auth=login';
+      return;
+    }
+    if (!window.IboApp || !IboApp.startMyketPurchase) {
+      toast('درگاه مایکت در این نسخه در دسترس نیست؛ لطفاً از آخرین نسخه اپ استفاده کنید.', 'error');
+      return;
+    }
+    const sku = skuFor(S.plan.code, S.addon);
+    const payload = JSON.stringify({ plan_code: S.plan.code, has_bot_addon: S.addon, sku_id: sku });
+    try {
+      IboApp.startMyketPurchase(sku, payload);
+      toast('در حال باز کردن درگاه پرداخت مایکت…', 'info');
+    } catch (e) {
+      toast('آغاز خرید مایکت ناموفق بود؛ دوباره تلاش کنید.', 'error');
+    }
+  }
+
+  async function verifyMyketPurchase(purchaseToken, planCode, addon, sku, silent) {
+    const auth = (function () { try { return localStorage.getItem('ibots_token'); } catch (e) { return null; } })();
+    if (!auth) { if (!silent) location.href = '/?auth=login'; return; }
+    try {
+      const r = await fetch('/api/v1/subscriptions/store-verify-token', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + auth },
+        body: JSON.stringify({
+          plan_code: planCode,
+          store: 'myket',
+          purchase_token: purchaseToken,
+          has_bot_addon: !!addon,
+          sku_id: sku
+        })
+      });
+      const d = await r.json().catch(function () { return {}; });
+      if (r.ok && d && (d.status === 'success' || d.success === true)) {
+        toast('✓ خرید مایکت تأیید و اشتراک فعال شد.', 'success');
+        close();
+        if (window.fetchCurrentSubscription) window.fetchCurrentSubscription();
+      } else if (r.status === 400 && /قبلاً/.test(JSON.stringify(d))) {
+        toast('این خرید قبلاً فعال شده است.', 'info');
+        close();
+      } else if (r.status === 401) {
+        toast('نشست شما منقضی شده؛ دوباره وارد شوید.', 'error');
+        location.href = '/?auth=login';
+      } else if (r.status === 503) {
+        toast('راستی‌آزمایی مایکت موقتاً در دسترس نیست؛ چند دقیقه بعد تلاش کنید.', 'error');
+      } else {
+        if (!silent) toast((d && (d.message || d.detail)) || 'خرید مایکت قابل تأیید نبود؛ با پشتیبانی تماس بگیرید.', 'error');
+      }
+    } catch (e) {
+      if (!silent) toast('ارتباط با سرور برقرار نشد؛ دوباره تلاش کنید.', 'error');
+    }
   }
 
   function setStepCrypto() {
@@ -293,6 +394,53 @@
     open();
     await ensureRate();
     totalsRefresh();
+  };
+
+  /* ── native Myket callbacks (native bridge → JS) ── */
+  window.onMyketProduct = function (info) {
+    if (!info || !info.ok || !S.plan) return;
+    if (info.productId !== skuFor(S.plan.code, S.addon)) return;
+    storePrice = info.price || '';
+    const el = document.getElementById('pumStorePrice');
+    if (el && storePrice) el.textContent = 'قیمت درگاه مایکت: ' + storePrice;
+  };
+
+  window.onMyketPurchaseResult = function (res) {
+    if (!res) return;
+    if (!res.ok) {
+      if (res.code === 1) return;                       // user canceled
+      if (res.code === 7) {                              // already owned → recover it
+        try { IboApp.syncMyketPurchases(); } catch (e) {}
+        return;
+      }
+      toast('خرید مایکت انجام نشد (کد ' + (res.code || '—') + ').', 'error');
+      return;
+    }
+    let planCode = S.plan ? S.plan.code : null;
+    let addon = S.addon;
+    try {
+      const p = JSON.parse(res.developerPayload || '{}');
+      if (p.plan_code) planCode = p.plan_code;
+      if (typeof p.has_bot_addon === 'boolean') addon = p.has_bot_addon;
+    } catch (e) { /* fall back to SKU mapping */ }
+    if (!planCode) {
+      const mapped = planFromSku(res.productId);
+      if (mapped) { planCode = mapped.code; addon = mapped.addon; }
+    }
+    if (!planCode || !res.purchaseToken) {
+      toast('اطلاعات خرید ناقص است؛ با پشتیبانی تماس بگیرید.', 'error');
+      return;
+    }
+    verifyMyketPurchase(res.purchaseToken, planCode, addon, res.productId);
+  };
+
+  window.onMyketPendingPurchases = function (list) {
+    if (!Array.isArray(list) || !list.length) return;
+    list.forEach(function (p) {
+      const mapped = planFromSku(p && p.productId);
+      if (!mapped || !p.purchaseToken) return;
+      verifyMyketPurchase(p.purchaseToken, mapped.code, mapped.addon, p.productId, true);
+    });
   };
 
   /* keep toman fresh while the popup is open (60s), mirrors engine cadence */

@@ -508,6 +508,9 @@ td .sym-logo {
 /* APK build (UA "IBO-TS-App"): the app is already installed —
    hide EVERY PWA/app-download affordance (nav, hero, footer, cards)
    so they never show a dead end */
+/* Myket build: hide every non-Myket payment/deposit surface (store policy) */
+.ibots-myket .myket-hide { display: none !important; }
+
 .ibots-apk a[href="/download"],
 .ibots-apk a[href^="/download/"],
 .ibots-apk .hero-cta-row a[href="/download"],
