@@ -3,7 +3,7 @@
    Offline caching, background sync, and trading signal push notifications
    ========================================================================== */
 
-const CACHE_NAME = 'ibots-pwa-v2.5.3';
+const CACHE_NAME = 'ibots-pwa-v2.5.4';
 const STATIC_ASSETS = [
   '/',
   '/manifest.json',
@@ -59,6 +59,21 @@ self.addEventListener('fetch', (event) => {
           headers: { 'Content-Type': 'application/json' }
         });
       })
+    );
+    return;
+  }
+
+  // Navigation requests: NETWORK FIRST — never serve a stale cached page
+  // (fallback to cache only when truly offline). Ensures updates land on 1st open.
+  if (event.request.mode === 'navigate' || requestUrl.mode === 'navigate') {
+    event.respondWith(
+      fetch(event.request).then((networkResponse) => {
+        if (networkResponse && networkResponse.status === 200) {
+          const clone = networkResponse.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
+        }
+        return networkResponse;
+      }).catch(() => caches.match(event.request).then((c) => c || caches.match('/')))
     );
     return;
   }

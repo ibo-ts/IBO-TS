@@ -506,9 +506,11 @@ td .sym-logo {
 }
 
 /* APK build (UA "IBO-TS-App"): the app is already installed —
-   hide PWA/app-download affordances so they never show a dead end */
+   hide EVERY PWA/app-download affordance (nav, hero, footer, cards)
+   so they never show a dead end */
+.ibots-apk a[href="/download"],
+.ibots-apk a[href^="/download/"],
 .ibots-apk .hero-cta-row a[href="/download"],
-.ibots-apk a[href="/download/ibo-ts-trader.apk"],
 .ibots-apk #pwaInstallBtn {
   display: none !important;
 }

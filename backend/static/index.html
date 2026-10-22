@@ -40,7 +40,7 @@
 
   <!-- Stylesheets & Bootstrap Icons -->
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-  <link rel="stylesheet" href="/static/css/style.css">
+  <link rel="stylesheet" href="/static/css/style.css?v=20261022a">
 
   <!-- Google Identity Services SDK -->
   <script src="https://accounts.google.com/gsi/client" async defer></script>
@@ -126,12 +126,12 @@
       </a>
 
       <nav class="main-nav">
-        <a href="#pnl-performance" class="nav-link">کارنامه و عملکرد</a>
-        <a href="#pricing" class="nav-link">پلن‌های اشتراک</a>
-        <a href="#why-us" class="nav-link">چرا IBO-TS؟</a>
-        <a href="#about" class="nav-link">درباره ما</a>
-        <a href="#faq" class="nav-link">سوالات متداول</a>
-        <a href="#contact" class="nav-link">ارتباط با پشتیبانی</a>
+        <a href="/performance" class="nav-link">کارنامه و عملکرد</a>
+        <a href="/signals" class="nav-link">سیگنال‌ها</a>
+        <a href="/pricing" class="nav-link">پلن‌های اشتراک</a>
+        <a href="/features" class="nav-link">امکانات</a>
+        <a href="/faq" class="nav-link">سوالات متداول</a>
+        <a href="/support" class="nav-link">پشتیبانی</a>
       </nav>
 
       <div class="header-actions">
@@ -221,10 +221,10 @@
           </p>
 
           <div class="hero-cta-row">
-            <a href="#pricing" class="btn btn-emerald btn-lg">
+            <a href="/pricing" class="btn btn-emerald btn-lg">
               <i class="bi bi-lightning-charge-fill"></i> فعال‌سازی و خرید اشتراک
             </a>
-            <a href="#pnl-performance" class="btn btn-primary btn-lg">
+            <a href="/performance" class="btn btn-primary btn-lg">
               <i class="bi bi-graph-up-arrow"></i> کارنامه و چارت‌های PnL
             </a>
             <a href="/download" class="btn btn-amber btn-lg">
@@ -562,7 +562,7 @@
           طبق سیاست شفافیت ما، در این حالت <b>داده‌ی نمایشی و نمونه‌ساز</b> جایگزین واقعیت نمی‌شود؛
           داشبورد یا واقعاً باز است یا صادقانه قفل.
         </p>
-        <a href="#pricing" class="btn btn-emerald btn-lg"><i class="bi bi-gem"></i> مشاهده و خرید پلن اشتراک</a>
+        <a href="/pricing" class="btn btn-emerald btn-lg"><i class="bi bi-gem"></i> مشاهده و خرید پلن اشتراک</a>
 
         <div style="max-width:720px; margin:2rem auto 0; text-align:right; background:var(--canvas-subtle); border:1.5px solid var(--border-light); border-radius:16px; padding:1.25rem 1.4rem;">
           <h4 style="font-size:.98rem; font-weight:900; margin-bottom:.6rem;"><i class="bi bi-list-ol"></i> مسیر شما بعد از فعال‌سازی (۴ گام واقعی)</h4>
@@ -777,10 +777,10 @@
         <div>
           <h4 class="footer-col-title">قوانین و امنیت</h4>
           <ul class="footer-links-list">
-            <li><a href="#about">حریم خصوصی داده‌ها</a></li>
-            <li><a href="#about">استاندارد رمزنگاری AES-256</a></li>
-            <li><a href="#faq">پرسش‌های متداول</a></li>
-            <li><a href="#contact">ارتباط با ما</a></li>
+            <li><a href="/privacy">حریم خصوصی داده‌ها</a></li>
+            <li><a href="/terms">استاندارد رمزنگاری AES-256</a></li>
+            <li><a href="/faq">پرسش‌های متداول</a></li>
+            <li><a href="/support">ارتباط با ما</a></li>
           </ul>
         </div>
 
@@ -969,7 +969,7 @@
 
   <!-- Scripts -->
   <script src="/static/vendor/chart.umd.min.js"></script>
-  <script src="/static/js/app.js?v=20261021e2"></script>
+  <script src="/static/js/app.js?v=20261022a"></script>
   <script>
     // Copy wallet helper
     function copyWalletAddress() {

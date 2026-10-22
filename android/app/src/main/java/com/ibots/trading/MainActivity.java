@@ -34,7 +34,10 @@ public class MainActivity extends Activity {
     private RelativeLayout offlineView;
 
     private static final String TARGET_URL = "https://ibo-ts.com";
+    private static final String MIRROR_URL = "https://landing.ibo-ts.com";
     private static final String ERROR_URL  = "file:///android_asset/ibo_error.html";
+
+    private boolean mirrorTried = false;
 
     @SuppressLint("SetJavaScriptEnabled")
     @Override
@@ -80,6 +83,7 @@ public class MainActivity extends Activity {
         errWv.setLayoutParams(ewLp);
         WebSettings ews = errWv.getSettings();
         ews.setJavaScriptEnabled(true);
+        errWv.addJavascriptInterface(new ErrBridge(), "IboApp");
         errWebView.addView(errWv);
         errWv.loadUrl(ERROR_URL);
         offlineView.addView(errWebView);
@@ -166,16 +170,33 @@ public class MainActivity extends Activity {
         @Override
         public void onPageFinished(WebView view, String url) {
             super.onPageFinished(view, url);
+            // Real page loaded — make sure the offline template is hidden
+            if (offlineView.getVisibility() == View.VISIBLE) {
+                offlineView.setVisibility(View.GONE);
+                webView.setVisibility(View.VISIBLE);
+            }
         }
 
         @Override
         public void onReceivedError(WebView view, WebResourceRequest req,
                                     WebResourceError err) {
-            // Show branded error template only for main frame failures
-            if (req.isForMainFrame()) {
+            // Main-frame failure only
+            if (!req.isForMainFrame()) return;
+
+            // Auto-fallback: if the primary host fails, silently retry the mirror
+            // (landing.ibo-ts.com). Only once, only for the primary host.
+            String cur = req.getUrl() != null ? req.getUrl().toString() : "";
+            if (!mirrorTried && (cur.startsWith("https://ibo-ts.com") || cur.equals("about:blank"))) {
+                mirrorTried = true;
+                view.loadUrl(MIRROR_URL);
+                return;
+            }
+
+            // Otherwise show the branded error template
+            runOnUiThread(() -> {
                 webView.setVisibility(View.GONE);
                 offlineView.setVisibility(View.VISIBLE);
-            }
+            });
         }
     }
 
@@ -194,6 +215,19 @@ public class MainActivity extends Activity {
         }
     }
 
+    // ── Error-page bridge: "تلاش مجدد" reloads the page actually in use ──
+    private class ErrBridge {
+        @android.webkit.JavascriptInterface
+        public void retry() {
+            runOnUiThread(() -> {
+                offlineView.setVisibility(View.GONE);
+                webView.setVisibility(View.VISIBLE);
+                String url = webView.getUrl();
+                webView.loadUrl(url != null ? url : TARGET_URL);
+            });
+        }
+    }
+
     // ── Back button ──────────────────────────────────────────
     @Override
     public boolean onKeyDown(int keyCode, KeyEvent event) {
@@ -201,7 +235,8 @@ public class MainActivity extends Activity {
             if (offlineView.getVisibility() == View.VISIBLE) {
                 offlineView.setVisibility(View.GONE);
                 webView.setVisibility(View.VISIBLE);
-                webView.loadUrl(TARGET_URL);
+                String url = webView.getUrl();
+                webView.loadUrl(url != null ? url : TARGET_URL);
                 return true;
             }
             if (webView.canGoBack()) {

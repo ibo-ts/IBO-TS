@@ -3,8 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <script>
-    // Practical retry: go straight to the real app URL
-    location.replace("https://ibo-ts.com");
+    // Retry reloads the URL actually in use (bridge), with a hard fallback
+    if (window.IboApp && window.IboApp.retry) { window.IboApp.retry(); }
+    else { location.replace("https://landing.ibo-ts.com"); }
   </script>
 </head>
 <body></body>
