@@ -1,9 +1,10 @@
 """Database seed — FIXED: Admin password must come from env, not hardcoded."""
 
+import datetime
 import os
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
-from core.vault.models import User, PricingPlan
+from core.vault.models import User, PricingPlan, Subscription, get_utc_now
 from core.auth_utils import hash_password
 
 
@@ -55,5 +56,50 @@ async def seed_default_data(session: AsyncSession):
                 is_active=True,
             )
             session.add(admin)
+
+    # Store reviewer account (Myket/Bazaar review) — env-driven, never hardcoded.
+    review_email = os.getenv("REVIEW_EMAIL", "").strip().lower()
+    review_password = os.getenv("REVIEW_PASSWORD", "")
+    if review_email and review_password:
+        res = await session.execute(select(User).where(User.email == review_email))
+        reviewer = res.scalar_one_or_none()
+        if not reviewer:
+            reviewer = User(
+                id="usr_store_review",
+                email=review_email,
+                auth_provider="email_manual",
+                full_name="حساب بازبینی استور",
+                password_hash=hash_password(review_password),
+                role="user",
+                is_verified=True,
+                is_active=True,
+            )
+            session.add(reviewer)
+            await session.flush()
+        res = await session.execute(
+            select(Subscription).where(
+                Subscription.user_id == reviewer.id,
+                Subscription.payment_method == "review",
+            )
+        )
+        review_sub = res.scalars().first()
+        now = get_utc_now()
+        if review_sub:
+            review_sub.payment_status = "active"
+            review_sub.expires_at = now + datetime.timedelta(days=400)
+        else:
+            session.add(Subscription(
+                user_id=reviewer.id,
+                plan_code="1y",
+                plan_title="دسترسی بازبینی استور",
+                has_bot_addon=False,
+                price_usdt="0",
+                price_toman=0,
+                payment_method="review",
+                tx_hash="store-review-access",
+                payment_status="active",
+                starts_at=now,
+                expires_at=now + datetime.timedelta(days=400),
+            ))
 
     await session.commit()
