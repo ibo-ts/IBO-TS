@@ -18,6 +18,37 @@ from api.routes.auth_routes import get_current_user
 
 router = APIRouter(prefix="/api/v1/subscriptions", tags=["Subscriptions & Payments"])
 
+
+def active_subscription_dependency_builder():
+    """FastAPI dependency: real dashboard/trading access requires an ACTIVE
+    subscription (fails closed). Admins bypass. 402 with SUBSCRIPTION_REQUIRED."""
+    async def require_active_subscription(
+        current_user: User = Depends(get_current_user),
+        db: AsyncSession = Depends(get_db),
+    ):
+        if getattr(current_user, "role", "") == "admin":
+            return current_user
+        now = get_utc_now()
+        result = await db.execute(
+            select(Subscription).where(and_(
+                Subscription.user_id == current_user.id,
+                Subscription.payment_status == "active",
+            )).order_by(Subscription.expires_at.desc())
+        )
+        for sub in result.scalars().all():
+            expires = ensure_aware(sub.expires_at)
+            if expires and expires > now:
+                return sub
+        raise HTTPException(
+            status_code=402,
+            detail={"error": "SUBSCRIPTION_REQUIRED",
+                    "message": "این بخش مخصوص دارندگان اشتراک فعال است."}
+        )
+    return require_active_subscription
+
+
+require_active_subscription = active_subscription_dependency_builder()
+
 OFFICIAL_DEPOSIT_WALLETS = {
     "USDT_TRC20": "TQa1Tzz3yre7CJE9D2QHioNtPy9hhFkepo",
     "USDT_BEP20": "0xc2dc78853861644e973Dc4602181fa20cccb7319",
@@ -64,6 +95,53 @@ async def get_subscription_plans(db: AsyncSession = Depends(get_db)):
         ],
         "deposit_wallets": OFFICIAL_DEPOSIT_WALLETS,
     }
+
+
+@router.get("/orders")
+async def get_my_orders(
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db)
+):
+    """Real payment/order history for the signed-in user — every status straight
+    from the subscriptions table (no synthesis, no placeholders)."""
+    result = await db.execute(
+        select(Subscription).where(Subscription.user_id == current_user.id)
+        .order_by(Subscription.created_at.desc())
+        .limit(100)
+    )
+    rows = result.scalars().all()
+    now = get_utc_now()
+    orders = []
+    for r in rows:
+        status = r.payment_status
+        if status in ("active", "completed"):
+            state = "success"
+            if r.expires_at and ensure_aware(r.expires_at) <= now:
+                state = "expired"
+        elif status == "pending":
+            state = "pending"
+        elif status in ("failed", "rejected"):
+            state = "failed"
+        elif status == "canceled":
+            state = "canceled"
+        else:
+            state = "expired" if r.expires_at and ensure_aware(r.expires_at) <= now else status
+        orders.append({
+            "id": r.id,
+            "plan_code": r.plan_code,
+            "plan_title": r.plan_title,
+            "bot_addon": bool(r.has_bot_addon),
+            "price_usdt": r.price_usdt,
+            "price_toman": r.price_toman,
+            "payment_method": r.payment_method,
+            "payment_status": r.payment_status,
+            "state": state,
+            "tx_hash": r.tx_hash,
+            "starts_at": r.starts_at.isoformat() if r.starts_at else None,
+            "expires_at": r.expires_at.isoformat() if r.expires_at else None,
+            "created_at": r.created_at.isoformat() if r.created_at else None,
+        })
+    return {"status": "success", "orders": orders}
 
 
 @router.get("/current")

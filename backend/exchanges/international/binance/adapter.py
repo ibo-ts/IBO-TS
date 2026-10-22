@@ -368,6 +368,24 @@ class BinanceExchange(BaseExchange):
             ))
         return res
 
+    async def fetch_max_leverage(self, symbol: str) -> Optional[int]:
+        """Exchange-allowed max initial leverage for a futures market (real API)."""
+        self.validate_market_support(MarketType.FUTURES)
+        self.validate_credentials()
+        client = await self.get_client()
+        binance_symbol = self.format_symbol(symbol, MarketType.FUTURES)
+
+        params = self._sign_params({"symbol": binance_symbol})
+        resp = await client.get(f"{self.futures_base_url}/fapi/v1/leverageBracket",
+                                params=params, headers=self._headers())
+        data = resp.json()
+        self._handle_error(data, resp.status_code)
+        if isinstance(data, list) and data:
+            brackets = data[0].get("brackets") or []
+            if brackets:
+                return int(float(brackets[0].get("initialLeverage", 0)) or 0)
+        return None
+
     async def set_leverage(self, symbol: str, leverage: int, margin_type: str = "cross") -> Dict[str, Any]:
         self.validate_market_support(MarketType.FUTURES)
         self.validate_credentials()

@@ -1,3 +1,4 @@
+from fastapi import Depends
 """OTC & Instant Swap Trading Endpoints for Iranian and OTC Desks."""
 
 from fastapi import APIRouter, HTTPException, Body
@@ -7,9 +8,15 @@ from core.models import (
     OrderResponse
 )
 from core.exceptions import ExchangeError
+from api.routes.auth_routes import get_current_user
+from api.routes.subscription_routes import require_active_subscription
 from exchanges.registry import create_exchange_instance
 
-router = APIRouter(prefix="/api/v1/trade/otc", tags=["OTC & Instant Swap Trading (Iranian Exchanges)"])
+router = APIRouter(prefix="/api/v1/trade/otc", tags=["OTC & Instant Swap Trading (Iranian Exchanges)"],
+    dependencies=[
+        Depends(get_current_user),
+        Depends(require_active_subscription),
+    ])
 
 
 @router.post("/quote", response_model=ApiResponse)

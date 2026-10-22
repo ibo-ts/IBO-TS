@@ -1,3 +1,4 @@
+from fastapi import Depends
 """Futures & Derivatives Trading Execution Full-Option Endpoints."""
 
 from fastapi import APIRouter, HTTPException, Body, Query
@@ -9,10 +10,16 @@ from core.models import (
     SetMarginModeRequest, ExchangeCredentials, OrderResponse,
     Position, FundingRate
 )
-from core.exceptions import ExchangeError, MarketNotSupportedError
+from core.exceptions import ExchangeError
+from api.routes.auth_routes import get_current_user
+from api.routes.subscription_routes import require_active_subscription, MarketNotSupportedError
 from exchanges.registry import create_exchange_instance
 
-router = APIRouter(prefix="/api/v1/trade/futures", tags=["Futures & Derivatives Trading"])
+router = APIRouter(prefix="/api/v1/trade/futures", tags=["Futures & Derivatives Trading"],
+    dependencies=[
+        Depends(get_current_user),
+        Depends(require_active_subscription),
+    ])
 
 
 class FetchFuturesOrderQuery(BaseModel):

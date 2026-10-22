@@ -369,6 +369,18 @@ class GateIOExchange(BaseExchange):
             ))
         return res
 
+    async def fetch_max_leverage(self, symbol: str) -> Optional[int]:
+        """Max leverage of the USDT futures contract (public endpoint, real data)."""
+        client = await self.get_client()
+        gate_symbol = self.format_symbol(symbol, MarketType.FUTURES)
+        resp = await client.get(f"{self.futures_base_url}/api/v4/futures/usdt/contracts/{gate_symbol}")
+        data = resp.json()
+        try:
+            lev = float(data.get("leverage_max", 0) or 0)
+            return int(lev) if lev > 0 else None
+        except (TypeError, ValueError, AttributeError):
+            return None
+
     async def set_leverage(self, symbol: str, leverage: int, margin_type: str = "cross") -> Dict[str, Any]:
         self.validate_market_support(MarketType.FUTURES)
         self.validate_credentials()

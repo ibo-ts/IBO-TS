@@ -8,6 +8,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from core.vault.database import get_db
 from core.vault.models import User, UserTradingSettings, get_utc_now
 from api.routes.auth_routes import get_current_user
+from api.routes.subscription_routes import require_active_subscription
 
 router = APIRouter(prefix="/api/v1/trading", tags=["Auto-Bot Trading & Risk Settings"])
 
@@ -33,6 +34,7 @@ class SetCapitalPctRequest(BaseModel):
 @router.get("/settings")
 async def get_trading_settings(
     current_user: User = Depends(get_current_user),
+    _sub = Depends(require_active_subscription),
     db: AsyncSession = Depends(get_db)
 ):
     """Retrieves the user's trading settings, capital allocation, and bot status."""
@@ -69,6 +71,7 @@ async def get_trading_settings(
 async def update_trading_settings(
     req: UpdateTradingSettingsRequest,
     current_user: User = Depends(get_current_user),
+    _sub = Depends(require_active_subscription),
     db: AsyncSession = Depends(get_db)
 ):
     """Updates capital allocation (1% to 100%), exchange choice, and bot status."""
@@ -116,6 +119,7 @@ async def update_trading_settings(
 async def toggle_bot_state(
     req: ToggleBotRequest,
     current_user: User = Depends(get_current_user),
+    _sub = Depends(require_active_subscription),
     db: AsyncSession = Depends(get_db)
 ):
     """Starts or stops the automated trader bot for the user's exchange."""
@@ -153,6 +157,7 @@ async def toggle_bot_state(
 async def set_capital_allocation(
     req: SetCapitalPctRequest,
     current_user: User = Depends(get_current_user),
+    _sub = Depends(require_active_subscription),
     db: AsyncSession = Depends(get_db)
 ):
     """Sets capital percentage per trade (1% to 100%). Default is 1%."""
@@ -188,6 +193,7 @@ async def set_capital_allocation(
 @router.post("/panic-close-all")
 async def panic_close_all_positions(
     current_user: User = Depends(get_current_user),
+    _sub = Depends(require_active_subscription),
     db: AsyncSession = Depends(get_db)
 ):
     """Emergency Panic Kill-Switch: Immediately halts the bot and commands all open positions to close."""

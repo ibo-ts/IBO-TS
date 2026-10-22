@@ -11,6 +11,7 @@ from core.vault.service import VaultService
 from core.vault.models import User
 from core.exceptions import ExchangeError
 from api.routes.auth_routes import get_current_user
+from api.routes.subscription_routes import require_active_subscription
 
 router = APIRouter(prefix="/api/v1/vault", tags=["Multi-Tenant Credential Vault"])
 
@@ -35,6 +36,7 @@ class UserSyncRequest(BaseModel):
 async def sync_user_profile(
     req: UserSyncRequest = Body(...),
     current_user: User = Depends(get_current_user),
+    _sub_ok = Depends(require_active_subscription),
     db: AsyncSession = Depends(get_db)
 ):
     """Create-or-update user record (Google SSO / Email sync). Each caller may
@@ -59,7 +61,8 @@ async def sync_user_profile(
 @router.post("/credentials", response_model=ApiResponse)
 async def save_exchange_credentials(
     req: SaveCredentialRequest = Body(...),
-    current_user: User = Depends(get_current_user),   # FIXED: auth required
+    current_user: User = Depends(get_current_user),
+    _sub_ok = Depends(require_active_subscription),   # FIXED: auth required
     db: AsyncSession = Depends(get_db)
 ):
     try:
@@ -80,7 +83,8 @@ async def save_exchange_credentials(
 
 @router.get("/credentials", response_model=ApiResponse)
 async def list_my_credentials(
-    current_user: User = Depends(get_current_user),   # FIXED: user can only see own creds
+    current_user: User = Depends(get_current_user),
+    _sub_ok = Depends(require_active_subscription),   # FIXED: user can only see own creds
     db: AsyncSession = Depends(get_db)
 ):
     try:
@@ -95,7 +99,8 @@ async def list_my_credentials(
 async def delete_exchange_credentials(
     exchange_id: str = Path(...),
     label: str = Query("Primary"),
-    current_user: User = Depends(get_current_user),   # FIXED: auth required
+    current_user: User = Depends(get_current_user),
+    _sub_ok = Depends(require_active_subscription),   # FIXED: auth required
     db: AsyncSession = Depends(get_db)
 ):
     try:
@@ -114,7 +119,8 @@ async def delete_exchange_credentials(
 async def verify_exchange_credentials(
     exchange_id: str = Path(...),
     label: str = Query("Primary"),
-    current_user: User = Depends(get_current_user),   # FIXED: auth required
+    current_user: User = Depends(get_current_user),
+    _sub_ok = Depends(require_active_subscription),   # FIXED: auth required
     db: AsyncSession = Depends(get_db)
 ):
     try:

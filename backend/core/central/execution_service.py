@@ -14,6 +14,102 @@ from exchanges.registry import create_exchange_instance
 class CentralExecutionService:
     """Dispatches trade commands originating from the central server to the appropriate exchange using user vault credentials."""
 
+    IRANIAN_EXCHANGES = {
+        "nobitex", "ramzinex", "bitpin", "abantether", "bit24", "arzplus",
+        "bitbarg", "okexchange", "rastin",
+    }
+
+    @classmethod
+    def is_iranian(cls, exchange_id: str) -> bool:
+        return (exchange_id or "").lower().strip() in cls.IRANIAN_EXCHANGES
+
+    @classmethod
+    def resolve_execution_market(cls, exchange_id: str, market_type: Optional[MarketType] = None) -> MarketType:
+        """Real routing policy:
+           - Iranian exchanges => SPOT only (spot markets have no futures there).
+           - International exchanges => FUTURES."""
+        if market_type == MarketType.SPOT and not cls.is_iranian(exchange_id):
+            # spot is still allowed on international exchanges for manual ops
+            return market_type
+        if cls.is_iranian(exchange_id):
+            return MarketType.SPOT
+        return market_type or MarketType.FUTURES
+
+    @staticmethod
+    async def resolve_entry_leverage(
+        exchange_instance,
+        symbol: str,
+        requested: Optional[int] = None
+    ) -> Optional[int]:
+        """Entry policy for FUTURES orders:
+           leverage = HALF of the exchange's max allowed leverage for that exact market
+           (200x max => 100x, 75x max => 37x). An explicit requested value is clamped
+           to the allowed max and then cut in half, so auto-trades never outrun the policy."""
+        allowed_max = None
+        getter = getattr(exchange_instance, "fetch_max_leverage", None)
+        if callable(getter):
+            try:
+                allowed_max = await getter(symbol)
+            except Exception:
+                allowed_max = None
+        if requested is None:
+            if allowed_max and int(allowed_max) > 1:
+                return max(1, int(allowed_max) // 2)
+            return 10  # conservative default while allowed max is unknown
+        lev = max(1, int(requested))
+        if allowed_max and int(allowed_max) >= 1:
+            lev = min(lev, int(allowed_max))
+            lev = max(1, lev // 2)
+        return lev
+
+    @staticmethod
+    async def prepare_iranian_spot_account(
+        session: AsyncSession,
+        user_id: str,
+        exchange_id: str,
+        label: str = "Primary"
+    ) -> Dict[str, Any]:
+        """Iranian-exchange start policy: BEFORE the bot starts trading, convert all
+        free non-USDT assets to USDT (real market sells, skip dust). Idempotent-safe:
+        subsequent calls are no-ops when nothing is left to convert."""
+        results = {"exchange": exchange_id, "conversions": [], "skipped": [], "status": "ok"}
+        creds = await VaultService.get_decrypted_credentials(session, user_id, exchange_id, label)
+        ex = create_exchange_instance(exchange_id, credentials=creds)
+        async with ex:
+            bal = await ex.fetch_balance(market_type=MarketType.SPOT)
+            free = (bal.balances or {}).get("free", {}) if hasattr(bal, "balances") else {}
+            for asset, amount in (free or {}).items():
+                asset = (asset or "").upper()
+                try:
+                    amt = float(amount or 0)
+                except Exception:
+                    amt = 0.0
+                if asset == "USDT" or amt <= 0:
+                    continue
+                # skip tiny dust (<0.5$ equivalent is unknowable without pricing; use 0.01 coin floor as prudence)
+                if amt < 0.01:
+                    results["skipped"].append({"asset": asset, "amount": amt, "reason": "dust"})
+                    continue
+                symbol = f"{asset}USDT"
+                try:
+                    order = await CentralExecutionService.execute_user_order(
+                        session=session, user_id=user_id,
+                        exchange_id=exchange_id, symbol=symbol,
+                        side=OrderSide.SELL, quantity=amt,
+                        order_type=OrderType.MARKET,
+                        market_type=MarketType.SPOT,
+                        label=label,
+                    )
+                    results["conversions"].append({
+                        "asset": asset, "amount": amt, "order_id": order.order_id
+                    })
+                except Exception as ce:
+                    results["skipped"].append({"asset": asset, "amount": amt, "reason": str(ce)[:200]})
+        if not results["conversions"]:
+            results["status"] = "nothing_to_convert"
+        return results
+
+
     @staticmethod
     async def execute_user_order(
         session: AsyncSession,
@@ -29,9 +125,20 @@ class CentralExecutionService:
         label: str = "Primary"
     ) -> OrderResponse:
         """Executes a trade order for a specific user using their securely stored vault credentials."""
+        # ── Real execution routing policy ──────────────────────────────────
+        # • Iranian exchanges  → SPOT only (spot pairs; SELLs happen only for
+        #   closing/USDT-conversion, auto-signals execute as BUY only).
+        # • International      → FUTURES with entry leverage = half of that
+        #   market's allowed max (200x→100x, 75x→37x).
+        market_type = CentralExecutionService.resolve_execution_market(exchange_id, market_type)
         # Retrieve and decrypt credentials transparently
         creds = await VaultService.get_decrypted_credentials(session, user_id, exchange_id, label)
         ex = create_exchange_instance(exchange_id, credentials=creds)
+
+        if market_type == MarketType.FUTURES and ex.futures_supported:
+            leverage = await CentralExecutionService.resolve_entry_leverage(ex, symbol, leverage)
+        else:
+            leverage = None  # spot orders carry no leverage
 
         req = OrderRequest(
             exchange=exchange_id,

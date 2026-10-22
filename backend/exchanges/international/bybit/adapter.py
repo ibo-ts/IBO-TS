@@ -374,6 +374,24 @@ class BybitExchange(BaseExchange):
             ))
         return res
 
+    async def fetch_max_leverage(self, symbol: str) -> Optional[int]:
+        """Exchange-allowed max leverage for a futures market (v5 instruments-info)."""
+        self.validate_market_support(MarketType.FUTURES)
+        client = await self.get_client()
+        bybit_symbol = self.format_symbol(symbol, MarketType.FUTURES)
+
+        url = f"{self.default_base_url}/v5/market/instruments-info"
+        resp = await client.get(url, params={"category": "linear", "symbol": bybit_symbol})
+        data = resp.json()
+        result = (data.get("result") or {}).get("list") or []
+        if result:
+            lev = (result[0].get("leverageFilter") or {}).get("maxLeverage")
+            try:
+                return int(float(lev)) if lev else None
+            except (TypeError, ValueError):
+                return None
+        return None
+
     async def set_leverage(self, symbol: str, leverage: int, margin_type: str = "cross") -> Dict[str, Any]:
         self.validate_market_support(MarketType.FUTURES)
         self.validate_credentials()
