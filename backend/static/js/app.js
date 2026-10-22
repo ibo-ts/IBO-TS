@@ -84,6 +84,9 @@ async function fetchPricingPlans() {
 
 // ==================== INITIALIZATION ====================
 document.addEventListener('DOMContentLoaded', async () => {
+  // APK build detection (WebView UA "IBO-TS-App/…") — drives UI affordances
+  document.documentElement.classList.toggle(
+    'ibots-apk', /IBO-TS-App/i.test(navigator.userAgent || ''));
   initSplash();
   initAOS();
   checkAuth();
@@ -422,18 +425,35 @@ async function initTelegramLogin() {
     const h = await res.json();
     if (!h.enabled || !h.bot_username) { tgWidgetLoading = false; return; }
     const sec = document.getElementById('tgLoginSection');
+    const wrap = document.getElementById('tgLoginWrap');
     const box = document.getElementById('tgLoginWidget');
-    if (!sec || !box || box.childElementCount > 0) { tgWidgetLoading = false; return; }
+    if (!sec || !wrap || !box || box.childElementCount > 0) { tgWidgetLoading = false; return; }
     sec.style.display = 'block';
     const s = document.createElement('script');
     s.async = true;
     s.src = 'https://telegram.org/js/telegram-widget.js?22';
     s.setAttribute('data-telegram-login', String(h.bot_username).replace(/^@/, ''));
     s.setAttribute('data-size', 'large');
-    s.setAttribute('data-userpic', 'true');
+    s.setAttribute('data-userpic', 'false');
     s.setAttribute('data-radius', '10');
+    s.setAttribute('data-request-access', 'write');   // Telegram asks "allow messages" -> opens the bot chat automatically
     s.setAttribute('data-onauth', 'onTelegramAuth(user)');
     box.appendChild(s);
+    // Size the invisible widget iframe over the styled button so it covers it
+    const sizeIframe = () => {
+      const f = box.querySelector('iframe');
+      if (!f) return;
+      const w = wrap.clientWidth || 340, hh = wrap.clientHeight || 52;
+      const iw = f.offsetWidth || 270, ih = f.offsetHeight || 60;
+      const sc = Math.max(w / iw, hh / ih);
+      f.style.position = 'absolute';
+      f.style.left = '50%';
+      f.style.top = '50%';
+      f.style.transform = `translate(-50%, -50%) scale(${sc})`;
+    };
+    new MutationObserver(sizeIframe).observe(box, { childList: true, subtree: true, attributes: true, attributeFilter: ['width', 'height', 'style'] });
+    setTimeout(sizeIframe, 300);
+    setTimeout(sizeIframe, 1200);
   } catch (e) {
     console.warn('Telegram widget init:', e);
     tgWidgetLoading = false;
@@ -458,6 +478,7 @@ window.onTelegramAuth = async function (user) {
       checkAuth();
       showToast('ورود با تلگرام انجام شد. خوش آمدید!', 'success');
       showDashboardView();
+      showTelegramConnectGuide();
     } else {
       showToast(data.detail || 'ورود با تلگرام ناموفق بود.', 'error');
     }
@@ -465,6 +486,32 @@ window.onTelegramAuth = async function (user) {
     showToast('خطا در برقراری ارتباط با سرور احراز هویت تلگرام', 'error');
   }
 };
+
+// Guide: web-widget login does not guarantee the bot chat exists; show how to open it
+function showTelegramConnectGuide() {
+  const bot = (window.__IBO_BOT_USERNAME || 'IBOTradingSignalsBot').replace(/^@/, '');
+  let ov = document.getElementById('tgConnectGuide');
+  if (ov) { ov.classList.add('active'); return; }
+  ov = document.createElement('div');
+  ov.id = 'tgConnectGuide';
+  ov.className = 'modal-overlay active';
+  ov.innerHTML = `
+    <div class="modal-container-box" style="max-width:420px;">
+      <button class="modal-close-btn" onclick="document.getElementById('tgConnectGuide').remove()">&times;</button>
+      <div class="modal-head-center">
+        <h3 class="modal-head-title">اتصال به ربات تلگرام</h3>
+        <p class="modal-head-desc">حساب شما به IBO-TS متصل شد ✅<br>برای دریافت سیگنال‌ها و تاریخچه معاملات در تلگرام، ربات را باز کنید و <b>START</b> را بزنید.</p>
+      </div>
+      <a href="https://t.me/${bot}" class="btn btn-primary" style="width:100%; justify-content:center; text-decoration:none; margin-bottom:0.75rem;">
+        <i class="bi bi-telegram"></i> باز کردن ربات تلگرام
+      </a>
+      <p style="text-align:center; font-size:0.8rem; color:var(--text-muted); margin:0;">ارسال سیگنال‌ها فقط با اشتراک فعال انجام می‌شود.</p>
+    </div>`;
+  ov.addEventListener('click', function (e) {
+    if (e.target === ov) ov.remove();
+  });
+  document.body.appendChild(ov);
+}
 
 // Mini App: seamless one-tap login via signed initData when no session exists
 async function tryTelegramAutoLogin() {

@@ -784,9 +784,15 @@
           <p class="modal-head-desc">جهت دسترسی به داشبورد و سیگنال‌های انحصاری</p>
         </div>
 
-        <!-- Telegram Login Widget (injected by app.js after /telegram/health check) -->
+        <!-- Telegram Login: same google-signin-btn class => same exact size; the official widget (iframe) sits invisibly on top to capture clicks -->
         <div id="tgLoginSection" style="display: none; margin-bottom: 1rem;">
-          <div id="tgLoginWidget" style="display: flex; justify-content: center; min-height: 46px;"></div>
+          <div id="tgLoginWrap" style="position: relative;">
+            <button id="tgLoginBtnView" class="google-signin-btn" style="justify-content: center; gap: 0.85rem; pointer-events: none;" type="button">
+              <svg viewBox="0 0 24 24" class="google-icon-svg" aria-hidden="true"><path fill="#2AABEE" d="m21.9 4.3-3.1 14.7c-.24 1.02-.86 1.27-1.74.79l-4.82-3.55-2.32 2.24c-.26.26-.47.47-.96.47l.34-4.86 8.86-8.01c.38-.34.17-.53-.19-.19l-10.9 6.85-4.65-1.45c-1.01-.32-1.03-1 -.21-1.28l17.49-6.75c.84-.31 1.58.2 1.2.79z"/></svg>
+              <span>ورود با تلگرام</span>
+            </button>
+            <div id="tgLoginWidget" style="position: absolute; inset: 0; opacity: 0; overflow: hidden; z-index: 2;"></div>
+          </div>
         </div>
 
         <!-- Official Google Sign-In Button Container -->
@@ -936,7 +942,7 @@
 
   <!-- Scripts -->
   <script src="/static/vendor/chart.umd.min.js"></script>
-  <script src="/static/js/app.js?v=20261021c"></script>
+  <script src="/static/js/app.js?v=20261021d"></script>
   <script>
     // Copy wallet helper
     function copyWalletAddress() {
