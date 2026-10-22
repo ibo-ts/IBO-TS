@@ -35,11 +35,44 @@ async def lifespan(app: FastAPI):
     async with async_session() as session:
         await seed_default_data(session)
     import asyncio
+
+    # Always-on keepalive: GET our own PUBLIC Render URL every 4 min so the
+    # free instance never idle-spins. A sleeping instance drops the in-container
+    # cloudflared tunnel and every visitor sees Cloudflare error 1033 — nothing
+    # outside can wake it through that path. Ping goes out via the public edge,
+    # which resets the idle timer. Set RENDER_SELF_PING_URL="" to disable
+    # (e.g. codespace-primary failover windows).
+    self_ping_url = os.getenv("RENDER_SELF_PING_URL",
+                              "https://ibo-ts.onrender.com/api/v1/telegram/health")
+    self_ping_interval = int(os.getenv("RENDER_SELF_PING_INTERVAL", "240"))
+    ping_task = None
+    if self_ping_url:
+        async def _self_ping():
+            await asyncio.sleep(30)
+            failures = 0
+            import httpx
+            while True:
+                try:
+                    async with httpx.AsyncClient(timeout=60.0) as client:
+                        r = await client.get(self_ping_url)
+                    ok = r.status_code == 200
+                except Exception as e:  # noqa: BLE001
+                    ok = False
+                    failures += 1
+                    if failures % 5 == 1:
+                        print(f"[self-ping] failed: {e}", flush=True)
+                if ok:
+                    failures = 0
+                await asyncio.sleep(self_ping_interval)
+        ping_task = asyncio.create_task(_self_ping())
+
     from core.telegram_notifier import run_forever as telegram_run_forever
     tg_task = asyncio.create_task(telegram_run_forever())
     try:
         yield
     finally:
+        if ping_task:
+            ping_task.cancel()
         tg_task.cancel()
 
 
