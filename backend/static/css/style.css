@@ -510,6 +510,9 @@ td .sym-logo {
    so they never show a dead end */
 /* Myket build: hide every non-Myket payment/deposit surface (store policy) */
 .ibots-myket .myket-hide { display: none !important; }
+.myket-only { display: none; }
+.ibots-myket .myket-only { display: block; }
+.ibots-myket .usdt-only { display: none !important; }
 
 .ibots-apk a[href="/download"],
 .ibots-apk a[href^="/download/"],

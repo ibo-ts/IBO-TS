@@ -41,9 +41,12 @@
       <span>قیمت‌ها مستقیماً از سرور؛ هیچ عددی این‌جا دستی نمی‌نویسیم</span>
     </div>
     <h1 class="hero-heading">اشتراک خود را <span class="hero-gradient-text">چند دقیقه‌ای</span> فعال کنید</h1>
-    <p class="hero-description" style="max-width:720px; margin:0 auto;">
+    <p class="hero-description usdt-only" style="max-width:720px; margin:0 auto;">
       پلن را انتخاب کنید، به آدرس رسمی USDT واریز کنید و TxHash را ثبت نمایید؛ سیستم تراکنش را
       در بلاک‌چین بررسی می‌کند و اشتراک فوراً فعال می‌شود. تاریخچه سفارش‌هایتان همیشه در همین صفحه است.
+    </p>
+    <p class="hero-description myket-only" style="max-width:720px; margin:0 auto;">
+      پلن را انتخاب کنید و پرداخت را به‌صورت امن از درگاه رسمی مایکت انجام دهید؛ اشتراک بلافاصله فعال می‌شود.
     </p>
   </div>
 </section>
@@ -97,7 +100,7 @@
   </div>
 </section>
 
-<section class="container" style="max-width:960px; padding-top:1.5rem; padding-bottom:3rem;">
+<section class="container myket-hide" style="max-width:960px; padding-top:1.5rem; padding-bottom:3rem;">
   <h2 class="section-title" style="text-align:center;">سفارش‌های من</h2>
   <p class="section-subtitle" style="text-align:center;">تاریخچه واقعی پرداخت‌ها از سرور: موفق، در انتظار بررسی، ناموفق یا منقضی.</p>
   <div style="background:#fff; border:1.5px solid var(--border-light); border-radius:18px; padding:1.2rem;">
@@ -125,7 +128,7 @@
 </section>
 
 <script src="/static/js/template.js?v=20261022a"></script>
-<script src="/static/js/purchase.js?v=20261022b"></script>
+<script src="/static/js/purchase.js?v=20261022c"></script>
 <script>
 (function () {
   const token = (function () { try { return localStorage.getItem('ibots_token'); } catch (e) { return null; } })();
@@ -167,15 +170,17 @@
         const toman = window.__iboUsdtRate ? Math.round(p.base_price_usdt * window.__iboUsdtRate) : p.base_price_toman;
         return '<div class="plan-card' + pop + '">' + fb +
           '<h3 style="font-weight:900; font-size:1.05rem; margin-bottom:.35rem;">' + p.title_fa + '</h3>' +
-          '<div class="plan-price">' + disc + money(p.base_price_usdt, 'usdt') + '<br><small>' + money(toman, 'toman') + '</small></div>' +
+          '<div class="plan-price usdt-only">' + disc + money(p.base_price_usdt, 'usdt') + '<br><small>' + money(toman, 'toman') + '</small></div>' +
+          '<div class="myket-only" style="font-weight:900; color:var(--brand-indigo); margin:.45rem 0;"><span class="mk-price" data-sku="ibo_plan_' + p.code + '">در حال دریافت قیمت از مایکت…</span></div>' +
           '<ul class="plan-features">' +
             '<li>دسترسی کامل به سیگنال‌های زنده</li>' +
             '<li>مدت ' + p.duration_days + ' روز اعتبار</li>' +
-            (p.bot_addon_price_usdt > 0 ? '<li>افزونه ربات معامله‌گر: ' + money(p.bot_addon_price_usdt, 'usdt') + '</li>' : '') +
+            (p.bot_addon_price_usdt > 0 ? '<li class="usdt-only">افزونه ربات معامله‌گر: ' + money(p.bot_addon_price_usdt, 'usdt') + '</li>' : '') +
           '</ul>' +
           '<button class="btn btn-emerald" style="width:100%; justify-content:center; cursor:pointer;" onclick="openBuyPopup && openBuyPopup(\'' + p.code + '\', false)">انتخاب و پرداخت</button>' +
         '</div>';
       }).join('');
+      if (window.iboRequestMyketPrices) window.iboRequestMyketPrices();
     } catch (e) {
       grid.innerHTML = '<div class="span2" style="grid-column:1/-1; text-align:center; color:#E11D48;">دریافت پلن‌ها ممکن نشد؛ چند لحظه بعد دوباره امتحان کنید.</div>';
     }

@@ -62,6 +62,7 @@
     return m ? { code: m[1], addon: !!m[2] } : null;
   };
   let storePrice = '';
+  const myketPrices = {};
 
   /* ── toast (standalone; parallels app.js showToast visuals) ── */
   function toast(msg, kind) {
@@ -137,9 +138,16 @@
   }
 
   function totalsRefresh() {
-    const u = usdtTotal();
-    document.getElementById('pumUsdt').textContent = usdtF(u);
-    document.getElementById('pumToman').textContent = '≈ ' + fmtToman(tomanOf(u));
+    const usd = document.getElementById('pumUsdt');
+    const rial = document.getElementById('pumToman');
+    if (IN_MYKET_APP) {
+      usd.textContent = storePrice || '—';
+      rial.textContent = storePrice ? 'قیمت رسمی درگاه مایکت' : 'قیمت نهایی در پنجره پرداخت مایکت نمایش داده می‌شود';
+    } else {
+      const u = usdtTotal();
+      usd.textContent = usdtF(u);
+      rial.textContent = '≈ ' + fmtToman(tomanOf(u));
+    }
     const warn = document.getElementById('pumAddonNote');
     if (warn) warn.textContent = S.addon ? 'شامل افزونه ربات: +' + usdtF(S.plan.bot_addon_price_usdt) : '';
   }
@@ -389,20 +397,39 @@
     setPlanByCode(code);
     if (!S.plan) { toast('پلن موردنظر یافت نشد؛ دوباره تلاش کنید.', 'error'); return; }
     S.addon = !!botAddon;
+    open();            // builds the modal DOM on first use
     paintPlan();
     setStep1();
-    open();
     await ensureRate();
     totalsRefresh();
   };
 
   /* ── native Myket callbacks (native bridge → JS) ── */
   window.onMyketProduct = function (info) {
-    if (!info || !info.ok || !S.plan) return;
-    if (info.productId !== skuFor(S.plan.code, S.addon)) return;
-    storePrice = info.price || '';
-    const el = document.getElementById('pumStorePrice');
-    if (el && storePrice) el.textContent = 'قیمت درگاه مایکت: ' + storePrice;
+    if (!info || !info.productId) return;
+    const sku = info.productId;
+    const cardPrice = document.querySelector('.mk-price[data-sku="' + sku + '"]');
+    if (info.ok && info.price) {
+      myketPrices[sku] = info.price;
+      if (cardPrice) cardPrice.textContent = 'قیمت مایکت: ' + info.price;
+    } else if (cardPrice && !myketPrices[sku]) {
+      cardPrice.textContent = 'قیمت نهایی در پنجره پرداخت مایکت نمایش داده می‌شود';
+    }
+    if (!S.plan) return;
+    if (sku === skuFor(S.plan.code, S.addon)) {
+      storePrice = info.ok ? (info.price || '') : '';
+      const el = document.getElementById('pumStorePrice');
+      if (el) el.textContent = storePrice ? 'قیمت درگاه مایکت: ' + storePrice : '';
+      totalsRefresh();
+    }
+  };
+
+  window.iboRequestMyketPrices = async function () {
+    if (!IN_MYKET_APP) return;
+    await ensureData();
+    (S.plans || []).forEach(function (p) {
+      try { IboApp.getMyketProduct(skuFor(p.code, false)); } catch (e) {}
+    });
   };
 
   window.onMyketPurchaseResult = function (res) {
