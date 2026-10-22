@@ -188,7 +188,7 @@
     const item = function (n, center) {
       const a = document.createElement('a');
       if (!center && !n) return a;
-      a.href = typeof n === 'object' ? n.href : '#';
+      a.href = (n && typeof n === 'object') ? n.href : '#';
       a.className = center ? 'tpl-dock-item tpl-dock-center' : 'tpl-dock-item';
       if (center) {
         a.setAttribute('aria-label', 'خانه');

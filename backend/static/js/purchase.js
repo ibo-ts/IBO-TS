@@ -149,7 +149,7 @@
       rial.textContent = '≈ ' + fmtToman(tomanOf(u));
     }
     const warn = document.getElementById('pumAddonNote');
-    if (warn) warn.textContent = S.addon ? 'شامل افزونه ربات: +' + usdtF(S.plan.bot_addon_price_usdt) : '';
+    if (warn) warn.textContent = S.addon ? (IN_MYKET_APP ? 'قیمت نسخه با ربات در درگاه مایکت نمایش داده می‌شود' : 'شامل افزونه ربات: +' + usdtF(S.plan.bot_addon_price_usdt)) : '';
   }
 
   function addonPills() {
@@ -158,7 +158,7 @@
         '<div style="font-size:.8rem;font-weight:800;color:#0F172A;margin-bottom:.4rem;">افزودن ربات معامله‌گر خودکار؟</div>' +
         '<div style="display:flex;gap:.6rem;">' +
           '<button id="pumAddonNo"  style="flex:1;padding:.7rem;border-radius:12px;border:1.5px solid #E2E8F0;background:#fff;font-weight:800;cursor:pointer;">خیر — فقط سیگنال</button>' +
-          '<button id="pumAddonYes" style="flex:1;padding:.7rem;border-radius:12px;border:1.5px solid #E2E8F0;background:#fff;font-weight:800;cursor:pointer;">بله (+$' + (S.plan.bot_addon_price_usdt || 0) + ')</button>' +
+          '<button id="pumAddonYes" style="flex:1;padding:.7rem;border-radius:12px;border:1.5px solid #E2E8F0;background:#fff;font-weight:800;cursor:pointer;">' + (IN_MYKET_APP ? 'بله (با ربات معامله‌گر)' : 'بله (+$' + (S.plan.bot_addon_price_usdt || 0) + ')') + '</button>' +
         '</div>' +
         '<div id="pumAddonNote" style="font-size:.72rem;color:#4F46E5;margin-top:.45rem;font-weight:700;"></div>' +
       '</div>';
@@ -175,8 +175,7 @@
         '</div>' +
         '<button class="pum-method" data-m="myket" style="display:flex;align-items:center;gap:.9rem;padding:1rem;border-radius:14px;border:1.5px solid #E2E8F0;background:#fff;cursor:pointer;text-align:start;">' +
           LOGO.myket + '<span><b style="display:block;">پرداخت امن با درگاه مایکت</b>' +
-          '<small style="color:#64748B;">خرید درون‌برنامه‌ای رسمی — همین صفحه</small></span></button>' +
-        '<div id="pumStorePrice" style="font-size:.78rem;color:#4F46E5;font-weight:800;margin-top:.5rem;"></div>';
+          '<small style="color:#64748B;">خرید درون‌برنامه‌ای رسمی — همین صفحه</small></span></button>';
     } else {
       methods =
         '<button class="pum-method" data-m="bazaar" style="display:flex;align-items:center;gap:.9rem;padding:1rem;border-radius:14px;border:1.5px solid #E2E8F0;background:#fff;cursor:pointer;text-align:start;">' +
