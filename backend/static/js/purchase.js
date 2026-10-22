@@ -201,10 +201,9 @@
   }
 
   function refreshStorePrice() {
+    storePrice = '';
     const el = document.getElementById('pumStorePrice');
-    if (!el) return;
-    if (storePrice) { el.textContent = 'قیمت درگاه مایکت: ' + storePrice; return; }
-    el.textContent = '';
+    if (el) el.textContent = '';
     try {
       if (window.IboApp && IboApp.getMyketProduct && S.plan) {
         IboApp.getMyketProduct(skuFor(S.plan.code, S.addon));
