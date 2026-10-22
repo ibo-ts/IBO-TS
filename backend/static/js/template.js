@@ -191,10 +191,9 @@
       a.href = (n && typeof n === 'object') ? n.href : '#';
       a.className = center ? 'tpl-dock-item tpl-dock-center' : 'tpl-dock-item';
       if (center) {
+        a.href = '/';
         a.setAttribute('aria-label', 'خانه');
-        a.innerHTML =
-          '<span class="tpl-dock-home"><i class="bi bi-house-door-fill" aria-hidden="true"></i></span>' +
-          '<b>خانه</b>';
+        a.innerHTML = '<i class="bi bi-house-door" aria-hidden="true"></i><b>خانه</b>';
         if (p === '/' || p === '/index.html') a.classList.add('tpl-active');
       } else {
         a.innerHTML = '<i class="bi ' + n.icon + '"></i><b>' + n.label + '</b>';
@@ -205,17 +204,17 @@
 
     if (apk) {
       // APK: no download slot (the app IS installed) — 4 items
-      dock.appendChild(item({ href: '/features', icon: 'bi-stars', label: 'امکانات' }));
-      dock.appendChild(item({ href: '/signals', icon: 'bi-broadcast-pin', label: 'سیگنال' }));
+      dock.appendChild(item({ href: '/features', icon: 'bi-grid-1x2', label: 'امکانات' }));
+      dock.appendChild(item({ href: '/signals', icon: 'bi-activity', label: 'سیگنال' }));
       dock.appendChild(item(null, true)); // HOME — centered absolutely
-      dock.appendChild(item({ href: '/pricing', icon: 'bi-gem', label: 'تعرفه' }));
+      dock.appendChild(item({ href: '/pricing', icon: 'bi-tag', label: 'تعرفه' }));
       dock.appendChild(item(null));       // spacer keeps spacing even
     } else {
-      dock.appendChild(item({ href: '/features', icon: 'bi-stars', label: 'امکانات' }));
-      dock.appendChild(item({ href: '/signals', icon: 'bi-broadcast-pin', label: 'سیگنال' }));
+      dock.appendChild(item({ href: '/features', icon: 'bi-grid-1x2', label: 'امکانات' }));
+      dock.appendChild(item({ href: '/signals', icon: 'bi-activity', label: 'سیگنال' }));
       dock.appendChild(item(null, true)); // HOME
-      dock.appendChild(item({ href: '/pricing', icon: 'bi-gem', label: 'تعرفه' }));
-      dock.appendChild(item({ href: '/download', icon: 'bi-android2', label: 'اپلیکیشن' }));
+      dock.appendChild(item({ href: '/pricing', icon: 'bi-tag', label: 'تعرفه' }));
+      dock.appendChild(item({ href: '/download', icon: 'bi-phone', label: 'اپلیکیشن' }));
     }
 
     wrap.appendChild(dock);

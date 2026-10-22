@@ -3,67 +3,37 @@
    raised center HOME tile (absolute-centered) + equal side slots, glass white. */
 
 /* ─────────────── bottom dock ─────────────── */
+/* Flat, monochrome, uniform slots — no raised tile, no gradients, no motion. */
 .tpl-dock-fixed { position: fixed; inset-inline: 0; bottom: 0; z-index: 1200;
   display: flex; justify-content: center; padding: 0 12px;
   padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px));
   pointer-events: none; }
 
-.tpl-dock { pointer-events: auto; position: relative; max-width: 560px; width: 100%;
-  background: rgba(255, 255, 255, 0.92);
-  backdrop-filter: blur(24px) saturate(1.35); -webkit-backdrop-filter: blur(24px) saturate(1.35);
-  border: 1.5px solid rgba(226, 232, 240, 0.9);
-  border-radius: 22px;
-  box-shadow: 0 12px 34px -8px rgba(79, 70, 229, 0.18), 0 22px 28px -8px rgba(0, 0, 0, 0.08);
-  display: flex; align-items: end; justify-content: space-between;
-  padding: 0.4rem 0.55rem 0.5rem; }
-.tpl-dock::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 3px;
-  background: linear-gradient(90deg,#4F46E5,#3B82F6,#10B981,#F59E0B,#EC4899,#4F46E5);
-  background-size: 300% 100%; border-top-left-radius: 22px; border-top-right-radius: 22px;
-  animation: tplSlowGradient 10s ease infinite; }
-@keyframes tplSlowGradient { 0%,100% { background-position: 0% 0; } 50% { background-position: 100% 0; } }
+.tpl-dock { pointer-events: auto; max-width: 560px; width: 100%;
+  background: rgba(255, 255, 255, 0.97);
+  backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+  border: 1px solid #E6EAF2;
+  border-radius: 18px;
+  box-shadow: 0 10px 28px -14px rgba(15, 23, 42, 0.28);
+  display: flex; align-items: stretch; justify-content: space-between;
+  padding: 0.3rem 0.35rem; }
 
-.tpl-dock-item { position: relative; flex: 1; display: flex; flex-direction: column;
-  align-items: center; gap: 3px; padding: 0.5rem 0.3rem; border-radius: 14px; text-decoration: none; }
+.tpl-dock-item { flex: 1; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 2px;
+  padding: 0.45rem 0.2rem; border-radius: 12px; text-decoration: none;
+  -webkit-tap-highlight-color: transparent; }
 .tpl-dock-item[aria-hidden] { visibility: hidden; }
-.tpl-dock-item i { font-size: 1.3rem; color: #64748B;
-  transition: transform .25s cubic-bezier(.34,1.56,.64,1), color .2s; }
-.tpl-dock-item b { font-size: 0.62rem; font-weight: 800; color: #64748B; letter-spacing: .2px; }
-.tpl-dock-item:hover i { transform: translateY(-2px) scale(1.1); color: #4F46E5; }
-.tpl-dock-item:hover b { color: #4F46E5; }
-
-.tpl-dock-item.tpl-active { background: linear-gradient(180deg, rgba(79,70,229,.08), rgba(79,70,229,.02));
-  box-shadow: inset 0 0 0 1px rgba(79,70,229,.14); }
-.tpl-dock-item.tpl-active i { color: #4F46E5; animation: tplDance 2.6s ease-in-out infinite; }
-.tpl-dock-item.tpl-active b { color: #4F46E5; }
-@keyframes tplDance { 0%,100% { transform: translateY(0) scale(1); }
-  30% { transform: translateY(-3px) scale(1.12) rotate(-6deg); }
-  60% { transform: translateY(-1px) scale(1.08) rotate(6deg); } }
-
-/* Center HOME tile: absolutely centered => stays in the middle regardless of
-   how many side slots exist (5 on web, 4 inside APK). */
-.tpl-dock-center { flex: 0 0 4.6rem; position: relative; margin: -1.35rem 0 0;
-  transform: translateY(-0.35rem); }
-.tpl-dock-home { width: 3.2rem; height: 3.2rem; border-radius: 999px; position: relative;
-  display: flex; align-items: center; justify-content: center;
-  background: linear-gradient(135deg, #4F46E5, #2563EB 55%, #10B981);
-  box-shadow: 0 10px 24px -6px rgba(79,70,229,.6), inset 0 0 0 2px rgba(255,255,255,.35); }
-.tpl-dock-home i { font-size: 1.45rem; color: #FFFFFF; filter: drop-shadow(0 1px 2px rgba(0,0,0,.25));
-  transition: transform .25s cubic-bezier(.34,1.56,.64,1); }
-.tpl-dock-center.tpl-active .tpl-dock-home,
-.tpl-dock-home:hover .tpl-dock-home { transform: scale(1.04); }
-.tpl-dock-home::before { content: ""; position: absolute; inset: -6px; border-radius: 999px;
-  border: 2px solid rgba(79,70,229,.4); animation: tplRing 2.4s ease-out infinite; }
-@keyframes tplRing { 0% { transform: scale(.9); opacity: .85; } 100% { transform: scale(1.3); opacity: 0; } }
-.tpl-dock-home:hover i { transform: translateY(-3px) scale(1.1); }
-.tpl-dock-center b { display: block; margin-top: -2.45rem; position: relative;
-  font-size: 0.62rem; font-weight: 900; color: #4F46E5; }
+.tpl-dock-item i { font-size: 1.22rem; color: #94A3B8; transition: color .18s ease; }
+.tpl-dock-item b { font-size: 0.6rem; font-weight: 700; color: #94A3B8; }
+.tpl-dock-item:hover { background: #F8FAFC; }
+.tpl-dock-item:hover i, .tpl-dock-item:hover b { color: #4F46E5; }
+.tpl-dock-item.tpl-active { background: #EEF2FF; }
+.tpl-dock-item.tpl-active i, .tpl-dock-item.tpl-active b { color: #4F46E5; }
 
 @media (max-width: 480px) {
-  .tpl-dock { max-width: 100%; padding: 0.35rem 0.4rem 0.42rem; }
-  .tpl-dock-item i { font-size: 1.18rem; }
-  .tpl-dock-item b { font-size: 0.55rem; }
-  .tpl-dock-home { width: 3rem; height: 3rem; }
-  .tpl-dock-center b { margin-top: -2.35rem; }
+  .tpl-dock { max-width: 100%; padding: 0.28rem 0.32rem; border-radius: 16px; }
+  .tpl-dock-item i { font-size: 1.16rem; }
+  .tpl-dock-item b { font-size: 0.56rem; }
 }
 
 /* ─────────────── mobile hamburger menu ─────────────── */

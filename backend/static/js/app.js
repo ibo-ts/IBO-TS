@@ -1260,7 +1260,7 @@ async function fetchSubscribedSignalsFeed() {
 async function fetchUserTradingSettings() {
   if (!state.token) return;
   try {
-    const res = await fetch('/api/v1/trading-settings/settings', {
+    const res = await fetch('/api/v1/trading/settings', {
       headers: { 'Authorization': `Bearer ${state.token}` }
     });
     if (res.ok) {
@@ -1281,7 +1281,7 @@ async function updateCapitalAllocation(pct) {
 
   if (!state.token) return;
   try {
-    await fetch('/api/v1/trading-settings/set-capital-pct', {
+    await fetch('/api/v1/trading/set-capital-pct', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -1297,7 +1297,7 @@ async function triggerPanicKillSwitch() {
   if (!confirm('آیا از توقف اضطراری و بستن تمامی پوزیشن‌های باز در ۱۸ صرافی اطمینان دارید؟')) return;
   showToast('در حال بستن تمامی پوزیشن‌ها...', 'info');
   try {
-    const res = await fetch('/api/v1/trading-settings/panic-close-all', {
+    const res = await fetch('/api/v1/trading/panic-close-all', {
       method: 'POST',
       headers: { 'Authorization': `Bearer ${state.token}` }
     });

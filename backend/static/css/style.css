@@ -134,13 +134,11 @@ body {
 .site-header::before {
   content: "";
   position: absolute;
-  top: 0; left: 0; right: 0;
-  height: 3px;
-  background: linear-gradient(90deg, #4F46E5, #3B82F6, #10B981, #F59E0B, #EC4899, #4F46E5);
-  background-size: 300% 100%;
-  border-top-left-radius: 20px;
-  border-top-right-radius: 20px;
-  animation: slowGradientShift 10s ease infinite;
+  top: 0; left: 22px; right: 22px;
+  height: 2px;
+  border-radius: 2px;
+  background: #4F46E5;
+  opacity: 0.18;
 }
 
 @keyframes slowGradientShift {
@@ -563,10 +561,9 @@ td .sym-logo {
   content: "";
   position: absolute;
   top: 0; left: 0; right: 0;
-  height: 4px;
-  background: linear-gradient(90deg, #4F46E5, #3B82F6, #10B981, #EC4899, #4F46E5);
-  background-size: 300% 100%;
-  animation: slowGradientShift 8s ease infinite;
+  height: 2px;
+  background: #4F46E5;
+  opacity: 0.2;
 }
 
 .terminal-header {
