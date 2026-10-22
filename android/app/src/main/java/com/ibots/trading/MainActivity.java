@@ -3,10 +3,14 @@ package com.ibots.trading;
 import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.content.Intent;
+import android.graphics.Color;
+import android.graphics.drawable.ColorDrawable;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
 import android.view.KeyEvent;
 import android.view.View;
+import android.view.WindowManager;
 import android.webkit.ConsoleMessage;
 import android.webkit.PermissionRequest;
 import android.webkit.WebChromeClient;
@@ -15,82 +19,72 @@ import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
-import android.widget.LinearLayout;
-import android.widget.ProgressBar;
 import android.widget.RelativeLayout;
-import android.widget.TextView;
 
+/**
+ * IBO-TS Trader — native WebView shell (production).
+ * - White system bars (status + navigation) as seamless continuation of the app frame
+ * - No visible browser-style progress line (a plain webview should stay invisible)
+ * - Branded built-in offline/error page (bundled asset, white template)
+ * - Cold-start white flash to match the web splash background
+ */
 public class MainActivity extends Activity {
 
-    private WebView     webView;
-    private ProgressBar progressBar;
-    private LinearLayout offlineView;
+    private WebView webView;
+    private RelativeLayout offlineView;
 
     private static final String TARGET_URL = "https://ibo-ts.com";
+    private static final String ERROR_URL  = "file:///android_asset/ibo_error.html";
 
     @SuppressLint("SetJavaScriptEnabled")
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-        // ── Root layout ──────────────────────────────────────
+        // ── White chrome: status bar, navigation bar, cold-start background ──
+        getWindow().addFlags(WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+            getWindow().setStatusBarColor(Color.WHITE);
+            getWindow().setNavigationBarColor(Color.WHITE);
+        }
+        // Light system icons (dark glyphs on white)
+        int flags = getWindow().getDecorView().getSystemUiVisibility()
+                | View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR
+                | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
+        getWindow().getDecorView().setSystemUiVisibility(flags);
+        getWindow().setBackgroundDrawable(new ColorDrawable(Color.WHITE));
+
+        // ── Root layout (white — continuation of the app image) ──
         RelativeLayout root = new RelativeLayout(this);
-        root.setBackgroundColor(0xFF0F0F23);
+        root.setBackgroundColor(Color.WHITE);
         root.setLayoutParams(new RelativeLayout.LayoutParams(
                 RelativeLayout.LayoutParams.MATCH_PARENT,
                 RelativeLayout.LayoutParams.MATCH_PARENT));
 
-        // ── Progress bar (top) ───────────────────────────────
-        progressBar = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
-        RelativeLayout.LayoutParams pbLp = new RelativeLayout.LayoutParams(
-                RelativeLayout.LayoutParams.MATCH_PARENT, 6);
-        pbLp.addRule(RelativeLayout.ALIGN_PARENT_TOP);
-        progressBar.setLayoutParams(pbLp);
-        progressBar.setMax(100);
-        progressBar.getProgressDrawable().setColorFilter(
-                0xFF4F46E5, android.graphics.PorterDuff.Mode.SRC_IN);
-        progressBar.setVisibility(View.GONE);
-
-        // ── Offline/error view ───────────────────────────────
-        offlineView = new LinearLayout(this);
-        offlineView.setOrientation(LinearLayout.VERTICAL);
-        offlineView.setGravity(0x11); // CENTER
-        offlineView.setBackgroundColor(0xFF0F0F23);
+        // ── Branded offline/error view (bundled asset template) ──
+        offlineView = new RelativeLayout(this);
+        offlineView.setBackgroundColor(Color.WHITE);
         offlineView.setVisibility(View.GONE);
         RelativeLayout.LayoutParams ovLp = new RelativeLayout.LayoutParams(
                 RelativeLayout.LayoutParams.MATCH_PARENT,
                 RelativeLayout.LayoutParams.MATCH_PARENT);
         offlineView.setLayoutParams(ovLp);
+        RelativeLayout errWebView = new RelativeLayout(this);
+        errWebView.setLayoutParams(new RelativeLayout.LayoutParams(
+                RelativeLayout.LayoutParams.MATCH_PARENT,
+                RelativeLayout.LayoutParams.MATCH_PARENT));
+        WebView errWv = new WebView(this);
+        RelativeLayout.LayoutParams ewLp = new RelativeLayout.LayoutParams(
+                RelativeLayout.LayoutParams.MATCH_PARENT,
+                RelativeLayout.LayoutParams.MATCH_PARENT);
+        errWv.setLayoutParams(ewLp);
+        WebSettings ews = errWv.getSettings();
+        ews.setJavaScriptEnabled(true);
+        errWebView.addView(errWv);
+        errWv.loadUrl(ERROR_URL);
+        offlineView.addView(errWebView);
 
-        TextView offlineIcon = new TextView(this);
-        offlineIcon.setText("📡");
-        offlineIcon.setTextSize(48);
-        offlineIcon.setGravity(0x11);
-
-        TextView offlineMsg = new TextView(this);
-        offlineMsg.setText("اتصال به اینترنت برقرار نیست\nلطفاً اتصال خود را بررسی کنید");
-        offlineMsg.setTextColor(0xFF94A3B8);
-        offlineMsg.setTextSize(16);
-        offlineMsg.setGravity(0x11); // CENTER
-        offlineMsg.setPadding(32, 16, 32, 16);
-
-        TextView retryBtn = new TextView(this);
-        retryBtn.setText("تلاش مجدد");
-        retryBtn.setTextColor(0xFFFFFFFF);
-        retryBtn.setBackgroundColor(0xFF4F46E5);
-        retryBtn.setPadding(48, 24, 48, 24);
-        retryBtn.setGravity(0x11);
-        retryBtn.setOnClickListener(v -> {
-            offlineView.setVisibility(View.GONE);
-            webView.setVisibility(View.VISIBLE);
-            webView.reload();
-        });
-
-        offlineView.addView(offlineIcon);
-        offlineView.addView(offlineMsg);
-        offlineView.addView(retryBtn);
-
-        // ── WebView ──────────────────────────────────────────
+        // ── Main WebView ─────────────────────────────────────
         webView = new WebView(this);
         RelativeLayout.LayoutParams wvLp = new RelativeLayout.LayoutParams(
                 RelativeLayout.LayoutParams.MATCH_PARENT,
@@ -99,7 +93,6 @@ public class MainActivity extends Activity {
 
         root.addView(webView);
         root.addView(offlineView);
-        root.addView(progressBar);
         setContentView(root);
 
         configureWebView();
@@ -138,7 +131,7 @@ public class MainActivity extends Activity {
         // Media
         ws.setMediaPlaybackRequiresUserGesture(false);
 
-        // PWA-friendly User-Agent
+        // PWA-friendly User-Agent (site uses this marker to hide PWA-only CTAs)
         ws.setUserAgentString(
             "Mozilla/5.0 (Linux; Android 12; IBO-TS) " +
             "AppleWebKit/537.36 (KHTML, like Gecko) " +
@@ -173,17 +166,15 @@ public class MainActivity extends Activity {
         @Override
         public void onPageFinished(WebView view, String url) {
             super.onPageFinished(view, url);
-            progressBar.setVisibility(View.GONE);
         }
 
         @Override
         public void onReceivedError(WebView view, WebResourceRequest req,
                                     WebResourceError err) {
-            // Show offline screen only for main frame errors
+            // Show branded error template only for main frame failures
             if (req.isForMainFrame()) {
                 webView.setVisibility(View.GONE);
                 offlineView.setVisibility(View.VISIBLE);
-                progressBar.setVisibility(View.GONE);
             }
         }
     }
@@ -191,16 +182,7 @@ public class MainActivity extends Activity {
     // ── WebChromeClient ──────────────────────────────────────
     private class IboWebChromeClient extends WebChromeClient {
 
-        @Override
-        public void onProgressChanged(WebView view, int progress) {
-            if (progress < 100) {
-                progressBar.setVisibility(View.VISIBLE);
-                progressBar.setProgress(progress);
-            } else {
-                progressBar.setVisibility(View.GONE);
-            }
-        }
-
+        // No progress UI at all — the app must not look like a plain webview
         @Override
         public boolean onConsoleMessage(ConsoleMessage cm) {
             return true; // suppress in release build
@@ -217,7 +199,9 @@ public class MainActivity extends Activity {
     public boolean onKeyDown(int keyCode, KeyEvent event) {
         if (keyCode == KeyEvent.KEYCODE_BACK) {
             if (offlineView.getVisibility() == View.VISIBLE) {
-                finish();
+                offlineView.setVisibility(View.GONE);
+                webView.setVisibility(View.VISIBLE);
+                webView.loadUrl(TARGET_URL);
                 return true;
             }
             if (webView.canGoBack()) {

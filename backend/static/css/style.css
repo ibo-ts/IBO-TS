@@ -499,9 +499,18 @@ td .sym-logo {
 .hero-cta-row {
   display: flex;
   align-items: center;
+  justify-content: center; /* centered arrangement of the 3 hero buttons */
   gap: 1rem;
   flex-wrap: wrap;
   margin-bottom: 2.25rem;
+}
+
+/* APK build (UA "IBO-TS-App"): the app is already installed —
+   hide PWA/app-download affordances so they never show a dead end */
+.ibots-apk .hero-cta-row a[href="/download"],
+.ibots-apk a[href="/download/ibo-ts-trader.apk"],
+.ibots-apk #pwaInstallBtn {
+  display: none !important;
 }
 
 .hero-kpis {

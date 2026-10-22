@@ -1,7 +1,6 @@
-from fastapi import Depends
 """Spot Trading Execution and Full-Option Order Management Endpoints."""
 
-from fastapi import APIRouter, HTTPException, Body
+from fastapi import APIRouter, HTTPException, Body, Depends
 from pydantic import BaseModel, Field
 from typing import Optional, List, Dict, Any
 from core.models import (

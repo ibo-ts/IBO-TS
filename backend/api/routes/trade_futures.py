@@ -1,7 +1,6 @@
-from fastapi import Depends
 """Futures & Derivatives Trading Execution Full-Option Endpoints."""
 
-from fastapi import APIRouter, HTTPException, Body, Query
+from fastapi import APIRouter, HTTPException, Body, Query, Depends
 from pydantic import BaseModel, Field
 from typing import Optional, List, Dict, Any
 from core.models import (
@@ -10,9 +9,9 @@ from core.models import (
     SetMarginModeRequest, ExchangeCredentials, OrderResponse,
     Position, FundingRate
 )
-from core.exceptions import ExchangeError
+from core.exceptions import ExchangeError, MarketNotSupportedError
 from api.routes.auth_routes import get_current_user
-from api.routes.subscription_routes import require_active_subscription, MarketNotSupportedError
+from api.routes.subscription_routes import require_active_subscription
 from exchanges.registry import create_exchange_instance
 
 router = APIRouter(prefix="/api/v1/trade/futures", tags=["Futures & Derivatives Trading"],

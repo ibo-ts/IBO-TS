@@ -1,7 +1,6 @@
-from fastapi import Depends
 """OTC & Instant Swap Trading Endpoints for Iranian and OTC Desks."""
 
-from fastapi import APIRouter, HTTPException, Body
+from fastapi import APIRouter, HTTPException, Body, Depends
 from typing import Optional, Dict, Any
 from core.models import (
     ApiResponse, OTCQuoteRequest, OTCQuoteResponse, OTCOrderRequest,

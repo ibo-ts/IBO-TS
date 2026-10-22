@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>IBO-TS</title>
+  <style>
+    * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; font-family:'Vazirmatn','Segoe UI',Tahoma,sans-serif; }
+    body { background:#FFFFFF; min-height:100vh; display:flex; align-items:center; justify-content:center; padding:24px; }
+    .card { text-align:center; max-width:380px; width:100%; }
+    .logo { width:72px; height:72px; object-fit:contain; margin:0 auto 1rem; }
+    h1 { font-size:1.25rem; font-weight:900; color:#0F172A; margin-bottom:.5rem; }
+    p { font-size:.9rem; color:#475569; line-height:1.9; margin-bottom:1.35rem; }
+    button { width:100%; padding:.85rem 1rem; border:none; border-radius:12px;
+             background:linear-gradient(135deg,#4F46E5,#2563EB); color:#fff;
+             font-size:.95rem; font-weight:800; }
+    button:active { opacity:.85; }
+    .alt { font-size:.8rem; color:#64748B; margin-top:1rem; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <img class="logo" src="file:///android_res/raw/ibots_logo.png" alt="IBO-TS" onerror="this.style.display='none'">
+    <h1>اتصال گوشی به IBO-TS قطع شد</h1>
+    <p>دسترسی به اینترنت در دسترس نیست یا سرور موقتاً پاسخ نمی‌دهد. چند لحظه بعد دوباره تلاش کنید.</p>
+    <button onclick="location.href='file:///android_asset/ibo_reload.html'">تلاش مجدد</button>
+    <p class="alt">اگر مشکل ادامه داشت، اینترنت گوشی یا فیلترشکن را بررسی کنید.</p>
+  </div>
+</body>
+</html>
