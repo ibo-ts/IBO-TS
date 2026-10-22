@@ -96,6 +96,10 @@ document.addEventListener('DOMContentLoaded', async () => {
       history.replaceState({}, '', location.pathname);
       openAuthModal('login');
     }
+    if (params.get('auth') === 'ok') {
+      history.replaceState({}, '', location.pathname);
+      handleGoogleRedirectReturn();
+    }
   } catch (e) {}
   checkAuth();
   initTelegramWebApp();
@@ -447,10 +451,35 @@ function triggerGoogleSignIn() {
         console.warn('Google One-Tap skipped:', notification.getSkippedReason());
       }
     });
-  } else {
-    showToast('در حال بارگذاری کیت رسمی احراز هویت گوگل... لطفاً شکیبا باشید.', 'info');
   }
 }
+
+// ============ GOOGLE OAUTH2 REDIRECT FLOW (fallback — works on mirror host) ============
+function onGoogleRedirectSignIn() {
+  showToast('انتقال به صفحه امن ورود گوگل...', 'info');
+  location.href = '/api/v1/auth/google/start';
+}
+
+async function handleGoogleRedirectReturn() {
+  try {
+    const res = await fetch('/api/v1/auth/session-resolve', { credentials: 'same-origin' });
+    if (!res.ok) return;
+    const data = await res.json();
+    if (data.token) {
+      localStorage.setItem('ibots_token', data.token);
+      state.token = data.token;
+      state.user = data.user;
+      closeAuthModal();
+      checkAuth();
+      showToast('ورود موفقیت‌آمیز با حساب رسمی گوگل انجام شد.', 'success');
+      showDashboardView();
+    }
+  } catch (err) {
+    console.warn('session-resolve notice:', err);
+  }
+}
+
+// (duplicate tail of old triggerGoogleSignIn removed)
 
 // ==================== TELEGRAM LOGIN (WIDGET + MINI APP) ====================
 let tgWidgetLoading = false;

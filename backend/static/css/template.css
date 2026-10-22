@@ -1,59 +1,106 @@
-/* ============ IBO-TS shared page chrome (template.js) ============ */
-/* Header mirrors .site-header exactly (same classes => same CSS). Only the
-   floating bottom dock adds NEW visuals, and it reuses the header's design DNA:
-   white glass + blur(24px) + same border/shadow/radius + rainbow top strip. */
+/* ============ IBO-TS shared page chrome (template.js v20261022a) ============ */
+/* Chrome mirrors index's .site-header/.site-footer DNA. The floating dock uses a
+   raised center HOME tile (absolute-centered) + equal side slots, glass white. */
 
+/* ─────────────── bottom dock ─────────────── */
 .tpl-dock-fixed { position: fixed; inset-inline: 0; bottom: 0; z-index: 1200;
   display: flex; justify-content: center; padding: 0 12px;
   padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px));
   pointer-events: none; }
 
 .tpl-dock { pointer-events: auto; position: relative; max-width: 560px; width: 100%;
-  background: rgba(255, 255, 255, 0.95);
-  backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px);
-  border: 1.5px solid rgba(226, 232, 240, 0.85);
-  border-radius: 20px;
-  box-shadow: 0 10px 30px -5px rgba(79, 70, 229, 0.14), 0 20px 25px -5px rgba(0,0,0,0.06);
-  display: grid; grid-template-columns: repeat(5, 1fr); align-items: end;
-  padding: 0.45rem 0.5rem 0.5rem; }
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(24px) saturate(1.35); -webkit-backdrop-filter: blur(24px) saturate(1.35);
+  border: 1.5px solid rgba(226, 232, 240, 0.9);
+  border-radius: 22px;
+  box-shadow: 0 12px 34px -8px rgba(79, 70, 229, 0.18), 0 22px 28px -8px rgba(0, 0, 0, 0.08);
+  display: flex; align-items: end; justify-content: space-between;
+  padding: 0.4rem 0.55rem 0.5rem; }
 .tpl-dock::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 3px;
   background: linear-gradient(90deg,#4F46E5,#3B82F6,#10B981,#F59E0B,#EC4899,#4F46E5);
-  background-size: 300% 100%; border-top-left-radius: 20px; border-top-right-radius: 20px;
+  background-size: 300% 100%; border-top-left-radius: 22px; border-top-right-radius: 22px;
   animation: tplSlowGradient 10s ease infinite; }
 @keyframes tplSlowGradient { 0%,100% { background-position: 0% 0; } 50% { background-position: 100% 0; } }
 
-.tpl-dock-item { position: relative; display: flex; flex-direction: column; align-items: center;
-  gap: 2px; padding: 0.5rem 0.2rem; border-radius: 14px; text-decoration: none; }
-.tpl-dock-item i { font-size: 1.25rem; color: var(--text-muted, #64748B);
+.tpl-dock-item { position: relative; flex: 1; display: flex; flex-direction: column;
+  align-items: center; gap: 3px; padding: 0.5rem 0.3rem; border-radius: 14px; text-decoration: none; }
+.tpl-dock-item[aria-hidden] { visibility: hidden; }
+.tpl-dock-item i { font-size: 1.3rem; color: #64748B;
   transition: transform .25s cubic-bezier(.34,1.56,.64,1), color .2s; }
-.tpl-dock-item b { font-size: 0.62rem; font-weight: 800; color: var(--text-muted, #64748B); }
-.tpl-dock-item:hover i { transform: translateY(-2px) scale(1.08); color: var(--brand-indigo, #4F46E5); }
+.tpl-dock-item b { font-size: 0.62rem; font-weight: 800; color: #64748B; letter-spacing: .2px; }
+.tpl-dock-item:hover i { transform: translateY(-2px) scale(1.1); color: #4F46E5; }
+.tpl-dock-item:hover b { color: #4F46E5; }
 
-/* Active page: full-color animated icon */
-.tpl-dock-item.tpl-active i { color: var(--brand-indigo, #4F46E5); }
-.tpl-dock-item.tpl-active b { color: var(--brand-indigo, #4F46E5); }
-.tpl-dock-item.tpl-active i { animation: tplDance 2.6s ease-in-out infinite; }
+.tpl-dock-item.tpl-active { background: linear-gradient(180deg, rgba(79,70,229,.08), rgba(79,70,229,.02));
+  box-shadow: inset 0 0 0 1px rgba(79,70,229,.14); }
+.tpl-dock-item.tpl-active i { color: #4F46E5; animation: tplDance 2.6s ease-in-out infinite; }
+.tpl-dock-item.tpl-active b { color: #4F46E5; }
 @keyframes tplDance { 0%,100% { transform: translateY(0) scale(1); }
   30% { transform: translateY(-3px) scale(1.12) rotate(-6deg); }
   60% { transform: translateY(-1px) scale(1.08) rotate(6deg); } }
 
-/* Center home button: raised, gradient, pulsing ring */
-.tpl-dock-center { margin-top: -1.15rem; }
-.tpl-dock-home { width: 3.1rem; height: 3.1rem; border-radius: 999px; position: relative;
-  display: flex; align-items: center; justify-content: center; text-decoration: none;
-  background: linear-gradient(135deg, var(--brand-indigo, #4F46E5), #2563EB 55%, var(--profit-emerald, #10B981));
-  box-shadow: 0 10px 22px -6px rgba(79,70,229,.55); }
-.tpl-dock-home img { width: 2rem; height: 2rem; object-fit: contain; filter: drop-shadow(0 1px 2px rgba(0,0,0,.2)); }
-.tpl-dock-home::after { content: ""; position: absolute; inset: -5px; border-radius: 999px;
-  border: 2px solid rgba(79,70,229,.45); animation: tplRing 2.2s ease-out infinite; }
-@keyframes tplRing { 0% { transform: scale(.92); opacity: .9; } 100% { transform: scale(1.28); opacity: 0; } }
-.tpl-dock-home:hover img { animation: tplSpin 1.6s linear infinite; }
-@keyframes tplSpin { to { transform: rotate(360deg); } }
-.tpl-dock-center b { font-size: 0.62rem; font-weight: 900; color: var(--brand-indigo, #4F46E5); margin-top: -2.6rem; position: relative; }
+/* Center HOME tile: absolutely centered => stays in the middle regardless of
+   how many side slots exist (5 on web, 4 inside APK). */
+.tpl-dock-center { flex: 0 0 4.6rem; position: relative; margin: -1.35rem 0 0;
+  transform: translateY(-0.35rem); }
+.tpl-dock-home { width: 3.2rem; height: 3.2rem; border-radius: 999px; position: relative;
+  display: flex; align-items: center; justify-content: center;
+  background: linear-gradient(135deg, #4F46E5, #2563EB 55%, #10B981);
+  box-shadow: 0 10px 24px -6px rgba(79,70,229,.6), inset 0 0 0 2px rgba(255,255,255,.35); }
+.tpl-dock-home i { font-size: 1.45rem; color: #FFFFFF; filter: drop-shadow(0 1px 2px rgba(0,0,0,.25));
+  transition: transform .25s cubic-bezier(.34,1.56,.64,1); }
+.tpl-dock-center.tpl-active .tpl-dock-home,
+.tpl-dock-home:hover .tpl-dock-home { transform: scale(1.04); }
+.tpl-dock-home::before { content: ""; position: absolute; inset: -6px; border-radius: 999px;
+  border: 2px solid rgba(79,70,229,.4); animation: tplRing 2.4s ease-out infinite; }
+@keyframes tplRing { 0% { transform: scale(.9); opacity: .85; } 100% { transform: scale(1.3); opacity: 0; } }
+.tpl-dock-home:hover i { transform: translateY(-3px) scale(1.1); }
+.tpl-dock-center b { display: block; margin-top: -2.45rem; position: relative;
+  font-size: 0.62rem; font-weight: 900; color: #4F46E5; }
 
 @media (max-width: 480px) {
-  .tpl-dock { max-width: 100%; padding: 0.35rem 0.35rem 0.4rem; }
-  .tpl-dock-item i { font-size: 1.15rem; }
+  .tpl-dock { max-width: 100%; padding: 0.35rem 0.4rem 0.42rem; }
+  .tpl-dock-item i { font-size: 1.18rem; }
   .tpl-dock-item b { font-size: 0.55rem; }
-  .tpl-dock-home { width: 2.9rem; height: 2.9rem; }
+  .tpl-dock-home { width: 3rem; height: 3rem; }
+  .tpl-dock-center b { margin-top: -2.35rem; }
 }
+
+/* ─────────────── mobile hamburger menu ─────────────── */
+.tpl-burger { display: none; appearance: none; border: 0; background: transparent; cursor: pointer;
+  width: 2.4rem; height: 2.4rem; border-radius: 12px; align-items: center; justify-content: center;
+  flex-direction: column; gap: 4px; padding: 0; }
+.tpl-burger span { display: block; width: 1.25rem; height: 2px; border-radius: 2px;
+  background: #0F172A; transition: transform .25s, opacity .2s; }
+@media (max-width: 992px) {
+  .tpl-burger { display: inline-flex; }
+  .tpl-main-nav { display: none; }
+}
+
+.tpl-menu-sheet { position: fixed; top: 0; right: 0; bottom: 0; width: min(86vw, 330px); z-index: 1500;
+  background: rgba(255,255,255,.97); backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px);
+  border-left: 1.5px solid rgba(226,232,240,.9); box-shadow: -18px 0 40px -18px rgba(15,23,42,.35);
+  transform: translateX(105%); transition: transform .32s cubic-bezier(.34,1.01,.64,1);
+  display: flex; flex-direction: column; padding: 1rem 1.1rem calc(1.2rem + env(safe-area-inset-bottom, 0px));
+  overflow-y: auto; }
+body.tpl-menu-open .tpl-menu-sheet { transform: translateX(0); }
+body.tpl-menu-open::after { content: ""; position: fixed; inset: 0; z-index: 1400;
+  background: rgba(15, 23, 42, .35); opacity: .6; transition: opacity .25s; }
+.tpl-menu-head { display: flex; align-items: center; gap: .7rem; padding-bottom: .9rem;
+  border-bottom: 1.5px solid rgba(226,232,240,.9); margin-bottom: .8rem; }
+.tpl-menu-head img { height: 42px; width: 42px; object-fit: contain; }
+.tpl-menu-head .brand-name { display: block; font-weight: 900; }
+.tpl-menu-head .brand-sub { display: block; font-size: .6rem; letter-spacing: 1px; color: #64748B; }
+.tpl-menu-links { display: flex; flex-direction: column; gap: .15rem; }
+.tpl-menu-link { display: flex; align-items: center; gap: .7rem; padding: .7rem .8rem;
+  border-radius: 12px; color: #0F172A; font-weight: 700; text-decoration: none;
+  transition: background .18s, color .18s; }
+.tpl-menu-link i { font-size: 1.1rem; color: #64748B; }
+.tpl-menu-link:hover, .tpl-menu-link:focus { background: rgba(79,70,229,.08); color: #4F46E5; }
+.tpl-menu-link:hover i { color: #4F46E5; }
+.tpl-menu-auth { margin-top: auto; border-top: 1.5px solid rgba(226,232,240,.9); padding-top: .8rem; }
+
+/* APK builds: hide download affordances everywhere (the app is already installed) */
+.ibots-apk .tpl-apkhide,
+.ibots-apk .tpl-menu-apkhide,
+.ibots-apk .tpl-dock-item[href="/download"] { display: none !important; }

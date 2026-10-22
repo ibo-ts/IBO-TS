@@ -41,6 +41,7 @@
   <!-- Stylesheets & Bootstrap Icons -->
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
   <link rel="stylesheet" href="/static/css/style.css?v=20261022a">
+  <link rel="stylesheet" href="/static/css/template.css?v=20261022a">
 
   <!-- Google Identity Services SDK -->
   <script src="https://accounts.google.com/gsi/client" async defer></script>
@@ -114,36 +115,7 @@
   <!-- Splash: activates only when /static/assets/splash/splash.mp4 exists (PWA/APK/browser) -->
 
 
-  <!-- ==================== HEADER ==================== -->
-  <header class="site-header">
-    <div class="container header-container">
-      <a href="/" class="brand-wrapper">
-        <img src="/static/assets/ibots_logo_transparent.png" alt="IBO-TS Logo" class="brand-logo-img">
-        <div class="brand-text-block">
-          <span class="brand-name">IBO-TS</span>
-          <span class="brand-sub">QUANTITATIVE TRADING PLATFORM</span>
-        </div>
-      </a>
-
-      <nav class="main-nav">
-        <a href="/performance" class="nav-link">کارنامه و عملکرد</a>
-        <a href="/signals" class="nav-link">سیگنال‌ها</a>
-        <a href="/pricing" class="nav-link">پلن‌های اشتراک</a>
-        <a href="/features" class="nav-link">امکانات</a>
-        <a href="/faq" class="nav-link">سوالات متداول</a>
-        <a href="/support" class="nav-link">پشتیبانی</a>
-      </nav>
-
-      <div class="header-actions">
-        <!-- Dynamic Header CTA Button: Displays "داشبورد معاملاتی" if cached token exists, else "ورود و ثبت‌نام" -->
-        <div id="authNavContainer">
-          <button class="btn btn-primary btn-sm" onclick="openAuthModal('login')">
-            <i class="bi bi-person-fill-lock"></i> ورود و ثبت‌نام
-          </button>
-        </div>
-      </div>
-    </div>
-  </header>
+  <!-- ==================== HEADER (shared chrome injected by template.js) ==================== -->
 
   <!-- ==================== MARQUEE: 18 EXCHANGES & COINCAP SYMBOLS ==================== -->
   <div class="marquee-bar">
@@ -749,55 +721,6 @@
   </section>
 
   <!-- ==================== FOOTER ==================== -->
-  <footer class="site-footer">
-    <div class="container">
-      <div class="footer-top-grid">
-        <div>
-          <div class="brand-wrapper" style="margin-bottom: 1rem;">
-            <img src="/static/assets/ibots_logo_transparent.png" alt="IBO-TS Logo" style="height: 40px;">
-            <span class="brand-name">IBO-TS</span>
-          </div>
-          <p style="font-size: 0.88rem; color: var(--text-muted); line-height: 1.8;">
-            سامانه پردازش ابری و الگوریتمی سیگنال‌های معاملاتی بازارهای مالی متصل به ۱۸ صرافی رسمی. مدیریت منظم ریسک و انضباط کامل معاملاتی.
-          </p>
-        </div>
-
-        <div>
-          <h4 class="footer-col-title">دسترسی سریع</h4>
-          <ul class="footer-links-list">
-            <li><a href="/performance">کارنامه عملکرد</a></li>
-            <li><a href="/pricing">پرداخت اشتراک سفارش‌ها</a></li>
-            <li><a href="/features">امکانات و ادغام‌ها</a></li>
-            <li><a href="/download">دانلود اپلیکیشن اندروید</a></li>
-            <li><a href="/faq">پرسش‌های متداول</a></li>
-            <li><a href="/support">پشتیبانی</a></li>
-          </ul>
-        </div>
-
-        <div>
-          <h4 class="footer-col-title">قوانین و امنیت</h4>
-          <ul class="footer-links-list">
-            <li><a href="/privacy">حریم خصوصی داده‌ها</a></li>
-            <li><a href="/terms">استاندارد رمزنگاری AES-256</a></li>
-            <li><a href="/faq">پرسش‌های متداول</a></li>
-            <li><a href="/support">ارتباط با ما</a></li>
-          </ul>
-        </div>
-
-        <div>
-          <h4 class="footer-col-title">بیانیه ریسک</h4>
-          <p style="font-size: 0.78rem; color: var(--text-muted); line-height: 1.7;">
-            معاملات در بازارهای مالی و دارایی‌های دیجیتال دارای ریسک ذاتی نوسانات قیمتی است. هیچ عملکرد گذشته‌ای تضمین‌کننده قطعی آینده نیست. کاربران باید مدیریت سرمایه مسئولانه را در اولویت قرار دهند.
-          </p>
-        </div>
-      </div>
-
-      <div class="footer-bottom-bar">
-        <span>© 2026 IBO-TS Financial Technologies. کلیه حقوق محفوظ است.</span>
-        <span>مرکز پشتیبانی: support@ibo-ts.com | دامنه رسمی: ibo-ts.com</span>
-      </div>
-    </div>
-  </footer>
 
   <!-- ==================== AUTH MODAL (OFFICIAL GOOGLE SSO & OTP) ==================== -->
   <div id="authModal" class="modal-overlay">
@@ -832,6 +755,9 @@
           </svg>
           <span>Login with Google</span>
         </button>
+
+        <!-- OAuth2 redirect flow fallback (works everywhere incl. mirror host) -->
+        <a id="googleOAuthStart" style="display:none; text-align:center; font-size:.85rem; color:var(--text-muted); margin-top:.75rem; cursor:pointer;" onclick="onGoogleRedirectSignIn()">ورود با گوگل (دومین گزینه امن)</a>
 
         <!-- Hidden GSI render target if client library renders native button -->
         <div id="gsiButtonRenderContainer" style="display: flex; justify-content: center; margin-bottom: 1rem;"></div>
@@ -969,6 +895,7 @@
 
   <!-- Scripts -->
   <script src="/static/vendor/chart.umd.min.js"></script>
+  <script src="/static/js/template.js?v=20261022a"></script>
   <script src="/static/js/app.js?v=20261022a"></script>
   <script>
     // Copy wallet helper
