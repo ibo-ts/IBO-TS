@@ -98,11 +98,21 @@
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
 </head>
 <body>
+  <!-- ============ SPLASH (sync — covers page instantly from first paint) ============ -->
+  <div id="appSplash" style="position:fixed; inset:0; z-index:99999; background:#FFFFFF; display:flex; align-items:center; justify-content:center; flex-direction:column; opacity:1; transition:opacity .5s ease;">
+    <video id="splashVideo" muted autoplay loop playsinline style="display:none; position:absolute; inset:0; width:100%; height:100%; object-fit:cover; opacity:0; transition:opacity .6s ease; background:#FFFFFF;"></video>
+    <img src="/static/assets/ibots_logo_transparent.png" alt="IBO-TS" style="width:88px; height:88px; object-fit:contain; position:relative;">
+    <div style="position:relative; margin-top:1rem; font-weight:900; font-size:1.5rem; letter-spacing:-.5px; color:#0F172A;">IBO-TS</div>
+    <div style="position:relative; margin-top:.35rem; font-size:.72rem; font-weight:700; color:#64748B;">QUANTITATIVE TRADING PLATFORM</div>
+    <div style="position:relative; margin-top:1.2rem; width:120px; height:3px; border-radius:999px; background:#EEF2FF; overflow:hidden;">
+      <div style="width:40%; height:100%; border-radius:999px; background:linear-gradient(90deg,#4F46E5,#10B981); animation:__iboSplashBar 1.1s ease-in-out infinite;"></div>
+    </div>
+    <style>@keyframes __iboSplashBar{0%{margin-inline-start:-40%}100%{margin-inline-start:100%}}</style>
+  </div>
+
 
   <!-- Splash: activates only when /static/assets/splash/splash.mp4 exists (PWA/APK/browser) -->
-  <div id="appSplash" style="display:none; position:fixed; inset:0; z-index:99999; background:#0b0d17; align-items:center; justify-content:center;">
-    <video id="splashVideo" muted autoplay loop playsinline style="max-width:100vw; max-height:100vh; object-fit:contain;"></video>
-  </div>
+
 
   <!-- ==================== HEADER ==================== -->
   <header class="site-header">
@@ -217,8 +227,8 @@
             <a href="#pnl-performance" class="btn btn-primary btn-lg">
               <i class="bi bi-graph-up-arrow"></i> کارنامه و چارت‌های PnL
             </a>
-            <a href="/download/ibo-ts-trader.apk" class="btn btn-amber btn-lg">
-              <i class="bi bi-android2"></i> دریافت مستقیم نسخه APK
+            <a href="/download" class="btn btn-amber btn-lg">
+              <i class="bi bi-android2"></i> دانلود اپلیکیشن اندروید
             </a>
           </div>
 
@@ -545,13 +555,28 @@
       <!-- Locked Screen State for Non-Subscribers -->
       <div id="dashboardLockScreen" class="subscription-lock-screen">
         <div class="lock-icon-circle"><i class="bi bi-lock-fill"></i></div>
-        <h3 class="lock-title">دسترسی به سیگنال‌ها و اتوتریدر قفل می‌باشد</h3>
+        <h3 class="lock-title">داشبورد معاملاتی شما با اشتراک فعال باز می‌شود</h3>
         <p class="lock-desc">
-          کاربر گرامی، جهت فعال‌سازی استریم زنده سیگنال‌های انحصاری، مشاهده مانده تراز پورتفولیو و اجرای اتوماتیک تریدها با ربات، لطفاً یکی از پلن‌های اشتراک فعال را تهیه فرمایید.
+          کاربر گرامی، داشبورد اختصاصی شما (اتصال صرافی، مانده و مارجین، اجرا/توقف/راه‌اندازی مجدد ربات،
+          تنظیم ریسک و مانیتورینگ زنده) پس از فعال‌سازی اشتراک به‌صورت کامل و شخصی برایتان باز می‌شود.
+          طبق سیاست شفافیت ما، در این حالت <b>داده‌ی نمایشی و نمونه‌ساز</b> جایگزین واقعیت نمی‌شود؛
+          داشبورد یا واقعاً باز است یا صادقانه قفل.
         </p>
-        <a href="#pricing" class="btn btn-emerald btn-lg">
-          <i class="bi bi-gem"></i> مشاهده و خرید پلن اشتراک
-        </a>
+        <a href="#pricing" class="btn btn-emerald btn-lg"><i class="bi bi-gem"></i> مشاهده و خرید پلن اشتراک</a>
+
+        <div style="max-width:720px; margin:2rem auto 0; text-align:right; background:var(--canvas-subtle); border:1.5px solid var(--border-light); border-radius:16px; padding:1.25rem 1.4rem;">
+          <h4 style="font-size:.98rem; font-weight:900; margin-bottom:.6rem;"><i class="bi bi-list-ol"></i> مسیر شما بعد از فعال‌سازی (۴ گام واقعی)</h4>
+          <ol style="font-size:.86rem; color:var(--text-body); line-height:2; margin:0; padding-inline-start:1.25rem;">
+            <li><b>اتصال صرافی:</b> صرافی خود را انتخاب و کلید <kbd>API Key</kbd> + <kbd>Secret</kbd> را — بدون مجوز برداشت — در Vault ثبت می‌کنید؛ سیستم فوراً آن را <b>تست</b> می‌کند و پاسخ OK می‌دهد.</li>
+            <li><b>مشاهده واقعی حساب:</b> چارت‌ها، نمودارها، ترازو مانده‌ی صرافی، سرمایه درگیر (مارجین) و پوزیشن‌های بازِ همان حساب برایتان زنده نمایش داده می‌شود.</li>
+            <li><b>کنترل کامل اجرا:</b> در هر لحظه می‌توانید ربات را <b>توقف/شروع مجدد</b> کنید، <b>Stop اضطراری (Panic Close)</b> را بزنید تا همه‌ی پوزیشن‌های آن حساب بسته شوند، و وضعیت را مانیتور کنید.</li>
+            <li><b>تنظیم کارشناسی ریسک:</b> مبلغ USDT ورودی هر معامله را به‌صورت درصدی از سرمایه (۱٪ تا ۱۰۰٪، پیش‌فرض محافظه‌کارانه ۱٪) و <b>حداکثر تعداد پوزیشن هم‌زمان</b> را تعیین می‌کنید.</li>
+          </ol>
+          <p style="font-size:.78rem; color:var(--text-muted); margin:.75rem 0 0; line-height:1.9;">
+            نمونه: با سرمایه ۱٬۰۰۰ USDT و ریسک ۱٪، هر پوزیشن در حدود ۱۰ USDT درگیر می‌شود؛ با حداکثر ۳ پوزیشن
+            هم‌زمان، بیشترین سرمایه درگیر شما حدود ۳۰ USDT می‌ماند — مثلاً حتی اگر همه SL بخورند، کل ریسک‌شده ≈ همان ۳۰ USDT است.
+          </p>
+        </div>
       </div>
 
       <!-- Unlocked Content for Active Subscribers -->
@@ -740,10 +765,12 @@
         <div>
           <h4 class="footer-col-title">دسترسی سریع</h4>
           <ul class="footer-links-list">
-            <li><a href="#pnl-performance">کارنامه عملکرد</a></li>
-            <li><a href="#pricing">پلن‌های اشتراک</a></li>
-            <li><a href="#why-us">چرا IBO-TS؟</a></li>
-            <li><a href="/download/ibo-ts-trader.apk">دانلود نسخه اندروید</a></li>
+            <li><a href="/performance">کارنامه عملکرد</a></li>
+            <li><a href="/pricing">پرداخت اشتراک سفارش‌ها</a></li>
+            <li><a href="/features">امکانات و ادغام‌ها</a></li>
+            <li><a href="/download">دانلود اپلیکیشن اندروید</a></li>
+            <li><a href="/faq">پرسش‌های متداول</a></li>
+            <li><a href="/support">پشتیبانی</a></li>
           </ul>
         </div>
 
@@ -942,7 +969,7 @@
 
   <!-- Scripts -->
   <script src="/static/vendor/chart.umd.min.js"></script>
-  <script src="/static/js/app.js?v=20261021d"></script>
+  <script src="/static/js/app.js?v=20261021e2"></script>
   <script>
     // Copy wallet helper
     function copyWalletAddress() {

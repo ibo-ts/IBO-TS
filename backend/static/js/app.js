@@ -89,6 +89,14 @@ document.addEventListener('DOMContentLoaded', async () => {
     'ibots-apk', /IBO-TS-App/i.test(navigator.userAgent || ''));
   initSplash();
   initAOS();
+  // Entry from any other page's "ورود" link → open the auth modal right away
+  try {
+    const params = new URLSearchParams(location.search);
+    if (params.get('auth') === 'login') {
+      history.replaceState({}, '', location.pathname);
+      openAuthModal('login');
+    }
+  } catch (e) {}
   checkAuth();
   initTelegramWebApp();
   startUsdtRateEngine();
@@ -101,17 +109,47 @@ document.addEventListener('DOMContentLoaded', async () => {
 // ==================== SPLASH (video-backed; activates only when asset exists) ====================
 async function initSplash() {
   try {
-    const r = await fetch('/static/assets/splash/splash.mp4', { method: 'HEAD' });
-    if (r.status !== 200) return;
     const ov = document.getElementById('appSplash');
     const v = document.getElementById('splashVideo');
     if (!ov || !v) return;
-    ov.style.display = 'flex';
-    v.src = '/static/assets/splash/splash.mp4?v=' + Math.floor(Date.now() / 600000);
-    const hide = () => { ov.style.display = 'none'; try { v.pause(); } catch (e) {} };
-    v.addEventListener('error', hide, { once: true });
-    ov.addEventListener('click', hide, { once: true });
-    setTimeout(hide, 4000);
+    let videoShown = false;
+    let closed = false;
+
+    const close = () => {
+      if (closed) return;
+      closed = true;
+      ov.style.opacity = '0';                 // smooth fade-out
+      setTimeout(() => {                      // then release the page
+        ov.style.display = 'none';
+        try { v.pause(); v.removeAttribute('src'); v.load(); } catch (e) {}
+      }, 520);
+    };
+
+    // Slow-network guard: logo splash alone still completes gracefully
+    const cap = setTimeout(close, 3800);
+
+    try {
+      const r = await fetch('/static/assets/splash/splash.mp4', { method: 'HEAD' });
+      if (r.status === 200) {
+        v.addEventListener('canplay', () => {
+          if (closed) return;
+          videoShown = true;
+          v.style.display = 'block';
+          requestAnimationFrame(() => { v.style.opacity = '1'; });
+          v.play().catch(() => {});
+        }, { once: true });
+        v.src = '/static/assets/splash/splash.mp4?v=' + Math.floor(Date.now() / 600000);
+        v.addEventListener('error', () => { if (!videoShown) close(); }, { once: true });
+      } else {
+        clearTimeout(cap);
+        setTimeout(close, 1600); // pure-brand splash, then release
+      }
+    } catch (e) {
+      clearTimeout(cap);
+      setTimeout(close, 1600);
+    }
+
+    ov.addEventListener('click', () => { clearTimeout(cap); close(); }, { once: true });
   } catch (e) { /* optional splash disabled */ }
 }
 

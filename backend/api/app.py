@@ -178,6 +178,33 @@ async def download_apk():
                             status_code=302)
 
 
+_STATIC_PAGES = {
+    "/features": "features.html",
+    "/signals": "signals.html",
+    "/performance": "performance.html",
+    "/pricing": "pricing.html",
+    "/faq": "faq.html",
+    "/support": "support.html",
+    "/terms": "terms.html",
+    "/privacy": "privacy.html",
+    "/download": "download.html",
+}
+
+
+def _register_static_pages():
+    for path, fname in _STATIC_PAGES.items():
+        def _make(fname=fname):
+            async def handler():
+                p = STATIC_DIR / fname
+                if p.exists():
+                    return FileResponse(str(p), media_type="text/html; charset=utf-8")
+                return RedirectResponse("/", status_code=302)
+            return handler
+        app.get(path, include_in_schema=False)(_make())
+
+
+_register_static_pages()
+
 if STATIC_DIR.exists():
     app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
 
