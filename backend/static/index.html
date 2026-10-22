@@ -842,82 +842,14 @@
     </div>
   </div>
 
-  <!-- ==================== CRYPTO PAYMENT MODAL ==================== -->
-  <div id="paymentModal" class="modal-overlay">
-    <div class="modal-container-box">
-      <button class="modal-close-btn" onclick="closePaymentModal()">&times;</button>
-      
-      <div class="modal-head-center">
-        <h3 class="modal-head-title"><i class="bi bi-wallet2" style="color: var(--brand-indigo);"></i> فعال‌سازی اشتراک معاملاتی</h3>
-        <p id="payPlanTitle" class="modal-head-desc font-bold" style="color: var(--text-heading);"></p>
-      </div>
-
-      <div style="background: var(--canvas-subtle); border: 1px solid var(--border-light); border-radius: 12px; padding: 1.25rem; margin-bottom: 1.5rem; text-align: center;">
-        <span style="font-size: 0.82rem; color: var(--text-muted);">مبلغ قابل پرداخت:</span>
-        <div id="payUsdtAmount" class="mono" style="font-size: 1.8rem; font-weight: 900; color: var(--text-heading);"></div>
-        <div id="payTomanAmount" class="font-bold" style="color: var(--profit-emerald); font-size: 0.95rem; margin-top: 0.2rem;"></div>
-      </div>
-
-      <form id="cryptoPayForm" onsubmit="handleCryptoPaymentSubmit(event)">
-        <input type="hidden" id="payPlanCode">
-        <input type="hidden" id="payHasAddon">
-
-        <div class="form-group" style="margin-bottom: 1rem;">
-          <label class="form-label">شبکه واریز تتر (USDT Network):</label>
-          <select id="payNetworkSelect" class="form-select" onchange="updateWalletAddressDisplay(this.value)">
-            <option value="USDT_TRC20">USDT (TRC-20 - Tron)</option>
-            <option value="USDT_BEP20">USDT (BEP-20 - BNB Smart Chain)</option>
-            <option value="USDT_TON">USDT (TON Network)</option>
-          </select>
-        </div>
-
-        <div class="form-group" style="margin-bottom: 1.25rem;">
-          <label class="form-label">آدرس والت رسمی پلتفرم جهت واریز:</label>
-          <div style="display: flex; gap: 0.5rem;">
-            <input type="text" id="displayDepositWallet" class="form-input mono" style="font-size: 0.8rem; background: #F8FAFC;" value="TQa1Tzz3yre7CJE9D2QHioNtPy9hhFkepo" readonly>
-            <button type="button" class="btn btn-outline btn-sm" onclick="copyWalletAddress()"><i class="bi bi-copy"></i></button>
-          </div>
-        </div>
-
-        <div class="form-group" style="margin-bottom: 1.5rem;">
-          <label class="form-label">شناسه تراکنش یا هش واریز (TxID / Hash):</label>
-          <input type="text" id="payTxHashInput" class="form-input mono" placeholder="هش تراکنش دریافتی از صرافی یا والت..." required>
-        </div>
-
-        <button type="submit" class="btn btn-emerald" style="width: 100%;">
-          <i class="bi bi-shield-check"></i> ثبت و راستی‌آزمایی آنی واریز
-        </button>
-      </form>
-    </div>
-  </div>
-
   <div id="toast-container"></div>
 
   <!-- Scripts -->
   <script src="/static/vendor/chart.umd.min.js"></script>
   <script src="/static/js/template.js?v=20261022a"></script>
+  <script src="/static/js/purchase.js?v=20261022a"></script>
   <script src="/static/js/app.js?v=20261022a"></script>
-  <script>
-    // Copy wallet helper
-    function copyWalletAddress() {
-      const el = document.getElementById('displayDepositWallet');
-      if (el) {
-        navigator.clipboard.writeText(el.value);
-        showToast('آدرس والت با موفقیت کپی شد.', 'success');
-      }
-    }
-
-    function updateWalletAddressDisplay(net) {
-      const w = window.IBO_DEPOSIT_WALLETS || {
-        'USDT_TRC20': 'TQa1Tzz3yre7CJE9D2QHioNtPy9hhFkepo',
-        'USDT_BEP20': '0xc2dc78853861644e973Dc4602181fa20cccb7319',
-        'USDT_TON': 'UQC0DjJDyRR8oqtcyIhOXjeLePT9ysmgKZV-SlvzLqFzlDDn'
-      };
-      const input = document.getElementById('displayDepositWallet');
-      if (input) input.value = w[net] || w['USDT_TRC20'];
-    }
-
-    // Auto-advance OTP boxes
+  <script>    // Auto-advance OTP boxes
     document.addEventListener('DOMContentLoaded', () => {
       const otpInputs = document.querySelectorAll('.otp-digit');
       otpInputs.forEach((inp, idx) => {

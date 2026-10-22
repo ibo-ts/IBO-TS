@@ -125,6 +125,7 @@
 </section>
 
 <script src="/static/js/template.js?v=20261022a"></script>
+<script src="/static/js/purchase.js?v=20261022a"></script>
 <script>
 (function () {
   const token = (function () { try { return localStorage.getItem('ibots_token'); } catch (e) { return null; } })();
@@ -151,6 +152,7 @@
 
   async function loadPlans() {
     const grid = document.getElementById('plansGrid');
+    if (!grid) return;
     try {
       const r = await fetch('/api/v1/subscriptions/plans');
       const d = await r.json();
@@ -162,24 +164,18 @@
         const pop = p.is_popular ? ' popular' : '';
         const fb = p.is_popular ? '<span class="plan-badge">محبوب‌ترین</span>' : '';
         const disc = p.discount_label ? '<span class="state-chip st-pending" style="margin-inline-end:.4rem;">' + p.discount_label + '</span>' : '';
+        const toman = window.__iboUsdtRate ? Math.round(p.base_price_usdt * window.__iboUsdtRate) : p.base_price_toman;
         return '<div class="plan-card' + pop + '">' + fb +
           '<h3 style="font-weight:900; font-size:1.05rem; margin-bottom:.35rem;">' + p.title_fa + '</h3>' +
-          '<div class="plan-price">' + disc + money(p.base_price_usdt, 'usdt') + '<br><small>' + money(p.base_price_toman, 'toman') + '</small></div>' +
+          '<div class="plan-price">' + disc + money(p.base_price_usdt, 'usdt') + '<br><small>' + money(toman, 'toman') + '</small></div>' +
           '<ul class="plan-features">' +
             '<li>دسترسی کامل به سیگنال‌های زنده</li>' +
             '<li>مدت ' + p.duration_days + ' روز اعتبار</li>' +
             (p.bot_addon_price_usdt > 0 ? '<li>افزونه ربات معامله‌گر: ' + money(p.bot_addon_price_usdt, 'usdt') + '</li>' : '') +
           '</ul>' +
-          '<a href="#verify" class="btn btn-emerald" style="width:100%; justify-content:center;" onclick="window.__pickPlan && window.__pickPlan(\'' + p.code + '\')">انتخاب و پرداخت</a>' +
+          '<button class="btn btn-emerald" style="width:100%; justify-content:center; cursor:pointer;" onclick="openBuyPopup && openBuyPopup(\'' + p.code + '\', false)">انتخاب و پرداخت</button>' +
         '</div>';
       }).join('');
-      window.__pickPlan = function (code) {
-        const sel = document.getElementById('vPlan');
-        if (sel) sel.value = code;
-        const t = document.getElementById('verify');
-        if (t) t.scrollIntoView({ behavior: 'smooth' });
-        const ok = document.querySelector('.plan-card');
-      };
     } catch (e) {
       grid.innerHTML = '<div class="span2" style="grid-column:1/-1; text-align:center; color:#E11D48;">دریافت پلن‌ها ممکن نشد؛ چند لحظه بعد دوباره امتحان کنید.</div>';
     }
@@ -279,16 +275,39 @@
     loadOrders();
   }
 
+  async function refreshLiveRate() {
+    try {
+      const r = await fetch('/api/v1/market/usdt-rate');
+      const d = await r.json();
+      if (d && d.usdt_toman > 0) {
+        const changed = window.__iboUsdtRate !== d.usdt_toman;
+        window.__iboUsdtRate = d.usdt_toman;
+        if (changed && window.__iboPlansLoaded) loadPlans();
+      }
+    } catch (e) { /* keep last known rate */ }
+  }
+  window.__iboPlansLoaded = false;
+  const _loadPlans = loadPlans;
+  loadPlans = async function () {
+    await _loadPlans();
+    window.__iboPlansLoaded = true;
+  };
+
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', function () {
       loadPlans(); loadWallets(); loadOrders();
       document.getElementById('vSubmit').addEventListener('click', submitVerify);
       if (!token) document.getElementById('verifyLoginGate').style.display = 'block';
+      setInterval(refreshLiveRate, 60000);
+      refreshLiveRate();
     });
   } else {
     loadPlans(); loadWallets(); loadOrders();
     document.getElementById('vSubmit').addEventListener('click', submitVerify);
     if (!token) document.getElementById('verifyLoginGate').style.display = 'block';
+    setInterval(refreshLiveRate, 60000);
+    refreshLiveRate();
+  }
   }
 })();
 </script>

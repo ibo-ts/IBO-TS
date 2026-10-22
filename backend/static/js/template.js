@@ -85,11 +85,25 @@
     }
   }
 
+  if (typeof window.handleLogout !== 'function') {
+    window.handleLogout = function () {
+      var t = null;
+      try { t = localStorage.getItem('ibots_token'); localStorage.removeItem('ibots_token'); } catch (e) {}
+      try {
+        var x = new XMLHttpRequest();
+        x.open('POST', '/api/v1/auth/logout', true);
+        if (t) x.setRequestHeader('Authorization', 'Bearer ' + t);
+        x.send();
+      } catch (e) {}
+      setTimeout(function () { location.href = '/'; }, 200);
+    };
+  }
+
   function buildMenuSheet() {
     const token = (function () { try { return localStorage.getItem('ibots_token'); } catch (e) { return null; } })();
     const authCmd = token
       ? '<a href="/" class="tpl-menu-link"><i class="bi bi-speedometer2"></i> داشبورد معاملاتی</a>' +
-        '<a href="/subscription/logout" class="tpl-menu-link" onclick="if(window.handleLogout){handleLogout();return false;}"><i class="bi bi-box-arrow-right"></i> خروج از حساب</a>'
+        '<a href="/" class="tpl-menu-link tpl-api-logout" onclick="if(window.handleLogout){handleLogout();return false;}"><i class="bi bi-box-arrow-right"></i> خروج از حساب</a>'
       : '<a href="/?auth=login" class="tpl-menu-link"><i class="bi bi-person-fill-lock"></i> ورود و ثبت‌نام</a>';
     const sheet = el(
       '<div class="tpl-menu-sheet" role="dialog" aria-label="فهرست اصلی">' +

@@ -72,8 +72,6 @@ async function fetchPricingPlans() {
       if (data.deposit_wallets) {
         state.depositWallets = data.deposit_wallets;
         window.IBO_DEPOSIT_WALLETS = data.deposit_wallets;
-        const cur = document.getElementById('payNetworkSelect');
-        if (cur) updateWalletAddressDisplay(cur.value);
       }
       if (state.pricingPlans.length) renderPricingCards();
     }
@@ -843,69 +841,7 @@ function selectPlanToPurchase(planCode) {
   }
   const plan = state.pricingPlans.find(p => p.code === planCode);
   if (!plan) return;
-
-  const totalUsdt = plan.baseUsdt + (state.botAddonActive ? plan.addonUsdt : 0);
-  const totalToman = (totalUsdt * state.usdtTomanRate).toLocaleString('en-US');
-
-  // Open crypto payment modal with official wallets
-  openPaymentModal(plan, totalUsdt, totalToman);
-}
-
-function openPaymentModal(plan, totalUsdt, totalToman) {
-  const modal = document.getElementById('paymentModal');
-  if (!modal) return;
-  document.getElementById('payPlanTitle').innerText = plan.title;
-  document.getElementById('payUsdtAmount').innerText = `$${totalUsdt}`;
-  document.getElementById('payTomanAmount').innerText = `${totalToman} تومان`;
-  document.getElementById('payPlanCode').value = plan.code;
-  document.getElementById('payHasAddon').value = state.botAddonActive ? 'true' : 'false';
-  modal.classList.add('active');
-}
-
-function closePaymentModal() {
-  const modal = document.getElementById('paymentModal');
-  if (modal) modal.classList.remove('active');
-}
-
-async function handleCryptoPaymentSubmit(e) {
-  e.preventDefault();
-  const planCode = document.getElementById('payPlanCode').value;
-  const hasAddon = document.getElementById('payHasAddon').value === 'true';
-  const network = document.getElementById('payNetworkSelect').value;
-  const txHash = document.getElementById('payTxHashInput').value.trim();
-
-  if (!txHash || txHash.length < 16) {
-    showToast('لطفاً هش یا شناسه تراکنش (TxID) معتبر را وارد فرمایید.', 'error');
-    return;
-  }
-
-  showToast('در حال راستی‌آزمایی تراکنش در بلاکچین و فعال‌سازی اشتراک...', 'info');
-  try {
-    const res = await fetch('/api/v1/subscriptions/crypto-verify', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${state.token}`
-      },
-      body: JSON.stringify({
-        plan_code: planCode,
-        has_bot_addon: hasAddon,
-        network: network,
-        tx_hash: txHash
-      })
-    });
-    const data = await res.json();
-    if (res.ok && data.status === 'success') {
-      showToast('تراکنش با موفقیت تایید و اشتراک شما فعال گردید!', 'success');
-      closePaymentModal();
-      fetchCurrentSubscription();
-      showDashboardView();
-    } else {
-      showToast(data.detail || 'تایید تراکنش ناموفق بود. از صحت هش و واریز اطمینان حاصل فرمایید.', 'error');
-    }
-  } catch (err) {
-    showToast('خطای ارتباط با سرور راستی‌آزمایی', 'error');
-  }
+  if (window.openBuyPopup) window.openBuyPopup(planCode, state.botAddonActive);
 }
 
 // ==================== 4 INSTITUTIONAL FINANCIAL CHARTS (CHART.JS) ====================
@@ -1442,92 +1378,6 @@ function createToastContainer() {
   c.id = 'toast-container';
   document.body.appendChild(c);
   return c;
-}
-
-// ==================== STORE PAYMENT GATEWAYS (BAZAAR, MYKET, IRANAPPS) ====================
-function switchPayTab(tabName) {
-  document.querySelectorAll('.pay-tab-btn').forEach(btn => {
-    btn.classList.toggle('active', btn.getAttribute('data-tab') === tabName);
-  });
-  document.querySelectorAll('.pay-tab-pane').forEach(pane => {
-    pane.classList.toggle('active', pane.id === `payPane-${tabName}`);
-  });
-}
-
-async function triggerStorePurchaseIntent(storeName) {
-  if (!state.token) {
-    showToast('لطفاً ابتدا وارد حساب کاربری خود شوید.', 'info');
-    openAuthModal('login');
-    return;
-  }
-  const planCode = document.getElementById('payPlanCode').value;
-  const plan = state.pricingPlans.find(p => p.code === planCode) || state.pricingPlans[1];
-  const totalUsdt = plan.baseUsdt + (state.botAddonActive ? plan.addonUsdt : 0);
-  const totalToman = totalUsdt * state.usdtTomanRate;
-
-  showToast(`در حال اتصال امن به درگاه درون‌برنامه‌ای ${storeName}...`, 'info');
-  try {
-    const res = await fetch('/api/v1/subscriptions/store-purchase-intent', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${state.token}`
-      },
-      body: JSON.stringify({
-        store: storeName,
-        plan_code: planCode,
-        amount_toman: totalToman
-      })
-    });
-    const data = await res.json();
-    if (res.ok && data.intent_url) {
-      window.location.href = data.intent_url;
-    } else {
-      showToast(`توکن خرید ایجاد شد. پس از تکمیل در اپلیکیشن ${storeName}، کد پیگیری را در کادر زیر وارد فرمایید.`, 'info');
-    }
-  } catch (e) {
-    showToast(`خطای اتصال به درگاه استور ${storeName}`, 'error');
-  }
-}
-
-async function handleStoreTokenSubmit(e, storeName) {
-  e.preventDefault();
-  const tokenInput = e.target.querySelector('input[type="text"]');
-  const purchaseToken = tokenInput ? tokenInput.value.trim() : '';
-
-  if (!purchaseToken || purchaseToken.length < 6) {
-    showToast('لطفاً کد پیگیری یا توکن خرید معتبر را وارد فرمایید.', 'error');
-    return;
-  }
-
-  const planCode = document.getElementById('payPlanCode').value;
-  showToast(`در حال استعلام آنی تراکنش از سرورهای ${storeName}...`, 'info');
-
-  try {
-    const res = await fetch('/api/v1/subscriptions/store-verify-token', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${state.token}`
-      },
-      body: JSON.stringify({
-        store: storeName,
-        plan_code: planCode,
-        purchase_token: purchaseToken
-      })
-    });
-    const data = await res.json();
-    if (res.ok && data.status === 'success') {
-      showToast(`اشتراک شما با موفقیت از طریق ${storeName} تایید و فعال شد!`, 'success');
-      closePaymentModal();
-      fetchCurrentSubscription();
-      showDashboardView();
-    } else {
-      showToast(data.detail || `خطا در اعتبارسنجی خرید در ${storeName}`, 'error');
-    }
-  } catch (err) {
-    showToast('خطای ارتباط با سرور اعتبارسنجی', 'error');
-  }
 }
 
 // ==================== MOBILE NAVIGATION DRAWER ====================
