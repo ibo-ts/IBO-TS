@@ -896,10 +896,31 @@ async function fetchPerformanceAnalytics(timeframe = 'all') {
       const data = await res.json();
       state.pnlData = data;
       renderKPIValues(data.metrics);
-      renderDonutChart(data.donut_chart);
-      renderEquityChart(data.equity_curve);
-      renderHistogramChart(data.histogram_chart);
-      renderDrawdownChart(data.drawdown_chart);
+
+      if ((data.metrics && data.metrics.total_trades === 0) && data.open_positions && data.open_positions.length > 0) {
+        // Real live open signals visible for guests — no fake data
+        const openTr = data.open_positions;
+        const buyCount = openTr.filter(t => t.direction === 'BUY').length;
+        const sellCount = openTr.filter(t => t.direction === 'SELL').length;
+        renderDonutChart({ data:[buyCount, sellCount], labels:["BUY (فعال)","SELL (فعال)"], colors:["#10B981","#F43F5E"], win_rate: 0 });
+        // Cumulative floating equity from open trades
+        let cum = 0;
+        const equityLive = openTr.map((t, i) => { cum += (t.live_pnl_pct || 0); return { trade_index: i+1, symbol: t.symbol, pnl: t.live_pnl_pct || 0, cumulative_equity: Math.round(cum * 10) / 10 }; });
+        
+        renderEquityChart(equityLive);
+        const liveHist = {
+          values: openTr.map(t => (t.live_pnl_pct || 0)),
+          labels: openTr.map(t => t.symbol.replace("USDT","").replace("USDC",""))
+        };
+        renderHistogramChart(liveHist);
+        // Drawdown empty state: show 0 line to indicate no historical peak yet
+        renderDrawdownChart({ labels:["در حال جمع‌آوری داده"], drawdown_pct:[0] });
+      } else {
+        renderDonutChart(data.donut_chart);
+        renderEquityChart(data.equity_curve);
+        renderHistogramChart(data.histogram_chart);
+        renderDrawdownChart(data.drawdown_chart);
+      }
     }
   } catch (e) {
     console.error('Performance fetch failed:', e);
