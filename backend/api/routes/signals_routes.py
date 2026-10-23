@@ -6,6 +6,7 @@
 
 import os
 import json
+import time
 import datetime
 import httpx
 from pathlib import Path
@@ -20,15 +21,59 @@ from core.auth_utils import verify_access_token
 
 router = APIRouter(prefix="/api/v1/signals", tags=["Proprietary Trading Signals & PnL"])
 
-ROOT_DIR = Path(__file__).resolve().parent.parent.parent.parent
+_BACKEND_ROOT = Path(__file__).resolve().parent.parent.parent
+_REPO_ROOT = _BACKEND_ROOT.parent if (_BACKEND_ROOT.parent / "scanner").is_dir() else _BACKEND_ROOT
 # Scanner signal files location:
 #  - Host/dev run: <repo>/scanner
 #  - Inside Docker: shared volume mounted at /app/scanner_data (set SCANNER_DATA_DIR)
 _scanner_dir_env = os.getenv("SCANNER_DATA_DIR", "").strip()
-SCANNER_DIR = Path(_scanner_dir_env) if _scanner_dir_env else ROOT_DIR / "scanner"
+SCANNER_DIR = Path(_scanner_dir_env) if _scanner_dir_env else _REPO_ROOT / "scanner"
 LIVE_TRADES_PATH = SCANNER_DIR / "live_trades.json"
 DETECTED_SIGNALS_PATH = SCANNER_DIR / "detected_signals.json"
 SCANNER_INTERNAL_URL = os.getenv("SCANNER_INTERNAL_URL", "http://scanner:5500").rstrip("/")
+
+# Live scanner analytics fallback. The scanner runs as a separate service with
+# its own persisted history; when no shared volume is mounted the backend reads
+# the same real numbers through the scanner's read-only public analytics API.
+_ANALYTICS_CACHE: Dict[str, Any] = {"at": 0.0, "data": None}
+_ANALYTICS_TTL_SEC = 15.0
+
+
+async def _scanner_analytics(force: bool = False) -> Optional[Dict[str, Any]]:
+    now = time.monotonic()
+    cached = _ANALYTICS_CACHE.get("data")
+    if not force and cached is not None and now - float(_ANALYTICS_CACHE.get("at") or 0) < _ANALYTICS_TTL_SEC:
+        return cached
+    try:
+        async with httpx.AsyncClient(timeout=8.0) as client:
+            resp = await client.get(f"{SCANNER_INTERNAL_URL}/api/portfolio/analytics")
+        if resp.status_code != 200:
+            return cached
+        data = resp.json()
+        if not isinstance(data, dict) or not isinstance(data.get("trades"), list):
+            return cached
+        _ANALYTICS_CACHE["data"] = data
+        _ANALYTICS_CACHE["at"] = now
+        return data
+    except Exception:
+        return cached
+
+
+def _scanner_open_trades(snapshot: Optional[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    if not snapshot:
+        return []
+    rows = snapshot.get("open_trades")
+    if not isinstance(rows, list):
+        rows = [t for t in snapshot.get("trades") or [] if "OPEN" in str(t.get("status", "")).upper()]
+    out = []
+    for t in rows:
+        if not isinstance(t, dict):
+            continue
+        item = dict(t)
+        item.setdefault("timestamp", item.get("entry_time") or item.get("timestamp"))
+        item.setdefault("live_price", item.get("entry_price"))
+        out.append(item)
+    return out
 
 
 def _symbol_logo(symbol: str) -> str:
@@ -143,6 +188,8 @@ async def get_live_open_signals(
                             pass
         except Exception:
             pass
+    if not raw_signals:
+        raw_signals = _scanner_open_trades(await _scanner_analytics())
 
     sanitized = []
     for s in reversed(raw_signals[-50:]):
@@ -182,14 +229,22 @@ async def get_portfolio_performance(
     import datetime
 
     trades = []
+    snapshot = None
+    data_source = "none"
     if LIVE_TRADES_PATH.exists():
         try:
             with open(LIVE_TRADES_PATH, "r", encoding="utf-8") as f:
                 data = json.load(f)
-                if isinstance(data, list):
+                if isinstance(data, list) and data:
                     trades = data
+                    data_source = "scanner_file"
         except Exception:
             pass
+    if not trades:
+        snapshot = await _scanner_analytics()
+        if snapshot:
+            trades = [t for t in snapshot.get("trades") or [] if isinstance(t, dict)]
+            data_source = "scanner_live"
 
     now_ts = datetime.datetime.utcnow()
 
@@ -218,19 +273,45 @@ async def get_portfolio_performance(
     if not filtered and trades:
         filtered = trades  # fallback to all if filter too narrow
 
+    open_trades = []
+    closed_trades = []
+    for t in filtered:
+        status = str(t.get("status", "")).upper()
+        if "OPEN" in status:
+            open_trades.append(t)
+        elif "TP" in status or "SL" in status or "CLOSED" in status:
+            closed_trades.append(t)
+
+    closed_trades = list(reversed(closed_trades))[-100:]
     tp_hits = sl_hits = 0
     cum_pnl = 0.0
     equity_curve = []
     pnl_values = []
+    gross_profit = gross_loss = 0.0
 
-    for idx, t in enumerate(filtered[-100:], 1):
-        pnl = float(t.get("pnl_pct", 0.0))
-        status = str(t.get("status", "")).upper()
-        is_tp = "TP" in status or pnl > 0
+    for idx, t in enumerate(closed_trades, 1):
+        try:
+            pnl = float(t.get("pnl_pct", 0.0) or 0.0)
+        except Exception:
+            pnl = 0.0
         if pnl == 0.0:
-            pnl = float(t.get("tp_pct", 2.0)) if is_tp else -float(t.get("sl_pct", 1.5))
+            try:
+                pnl = float(t.get("live_pnl_pct", 0.0) or 0.0)
+            except Exception:
+                pnl = 0.0
+        status = str(t.get("status", "")).upper()
+        is_tp = "TP" in status or (pnl > 0 and "SL" not in status)
+        if pnl == 0.0:
+            try:
+                pnl = float(t.get("tp_pct", 2.0) or 2.0) if is_tp else -float(t.get("sl_pct", 1.5) or 1.5)
+            except Exception:
+                pnl = 0.0
         cum_pnl += pnl
         pnl_values.append(pnl)
+        if pnl >= 0:
+            gross_profit += pnl
+        else:
+            gross_loss += abs(pnl)
         tp_hits += 1 if is_tp else 0
         sl_hits += 0 if is_tp else 1
         equity_curve.append({"trade_index": idx, "symbol": t.get("symbol", ""), "pnl": round(pnl, 2),
@@ -238,9 +319,16 @@ async def get_portfolio_performance(
 
     total = tp_hits + sl_hits
     win_rate = round(tp_hits / total * 100, 1) if total > 0 else 0.0
-    total_trades = len(filtered)
+    total_trades = len(closed_trades)
     best_trade_pct = round(max(pnl_values), 2) if pnl_values else 0.0
     avg_trade_pct = round(sum(pnl_values) / len(pnl_values), 2) if pnl_values else 0.0
+    profit_factor = round(gross_profit / gross_loss, 2) if gross_loss > 0 else (round(gross_profit, 2) if gross_profit > 0 else 0.0)
+    open_pnl = 0.0
+    for t in open_trades:
+        try:
+            open_pnl += float(t.get("live_pnl_pct", 0.0) or 0.0)
+        except Exception:
+            pass
 
     series = equity_curve[-35:]
     chart_labels = [str(p.get("symbol") or f"T{p.get('trade_index')}").replace("USDT", "") for p in series]
@@ -267,7 +355,7 @@ async def get_portfolio_performance(
             "best_trade_pct": best_trade_pct,
             "avg_trade_pct": avg_trade_pct,
             "cumulative_pnl_pct": round(cum_pnl, 1),
-            "profit_factor": round(tp_hits * 2.0 / max(sl_hits, 1), 2),
+            "profit_factor": profit_factor,
         },
         "donut_chart": {
             "labels": ["معاملات سودده (TP)", "معاملات حد ضرر (SL)"],
@@ -278,6 +366,11 @@ async def get_portfolio_performance(
         "histogram_chart": histogram_chart,
         "drawdown_chart": drawdown_chart,
         "equity_curve": series,
+        "data_source": data_source,
+        "as_of_utc": now_ts.isoformat() + "Z",
+        "open_signals": len(open_trades),
+        "open_pnl_pct": round(open_pnl, 2),
+        "total_signals": len(filtered),
     }
 
 
