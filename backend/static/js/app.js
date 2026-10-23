@@ -103,6 +103,8 @@ document.addEventListener('DOMContentLoaded', async () => {
   initTelegramWebApp();
   startUsdtRateEngine();
   fetchPerformanceAnalytics('all');
+  fetchEngineStatus();
+  setInterval(fetchEngineStatus, 30000);
   initFAQAccordion();
   initGoogleIdentity();
   fetchPricingPlans();
@@ -852,6 +854,35 @@ const chartInstances = {
   drawdown: null
 };
 
+
+async function fetchEngineStatus() {
+  try {
+    const res = await fetch('/api/v1/signals/engine-status');
+    if (res.ok) {
+      const data = await res.json();
+      if (data.status === 'success' && data.scanner) {
+        const sc = data.scanner;
+        const badge = document.getElementById('terminalStatusBadge');
+        if (badge) {
+          badge.innerText = `STATUS: ${sc.is_running ? 'LIVE' : 'IDLE'} | CYCLE: ${sc.cycle || 0}`;
+          badge.style.color = sc.is_running ? '#10B981' : '#F43F5E';
+        }
+        const tCycles = document.getElementById('terminalTotalCycles');
+        if (tCycles) {
+          tCycles.innerText = (sc.cycle || 0).toLocaleString('fa-IR');
+        }
+        // Update the hero badge pill if it exists
+        const heroBadge = document.querySelector('.hero-badge-pill span:last-child');
+        if (heroBadge && sc.total_markets) {
+          heroBadge.innerText = `موتور اسکن و اجرای الگوریتمی فعال بر روی ${sc.total_markets} بازار بلادرنگ`;
+        }
+      }
+    }
+  } catch (e) {
+    console.error('Engine status fetch failed:', e);
+  }
+}
+
 async function fetchPerformanceAnalytics(timeframe = 'all') {
   state.currentTimeframe = timeframe;
   // Update UI Pills
@@ -878,13 +909,24 @@ async function fetchPerformanceAnalytics(timeframe = 'all') {
 function renderKPIValues(m) {
   if (!m) return;
   const elWin = document.getElementById('metricWinRate');
-  if (elWin) elWin.innerText = `${m.win_rate_pct}%`;
+  const hWin = document.getElementById('heroWinRate');
+  const valWin = m.total_trades > 0 ? `${m.win_rate_pct}%` : 'در حال ثبت';
+  if (elWin) elWin.innerText = valWin;
+  if (hWin) hWin.innerText = valWin;
+
   const elTotal = document.getElementById('metricTotalTrades');
   if (elTotal) elTotal.innerText = m.total_trades.toLocaleString('en-US');
+  
   const elCum = document.getElementById('metricCumPnl');
-  if (elCum) elCum.innerText = `${m.cumulative_pnl_pct >= 0 ? '+' : ''}${m.cumulative_pnl_pct}%`;
+  const tPnL = document.getElementById('terminalTotalPnL');
+  const valPnL = `${m.cumulative_pnl_pct >= 0 ? '+' : ''}${m.cumulative_pnl_pct}%`;
+  if (elCum) elCum.innerText = valPnL;
+  if (tPnL) tPnL.innerText = valPnL;
+
   const elPf = document.getElementById('metricProfitFactor');
+  const tPf = document.getElementById('terminalProfitFactor');
   if (elPf) elPf.innerText = m.profit_factor;
+  if (tPf) tPf.innerText = m.profit_factor;
   const elBest = document.getElementById('metricBestTrade');
   if (elBest) elBest.innerText = m.best_trade_pct != null ? `${m.best_trade_pct >= 0 ? '+' : ''}${m.best_trade_pct}%` : '—';
   const elAvg = document.getElementById('metricAvgTrade');
