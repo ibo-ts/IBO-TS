@@ -5,6 +5,7 @@
 """
 
 import os
+import csv
 import json
 import time
 import datetime
@@ -29,6 +30,7 @@ _REPO_ROOT = _BACKEND_ROOT.parent if (_BACKEND_ROOT.parent / "scanner").is_dir()
 _scanner_dir_env = os.getenv("SCANNER_DATA_DIR", "").strip()
 SCANNER_DIR = Path(_scanner_dir_env) if _scanner_dir_env else _REPO_ROOT / "scanner"
 LIVE_TRADES_PATH = SCANNER_DIR / "live_trades.json"
+LIVE_TRADES_CSV_PATH = SCANNER_DIR / "live_trades.csv"
 DETECTED_SIGNALS_PATH = SCANNER_DIR / "detected_signals.json"
 SCANNER_INTERNAL_URL = os.getenv("SCANNER_INTERNAL_URL", "http://scanner:5500").rstrip("/")
 
@@ -57,6 +59,38 @@ async def _scanner_analytics(force: bool = False) -> Optional[Dict[str, Any]]:
         return data
     except Exception:
         return cached
+
+
+def _load_local_trades() -> List[Dict[str, Any]]:
+    """Merge the scanner's append-only CSV journal with its closed-trade JSON.
+
+    The scanner appends every new alert to live_trades.csv and only rewrites
+    live_trades.json when a trade closes, so the CSV is the complete source.
+    JSON rows are overlaid by id to pick up final TP/SL status and pnl.
+    """
+    merged: Dict[str, Dict[str, Any]] = {}
+    if LIVE_TRADES_CSV_PATH.exists():
+        try:
+            with open(LIVE_TRADES_CSV_PATH, "r", encoding="utf-8-sig", newline="") as cf:
+                for row in csv.DictReader(cf):
+                    clean = {str(k): v for k, v in row.items() if k is not None}
+                    key = str(clean.get("id") or f"{clean.get('symbol','')}|{clean.get('entry_time','')}")
+                    merged[key] = clean
+        except Exception:
+            pass
+    if LIVE_TRADES_PATH.exists():
+        try:
+            with open(LIVE_TRADES_PATH, "r", encoding="utf-8") as jf:
+                data = json.load(jf)
+            if isinstance(data, list):
+                for row in data:
+                    if not isinstance(row, dict):
+                        continue
+                    key = str(row.get("id") or f"{row.get('symbol','')}|{row.get('entry_time','')}")
+                    merged[key] = row
+        except Exception:
+            pass
+    return list(merged.values())
 
 
 def _scanner_open_trades(snapshot: Optional[Dict[str, Any]]) -> List[Dict[str, Any]]:
@@ -189,6 +223,8 @@ async def get_live_open_signals(
         except Exception:
             pass
     if not raw_signals:
+        raw_signals = [t for t in _load_local_trades() if "OPEN" in str(t.get("status", "")).upper()]
+    if not raw_signals:
         raw_signals = _scanner_open_trades(await _scanner_analytics())
 
     sanitized = []
@@ -228,18 +264,9 @@ async def get_portfolio_performance(
     """Real performance analytics from live trade history (no demo fallbacks)."""
     import datetime
 
-    trades = []
+    trades = _load_local_trades()
     snapshot = None
-    data_source = "none"
-    if LIVE_TRADES_PATH.exists():
-        try:
-            with open(LIVE_TRADES_PATH, "r", encoding="utf-8") as f:
-                data = json.load(f)
-                if isinstance(data, list) and data:
-                    trades = data
-                    data_source = "scanner_file"
-        except Exception:
-            pass
+    data_source = "scanner_file" if trades else "none"
     if not trades:
         snapshot = await _scanner_analytics()
         if snapshot:
