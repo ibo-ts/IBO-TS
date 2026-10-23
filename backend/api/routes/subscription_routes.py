@@ -4,6 +4,7 @@
   - Performance endpoint: real data only (live_trades.json), no demo fallbacks
 """
 
+import asyncio
 import datetime
 import re
 from typing import Optional
@@ -17,6 +18,8 @@ from core.vault.models import User, Subscription, PricingPlan, get_utc_now, ensu
 from api.routes.auth_routes import get_current_user
 
 router = APIRouter(prefix="/api/v1/subscriptions", tags=["Subscriptions & Payments"])
+
+_store_commit_lock = asyncio.Lock()
 
 
 def active_subscription_dependency_builder():
@@ -588,26 +591,28 @@ async def _process_store_purchase(
                             detail=f"خرید درون‌برنامه‌ای {store_key} تایید نشد. لطفاً مجدداً تلاش کنید.")
 
     # Single-use purchase token: reject replays of an already-activated token.
-    replay = await db.execute(select(Subscription).where(Subscription.tx_hash == req.purchase_token[:64]))
-    if replay.scalar_one_or_none():
-        raise HTTPException(status_code=400, detail="این کد خرید قبلاً استفاده شده است.")
+    # The lock closes the verify→insert race so one token cannot activate twice.
+    async with _store_commit_lock:
+        replay = await db.execute(select(Subscription).where(Subscription.tx_hash == req.purchase_token[:64]))
+        if replay.scalar_one_or_none():
+            raise HTTPException(status_code=400, detail="این کد خرید قبلاً استفاده شده است.")
 
-    now = get_utc_now()
-    new_sub = Subscription(
-        user_id=current_user.id,
-        plan_code=plan.code,
-        plan_title=f"{plan.title_fa} ({store_key.title()})",
-        has_bot_addon=addon,
-        price_usdt=str(plan.base_price_usdt),
-        price_toman=plan.base_price_toman,
-        payment_method=store_key,
-        tx_hash=req.purchase_token[:64],
-        payment_status="active",
-        starts_at=now,
-        expires_at=now + datetime.timedelta(days=plan.duration_days),
-    )
-    db.add(new_sub)
-    await db.commit()
+        now = get_utc_now()
+        new_sub = Subscription(
+            user_id=current_user.id,
+            plan_code=plan.code,
+            plan_title=f"{plan.title_fa} ({store_key.title()})",
+            has_bot_addon=addon,
+            price_usdt=str(plan.base_price_usdt),
+            price_toman=plan.base_price_toman,
+            payment_method=store_key,
+            tx_hash=req.purchase_token[:64],
+            payment_status="active",
+            starts_at=now,
+            expires_at=now + datetime.timedelta(days=plan.duration_days),
+        )
+        db.add(new_sub)
+        await db.commit()
 
     # Myket requires consuming the purchase so the same plan SKU can be bought
     # again after expiry. Server-side only; best-effort after activation commit.
