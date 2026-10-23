@@ -25,11 +25,11 @@
   const LOGO = {
     bazaar: brandImg('/static/assets/logos/bazaar.png', 32),
     myket:  brandImg('/static/assets/logos/myket.png', 32),
-    crypto: brandImg('/static/assets/symbols/usdt.png', 32),
+    crypto: brandImg('/static/assets/logos/usdt.png', 32),
     tron:   brandImg('/static/assets/logos/tron.png', 36),
     bnb:    brandImg('/static/assets/logos/bnb.png', 36),
     ton:    brandImg('/static/assets/logos/ton.png', 36),
-    usdt:   brandImg('/static/assets/symbols/usdt.png', 22)
+    usdt:   brandImg('/static/assets/logos/usdt.png', 22)
   };
 
   const NETWORK_INFO = {
