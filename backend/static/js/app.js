@@ -17,11 +17,11 @@ const state = {
   exchangeBalances: {},
   depositWallets: null,
   pricingPlans: [
-    { code: '1w', title: 'اشتراک هفتگی پایه', days: 7, baseUsdt: 29, addonUsdt: 15, tag: 'شروع سریع', icon: 'bi-lightning-charge' },
-    { code: '1m', title: 'اشتراک ۱ ماهه طلایی VIP', days: 30, baseUsdt: 89, addonUsdt: 38, tag: 'محبوب‌ترین تریدرها', popular: true, icon: 'bi-gem', isVip: true },
-    { code: '3m', title: 'اشتراک ۳ ماهه کوانتوم', days: 90, baseUsdt: 225, addonUsdt: 90, tag: '15% تخفیف', icon: 'bi-stars' },
-    { code: '6m', title: 'اشتراک ۶ ماهه الماس دایموند', days: 180, baseUsdt: 400, addonUsdt: 150, tag: '25% تخفیف', icon: 'bi-diamond-fill', isDiamond: true },
-    { code: '1y', title: 'اشتراک سالانه صندوق‌های سرمایه‌گذاری و ولث', days: 365, baseUsdt: 680, addonUsdt: 240, tag: '40% تخفیف طلایی', icon: 'bi-bank2' }
+    { code: '1w', title: 'اشتراک هفتگی پایه (افتتاحیه)', days: 7, baseUsdt: 10, addonUsdt: 15, tag: 'افتتاحیه — ۷ روزه', icon: 'bi-lightning-charge' },
+    { code: '1m', title: 'اشتراک ۱ ماهه طلایی VIP (افتتاحیه)', days: 30, baseUsdt: 30, addonUsdt: 15, tag: 'افتتاحیه — محبوب‌ترین', popular: true, icon: 'bi-gem', isVip: true },
+    { code: '3m', title: 'اشتراک ۳ ماهه کوانتوم (افتتاحیه)', days: 90, baseUsdt: 75, addonUsdt: 15, tag: 'افتتاحیه — ۱۵% تخفیف', icon: 'bi-stars' },
+    { code: '6m', title: 'اشتراک ۶ ماهه الماس دایموند (افتتاحیه)', days: 180, baseUsdt: 120, addonUsdt: 15, tag: 'افتتاحیه — ۲۵% تخفیف', icon: 'bi-diamond-fill', isDiamond: true },
+    { code: '1y', title: 'اشتراک سالانه صندوق‌های سرمایه‌گذاری و ولث (افتتاحیه)', days: 365, baseUsdt: 200, addonUsdt: 15, tag: 'افتتاحیه — ۴۰% تخفیف طلایی', icon: 'bi-bank2' }
   ]
 };
 
@@ -102,6 +102,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   checkAuth();
   initTelegramWebApp();
   startUsdtRateEngine();
+  startCountdown();
   fetchPerformanceAnalytics('all');
   fetchEngineStatus();
   setInterval(fetchEngineStatus, 30000);
@@ -883,6 +884,33 @@ async function fetchEngineStatus() {
   }
 }
 
+
+// ==================== COUNTDOWN (7-day promotion) ====================
+function startCountdown() {
+  const timerEl = document.getElementById('countdownTimer');
+  if (!timerEl) return;
+  // Target: 7 days from page load (marketing countdown)
+  const target = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
+  function tick() {
+    const now = new Date();
+    const diff = Math.max(0, target - now);
+    const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+    const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+    const minutes = Math.floor((diff / (1000 * 60)) % 60);
+    const seconds = Math.floor((diff / 1000) % 60);
+    timerEl.innerText = `باقیمانده: ${days} روز ${hours} ساعت ${minutes} دقیقه ${seconds} ثانیه`;
+    // Change color to red if less than 24 hours remain
+    if (diff < 24 * 60 * 60 * 1000) {
+      timerEl.style.color = '#FF4D4F';
+      timerEl.style.animation = 'pulse 1s infinite';
+    } else {
+      timerEl.style.color = '#FFFFFF';
+      timerEl.style.animation = 'none';
+    }
+  }
+  tick();
+  setInterval(tick, 1000);
+}
 async function fetchPerformanceAnalytics(timeframe = 'all') {
   state.currentTimeframe = timeframe;
   // Update UI Pills
