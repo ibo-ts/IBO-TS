@@ -33,6 +33,8 @@ LIVE_TRADES_PATH = SCANNER_DIR / "live_trades.json"
 LIVE_TRADES_CSV_PATH = SCANNER_DIR / "live_trades.csv"
 DETECTED_SIGNALS_PATH = SCANNER_DIR / "detected_signals.json"
 SCANNER_INTERNAL_URL = os.getenv("SCANNER_INTERNAL_URL", "http://scanner:5500").rstrip("/")
+SCANNER_ADMIN_USER = os.getenv("SCANNER_ADMIN_USER", "admin")
+SCANNER_ADMIN_PASS = os.getenv("SCANNER_ADMIN_PASS", "")
 
 # Live scanner analytics fallback. The scanner runs as a separate service with
 # its own persisted history; when no shared volume is mounted the backend reads
@@ -47,7 +49,8 @@ async def _scanner_analytics(force: bool = False) -> Optional[Dict[str, Any]]:
     if not force and cached is not None and now - float(_ANALYTICS_CACHE.get("at") or 0) < _ANALYTICS_TTL_SEC:
         return cached
     try:
-        async with httpx.AsyncClient(timeout=8.0) as client:
+        auth = (SCANNER_ADMIN_USER, SCANNER_ADMIN_PASS) if SCANNER_ADMIN_PASS else None
+        async with httpx.AsyncClient(timeout=12.0, auth=auth) as client:
             resp = await client.get(f"{SCANNER_INTERNAL_URL}/api/portfolio/analytics")
         if resp.status_code != 200:
             return cached
@@ -265,11 +268,22 @@ async def get_portfolio_performance(
     import datetime
 
     trades = _load_local_trades()
-    snapshot = None
     data_source = "scanner_file" if trades else "none"
-    if not trades:
-        snapshot = await _scanner_analytics()
-        if snapshot:
+    snapshot = await _scanner_analytics()
+    if snapshot:
+        live_by_key = {}
+        for row in snapshot.get("trades") or []:
+            if not isinstance(row, dict):
+                continue
+            key = str(row.get("id") or f"{row.get('symbol','')}|{row.get('entry_time','')}")
+            live_by_key[key] = row
+        for row in trades:
+            key = str(row.get("id") or f"{row.get('symbol','')}|{row.get('entry_time','')}")
+            live = live_by_key.get(key)
+            if live and "OPEN" in str(row.get("status", "")).upper():
+                row["live_price"] = live.get("live_price")
+                row["live_pnl_pct"] = live.get("live_pnl_pct")
+        if not trades:
             trades = [t for t in snapshot.get("trades") or [] if isinstance(t, dict)]
             data_source = "scanner_live"
 
@@ -398,6 +412,15 @@ async def get_portfolio_performance(
         "open_signals": len(open_trades),
         "open_pnl_pct": round(open_pnl, 2),
         "total_signals": len(filtered),
+        "open_positions": [
+            {
+                "symbol": str(t.get("symbol", "")),
+                "direction": str(t.get("direction", "")),
+                "live_pnl_pct": round(float(t.get("live_pnl_pct") or 0.0), 2),
+                "status": str(t.get("status", "OPEN")),
+            }
+            for t in open_trades[:12]
+        ],
     }
 
 
