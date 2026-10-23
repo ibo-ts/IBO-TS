@@ -14,22 +14,22 @@
     method: null, network: 'USDT_TRC20', open: false, poll: null
   };
 
-  /* ── official-ish brand marks (inline SVG, no remote/fake assets) ── */
+  /* ── official brand marks (self-hosted assets; never re-draw a brand) ──
+     bazaar: webassets.cafebazaar.ir/images/home/logo.png
+     myket:  myket.ir/core/images/logo/favicon/android-icon-192x192.png
+     tron/bnb/ton: trustwallet/assets canonical marks
+     usdt:   Tether official mark (existing symbols asset) */
+  const brandImg = (src, size) =>
+    '<img src="' + src + '" width="' + size + '" height="' + size + '" alt="" aria-hidden="true" draggable="false" ' +
+    'style="display:block;flex:0 0 auto;object-fit:contain;" decoding="async">';
   const LOGO = {
-    bazaar:
-      '<svg viewBox="0 0 48 48" width="30" height="30" aria-hidden="true"><rect x="2" y="2" width="44" height="44" rx="10" fill="#00D65F"/><path d="M14 26c0-6 4.5-10 10-10s10 4 10 10-4.5 10-10 10c-2.4 0-4.6-.7-6.3-2l2-2.9c1.2.9 2.7 1.4 4.3 1.4 3.9 0 6.8-2.9 6.8-6.5S27.9 19.4 24 19.4 17.2 22.3 17.2 26h3.3L16 30.6 11.5 26h2.5z" fill="#fff"/></svg>',
-    myket:
-      '<svg viewBox="0 0 48 48" width="30" height="30" aria-hidden="true"><rect x="2" y="2" width="44" height="44" rx="10" fill="#7B3FE4"/><path d="M13 31V17h4.4l3.4 7.2L24.2 17h4.4v14h-3.5V22.6L21.8 30h-.7l-3.3-7.3V31H13z" fill="#fff"/><circle cx="33.5" cy="29" r="3.2" fill="#FFD43B"/></svg>',
-    crypto:
-      '<svg viewBox="0 0 48 48" width="30" height="30" aria-hidden="true"><rect x="2" y="2" width="44" height="44" rx="10" fill="#135A3C"/><circle cx="24" cy="24" r="13" fill="#26A17B"/><text x="24" y="30" text-anchor="middle" font-size="16" font-weight="800" fill="#fff" font-family="Arial">₮</text></svg>',
-    tron:
-      '<svg viewBox="0 0 48 48" width="34" height="34" aria-hidden="true"><circle cx="24" cy="24" r="22" fill="#EF0027"/><path d="M12.5 11.5l23.2 7.9-9.6 17.1-13.6-25zm3.9 2.9l9.3 17.1 6.6-11.7-15.9-5.4z" fill="#fff"/></svg>',
-    bnb:
-      '<svg viewBox="0 0 48 48" width="34" height="34" aria-hidden="true"><circle cx="24" cy="24" r="22" fill="#F3BA2F"/><path d="M24 9l6.2 6.2-3.1 3.1L24 15.2l-3.1 3.1-3.1-3.1L24 9zm-10.4 10.4l3.1 3.1-3.1 3.1-3.1-3.1 3.1-3.1zm20.8 0l3.1 3.1-3.1 3.1-3.1-3.1 3.1-3.1zM24 20.6l3.4 3.4-3.4 3.4-3.4-3.4 3.4-3.4zm-10.4 10l3.1-3.1 3.1 3.1-3.1 3.1-3.1-3.1zm13.3 0l3.1-3.1 3.1 3.1-3.1 3.1-3.1-3.1zM24 33.8l3.1-3.1 3.1 3.1L24 37l-3.1-3.1z" fill="#fff"/></svg>',
-    ton:
-      '<svg viewBox="0 0 48 48" width="34" height="34" aria-hidden="true"><circle cx="24" cy="24" r="22" fill="#0098EA"/><path d="M33.6 13.6c2.3 0 3.7 2.5 2.5 4.5l-9.6 16c-1.2 2-4.2 2-5.4 0l-9.6-16c-1.2-2 .2-4.5 2.5-4.5h19.6zM24 32l2.6-4.6L24 26l-2.6 1.4L24 32zm5.2-9.3l2.4-4h-15.2l2.4 4c1.8-1.1 3.7-1.6 5.2-1.6s3.4.5 5.2 1.6z" fill="#fff"/></svg>',
-    usdt:
-      '<svg viewBox="0 0 48 48" width="22" height="22" aria-hidden="true"><circle cx="24" cy="24" r="22" fill="#26A17B"/><text x="24" y="31" text-anchor="middle" font-size="20" font-weight="800" fill="#fff" font-family="Arial">₮</text></svg>'
+    bazaar: brandImg('/static/assets/logos/bazaar.png', 32),
+    myket:  brandImg('/static/assets/logos/myket.png', 32),
+    crypto: brandImg('/static/assets/symbols/usdt.png', 32),
+    tron:   brandImg('/static/assets/logos/tron.png', 36),
+    bnb:    brandImg('/static/assets/logos/bnb.png', 36),
+    ton:    brandImg('/static/assets/logos/ton.png', 36),
+    usdt:   brandImg('/static/assets/symbols/usdt.png', 22)
   };
 
   const NETWORK_INFO = {
