@@ -17,6 +17,13 @@
   // APK build flag (WebView UA "IBO-TS-App/…") — hides PWA-specific affordances via CSS
   document.documentElement.classList.toggle('ibots-apk', /IBO-TS-App/i.test(navigator.userAgent || ''));
 
+  // Myket build: apply myket-hide/myket-only rules on EVERY page (not only index/pricing)
+  try {
+    if (window.IboApp && IboApp.getMarket && IboApp.getMarket() === 'myket') {
+      document.documentElement.classList.add('ibots-myket');
+    }
+  } catch (e) {}
+
   function path() {
     let p = (location.pathname || '/').replace(/\.html$/, '');
     if (p.length > 1 && p.endsWith('/')) p = p.slice(0, -1);
