@@ -9,35 +9,48 @@ from core.auth_utils import hash_password
 
 
 DEFAULT_PRICING_PLANS = [
-    {"code": "1w", "title_fa": "اشتراک ۱ هفته‌ای آزمایشی", "duration_days": 7,
-     "base_price_toman": 1950000, "base_price_usdt": 29,
-     "bot_addon_price_toman": 950000, "bot_addon_price_usdt": 15,
-     "discount_label": "تست استراتژی", "is_popular": False, "is_active": True},
-    {"code": "1m", "title_fa": "اشتراک ۱ ماهه حرفه‌ای (VIP)", "duration_days": 30,
-     "base_price_toman": 5900000, "base_price_usdt": 89,
-     "bot_addon_price_toman": 2500000, "bot_addon_price_usdt": 38,
-     "discount_label": "محبوب‌ترین انتخاب", "is_popular": True, "is_active": True},
-    {"code": "3m", "title_fa": "اشتراک ۳ ماهه کوانتوم", "duration_days": 90,
-     "base_price_toman": 14900000, "base_price_usdt": 225,
-     "bot_addon_price_toman": 6000000, "bot_addon_price_usdt": 90,
-     "discount_label": "۱۵٪ تخفیف", "is_popular": False, "is_active": True},
-    {"code": "6m", "title_fa": "اشتراک ۶ ماهه الماس", "duration_days": 180,
-     "base_price_toman": 26900000, "base_price_usdt": 400,
-     "bot_addon_price_toman": 10000000, "bot_addon_price_usdt": 150,
-     "discount_label": "۲۵٪ تخفیف", "is_popular": False, "is_active": True},
-    {"code": "1y", "title_fa": "اشتراک ۱ ساله جامع انحصاری", "duration_days": 365,
-     "base_price_toman": 45000000, "base_price_usdt": 680,
-     "bot_addon_price_toman": 16000000, "bot_addon_price_usdt": 240,
-     "discount_label": "۴۰٪ تخفیف سالانه", "is_popular": False, "is_active": True},
+    {"code": "1w", "title_fa": "اشتراک هفتگی پایه (افتتاحیه)", "duration_days": 7,
+     "base_price_toman": 2686250, "base_price_usdt": 10,
+     "bot_addon_price_toman": 4029375, "bot_addon_price_usdt": 15,
+     "discount_label": "افتتاحیه — ۷ روزه", "is_popular": False, "is_active": True},
+    {"code": "1m", "title_fa": "اشتراک ۱ ماهه طلایی VIP (افتتاحیه)", "duration_days": 30,
+     "base_price_toman": 8058750, "base_price_usdt": 30,
+     "bot_addon_price_toman": 4029375, "bot_addon_price_usdt": 15,
+     "discount_label": "افتتاحیه — محبوب‌ترین", "is_popular": True, "is_active": True},
+    {"code": "3m", "title_fa": "اشتراک ۳ ماهه کوانتوم (افتتاحیه)", "duration_days": 90,
+     "base_price_toman": 20146875, "base_price_usdt": 75,
+     "bot_addon_price_toman": 4029375, "bot_addon_price_usdt": 15,
+     "discount_label": "افتتاحیه — ۱۵% تخفیف", "is_popular": False, "is_active": True},
+    {"code": "6m", "title_fa": "اشتراک ۶ ماهه الماس دایموند (افتتاحیه)", "duration_days": 180,
+     "base_price_toman": 32235000, "base_price_usdt": 120,
+     "bot_addon_price_toman": 4029375, "bot_addon_price_usdt": 15,
+     "discount_label": "افتتاحیه — ۲۵% تخفیف", "is_popular": False, "is_active": True},
+    {"code": "1y", "title_fa": "اشتراک سالانه صندوق‌های سرمایه‌گذاری و ولث (افتتاحیه)", "duration_days": 365,
+     "base_price_toman": 53725000, "base_price_usdt": 200,
+     "bot_addon_price_toman": 4029375, "bot_addon_price_usdt": 15,
+     "discount_label": "افتتاحیه — ۴۰% تخفیف طلایی", "is_popular": False, "is_active": True},
+]
+
+LEGACY_BASE_PRICES = {29, 89, 225, 400, 680}
 ]
 
 
 async def seed_default_data(session: AsyncSession):
-    # Plans
+    # Plans — insert missing, and migrate legacy launch prices exactly once.
     for plan in DEFAULT_PRICING_PLANS:
         res = await session.execute(select(PricingPlan).where(PricingPlan.code == plan["code"]))
-        if not res.scalar_one_or_none():
+        existing = res.scalar_one_or_none()
+        if not existing:
             session.add(PricingPlan(**plan))
+        elif existing.base_price_usdt in LEGACY_BASE_PRICES:
+            existing.title_fa = plan["title_fa"]
+            existing.base_price_toman = plan["base_price_toman"]
+            existing.base_price_usdt = plan["base_price_usdt"]
+            existing.bot_addon_price_toman = plan["bot_addon_price_toman"]
+            existing.bot_addon_price_usdt = plan["bot_addon_price_usdt"]
+            existing.discount_label = plan["discount_label"]
+            existing.is_popular = plan["is_popular"]
+            existing.is_active = plan["is_active"]
 
     # Admin user — FIXED: password from env only
     admin_email = os.getenv("ADMIN_EMAIL", "admin@ibo-ts.com")
