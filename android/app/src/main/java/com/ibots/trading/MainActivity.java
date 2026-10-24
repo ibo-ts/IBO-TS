@@ -348,13 +348,18 @@ public class MainActivity extends Activity {
 
         @Override
         public void onPageFinished(WebView v, String url) {
-            // OAuth returned to our site inside the popup: close it and let the main
-            // page run its session exchange (/?auth=ok) against the shared cookies.
+            // OAuth returned to our site inside the popup: reload main page to process
+            // cookie/session, then close popup after a delay so cookies settle.
             if (url != null && url.contains("ibo-ts.com")) {
-                if (popupDialog != null) popupDialog.dismiss();
-                if (url.contains("auth=ok") || url.contains("/api/v1/auth/")) {
-                    runOnUiThread(() -> webView.loadUrl("https://ibo-ts.com/?auth=ok"));
-                }
+                runOnUiThread(() -> {
+                    if (url.contains("auth=ok") || url.contains("/api/v1/auth/")) {
+                        webView.loadUrl("https://ibo-ts.com/?auth=ok");
+                    }
+                    // Give cookie/session exchange 2s before dismissing popup
+                    new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(() -> {
+                        if (popupDialog != null) popupDialog.dismiss();
+                    }, 2000);
+                });
             }
         }
     }
