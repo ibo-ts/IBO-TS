@@ -105,6 +105,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   startCountdown();
   fetchPerformanceAnalytics('all');
   fetchEngineStatus();
+  setInterval(() => fetchPerformanceAnalytics('all'), 1800000);
   setInterval(fetchEngineStatus, 30000);
   initFAQAccordion();
   initGoogleIdentity();
