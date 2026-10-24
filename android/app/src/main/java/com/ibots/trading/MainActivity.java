@@ -2,6 +2,7 @@ package com.ibots.trading;
 
 import android.annotation.SuppressLint;
 import android.app.Activity;
+import android.app.Dialog;
 import android.content.Intent;
 import android.graphics.Color;
 import android.graphics.drawable.ColorDrawable;
@@ -12,6 +13,7 @@ import android.view.KeyEvent;
 import android.view.View;
 import android.view.WindowManager;
 import android.webkit.ConsoleMessage;
+import android.webkit.CookieManager;
 import android.webkit.PermissionRequest;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceError;
@@ -19,6 +21,7 @@ import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.widget.FrameLayout;
 import android.widget.RelativeLayout;
 
 /**
@@ -33,6 +36,7 @@ public class MainActivity extends Activity {
     private WebView webView;
     private RelativeLayout offlineView;
     private MyketBilling billing;
+    private Dialog popupDialog;
 
     private static final String TARGET_URL = "https://ibo-ts.com";
     private static final String MIRROR_URL = "https://landing.ibo-ts.com";
@@ -133,6 +137,14 @@ public class MainActivity extends Activity {
         // Caching (AppCache removed in API 34 — service worker handles PWA cache)
         ws.setCacheMode(WebSettings.LOAD_DEFAULT);
 
+        // Auth popups (Google Identity Services, Telegram Login Widget)
+        ws.setSupportMultipleWindows(true);
+        ws.setJavaScriptCanOpenWindowsAutomatically(true);
+
+        // Keep auth cookies inside the app's cookie jar so session-resolve works
+        CookieManager.getInstance().setAcceptCookie(true);
+        CookieManager.getInstance().setAcceptThirdPartyCookies(webView, true);
+
         // Security — HTTPS only, no local file access
         ws.setAllowFileAccess(false);
         ws.setAllowContentAccess(false);
@@ -147,12 +159,24 @@ public class MainActivity extends Activity {
             "Mozilla/5.0 (Linux; Android 12; IBO-TS) " +
             "AppleWebKit/537.36 (KHTML, like Gecko) " +
             "Chrome/120.0.0.0 Mobile Safari/537.36 " +
-            "IBO-TS-App/2.2"
+            "IBO-TS-App/2.3"
         );
 
         webView.setWebViewClient(new IboWebViewClient());
         webView.setWebChromeClient(new IboWebChromeClient());
         webView.addJavascriptInterface(new AppBridge(), "IboApp");
+    }
+
+    // Auth providers must stay in-app so their cookies land in the same jar as the site.
+    private boolean isAuthHost(Uri uri) {
+        String host = uri.getHost();
+        if (host == null) return false;
+        host = host.toLowerCase();
+        return host.equals("accounts.google.com")
+                || host.equals("accounts.youtube.com")
+                || host.equals("oauth.telegram.org")
+                || host.equals("telegram.org")
+                || host.endsWith(".telegram.org");
     }
 
     // ── Native bridge (Myket billing + market identity) ──────
@@ -190,17 +214,25 @@ public class MainActivity extends Activity {
 
         @Override
         public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest req) {
-            String url = req.getUrl().toString();
-            // Keep ibo-ts.com and subdomains inside app
-            if (url.contains("ibo-ts.com")
-                    || url.startsWith("javascript:")
-                    || url.startsWith("blob:")
-                    || url.startsWith("about:")) {
+            Uri uri = req.getUrl();
+            String url = uri.toString();
+            String scheme = uri.getScheme() != null ? uri.getScheme().toLowerCase() : "";
+            // Keep the site and OAuth providers inside the app: the login callback sets
+            // an HttpOnly cookie in this WebView's cookie jar, then /session-resolve
+            // exchanges it for the app JWT. Opening them externally would lose the cookie.
+            if (url.contains("ibo-ts.com") || isAuthHost(uri)) {
                 return false;
             }
-            // Open all external URLs in system browser
+            // Non-web schemes (tg://, intent://, market://) → hand off to the OS
+            if (!scheme.equals("http") && !scheme.equals("https")) {
+                try {
+                    startActivity(new Intent(Intent.ACTION_VIEW, uri));
+                } catch (Exception ignored) {}
+                return true;
+            }
+            // Open all other external URLs in system browser
             try {
-                startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
+                startActivity(new Intent(Intent.ACTION_VIEW, uri));
             } catch (Exception ignored) {}
             return true;
         }
@@ -252,6 +284,78 @@ public class MainActivity extends Activity {
         @Override
         public void onPermissionRequest(PermissionRequest request) {
             request.deny(); // deny mic/camera
+        }
+
+        // Google Identity Services / Telegram Login Widget open a popup. Without
+        // multi-window support those flows silently fail inside a WebView.
+        @Override
+        public boolean onCreateWindow(WebView view, boolean isDialog, boolean isUserGesture,
+                                      android.os.Message resultMsg) {
+            WebView popup = new WebView(MainActivity.this);
+            WebSettings ps = popup.getSettings();
+            ps.setJavaScriptEnabled(true);
+            ps.setDomStorageEnabled(true);
+            ps.setDatabaseEnabled(true);
+            ps.setSupportMultipleWindows(false);
+            ps.setJavaScriptCanOpenWindowsAutomatically(true);
+            ps.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
+            ps.setUserAgentString(webView.getSettings().getUserAgentString());
+            CookieManager.getInstance().setAcceptCookie(true);
+            CookieManager.getInstance().setAcceptThirdPartyCookies(popup, true);
+
+            popup.setWebViewClient(new PopupWebViewClient());
+            popup.setWebChromeClient(new WebChromeClient() {
+                @Override
+                public void onCloseWindow(WebView window) {
+                    if (popupDialog != null) popupDialog.dismiss();
+                }
+            });
+
+            FrameLayout container = new FrameLayout(MainActivity.this);
+            container.addView(popup, new FrameLayout.LayoutParams(
+                    FrameLayout.LayoutParams.MATCH_PARENT,
+                    FrameLayout.LayoutParams.MATCH_PARENT));
+
+            popupDialog = new Dialog(MainActivity.this,
+                    android.R.style.Theme_DeviceDefault_Light_NoActionBar);
+            popupDialog.setContentView(container);
+            popupDialog.setOnDismissListener(d -> {
+                popup.stopLoading();
+                popup.destroy();
+                popupDialog = null;
+            });
+            popupDialog.show();
+
+            WebView.WebViewTransport transport = (WebView.WebViewTransport) resultMsg.obj;
+            transport.setWebView(popup);
+            resultMsg.sendToTarget();
+            return true;
+        }
+    }
+
+    // Popup windows stay in-app (OAuth cookies); non-web schemes go to the OS.
+    private class PopupWebViewClient extends WebViewClient {
+        @Override
+        public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest req) {
+            Uri uri = req.getUrl();
+            String scheme = uri.getScheme() != null ? uri.getScheme().toLowerCase() : "";
+            if (scheme.equals("http") || scheme.equals("https")) return false;
+            try {
+                startActivity(new Intent(Intent.ACTION_VIEW, uri));
+            } catch (Exception ignored) {}
+            return true;
+        }
+
+        @Override
+        public void onPageFinished(WebView v, String url) {
+            // OAuth returned to our site inside the popup: close it and let the main
+            // page run its session exchange (/?auth=ok) against the shared cookies.
+            if (url != null && url.contains("ibo-ts.com")) {
+                if (popupDialog != null) popupDialog.dismiss();
+                if (url.contains("auth=ok") || url.contains("/api/v1/auth/")) {
+                    runOnUiThread(() -> webView.loadUrl("https://ibo-ts.com/?auth=ok"));
+                }
+            }
         }
     }
 
