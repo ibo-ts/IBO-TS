@@ -352,9 +352,22 @@ public class MainActivity extends Activity {
             // cookie/session, then close popup after a delay so cookies settle.
             if (url != null && url.contains("ibo-ts.com")) {
                 runOnUiThread(() -> {
-                    if (url.contains("auth=ok") || url.contains("/api/v1/auth/")) {
-                        webView.loadUrl("https://ibo-ts.com/?auth=ok");
-                    }
+            if (url.contains("auth=ok") || url.contains("/api/v1/auth/")) {
+                    runOnUiThread(() -> webView.loadUrl("https://ibo-ts.com/?auth=ok"));
+                    // Allow cookie/session to finalize before dismissing popup
+                    new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(() -> {
+                        if (popupDialog != null) popupDialog.dismiss();
+                    }, 2500);
+                } else {
+                    // For other OAuth pages (Telegram widget, Google selection), keep popup
+                    // open longer so user sees progress; reload main after a longer delay.
+                    new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(() -> {
+                        runOnUiThread(() -> webView.loadUrl("https://ibo-ts.com/?auth=ok"));
+                        new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(() -> {
+                            if (popupDialog != null) popupDialog.dismiss();
+                        }, 1500);
+                    }, 1500);
+                }
                     // Give cookie/session exchange 2s before dismissing popup
                     new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(() -> {
                         if (popupDialog != null) popupDialog.dismiss();
