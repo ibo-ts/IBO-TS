@@ -103,6 +103,12 @@ GOOGLE_TOKEN_EXCHANGE_ENDPOINT = "https://oauth2.googleapis.com/token"
 GOOGLE_TOKENINFO_ENDPOINT = "https://oauth2.googleapis.com/tokeninfo"
 
 # Hosts allowed to be OAuth redirect origins (mirror included for Iran access)
+def _request_host(request: Request) -> str:
+    forwarded = request.headers.get("x-forwarded-host", "")
+    host = forwarded.split(",")[0].strip().lower() if forwarded else ""
+    return host or request.headers.get("host", "").lower()
+
+
 GOOGLE_OAUTH_REDIRECT_HOSTS = {"ibo-ts.com", "landing.ibo-ts.com"}
 GOOGLE_STATE_COOKIE = "ibo_gstate"
 GOOGLE_PKCE_COOKIE = "ibo_gpkce"
@@ -242,7 +248,7 @@ async def google_auth_start(request: Request):
     if not client_id or not client_secret:
         raise HTTPException(status_code=503, detail="احراز هویت گوگل پیکربندی نشده است.")
 
-    host = request.headers.get("host", "").lower()
+    host = _request_host(request)
     if host not in GOOGLE_OAUTH_REDIRECT_HOSTS:
         raise HTTPException(status_code=400, detail="دامنه مجاز برای ورود گوگل نیست.")
 
@@ -300,7 +306,7 @@ async def google_auth_callback(request: Request, db: AsyncSession = Depends(get_
     if not claimed:
         raise HTTPException(status_code=403, detail="فاصله امنیتی مرورگر منقضی یا دستکاری‌شده است.")
 
-    host = request.headers.get("host", "").lower()
+    host = _request_host(request)
     if host not in GOOGLE_OAUTH_REDIRECT_HOSTS:
         raise HTTPException(status_code=400, detail="دامنه مجاز برای ورود گوگل نیست.")
     redirect_uri = f"https://{host}/api/v1/auth/google/callback"
