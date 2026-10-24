@@ -32,7 +32,6 @@ DEFAULT_PRICING_PLANS = [
 ]
 
 LEGACY_BASE_PRICES = {29, 89, 225, 400, 680}
-]
 
 
 async def seed_default_data(session: AsyncSession):
