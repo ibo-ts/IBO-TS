@@ -169,13 +169,17 @@
     storePrice = '';
     let methods;
     if (IN_MYKET_APP) {
+      // APK: all three gateways available (Myket IAB + Bazaar store + Crypto wallet)
       methods =
         '<div style="font-size:.78rem;color:#64748B;margin-bottom:.55rem;">' +
-          'طبق قوانین مایکت، خرید اشتراک داخل اپ فقط از درگاه رسمی مایکت انجام می‌شود.' +
+        'خرید اشتراک در اپ: مایکت، بازار یا پرداخت ارز دیجیتال' +
         '</div>' +
+        '<button class="pum-method" data-m="bazaar" style="display:flex;align-items:center;gap:.9rem;padding:1rem;border-radius:14px;border:1.5px solid #E2E8F0;background:#fff;cursor:pointer;text-align:start;">' +
+        LOGO.bazaar + '<span><b style="display:block;">' + METHOD_INFO.bazaar.title + '</b><small style="color:#64748B;">' + METHOD_INFO.bazaar.sub + '</small></span></button>' +
         '<button class="pum-method" data-m="myket" style="display:flex;align-items:center;gap:.9rem;padding:1rem;border-radius:14px;border:1.5px solid #E2E8F0;background:#fff;cursor:pointer;text-align:start;">' +
-          LOGO.myket + '<span><b style="display:block;">پرداخت امن با درگاه مایکت</b>' +
-          '<small style="color:#64748B;">خرید درون‌برنامه‌ای رسمی — همین صفحه</small></span></button>';
+        LOGO.myket + '<span><b style="display:block;">' + METHOD_INFO.myket.title + '</b><small style="color:#64748B;">' + METHOD_INFO.myket.sub + '</small></span></button>' +
+        '<button class="pum-method" data-m="crypto" style="display:flex;align-items:center;gap:.9rem;padding:1rem;border-radius:14px;border:1.5px solid #E2E8F0;background:#fff;cursor:pointer;text-align:start;">' +
+        LOGO.crypto + '<span><b style="display:block;">' + METHOD_INFO.crypto.title + '</b><small style="color:#64748B;">' + METHOD_INFO.crypto.sub + '</small></span></button>';
     } else {
       methods =
         '<button class="pum-method" data-m="bazaar" style="display:flex;align-items:center;gap:.9rem;padding:1rem;border-radius:14px;border:1.5px solid #E2E8F0;background:#fff;cursor:pointer;text-align:start;">' +
@@ -238,7 +242,7 @@
     const auth = (function () { try { return localStorage.getItem('ibots_token'); } catch (e) { return null; } })();
     if (!auth) {
       toast('برای خرید اشتراک ابتدا وارد حساب کاربری شوید.', 'error');
-      location.href = '/?auth=login';
+      location.href = '/#login';
       return;
     }
     if (!window.IboApp || !IboApp.startMyketPurchase) {
@@ -257,7 +261,7 @@
 
   async function verifyMyketPurchase(purchaseToken, planCode, addon, sku, silent) {
     const auth = (function () { try { return localStorage.getItem('ibots_token'); } catch (e) { return null; } })();
-    if (!auth) { if (!silent) location.href = '/?auth=login'; return; }
+    if (!auth) { if (!silent) location.href = '/#login'; return; }
     try {
       const r = await fetch('/api/v1/subscriptions/store-verify-token', {
         method: 'POST',
@@ -280,7 +284,7 @@
         close();
       } else if (r.status === 401) {
         toast('نشست شما منقضی شده؛ دوباره وارد شوید.', 'error');
-        location.href = '/?auth=login';
+        location.href = '/#login';
       } else if (r.status === 503) {
         toast('راستی‌آزمایی مایکت موقتاً در دسترس نیست؛ چند دقیقه بعد تلاش کنید.', 'error');
       } else {
@@ -340,7 +344,7 @@
     const token = (function () { try { return localStorage.getItem('ibots_token'); } catch (e) { return null; } })();
     if (!token) {
       toast('برای ثبت تراکنش ابتدا وارد حساب کاربری شوید.', 'error');
-      location.href = '/?auth=login';
+      location.href = '/#login';
       return;
     }
     const btn = document.getElementById('pumSend');
@@ -357,7 +361,7 @@
         close();
         if (window.fetchCurrentSubscription) window.fetchCurrentSubscription();
       } else if (r.status === 401) {
-        toast('نشست شما منقضی شده؛ دوباره وارد شوید.', 'error'); location.href = '/?auth=login';
+        toast('نشست شما منقضی شده؛ دوباره وارد شوید.', 'error'); location.href = '/#login';
       } else if (r.status === 404) {
         toast('پلن اشتراک یافت نشد؛ دوباره تلاش کنید.', 'error');
       } else {

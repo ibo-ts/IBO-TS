@@ -1,0 +1,28 @@
+{
+  "date": "2026-10-25",
+  "tool": "openkrill seoaudit MCP (free) + manual crawl",
+  "note": "Seobility free quota exhausted for this IP (0 checks/day); see README.",
+  "title": {
+    "text": "IBO-TS | سامانه انحصاری سیگنال‌های معاملاتی و ربات تریدر هوشمند ۱۸ صرافی",
+    "length": 72
+  },
+  "description": {
+    "text": "سامانه الگوریتمی و هوشمند IBO-TS: ارائه سیگنال‌های فوق‌دقیق ارز دیجیتال و اجرای خودکار معاملات با اتصال امن API Key به ۱۸ صرافی بین‌المللی و ایرانی. مدیریت پیشرفته سرمایه، بدون دخالت احساسات انسانی و با نرخ برد تثبیت‌شده.",
+    "length": 221
+  },
+  "images": {
+    "count": 26,
+    "with_width_height": 0
+  },
+  "h1_count": 1,
+  "internal_links": [
+    "/cdn-cgi/l/email-protection",
+    "/download",
+    "/manifest.json",
+    "/performance",
+    "/pricing",
+    "/static/assets/icons/favicon.ico",
+    "/static/assets/icons/favicon.png",
+    "/static/assets/icons/icon-192.png"
+  ]
+}
