@@ -13,6 +13,8 @@ import os
 import time
 import json
 import base64
+import re
+from pathlib import Path
 from typing import Optional
 from fastapi import APIRouter, Depends, HTTPException, Header, status
 from fastapi import Request, Response
@@ -643,6 +645,9 @@ async def get_my_profile(current_user: User = Depends(get_current_user), db: Asy
             "id": current_user.id,
             "email": current_user.email,
             "full_name": current_user.full_name,
+            "first_name": getattr(current_user, "first_name", None) or None,
+            "last_name": getattr(current_user, "last_name", None) or None,
+            "avatar_url": getattr(current_user, "avatar_url", None) or None,
             "role": current_user.role,
             "auth_provider": current_user.auth_provider,
             "is_verified": current_user.is_verified,
@@ -660,3 +665,168 @@ async def get_my_profile(current_user: User = Depends(get_current_user), db: Asy
             "market_type": settings.market_type if settings else "futures",
         },
     }
+
+
+# ==================== PROFILE (name / avatar / password) ====================
+_AVATARS_DIR = Path(__file__).resolve().parents[2] / "static" / "assets" / "avatars"
+_PUBLIC_API_BASE = os.getenv("PUBLIC_API_BASE", "https://api.ibo-ts.com").rstrip("/")
+_MAX_AVATAR_BYTES = 2 * 1024 * 1024
+_IMG_EXTS = {"image/png": "png", "image/jpeg": "jpg", "image/jpg": "jpg", "image/webp": "webp"}
+
+
+def _avatar_public_url(filename: str) -> str:
+    return f"{_PUBLIC_API_BASE}/static/assets/avatars/{filename}"
+
+
+def _safe_filename(user_id: str, ext: str) -> str:
+    safe = re.sub(r"[^A-Za-z0-9_-]", "_", user_id)[:80] or "user"
+    return f"{safe}.{ext}"
+
+
+def _profile_dict(user: User) -> dict:
+    return {
+        "id": user.id,
+        "email": user.email,
+        "full_name": user.full_name,
+        "first_name": getattr(user, "first_name", None) or None,
+        "last_name": getattr(user, "last_name", None) or None,
+        "avatar_url": getattr(user, "avatar_url", None) or None,
+        "role": user.role,
+        "auth_provider": user.auth_provider,
+        "is_verified": user.is_verified,
+        "created_at": user.created_at.isoformat(),
+    }
+
+
+class ProfileUpdateRequest(BaseModel):
+    first_name: Optional[str] = None
+    last_name: Optional[str] = None
+
+
+class PasswordChangeRequest(BaseModel):
+    current_password: Optional[str] = None
+    new_password: str
+
+
+class AvatarUploadRequest(BaseModel):
+    image_base64: str
+    content_type: Optional[str] = None
+
+
+@router.patch("/me/profile")
+async def update_my_profile(
+    payload: ProfileUpdateRequest,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    first = (payload.first_name or "").strip()
+    last = (payload.last_name or "").strip()
+    if len(first) > 128 or len(last) > 128:
+        raise HTTPException(status_code=400, detail="نام باید حداکثر ۱۲۸ کاراکتر باشد")
+
+    setattr(current_user, "first_name", first or None)
+    setattr(current_user, "last_name", last or None)
+    parts = [p for p in (first, last) if p]
+    if parts:
+        current_user.full_name = " ".join(parts) or current_user.full_name
+    await db.commit()
+    await db.refresh(current_user)
+    return {"status": "success", "user": _profile_dict(current_user)}
+
+
+@router.post("/me/password")
+async def change_my_password(
+    payload: PasswordChangeRequest,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    new_pw = payload.new_password or ""
+    if len(new_pw) < 8:
+        raise HTTPException(status_code=400, detail="رمز عبور جدید باید حداقل ۸ کاراکتر باشد")
+    if len(new_pw) > 128:
+        raise HTTPException(status_code=400, detail="رمز عبور جدید باید حداکثر ۱۲۸ کاراکتر باشد")
+    if new_pw.strip() == (payload.current_password or "").strip() and payload.current_password:
+        raise HTTPException(status_code=400, detail="رمز جدید نباید با رمز فعلی یکسان باشد")
+
+    if getattr(current_user, "password_hash", None):
+        if not verify_password(current_user.password_hash, payload.current_password or ""):
+            raise HTTPException(status_code=400, detail="رمز عبور فعلی نادرست است")
+
+    current_user.password_hash = hash_password(new_pw)
+    await db.commit()
+    return {"status": "success", "message": "رمز عبور با موفقیت تغییر کرد"}
+
+
+@router.post("/me/avatar")
+async def upload_my_avatar(
+    payload: AvatarUploadRequest,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    import io
+    import base64 as b64mod
+
+    raw_b64 = (payload.image_base64 or "").strip()
+    if "," in raw_b64 and raw_b64[:64].lower().startswith("data:"):
+        header, raw_b64 = raw_b64.split(",", 1)
+        ctype = header.split(";", 1)[0].split(":", 1)[1].lower()
+    else:
+        ctype = (payload.content_type or "").strip().lower()
+    if ctype not in _IMG_EXTS:
+        raise HTTPException(status_code=400, detail="فرمت تصویر باید PNG، JPG یا WebP باشد")
+
+    try:
+        raw = b64mod.b64decode(raw_b64, validate=False)
+    except Exception:
+        raise HTTPException(status_code=400, detail="تصویر ارسالی قابل خواندن نیست")
+    if not raw:
+        raise HTTPException(status_code=400, detail="تصویر ارسالی خالی است")
+    if len(raw) > _MAX_AVATAR_BYTES:
+        raise HTTPException(status_code=413, detail="حجم تصویر نباید بیشتر از ۲ مگابایت باشد")
+
+    try:
+        from PIL import Image
+        img = Image.open(io.BytesIO(raw))
+        img.load()
+        img = img.convert("RGBA")
+        w, h = img.size
+        if w < 1 or h < 1:
+            raise ValueError("empty image")
+        side = min(w, h)
+        left = (w - side) // 2
+        top = (h - side) // 2
+        img = img.crop((left, top, left + side, top + side)).resize((256, 256), Image.LANCZOS)
+        buf = io.BytesIO()
+        img.save(buf, format="PNG", optimize=True)
+        png_bytes = buf.getvalue()
+    except HTTPException:
+        raise
+    except Exception:
+        raise HTTPException(status_code=400, detail="تصویر نامعتبر است (فقط PNG/JPG/WebP)")
+
+    _AVATARS_DIR.mkdir(parents=True, exist_ok=True)
+    filename = _safe_filename(current_user.id, "png")
+    (_AVATARS_DIR / filename).write_bytes(png_bytes)
+
+    url = f"{_avatar_public_url(filename)}?v={int(time.time())}"
+    setattr(current_user, "avatar_url", url)
+    await db.commit()
+    await db.refresh(current_user)
+    return {"status": "success", "avatar_url": url}
+
+
+@router.delete("/me/avatar")
+async def delete_my_avatar(
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    filename = _safe_filename(current_user.id, "png")
+    try:
+        (_AVATARS_DIR / filename).unlink(missing_ok=True)
+    except TypeError:
+        p = _AVATARS_DIR / filename
+        if p.exists():
+            p.unlink()
+    setattr(current_user, "avatar_url", None)
+    await db.commit()
+    return {"status": "success"}
