@@ -1,0 +1,20 @@
+{
+  "result": {
+    "content": [
+      {
+        "type": "text",
+        "text": "**AI Visibility snapshot — ibo-ts.com**\n\n- **AI crawler access:** open to all major AI crawlers\n- **Structured data (schema):** 1 JSON-LD block(s): Organization, SoftwareApplication, FAQPage, WebSite\n- **llms.txt:** present\n\nThat's a 10-second snapshot. The **full report** scores you 0–100 across all 5 pillars and hands you the exact fixes (with copy-paste schema/robots snippets) as a PDF.\n\n**Want it?** Run this again with your `email` and I'll send the full report. Or book a free strategy call: https://specularisinc.com/contact"
+      }
+    ],
+    "structuredContent": {
+      "website": "https://ibo-ts.com",
+      "ai_crawler_access": "open to all major AI crawlers",
+      "structured_data": "1 JSON-LD block(s): Organization, SoftwareApplication, FAQPage, WebSite",
+      "llms_txt": "present",
+      "full_report_status": "not_requested",
+      "booking_url": "https://specularisinc.com/contact"
+    }
+  },
+  "jsonrpc": "2.0",
+  "id": 2
+}

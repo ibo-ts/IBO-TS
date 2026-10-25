@@ -51,9 +51,35 @@ Source: `01-seo-audit/before-openkrill-audit-site.txt` (13 pages crawled, sitema
 12. Sitemap `<lastmod>` added.
 13. IndexNow key file published and URLs submitted to Bing/IndexNow.
 
-## After
+## After — 2026-10-25
 
-See `01-seo-audit/after-openkrill-audit-site.txt` and `01-seo-audit/after-summary.json` (added after deploy + re-audit).
+Source: `01-seo-audit/after-openkrill-audit-site.txt` (0 findings), `01-seo-audit/after-summary.json`.
+
+| Metric | Before | After |
+|---|---|---|
+| openkrill audit findings | 2 high, 5 medium, 6 low | **0** |
+| Home title length | 72 | 53 |
+| Home meta description | 221 | 115 |
+| Images without width/height | 26 of 26 | **0 of 26** |
+| Crawlable internal links on home | 4 | 17 |
+| Broken internal links | 1 (HTTP 404) | 0 |
+| Duplicate crawlable URL (`?auth=login`) | yes | no |
+| Orphan pages | 2 | 0 |
+| `javascript:` links | 3 | 0 |
+| Heading skips | 6 pages | 0 |
+| OG image missing | /terms, /privacy | fixed |
+| llms.txt / llms-full.txt | 404 / 404 | 200 / 200 |
+| Sitemap URLs with lastmod | 0 | 12 |
+| IndexNow | not submitted | HTTP 202 accepted |
+| AEO / GEO / Agent score | 65 / 10 / 15 | 72 / 12 / 24 |
+
+## Stage folders
+
+- `01-seo-audit/` — full-site crawl, before/after summaries, raw HTML and robots/sitemap snapshots.
+- `02-ranking/` — Seobility ranking blocker + indexation-readiness evidence.
+- `03-backlinks/` — Seobility backlink blocker + entity/platform profiles added.
+- `04-aeo-geo/` — AEO/GEO scores, Specularis snapshots, AI-instructions check.
+- `05-gtm/` — GTM/tag detection (no GTM container installed).
 
 ## Pending external actions
 
