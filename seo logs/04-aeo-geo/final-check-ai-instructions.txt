@@ -1,0 +1,60 @@
+domain: ibo-ts.com
+source: https://x.com/chris_nectiv/status/2105655128162468334
+asOf: 2026-10-25
+reason:
+- post: https://x.com/chris_nectiv/status/2105655128162468334
+- asOf: 2026-10-01
+- note: Cited because a public post said an AI instructions page can influence AI Overviews for branded searches. That post is the reason for this check, not a measurement, and not a guarantee.
+effect:
+- promised: false
+- note: This tool does not query AI engines and does not promise a change in AI Overviews.
+notice: Read from the site's own public pages, with robots.txt respected and without running JavaScript. Nothing was published. Cited because a public post said an AI instructions page can influence AI Overviews for branded searches. That post is the reason for this check, not a measurement, and not a guarantee. This tool does not query AI engines and does not promise a change in AI Overviews.
+reachable: true
+finalUrl: https://ibo-ts.com
+summary:
+- pass: 6
+- warn: 0
+- fail: 0
+- pagesRead: 8
+- requests: 17
+files:
+- llmsTxt:
+  - found: true
+  - url: https://ibo-ts.com/llms.txt
+  - status: 200
+  - title: IBO-TS
+  - linkCount: 16
+- llmsFull:
+  - found: true
+  - url: https://ibo-ts.com/llms-full.txt
+  - status: 200
+  - title: IBO-TS — Full machine-readable reference
+  - linkCount: 0
+- aiPage:
+  - found: true
+  - url: https://ibo-ts.com/ai
+  - title: راهنمای IBO-TS برای هوش مصنوعی — اطلاعات قابل استناد
+  - linkedFromHome: true
+checks:
+- same in every item:
+  - status: pass
+  - fix: No change needed.
+- each item:
+
+  | id | title | evidenceUrl | evidence |
+  | --- | --- | --- | --- |
+  | llms_txt | llms.txt | https://ibo-ts.com/llms.txt | Text file with title "IBO-TS" and 16 links. |
+  | llms_full | llms-full.txt | https://ibo-ts.com/llms-full.txt | Text file, 2395 characters read. |
+  | ai_page | AI instructions page | https://ibo-ts.com/ai | Page title: راهنمای IBO-TS برای هوش مصنوعی — اطلاعات قابل استناد. |
+  | home_links | Home page links | https://ibo-ts.com/ | The home page links to https://ibo-ts.com/ai, https://ibo-ts.com/llms.txt. |
+  | name_consistency | Name consistency | https://ibo-ts.com/llms.txt | Site name "IBO-TS TRADING SIGNALS" matches file title "IBO-TS". |
+  | products_facts | Products and facts | https://ibo-ts.com/llms.txt | Shared product names include IBO-TS Trader Platform, IBO-TS معامله‌گر هوشمند. |
+
+homeLinks: https://ibo-ts.com/ai, https://ibo-ts.com/llms.txt
+compared:
+- siteName: IBO-TS TRADING SIGNALS
+- fileName: IBO-TS
+- siteProducts: IBO-TS Trader Platform, IBO-TS معامله‌گر هوشمند
+- fileProducts: IBO-TS Trader Platform, IBO-TS معامله‌گر هوشمند, IBO-TS Telegram bot, Home, Pricing, Terms
+notes:
+1. Stopped after 8 pages. Counts are for that sample, not the whole site.

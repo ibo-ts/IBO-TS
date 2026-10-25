@@ -28,7 +28,7 @@ Raw files: `before-aeo-scan.json`, `after-aeo-scan.json`, `before-specularis.jso
 4. **No about page** — `/about` published and linked from every page.
 5. **No dateModified** — added to Organization, SoftwareApplication, FAQPage, WebSite, AboutPage, WebPage.
 
-Note: `check_ai_instructions` caches results for a period and still reported `llms-full.txt` 404 / no AI page after deployment, while direct requests return HTTP 200 for both `https://ibo-ts.com/llms-full.txt` and `https://ibo-ts.com/ai`. Re-run after the cache window to confirm.
+Final `check_ai_instructions` result after cache refresh: **pass 6 / warn 0 / fail 0** (llms.txt, llms-full.txt, /ai page, home links, name consistency, products/facts) — see `final-check-ai-instructions.txt`.
 
 ## Content recommendations for the next pass
 

@@ -80,6 +80,11 @@ Source: `01-seo-audit/after-openkrill-audit-site.txt` (0 findings), `01-seo-audi
 - `03-backlinks/` — Seobility backlink blocker + entity/platform profiles added.
 - `04-aeo-geo/` — AEO/GEO scores, Specularis snapshots, AI-instructions check.
 - `05-gtm/` — GTM/tag detection (no GTM container installed).
+- `06-pagespeed/` — Lighthouse before/after (accessibility 88 → 100, CLS 0).
+
+## Lighthouse
+
+Accessibility 88 → **100** after contrast, heading-order, label and main-landmark fixes; CLS = 0; AI-instructions check **6 pass / 0 warn / 0 fail**. See `06-pagespeed/` and `04-aeo-geo/final-check-ai-instructions.txt`.
 
 ## Pending external actions
 
