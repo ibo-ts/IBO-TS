@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="com.ibots.trading"
-    android:versionCode="20310"
-    android:versionName="2.3.1">
+    package="com.ibots.trading">
+
+    <!-- versionCode / versionName are injected by Gradle (build.gradle defaultConfig) -->
 
     <uses-sdk
         android:minSdkVersion="24"
