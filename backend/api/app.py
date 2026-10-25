@@ -25,7 +25,7 @@ from api.routes import (
     trade_otc, bot_connector, vault, central, websocket_stream,
     auth_routes, trading_settings, subscription_routes,
     signals_routes, support_routes, admin_routes, push_routes,
-    market_routes, telegram_routes
+    market_routes, telegram_routes, ai_explainer
 )
 
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -138,6 +138,7 @@ app.include_router(central.router)
 app.include_router(websocket_stream.router)
 app.include_router(bot_connector.router)
 app.include_router(telegram_routes.router)
+app.include_router(ai_explainer.router)
 
 
 @app.exception_handler(ExchangeError)
