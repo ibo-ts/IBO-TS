@@ -1,0 +1,24 @@
+{
+  "date": "2026-10-25",
+  "tool": "openkrill seoaudit MCP (free) + manual crawl",
+  "audit_findings": 0,
+  "title": {
+    "text": "IBO-TS | سیگنال معاملاتی و ربات تریدر هوشمند ۱۸ صرافی",
+    "length": 53
+  },
+  "description": {
+    "text": "سیگنال‌های دقیق ارز دیجیتال و اجرای خودکار معاملات با اتصال امن API به ۱۸ صرافی. مدیریت سرمایه و ریسک هوشمند.",
+    "length": 109
+  },
+  "images": {
+    "count": 26,
+    "with_width_height": 26
+  },
+  "internal_links_count": 17,
+  "email_protection_404": false,
+  "static_crawl_nav": true,
+  "llms_txt": "https://ibo-ts.com/llms.txt",
+  "llms_full": "https://ibo-ts.com/llms-full.txt",
+  "sitemap_lastmod": true,
+  "indexnow": "submitted (HTTP 202)"
+}
