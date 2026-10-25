@@ -3,14 +3,14 @@ notice: This is what the site served to a request from Agent Tools servers right
 reachable: true
 finalUrl: https://ibo-ts.com
 summary:
-- pagesRead: 11
+- pagesRead: 13
 - pageLimit: 15
 - complete: true
-- requestsMade: 13
+- requestsMade: 15
 - robots: found
 - sitemap:
   - status: found
-  - urls: 10
+  - urls: 12
 - skippedByRobots: 0
 pages:
 - same in every item:
@@ -21,16 +21,18 @@ pages:
 
   | url | internalLinks | linksChecked | images |
   | --- | --- | --- | --- |
-  | https://ibo-ts.com/ | 10 | 10 | 26 |
-  | https://ibo-ts.com/pricing | 10 | 10 | 0 |
-  | https://ibo-ts.com/performance | 10 | 10 | 0 |
-  | https://ibo-ts.com/download | 11 | 11 | 0 |
-  | https://ibo-ts.com/features | 10 | 10 | 0 |
-  | https://ibo-ts.com/signals | 10 | 10 | 0 |
-  | https://ibo-ts.com/faq | 10 | 10 | 0 |
-  | https://ibo-ts.com/support | 10 | 10 | 0 |
-  | https://ibo-ts.com/terms | 10 | 10 | 0 |
-  | https://ibo-ts.com/privacy | 10 | 10 | 0 |
+  | https://ibo-ts.com/ | 13 | 12 | 26 |
+  | https://ibo-ts.com/pricing | 13 | 12 | 0 |
+  | https://ibo-ts.com/performance | 13 | 12 | 0 |
+  | https://ibo-ts.com/download | 14 | 13 | 0 |
+  | https://ibo-ts.com/features | 13 | 12 | 0 |
+  | https://ibo-ts.com/signals | 13 | 12 | 0 |
+  | https://ibo-ts.com/faq | 13 | 12 | 0 |
+  | https://ibo-ts.com/support | 13 | 12 | 0 |
+  | https://ibo-ts.com/terms | 13 | 12 | 0 |
+  | https://ibo-ts.com/privacy | 13 | 12 | 0 |
+  | https://ibo-ts.com/about | 13 | 12 | 0 |
+  | https://ibo-ts.com/ai | 14 | 12 | 0 |
   | https://ibo-ts.com/download/ibo-ts-trader.apk | 0 | 0 | 0 |
 
 bing_ai_search:
@@ -42,3 +44,5 @@ bing_ai_search:
 - sources:
   1. https://blogs.bing.com/webmaster/February-2026/Introducing-AI-Performance-in-Bing-Webmaster-Tools-Public-Preview
   2. https://www.indexnow.org/documentation
+notes:
+1. Broken links are checked only where the crawl read the target: 145 of 158 internal links on the pages read were checked.
