@@ -17,6 +17,8 @@ from core.exceptions import ExchangeError
 from core.vault.database import init_db
 from core.vault.seed import seed_default_data
 from core.vault.database import async_session
+from api.middleware.security_headers import add_security_headers
+from api.middleware.rate_limiter import setup_rate_limiter, init_rate_limiter, close_rate_limiter
 from api.routes import (
     exchanges_info, market, account, trade_spot, trade_futures,
     trade_otc, bot_connector, vault, central, websocket_stream,
@@ -35,6 +37,9 @@ async def lifespan(app: FastAPI):
     async with async_session() as session:
         await seed_default_data(session)
     import asyncio
+
+    # Initialize rate limiter
+    await init_rate_limiter()
 
     # Always-on keepalive: GET our own PUBLIC Render URL every 4 min so the
     # free instance never idle-spins. A sleeping instance drops the in-container
@@ -74,6 +79,7 @@ async def lifespan(app: FastAPI):
         if ping_task:
             ping_task.cancel()
         tg_task.cancel()
+        await close_rate_limiter()
 
 
 _IS_PRODUCTION = os.getenv("APP_ENV", "").lower() == "production"
@@ -100,6 +106,13 @@ app.add_middleware(
     allow_methods=["GET", "POST", "PUT", "DELETE", "OPTIONS"],
     allow_headers=["Authorization", "Content-Type", "Accept", "X-Telegram-Init-Data"],
 )
+
+# Security Headers (CSP, HSTS, X-Frame-Options, Permissions-Policy, etc.)
+add_security_headers(app, csp_report_only=False)
+
+# Rate Limiter
+from api.middleware.rate_limiter import setup_rate_limiter
+setup_rate_limiter(app)
 
 # Routers
 app.include_router(auth_routes.router)
