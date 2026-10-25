@@ -10,13 +10,13 @@ android {
         applicationId "com.ibots.trading"
         minSdk 24
         targetSdk 34
-        versionCode Integer.parseInt(System.getenv("VERSION_CODE") ?: "20310")
-        versionName System.getenv("VERSION_NAME") ?: "2.3.1"
+        versionCode Integer.parseInt(System.getenv("VERSION_CODE") ?: "20311")
+        versionName System.getenv("VERSION_NAME") ?: "2.3.2"
     }
 
     signingConfigs {
         release {
-            storeFile     file(System.getenv("KEYSTORE_PATH") ?: "keystore/ibo-ts-release.jks")
+            storeFile     file(System.getenv("KEYSTORE_PATH") ?: "../../app/release.keystore")
             storePassword System.getenv("KEYSTORE_PASSWORD") ?: ""
             keyAlias      System.getenv("KEY_ALIAS")         ?: "ibots"
             keyPassword   System.getenv("KEY_PASSWORD")      ?: ""
