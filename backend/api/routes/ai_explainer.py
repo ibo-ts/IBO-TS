@@ -16,7 +16,7 @@ from sqlalchemy import select
 
 from core.config import settings
 from core.vault.database import get_db
-from core.vault.models import User, Subscription
+from core.vault.models import User, Subscription, get_utc_now
 from api.routes.auth_routes import get_current_user
 
 
@@ -59,6 +59,9 @@ class RiskDashboardResponse(BaseModel):
     risk_score: float
     recommendations: List[str]
     generated_at: datetime
+    data_source: str = "portfolio"
+    positions_evaluated: int = 0
+    note: str = ""
 
 
 # LLM Integration (OpenAI compatible)
@@ -174,11 +177,11 @@ async def explain_signal(
         select(Subscription).where(
             Subscription.user_id == current_user.id,
             Subscription.payment_status == "active",
-            Subscription.expires_at > datetime.utcnow()
-        )
+            Subscription.expires_at > get_utc_now()
+        ).order_by(Subscription.expires_at.desc())
     )
-    subscription = result.scalar_one_or_none()
-    
+    subscription = result.scalars().first()
+
     if not subscription:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
@@ -244,50 +247,117 @@ async def get_risk_dashboard(
     db: AsyncSession = Depends(get_db)
 ):
     """
-    Get predictive risk dashboard for user's portfolio.
-    Requires active subscription with bot addon.
+    Predictive risk dashboard computed from the user's real connected
+    exchange balances and open positions. Requires an active subscription
+    with the bot addon.
     """
-    # Check subscription with bot addon
     result = await db.execute(
         select(Subscription).where(
             Subscription.user_id == current_user.id,
             Subscription.payment_status == "active",
-            Subscription.expires_at > datetime.utcnow(),
+            Subscription.expires_at > get_utc_now(),
             Subscription.has_bot_addon == True
-        )
+        ).order_by(Subscription.expires_at.desc())
     )
-    subscription = result.scalar_one_or_none()
-    
+    subscription = result.scalars().first()
+
     if not subscription:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="اشتراک فعال با افزونه ربات لازم است"
         )
-    
-    # Get user's trading settings and positions
-    from core.vault.models import UserTradingSettings
-    result = await db.execute(
-        select(UserTradingSettings).where(UserTradingSettings.user_id == current_user.id)
+
+    from core.central.portfolio_service import PortfolioService
+
+    summary = await PortfolioService.get_user_portfolio_summary(db, current_user.id)
+    equity = float(summary.get("total_equity_usdt") or 0.0)
+    positions = summary.get("positions") or []
+    unrealized = float(summary.get("unrealized_pnl_usdt") or 0.0)
+
+    if not positions or equity <= 0:
+        return RiskDashboardResponse(
+            portfolio_var_95=0.0,
+            portfolio_var_99=0.0,
+            max_drawdown_estimate=0.0,
+            current_drawdown=0.0,
+            sharpe_ratio=0.0,
+            sortino_ratio=0.0,
+            max_position_risk=0.0,
+            correlation_risk=0.0,
+            liquidation_risk=0.0,
+            risk_score=0.0,
+            recommendations=[
+                "برای محاسبه ریسک، ابتدا API صرافی را در بخش کیف پول ثبت کنید",
+                "پس از اتصال، این داشبورد بر اساس موقعیت‌های واقعی به‌روزرسانی می‌شود",
+            ],
+            generated_at=datetime.utcnow(),
+            data_source="no_portfolio",
+            positions_evaluated=0,
+            note="No connected exchange positions were found for this account.",
+        )
+
+    notional = 0.0
+    max_notional = 0.0
+    liquidation_risk = 0.0
+    symbols = set()
+
+    for p in positions:
+        size = abs(float(p.get("size") or 0.0))
+        mark = float(p.get("mark_price") or p.get("entry_price") or 0.0)
+        pos_notional = size * mark
+        notional += pos_notional
+        max_notional = max(max_notional, pos_notional)
+        if p.get("symbol"):
+            symbols.add(str(p["symbol"]))
+        liq = p.get("liquidation_price")
+        if liq and mark > 0:
+            distance_pct = abs(mark - float(liq)) / mark * 100.0
+            liquidation_risk = max(liquidation_risk, max(0.0, 100.0 - min(distance_pct, 100.0)))
+
+    # Parametric VaR (explicit assumption: 3% daily volatility for crypto majors)
+    daily_vol = 0.03
+    var95 = notional * 1.645 * daily_vol
+    var99 = notional * 2.326 * daily_vol
+
+    max_position_risk = (max_notional / equity * 100.0) if equity > 0 else 0.0
+    current_drawdown = max(0.0, (-unrealized / equity * 100.0)) if equity > 0 else 0.0
+    concentration_risk = (1.0 - (len(symbols) / len(positions))) * 100.0 if positions else 0.0
+    max_drawdown_estimate = current_drawdown
+
+    risk_score = min(
+        100.0,
+        0.35 * min(max_position_risk, 100.0)
+        + 0.35 * min(current_drawdown, 100.0)
+        + 0.20 * concentration_risk
+        + 0.10 * liquidation_risk,
     )
-    settings = result.scalar_one_or_none()
-    
-    # TODO: Implement actual risk calculations from real positions
-    # This is a placeholder with mock data
+
+    recommendations = []
+    if max_position_risk > 25:
+        recommendations.append("سایز بزرگ‌ترین پوزیشن را کاهش دهید")
+    if current_drawdown > 10:
+        recommendations.append("حد ضرر موقعیت‌های زیان‌ده را بازبینی کنید")
+    if concentration_risk > 50:
+        recommendations.append("تنوع‌دهی در نمادها را افزایش دهید")
+    if liquidation_risk > 50:
+        recommendations.append("فاصله تا قیمت لیکویید شدن را افزایش دهید")
+    if not recommendations:
+        recommendations.append("وضعیت ریسک در محدوده قابل قبول است")
+
     return RiskDashboardResponse(
-        portfolio_var_95=0.0,      # Value at Risk 95%
-        portfolio_var_99=0.0,      # Value at Risk 99%
-        max_drawdown_estimate=0.0,
-        current_drawdown=0.0,
+        portfolio_var_95=round(var95, 2),
+        portfolio_var_99=round(var99, 2),
+        max_drawdown_estimate=round(max_drawdown_estimate, 2),
+        current_drawdown=round(current_drawdown, 2),
         sharpe_ratio=0.0,
         sortino_ratio=0.0,
-        max_position_risk=0.0,
-        correlation_risk=0.0,
-        liquidation_risk=0.0,
-        risk_score=0.0,
-        recommendations=[
-            "تنظیم حد ضرر برای همه موقعیت‌ها",
-            "تنوع‌دهی در نمادها",
-            "محدود کردن سایز پوزیشن به ۱-۲٪ سرمایه"
-        ],
-        generated_at=datetime.utcnow()
+        max_position_risk=round(max_position_risk, 2),
+        correlation_risk=round(concentration_risk, 2),
+        liquidation_risk=round(liquidation_risk, 2),
+        risk_score=round(risk_score, 2),
+        recommendations=recommendations,
+        generated_at=datetime.utcnow(),
+        data_source="portfolio",
+        positions_evaluated=len(positions),
+        note="Parametric VaR assumes 3% daily volatility; Sharpe/Sortino need return history and are not computed.",
     )

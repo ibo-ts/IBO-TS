@@ -37,7 +37,8 @@ async def _seed() -> None:
         result = await session.execute(
             select(Subscription).where(Subscription.user_id == TEST_USER_ID)
         )
-        if not result.scalars().first():
+        sub = result.scalars().first()
+        if not sub:
             now = get_utc_now()
             session.add(
                 Subscription(
@@ -45,10 +46,14 @@ async def _seed() -> None:
                     plan_code="1m",
                     plan_title="CI Test Plan",
                     payment_status="active",
+                    has_bot_addon=True,
                     starts_at=now,
                     expires_at=now + timedelta(days=30),
                 )
             )
+            await session.commit()
+        elif not sub.has_bot_addon:
+            sub.has_bot_addon = True
             await session.commit()
 
 
