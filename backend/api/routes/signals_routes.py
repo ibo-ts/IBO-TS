@@ -96,6 +96,44 @@ def _load_local_trades() -> List[Dict[str, Any]]:
     return list(merged.values())
 
 
+def _load_journal_signals() -> List[Dict[str, Any]]:
+    """Read the scanner's append-only emitted-signal journal."""
+    rows: List[Dict[str, Any]] = []
+    if not DETECTED_SIGNALS_PATH.exists():
+        return rows
+    try:
+        with open(DETECTED_SIGNALS_PATH, "r", encoding="utf-8") as f:
+            for line in f:
+                line = line.strip()
+                if not line:
+                    continue
+                try:
+                    row = json.loads(line)
+                except Exception:
+                    continue
+                if isinstance(row, dict):
+                    rows.append(row)
+    except Exception:
+        pass
+    return rows
+
+
+def _signal_key(row: Dict[str, Any]) -> str:
+    return str(row.get("id") or f"{row.get('symbol','')}|{row.get('entry_time') or row.get('timestamp','')}")
+
+
+def _journal_entry_time(row: Optional[Dict[str, Any]]) -> str:
+    if not row:
+        return ""
+    raw = row.get("timestamp") or row.get("entry_time")
+    if isinstance(raw, (int, float)):
+        try:
+            return datetime.datetime.utcfromtimestamp(float(raw)).isoformat()
+        except Exception:
+            return ""
+    return str(raw or "")
+
+
 def _scanner_open_trades(snapshot: Optional[Dict[str, Any]]) -> List[Dict[str, Any]]:
     if not snapshot:
         return []
@@ -212,19 +250,7 @@ async def get_live_open_signals(
             "signals": [],
         }
 
-    raw_signals = []
-    if DETECTED_SIGNALS_PATH.exists():
-        try:
-            with open(DETECTED_SIGNALS_PATH, "r", encoding="utf-8") as f:
-                for line in f:
-                    line = line.strip()
-                    if line:
-                        try:
-                            raw_signals.append(json.loads(line))
-                        except Exception:
-                            pass
-        except Exception:
-            pass
+    raw_signals = _load_journal_signals()
     if not raw_signals:
         raw_signals = [t for t in _load_local_trades() if "OPEN" in str(t.get("status", "")).upper()]
     if not raw_signals:
@@ -269,6 +295,41 @@ async def get_portfolio_performance(
 
     trades = _load_local_trades()
     data_source = "scanner_file" if trades else "none"
+
+    # The journal is the emission source of truth. If a signal was emitted but
+    # its CSV row is missing (write failure/restart), surface it as OPEN so it
+    # still appears in the statistics and open-position charts.
+    journal_rows = _load_journal_signals()
+    existing_keys = {_signal_key(t) for t in trades}
+    journal_only: List[Dict[str, Any]] = []
+    for s in journal_rows:
+        key = _signal_key(s)
+        if key in existing_keys:
+            continue
+        existing_keys.add(key)
+        journal_only.append({
+            "id": s.get("id"),
+            "symbol": s.get("symbol", ""),
+            "direction": s.get("direction", "BUY"),
+            "timeframe": s.get("timeframe", ""),
+            "entry_price": s.get("entry_price", 0),
+            "tp_price": s.get("tp_price", 0),
+            "sl_price": s.get("sl_price", 0),
+            "tp_pct": s.get("tp_pct", 0),
+            "sl_pct": s.get("sl_pct", 0),
+            "grade": s.get("grade", ""),
+            "status": "OPEN",
+            "pnl_pct": 0.0,
+            "entry_time": _journal_entry_time(s),
+            "exit_time": "",
+            "exit_price": "",
+            "reason": s.get("reason", ""),
+        })
+    if journal_only:
+        trades.extend(journal_only)
+        if data_source == "none":
+            data_source = "scanner_journal"
+
     snapshot = await _scanner_analytics()
     if snapshot:
         live_by_key = {}
@@ -397,11 +458,12 @@ async def get_portfolio_performance(
             "avg_trade_pct": avg_trade_pct,
             "cumulative_pnl_pct": round(cum_pnl, 1),
             "profit_factor": profit_factor,
+            "open_signals": len(open_trades),
         },
         "donut_chart": {
-            "labels": ["معاملات سودده (TP)", "معاملات حد ضرر (SL)"],
-            "data": [tp_hits, sl_hits],
-            "colors": ["#10B981", "#EF4444"],
+            "labels": ["معاملات سودده (TP)", "معاملات حد ضرر (SL)", "سیگنال‌های باز (OPEN)"],
+            "data": [tp_hits, sl_hits, len(open_trades)],
+            "colors": ["#10B981", "#EF4444", "#3B82F6"],
             "win_rate": win_rate,
         },
         "histogram_chart": histogram_chart,
@@ -412,6 +474,14 @@ async def get_portfolio_performance(
         "open_signals": len(open_trades),
         "open_pnl_pct": round(open_pnl, 2),
         "total_signals": len(filtered),
+        "signal_stats": {
+            "emitted_total": len(journal_rows),
+            "journal_only_open": len(journal_only),
+            "trades_total": len(filtered),
+            "open_total": len(open_trades),
+            "closed_total": len(closed_trades),
+            "last_emitted_utc": _journal_entry_time(journal_rows[-1]) if journal_rows else None,
+        },
         "open_positions": [
             {
                 "symbol": str(t.get("symbol", "")),
@@ -426,31 +496,41 @@ async def get_portfolio_performance(
 
 @router.get("/history")
 async def get_signals_history(limit: int = Query(50, ge=1, le=200)):
-    trades = []
-    if LIVE_TRADES_PATH.exists():
-        try:
-            with open(LIVE_TRADES_PATH, "r", encoding="utf-8") as f:
-                data = json.load(f)
-                if isinstance(data, list):
-                    trades = data
-        except Exception:
-            pass
+    trades = _load_local_trades()
 
     sanitized = []
-    if trades:
-        for t in reversed(trades[-limit:]):
-            is_tp = t.get("status") == "CLOSED_TP" or t.get("outcome") == "TP"
-            sanitized.append({
-                "id": t.get("id", 1),
-                "symbol": t.get("symbol", ""),
-                "symbol_logo": _symbol_logo(t.get("symbol", "")),
-                "direction": t.get("direction", "BUY"),
-                "entry_price": t.get("entry_price", 0),
-                "exit_price": t.get("exit_price", 0),
-                "outcome": "TP (سود)" if is_tp else "SL (حد ضرر)",
-                "pnl_pct": t.get("pnl_pct", 0),
-                "time": t.get("exit_time", ""),
-            })
+    for t in reversed(trades[-limit:]):
+        status = str(t.get("status", "")).upper()
+        try:
+            pnl = float(t.get("pnl_pct") or t.get("live_pnl_pct") or 0.0)
+        except Exception:
+            pnl = 0.0
+        is_tp = "TP" in status or (pnl > 0 and "SL" not in status)
+        is_sl = "SL" in status or (pnl < 0 and "TP" not in status)
+        if is_tp:
+            outcome = "TP (سود)"
+        elif is_sl:
+            outcome = "SL (حد ضرر)"
+        elif "CLOSED" in status:
+            outcome = "بسته‌شده"
+        else:
+            outcome = "OPEN (در جریان)"
+        exit_time = t.get("exit_time") or ""
+        entry_time = t.get("entry_time") or ""
+        sanitized.append({
+            "id": t.get("id", 1),
+            "symbol": t.get("symbol", ""),
+            "symbol_logo": _symbol_logo(t.get("symbol", "")),
+            "direction": t.get("direction", "BUY"),
+            "entry_price": t.get("entry_price", 0),
+            "exit_price": t.get("exit_price", 0),
+            "outcome": outcome,
+            "status": status,
+            "pnl_pct": round(pnl, 2),
+            "entry_time": entry_time,
+            "exit_time": exit_time,
+            "time": exit_time or entry_time,
+        })
     return {
         "status": "success",
         "total_records": len(sanitized),

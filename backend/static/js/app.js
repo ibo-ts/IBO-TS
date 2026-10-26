@@ -1206,8 +1206,18 @@ function renderDonutChart(donut) {
   const canvas = document.getElementById('donutChartCanvas');
   if (!canvas || typeof Chart === 'undefined') return;
 
-  const tpVal = (donut && donut.data) ? (donut.data[0] || 0) : 0;
-  const slVal = (donut && donut.data) ? (donut.data[1] || 0) : 0;
+  const data = (donut && Array.isArray(donut.data))
+    ? donut.data.map(v => Number(v) || 0)
+    : [0, 0];
+  const labels = (donut && Array.isArray(donut.labels) && donut.labels.length === data.length)
+    ? donut.labels
+    : ['معاملات سودده (TP)', 'معاملات حد ضرر (SL)', 'سیگنال‌های باز (OPEN)'];
+  const colors = (donut && Array.isArray(donut.colors) && donut.colors.length === data.length)
+    ? donut.colors
+    : ['#10B981', '#F43F5E', '#3B82F6'];
+  const tpVal = data[0] || 0;
+  const slVal = data[1] || 0;
+  const total = data.reduce((a, b) => a + b, 0);
   const winRate = (donut && donut.win_rate != null)
     ? donut.win_rate
     : ((tpVal + slVal) > 0 ? ((tpVal / (tpVal + slVal)) * 100).toFixed(1) : 0);
@@ -1222,8 +1232,14 @@ function renderDonutChart(donut) {
   const slCountEl = document.getElementById('donutSlCount');
   if (slCountEl) slCountEl.innerText = slVal.toLocaleString('fa-IR');
 
+  const openCountEl = document.getElementById('donutOpenCount');
+  if (openCountEl) openCountEl.innerText = (data[2] || 0).toLocaleString('fa-IR');
+
   if (chartInstances.donut) {
-    chartInstances.donut.data.datasets[0].data = [tpVal, slVal];
+    chartInstances.donut.data.labels = labels;
+    chartInstances.donut.data.datasets[0].data = data;
+    chartInstances.donut.data.datasets[0].backgroundColor = colors;
+    chartInstances.donut.data.datasets[0].hoverBackgroundColor = colors;
     chartInstances.donut.update('active');
     return;
   }
@@ -1232,11 +1248,11 @@ function renderDonutChart(donut) {
   chartInstances.donut = new Chart(ctx, {
     type: 'doughnut',
     data: {
-      labels: ['معاملات سودده (TP)', 'معاملات حد ضرر (SL)'],
+      labels: labels,
       datasets: [{
-        data: [tpVal, slVal],
-        backgroundColor: ['#10B981', '#F43F5E'],
-        hoverBackgroundColor: ['#059669', '#E11D48'],
+        data: data,
+        backgroundColor: colors,
+        hoverBackgroundColor: colors,
         borderWidth: 2,
         borderColor: '#FFFFFF',
         hoverOffset: 4
@@ -1257,9 +1273,8 @@ function renderDonutChart(donut) {
           callbacks: {
             label: function(ctx) {
               const val = ctx.raw || 0;
-              const total = tpVal + slVal;
-              const pct = ((val / total) * 100).toFixed(1);
-              return ` ${ctx.label}: ${val.toLocaleString('fa-IR')} معامله (${pct}%)`;
+              const pct = total > 0 ? ((val / total) * 100).toFixed(1) : '0.0';
+              return ` ${ctx.label}: ${val.toLocaleString('fa-IR')} (${pct}%)`;
             }
           }
         }

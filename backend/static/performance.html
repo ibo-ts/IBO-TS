@@ -55,7 +55,9 @@
     <div class="kpi-card kpi-real" style="padding:1.1rem; text-align:center;"><span class="kpi-value mono" id="kpiTrades" style="color:var(--brand-indigo);">—</span><span class="kpi-label">تعداد معاملات ثبت‌شده</span></div>
     <div class="kpi-card kpi-real" style="padding:1.1rem; text-align:center;"><span class="kpi-value mono" id="kpiCum" style="color:var(--brand-indigo);">—</span><span class="kpi-label">سود تجمعی (٪)</span></div>
     <div class="kpi-card kpi-real" style="padding:1.1rem; text-align:center;"><span class="kpi-value mono" id="kpiPF">—</span><span class="kpi-label">پروفیت فاکتور</span></div>
+    <div class="kpi-card kpi-real" style="padding:1.1rem; text-align:center;"><span class="kpi-value mono" id="kpiSignals" style="color:var(--brand-indigo);">—</span><span class="kpi-label">سیگنال‌های صادرشده</span></div>
   </div>
+  <p id="signalStatsNote" style="text-align:center; color:var(--text-muted); font-size:.82rem; margin:.75rem 0 0;"></p>
 
   <!-- منحنی سود + یادآوری، صرفاً از داده واقعی -->
   <div style="background:#fff; border:1.5px solid rgba(226,232,240,.85); border-radius:18px; padding:1.5rem; margin-top:1.25rem;">
@@ -130,6 +132,10 @@
         document.getElementById('kpiCum').textContent = (m.cumulative_pnl_pct > 0 ? '+' : '') + fmt(m.cumulative_pnl_pct) + '٪';
         document.getElementById('kpiCum').style.color = color(m.cumulative_pnl_pct);
         document.getElementById('kpiPF').textContent = fmt(m.profit_factor, 2);
+        var ss = d.signal_stats || {};
+        document.getElementById('kpiSignals').textContent = ss.emitted_total != null ? ss.emitted_total : '—';
+        var last = ss.last_emitted_utc ? new Date(ss.last_emitted_utc).toLocaleString('fa-IR') : '—';
+        document.getElementById('signalStatsNote').textContent = 'ثبت‌شده در ژورنال موتور — آخرین سیگنال: ' + last;
         var eq = d.equity_curve || [];
         drawEquity(eq);
         var tb = document.querySelector('#tradesTable tbody');

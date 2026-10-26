@@ -36,6 +36,11 @@ from strategies.bollinger_tip_strategy import BollingerTipStrategy
 SMART_CONFIG_FILE = "smart_analyzer_config.json"
 CSV_HISTORY_FILE = "live_trades.csv"
 JSON_HISTORY_FILE = "live_trades.json"
+CSV_FIELDNAMES = [
+    "id", "symbol", "direction", "timeframe", "entry_price", "tp_price",
+    "sl_price", "tp_pct", "sl_pct", "grade", "status", "pnl_pct",
+    "entry_time", "exit_time", "exit_price", "reason",
+]
 
 ALL_AVAILABLE_TIMEFRAMES = [
     {"code": "1m", "name": "1 Minute", "fa": "۱ دقیقه‌ای", "minutes": 1},
@@ -224,7 +229,7 @@ class SmartAnalyzerEngine:
                     trades = json.load(f)
                 if trades and isinstance(trades, list):
                     with open(CSV_HISTORY_FILE, "w", newline="", encoding="utf-8") as cf:
-                        fieldnames = ["id", "symbol", "direction", "timeframe", "entry_price", "tp_price", "sl_price", "tp_pct", "sl_pct", "grade", "status", "pnl_pct", "entry_time", "reason"]
+                        fieldnames = CSV_FIELDNAMES
                         writer = csv.DictWriter(cf, fieldnames=fieldnames, extrasaction='ignore')
                         writer.writeheader()
                         for t in trades:
@@ -237,7 +242,7 @@ class SmartAnalyzerEngine:
         file_exists = os.path.exists(CSV_HISTORY_FILE)
         try:
             with open(CSV_HISTORY_FILE, "a", newline="", encoding="utf-8") as cf:
-                fieldnames = ["id", "symbol", "direction", "timeframe", "entry_price", "tp_price", "sl_price", "tp_pct", "sl_pct", "grade", "status", "pnl_pct", "entry_time", "reason"]
+                fieldnames = CSV_FIELDNAMES
                 writer = csv.DictWriter(cf, fieldnames=fieldnames, extrasaction='ignore')
                 if not file_exists:
                     writer.writeheader()
@@ -248,7 +253,7 @@ class SmartAnalyzerEngine:
     def _save_trades_to_persistence(self, trades: List[Dict[str, Any]]):
         """Save updated trade list back to CSV and JSON files."""
         try:
-            fieldnames = ["id", "symbol", "direction", "timeframe", "entry_price", "tp_price", "sl_price", "tp_pct", "sl_pct", "grade", "status", "pnl_pct", "entry_time", "reason"]
+            fieldnames = CSV_FIELDNAMES
             with open(CSV_HISTORY_FILE, "w", newline="", encoding="utf-8") as cf:
                 writer = csv.DictWriter(cf, fieldnames=fieldnames, extrasaction='ignore')
                 writer.writeheader()
@@ -465,6 +470,8 @@ class SmartAnalyzerEngine:
                     live_pnl_pct = round(final_gain, 2)
                     t["status"] = "TP_HIT"
                     t["pnl_pct"] = str(live_pnl_pct)
+                    t["exit_price"] = str(live_price)
+                    t["exit_time"] = datetime.now().isoformat()
                     csv_dirty = True
                     total_pnl += live_pnl_pct
                     cumulative_pnl += live_pnl_pct
@@ -478,6 +485,8 @@ class SmartAnalyzerEngine:
                     live_pnl_pct = round(final_loss, 2)
                     t["status"] = "SL_HIT"
                     t["pnl_pct"] = str(live_pnl_pct)
+                    t["exit_price"] = str(live_price)
+                    t["exit_time"] = datetime.now().isoformat()
                     csv_dirty = True
                     total_pnl += live_pnl_pct
                     cumulative_pnl += live_pnl_pct
@@ -578,7 +587,7 @@ class SmartAnalyzerEngine:
         try:
             if os.path.exists(CSV_HISTORY_FILE):
                 with open(CSV_HISTORY_FILE, "w", newline="", encoding="utf-8") as cf:
-                    fieldnames = ["id", "symbol", "direction", "timeframe", "entry_price", "tp_price", "sl_price", "tp_pct", "sl_pct", "grade", "status", "pnl_pct", "entry_time", "reason"]
+                    fieldnames = CSV_FIELDNAMES
                     writer = csv.DictWriter(cf, fieldnames=fieldnames, extrasaction='ignore')
                     writer.writeheader()
             if os.path.exists(JSON_HISTORY_FILE):
