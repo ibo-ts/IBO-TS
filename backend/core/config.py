@@ -24,3 +24,13 @@ class Settings:
 
 
 settings = Settings()
+
+
+def resolve_listen_port() -> int:
+    """Return the backend listen port.
+
+    The unified container runs nginx on PORT (public) and the backend on
+    APP_PORT (internal, proxied by nginx). APP_PORT wins when set; PORT is
+    the fallback for standalone deployments.
+    """
+    return int(os.getenv("APP_PORT") or os.getenv("PORT") or str(settings.APP_PORT))
