@@ -315,13 +315,29 @@ def background_scanner_loop():
                         scanner_state["recent_matrix"].pop()
 
                     if alert:
+                        # Anti-stacking guard: never emit a duplicate open signal
+                        # for the same symbol + direction while a previous one
+                        # is still OPEN (not yet TP/SL-closed).
+                        skip_emission = False
+                        try:
+                            with open("live_trades.csv", "r", newline="", encoding="utf-8") as cf:
+                                for row in csv.DictReader(cf):
+                                    sym = (row.get("symbol") or "").strip().upper()
+                                    dir_ = (row.get("direction") or "").strip().upper()
+                                    status_ = (row.get("status") or "").strip().upper()
+                                    if sym == alert.symbol.upper() and dir_ == alert.direction.upper() and "OPEN" in status_:
+                                        skip_emission = True
+                                        break
+                        except Exception:
+                            pass
                         alert_dict = alert.to_dict()
                         alert_dict["coin_logo_url"] = get_coin_logo_url(alert.symbol)
                         alert_dict["ibo_brand_badge_url"] = "/static/img/brand_logo_transparent.png"
                         alert_dict["ibo_verified"] = True
                         alert_dict["official_portal"] = "ibo-ts.com"
                         alert_dict["live_price"] = alert_dict.get("entry_price", 0.0)
-                        append_signal_to_journal(alert_dict)
+                        if not skip_emission:
+                            append_signal_to_journal(alert_dict)
                         scanner_state["recent_alerts"].insert(0, alert_dict)
                         if len(scanner_state["recent_alerts"]) > 50:
                             scanner_state["recent_alerts"].pop()
