@@ -10,6 +10,7 @@ import sys
 import time
 import json
 import threading
+from datetime import datetime
 from functools import wraps
 from concurrent.futures import ThreadPoolExecutor, TimeoutError as FutureTimeoutError
 from typing import List, Dict, Optional, Any
@@ -330,6 +331,30 @@ def background_scanner_loop():
                                         break
                         except Exception:
                             pass
+                        # Per-direction 4h cooldown after any TP/SL close for the
+                        # same symbol (same direction only; opposite direction is allowed).
+                        cooldown_skipped = False
+                        try:
+                            with open("live_trades.csv", "r", newline="", encoding="utf-8") as cf:
+                                for row in csv.DictReader(cf):
+                                    sym = (row.get("symbol") or "").strip().upper()
+                                    dir_ = (row.get("direction") or "").strip().upper()
+                                    status_ = str(row.get("status") or "").strip().upper()
+                                    exit_t_str = row.get("exit_time") or ""
+                                    if sym == alert.symbol.upper() and dir_ == alert.direction.upper() and ("TP_HIT" in status_ or "SL_HIT" in status_):
+                                        if exit_t_str:
+                                            exit_dt = datetime.fromisoformat(exit_t_str)
+                                            exit_ts = exit_dt.timestamp()
+                                            if (time.time() - exit_ts) < 14400.0:  # 4h = 14400 sec
+                                                cooldown_skipped = True
+                                                break
+                                        else:
+                                            # For historical records without exit_time, treat as expired
+                                            # (older than 4h); do not block.
+                                            pass
+                        except Exception:
+                            pass
+                        skip_emission = skip_emission or cooldown_skipped
                         alert_dict = alert.to_dict()
                         alert_dict["coin_logo_url"] = get_coin_logo_url(alert.symbol)
                         alert_dict["ibo_brand_badge_url"] = "/static/img/brand_logo_transparent.png"
