@@ -55,6 +55,9 @@ jobs:
           done < <(find backend/static -name '*.js' -not -path '*/node_modules/*')
           exit $fail
 
+      - name: SEO and structured-data checks
+        run: python tools/seo_check.py
+
   test:
     name: Tests
     runs-on: ubuntu-latest
