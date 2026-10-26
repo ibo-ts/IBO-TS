@@ -52,7 +52,7 @@ jobs:
           fail=0
           while IFS= read -r f; do
             node --check "$f" || fail=1
-          done < <(find backend/static -name '*.js' -not -path '*/node_modules/*')
+          done < <(find backend/static tools/indexnow-worker -name '*.js' -not -path '*/node_modules/*')
           exit $fail
 
       - name: SEO and structured-data checks

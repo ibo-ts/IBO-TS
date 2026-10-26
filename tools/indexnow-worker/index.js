@@ -76,8 +76,11 @@ async function submitUrls(request, env, corsHeaders) {
     if (!urls || !Array.isArray(urls) || urls.length === 0) {
       return errorResponse('URLs array required', corsHeaders);
     }
+    if (!env.INDEXNOW_KEY) {
+      return errorResponse('INDEXNOW_KEY is not configured', corsHeaders);
+    }
 
-    const apiKey = env.INDEXNOW_KEY || 'your-indexnow-key-here';
+    const apiKey = env.INDEXNOW_KEY;
     const keyLocationUrl = keyLocation || `https://ibo-ts.com/${apiKey}.txt`;
 
     const payload = {
@@ -170,12 +173,16 @@ function extractUrlsFromSitemap(xml) {
  * Submit batch to IndexNow
  */
 async function submitBatch(env, urls) {
-  const apiKey = env.INDEXNOW_KEY || 'your-indexnow-key-here';
-  const keyLocation = `https://ibo-ts.com/${env.INDEXNOW_KEY || 'your-indexnow-key-here'}.txt`;
+  if (!env.INDEXNOW_KEY) {
+    return { success: false, status: 0, submitted: 0, error: 'INDEXNOW_KEY is not configured' };
+  }
+
+  const apiKey = env.INDEXNOW_KEY;
+  const keyLocation = `https://ibo-ts.com/${apiKey}.txt`;
   
   const payload = {
     host: 'ibo-ts.com',
-    key: env.INDEXNOW_KEY || 'your-indexnow-key-here',
+    key: apiKey,
     keyLocation,
     urlList: urls
   };

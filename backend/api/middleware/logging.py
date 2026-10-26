@@ -12,6 +12,7 @@ import uuid
 import logging
 from contextvars import ContextVar
 from typing import Optional, Dict, Any
+from urllib.parse import parse_qsl, urlencode
 
 import structlog
 from structlog.stdlib import LoggerFactory
@@ -95,9 +96,26 @@ def add_correlation_id(logger, method_name, event_dict):
     return event_dict
 
 
-def get_logger(name: str = None) -> structlog.BoundLogger:
+def get_logger(name: Optional[str] = None) -> structlog.BoundLogger:
     """Get structured logger instance."""
     return structlog.get_logger(name)
+
+
+_SENSITIVE_QUERY_KEYS = (
+    "token", "key", "secret", "password", "passwd", "auth", "code", "signature",
+)
+
+
+def _safe_query(query: str) -> str:
+    """Redact credential-like query parameters before logging."""
+    try:
+        pairs = parse_qsl(query, keep_blank_values=True)
+    except Exception:
+        return ""
+    return urlencode([
+        (k, "***" if any(s in k.lower() for s in _SENSITIVE_QUERY_KEYS) else v)
+        for k, v in pairs
+    ])
 
 
 class LoggingMiddleware:
@@ -113,7 +131,8 @@ class LoggingMiddleware:
             return
 
         # Generate correlation ID
-        correlation_id = scope.get("headers", {}).get(b"x-correlation-id", b"").decode() or str(uuid.uuid4())[:8]
+        headers = dict(scope.get("headers") or [])
+        correlation_id = (headers.get(b"x-correlation-id") or b"").decode() or str(uuid.uuid4())[:8]
         set_correlation_id(correlation_id)
         
         # Add to scope for downstream use
@@ -125,9 +144,8 @@ class LoggingMiddleware:
             "request_started",
             method=scope.get("method"),
             path=scope.get("path"),
-            query_string=scope.get("query_string", b"").decode(),
+            query_string=_safe_query(scope.get("query_string", b"").decode()),
             client=scope.get("client"),
-            headers=dict(scope.get("headers", [])),
         )
         
         start_time = time.time()
@@ -203,7 +221,7 @@ def setup_logging(app):
                 "request_started",
                 method=request.method,
                 path=request.url.path,
-                query_params=str(request.query_params),
+                query_params=_safe_query(request.url.query),
                 client=request.client.host if request.client else None,
                 user_agent=request.headers.get("user-agent"),
             )
@@ -214,6 +232,7 @@ def setup_logging(app):
             try:
                 response = await call_next(request)
                 status_code = response.status_code
+                response.headers["X-Correlation-ID"] = correlation_id
                 return response
             except Exception as e:
                 structlog.get_logger("http.error").exception(
@@ -225,18 +244,17 @@ def setup_logging(app):
             finally:
                 duration = time.time() - start_time
                 log_level = "info"
-                if hasattr(response, 'status_code'):
-                    if response.status_code >= 500:
-                        log_level = "error"
-                    elif response.status_code >= 400:
-                        log_level = "warning"
+                if status_code >= 500:
+                    log_level = "error"
+                elif status_code >= 400:
+                    log_level = "warning"
                 
                 logger = structlog.get_logger("http.response")
                 getattr(logger, log_level)(
                     "request_completed",
                     method=request.method,
                     path=request.url.path,
-                    status_code=getattr(response, 'status_code', 500),
+                    status_code=status_code,
                     duration_ms=round((time.time() - start_time) * 1000, 2),
                 )
     
@@ -250,17 +268,13 @@ class LogContext:
     
     def __init__(self, **kwargs):
         self.context = kwargs
-        self.tokens = []
     
     def __enter__(self):
-        for key, value in self.context.items():
-            token = structlog.contextvars.bind_contextvars(**{key: value})
-            self.tokens.append(token)
+        structlog.contextvars.bind_contextvars(**self.context)
         return self
     
     def __exit__(self, exc_type, exc_val, exc_tb):
-        for token in reversed(self.tokens):
-            token.__exit__(exc_type, exc_val, exc_tb)
+        structlog.contextvars.unbind_contextvars(*self.context.keys())
 
 
 # Convenience functions for common log patterns
