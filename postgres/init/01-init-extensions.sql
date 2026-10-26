@@ -1,7 +1,7 @@
 -- ==============================================================
 -- PostgreSQL Initialization Script
-# Runs on first container startup (COPY to /docker-entrypoint-initdb.d/)
-# ==============================================================
+-- Runs on first container startup (COPY to /docker-entrypoint-initdb.d/)
+-- ==============================================================
 
 -- Enable required extensions
 CREATE EXTENSION IF NOT EXISTS "uuid-ossp";

@@ -8,8 +8,9 @@ and migration scripts.
 import os
 from pathlib import Path
 from sqlalchemy.ext.asyncio import create_async_engine, AsyncSession, async_sessionmaker
-from sqlalchemy.orm import declarative_base
 from sqlalchemy.pool import NullPool
+
+from core.vault.database import Base
 
 # Base directory
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -35,17 +36,25 @@ SYNC_DATABASE_URL = (
 # Fallback to SQLite for development
 DATABASE_URL = os.getenv("DATABASE_URL", ASYNC_DATABASE_URL)
 
+def _engine_kwargs(url: str) -> dict:
+    """Pool settings that are valid for the selected dialect."""
+    kwargs = {"echo": os.getenv("APP_ENV", "").lower() != "production"}
+    if "sqlite" in url:
+        # NullPool does not accept pool_size/max_overflow.
+        kwargs["poolclass"] = NullPool
+    else:
+        kwargs.update(
+            pool_size=20,
+            max_overflow=10,
+            pool_timeout=30,
+            pool_recycle=1800,
+            pool_pre_ping=True,
+        )
+    return kwargs
+
+
 # Engine Configuration
-engine = create_async_engine(
-    DATABASE_URL,
-    echo=os.getenv("APP_ENV", "").lower() != "production",
-    pool_size=20,
-    max_overflow=10,
-    pool_timeout=30,
-    pool_recycle=1800,
-    pool_pre_ping=True,
-    poolclass=NullPool if "sqlite" in DATABASE_URL else None,
-)
+engine = create_async_engine(DATABASE_URL, **_engine_kwargs(DATABASE_URL))
 
 # Session Factory
 async_session = async_sessionmaker(
@@ -54,10 +63,6 @@ async_session = async_sessionmaker(
     expire_on_commit=False,
     autoflush=False,
 )
-
-# Declarative Base
-Base = declarative_base()
-
 
 async def init_db():
     """Initialize database tables."""
@@ -113,8 +118,17 @@ async def check_db_connection() -> bool:
 
 # Connection pool stats
 def get_pool_stats() -> dict:
-    """Get connection pool statistics."""
+    """Get connection pool statistics (NullPool reports no queue)."""
     pool = engine.pool
+    if isinstance(pool, NullPool):
+        return {
+            "pool": "NullPool",
+            "size": 0,
+            "checked_in": 0,
+            "checked_out": 0,
+            "overflow": 0,
+            "total": 0,
+        }
     return {
         "size": pool.size(),
         "checked_in": pool.checkedin(),

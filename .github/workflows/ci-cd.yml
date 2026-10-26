@@ -84,6 +84,16 @@ jobs:
           DATABASE_URL: sqlite+aiosqlite:///./ci_test.db
         run: pytest -q
 
+      - name: Validate Alembic migrations (SQLite)
+        working-directory: backend
+        env:
+          AUTH_SECRET_KEY: ci-test-auth-secret-key
+          VAULT_MASTER_KEY: ci-test-vault-master-key
+          DATABASE_URL: sqlite+aiosqlite:///./ci_migrations.db
+        run: |
+          python -m alembic upgrade head
+          python -m alembic downgrade base
+
   build:
     name: Build unified image
     runs-on: ubuntu-latest
