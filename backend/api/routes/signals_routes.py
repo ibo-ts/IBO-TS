@@ -499,6 +499,7 @@ async def get_engine_status():
                 "engine_strictness": d.get("engine_strictness"),
                 "required_grade_contains": d.get("required_grade_contains"),
                 "sl_multiplier": d.get("sl_multiplier"),
+                "gate_stats": d.get("gate_stats"),
             }
         else:
             scanner["error"] = f"scanner HTTP {resp.status_code}"

@@ -442,6 +442,7 @@ def api_status():
             "engine_strictness": int(analyzer_engine.config.get("strictness_percent", 50)),
             "required_grade_contains": analyzer_engine.config.get("required_grade_contains", ""),
             "sl_multiplier": float(analyzer_engine.config.get("sl_multiplier", 1.0)),
+            "gate_stats": analyzer_engine.get_gate_stats(),
         })
 
 

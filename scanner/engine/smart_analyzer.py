@@ -10,7 +10,8 @@ Institutional Grade Features:
      delivery timeframes match those checked grades simultaneously!
 3. Category 3: Smart 24h CSV history advisor & Slider Rigor (0% Lenient to 100% Ultra-Strict).
    - At 100% Strict: Output delivery minimum TF is auto-clamped to >= 15m (1m, 3m, 5m disabled
-     from delivery) to yield only 4 to 8 golden signals per 24 hours.
+     from delivery). There is no artificial daily cap: every candidate that passes the
+     strict BEST DIAMOND gate is emitted.
 4. Deep Behind-The-Scenes Full Spectrum Intelligence (محاسبات پشت صحنه):
    - Regardless of delivery settings, the analyzer ALWAYS puts the FULL spectrum on its
      calculation table (1m, 3m, 5m, 15m, 30m, 1h, 4h, etc.).
@@ -63,7 +64,7 @@ DEFAULT_SMART_CONFIG = {
     "grade_balanced": True,      # 60%+ Harmony
     "grade_suspicious": True,    # <60% / Doubtful
     
-    # Category 3: Master Strictness Dial (0 = Most Lenient / Max Signals, 100 = Ultra-Strict 4-7 golden signals/24h)
+    # Category 3: Master Strictness Dial (0 = Most Lenient / Max Signals, 100 = Ultra-Strict; no daily cap)
     "strictness_percent": 50,    # 0 to 100
     "enable_ai_smart_filter": True, # Auto-exclude underperforming TFs based on 24h CSV history
     "accept_ai_recommended_tfs": False, # If True, robot overrides active TFs with AI-optimized set
@@ -128,6 +129,23 @@ class SmartAnalyzerEngine:
         self.symbol_alert_cooldown: Dict[str, float] = {}
         self.last_global_alert_time: float = 0.0
         self.recent_matrix_evaluations: List[Dict[str, Any]] = []
+
+        # Observability only: why candidates were accepted or rejected.
+        self.gate_stats: Dict[str, int] = {
+            "evaluated": 0,
+            "cooldown": 0,
+            "global_pacing": 0,
+            "no_direction": 0,
+            "no_delivery_candidates": 0,
+            "score": 0,
+            "purity": 0,
+            "macro_1h": 0,
+            "macro_4h": 0,
+            "macro_1d": 0,
+            "grade": 0,
+            "emitted": 0,
+        }
+        self.gate_closest: Dict[str, Any] = {}
 
         self.load_config()
         self._ensure_csv_history_synced()
@@ -619,6 +637,19 @@ class SmartAnalyzerEngine:
         """Alias for backward compatibility."""
         return self.get_delivery_timeframes()
 
+    def _global_pacing_allows(self, now_ts: float) -> bool:
+        """Return True unless optional global spacing is explicitly enabled."""
+        if not bool(self.config.get("global_pacing_enabled", False)):
+            return True
+        gap = float(self.config.get("global_pacing_seconds", 10800.0) or 0.0)
+        if gap <= 0:
+            return True
+        return (now_ts - float(getattr(self, "last_global_alert_time", 0.0) or 0.0)) >= gap
+
+    def get_gate_stats(self) -> Dict[str, Any]:
+        """Counters + closest rejected candidate (observability, no signal data)."""
+        return {"counters": dict(self.gate_stats), "closest": dict(self.gate_closest)}
+
     def evaluate_symbol(
         self,
         symbol: str,
@@ -632,28 +663,30 @@ class SmartAnalyzerEngine:
         Continuously and smoothly governed by Master Strictness (0 to 100).
         Every 1% step on the slider increases mathematical rigor and spacing:
         - 0%: Maximum scalping signals, lowest score requirement, zero global spacing.
-        - 100%: Ultra-institutional golden signals (approx 4-7 signals per 24h across all 800+ markets).
+        - 100%: Ultra-institutional golden signals. No global daily cap: every
+          candidate that passes the strict gate is emitted.
         """
         if current_price <= 0 or not tf_candles:
             return None
 
         strictness = max(0, min(100, int(self.config.get("strictness_percent", 50))))
         now_ts = time.time()
+        self.gate_stats["evaluated"] += 1
 
         # 1. Continuous per-coin cooldown:
         # At 0%: 120s (2 min) | At 50%: ~43 min | At 89%: ~101 min | At 100%: 120 min (2 hours)
         coin_cooldown = int(120 + 7080 * ((strictness / 100.0) ** 1.5))
         last_alert_time = self.symbol_alert_cooldown.get(symbol, 0.0)
         if (now_ts - last_alert_time) < coin_cooldown:
+            self.gate_stats["cooldown"] += 1
             return None
 
-        # 2. Continuous global pacing (Rate Limiter across all 800+ coins):
-        # Prevents machine-gun bursts at <89%, and prevents complete freeze at >=90%.
-        # Smooth continuous power curve:
-        if strictness > 0:
-            min_global_gap = 10800.0 * ((strictness / 100.0) ** 2.5)
-            if (now_ts - getattr(self, "last_global_alert_time", 0.0)) < min_global_gap:
-                return None
+        # 2. Optional global pacing. Disabled by default so the strict gate is
+        #    the only filter: every qualifying signal is emitted, with no
+        #    artificial 4-10/day cap.
+        if not self._global_pacing_allows(now_ts):
+            self.gate_stats["global_pacing"] += 1
+            return None
 
         delivery_tfs = set(self.get_delivery_timeframes())
 
@@ -721,6 +754,7 @@ class SmartAnalyzerEngine:
         sell_tfs = [tf for tf, res in tf_evaluations.items() if res["direction"] == "SELL"]
 
         if not buy_tfs and not sell_tfs:
+            self.gate_stats["no_direction"] += 1
             return None
 
         dominant_dir = "BUY" if len(buy_tfs) >= len(sell_tfs) else "SELL"
@@ -755,6 +789,7 @@ class SmartAnalyzerEngine:
                 delivery_candidates.append(item_copy)
 
         if not delivery_candidates:
+            self.gate_stats["no_delivery_candidates"] += 1
             return None
 
         # Best candidate in delivery timeframes
@@ -772,13 +807,27 @@ class SmartAnalyzerEngine:
         # Required score scaling linearly with EVERY 1% of the strictness dial:
         # At 0%: 42.0 | At 50%: 68.5 | At 80%: 84.4 | At 88%: 88.6 | At 89%: 89.2 | At 90%: 89.7 | At 100%: 95.0
         required_score = round(42.0 + (strictness * 0.53), 2)
+        if composite_score > float(self.gate_closest.get("composite", 0.0)):
+            self.gate_closest = {
+                "symbol": symbol,
+                "cycle": current_cycle,
+                "composite": composite_score,
+                "required_score": required_score,
+                "confluence_pct": confluence_ratio,
+                "purity_pct": purity_index,
+                "best_tf_score": best_tf_score,
+                "best_delivery_tf": best_candidate.get("timeframe"),
+                "delivery_tfs": sorted(delivery_tfs),
+            }
         if composite_score < required_score:
+            self.gate_stats["score"] += 1
             return None
 
         # Required purity scaling smoothly:
         # At 0%: 25% | At 50%: 50% | At 89%: 69.5% | At 90%: 70.0% | At 100%: 75.0%
         required_purity = 25.0 + (strictness * 0.50)
         if purity_index < required_purity:
+            self.gate_stats["purity"] += 1
             return None
 
         # Progressive Macro Trend Validation (Smooth phased requirements without 90% cliff):
@@ -787,10 +836,13 @@ class SmartAnalyzerEngine:
         tf_1d = tf_evaluations.get("1d")
 
         if strictness >= 65 and tf_1h and tf_1h["direction"] == opposing_dir and tf_1h["score"] >= 65.0:
+            self.gate_stats["macro_1h"] += 1
             return None
         if strictness >= 80 and tf_4h and tf_4h["direction"] == opposing_dir and tf_4h["score"] >= 65.0:
+            self.gate_stats["macro_4h"] += 1
             return None
         if strictness >= 92 and tf_1d and tf_1d["direction"] == opposing_dir:
+            self.gate_stats["macro_1d"] += 1
             return None
 
         # Matched confirmed delivery timeframes
@@ -895,6 +947,7 @@ class SmartAnalyzerEngine:
         # no cooldown arming, no counters, no journal writes on rejection).
         req_grade = str(self.config.get("required_grade_contains", "") or "").strip()
         if req_grade and req_grade.upper() not in main_grade.upper():
+            self.gate_stats["grade"] += 1
             return None
 
         # Background vetting summary note
@@ -908,6 +961,7 @@ class SmartAnalyzerEngine:
             f"{bg_summary}"
         )
 
+        self.gate_stats["emitted"] += 1
         self.alert_counter += 1
         alert = SmartSignalAlert(
             id=self.alert_counter,
