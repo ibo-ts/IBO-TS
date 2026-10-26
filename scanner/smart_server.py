@@ -113,7 +113,7 @@ def apply_engine_phase_config() -> int:
         cfg["required_grade_contains"] = "DIAMOND"
     else:
         cfg["strictness_percent"] = 60  # lowered from 100 as requested (60% confidence gate)
-        cfg["required_grade_contains"] = "BEST DIAMOND"
+        cfg["required_grade_contains"] = "BALANCED"  # 60% confidence (🔷 BALANCED)
     cfg["sl_multiplier"] = 2.0
     if ph != _LAST_APPLIED_PHASE:
         _LAST_APPLIED_PHASE = ph
