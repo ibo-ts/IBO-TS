@@ -12,11 +12,15 @@ from core.vault.database import async_session
 client = TestClient(app)
 
 TEST_USER_ID = "usr_test_google_101"
+ADMIN_USER_ID = "usr_test_admin_001"
 
 
 @pytest.fixture(scope="module", autouse=True)
 def setup_database():
     import asyncio
+    from datetime import timedelta
+    from sqlalchemy import select
+    from core.vault.models import Subscription, get_utc_now
 
     async def _seed():
         await init_db()
@@ -31,6 +35,37 @@ def setup_database():
                     is_active=True,
                 )
                 session.add(user)
+                await session.commit()
+
+            admin = await session.get(User, ADMIN_USER_ID)
+            if not admin:
+                session.add(
+                    User(
+                        id=ADMIN_USER_ID,
+                        email="admin101@ibo-ts.test",
+                        auth_provider="email_manual",
+                        full_name="CI Admin",
+                        is_active=True,
+                        role="admin",
+                    )
+                )
+                await session.commit()
+
+            result = await session.execute(
+                select(Subscription).where(Subscription.user_id == TEST_USER_ID)
+            )
+            if not result.scalars().first():
+                now = get_utc_now()
+                session.add(
+                    Subscription(
+                        user_id=TEST_USER_ID,
+                        plan_code="1m",
+                        plan_title="Test Plan",
+                        payment_status="active",
+                        starts_at=now,
+                        expires_at=now + timedelta(days=30),
+                    )
+                )
                 await session.commit()
 
     asyncio.run(_seed())
@@ -110,7 +145,10 @@ def test_vault_save_and_list_credential():
 
 def test_central_portfolio_calculation():
     """Test aggregated portfolio inquiry for a user."""
-    resp = client.get("/api/v1/central/portfolio/usr_test_google_101")
+    resp = client.get(
+        "/api/v1/central/portfolio/usr_test_google_101",
+        headers=_auth_headers(ADMIN_USER_ID, "admin101@ibo-ts.test"),
+    )
     assert resp.status_code == 200
     data = resp.json()
     assert data["success"] is True
@@ -127,7 +165,8 @@ def test_central_panic_kill_switch():
         "/api/v1/central/kill-switch",
         json={
             "user_id": "usr_test_google_101"
-        }
+        },
+        headers=_auth_headers(ADMIN_USER_ID, "admin101@ibo-ts.test"),
     )
     assert resp.status_code == 200
     data = resp.json()

@@ -16,14 +16,16 @@ from slowapi.errors import RateLimitExceeded
 import redis.asyncio as redis
 
 
-# Redis connection
-REDIS_URL = os.getenv("REDIS_URL", "redis://localhost:6379/0")
+# Redis connection (optional). When REDIS_URL is unset we fall back to
+# in-process memory storage so rate limiting still works without Redis.
+REDIS_URL = os.getenv("REDIS_URL", "").strip()
+STORAGE_URI = REDIS_URL or "memory://"
 
 # Limiter instance
 limiter = Limiter(
     key_func=get_remote_address,
     default_limits=["1000/hour", "100/minute"],  # Global defaults
-    storage_uri=os.getenv("REDIS_URL", "redis://localhost:6379/0"),
+    storage_uri=STORAGE_URI,
     strategy="fixed-window",
 )
 
@@ -32,11 +34,13 @@ redis_client: redis.Redis = None
 
 
 async def init_rate_limiter():
-    """Initialize Redis connection for rate limiter."""
+    """Initialize Redis connection for rate limiter (optional)."""
     global redis_client
+    if not REDIS_URL:
+        return False
     try:
         redis_client = redis.from_url(
-            os.getenv("REDIS_URL", "redis://localhost:6379/0"),
+            REDIS_URL,
             encoding="utf-8",
             decode_responses=True,
         )
@@ -44,6 +48,7 @@ async def init_rate_limiter():
         return True
     except Exception as e:
         print(f"[RateLimiter] Redis connection failed: {e}")
+        redis_client = None
         return False
 
 

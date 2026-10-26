@@ -126,7 +126,7 @@ class SecurityHeadersMiddleware(BaseHTTPMiddleware):
         
         # Content Security Policy
         csp_header = "Content-Security-Policy-Report-Only" if self.csp_report_only else "Content-Security-Policy"
-        response.headers[chsp_header] = self._build_csp(nonce)
+        response.headers[csp_header] = self._build_csp(nonce)
         
         # HSTS - 1 year, include subdomains, preload eligible
         response.headers["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains; preload"

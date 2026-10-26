@@ -78,7 +78,7 @@ def test_market_pairs_endpoint():
     assert len(data["data"]) > 0
 
 
-def test_otc_quote_endpoint():
+def test_otc_quote_endpoint(auth_headers):
     response = client.post(
         "/api/v1/trade/otc/quote",
         json={
@@ -86,14 +86,18 @@ def test_otc_quote_endpoint():
             "symbol": "USDT/IRT",
             "side": "buy",
             "amount": 100.0
-        }
+        },
+        headers=auth_headers,
     )
     # Even without active internet, endpoint validation and contract are verified
     assert response.status_code in [200, 400, 500, 502]
 
 
-def test_futures_funding_rate():
-    response = client.get("/api/v1/trade/futures/funding-rate?exchange=bitunix&symbol=BTC/USDT")
+def test_futures_funding_rate(auth_headers):
+    response = client.get(
+        "/api/v1/trade/futures/funding-rate?exchange=bitunix&symbol=BTC/USDT",
+        headers=auth_headers,
+    )
     assert response.status_code in [200, 400, 500, 502]
 
 
