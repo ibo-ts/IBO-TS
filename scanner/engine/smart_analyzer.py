@@ -954,8 +954,26 @@ class SmartAnalyzerEngine:
         # Launch phase gate: reject anything whose main grade does not
         # contain the required substring (checked BEFORE any side effects:
         # no cooldown arming, no counters, no journal writes on rejection).
+        def _grade_level(grade_str: str) -> int:
+            mapping = {
+                "💎 DIAMOND (100%)": 4,
+                "⭐ EXCELLENT (80%)": 3,
+                "🔷 BALANCED (60%)": 2,
+                "⚠️ SUSPICIOUS (<60%)": 1,
+            }
+            clean = str(grade_str or "").strip()
+            # Handle "BEST DIAMOND" as alias for top tier
+            if clean.upper() == "BEST DIAMOND" or clean.upper() == "DIAMOND":
+                return 4
+            for k, v in mapping.items():
+                if k in clean:
+                    return v
+            return 0
+
         req_grade = str(self.config.get("required_grade_contains", "") or "").strip()
-        if req_grade and req_grade.upper() not in main_grade.upper():
+        req_level = _grade_level(req_grade)
+        main_level = _grade_level(main_grade)
+        if req_level > 0 and main_level < req_level:
             self.gate_stats["grade"] += 1
             return None
 
