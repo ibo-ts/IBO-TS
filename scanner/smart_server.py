@@ -357,6 +357,9 @@ def background_scanner_loop():
         # advances phase 1 -> 2 exactly once, persisting engine config).
         apply_engine_phase_config()
 
+        # Hot-reload config from disk if modified (live tuning without restart).
+        analyzer_engine.reload_config_if_changed()
+
         try:
             tickers = client.get_futures_tickers(sort_by_volatility=True)
             if not tickers:
@@ -601,6 +604,22 @@ def api_health():
             "api_blocked": client.api_blocked(),
             "api_cooldown_sec": int(client.cooldown_remaining()),
         }), 200 if all_healthy else 503
+
+
+@app.route("/api/reload-config", methods=["POST", "GET"])
+def api_reload_config():
+    """Manually trigger hot-reload of scanner config from disk (no restart needed)."""
+    reloaded = analyzer_engine.reload_config_if_changed()
+    return jsonify({
+        "status": "ok",
+        "reloaded": reloaded,
+        "config_path": analyzer_engine.config_path,
+        "strictness_percent": analyzer_engine.config.get("strictness_percent"),
+        "required_grade_contains": analyzer_engine.config.get("required_grade_contains"),
+        "tp_pct": analyzer_engine.config.get("tp_pct"),
+        "sl_pct": analyzer_engine.config.get("sl_pct"),
+        "message": "Config reloaded from disk" if reloaded else "Config unchanged (no reload needed)",
+    })
 
 
 @app.route("/api/scanner/control", methods=["POST"])

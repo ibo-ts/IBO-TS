@@ -27,9 +27,12 @@ import json
 import math
 import time
 import threading
+import logging
 from typing import List, Dict, Any, Optional, Tuple, Set
 from dataclasses import dataclass, field, asdict
 from datetime import datetime, timedelta
+
+logger = logging.getLogger(__name__)
 
 from models import Candle, Ticker, Signal, SignalDirection
 from strategies.bollinger_tip_strategy import BollingerTipStrategy
@@ -215,6 +218,7 @@ class SmartAnalyzerEngine:
         self._refresh_history_caches()
 
     def load_config(self) -> Dict[str, Any]:
+        self._config_mtime = os.path.getmtime(self.config_path) if os.path.exists(self.config_path) else 0.0
         if os.path.exists(self.config_path):
             try:
                 with open(self.config_path, "r", encoding="utf-8") as f:
@@ -223,6 +227,31 @@ class SmartAnalyzerEngine:
             except Exception:
                 pass
         return self.config
+
+    def reload_config_if_changed(self) -> bool:
+        """Hot-reload config from disk if the file was modified since last load.
+
+        Returns True if config was reloaded, False otherwise.
+        Allows live tuning of strictness, TP/SL, grades, timeframes without
+        restarting the scanner container.
+        """
+        if not os.path.exists(self.config_path):
+            return False
+        try:
+            mtime = os.path.getmtime(self.config_path)
+        except OSError:
+            return False
+        if mtime > float(getattr(self, "_config_mtime", 0) or 0):
+            try:
+                with open(self.config_path, "r", encoding="utf-8") as f:
+                    data = json.load(f)
+                self.config.update(data)
+                self._config_mtime = mtime
+                logger.info(f"Config hot-reloaded from {self.config_path}: strictness={self.config.get('strictness_percent')}, grade={self.config.get('required_grade_contains')}")
+                return True
+            except Exception as e:
+                logger.error(f"Config hot-reload failed: {e}")
+        return False
 
     def save_category_timeframes(self, timeframes: List[str]) -> bool:
         """Category 1 Save: Save active timeframes list."""
