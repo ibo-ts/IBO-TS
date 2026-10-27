@@ -6,6 +6,8 @@
 
 const PERFORMANCE_REFRESH_MS = 15000;
 const LIVE_SIGNALS_REFRESH_MS = 10000;
+const HEALTH_CHECK_MS = 30000;      // Backend + scanner health every 30s
+const CONNECTION_TIMEOUT_MS = 10000; // Consider connection dead after 10s silence
 
 const state = {
   token: localStorage.getItem('ibots_token') || null,
@@ -25,7 +27,13 @@ const state = {
     { code: '3m', title: 'اشتراک ۳ ماهه کوانتوم (افتتاحیه)', days: 90, baseUsdt: 75, addonUsdt: 15, tag: 'افتتاحیه — ۱۵% تخفیف', icon: 'bi-stars' },
     { code: '6m', title: 'اشتراک ۶ ماهه الماس دایموند (افتتاحیه)', days: 180, baseUsdt: 120, addonUsdt: 15, tag: 'افتتاحیه — ۲۵% تخفیف', icon: 'bi-diamond-fill', isDiamond: true },
     { code: '1y', title: 'اشتراک سالانه صندوق‌های سرمایه‌گذاری و ولث (افتتاحیه)', days: 365, baseUsdt: 200, addonUsdt: 15, tag: 'افتتاحیه — ۴۰% تخفیف طلایی', icon: 'bi-bank2' }
-  ]
+  ],
+  // Connection monitoring
+  connectionStatus: 'unknown',       // 'healthy' | 'degraded' | 'offline' | 'unknown'
+  lastHealthCheck: 0,
+  healthCheckInterval: null,
+  consecutiveFailures: 0,
+  lastSuccessfulRequest: 0,
 };
 
 // Market logo URL: official per-symbol library (daily Bitunix market scan).
@@ -311,6 +319,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   startCountdown();
   fetchPerformanceAnalytics('all');
   fetchEngineStatus();
+  startHealthMonitor();
   // Keep the public performance dashboard live instead of refreshing twice
   // per hour. Pause polling while the tab is hidden.
   setInterval(() => {
@@ -1117,6 +1126,96 @@ async function fetchEngineStatus() {
   } catch (e) {
     console.error('Engine status fetch failed:', e);
   }
+}
+
+// ==================== CONNECTION HEALTH MONITOR ====================
+// Monitors backend + scanner connectivity with auto-stale detection.
+// Falls back to showing stale/offline state instead of silent data freeze.
+
+function updateConnectionBadge(status) {
+  let el = document.getElementById('connectionStatusBadge');
+  if (!el) {
+    el = document.createElement('span');
+    el.id = 'connectionStatusBadge';
+    el.style.cssText = 'font-size: 0.72rem; padding: 4px 10px; border-radius: 12px; background: rgba(15,23,42,0.6); color: #94a3b8; border: 1px solid rgba(148,163,184,0.3); margin-left: 8px;';
+    const container = document.getElementById('terminalStatusBadge')?.parentNode || document.body;
+    container.appendChild(el);
+  }
+  const map = {
+    healthy: ['سالم', '#047857'],
+    degraded: ['کم‌فشار', '#D97706'],
+    offline: ['آف‌لاین', '#B91C1C'],
+    unknown: ['ناشناخته', '#64748B'],
+  };
+  const [text, color] = map[status] || map['unknown'];
+  el.innerText = text;
+  el.style.color = color;
+  el.title = `آخرین بررسی: ${new Date().toLocaleTimeString('fa-IR')}`;
+}
+
+async function checkSystemHealth() {
+  const start = Date.now();
+  state.lastHealthCheck = start;
+  try {
+    const res = await fetch('/api/v1/signals/health', { signal: AbortSignal.timeout(CONNECTION_TIMEOUT_MS) });
+    if (res.ok) {
+      const data = await res.json();
+      state.consecutiveFailures = 0;
+      state.lastSuccessfulRequest = Date.now();
+      const scannerOk = data.scanner && data.scanner.ok;
+      const overall = scannerOk ? 'healthy' : (data.status === 'degraded' ? 'degraded' : 'offline');
+      state.connectionStatus = overall;
+      updateConnectionBadge(overall);
+
+      // Update scanner status UI
+      const sc = data.scanner || {};
+      const badge = document.getElementById('terminalStatusBadge');
+      if (badge) {
+        badge.innerText = `STATUS: ${sc.is_running ? 'LIVE' : 'IDLE'} | CYCLE: ${sc.cycle || 0} | Strict: ${sc.engine_strictness || '—'}`;
+        badge.style.color = sc.is_running ? '#047857' : '#B91C1C';
+      }
+      const tCycles = document.getElementById('terminalTotalCycles');
+      if (tCycles) {
+        tCycles.innerText = (sc.cycle || 0).toLocaleString('fa-IR');
+      }
+      const heroBadge = document.querySelector('.hero-badge-pill span:last-child');
+      if (heroBadge && sc.total_markets) {
+        heroBadge.innerText = `موتور اسکن و اجرای الگوریتمی فعال بر روی ${sc.total_markets} بازار بلادرنگ`;
+      }
+      console.log(`[health] ${overall} — ${Date.now() - start}ms`);
+    } else {
+      throw new Error(`HTTP ${res.status}`);
+    }
+  } catch (e) {
+    state.consecutiveFailures++;
+    const failures = state.consecutiveFailures;
+    if (failures >= 3) {
+      state.connectionStatus = 'offline';
+      updateConnectionBadge('offline');
+      console.error('[health] system offline after', failures, 'failures:', e.message);
+    } else {
+      state.connectionStatus = 'degraded';
+      updateConnectionBadge('degraded');
+      console.warn('[health] degraded:', e.message);
+    }
+  }
+}
+
+function startHealthMonitor() {
+  // Initial check
+  checkSystemHealth();
+  // Periodic check every 30s when tab visible
+  state.healthCheckInterval = setInterval(() => {
+    if (document.visibilityState === 'visible') {
+      checkSystemHealth();
+    }
+  }, HEALTH_CHECK_MS);
+  // Immediate re-check when tab becomes visible
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') {
+      checkSystemHealth();
+    }
+  });
 }
 
 

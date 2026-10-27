@@ -739,3 +739,47 @@ async def get_engine_status():
         "signals_journal": journal,
         "live_trades": trades,
     }
+
+
+@router.get("/health")
+async def get_health():
+    """Comprehensive system health check accessible via /api/v1/signals/health.
+
+    Checks backend + scanner connectivity and reports overall system status.
+    Useful for Docker healthchecks, monitoring dashboards, and uptime alerts.
+    """
+    import time as _time
+    start = _time.monotonic()
+    backend_ok = True
+    scanner_ok = False
+    scanner_info = {}
+
+    try:
+        async with httpx.AsyncClient(timeout=5.0) as client:
+            resp = await client.get(f"{SCANNER_INTERNAL_URL}/api/status")
+        if resp.status_code == 200:
+            scanner_ok = True
+            scanner_info = resp.json()
+    except Exception:
+        pass
+
+    elapsed_ms = round((_time.monotonic() - start) * 1000, 1)
+    overall = "healthy" if (backend_ok and scanner_ok) else "degraded"
+
+    return {
+        "status": overall,
+        "elapsed_ms": elapsed_ms,
+        "server_time_utc": datetime.datetime.utcnow().isoformat() + "Z",
+        "backend": {"ok": backend_ok},
+        "scanner": {
+            "ok": scanner_ok,
+            "reachable": scanner_info.get("reachable", False),
+            "is_running": bool(scanner_info.get("is_running")),
+            "cycle": scanner_info.get("cycle"),
+            "elapsed_sec": scanner_info.get("elapsed_sec"),
+            "total_markets": scanner_info.get("total_markets"),
+            "api_blocked": bool(scanner_info.get("api_blocked")),
+            "engine_strictness": scanner_info.get("engine_strictness"),
+            "required_grade_contains": scanner_info.get("required_grade_contains"),
+        },
+    }
