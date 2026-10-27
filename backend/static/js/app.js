@@ -4,6 +4,9 @@
  * Pure Vanilla JS, Google Identity Services, Live USDT/TMN Converter & Multi-Exchange Vault
  */
 
+const PERFORMANCE_REFRESH_MS = 15000;
+const LIVE_SIGNALS_REFRESH_MS = 10000;
+
 const state = {
   token: localStorage.getItem('ibots_token') || null,
   user: null,
@@ -308,8 +311,21 @@ document.addEventListener('DOMContentLoaded', async () => {
   startCountdown();
   fetchPerformanceAnalytics('all');
   fetchEngineStatus();
-  setInterval(() => fetchPerformanceAnalytics('all'), 1800000);
+  // Keep the public performance dashboard live instead of refreshing twice
+  // per hour. Pause polling while the tab is hidden.
+  setInterval(() => {
+    if (document.visibilityState === 'visible') {
+      fetchPerformanceAnalytics(state.currentTimeframe || 'all');
+    }
+  }, PERFORMANCE_REFRESH_MS);
   setInterval(fetchEngineStatus, 30000);
+  setInterval(refreshLiveDashboardFeed, LIVE_SIGNALS_REFRESH_MS);
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') {
+      fetchPerformanceAnalytics(state.currentTimeframe || 'all');
+      refreshLiveDashboardFeed();
+    }
+  });
   initFAQAccordion();
   initGoogleIdentity();
   fetchPricingPlans();
@@ -1130,7 +1146,10 @@ function startCountdown() {
   tick();
   setInterval(tick, 1000);
 }
+let performanceRequestSeq = 0;
+
 async function fetchPerformanceAnalytics(timeframe = 'all') {
+  const requestSeq = ++performanceRequestSeq;
   state.currentTimeframe = timeframe;
   // Update UI Pills
   document.querySelectorAll('.tf-btn').forEach(btn => {
@@ -1141,6 +1160,8 @@ async function fetchPerformanceAnalytics(timeframe = 'all') {
     const res = await fetch(`/api/v1/signals/performance?timeframe=${timeframe}`);
     if (res.ok) {
       const data = await res.json();
+      // A slower older request must never overwrite a newer timeframe.
+      if (requestSeq !== performanceRequestSeq) return;
       state.pnlData = data;
       renderKPIValues(data.metrics);
 
@@ -1523,6 +1544,18 @@ function renderDrawdownChart(dd) {
 }
 
 // ==================== DASHBOARD VIEW & GATED ACCESS ====================
+function isDashboardActive() {
+  const dash = document.getElementById('dashboardSection');
+  return !!dash && dash.classList.contains('active');
+}
+
+function refreshLiveDashboardFeed() {
+  if (document.visibilityState === 'hidden') return;
+  if (!isDashboardActive()) return;
+  if (!state.subscription || state.subscription.payment_status !== 'active') return;
+  fetchSubscribedSignalsFeed();
+}
+
 function showDashboardView() {
   if (!state.token) {
     openAuthModal('login');
@@ -1554,27 +1587,35 @@ function renderDashboardAccessState() {
   }
 }
 
+let liveFeedRequestSeq = 0;
+
 async function fetchSubscribedSignalsFeed() {
   if (!state.token) return;
+  const requestSeq = ++liveFeedRequestSeq;
   try {
     const res = await fetch('/api/v1/signals/live?limit=15', {
       headers: { 'Authorization': `Bearer ${state.token}` }
     });
     if (res.ok) {
       const data = await res.json();
+      if (requestSeq !== liveFeedRequestSeq) return;
       const container = document.getElementById('unlockedSignalsTableBody');
       if (container && data.signals) {
-        container.innerHTML = data.signals.map(s => `
-          <tr>
-            <td>${symLogoImg(s.symbol)}<span class="mono font-bold">${s.symbol}</span></td>
-            <td><span class="badge-direction ${s.direction === 'BUY' ? 'badge-buy' : 'badge-sell'}">${s.direction}</span></td>
-            <td class="mono">${s.entry_price}</td>
-            <td class="mono" style="color: var(--profit-emerald);">${s.tp_price} (+${s.tp_pct}%)</td>
-            <td class="mono" style="color: var(--loss-rose);">${s.sl_price} (-${s.sl_pct}%)</td>
-            <td class="mono ${s.live_pnl_pct >= 0 ? 'text-emerald' : 'text-rose'}">${s.live_pnl_pct > 0 ? '+' : ''}${s.live_pnl_pct}%</td>
-            <td><span style="font-size: 0.75rem; background: var(--canvas-subtle); padding: 2px 8px; border-radius: 4px;">${s.verification_note}</span></td>
-          </tr>
-        `).join('');
+        if (!data.signals.length) {
+          container.innerHTML = `<tr><td colspan="7" style="text-align:center; padding: 18px; color: var(--text-muted);">در حال حاضر سیگنال بازی وجود ندارد.</td></tr>`;
+        } else {
+          container.innerHTML = data.signals.map(s => `
+            <tr>
+              <td>${symLogoImg(s.symbol)}<span class="mono font-bold">${s.symbol}</span></td>
+              <td><span class="badge-direction ${s.direction === 'BUY' ? 'badge-buy' : 'badge-sell'}">${s.direction}</span></td>
+              <td class="mono">${s.entry_price}</td>
+              <td class="mono" style="color: var(--profit-emerald);">${s.tp_price} (+${s.tp_pct}%)</td>
+              <td class="mono" style="color: var(--loss-rose);">${s.sl_price} (-${s.sl_pct}%)</td>
+              <td class="mono ${s.live_pnl_pct >= 0 ? 'text-emerald' : 'text-rose'}">${s.live_pnl_pct > 0 ? '+' : ''}${s.live_pnl_pct}%</td>
+              <td><span style="font-size: 0.75rem; background: var(--canvas-subtle); padding: 2px 8px; border-radius: 4px;">${s.verification_note}</span></td>
+            </tr>
+          `).join('');
+        }
       }
     }
   } catch (e) {

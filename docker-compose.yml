@@ -49,6 +49,9 @@ services:
       - ./scanner/.env
     environment:
       SYMBOL_LOGO_DIR: /app/symbols
+      # The scanner runs from /app/data, but the repo config is mounted at /app.
+      # Without this override the analyzer silently falls back to defaults.
+      SMART_ANALYZER_CONFIG_FILE: /app/smart_analyzer_config.json
     volumes:
       - scanner_signals:/app/data                # Signals journal shared with backend
       - ./scanner/smart_analyzer_config.json:/app/smart_analyzer_config.json

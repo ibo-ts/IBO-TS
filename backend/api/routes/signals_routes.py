@@ -41,27 +41,53 @@ SCANNER_ADMIN_PASS = os.getenv("SCANNER_ADMIN_PASS", "")
 # the same real numbers through the scanner's read-only public analytics API.
 _ANALYTICS_CACHE: Dict[str, Any] = {"at": 0.0, "data": None}
 _ANALYTICS_TTL_SEC = 15.0
+_ANALYTICS_FAIL_UNTIL = 0.0
 
 
 async def _scanner_analytics(force: bool = False) -> Optional[Dict[str, Any]]:
+    global _ANALYTICS_FAIL_UNTIL
     now = time.monotonic()
     cached = _ANALYTICS_CACHE.get("data")
     if not force and cached is not None and now - float(_ANALYTICS_CACHE.get("at") or 0) < _ANALYTICS_TTL_SEC:
+        return cached
+    # Circuit breaker: a down scanner must not make every dashboard poll wait
+    # for the full HTTP timeout.
+    if not force and now < _ANALYTICS_FAIL_UNTIL:
         return cached
     try:
         auth = (SCANNER_ADMIN_USER, SCANNER_ADMIN_PASS) if SCANNER_ADMIN_PASS else None
         async with httpx.AsyncClient(timeout=12.0, auth=auth) as client:
             resp = await client.get(f"{SCANNER_INTERNAL_URL}/api/portfolio/analytics")
         if resp.status_code != 200:
+            _ANALYTICS_FAIL_UNTIL = now + 30.0
             return cached
         data = resp.json()
         if not isinstance(data, dict) or not isinstance(data.get("trades"), list):
+            _ANALYTICS_FAIL_UNTIL = now + 30.0
             return cached
         _ANALYTICS_CACHE["data"] = data
         _ANALYTICS_CACHE["at"] = now
+        _ANALYTICS_FAIL_UNTIL = 0.0
         return data
     except Exception:
+        _ANALYTICS_FAIL_UNTIL = now + 30.0
         return cached
+
+
+def _prefer_final_status(
+    existing: Optional[Dict[str, Any]],
+    incoming: Dict[str, Any],
+) -> Dict[str, Any]:
+    """Never let a stale OPEN row overwrite a TP/SL result (or vice versa)."""
+    if not existing:
+        return incoming
+    existing_open = "OPEN" in str(existing.get("status", "")).upper()
+    incoming_open = "OPEN" in str(incoming.get("status", "")).upper()
+    if existing_open and not incoming_open:
+        return incoming
+    if not existing_open and incoming_open:
+        return existing
+    return incoming
 
 
 def _load_local_trades() -> List[Dict[str, Any]]:
@@ -78,7 +104,7 @@ def _load_local_trades() -> List[Dict[str, Any]]:
                 for row in csv.DictReader(cf):
                     clean = {str(k): v for k, v in row.items() if k is not None}
                     key = str(clean.get("id") or f"{clean.get('symbol','')}|{clean.get('entry_time','')}")
-                    merged[key] = clean
+                    merged[key] = _prefer_final_status(merged.get(key), clean)
         except Exception:
             pass
     if LIVE_TRADES_PATH.exists():
@@ -90,7 +116,7 @@ def _load_local_trades() -> List[Dict[str, Any]]:
                     if not isinstance(row, dict):
                         continue
                     key = str(row.get("id") or f"{row.get('symbol','')}|{row.get('entry_time','')}")
-                    merged[key] = row
+                    merged[key] = _prefer_final_status(merged.get(key), row)
         except Exception:
             pass
     return list(merged.values())
@@ -132,6 +158,24 @@ def _journal_entry_time(row: Optional[Dict[str, Any]]) -> str:
         except Exception:
             return ""
     return str(raw or "")
+
+
+def _row_timestamp(row: Dict[str, Any]) -> float:
+    """Best-effort chronological key for a persisted trade row."""
+    raw = row.get("exit_time") or row.get("entry_time") or row.get("timestamp")
+    if isinstance(raw, (int, float)):
+        try:
+            return float(raw)
+        except (TypeError, ValueError):
+            return 0.0
+    if not raw:
+        return 0.0
+    try:
+        return datetime.datetime.fromisoformat(
+            str(raw).replace("Z", "+00:00")
+        ).timestamp()
+    except (TypeError, ValueError):
+        return 0.0
 
 
 def _scanner_open_trades(snapshot: Optional[Dict[str, Any]]) -> List[Dict[str, Any]]:
@@ -209,7 +253,8 @@ def _sanitize_signal(raw: Dict[str, Any]) -> Dict[str, Any]:
         "status": raw.get("status", "OPEN"),
         "grade": grade,
         "confidence_score": round(confidence, 1),
-        "entry_time": raw.get("timestamp") or raw.get("entry_time", ""),
+        "verification_note": raw.get("verification_note") or "تأییدشده توسط IBO-TS",
+        "entry_time": _journal_entry_time(raw),
     }
 
 
@@ -250,28 +295,63 @@ async def get_live_open_signals(
             "signals": [],
         }
 
+    local_trades = _load_local_trades()
+    local_by_key = {_signal_key(t): t for t in local_trades}
+
+    snapshot = await _scanner_analytics()
+    live_by_key: Dict[str, Dict[str, Any]] = {}
+    for row in (snapshot or {}).get("trades") or []:
+        if not isinstance(row, dict):
+            continue
+        live_by_key[str(row.get("id") or f"{row.get('symbol','')}|{row.get('entry_time','')}")] = row
+
     raw_signals = _load_journal_signals()
     if not raw_signals:
-        raw_signals = [t for t in _load_local_trades() if "OPEN" in str(t.get("status", "")).upper()]
+        raw_signals = [t for t in local_trades if "OPEN" in str(t.get("status", "")).upper()]
     if not raw_signals:
-        raw_signals = _scanner_open_trades(await _scanner_analytics())
+        raw_signals = _scanner_open_trades(snapshot)
 
-    sanitized = []
-    for s in reversed(raw_signals[-50:]):
+    open_items: List[Dict[str, Any]] = []
+    seen: set = set()
+    for s in reversed(raw_signals):
+        key = _signal_key(s)
+        if key in seen:
+            continue
+        seen.add(key)
+
+        local = local_by_key.get(key) or {}
+        live = live_by_key.get(key) or {}
+        merged = dict(s)
+
+        # Persisted history is authoritative for lifecycle state; the journal
+        # row only records emission and must never keep a closed signal "live".
+        for field in ("status", "pnl_pct", "exit_price", "exit_time", "entry_time"):
+            if local.get(field) not in (None, ""):
+                merged[field] = local[field]
+        if live.get("status"):
+            live_status = str(live["status"]).upper()
+            local_status = str(local.get("status") or "").upper()
+            if not local or ("OPEN" in local_status and "OPEN" not in live_status):
+                merged["status"] = live["status"]
+        if "OPEN" in str(merged.get("status") or "OPEN").upper():
+            for field in ("live_price", "live_pnl_pct"):
+                if live.get(field) is not None:
+                    merged[field] = live[field]
+
+        if "OPEN" not in str(merged.get("status") or "OPEN").upper():
+            continue
         try:
-            item = _sanitize_signal(s)
+            item = _sanitize_signal(merged)
         except Exception:
-            continue  # one malformed journal row must not kill the whole feed
+            continue  # one malformed row must not kill the whole feed
         if direction and item["direction"] != direction.upper():
             continue
-        sanitized.append(item)
-        if len(sanitized) >= limit:
-            break
+        open_items.append(item)
 
     return {
         "status": "success",
-        "total_open_signals": len(sanitized),
-        "signals": sanitized,
+        "total_open_signals": len(open_items),
+        "signals": open_items[:limit],
     }
 
 
@@ -372,9 +452,8 @@ async def get_portfolio_performance(
                 pass
         filtered.append(t)
 
-    if not filtered and trades:
-        filtered = trades  # fallback to all if filter too narrow
-
+    # Never silently fall back to all-time data: a 24h filter with no trades
+    # must report zero, otherwise the dashboard labels stale numbers as 24h.
     open_trades = []
     closed_trades = []
     for t in filtered:
@@ -384,7 +463,9 @@ async def get_portfolio_performance(
         elif "TP" in status or "SL" in status or "CLOSED" in status:
             closed_trades.append(t)
 
-    closed_trades = list(reversed(closed_trades))[-100:]
+    # History is stored oldest-first; sort explicitly because journal-only
+    # rows are appended at the end. Cumulative PnL must follow real time.
+    closed_trades.sort(key=_row_timestamp)
     tp_hits = sl_hits = 0
     cum_pnl = 0.0
     equity_curve = []
@@ -432,19 +513,30 @@ async def get_portfolio_performance(
         except Exception:
             pass
 
+    all_labels = [
+        str(p.get("symbol") or f"T{p.get('trade_index')}").replace("USDT", "")
+        for p in equity_curve
+    ]
     series = equity_curve[-35:]
-    chart_labels = [str(p.get("symbol") or f"T{p.get('trade_index')}").replace("USDT", "") for p in series]
+    chart_labels = all_labels[-35:]
     histogram_chart = {
         "labels": chart_labels,
         "values": [p.get("pnl", 0.0) for p in series],
     }
-    peak = series[0]["cumulative_equity"] if series else 0.0
-    drawdown_pct = []
-    for p in series:
+
+    # Drawdown is measured against the all-time peak, then the newest 35
+    # points are plotted. Starting the peak at the first visible point hides
+    # every earlier drawdown.
+    peak = 0.0
+    drawdown_all = []
+    for p in equity_curve:
         eq = p.get("cumulative_equity", 0.0)
         peak = max(peak, eq)
-        drawdown_pct.append(round((eq - peak) / peak * 100.0, 2) if peak else 0.0)
-    drawdown_chart = {"labels": chart_labels, "drawdown_pct": drawdown_pct}
+        drawdown_all.append(round((eq - peak) / peak * 100.0, 2) if peak else 0.0)
+    drawdown_chart = {
+        "labels": chart_labels,
+        "drawdown_pct": drawdown_all[-35:],
+    }
 
     return {
         "status": "success",

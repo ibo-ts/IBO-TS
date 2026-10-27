@@ -126,3 +126,86 @@ def test_performance_records_journal_only_signals(monkeypatch, tmp_path):
     assert result["donut_chart"]["data"] == [1, 1, 2]
     assert any(p["symbol"] == "DDDUSDT" for p in result["open_positions"])
     assert result["signal_stats"]["last_emitted_utc"]
+
+
+def test_live_feed_merges_history_and_excludes_closed(monkeypatch, tmp_path):
+    csv_path, _, journal_path = _patch_paths(monkeypatch, tmp_path)
+    _write_csv(csv_path, [
+        _trade(1, "AAAUSDT", "TP_HIT", 5.0, "2026-10-20T10:00:00", "2026-10-20T12:00:00", "105"),
+        _trade(2, "BBBUSDT", "OPEN", 0.0, "2026-10-20T11:00:00"),
+    ])
+    _write_journal(journal_path, [
+        _journal_row(1, "AAAUSDT", 1792578000),
+        _journal_row(2, "BBBUSDT", 1792578100),
+        _journal_row(3, "CCCUSDT", 1792578200, entry_price=20),
+    ])
+
+    async def fake_subscription(*args, **kwargs):
+        return True
+
+    async def fake_analytics(force=False):
+        return None
+
+    monkeypatch.setattr(signals_routes, "_check_subscription", fake_subscription)
+    monkeypatch.setattr(signals_routes, "_scanner_analytics", fake_analytics)
+
+    result = asyncio.run(signals_routes.get_live_open_signals(
+        direction=None, limit=20, authorization="Bearer test", db=None))
+
+    symbols = {s["symbol"] for s in result["signals"]}
+    assert symbols == {"BBBUSDT", "CCCUSDT"}
+    assert result["total_open_signals"] == 2
+
+
+def test_performance_equity_curve_is_chronological(monkeypatch, tmp_path):
+    csv_path, _, _ = _patch_paths(monkeypatch, tmp_path)
+    _write_csv(csv_path, [
+        _trade(1, "AAAUSDT", "TP_HIT", 5.0, "2026-10-20T10:00:00", "2026-10-20T11:00:00", "105"),
+        _trade(2, "BBBUSDT", "SL_HIT", -2.0, "2026-10-20T11:00:00", "2026-10-20T12:00:00", "98"),
+        _trade(3, "CCCUSDT", "TP_HIT", 3.0, "2026-10-20T12:00:00", "2026-10-20T13:00:00", "103"),
+    ])
+
+    async def fake_analytics(force=False):
+        return None
+
+    monkeypatch.setattr(signals_routes, "_scanner_analytics", fake_analytics)
+
+    result = asyncio.run(signals_routes.get_portfolio_performance(timeframe="all"))
+
+    assert result["metrics"]["total_trades"] == 3
+    assert result["metrics"]["cumulative_pnl_pct"] == 6.0
+    assert [p["cumulative_equity"] for p in result["equity_curve"]] == [5.0, 3.0, 6.0]
+
+
+def test_performance_timeframe_filter_does_not_fall_back(monkeypatch, tmp_path):
+    csv_path, _, _ = _patch_paths(monkeypatch, tmp_path)
+    _write_csv(csv_path, [
+        _trade(1, "AAAUSDT", "TP_HIT", 5.0, "2020-01-01T10:00:00", "2020-01-01T11:00:00", "105"),
+    ])
+
+    async def fake_analytics(force=False):
+        return None
+
+    monkeypatch.setattr(signals_routes, "_scanner_analytics", fake_analytics)
+
+    result = asyncio.run(signals_routes.get_portfolio_performance(timeframe="24h"))
+
+    assert result["metrics"]["total_trades"] == 0
+    assert result["total_signals"] == 0
+    assert result["donut_chart"]["data"] == [0, 0, 0]
+
+
+def test_local_trades_prefers_closed_status_over_stale_open(monkeypatch, tmp_path):
+    csv_path, json_path, _ = _patch_paths(monkeypatch, tmp_path)
+    _write_csv(csv_path, [
+        _trade(1, "AAAUSDT", "TP_HIT", 5.0, "2026-10-20T10:00:00", "2026-10-20T12:00:00", "105"),
+    ])
+    with open(json_path, "w", encoding="utf-8") as fh:
+        json.dump([
+            _trade(1, "AAAUSDT", "OPEN", 0.0, "2026-10-20T10:00:00"),
+        ], fh)
+
+    trades = signals_routes._load_local_trades()
+
+    assert len(trades) == 1
+    assert trades[0]["status"] == "TP_HIT"

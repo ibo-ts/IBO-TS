@@ -26,6 +26,7 @@ import csv
 import json
 import math
 import time
+import threading
 from typing import List, Dict, Any, Optional, Tuple, Set
 from dataclasses import dataclass, field, asdict
 from datetime import datetime, timedelta
@@ -34,8 +35,54 @@ from models import Candle, Ticker, Signal, SignalDirection
 from strategies.bollinger_tip_strategy import BollingerTipStrategy
 
 SMART_CONFIG_FILE = "smart_analyzer_config.json"
+SIGNALS_JOURNAL_FILE = "detected_signals.json"
 CSV_HISTORY_FILE = "live_trades.csv"
 JSON_HISTORY_FILE = "live_trades.json"
+
+
+def _resolve_config_path() -> str:
+    """Locate the active config file.
+
+    Docker runs the scanner from /app/data while docker-compose mounts the
+    repo config at /app/smart_analyzer_config.json. Prefer an explicit env
+    override, then the working directory, then the application root.
+    """
+    override = os.getenv("SMART_ANALYZER_CONFIG_FILE", "").strip()
+    if override:
+        return os.path.abspath(override)
+    cwd_path = os.path.abspath(SMART_CONFIG_FILE)
+    if os.path.exists(cwd_path):
+        return cwd_path
+    app_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    app_path = os.path.join(app_root, SMART_CONFIG_FILE)
+    if os.path.exists(app_path):
+        return app_path
+    return cwd_path
+
+
+def _atomic_write(path: str, mode: str, encoding: str, newline: Optional[str], write_fn) -> None:
+    """Write via a temp file + os.replace so readers never see a half file.
+
+    A single-file Docker bind mount cannot be replaced with os.replace
+    (EBUSY), so fall back to an in-place write for that case.
+    """
+    tmp_path = f"{path}.tmp.{os.getpid()}.{threading.get_ident()}"
+    try:
+        with open(tmp_path, mode, encoding=encoding, newline=newline) as fh:
+            write_fn(fh)
+            fh.flush()
+            os.fsync(fh.fileno())
+        try:
+            os.replace(tmp_path, path)
+        except OSError:
+            with open(path, mode, encoding=encoding, newline=newline) as fh:
+                write_fn(fh)
+    finally:
+        try:
+            if os.path.exists(tmp_path):
+                os.remove(tmp_path)
+        except OSError:
+            pass
 CSV_FIELDNAMES = [
     "id", "symbol", "direction", "timeframe", "entry_price", "tp_price",
     "sl_price", "tp_pct", "sl_pct", "grade", "status", "pnl_pct",
@@ -127,8 +174,14 @@ class SmartAnalyzerEngine:
 
     def __init__(self):
         self.config = dict(DEFAULT_SMART_CONFIG)
+        self.config_path = _resolve_config_path()
         self.strategy = BollingerTipStrategy()
         self.alert_counter = 0
+        # Serializes CSV/JSON history reads and read-modify-write updates between
+        # the scanner thread, the portfolio monitor, and Flask API requests.
+        self._history_lock = threading.RLock()
+        self._open_trade_keys: Set[Tuple[str, str]] = set()
+        self._recent_close_times: Dict[Tuple[str, str], float] = {}
         self.triggered_alerts: List[SmartSignalAlert] = []
         self.symbol_cycle_memory: Dict[str, List[Dict[str, Any]]] = {}
         self.symbol_alert_cooldown: Dict[str, float] = {}
@@ -148,17 +201,23 @@ class SmartAnalyzerEngine:
             "macro_4h": 0,
             "macro_1d": 0,
             "grade": 0,
+            "anti_stacking": 0,
+            "post_close_cooldown": 0,
             "emitted": 0,
         }
         self.gate_closest: Dict[str, Any] = {}
 
         self.load_config()
         self._ensure_csv_history_synced()
+        # Keep signal IDs unique across restarts. The backend merges CSV/JSON
+        # rows by id, so restarting at id=1 would overwrite old history.
+        self.alert_counter = self._load_last_alert_id()
+        self._refresh_history_caches()
 
     def load_config(self) -> Dict[str, Any]:
-        if os.path.exists(SMART_CONFIG_FILE):
+        if os.path.exists(self.config_path):
             try:
-                with open(SMART_CONFIG_FILE, "r", encoding="utf-8") as f:
+                with open(self.config_path, "r", encoding="utf-8") as f:
                     data = json.load(f)
                     self.config.update(data)
             except Exception:
@@ -216,55 +275,175 @@ class SmartAnalyzerEngine:
 
     def _write_config_file(self):
         try:
-            with open(SMART_CONFIG_FILE, "w", encoding="utf-8") as f:
-                json.dump(self.config, f, indent=4, ensure_ascii=False)
+            _atomic_write(
+                self.config_path, "w", "utf-8", None,
+                lambda fh: json.dump(self.config, fh, indent=4, ensure_ascii=False),
+            )
         except Exception:
             pass
 
     def _ensure_csv_history_synced(self):
         """Sync json trade records to CSV if CSV does not exist."""
-        if not os.path.exists(CSV_HISTORY_FILE) and os.path.exists(JSON_HISTORY_FILE):
+        with self._history_lock:
+            if not os.path.exists(CSV_HISTORY_FILE) and os.path.exists(JSON_HISTORY_FILE):
+                try:
+                    with open(JSON_HISTORY_FILE, "r", encoding="utf-8") as f:
+                        trades = json.load(f)
+                    if trades and isinstance(trades, list):
+                        _atomic_write(
+                            CSV_HISTORY_FILE, "w", "utf-8", "",
+                            lambda fh: self._write_csv_rows(fh, trades),
+                        )
+                except Exception:
+                    pass
+
+    @staticmethod
+    def _trade_key(symbol: Any, direction: Any) -> Tuple[str, str]:
+        """Normalized key for the open-position guard."""
+        return (
+            str(symbol or "").strip().upper(),
+            str(direction or "").strip().upper(),
+        )
+
+    def _read_history_rows(self) -> List[Dict[str, Any]]:
+        """Read the complete trade history (CSV is the append-only source)."""
+        trades: List[Dict[str, Any]] = []
+        with self._history_lock:
+            if os.path.exists(CSV_HISTORY_FILE):
+                try:
+                    with open(CSV_HISTORY_FILE, "r", encoding="utf-8-sig", newline="") as cf:
+                        for row in csv.DictReader(cf):
+                            trades.append({str(k): v for k, v in row.items() if k is not None})
+                except Exception:
+                    pass
+            elif os.path.exists(JSON_HISTORY_FILE):
+                try:
+                    with open(JSON_HISTORY_FILE, "r", encoding="utf-8") as jf:
+                        data = json.load(jf)
+                    if isinstance(data, list):
+                        for row in data:
+                            if isinstance(row, dict):
+                                trades.append({str(k): v for k, v in row.items() if k is not None})
+                except Exception:
+                    pass
+        return trades
+
+    @staticmethod
+    def _parse_timestamp(value: Any) -> float:
+        if isinstance(value, (int, float)):
             try:
-                with open(JSON_HISTORY_FILE, "r", encoding="utf-8") as f:
-                    trades = json.load(f)
-                if trades and isinstance(trades, list):
-                    with open(CSV_HISTORY_FILE, "w", newline="", encoding="utf-8") as cf:
-                        fieldnames = CSV_FIELDNAMES
-                        writer = csv.DictWriter(cf, fieldnames=fieldnames, extrasaction='ignore')
-                        writer.writeheader()
-                        for t in trades:
-                            writer.writerow(t)
+                return float(value)
+            except (TypeError, ValueError):
+                return 0.0
+        if not value:
+            return 0.0
+        try:
+            return datetime.fromisoformat(str(value).replace("Z", "+00:00")).timestamp()
+        except (TypeError, ValueError):
+            return 0.0
+
+    def _refresh_history_caches(self, trades: Optional[List[Dict[str, Any]]] = None) -> None:
+        """Rebuild OPEN pairs and the most recent TP/SL close per pair."""
+        if trades is None:
+            trades = self._read_history_rows()
+        open_keys: Set[Tuple[str, str]] = set()
+        recent_close_times: Dict[Tuple[str, str], float] = {}
+        for t in trades:
+            key = self._trade_key(t.get("symbol"), t.get("direction"))
+            status = str(t.get("status", "")).upper()
+            if "OPEN" in status:
+                open_keys.add(key)
+            elif "TP" in status or "SL" in status:
+                closed_at = self._parse_timestamp(t.get("exit_time"))
+                if closed_at > recent_close_times.get(key, 0.0):
+                    recent_close_times[key] = closed_at
+        self._open_trade_keys = open_keys
+        self._recent_close_times = recent_close_times
+
+    def _load_last_alert_id(self) -> int:
+        """Return the highest persisted signal id so new ids never collide."""
+        max_id = 0
+
+        def _consider(row: Any) -> None:
+            nonlocal max_id
+            if not isinstance(row, dict):
+                return
+            try:
+                max_id = max(max_id, int(float(row.get("id") or 0)))
+            except (TypeError, ValueError):
+                pass
+
+        try:
+            if os.path.exists(CSV_HISTORY_FILE):
+                with open(CSV_HISTORY_FILE, "r", encoding="utf-8-sig", newline="") as cf:
+                    for row in csv.DictReader(cf):
+                        _consider(row)
+        except Exception:
+            pass
+
+        try:
+            if os.path.exists(JSON_HISTORY_FILE):
+                with open(JSON_HISTORY_FILE, "r", encoding="utf-8") as jf:
+                    data = json.load(jf)
+                if isinstance(data, list):
+                    for row in data:
+                        _consider(row)
+        except Exception:
+            pass
+
+        # The append-only journal may contain rows not yet merged into CSV/JSON.
+        try:
+            if os.path.exists(SIGNALS_JOURNAL_FILE):
+                with open(SIGNALS_JOURNAL_FILE, "r", encoding="utf-8") as jf:
+                    for line in jf:
+                        line = line.strip()
+                        if line:
+                            try:
+                                _consider(json.loads(line))
+                            except Exception:
+                                pass
+        except Exception:
+            pass
+
+        return max_id
+
+    @staticmethod
+    def _write_csv_rows(fh, trades: List[Dict[str, Any]]) -> None:
+        writer = csv.DictWriter(fh, fieldnames=CSV_FIELDNAMES, extrasaction="ignore")
+        writer.writeheader()
+        for t in trades:
+            writer.writerow({str(k): v for k, v in t.items() if k is not None})
+
+    def append_trade_to_csv(self, trade_dict: Dict[str, Any]):
+        """Append a new trade record without exposing a half-written CSV."""
+        with self._history_lock:
+            try:
+                trades = self._read_history_rows()
+                trades.append(dict(trade_dict))
+                _atomic_write(
+                    CSV_HISTORY_FILE, "w", "utf-8", "",
+                    lambda fh: self._write_csv_rows(fh, trades),
+                )
+                self._open_trade_keys.add(self._trade_key(trade_dict.get("symbol"), trade_dict.get("direction")))
             except Exception:
                 pass
 
-    def append_trade_to_csv(self, trade_dict: Dict[str, Any]):
-        """Append a new trade record to the 24h CSV history file."""
-        file_exists = os.path.exists(CSV_HISTORY_FILE)
-        try:
-            with open(CSV_HISTORY_FILE, "a", newline="", encoding="utf-8") as cf:
-                fieldnames = CSV_FIELDNAMES
-                writer = csv.DictWriter(cf, fieldnames=fieldnames, extrasaction='ignore')
-                if not file_exists:
-                    writer.writeheader()
-                writer.writerow(trade_dict)
-        except Exception:
-            pass
-
     def _save_trades_to_persistence(self, trades: List[Dict[str, Any]]):
-        """Save updated trade list back to CSV and JSON files."""
-        try:
-            fieldnames = CSV_FIELDNAMES
-            with open(CSV_HISTORY_FILE, "w", newline="", encoding="utf-8") as cf:
-                writer = csv.DictWriter(cf, fieldnames=fieldnames, extrasaction='ignore')
-                writer.writeheader()
-                for t in trades:
-                    clean_row = {str(k): v for k, v in t.items() if k is not None}
-                    writer.writerow(clean_row)
-            with open(JSON_HISTORY_FILE, "w", encoding="utf-8") as jf:
-                clean_list = [{str(k): v for k, v in t.items() if k is not None} for t in trades]
-                json.dump(clean_list, jf, indent=2, ensure_ascii=False)
-        except Exception:
-            pass
+        """Save updated trade list back to CSV and JSON files atomically."""
+        clean_list = [{str(k): v for k, v in t.items() if k is not None} for t in trades]
+        with self._history_lock:
+            try:
+                _atomic_write(
+                    CSV_HISTORY_FILE, "w", "utf-8", "",
+                    lambda fh: self._write_csv_rows(fh, clean_list),
+                )
+                _atomic_write(
+                    JSON_HISTORY_FILE, "w", "utf-8", None,
+                    lambda fh: json.dump(clean_list, fh, indent=2, ensure_ascii=False),
+                )
+                self._refresh_history_caches(clean_list)
+            except Exception:
+                pass
 
     def get_24h_ai_advisor_report(self) -> Dict[str, Any]:
         """
@@ -285,21 +464,7 @@ class SmartAnalyzerEngine:
             for tf in ALL_AVAILABLE_TIMEFRAMES
         }
 
-        trades = []
-        if os.path.exists(CSV_HISTORY_FILE):
-            try:
-                with open(CSV_HISTORY_FILE, "r", encoding="utf-8") as cf:
-                    reader = csv.DictReader(cf)
-                    for row in reader:
-                        trades.append(row)
-            except Exception:
-                pass
-        elif os.path.exists(JSON_HISTORY_FILE):
-            try:
-                with open(JSON_HISTORY_FILE, "r", encoding="utf-8") as jf:
-                    trades = json.load(jf)
-            except Exception:
-                pass
+        trades = self._read_history_rows()
 
         total_24h_trades = 0
         for t in trades:
@@ -365,6 +530,11 @@ class SmartAnalyzerEngine:
         return report
 
     def get_portfolio_analytics(self, current_prices: Optional[Dict[str, float]] = None) -> Dict[str, Any]:
+        """Thread-safe wrapper: history read + TP/SL close + persistence is atomic."""
+        with self._history_lock:
+            return self._get_portfolio_analytics_locked(current_prices)
+
+    def _get_portfolio_analytics_locked(self, current_prices: Optional[Dict[str, float]] = None) -> Dict[str, Any]:
         """
         Comprehensive Portfolio & Performance Analytics:
         - Open signals count
@@ -378,24 +548,7 @@ class SmartAnalyzerEngine:
         if current_prices is None:
             current_prices = {}
 
-        trades = []
-        if os.path.exists(CSV_HISTORY_FILE):
-            try:
-                with open(CSV_HISTORY_FILE, "r", encoding="utf-8") as cf:
-                    reader = csv.DictReader(cf)
-                    for row in reader:
-                        clean_row = {str(k): v for k, v in row.items() if k is not None}
-                        trades.append(clean_row)
-            except Exception:
-                pass
-        elif os.path.exists(JSON_HISTORY_FILE):
-            try:
-                with open(JSON_HISTORY_FILE, "r", encoding="utf-8") as jf:
-                    for t in json.load(jf):
-                        clean_row = {str(k): v for k, v in t.items() if k is not None}
-                        trades.append(clean_row)
-            except Exception:
-                pass
+        trades = self._read_history_rows()
 
         open_count = 0
         tp_count = 0
@@ -584,24 +737,36 @@ class SmartAnalyzerEngine:
 
     def reset_portfolio_history(self) -> bool:
         """Clear all historical trades and signals to reset charts and stats."""
-        try:
-            if os.path.exists(CSV_HISTORY_FILE):
-                with open(CSV_HISTORY_FILE, "w", newline="", encoding="utf-8") as cf:
-                    fieldnames = CSV_FIELDNAMES
-                    writer = csv.DictWriter(cf, fieldnames=fieldnames, extrasaction='ignore')
-                    writer.writeheader()
-            if os.path.exists(JSON_HISTORY_FILE):
-                with open(JSON_HISTORY_FILE, "w", encoding="utf-8") as jf:
-                    json.dump([], jf)
-            self.triggered_alerts.clear()
-            self.alert_counter = 0
-            self.last_global_alert_time = 0.0
-            self.symbol_alert_cooldown.clear()
-            if hasattr(self, "_cached_advisor_report"):
-                delattr(self, "_cached_advisor_report")
-            return True
-        except Exception:
-            return False
+        with self._history_lock:
+            try:
+                if os.path.exists(CSV_HISTORY_FILE):
+                    _atomic_write(
+                        CSV_HISTORY_FILE, "w", "utf-8", "",
+                        lambda fh: self._write_csv_rows(fh, []),
+                    )
+                if os.path.exists(JSON_HISTORY_FILE):
+                    _atomic_write(
+                        JSON_HISTORY_FILE, "w", "utf-8", None,
+                        lambda fh: json.dump([], fh),
+                    )
+                # The journal is read by the backend as a data source. Leaving
+                # it intact makes every old signal reappear after a reset.
+                if os.path.exists(SIGNALS_JOURNAL_FILE):
+                    _atomic_write(
+                        SIGNALS_JOURNAL_FILE, "w", "utf-8", None,
+                        lambda fh: None,
+                    )
+                self.triggered_alerts.clear()
+                self.alert_counter = 0
+                self.last_global_alert_time = 0.0
+                self.symbol_alert_cooldown.clear()
+                self._open_trade_keys.clear()
+                self._recent_close_times.clear()
+                if hasattr(self, "_cached_advisor_report"):
+                    delattr(self, "_cached_advisor_report")
+                return True
+            except Exception:
+                return False
 
     # =========================================================================
     # DUAL-LAYER TIMEFRAME ARCHITECTURE:
@@ -768,6 +933,24 @@ class SmartAnalyzerEngine:
 
         dominant_dir = "BUY" if len(buy_tfs) >= len(sell_tfs) else "SELL"
         opposing_dir = "SELL" if dominant_dir == "BUY" else "BUY"
+
+        # Anti-stacking: never create a second OPEN position for the same
+        # symbol + direction. Checked before TP/SL calculation and before any
+        # CSV/journal side effects, so duplicates never reach the dashboard.
+        if self._trade_key(symbol, dominant_dir) in self._open_trade_keys:
+            self.gate_stats["anti_stacking"] += 1
+            return None
+
+        # Per-direction post-close cooldown. This lives in the analyzer (not
+        # the server) so a rejected re-entry never reaches the CSV/journal.
+        post_close_cooldown = float(self.config.get("post_close_cooldown_seconds", 14400.0) or 0.0)
+        if post_close_cooldown > 0:
+            closed_at = self._recent_close_times.get(
+                self._trade_key(symbol, dominant_dir), 0.0
+            )
+            if closed_at and (now_ts - closed_at) < post_close_cooldown:
+                self.gate_stats["post_close_cooldown"] += 1
+                return None
 
         total_eval_count = len(tf_evaluations)
         agree_count = len(buy_tfs) if dominant_dir == "BUY" else len(sell_tfs)
@@ -955,19 +1138,18 @@ class SmartAnalyzerEngine:
         # contain the required substring (checked BEFORE any side effects:
         # no cooldown arming, no counters, no journal writes on rejection).
         def _grade_level(grade_str: str) -> int:
-            mapping = {
-                "💎 DIAMOND (100%)": 4,
-                "⭐ EXCELLENT (80%)": 3,
-                "🔷 BALANCED (60%)": 2,
-                "⚠️ SUSPICIOUS (<60%)": 1,
-            }
-            clean = str(grade_str or "").strip()
-            # Handle "BEST DIAMOND" as alias for top tier
-            if clean.upper() == "BEST DIAMOND" or clean.upper() == "DIAMOND":
+            clean = str(grade_str or "").strip().upper()
+            if not clean:
+                return 0
+            # "BEST DIAMOND", "DIAMOND" and the full emoji label all mean top tier.
+            if "DIAMOND" in clean:
                 return 4
-            for k, v in mapping.items():
-                if k in clean:
-                    return v
+            if "EXCELLENT" in clean:
+                return 3
+            if "BALANCED" in clean:
+                return 2
+            if "SUSPICIOUS" in clean:
+                return 1
             return 0
 
         req_grade = str(self.config.get("required_grade_contains", "") or "").strip()

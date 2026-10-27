@@ -1747,7 +1747,10 @@ print("Latest Alert:", latest_resp.json())</pre>
         }
 
         // TELEMETRY POLLING
+        let telemetryInFlight = false;
         async function fetchTelemetry() {
+            if (telemetryInFlight) return;
+            telemetryInFlight = true;
             try {
                 const res = await fetch("/api/telemetry");
                 const data = await res.json();
@@ -1799,6 +1802,8 @@ print("Latest Alert:", latest_resp.json())</pre>
 
             } catch (err) {
                 // silent
+            } finally {
+                telemetryInFlight = false;
             }
         }
 
@@ -1883,7 +1888,8 @@ print("Latest Alert:", latest_resp.json())</pre>
 
         // ==============================================================
         // 1/4 MONITOR POPUP ALERT DISPLAY (FULL RESPONSIVE)
-        // ==============================================================        function showOneQuarterPopup(alert) {
+        // ==============================================================
+        function showOneQuarterPopup(alert) {
             const overlay = document.getElementById("oneQuarterModalOverlay");
             const box = document.getElementById("popupBox");
             const isBuy = (alert.direction === "BUY");
@@ -2003,8 +2009,11 @@ print("Latest Alert:", latest_resp.json())</pre>
         // ==============================================================
         let portfolioPieChart = null;
         let portfolioLineChart = null;
+        let portfolioInFlight = false;
 
         async function fetchPortfolioAnalytics() {
+            if (portfolioInFlight) return;
+            portfolioInFlight = true;
             try {
                 const res = await fetch("/api/portfolio/analytics");
                 const data = await res.json();
@@ -2086,6 +2095,8 @@ print("Latest Alert:", latest_resp.json())</pre>
 
             } catch (err) {
                 console.error("Portfolio analytics fetch error:", err);
+            } finally {
+                portfolioInFlight = false;
             }
         }
 

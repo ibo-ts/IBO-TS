@@ -10,11 +10,10 @@ import sys
 import time
 import json
 import threading
-from datetime import datetime
 from functools import wraps
 from concurrent.futures import ThreadPoolExecutor, TimeoutError as FutureTimeoutError
 from typing import List, Dict, Optional, Any
-from flask import Flask, render_template, jsonify, request, Response
+from flask import Flask, render_template, jsonify, request, Response, make_response
 
 current_dir = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, current_dir)
@@ -226,6 +225,26 @@ def continuous_price_feed_loop():
 threading.Thread(target=continuous_price_feed_loop, daemon=True).start()
 
 
+def portfolio_monitor_loop():
+    """
+    Keep TP/SL state and portfolio statistics live even when no dashboard
+    tab is open. The scanner dashboard polls the API, but production clients
+    (website, bots, Telegram) must not be the trigger for closing trades.
+    """
+    while True:
+        try:
+            with state_lock:
+                price_snapshot = dict(scanner_state.get("latest_prices", {}))
+            if price_snapshot:
+                analyzer_engine.get_portfolio_analytics(current_prices=price_snapshot)
+        except Exception:
+            pass
+        time.sleep(2.0)
+
+
+threading.Thread(target=portfolio_monitor_loop, daemon=True).start()
+
+
 def background_scanner_loop():
     """Continuous scanner worker loop running over volatile futures tickers."""
     global scanner_state
@@ -316,53 +335,16 @@ def background_scanner_loop():
                         scanner_state["recent_matrix"].pop()
 
                     if alert:
-                        # Anti-stacking guard: never emit a duplicate open signal
-                        # for the same symbol + direction while a previous one
-                        # is still OPEN (not yet TP/SL-closed).
-                        skip_emission = False
-                        try:
-                            with open("live_trades.csv", "r", newline="", encoding="utf-8") as cf:
-                                for row in csv.DictReader(cf):
-                                    sym = (row.get("symbol") or "").strip().upper()
-                                    dir_ = (row.get("direction") or "").strip().upper()
-                                    status_ = (row.get("status") or "").strip().upper()
-                                    if sym == alert.symbol.upper() and dir_ == alert.direction.upper() and "OPEN" in status_:
-                                        skip_emission = True
-                                        break
-                        except Exception:
-                            pass
-                        # Per-direction 4h cooldown after any TP/SL close for the
-                        # same symbol (same direction only; opposite direction is allowed).
-                        cooldown_skipped = False
-                        try:
-                            with open("live_trades.csv", "r", newline="", encoding="utf-8") as cf:
-                                for row in csv.DictReader(cf):
-                                    sym = (row.get("symbol") or "").strip().upper()
-                                    dir_ = (row.get("direction") or "").strip().upper()
-                                    status_ = str(row.get("status") or "").strip().upper()
-                                    exit_t_str = row.get("exit_time") or ""
-                                    if sym == alert.symbol.upper() and dir_ == alert.direction.upper() and ("TP_HIT" in status_ or "SL_HIT" in status_):
-                                        if exit_t_str:
-                                            exit_dt = datetime.fromisoformat(exit_t_str)
-                                            exit_ts = exit_dt.timestamp()
-                                            if (time.time() - exit_ts) < 14400.0:  # 4h = 14400 sec
-                                                cooldown_skipped = True
-                                                break
-                                        else:
-                                            # For historical records without exit_time, treat as expired
-                                            # (older than 4h); do not block.
-                                            pass
-                        except Exception:
-                            pass
-                        skip_emission = skip_emission or cooldown_skipped
+                        # The analyzer enforces anti-stacking and the post-close
+                        # cooldown before writing anything. Every alert returned
+                        # here is therefore safe to journal and display.
                         alert_dict = alert.to_dict()
                         alert_dict["coin_logo_url"] = get_coin_logo_url(alert.symbol)
                         alert_dict["ibo_brand_badge_url"] = "/static/img/brand_logo_transparent.png"
                         alert_dict["ibo_verified"] = True
                         alert_dict["official_portal"] = "ibo-ts.com"
                         alert_dict["live_price"] = alert_dict.get("entry_price", 0.0)
-                        if not skip_emission:
-                            append_signal_to_journal(alert_dict)
+                        append_signal_to_journal(alert_dict)
                         scanner_state["recent_alerts"].insert(0, alert_dict)
                         if len(scanner_state["recent_alerts"]) > 50:
                             scanner_state["recent_alerts"].pop()
@@ -406,7 +388,11 @@ scan_thread.start()
 
 @app.route("/")
 def index_page():
-    return render_template("smart_dashboard.html")
+    # The dashboard is a single-file template whose inline JS must never be
+    # served from a stale browser cache after a deploy.
+    resp = make_response(render_template("smart_dashboard.html"))
+    resp.headers["Cache-Control"] = "no-store, max-age=0"
+    return resp
 
 
 @app.route("/api/telemetry")
@@ -615,6 +601,7 @@ def reset_portfolio():
     success = analyzer_engine.reset_portfolio_history()
     with state_lock:
         scanner_state["recent_alerts"].clear()
+        scanner_state["latest_popup_alert"] = None
     return jsonify({
         "status": "ok" if success else "error",
         "message": "اطلاعات پورتفولیو، نمودارها و آمار معاملات با موفقیت ریست و پاکسازی شدند." if success else "خطا در ریست پورتفولیو."
