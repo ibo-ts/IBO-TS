@@ -22,11 +22,11 @@ const state = {
   exchangeBalances: {},
   depositWallets: null,
   pricingPlans: [
-    { code: '1w', title: 'اشتراک هفتگی پایه (افتتاحیه)', days: 7, baseUsdt: 10, addonUsdt: 15, tag: 'افتتاحیه — ۷ روزه', icon: 'bi-lightning-charge' },
-    { code: '1m', title: 'اشتراک ۱ ماهه طلایی VIP (افتتاحیه)', days: 30, baseUsdt: 30, addonUsdt: 15, tag: 'افتتاحیه — محبوب‌ترین', popular: true, icon: 'bi-gem', isVip: true },
-    { code: '3m', title: 'اشتراک ۳ ماهه کوانتوم (افتتاحیه)', days: 90, baseUsdt: 75, addonUsdt: 15, tag: 'افتتاحیه — ۱۵% تخفیف', icon: 'bi-stars' },
-    { code: '6m', title: 'اشتراک ۶ ماهه الماس دایموند (افتتاحیه)', days: 180, baseUsdt: 120, addonUsdt: 15, tag: 'افتتاحیه — ۲۵% تخفیف', icon: 'bi-diamond-fill', isDiamond: true },
-    { code: '1y', title: 'اشتراک سالانه صندوق‌های سرمایه‌گذاری و ولث (افتتاحیه)', days: 365, baseUsdt: 200, addonUsdt: 15, tag: 'افتتاحیه — ۴۰% تخفیف طلایی', icon: 'bi-bank2' }
+    { code: '1w', title: 'اشتراک هفتگی پایه (افتتاحیه)', days: 7, baseUsdt: 10, addonUsdt: 15, tag: 'افتتاحیه — 7 روزه', icon: 'bi-lightning-charge' },
+    { code: '1m', title: 'اشتراک 1 ماهه طلایی VIP (افتتاحیه)', days: 30, baseUsdt: 30, addonUsdt: 15, tag: 'افتتاحیه — محبوب‌ترین', popular: true, icon: 'bi-gem', isVip: true },
+    { code: '3m', title: 'اشتراک 3 ماهه کوانتوم (افتتاحیه)', days: 90, baseUsdt: 75, addonUsdt: 15, tag: 'افتتاحیه — 15% تخفیف', icon: 'bi-stars' },
+    { code: '6m', title: 'اشتراک 6 ماهه الماس دایموند (افتتاحیه)', days: 180, baseUsdt: 120, addonUsdt: 15, tag: 'افتتاحیه — 25% تخفیف', icon: 'bi-diamond-fill', isDiamond: true },
+    { code: '1y', title: 'اشتراک سالانه صندوق‌های سرمایه‌گذاری و ولث (افتتاحیه)', days: 365, baseUsdt: 200, addonUsdt: 15, tag: 'افتتاحیه — 40% تخفیف طلایی', icon: 'bi-bank2' }
   ],
   // Connection monitoring
   connectionStatus: 'unknown',       // 'healthy' | 'degraded' | 'offline' | 'unknown'
@@ -225,8 +225,8 @@ async function saveProfilePassword(ev) {
   const cur = (document.getElementById('pfCurrentPw') || {}).value || '';
   const n1 = (document.getElementById('pfNewPw') || {}).value || '';
   const n2 = (document.getElementById('pfNewPw2') || {}).value || '';
-  if (n1.length < 8) { setProfileMsg('err', 'رمز عبور جدید باید حداقل ۸ کاراکتر باشد'); return; }
-  if (n1.length > 128) { setProfileMsg('err', 'رمز عبور جدید باید حداکثر ۱۲۸ کاراکتر باشد'); return; }
+  if (n1.length < 8) { setProfileMsg('err', 'رمز عبور جدید باید حداقل 8 کاراکتر باشد'); return; }
+  if (n1.length > 128) { setProfileMsg('err', 'رمز عبور جدید باید حداکثر 128 کاراکتر باشد'); return; }
   if (n1 !== n2) { setProfileMsg('err', 'تکرار رمز عبور جدید مطابقت ندارد'); return; }
   try {
     const res = await fetch('/api/v1/auth/me/password', {
@@ -255,7 +255,7 @@ async function handleAvatarFile(input) {
     return;
   }
   if (f.size > 2 * 1024 * 1024) {
-    setProfileMsg('err', 'حجم تصویر نباید بیشتر از ۲ مگابایت باشد');
+    setProfileMsg('err', 'حجم تصویر نباید بیشتر از 2 مگابایت باشد');
     return;
   }
   setProfileMsg('ok', 'در حال بارگذاری تصویر پروفایل...');
@@ -863,7 +863,7 @@ async function handleRegister(e) {
     return;
   }
 
-  showToast('در حال پردازش و صدور کد تایید ۶ رقمی...', 'info');
+  showToast('در حال پردازش و صدور کد تایید 6 رقمی...', 'info');
   try {
     const res = await fetch('/api/v1/auth/register', {
       method: 'POST',
@@ -932,7 +932,7 @@ async function handleVerifyOtp(e) {
   const digits = Array.from(document.querySelectorAll('.otp-digit')).map(i => i.value).join('');
 
   if (digits.length !== 6) {
-    showToast('لطفاً کد تایید ۶ رقمی را به صورت کامل وارد فرمایید.', 'error');
+    showToast('لطفاً کد تایید 6 رقمی را به صورت کامل وارد فرمایید.', 'error');
     return;
   }
 
@@ -1062,13 +1062,13 @@ function renderPricingCards() {
         <ul class="plan-features-list">
           <li><i class="bi bi-check-circle-fill"></i> سیگنال‌های بلادرنگ و نامحدود</li>
           <li><i class="bi bi-check-circle-fill"></i> ارسال پوش‌نوتیفیکیشن لحظه‌ای</li>
-          <li><i class="bi bi-check-circle-fill"></i> پایش ۹ صرافی بین‌المللی</li>
-          <li><i class="bi bi-check-circle-fill"></i> پایش ۹ صرافی معتبر ایرانی</li>
+          <li><i class="bi bi-check-circle-fill"></i> پایش 9 صرافی بین‌المللی</li>
+          <li><i class="bi bi-check-circle-fill"></i> پایش 9 صرافی معتبر ایرانی</li>
           ${state.botAddonActive 
             ? `<li style="color: var(--brand-indigo); font-weight: 800;"><i class="bi bi-robot" style="color: var(--brand-indigo);"></i> اتصال مستقیم ربات اتوتریدر با API</li>`
             : `<li style="color: var(--text-muted);"><i class="bi bi-dash-circle"></i> بدون اتصال ربات معامله‌گر</li>`
           }
-          <li><i class="bi bi-check-circle-fill"></i> مدیریت سرمایه ریاضیاتی از ۱٪ تا ۱۰۰٪</li>
+          <li><i class="bi bi-check-circle-fill"></i> مدیریت سرمایه ریاضیاتی از 1٪ تا 100٪</li>
           <li><i class="bi bi-check-circle-fill"></i> پشتیبانی اولویت‌دار اختصاصی</li>
         </ul>
 
@@ -1759,7 +1759,7 @@ async function updateCapitalAllocation(pct) {
 }
 
 async function triggerPanicKillSwitch() {
-  if (!confirm('آیا از توقف اضطراری و بستن تمامی پوزیشن‌های باز در ۱۸ صرافی اطمینان دارید؟')) return;
+  if (!confirm('آیا از توقف اضطراری و بستن تمامی پوزیشن‌های باز در 18 صرافی اطمینان دارید؟')) return;
   showToast('در حال بستن تمامی پوزیشن‌ها...', 'info');
   try {
     const res = await fetch('/api/v1/trading/panic-close-all', {

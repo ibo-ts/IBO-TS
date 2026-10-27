@@ -722,7 +722,7 @@ def trigger_test_popup():
         "cycle": 1,
         "strictness_level": int(analyzer_engine.config.get("strictness_percent", 85)),
         "time_str": time.strftime("%H:%M:%S"),
-        "reason": "تایید کامل پشت صحنه: میکرو ۱m/۳m ایمن | شاخص پاکیزگی ۹۶٪ | بدون تله معکوس | تحویل در تایم‌فریم‌های طلایی 15m, 1h, 4h",
+        "reason": "تایید کامل پشت صحنه: میکرو 1m/3m ایمن | شاخص پاکیزگی 96٪ | بدون تله معکوس | تحویل در تایم‌فریم‌های طلایی 15m, 1h, 4h",
         "coin_logo_url": get_coin_logo_url("BTCUSDT"),
         "ibo_brand_badge_url": "/static/img/brand_logo_transparent.png",
         "ibo_verified": True,
@@ -1815,7 +1815,7 @@ def api_documentation_page():
                 </button>
             </div>
             <div class="card-body-content">
-                <p class="text-secondary small mb-3">دریافت لیست تمامی ۸۰۰+ مارکت فیوچرز به همراه قیمت لحظه‌ای، لینک مستقیم باکیفیت‌ترین آیکون رسمی ارز از CoinCap و نشان اصالت سایت ibo-ts.com.</p>
+                <p class="text-secondary small mb-3">دریافت لیست تمامی 800+ مارکت فیوچرز به همراه قیمت لحظه‌ای، لینک مستقیم باکیفیت‌ترین آیکون رسمی ارز از CoinCap و نشان اصالت سایت ibo-ts.com.</p>
                 <div class="text-end mb-1"><small class="text-muted">نتیجه JSON زنده:</small></div>
                 <pre id="resSymbols">برای مشاهده خروجی زنده روی دکمه "تست زنده" کلیک کنید...</pre>
             </div>
