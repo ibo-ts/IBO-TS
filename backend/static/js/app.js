@@ -186,7 +186,7 @@ function fillProfileForm() {
       : 'رمز عبور فعلی (اگر رمز ندارید خالی بگذارید)';
   }
 
-  txt('profileSince', u.created_at ? new Date(u.created_at).toLocaleDateString('fa-IR') : '—');
+  txt('profileSince', u.created_at ? new Date(u.created_at).toLocaleDateString('en-CA') : '—');
   const providers = {
     email_manual: 'ایمیل و رمز عبور',
     email: 'ایمیل و رمز عبور',
@@ -1099,6 +1099,66 @@ const chartInstances = {
   drawdown: null
 };
 
+// ── Theme-aware chart palette ──────────────────────────────────────────
+// The moon/sun button flips <html data-theme>; charts must repaint with the
+// same palette in the same tick (grids, ticks, tooltips, donut borders).
+function isDarkTheme() {
+  return document.documentElement.getAttribute('data-theme') === 'dark';
+}
+
+function chartThemeColors() {
+  return isDarkTheme()
+    ? {
+        grid: 'rgba(43, 62, 94, 0.65)',
+        tick: '#94A3B8',
+        tooltipBg: 'rgba(7, 13, 24, 0.95)',
+        tooltipText: '#F8FAFC',
+        border: '#101B30'
+      }
+    : {
+        grid: 'rgba(226, 232, 240, 0.6)',
+        tick: '#64748B',
+        tooltipBg: 'rgba(15, 23, 42, 0.92)',
+        tooltipText: '#FFFFFF',
+        border: '#FFFFFF'
+      };
+}
+
+function applyChartTheme() {
+  if (typeof Chart === 'undefined') return;
+  const c = chartThemeColors();
+  Chart.defaults.color = c.tick;
+  Chart.defaults.borderColor = c.grid;
+  Object.values(chartInstances).forEach(function (chart) {
+    if (!chart || !chart.options) return;
+    // Tooltips
+    if (chart.options.plugins && chart.options.plugins.tooltip) {
+      chart.options.plugins.tooltip.backgroundColor = c.tooltipBg;
+      chart.options.plugins.tooltip.titleColor = c.tooltipText;
+      chart.options.plugins.tooltip.bodyColor = c.tooltipText;
+    }
+    // Scales (grid + ticks)
+    const scales = chart.options.scales || {};
+    Object.keys(scales).forEach(function (key) {
+      const s = scales[key] || {};
+      if (s.grid) s.grid.color = c.grid;
+      if (s.ticks) s.ticks.color = c.tick;
+    });
+    // Donut segment borders match the card surface
+    if (chart === chartInstances.donut && chart.data && chart.data.datasets && chart.data.datasets[0]) {
+      chart.data.datasets[0].borderColor = c.border;
+    }
+    chart.update('none');
+  });
+}
+
+document.addEventListener('ibo:themechange', function () {
+  applyChartTheme();
+});
+document.addEventListener('DOMContentLoaded', function () {
+  applyChartTheme();
+});
+
 
 async function fetchEngineStatus() {
   try {
@@ -1114,7 +1174,7 @@ async function fetchEngineStatus() {
         }
         const tCycles = document.getElementById('terminalTotalCycles');
         if (tCycles) {
-          tCycles.innerText = (sc.cycle || 0).toLocaleString('fa-IR');
+          tCycles.innerText = (sc.cycle || 0).toLocaleString('en-US');
         }
         // Update the hero badge pill if it exists
         const heroBadge = document.querySelector('.hero-badge-pill span:last-child');
@@ -1150,7 +1210,7 @@ function updateConnectionBadge(status) {
   const [text, color] = map[status] || map['unknown'];
   el.innerText = text;
   el.style.color = color;
-  el.title = `آخرین بررسی: ${new Date().toLocaleTimeString('fa-IR')}`;
+  el.title = `آخرین بررسی: ${new Date().toLocaleTimeString('en-GB')}`;
 }
 
 async function checkSystemHealth() {
@@ -1176,7 +1236,7 @@ async function checkSystemHealth() {
       }
       const tCycles = document.getElementById('terminalTotalCycles');
       if (tCycles) {
-        tCycles.innerText = (sc.cycle || 0).toLocaleString('fa-IR');
+        tCycles.innerText = (sc.cycle || 0).toLocaleString('en-US');
       }
       const heroBadge = document.querySelector('.hero-badge-pill span:last-child');
       if (heroBadge && sc.total_markets) {
@@ -1347,13 +1407,13 @@ function renderDonutChart(donut) {
   if (centerValEl) centerValEl.innerText = `${winRate}%`;
 
   const tpCountEl = document.getElementById('donutTpCount');
-  if (tpCountEl) tpCountEl.innerText = tpVal.toLocaleString('fa-IR');
+  if (tpCountEl) tpCountEl.innerText = tpVal.toLocaleString('en-US');
 
   const slCountEl = document.getElementById('donutSlCount');
-  if (slCountEl) slCountEl.innerText = slVal.toLocaleString('fa-IR');
+  if (slCountEl) slCountEl.innerText = slVal.toLocaleString('en-US');
 
   const openCountEl = document.getElementById('donutOpenCount');
-  if (openCountEl) openCountEl.innerText = (data[2] || 0).toLocaleString('fa-IR');
+  if (openCountEl) openCountEl.innerText = (data[2] || 0).toLocaleString('en-US');
 
   if (chartInstances.donut) {
     chartInstances.donut.data.labels = labels;
@@ -1374,7 +1434,7 @@ function renderDonutChart(donut) {
         backgroundColor: colors,
         hoverBackgroundColor: colors,
         borderWidth: 2,
-        borderColor: '#FFFFFF',
+        borderColor: chartThemeColors().border,
         hoverOffset: 4
       }]
     },
@@ -1386,7 +1446,9 @@ function renderDonutChart(donut) {
         legend: { display: false },
         tooltip: {
           rtl: true,
-          backgroundColor: 'rgba(15, 23, 42, 0.92)',
+          backgroundColor: chartThemeColors().tooltipBg,
+          titleColor: chartThemeColors().tooltipText,
+          bodyColor: chartThemeColors().tooltipText,
           padding: 10,
           cornerRadius: 8,
           bodyFont: { family: 'Vazirmatn', size: 12 },
@@ -1394,7 +1456,7 @@ function renderDonutChart(donut) {
             label: function(ctx) {
               const val = ctx.raw || 0;
               const pct = total > 0 ? ((val / total) * 100).toFixed(1) : '0.0';
-              return ` ${ctx.label}: ${val.toLocaleString('fa-IR')} (${pct}%)`;
+              return ` ${ctx.label}: ${val.toLocaleString('en-US')} (${pct}%)`;
             }
           }
         }
@@ -1441,7 +1503,7 @@ function renderEquityChart(curve) {
         pointRadius: 0,
         pointHoverRadius: 5,
         pointHoverBackgroundColor: '#4F46E5',
-        pointHoverBorderColor: '#FFFFFF',
+        pointHoverBorderColor: chartThemeColors().border,
         pointHoverBorderWidth: 2
       }]
     },
@@ -1456,7 +1518,9 @@ function renderEquityChart(curve) {
         legend: { display: false },
         tooltip: {
           rtl: true,
-          backgroundColor: 'rgba(15, 23, 42, 0.92)',
+          backgroundColor: chartThemeColors().tooltipBg,
+          titleColor: chartThemeColors().tooltipText,
+          bodyColor: chartThemeColors().tooltipText,
           padding: 10,
           cornerRadius: 8,
           titleFont: { family: 'Vazirmatn', size: 11 },
@@ -1474,18 +1538,18 @@ function renderEquityChart(curve) {
           grid: { display: false },
           ticks: {
             font: { family: 'JetBrains Mono', size: 9 },
-            color: '#94A3B8',
+            color: chartThemeColors().tick,
             maxTicksLimit: 6
           }
         },
         y: {
           display: true,
           grid: {
-            color: 'rgba(226, 232, 240, 0.6)'
+            color: chartThemeColors().grid
           },
           ticks: {
             font: { family: 'JetBrains Mono', size: 10 },
-            color: '#64748B',
+            color: chartThemeColors().tick,
             callback: function(v) { return `+${v}%`; }
           }
         }
@@ -1531,7 +1595,9 @@ function renderHistogramChart(hist) {
         legend: { display: false },
         tooltip: {
           rtl: true,
-          backgroundColor: 'rgba(15, 23, 42, 0.92)',
+          backgroundColor: chartThemeColors().tooltipBg,
+          titleColor: chartThemeColors().tooltipText,
+          bodyColor: chartThemeColors().tooltipText,
           padding: 8,
           cornerRadius: 8,
           bodyFont: { family: 'JetBrains Mono', size: 11 },
@@ -1548,15 +1614,15 @@ function renderHistogramChart(hist) {
           grid: { display: false },
           ticks: {
             font: { family: 'JetBrains Mono', size: 9 },
-            color: '#94A3B8',
+            color: chartThemeColors().tick,
             maxTicksLimit: 8
           }
         },
         y: {
-          grid: { color: 'rgba(226, 232, 240, 0.6)' },
+          grid: { color: chartThemeColors().grid },
           ticks: {
             font: { family: 'JetBrains Mono', size: 10 },
-            color: '#64748B',
+            color: chartThemeColors().tick,
             callback: function(v) { return `${v > 0 ? '+' : ''}${v}%`; }
           }
         }
@@ -1609,7 +1675,9 @@ function renderDrawdownChart(dd) {
         legend: { display: false },
         tooltip: {
           rtl: true,
-          backgroundColor: 'rgba(15, 23, 42, 0.92)',
+          backgroundColor: chartThemeColors().tooltipBg,
+          titleColor: chartThemeColors().tooltipText,
+          bodyColor: chartThemeColors().tooltipText,
           padding: 8,
           cornerRadius: 8,
           bodyFont: { family: 'JetBrains Mono', size: 11 },
@@ -1623,17 +1691,17 @@ function renderDrawdownChart(dd) {
           grid: { display: false },
           ticks: {
             font: { family: 'JetBrains Mono', size: 9 },
-            color: '#94A3B8',
+            color: chartThemeColors().tick,
             maxTicksLimit: 6
           }
         },
         y: {
           min: -5,
           max: 0,
-          grid: { color: 'rgba(226, 232, 240, 0.6)' },
+          grid: { color: chartThemeColors().grid },
           ticks: {
             font: { family: 'JetBrains Mono', size: 10 },
-            color: '#64748B',
+            color: chartThemeColors().tick,
             callback: function(v) { return `${v}%`; }
           }
         }

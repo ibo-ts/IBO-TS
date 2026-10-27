@@ -19,6 +19,43 @@ if [ "${RESTORE_ON_BOOT:-1}" = "1" ] && [ -n "${GH_STATE_TOKEN:-}" ]; then
     fi
 fi
 
+# ── Scanner gating (production requirement) ───────────────────────────────
+# The restored state dir may contain an older config (e.g. strictness 60 /
+# grade BALANCED) that overrides the repo defaults because the scanner runs
+# with cwd=/app/scanner_data. Normalize the *active* config on every boot so
+# signals are not over-filtered, while still allowing live tuning until the
+# next restart. Override with SCANNER_STRICTNESS_PERCENT / SCANNER_REQUIRED_GRADE.
+SCANNER_CFG="${SMART_ANALYZER_CONFIG_FILE:-/app/scanner_data/smart_analyzer_config.json}"
+export SMART_ANALYZER_CONFIG_FILE="$SCANNER_CFG"
+mkdir -p "$(dirname "$SCANNER_CFG")" 2>/dev/null || true
+if [ "${SCANNER_FORCE_GATING:-1}" = "1" ]; then
+    python - "$SCANNER_CFG" <<'PY'
+import json, os, sys
+
+path = sys.argv[1]
+cfg = {}
+if os.path.exists(path):
+    try:
+        with open(path, "r", encoding="utf-8") as fh:
+            cfg = json.load(fh) or {}
+    except Exception as exc:
+        print(f"[entrypoint] scanner config unreadable ({exc}); recreating")
+        cfg = {}
+
+cfg["strictness_percent"] = max(0, min(100, int(os.getenv("SCANNER_STRICTNESS_PERCENT", "1"))))
+cfg["required_grade_contains"] = os.getenv("SCANNER_REQUIRED_GRADE", "").strip()
+
+tmp = path + ".tmp"
+with open(tmp, "w", encoding="utf-8") as fh:
+    json.dump(cfg, fh, ensure_ascii=False, indent=2)
+    fh.flush()
+    os.fsync(fh.fileno())
+os.replace(tmp, path)
+print(f"[entrypoint] scanner gating enforced: strictness={cfg['strictness_percent']} "
+      f"grade={cfg['required_grade_contains']!r} path={path}")
+PY
+fi
+
 sed -i "s/__PORT__/${PORT}/g" /etc/nginx/nginx.conf || true
 
 supervise() {
