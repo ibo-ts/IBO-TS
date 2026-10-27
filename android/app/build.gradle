@@ -10,8 +10,8 @@ android {
         applicationId "com.ibots.trading"
         minSdk 24
         targetSdk 34
-        versionCode Integer.parseInt(System.getenv("VERSION_CODE") ?: "20311")
-        versionName System.getenv("VERSION_NAME") ?: "2.3.2"
+        versionCode Integer.parseInt(System.getenv("VERSION_CODE") ?: "20313")
+        versionName System.getenv("VERSION_NAME") ?: "2.3.3"
     }
 
     signingConfigs {
