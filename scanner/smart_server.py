@@ -113,15 +113,17 @@ def apply_engine_phase_config() -> int:
     ph = current_engine_phase()
     cfg = analyzer_engine.config
     if ph == 1:
+        # Phase 1 = 15-minute launch grace. Transient: never persisted to the
+        # config file, so the user's saved strictness/grade survive it.
         cfg["strictness_percent"] = 15
         cfg["required_grade_contains"] = "DIAMOND"
     else:
-        cfg["strictness_percent"] = 60  # lowered from 100 as requested (60% confidence gate)
-        cfg["required_grade_contains"] = "BALANCED"  # 60% confidence (🔷 BALANCED)
-    cfg["sl_multiplier"] = 2.0
+        # Phase 2: the config file is the source of truth (user-tunable live).
+        # Overwriting it here made every strictness/grade edit lose to this
+        # hardcode — the config file is now honored as-is.
+        pass
     if ph != _LAST_APPLIED_PHASE:
         _LAST_APPLIED_PHASE = ph
-        analyzer_engine._write_config_file()
         print(f"[phase] engine phase {ph} applied "
               f"(strictness={cfg['strictness_percent']}, "
               f"gate={cfg['required_grade_contains']!r}, "
