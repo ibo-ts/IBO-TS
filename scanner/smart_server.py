@@ -10,6 +10,7 @@ import sys
 import time
 import json
 import logging
+import datetime
 import threading
 from functools import wraps
 from concurrent.futures import ThreadPoolExecutor, TimeoutError as FutureTimeoutError
@@ -200,6 +201,57 @@ def play_alert_sound(is_buy: bool = True):
     threading.Thread(target=_worker, daemon=True).start()
 
 
+# ── Watchdog Infrastructure (defined FIRST so loops can register) ──────
+_WATCHDOG_INTERVAL_SEC = 30
+_loop_heartbeats = {
+    "price_feed": 0.0,
+    "portfolio_monitor": 0.0,
+    "background_scanner": 0.0,
+}
+_loop_threads = {}
+
+
+def _register_loop(name: str, thread: threading.Thread):
+    _loop_threads[name] = thread
+    _loop_heartbeats[name] = time.monotonic()
+
+
+def _heartbeat(name: str):
+    _loop_heartbeats[name] = time.monotonic()
+
+
+def watchdog_loop():
+    """
+    Periodically checks that all critical loops are alive.
+    If a loop's heartbeat is stale (> 2x expected interval + margin),
+    the thread is considered dead and restarted.
+    """
+    logger.info("Watchdog started")
+    while True:
+        time.sleep(_WATCHDOG_INTERVAL_SEC)
+        now = time.monotonic()
+        for name, last_beat in list(_loop_heartbeats.items()):
+            max_interval = {"price_feed": 10.0, "portfolio_monitor": 15.0, "background_scanner": 300.0}.get(name, 60.0)
+            if now - last_beat > max_interval:
+                logger.warning(f"Watchdog: loop '{name}' stale ({now - last_beat:.0f}s > {max_interval}s), restarting...")
+                _loop_heartbeats[name] = now
+                if name == "price_feed":
+                    t = threading.Thread(target=continuous_price_feed_loop, daemon=True)
+                elif name == "portfolio_monitor":
+                    t = threading.Thread(target=portfolio_monitor_loop, daemon=True)
+                elif name == "background_scanner":
+                    with state_lock:
+                        if not scanner_state["is_running"]:
+                            logger.info("Watchdog: scanner not running (user stopped), skipping restart")
+                            continue
+                    t = threading.Thread(target=background_scanner_loop, daemon=True)
+                else:
+                    continue
+                _loop_threads[name] = t
+                t.start()
+                logger.info(f"Watchdog: restarted loop '{name}'")
+
+
 def continuous_price_feed_loop():
     """
     Dedicated high-frequency price update worker.
@@ -207,7 +259,9 @@ def continuous_price_feed_loop():
     regardless of scanner scan state, ensuring real-time live PnL and charts never stall!
     """
     consecutive_errors = 0
+    _heartbeat("price_feed")
     while True:
+        _heartbeat("price_feed")
         if client.api_blocked():
             time.sleep(5)
             continue
@@ -235,7 +289,9 @@ def continuous_price_feed_loop():
 
 
 # Start continuous live market price feed immediately
-threading.Thread(target=continuous_price_feed_loop, daemon=True).start()
+t = threading.Thread(target=continuous_price_feed_loop, daemon=True)
+_register_loop("price_feed", t)
+t.start()
 
 
 def portfolio_monitor_loop():
@@ -245,7 +301,9 @@ def portfolio_monitor_loop():
     (website, bots, Telegram) must not be the trigger for closing trades.
     """
     consecutive_errors = 0
+    _heartbeat("portfolio_monitor")
     while True:
+        _heartbeat("portfolio_monitor")
         try:
             with state_lock:
                 price_snapshot = dict(scanner_state.get("latest_prices", {}))
@@ -263,7 +321,14 @@ def portfolio_monitor_loop():
         time.sleep(2.0)
 
 
-threading.Thread(target=portfolio_monitor_loop, daemon=True).start()
+# Start portfolio monitor loop immediately
+t = threading.Thread(target=portfolio_monitor_loop, daemon=True)
+_register_loop("portfolio_monitor", t)
+t.start()
+
+
+# Start watchdog
+threading.Thread(target=watchdog_loop, daemon=True).start()
 
 
 def background_scanner_loop():
@@ -271,7 +336,9 @@ def background_scanner_loop():
     global scanner_state
 
     consecutive_errors = 0
+    _heartbeat("background_scanner")
     while True:
+        _heartbeat("background_scanner")
         if client.api_blocked():
             with state_lock:
                 if not scanner_state["is_running"]:
@@ -411,6 +478,7 @@ def background_scanner_loop():
 
 # Automatically launch background scanner on start
 scan_thread = threading.Thread(target=background_scanner_loop, daemon=True)
+_register_loop("background_scanner", scan_thread)
 scan_thread.start()
 
 
@@ -505,6 +573,36 @@ def api_status():
         })
 
 
+@app.route("/api/health")
+def api_health():
+    """Comprehensive health check for all critical loops (Docker healthcheck + monitoring)."""
+    now = time.monotonic()
+    loops_status = {}
+    all_healthy = True
+    for name, last_beat in _loop_heartbeats.items():
+        max_interval = {"price_feed": 10.0, "portfolio_monitor": 15.0, "background_scanner": 300.0}.get(name, 60.0)
+        stale_sec = now - last_beat
+        healthy = stale_sec <= max_interval
+        if not healthy:
+            all_healthy = False
+        loops_status[name] = {
+            "last_heartbeat_sec_ago": round(stale_sec, 1),
+            "max_allowed_interval_sec": max_interval,
+            "healthy": healthy,
+            "thread_alive": _loop_threads.get(name, None) and _loop_threads[name].is_alive(),
+        }
+    with state_lock:
+        return jsonify({
+            "status": "healthy" if all_healthy else "degraded",
+            "timestamp": datetime.datetime.utcnow().isoformat() + "Z",
+            "scanner_running": scanner_state["is_running"],
+            "cycle": scanner_state["cycle"],
+            "loops": loops_status,
+            "api_blocked": client.api_blocked(),
+            "api_cooldown_sec": int(client.cooldown_remaining()),
+        }), 200 if all_healthy else 503
+
+
 @app.route("/api/scanner/control", methods=["POST"])
 def control_scanner():
     global scan_thread
@@ -517,6 +615,7 @@ def control_scanner():
             scanner_state["start_time"] = time.time()
             scanner_state["cycle"] = 0
             scan_thread = threading.Thread(target=background_scanner_loop, daemon=True)
+            _register_loop("background_scanner", scan_thread)
             scan_thread.start()
         elif action == "stop":
             scanner_state["is_running"] = False
