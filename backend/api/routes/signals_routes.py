@@ -439,17 +439,34 @@ async def get_portfolio_performance(
     elif timeframe == "30d":
         cutoff = now_ts - datetime.timedelta(days=30)
 
+    def _parse_ts(value: Any) -> Optional[datetime.datetime]:
+        """Parse ISO timestamp, return None if invalid."""
+        if not value:
+            return None
+        try:
+            dt = datetime.datetime.fromisoformat(str(value).replace("Z", "+00:00"))
+            if dt.tzinfo is not None:
+                dt = dt.replace(tzinfo=None)
+            return dt
+        except Exception:
+            return None
+
     filtered = []
     for t in trades:
         if cutoff:
-            try:
-                exit_t = datetime.datetime.fromisoformat(str(t.get("exit_time", "")))
-                if exit_t.tzinfo is not None:  # cutoff is naive utcnow — normalize
-                    exit_t = exit_t.replace(tzinfo=None)
-                if exit_t < cutoff:
-                    continue
-            except Exception:
-                pass
+            # For closed trades, use exit_time; for open trades, use entry_time
+            # If neither is available, exclude from timeframe-filtered results
+            status = str(t.get("status", "")).upper()
+            ts = None
+            if "OPEN" in status:
+                ts = _parse_ts(t.get("entry_time"))
+            else:
+                ts = _parse_ts(t.get("exit_time")) or _parse_ts(t.get("entry_time"))
+            if ts is None:
+                # No valid timestamp — cannot place in timeframe, skip for filtered views
+                continue
+            if ts < cutoff:
+                continue
         filtered.append(t)
 
     # Never silently fall back to all-time data: a 24h filter with no trades
