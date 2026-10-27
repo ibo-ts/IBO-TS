@@ -9,11 +9,14 @@ import os
 import sys
 import time
 import json
+import logging
 import threading
 from functools import wraps
 from concurrent.futures import ThreadPoolExecutor, TimeoutError as FutureTimeoutError
 from typing import List, Dict, Optional, Any
 from flask import Flask, render_template, jsonify, request, Response, make_response
+
+logger = logging.getLogger(__name__)
 
 current_dir = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, current_dir)
@@ -203,6 +206,7 @@ def continuous_price_feed_loop():
     Continuously fetches live market prices for all 800+ symbols every 1-2 seconds
     regardless of scanner scan state, ensuring real-time live PnL and charts never stall!
     """
+    consecutive_errors = 0
     while True:
         if client.api_blocked():
             time.sleep(5)
@@ -216,8 +220,17 @@ def continuous_price_feed_loop():
                             scanner_state["latest_prices"][t.symbol] = t.last_price
                             if not scanner_state["is_running"] and scanner_state["current_price"] == 0:
                                 scanner_state["total_markets"] = len(tickers)
-        except Exception:
-            pass
+                consecutive_errors = 0
+            else:
+                logger.warning("Price feed: empty tickers returned")
+        except Exception as e:
+            consecutive_errors += 1
+            logger.error(f"Price feed error (count={consecutive_errors}): {e}")
+            if consecutive_errors > 10:
+                logger.error("Price feed: too many consecutive errors, sleeping longer")
+                time.sleep(30)
+                consecutive_errors = 0
+                continue
         time.sleep(1.2)
 
 
@@ -231,14 +244,22 @@ def portfolio_monitor_loop():
     tab is open. The scanner dashboard polls the API, but production clients
     (website, bots, Telegram) must not be the trigger for closing trades.
     """
+    consecutive_errors = 0
     while True:
         try:
             with state_lock:
                 price_snapshot = dict(scanner_state.get("latest_prices", {}))
             if price_snapshot:
                 analyzer_engine.get_portfolio_analytics(current_prices=price_snapshot)
-        except Exception:
-            pass
+                consecutive_errors = 0
+        except Exception as e:
+            consecutive_errors += 1
+            logger.error(f"Portfolio monitor error (count={consecutive_errors}): {e}")
+            if consecutive_errors > 10:
+                logger.error("Portfolio monitor: too many consecutive errors, sleeping longer")
+                time.sleep(30)
+                consecutive_errors = 0
+                continue
         time.sleep(2.0)
 
 
@@ -249,6 +270,7 @@ def background_scanner_loop():
     """Continuous scanner worker loop running over volatile futures tickers."""
     global scanner_state
 
+    consecutive_errors = 0
     while True:
         if client.api_blocked():
             with state_lock:
@@ -271,6 +293,7 @@ def background_scanner_loop():
         try:
             tickers = client.get_futures_tickers(sort_by_volatility=True)
             if not tickers:
+                logger.warning("Scanner: empty tickers returned, sleeping")
                 time.sleep(2)
                 continue
 
@@ -279,6 +302,8 @@ def background_scanner_loop():
                 for t in tickers:
                     if t.symbol and t.last_price > 0:
                         scanner_state["latest_prices"][t.symbol] = t.last_price
+
+            consecutive_errors = 0
 
             def _process_single_ticker(ticker, idx):
                 """Evaluates a single ticker across full calculation spectrum."""
@@ -374,6 +399,13 @@ def background_scanner_loop():
                 time.sleep(0.005)
 
         except Exception as e:
+            consecutive_errors += 1
+            logger.error(f"Scanner loop error (count={consecutive_errors}): {e}")
+            if consecutive_errors > 10:
+                logger.error("Scanner loop: too many consecutive errors, sleeping longer")
+                time.sleep(60)
+                consecutive_errors = 0
+                continue
             time.sleep(2)
 
 

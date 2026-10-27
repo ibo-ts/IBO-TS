@@ -9,9 +9,12 @@ import csv
 import json
 import time
 import datetime
+import logging
 import httpx
 from pathlib import Path
 from typing import List, Dict, Any, Optional
+
+logger = logging.getLogger(__name__)
 from fastapi import APIRouter, Query, Header, Depends
 from sqlalchemy import select, and_
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -42,16 +45,17 @@ SCANNER_ADMIN_PASS = os.getenv("SCANNER_ADMIN_PASS", "")
 _ANALYTICS_CACHE: Dict[str, Any] = {"at": 0.0, "data": None}
 _ANALYTICS_TTL_SEC = 15.0
 _ANALYTICS_FAIL_UNTIL = 0.0
+_ANALYTICS_CONSECUTIVE_FAILURES = 0
 
 
 async def _scanner_analytics(force: bool = False) -> Optional[Dict[str, Any]]:
-    global _ANALYTICS_FAIL_UNTIL
+    global _ANALYTICS_FAIL_UNTIL, _ANALYTICS_CONSECUTIVE_FAILURES
     now = time.monotonic()
     cached = _ANALYTICS_CACHE.get("data")
     if not force and cached is not None and now - float(_ANALYTICS_CACHE.get("at") or 0) < _ANALYTICS_TTL_SEC:
         return cached
     # Circuit breaker: a down scanner must not make every dashboard poll wait
-    # for the full HTTP timeout.
+    # for the full HTTP timeout. Exponential backoff on consecutive failures.
     if not force and now < _ANALYTICS_FAIL_UNTIL:
         return cached
     try:
@@ -59,18 +63,28 @@ async def _scanner_analytics(force: bool = False) -> Optional[Dict[str, Any]]:
         async with httpx.AsyncClient(timeout=12.0, auth=auth) as client:
             resp = await client.get(f"{SCANNER_INTERNAL_URL}/api/portfolio/analytics")
         if resp.status_code != 200:
-            _ANALYTICS_FAIL_UNTIL = now + 30.0
+            _ANALYTICS_CONSECUTIVE_FAILURES += 1
+            backoff = min(30 * (2 ** (_ANALYTICS_CONSECUTIVE_FAILURES - 1)), 300)  # max 5 min
+            _ANALYTICS_FAIL_UNTIL = now + backoff
+            logger.warning(f"Scanner analytics HTTP {resp.status_code}, backoff={backoff}s, failures={_ANALYTICS_CONSECUTIVE_FAILURES}")
             return cached
         data = resp.json()
         if not isinstance(data, dict) or not isinstance(data.get("trades"), list):
-            _ANALYTICS_FAIL_UNTIL = now + 30.0
+            _ANALYTICS_CONSECUTIVE_FAILURES += 1
+            backoff = min(30 * (2 ** (_ANALYTICS_CONSECUTIVE_FAILURES - 1)), 300)
+            _ANALYTICS_FAIL_UNTIL = now + backoff
+            logger.warning(f"Scanner analytics invalid payload, backoff={backoff}s, failures={_ANALYTICS_CONSECUTIVE_FAILURES}")
             return cached
         _ANALYTICS_CACHE["data"] = data
         _ANALYTICS_CACHE["at"] = now
         _ANALYTICS_FAIL_UNTIL = 0.0
+        _ANALYTICS_CONSECUTIVE_FAILURES = 0
         return data
-    except Exception:
-        _ANALYTICS_FAIL_UNTIL = now + 30.0
+    except Exception as e:
+        _ANALYTICS_CONSECUTIVE_FAILURES += 1
+        backoff = min(30 * (2 ** (_ANALYTICS_CONSECUTIVE_FAILURES - 1)), 300)
+        _ANALYTICS_FAIL_UNTIL = now + backoff
+        logger.warning(f"Scanner analytics error: {e}, backoff={backoff}s, failures={_ANALYTICS_CONSECUTIVE_FAILURES}")
         return cached
 
 
