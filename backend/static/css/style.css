@@ -14,37 +14,37 @@
   --canvas-contrast: #F1F5F9;
 
   /* Vivid Theme Accents */
-  --brand-indigo: #4F46E5;
-  --brand-indigo-light: #6366F1;
-  --brand-indigo-subtle: #EEF2FF;
+  --brand-indigo: #818cf8;
+  --brand-indigo-light: #a5f3fc;
+  --brand-indigo-subtle: #0e1f2f;
   
-  --profit-emerald: #059669;
-  --profit-emerald-light: #10B981;
-  --profit-bg: #ECFDF5;
-  --profit-border: #A7F3D0;
+  --profit-emerald: #34d399;
+  --profit-emerald-light: #67e894;
+  --profit-bg: #0f1f1a;
+  --profit-border: #22d3ee;
 
-  --loss-rose: #E11D48;
-  --loss-rose-light: #F43F5E;
-  --loss-bg: #FFF1F2;
-  --loss-border: #FECDD3;
+  --loss-rose: #fb7185;
+  --loss-rose-light: #f87171;
+  --loss-bg: #1f0f17;
+  --loss-border: #f87171;
 
-  --amber-gold: #D97706;
-  --amber-gold-light: #F59E0B;
-  --amber-bg: #FFFBEB;
-  --amber-border: #FDE68A;
+  --amber-gold: #fbbf24;
+  --amber-gold-light: #fcd34d;
+  --amber-bg: #1f1e0d;
+  --amber-border: #fbbf24;
 
-  --cyan-azure: #0891B2;
-  --cyan-azure-light: #06B6D4;
-  --cyan-bg: #ECFEFF;
+  --cyan-azure: #22d3ee;
+  --cyan-azure-light: #67e8f5;
+  --cyan-bg: #0e1f2f;
 
-  --violet-royal: #7C3AED;
-  --violet-bg: #F5F3FF;
+  --violet-royal: #a78bfa;
+  --violet-bg: #141016;
 
   /* Typography Colors */
-  --text-heading: #0F172A;
-  --text-body: #334155;
-  --text-muted: #64748B;
-  --text-light: #94A3B8;
+  --text-heading: #1e293b;
+  --text-body: #64748b;
+  --text-muted: #94a3b8;
+  --text-light: #94a3b8;
 
   /* Ultra-sharp Crisp Borders */
   --border-light: #E2E8F0;
@@ -2069,9 +2069,9 @@ input:checked + .toggle-slider:before {
   color-scheme: dark;
 
   /* Canvas */
-  --canvas-bg: #070D18;
+  --canvas-bg: #02060f;
   --canvas-subtle: #0C1526;
-  --canvas-card: #101B30;
+  --canvas-card: #0c1220;
   --canvas-contrast: #17243B;
 
   /* Accents (brighter for dark contrast) */
@@ -2102,10 +2102,10 @@ input:checked + .toggle-slider:before {
   --violet-bg: rgba(167, 139, 250, 0.16);
 
   /* Typography */
-  --text-heading: #F8FAFC;
-  --text-body: #C7D2E4;
-  --text-muted: #94A3B8;
-  --text-light: #64748B;
+  --text-heading: #f8fafc;
+  --text-body: #c7d2e4;
+  --text-muted: #94a3b8;
+  --text-light: #64748b;
 
   /* Borders */
   --border-light: #1B2A44;

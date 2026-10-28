@@ -2,7 +2,7 @@
 <html lang="fa" dir="rtl">
 <head>
   <script>
-  /* Early theme bootstrap — prevents any light flash before CSS paints */
+  /* Early theme bootstrap - prevents any light flash before CSS paints */
   (function(){try{var t=localStorage.getItem('ibo-theme');if(t!=='dark'&&t!=='light'){t=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}var d=document.documentElement;d.setAttribute('data-theme',t);d.setAttribute('data-bs-theme',t);d.style.colorScheme=t;}catch(e){}})();
   </script>
 
@@ -69,7 +69,7 @@
 </head>
 <body>
 <main id="appMain">
-  <!-- ============ SPLASH (sync — covers page instantly from first paint) ============ -->
+  <!-- ============ SPLASH (sync - covers page instantly from first paint) ============ -->
   <div id="appSplash" style="position:fixed; inset:0; z-index:99999; background:var(--canvas-bg); display:flex; align-items:center; justify-content:center; flex-direction:column; opacity:1; transition:opacity .5s ease;">
     <video id="splashVideo" muted autoplay loop playsinline style="display:none; position:absolute; inset:0; width:100%; height:100%; object-fit:cover; opacity:0; transition:opacity .6s ease; background:var(--canvas-bg);"></video>
     <img src="/static/assets/ibots_logo_transparent.png" alt="IBO-TS" width="88" height="88" style="width:88px; height:88px; object-fit:contain; position:relative;">
@@ -176,7 +176,7 @@
 
           <div class="hero-kpis">
             <div class="kpi-card">
-              <span id="heroWinRate" class="kpi-value mono" style="color: #047857;">—</span>
+              <span id="heroWinRate" class="kpi-value mono" style="color: #047857;">-</span>
               <span class="kpi-label">نرخ برد استراتژی (Win Rate)</span>
             </div>
             <div class="kpi-card">
@@ -192,11 +192,11 @@
               <span class="kpi-label">پایش مداوم بازارها</span>
             </div>
             <div class="kpi-card">
-              <span id="heroDailyPnl" class="kpi-value mono" style="color: var(--amber-gold);">—</span>
+              <span id="heroDailyPnl" class="kpi-value mono" style="color: var(--amber-gold);">-</span>
               <span class="kpi-label">PnL امروز (بازنشانی 12 شب)</span>
             </div>
             <div class="kpi-card">
-              <span id="heroCumulativeGrowth" class="kpi-value mono" style="color: var(--profit-emerald);">—</span>
+              <span id="heroCumulativeGrowth" class="kpi-value mono" style="color: var(--profit-emerald);">-</span>
               <span class="kpi-label">رشد تجمعی (Cumulative)</span>
             </div>
           </div>
@@ -214,17 +214,17 @@
 
           <div class="terminal-metric-row">
             <span class="terminal-label">کل دوره‌های معاملاتی موفق ثبت‌شده:</span>
-            <span id="terminalTotalCycles" class="terminal-val mono">—</span>
+            <span id="terminalTotalCycles" class="terminal-val mono">-</span>
           </div>
 
           <div class="terminal-metric-row">
             <span class="terminal-label">سودآوری تجمعی استراتژی سود و زیان (PnL):</span>
-            <span id="terminalTotalPnL" class="terminal-val mono" style="color: #047857;">—</span>
+            <span id="terminalTotalPnL" class="terminal-val mono" style="color: #047857;">-</span>
           </div>
 
           <div class="terminal-metric-row">
             <span class="terminal-label">ضریب سود ناخالص به زیان پلتفرم:</span>
-            <span id="terminalProfitFactor" class="terminal-val mono">—</span>
+            <span id="terminalProfitFactor" class="terminal-val mono">-</span>
           </div>
 
           <div class="terminal-footer-security">
@@ -329,58 +329,40 @@
       <!-- KPI Summary 4-Row -->
       <div class="kpi-four-row">
         <div class="kpi-stat-box">
-          <span id="metricWinRate" class="kpi-stat-num mono" style="color: #047857;">—</span>
+          <span id="metricWinRate" class="kpi-stat-num mono" style="color: #047857;">-</span>
           <span class="kpi-stat-title">نرخ برد استراتژی</span>
         </div>
         <div class="kpi-stat-box">
-          <span id="metricTotalTrades" class="kpi-stat-num mono">—</span>
+          <span id="metricTotalTrades" class="kpi-stat-num mono">-</span>
           <span class="kpi-stat-title">مجموع معاملات ثبت‌شده</span>
         </div>
         <div class="kpi-stat-box">
-          <span id="metricCumPnl" class="kpi-stat-num mono" style="color: #047857;">—</span>
+          <span id="metricCumPnl" class="kpi-stat-num mono" style="color: #047857;">-</span>
           <span class="kpi-stat-title">سود و زیان (PnL) کل دوره</span>
         </div>
         <div class="kpi-stat-box">
-          <span id="metricProfitFactor" class="kpi-stat-num mono">—</span>
+          <span id="metricProfitFactor" class="kpi-stat-num mono">-</span>
           <span class="kpi-stat-title">فاکتور سودآوری پلتفرم</span>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- ==================== SECTION: SUBSCRIPTION PLANS ==================== -->
-  <section id="pricing" class="section-pricing">
-    <div class="container">
-      <div class="section-head">
-        <span class="section-tag"><i class="bi bi-gem"></i> پلن‌های سرمایه‌گذاری و اشتراک</span>
-        <h2 class="section-title">انتخاب دوره اشتراک معاملاتی IBO-TS</h2>
-        <p class="section-subtitle">
-          تمامی مبالغ با نرخ لحظه‌ای تتر محاسبه می‌شوند. با انتخاب هر پلن، پرداخت به درگاه رسمی مایکت هدایت می‌شود.
-        </p>
-        </div>
-      </div>
-
-      <!-- Interactive Trading Bot Addon Switch -->
-      <div class="bot-addon-selector-card">
-        <div class="addon-info-left">
-          <div class="addon-icon"><i class="bi bi-robot"></i></div>
-          <div>
-            <div class="addon-title">افزونه ربات معامله‌گر خودکار اتوتریدر اختصاصی 18 صرافی</div>
-            <div class="addon-desc">اجرای اتوماتیک سفارشات با API Key بدون نیاز به رصد دائمی چارت توسط کاربر</div>
-          </div>
-        </div>
-        <label class="addon-toggle-switch">
-          <input type="checkbox" id="botAddonToggle" aria-label="فعال‌سازی ربات معامله‌گر خودکار" onchange="toggleBotAddon(this.checked)">
-          <span class="toggle-slider"></span>
-        </label>
-      </div>
-
-      <!-- Pricing Plans Grid (5 Tiers) -->
-      <div id="pricingCardsGrid" class="pricing-grid">
-        <!-- Rendered dynamically by JavaScript with live rate and bot addon calculations -->
-      </div>
+  <!-- ==================== SECTION: SUBSCRIPTION PLANS (DASHBOARD QUICK ACCESS) ==================== -->
+  <!-- Plan purchase button - icon style, same design as dashboard buttons -->
+  <div class="plan-selector-bar">
+    <div class="plan-selector-center">
+      <button class="btn btn-emerald plan-select-btn" onclick="openPlanPurchasePopup()">
+        <i class="bi bi-shopping-bag"></i>
+        <span>خرید پلن</span>
+      </button>
     </div>
-  </section>
+  </div>
+
+  <!-- Pricing plans are loaded from /pricing page, not duplicated in dashboard -->
+  <p class="plan-selector-note" style="margin-top:.5rem;font-size:.78rem;color:var(--text-muted);">
+    پلن‌های کامل و جزئیات در صفحه <a href="/pricing" style="color:var(--brand-indigo);">پryn</a> مشاهده شده است.
+  </p>
 
   <!-- ==================== SECTION: WHY US (PSYCHOLOGICAL & EXCLUSIVE) ==================== -->
   <section id="why-us" class="section-features">
@@ -529,14 +511,14 @@
         <div style="max-width:720px; margin:2rem auto 0; text-align:right; background:var(--canvas-subtle); border:1.5px solid var(--border-light); border-radius:16px; padding:1.25rem 1.4rem;">
           <h4 style="font-size:.98rem; font-weight:900; margin-bottom:.6rem;"><i class="bi bi-list-ol"></i> مسیر شما بعد از فعال‌سازی (4 گام واقعی)</h4>
           <ol style="font-size:.86rem; color:var(--text-body); line-height:2; margin:0; padding-inline-start:1.25rem;">
-            <li><b>اتصال صرافی:</b> صرافی خود را انتخاب و کلید <kbd>API Key</kbd> + <kbd>Secret</kbd> را — بدون مجوز برداشت — در Vault ثبت می‌کنید؛ سیستم فوراً آن را <b>تست</b> می‌کند و پاسخ OK می‌دهد.</li>
+            <li><b>اتصال صرافی:</b> صرافی خود را انتخاب و کلید <kbd>API Key</kbd> + <kbd>Secret</kbd> را - بدون مجوز برداشت - در Vault ثبت می‌کنید؛ سیستم فوراً آن را <b>تست</b> می‌کند و پاسخ OK می‌دهد.</li>
             <li><b>مشاهده واقعی حساب:</b> چارت‌ها، نمودارها، ترازو مانده‌ی صرافی، سرمایه درگیر (مارجین) و پوزیشن‌های بازِ همان حساب برایتان زنده نمایش داده می‌شود.</li>
             <li><b>کنترل کامل اجرا:</b> در هر لحظه می‌توانید ربات را <b>توقف/شروع مجدد</b> کنید، <b>Stop اضطراری (Panic Close)</b> را بزنید تا همه‌ی پوزیشن‌های آن حساب بسته شوند، و وضعیت را مانیتور کنید.</li>
             <li><b>تنظیم کارشناسی ریسک:</b> مبلغ USDT ورودی هر معامله را به‌صورت درصدی از سرمایه (1% تا 100%، پیش‌فرض محافظه‌کارانه 1%) و <b>حداکثر تعداد پوزیشن هم‌زمان</b> را تعیین می‌کنید.</li>
           </ol>
           <p style="font-size:.78rem; color:var(--text-muted); margin:.75rem 0 0; line-height:1.9;">
             نمونه: با سرمایه 1٬000 USDT و ریسک 1%، هر پوزیشن در حدود 10 USDT درگیر می‌شود؛ با حداکثر 3 پوزیشن
-            هم‌زمان، بیشترین سرمایه درگیر شما حدود 30 USDT می‌ماند — مثلاً حتی اگر همه SL بخورند، کل ریسک‌شده ≈ همان 30 USDT است.
+            هم‌زمان، بیشترین سرمایه درگیر شما حدود 30 USDT می‌ماند - مثلاً حتی اگر همه SL بخورند، کل ریسک‌شده ≈ همان 30 USDT است.
           </p>
         </div>
       </div>
@@ -599,7 +581,7 @@
           </div>
           <div class="profile-head-text">
             <h2 id="profileName">پروفایل کاربری</h2>
-            <span id="profileEmailText" class="profile-email mono">—</span>
+            <span id="profileEmailText" class="profile-email mono">-</span>
             <span id="profileVerifyBadge" class="profile-badge"></span>
           </div>
           <button type="button" class="btn btn-outline btn-sm profile-back" onclick="hideProfileView()">
@@ -649,8 +631,8 @@
         </form>
 
         <div class="profile-meta">
-          <span><i class="bi bi-calendar-check-fill" aria-hidden="true"></i> تاریخ عضویت: <b id="profileSince">—</b></span>
-          <span><i class="bi bi-door-open-fill" aria-hidden="true"></i> روش ورود: <b id="profileProvider">—</b></span>
+          <span><i class="bi bi-calendar-check-fill" aria-hidden="true"></i> تاریخ عضویت: <b id="profileSince">-</b></span>
+          <span><i class="bi bi-door-open-fill" aria-hidden="true"></i> روش ورود: <b id="profileProvider">-</b></span>
         </div>
       </div>
     </div>
@@ -922,7 +904,7 @@
       var wrap = document.getElementById('tgLoginWrap');
       var box = document.getElementById('tgLoginWidget');
       if (box && box.querySelector('iframe')) {
-        // Widget loaded — click simulated by user tapping the visible area
+        // Widget loaded - click simulated by user tapping the visible area
         return;
       }
       // Fallback: open Telegram bot chat directly
