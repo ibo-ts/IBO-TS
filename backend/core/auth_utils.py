@@ -105,7 +105,7 @@ def _otp_email_html(full_name: str, code: str) -> str:
 <tr><td align="center" style="padding:14px 30px 6px 30px;">
 <div style="background:#F8FAFC;border:2px dashed #4F46E5;border-radius:14px;padding:18px 10px;">
 <span style="font-family:'JetBrains Mono',Consolas,monospace;font-size:34px;font-weight:900;letter-spacing:12px;color:#4F46E5;">{code}</span>
-<div style="font-size:11.5px;color:#94A3B8;margin-top:8px;">مدت اعتبار کد: ۱۵ دقیقه</div>
+<div style="font-size:11.5px;color:#94A3B8;margin-top:8px;">مدت اعتبار کد: 15 دقیقه</div>
 </div>
 </td></tr>
 <tr><td style="padding:10px 30px 4px 30px;">
@@ -147,7 +147,7 @@ def send_verification_email(to_email: str, code: str, full_name: str = "") -> bo
 
     subject = "کد تایید احراز هویت | سامانه IBO-TS"
     greet = f"{(full_name or '').strip()} عزیز،" if (full_name or "").strip() else ""
-    plain = f"{greet}\nکد تایید شما: {code}\nمدت اعتبار: ۱۵ دقیقه\nhttps://ibo-ts.com · support@ibo-ts.com"
+    plain = f"{greet}\nکد تایید شما: {code}\nمدت اعتبار: 15 دقیقه\nhttps://ibo-ts.com · support@ibo-ts.com"
     html = _otp_email_html(full_name, code)
 
     havito_token = os.getenv("HAVITO_API_TOKEN", "")

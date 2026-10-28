@@ -134,9 +134,9 @@ def build_explanation_prompt(request: SignalExplanationRequest, user_lang: str =
 
 لطفاً به زبان فارسی و به صورت ساختاریافته توضیح دهید:
 1. چرا این سیگنال تولید شده؟ (عوامل کلیدی)
-۲. ارزیابی ریسک این معامله
-۳. چرا اعتماد {request.confidence}% به این سیگنال داریم؟
-۴. توصیه برای مدیریت موقعیت"""
+2. ارزیابی ریسک این معامله
+3. چرا اعتماد {request.confidence}% به این سیگنال داریم؟
+4. توصیه برای مدیریت موقعیت"""
         
         return system_prompt, prompt
     else:

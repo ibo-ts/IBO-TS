@@ -4,6 +4,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
+from typing import Optional
 
 from core.vault.database import get_db
 from core.vault.models import User, UserTradingSettings, get_utc_now
@@ -57,7 +58,7 @@ class ToggleBotRequest(BaseModel):
 
 
 class SetCapitalPctRequest(BaseModel):
-    exchange_id: str
+    exchange_id: Optional[str] = None
     capital_allocation_pct: int = Field(ge=1, le=100)
 
 
@@ -68,7 +69,12 @@ async def get_trading_settings(
     db: AsyncSession = Depends(get_db)
 ):
     """Retrieves the user's trading settings, capital allocation, and bot status."""
-    stmt = select(UserTradingSettings).where(UserTradingSettings.user_id == current_user.id)
+    stmt = (
+        select(UserTradingSettings)
+        .where(UserTradingSettings.user_id == current_user.id)
+        .order_by(UserTradingSettings.updated_at.desc())
+        .limit(1)
+    )
     result = await db.execute(stmt)
     settings = result.scalar_one_or_none()
 
@@ -81,7 +87,7 @@ async def get_trading_settings(
                 "capital_allocation_pct": 1,
                 "market_type": "futures",
                 "auto_convert_to_usdt": True,
-                "default_note": "پیش‌فرض مدیریت سرمایه: ۱٪ از کل موجودی تتر برای هر پوزیشن اختصاص می‌یابد."
+                "default_note": "پیش‌فرض مدیریت سرمایه: 1% از کل موجودی تتر برای هر پوزیشن اختصاص می‌یابد."
             }
         }
 
@@ -179,7 +185,22 @@ async def toggle_bot_state(
 
     await db.commit()
 
-    conversion = await _run_startup_conversion_if_needed(db, current_user.id, req.exchange_id) if req.bot_enabled else {}
+    conversion = {}
+    if req.bot_enabled:
+        conversion = await _run_startup_conversion_if_needed(db, current_user.id, req.exchange_id)
+        conv = conversion.get("usdt_conversion") or {}
+        if conv.get("status") == "failed":
+            # The 100%-to-USDT start policy is mandatory for Iranian spot
+            # accounts. Never leave the bot enabled when conversion failed.
+            settings.bot_enabled = False
+            settings.updated_at = get_utc_now()
+            await db.commit()
+            return {
+                "status": "error",
+                "bot_enabled": False,
+                "message": "شروع ربات متوقف شد: تبدیل 100% دارایی‌ها به USDT ناموفق بود.",
+                **conversion,
+            }
 
     state_fa = "فعال و آماده ورود به معامله" if req.bot_enabled else "متوقف"
     return {
@@ -198,9 +219,19 @@ async def set_capital_allocation(
     db: AsyncSession = Depends(get_db)
 ):
     """Sets capital percentage per trade (1% to 100%). Default is 1%."""
+    exchange_id = (req.exchange_id or "").strip().lower()
+    if not exchange_id:
+        existing_res = await db.execute(
+            select(UserTradingSettings)
+            .where(UserTradingSettings.user_id == current_user.id)
+            .limit(1)
+        )
+        existing = existing_res.scalar_one_or_none()
+        exchange_id = existing.exchange_id if existing else "nobitex"
+
     stmt = select(UserTradingSettings).where(
         UserTradingSettings.user_id == current_user.id,
-        UserTradingSettings.exchange_id == req.exchange_id
+        UserTradingSettings.exchange_id == exchange_id
     )
     result = await db.execute(stmt)
     settings = result.scalar_one_or_none()
@@ -208,7 +239,7 @@ async def set_capital_allocation(
     if not settings:
         settings = UserTradingSettings(
             user_id=current_user.id,
-            exchange_id=req.exchange_id,
+            exchange_id=exchange_id,
             bot_enabled=False,
             capital_allocation_pct=req.capital_allocation_pct,
             market_type="futures",
@@ -222,8 +253,9 @@ async def set_capital_allocation(
     await db.commit()
     return {
         "status": "success",
+        "exchange_id": exchange_id,
         "capital_allocation_pct": req.capital_allocation_pct,
-        "message": f"سهم سرمایه برای هر معامله به {req.capital_allocation_pct}٪ کل موجودی تتر تغییر یافت."
+        "message": f"سهم سرمایه برای هر معامله به {req.capital_allocation_pct}% کل موجودی تتر تغییر یافت."
     }
 
 

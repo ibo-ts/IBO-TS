@@ -206,6 +206,9 @@ _STATIC_PAGES = {
     "/terms": "terms.html",
     "/privacy": "privacy.html",
     "/download": "download.html",
+    "/about": "about.html",
+    "/ai": "ai.html",
+    "/settings": "settings.html",
 }
 
 

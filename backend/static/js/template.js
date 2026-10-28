@@ -100,7 +100,7 @@
             '<img alt="" hidden><span class="tpl-chip-initials">IB</span>' +
           '</a>' +
           '<a href="/#dashboard" class="btn btn-emerald btn-sm tpl-btn-flex"><i class="bi bi-speedometer2"></i> <span class="tpl-btn-label">داشبورد معاملاتی</span></a>' +
-          '<a href="/api/v1/auth/me" class="btn btn-outline btn-sm tpl-btn-flex" title="تنظیمات کاربر و کانفیگ ربات" aria-label="تنظیمات کاربر"><i class="bi bi-gear-fill"></i> <span class="tpl-btn-label">تنظیمات کاربر</span></a>' +
+          '<a href="/settings" class="btn btn-outline btn-sm tpl-btn-flex" title="تنظیمات کاربر و کانفیگ ربات" aria-label="تنظیمات کاربر"><i class="bi bi-gear-fill"></i> <span class="tpl-btn-label">تنظیمات کاربر</span></a>' +
         '</div>';
       loadProfileChip();
     } else {
@@ -247,7 +247,7 @@
       ? '<div class="tpl-menu-user">' +
           '<a href="/#profile" class="tpl-menu-link"><i class="bi bi-person-vcard-fill"></i><span>پروفایل کاربری</span></a>' +
           '<a href="/#dashboard" class="tpl-menu-link"><i class="bi bi-speedometer2"></i><span>داشبورد معاملاتی</span></a>' +
-          '<a href="/api/v1/auth/me" class="tpl-menu-link" onclick="openUserConfig(); return false;"><i class="bi bi-gear-fill"></i><span>تنظیمات کاربر و کانفیگ</span></a>' +
+          '<a href="/settings" class="tpl-menu-link"><i class="bi bi-gear-fill"></i><span>تنظیمات کاربر و کانفیگ</span></a>' +
         '</div>'
       : '<div class="tpl-menu-user">' +
           '<a href="/#login" class="tpl-menu-link"><i class="bi bi-person-fill-lock"></i><span>ورود و ثبت‌نام</span></a>' +
@@ -378,11 +378,10 @@
       const token = getToken();
       if (token) {
         const settingsLink = document.createElement('a');
-        settingsLink.href = '/api/v1/auth/me';
+        settingsLink.href = '/settings';
         settingsLink.className = 'tpl-dock-item';
         settingsLink.setAttribute('aria-label', 'تنظیمات کاربر و کانفیگ');
         settingsLink.innerHTML = '<i class="bi bi-gear-fill" aria-hidden="true"></i><b>تنظیمات</b>';
-        settingsLink.onclick = function (ev) { ev.preventDefault(); if (window.openUserConfig) openUserConfig(); };
         dock.appendChild(settingsLink);
       } else {
         const spacer = document.createElement('a');

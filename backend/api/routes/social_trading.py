@@ -114,7 +114,7 @@ def get_mock_trader_profile(user_id: str) -> TraderProfile:
         risk_score=3.2,
         is_verified=True,
         joined_at=datetime(2024, 1, 15),
-        bio="تجربه ۵ ساله در ترید الگوریتمی، تخصص در فیوچرز BTC/ETH",
+        bio="تجربه 5 ساله در ترید الگوریتمی، تخصص در فیوچرز BTC/ETH",
         preferred_exchanges=["Binance", "Bybit", "Nobitex"],
         preferred_symbols=["BTCUSDT", "ETHUSDT", "SOLUSDT"]
     )
@@ -218,7 +218,7 @@ async def start_copy_trading(
     if settings.allocation_pct > 20:
         return CopyTradeResponse(
             success=False,
-            message="حداکثر تخصیص ۲۰٪ سرمایه مجاز است"
+            message="حداکثر تخصیص 20% سرمایه مجاز است"
         )
     
     # Create copy relationship

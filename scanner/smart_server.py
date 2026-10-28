@@ -722,7 +722,7 @@ def trigger_test_popup():
         "cycle": 1,
         "strictness_level": int(analyzer_engine.config.get("strictness_percent", 85)),
         "time_str": time.strftime("%H:%M:%S"),
-        "reason": "تایید کامل پشت صحنه: میکرو 1m/3m ایمن | شاخص پاکیزگی 96٪ | بدون تله معکوس | تحویل در تایم‌فریم‌های طلایی 15m, 1h, 4h",
+        "reason": "تایید کامل پشت صحنه: میکرو 1m/3m ایمن | شاخص پاکیزگی 96% | بدون تله معکوس | تحویل در تایم‌فریم‌های طلایی 15m, 1h, 4h",
         "coin_logo_url": get_coin_logo_url("BTCUSDT"),
         "ibo_brand_badge_url": "/static/img/brand_logo_transparent.png",
         "ibo_verified": True,

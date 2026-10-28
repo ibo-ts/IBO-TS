@@ -544,6 +544,52 @@ async def get_portfolio_performance(
         except Exception:
             pass
 
+    # ── Daily-reset PnL + cumulative growth (all-time, live) ──────────────
+    # The dashboard shows these next to the four hero KPIs. They must move
+    # together with the charts, not be frozen demo numbers.
+    try:
+        from zoneinfo import ZoneInfo
+        local_tz = ZoneInfo("Asia/Tehran")
+    except Exception:
+        local_tz = None
+    now_local = datetime.datetime.now(local_tz) if local_tz else datetime.datetime.now()
+    today_local = now_local.date()
+    daily_reset_pnl = 0.0
+    all_time_pnl = 0.0
+    for t in trades:
+        status = str(t.get("status", "")).upper()
+        try:
+            pnl = float(t.get("pnl_pct", 0.0) or 0.0)
+        except Exception:
+            pnl = 0.0
+        if "OPEN" in status:
+            try:
+                pnl = float(t.get("live_pnl_pct", pnl) or pnl)
+            except Exception:
+                pass
+            daily_reset_pnl += pnl
+        else:
+            # Match the chart fallback so cumulative growth is not understated
+            # when an old CSV row has no explicit pnl_pct.
+            if pnl == 0.0:
+                is_tp = "TP" in status or (pnl > 0 and "SL" not in status)
+                try:
+                    pnl = float(t.get("tp_pct", 2.0) or 2.0) if is_tp else -float(t.get("sl_pct", 1.5) or 1.5)
+                except Exception:
+                    pnl = 0.0
+            ts = _parse_ts(t.get("exit_time")) or _parse_ts(t.get("entry_time"))
+            if ts is not None:
+                if local_tz is not None:
+                    ts_local_date = ts.replace(tzinfo=datetime.timezone.utc).astimezone(local_tz).date()
+                else:
+                    ts_local_date = ts.date()
+                if ts_local_date == today_local:
+                    daily_reset_pnl += pnl
+        all_time_pnl += pnl
+    next_midnight = (now_local + datetime.timedelta(days=1)).replace(
+        hour=0, minute=0, second=0, microsecond=0
+    )
+
     all_labels = [
         str(p.get("symbol") or f"T{p.get('trade_index')}").replace("USDT", "")
         for p in equity_curve
@@ -580,6 +626,9 @@ async def get_portfolio_performance(
             "best_trade_pct": best_trade_pct,
             "avg_trade_pct": avg_trade_pct,
             "cumulative_pnl_pct": round(cum_pnl, 1),
+            "daily_reset_pnl_pct": round(daily_reset_pnl, 2),
+            "cumulative_growth_pct": round(all_time_pnl, 2),
+            "daily_reset_at": next_midnight.isoformat(),
             "profit_factor": profit_factor,
             "open_signals": len(open_trades),
         },
