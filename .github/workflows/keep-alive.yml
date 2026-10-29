@@ -1,9 +1,8 @@
 name: keep-alive
-# Post-migration ops (Render free + Cloudflare tunnel):
-#  - HTTP-pings live URLs every 10 min so Render never idle-spin-downs.
-#  - If the public site is down but Render is healthy -> email alert (tunnel/DNS).
-#  - If Render itself is down -> AUTO-FAILOVER: switch DNS back to the Codespace
-#    tunnel, start the Codespace, email alert. Manual failback: cf_tunnel.py cutover.
+# Post-migration ops (VPS primary @ 104.237.250.113 via Cloudflare Tunnel):
+#  - External uptime pings of the public surface every 10 minutes.
+#  - Email alert on failure (no automatic DNS changes — the VPS is the
+#    permanent production host; failover is a manual, documented decision).
 on:
   schedule:
     - cron: "3,13,23,33,43,53 * * * *"
@@ -12,88 +11,53 @@ on:
 jobs:
   ping:
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 8
     steps:
-      - uses: actions/checkout@v4
-        with:
-          sparse-checkout: tools/deploy
       - name: Ping live URLs
         id: ping
         env:
           URLS: ${{ secrets.LIVE_PING_URLS }}
         run: |
+          set -uo pipefail
           echo "urls: ${URLS:-<unset>}"
           IFS=',' read -ra LIST <<< "${URLS:-}"
+          failed=0
           for u in "${LIST[@]}"; do
             [ -z "$u" ] && continue
             code=$(curl -s -m 20 -o /dev/null -w '%{http_code}' "$u" || true)
             echo "ping $u -> $code"
+            [ "$code" = "200" ] || failed=1
           done
-          # Wake Render FIRST — a sleeping free instance kills the tunnel
-          # (users see CF 530/1033) and nothing can wake it via ibo-ts.com.
-          for i in 1 2 3; do
-            rc=$(curl -s -m 25 -o /dev/null -w '%{http_code}' https://ibo-ts.onrender.com/api/v1/telegram/health || true)
-            echo "render-wake try$i -> $rc"
-            [ "$rc" = "200" ] && break
-            sleep 8
+
+          # Hard checks of the production surface (independent of LIVE_PING_URLS).
+          for u in \
+            https://ibo-ts.com/ \
+            https://ibo-ts.com/api/v1/signals/engine-status \
+            https://monitor.ibo-ts.com/healthz ; do
+            ok=0
+            for i in 1 2 3; do
+              code=$(curl -s -m 25 -o /dev/null -w '%{http_code}' "$u" || true)
+              echo "$u try$i -> $code"
+              if [ "$code" = "200" ]; then ok=1; break; fi
+              sleep 10
+            done
+            [ "$ok" = "1" ] || failed=1
           done
-          for i in 1 2 3; do
-            code=$(curl -s -m 20 -o /dev/null -w '%{http_code}' https://ibo-ts.com/ || true)
-            echo "site try$i -> $code"
-            [ "$code" = "200" ] && exit 0
-            sleep 15
-          done
-          echo "site-down=1" >> "$GITHUB_OUTPUT"
-          rc=000
-          for i in 1 2 3; do
-            rc=$(curl -s -m 25 -o /dev/null -w '%{http_code}' https://ibo-ts.onrender.com/ || true)
-            echo "render try$i -> $rc"
-            [ "$rc" = "200" ] && break
-            sleep 15
-          done
-          echo "render -> $rc"
-          echo "render-code=$rc" >> "$GITHUB_OUTPUT"
+
+          if [ "$failed" = "1" ]; then
+            echo "site-down=1" >> "$GITHUB_OUTPUT"
+          else
+            echo "site-down=0" >> "$GITHUB_OUTPUT"
+          fi
 
       - name: Alert (Havito email)
         if: steps.ping.outputs.site-down == '1'
         env:
           HAVITO_API_TOKEN: ${{ secrets.HAVITO_API_TOKEN }}
           HAVITO_INBOX_ID: ${{ secrets.HAVITO_INBOX_ID }}
-          RENDER_CODE: ${{ steps.ping.outputs.render-code }}
         run: |
           if [ -z "$HAVITO_API_TOKEN" ]; then echo "no havito secret"; exit 0; fi
-          body=$(printf '{"to":"inbox@ibo-ts.com","subject":"IBO-TS ALERT: site down (render=%s)","text":"ibo-ts.com did not return 200 x3. Render onrender code: %s. Check tunnel/DNS. If render also down, failover may have run."}' "$RENDER_CODE" "$RENDER_CODE")
+          body=$(printf '{"to":"inbox@ibo-ts.com","subject":"IBO-TS ALERT: production surface down","text":"One or more production URLs did not return 200 after retries. VPS: 104.237.250.113. Check Cloudflare tunnel, containers, and https://monitor.ibo-ts.com. No automatic DNS failover is configured."}')
           curl -s -m 25 -X POST "https://havitomail.com/api/v1/inboxes/$HAVITO_INBOX_ID/messages" \
             -H "Authorization: Bearer $HAVITO_API_TOKEN" -H "Content-Type: application/json" \
             --data "$body" || true
-
-      - name: Auto-failover to Codespace (Render down)
-        if: steps.ping.outputs.site-down == '1' && steps.ping.outputs.render-code != '200'
-        env:
-          GH_TOKEN: ${{ secrets.CODESPACES_ADMIN_TOKEN }}
-          CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
-          CS: scaling-goldfish-69q4xx7j7x7r3xrg9
-        run: |
-          set -uo pipefail
-          echo "1) starting standby codespace FIRST (avoid blackholing DNS) ..."
-          if ! gh api -X POST "/user/codespaces/$CS/start" >/dev/null; then
-            echo "::error::codespace start request failed"
-            exit 1
-          fi
-          started=0; st=unknown
-          for i in $(seq 1 40); do
-            st=$(gh api "/user/codespaces/$CS" --jq .state 2>/dev/null || echo unknown)
-            echo "codespace state: $st"
-            if [ "$st" = "Available" ]; then started=1; break; fi
-            sleep 15
-          done
-          if [ "$started" != "1" ]; then
-            echo "::error::codespace not Available in 10min (last=$st) — DNS NOT reverted"
-            exit 1
-          fi
-          echo "2) codespace Available — reverting DNS to codespace tunnel"
-          if ! python3 tools/deploy/cf_tunnel.py revert; then
-            echo "::error::cf_tunnel revert failed — DNS unchanged"
-            exit 1
-          fi
-          echo "failover complete: DNS -> codespace tunnel ($CS)"
