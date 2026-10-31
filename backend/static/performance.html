@@ -30,8 +30,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="icon" type="image/png" href="/static/assets/icons/favicon.png">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-  <link rel="stylesheet" href="/static/css/style.css?v=20261031e">
-  <link rel="stylesheet" href="/static/css/template.css?v=20261031e">
+  <link rel="stylesheet" href="/static/css/style.css?v=20261031f">
+  <link rel="stylesheet" href="/static/css/template.css?v=20261031f">
   <script src="/static/vendor/chart.umd.min.js"></script>
   <style>
     .chart-box-card {
@@ -338,7 +338,6 @@
         <thead>
           <tr>
             <th>روز / تاریخ</th>
-            <th>نمادهای معامله‌شده</th>
             <th style="text-align:center;">معاملات (تارگت / استاپ)</th>
             <th style="text-align:left;">بازده 24 ساعته (PnL %)</th>
             <th style="text-align:left;">برآیند دلاری (24h USDT)</th>
@@ -402,7 +401,7 @@
 </section>
 
 </main>
-<script src="/static/js/template.js?v=20261031e"></script>
+<script src="/static/js/template.js?v=20261031f"></script>
 <script>
 // ==================== IBO-TS REAL BACKEND QUANTITATIVE PERFORMANCE ENGINE ====================
 let chartInstances = {};
@@ -541,7 +540,6 @@ function renderDailyTable() {
     const statusBadge = isProfit 
       ? '<span class="badge-status-profit"><i class="bi bi-check-circle-fill"></i> سودآور</span>' 
       : '<span class="badge-status-loss"><i class="bi bi-shield-x"></i> حد ضرر</span>';
-    const pairsHtml = item.pairs.map(p => `<span class="mono" style="background:rgba(79,70,229,0.08);color:var(--brand-indigo);padding:3px 7px;border-radius:6px;font-size:0.75rem;margin-left:4px;font-weight:700;">${p}</span>`).join('');
 
     return `
       <tr>
@@ -549,7 +547,6 @@ function renderDailyTable() {
           <div style="font-weight:900; color:var(--text-heading); font-size:0.95rem;">${item.dayTitle}</div>
           <div style="font-size:0.78rem; color:var(--text-muted); font-weight:600;">${item.dateShamsi}</div>
         </td>
-        <td>${pairsHtml}</td>
         <td style="text-align:center;">
           <span class="mono" style="color:var(--profit-emerald); font-weight:900;">${item.wins}W</span>
           <span style="color:var(--text-muted); margin:0 4px; font-weight:900;">/</span>
@@ -940,9 +937,8 @@ async function loadRealPerformance(tf = '30d') {
   }
 }
 
-// Initialize on DOMContentLoaded
-document.addEventListener('DOMContentLoaded', () => {
-  // Bind timeframe buttons
+// Robust Initialization (handles both loading and interactive/complete readyState)
+function initPerformancePage() {
   const tfContainer = document.getElementById('pnlTimeframe');
   if (tfContainer) {
     tfContainer.querySelectorAll('button').forEach(btn => {
@@ -959,7 +955,13 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Load real backend performance
   loadRealPerformance('30d');
-});
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', initPerformancePage);
+} else {
+  initPerformancePage();
+}
 </script>
 </body>
 </html>
