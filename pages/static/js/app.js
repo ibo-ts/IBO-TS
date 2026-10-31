@@ -625,10 +625,14 @@ function closeAuthModal() {
   if (modal) modal.classList.remove('active');
 }
 
+window.openAuthModal = openAuthModal;
+window.closeAuthModal = closeAuthModal;
+
 // Global modal overlay click & ESC key handlers
 document.addEventListener('click', function (e) {
   const authModal = document.getElementById('authModal');
-  if (authModal && authModal.classList.contains('active') && e.target === authModal) {
+  if (!authModal || !authModal.classList.contains('active')) return;
+  if (e.target.closest('.modal-close-btn') || (!e.target.closest('.modal-container-box') && e.target.closest('#authModal'))) {
     closeAuthModal();
   }
 });

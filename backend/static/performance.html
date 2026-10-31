@@ -31,8 +31,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="icon" type="image/png" href="/static/assets/icons/favicon.png">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-  <link rel="stylesheet" href="/static/css/style.css">
-  <link rel="stylesheet" href="/static/css/template.css">
+  <link rel="stylesheet" href="/static/css/style.css?v=20261031a">
+  <link rel="stylesheet" href="/static/css/template.css?v=20261031a">
 </head>
 <body>
 <main id="appMain">
@@ -72,13 +72,13 @@
   <p id="signalStatsNote" style="text-align:center; color:var(--text-muted); font-size:.82rem; margin:.75rem 0 0;"></p>
 
   <!-- منحنی سود + یادآوری، صرفاً از داده واقعی -->
-  <div style="background:#fff; border:1.5px solid rgba(226,232,240,.85); border-radius:18px; padding:1.5rem; margin-top:1.25rem;">
+  <div style="background:var(--canvas-card); border:1.5px solid var(--border-light); border-radius:18px; padding:1.5rem; margin-top:1.25rem;">
     <h3 style="font-weight:900; margin-bottom:.4rem;">منحنی سود تجمعی (٪)</h3>
     <p style="color:var(--text-muted); font-size:.85rem; margin:0 0 1rem;">بر اساس آخرین معاملات ثبت‌شده در بازه انتخابی.</p>
     <div id="equityWrap" style="width:100%; height:220px; display:block;"></div>
   </div>
 
-  <div style="background:#fff; border:1.5px solid rgba(226,232,240,.85); border-radius:18px; padding:1.5rem; margin-top:1.25rem;">
+  <div style="background:var(--canvas-card); border:1.5px solid var(--border-light); border-radius:18px; padding:1.5rem; margin-top:1.25rem;">
     <h3 style="font-weight:900; margin-bottom:1rem;">آخرین معاملات ثبت‌شده</h3>
     <div style="overflow-x:auto;">
       <table id="tradesTable" style="width:100%; border-collapse:collapse; font-size:.86rem;">
@@ -103,7 +103,7 @@
 </section>
 
 </main>
-<script src="/static/js/template.js?v=20261025d"></script>
+<script src="/static/js/template.js?v=20261031a"></script>
 <script>
 (function () {
   var fmt = function (n, d) { return (n === null || n === undefined || isNaN(n)) ? '—' : Number(n).toFixed(d === undefined ? 1 : d); };

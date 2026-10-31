@@ -71,8 +71,8 @@
 
   <!-- Stylesheets & Bootstrap Icons -->
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-  <link rel="stylesheet" href="/static/css/style.css?v=20261029c">
-  <link rel="stylesheet" href="/static/css/template.css?v=20261029c">
+  <link rel="stylesheet" href="/static/css/style.css?v=20261031a">
+  <link rel="stylesheet" href="/static/css/template.css?v=20261031a">
 
   <!-- Google Identity Services SDK -->
   <script src="https://accounts.google.com/gsi/client" async defer></script>
@@ -95,25 +95,55 @@
         opacity: 1;
       }
     }
+
+    /* Zero-Flash Dark Mode Pre-paint Styles */
+    #appSplash {
+      position: fixed; inset: 0; z-index: 99999;
+      background: #FFFFFF;
+      display: flex; align-items: center; justify-content: center; flex-direction: column;
+      opacity: 1; transition: opacity .4s ease;
+    }
+    #splashVideo {
+      display: none; position: absolute; inset: 0; width: 100%; height: 100%;
+      object-fit: cover; opacity: 0; transition: opacity .6s ease; background: #FFFFFF;
+    }
+    .splash-brand-title {
+      position: relative; margin-top: 1rem; font-weight: 900; font-size: 1.5rem; letter-spacing: -.5px; color: #0F172A;
+    }
+    .splash-brand-sub {
+      position: relative; margin-top: .35rem; font-size: .72rem; font-weight: 700; color: #64748B;
+    }
+    .splash-bar-track {
+      position: relative; margin-top: 1.2rem; width: 120px; height: 3px; border-radius: 999px; background: #EEF2FF; overflow: hidden;
+    }
+    [data-theme="dark"] #appSplash {
+      background: #0F172A !important;
+    }
+    [data-theme="dark"] #splashVideo {
+      background: #0F172A !important;
+    }
+    [data-theme="dark"] .splash-brand-title {
+      color: #F8FAFC !important;
+    }
+    [data-theme="dark"] .splash-brand-sub {
+      color: #94A3B8 !important;
+    }
+    [data-theme="dark"] .splash-bar-track {
+      background: #1E293B !important;
+    }
   </style>
 </head>
 
 <body>
   <main id="appMain">
     <!-- ============ SPLASH (sync — covers page instantly from first paint) ============ -->
-    <div id="appSplash"
-      style="position:fixed; inset:0; z-index:99999; background:#FFFFFF; display:flex; align-items:center; justify-content:center; flex-direction:column; opacity:1; transition:opacity .5s ease;">
-      <video id="splashVideo" muted autoplay loop playsinline
-        style="display:none; position:absolute; inset:0; width:100%; height:100%; object-fit:cover; opacity:0; transition:opacity .6s ease; background:#FFFFFF;"></video>
+    <div id="appSplash">
+      <video id="splashVideo" muted autoplay loop playsinline></video>
       <img src="/static/assets/ibots_logo_transparent.png" alt="IBO-TS" width="88" height="88"
         style="width:88px; height:88px; object-fit:contain; position:relative;">
-      <div
-        style="position:relative; margin-top:1rem; font-weight:900; font-size:1.5rem; letter-spacing:-.5px; color:#0F172A;">
-        IBO-TS</div>
-      <div style="position:relative; margin-top:.35rem; font-size:.72rem; font-weight:700; color:#64748B;">QUANTITATIVE
-        TRADING PLATFORM</div>
-      <div
-        style="position:relative; margin-top:1.2rem; width:120px; height:3px; border-radius:999px; background:#EEF2FF; overflow:hidden;">
+      <div class="splash-brand-title">IBO-TS</div>
+      <div class="splash-brand-sub">QUANTITATIVE TRADING PLATFORM</div>
+      <div class="splash-bar-track">
         <div
           style="width:40%; height:100%; border-radius:999px; background:linear-gradient(90deg,#4F46E5,#10B981); animation:__iboSplashBar 1.1s ease-in-out infinite;">
         </div>
@@ -587,7 +617,7 @@
 
         <!-- Telegram signal alerts (works with or without active subscription) -->
         <div id="telegramCard"
-          style="background:#FFFFFF;border:1.5px solid var(--border-light);border-radius:var(--radius-lg);padding:1.25rem 1.5rem;margin-bottom:1.5rem;display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;">
+          style="background:var(--canvas-card);border:1.5px solid var(--border-light);border-radius:var(--radius-lg);padding:1.25rem 1.5rem;margin-bottom:1.5rem;display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;">
           <div style="display:flex;align-items:center;gap:0.9rem;">
             <div
               style="width:44px;height:44px;border-radius:50%;background:#229ED9;display:flex;align-items:center;justify-content:center;color:#fff;font-size:1.35rem;">
@@ -670,7 +700,7 @@
 
           <!-- Live Subscribed Signals Feed -->
           <div
-            style="background: #FFFFFF; border: 1.5px solid var(--border-light); border-radius: var(--radius-lg); padding: 1.75rem; box-shadow: var(--shadow-md);">
+            style="background: var(--canvas-card); border: 1.5px solid var(--border-light); border-radius: var(--radius-lg); padding: 1.75rem; box-shadow: var(--shadow-md);">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem;">
               <h3 style="font-size: 1.2rem; font-weight: 900; color: var(--text-heading);">سیگنال‌های معاملاتی فعال
                 (جریان زنده)</h3>
@@ -924,7 +954,7 @@
     <!-- ==================== AUTH MODAL (OFFICIAL GOOGLE SSO & OTP) ==================== -->
     <div id="authModal" class="modal-overlay">
       <div class="modal-container-box">
-        <button class="modal-close-btn" onclick="closeAuthModal()">&times;</button>
+        <button type="button" class="modal-close-btn" onclick="closeAuthModal()" aria-label="بستن پنجره ورود">&times;</button>
 
         <!-- View 1: Login -->
         <div id="loginView">
@@ -1063,7 +1093,7 @@
     <!-- Scripts -->
     <script src="/static/vendor/chart.umd.min.js"></script>
   </main>
-  <script src="/static/js/template.js?v=2.3.2"></script>
+  <script src="/static/js/template.js?v=20261031a"></script>
   <script>
     window.__IBO_APP_LINKS = {
       bazaar: 'https://cafebazaar.ir/app/com.ibots.trading',
@@ -1084,8 +1114,8 @@
       showToast('ربات تلگرام در مرورگر جدید باز شد؛ لطفاً دکمه START را بزنید.', 'info');
     };
   </script>
-  <script src="/static/js/purchase.js?v=2.3.2"></script>
-  <script src="/static/js/app.js?v=20261027b"></script>
+  <script src="/static/js/purchase.js?v=20261031a"></script>
+  <script src="/static/js/app.js?v=20261031a"></script>
   <script>    // Auto-advance OTP boxes
     document.addEventListener('DOMContentLoaded', () => {
       const otpInputs = document.querySelectorAll('.otp-digit');

@@ -4,6 +4,62 @@
    Typography: Vazirmatn (Persian RTL) & JetBrains Mono (Strict LTR English Numbers)
    ========================================================================== */
 
+/* ─── Self-Hosted Local Vazirmatn Fonts (100% High Availability & Offline) ─── */
+@font-face {
+  font-family: 'Vazirmatn';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: local('Vazirmatn'),
+       url('../assets/fonts/Vazirmatn-Regular.woff2') format('woff2'),
+       url('/static/assets/fonts/Vazirmatn-Regular.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Vazirmatn';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: local('Vazirmatn Medium'),
+       url('../assets/fonts/Vazirmatn-Medium.woff2') format('woff2'),
+       url('/static/assets/fonts/Vazirmatn-Medium.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Vazirmatn';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: local('Vazirmatn SemiBold'),
+       url('../assets/fonts/Vazirmatn-SemiBold.woff2') format('woff2'),
+       url('/static/assets/fonts/Vazirmatn-SemiBold.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Vazirmatn';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: local('Vazirmatn Bold'),
+       url('../assets/fonts/Vazirmatn-Bold.woff2') format('woff2'),
+       url('/static/assets/fonts/Vazirmatn-Bold.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Vazirmatn';
+  font-style: normal;
+  font-weight: 800;
+  font-display: swap;
+  src: local('Vazirmatn ExtraBold'),
+       url('../assets/fonts/Vazirmatn-ExtraBold.woff2') format('woff2'),
+       url('/static/assets/fonts/Vazirmatn-ExtraBold.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Vazirmatn';
+  font-style: normal;
+  font-weight: 900;
+  font-display: swap;
+  src: local('Vazirmatn Black'),
+       url('../assets/fonts/Vazirmatn-Black.woff2') format('woff2'),
+       url('/static/assets/fonts/Vazirmatn-Black.woff2') format('woff2');
+}
+
 @import url('https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css');
 @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700;800&family=Vazirmatn:wght@300;400;500;600;700;800;900&display=swap');
 
@@ -189,10 +245,10 @@ body {
   width: calc(100% - 24px);
   z-index: 1000;
   background: rgba(255, 255, 255, 0.95);
-  backdrop-filter: blur(24px);
-  -webkit-backdrop-filter: blur(24px);
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
   border: 1.5px solid rgba(226, 232, 240, 0.85);
-  border-radius: 20px;
+  border-radius: 18px;
   box-shadow: 0 10px 30px -5px rgba(79, 70, 229, 0.08), 0 20px 25px -5px rgba(0, 0, 0, 0.04);
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
@@ -217,9 +273,11 @@ body {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  height: 72px;
-  padding: 0 1.5rem;
-  gap: 1.5rem;
+  height: 58px;
+  min-height: 58px;
+  max-height: 58px;
+  padding: 0 1.25rem;
+  gap: 1.25rem;
 }
 
 .brand-wrapper {
@@ -231,7 +289,7 @@ body {
 }
 
 .brand-logo-img {
-  height: 44px;
+  height: 38px;
   width: auto;
   object-fit: contain;
   filter: drop-shadow(0 2px 4px rgba(0,0,0,0.06));
@@ -556,6 +614,7 @@ td .sym-logo {
   color: var(--text-heading);
   margin-bottom: 1.25rem;
   letter-spacing: -0.5px;
+  text-align: center;
 }
 
 .hero-gradient-text {
@@ -569,6 +628,7 @@ td .sym-logo {
   color: var(--text-body);
   line-height: 1.85;
   margin-bottom: 2rem;
+  text-align: center;
 }
 
 .hero-cta-row {
@@ -735,12 +795,14 @@ td .sym-logo {
   color: var(--text-heading);
   margin-bottom: 0.85rem;
   letter-spacing: -0.5px;
+  text-align: center;
 }
 
 .section-subtitle {
   font-size: 1rem;
   color: var(--text-muted);
   line-height: 1.75;
+  text-align: center;
 }
 
 .timeframe-pill-group {
@@ -1612,6 +1674,17 @@ input:checked + .toggle-slider:before {
   box-shadow: 0 2px 6px rgba(60, 64, 67, 0.15);
 }
 
+[data-theme="dark"] .google-signin-btn {
+  background: #1E293B !important;
+  border-color: rgba(255, 255, 255, 0.18) !important;
+  color: #F8FAFC !important;
+}
+
+[data-theme="dark"] .google-signin-btn:hover {
+  background: #334155 !important;
+  border-color: rgba(255, 255, 255, 0.3) !important;
+}
+
 .google-icon-svg {
   width: 22px;
   height: 22px;
@@ -1668,10 +1741,32 @@ input:checked + .toggle-slider:before {
 
 /* ==================== FOOTER ==================== */
 .site-footer {
-  background: #FFFFFF;
+  background: var(--canvas-bg);
   border-top: 2px solid var(--border-light);
   padding: 4rem 0 2rem 0;
   color: var(--text-body);
+}
+
+[data-theme="dark"] .site-footer {
+  background: #0B0E14 !important;
+  border-top-color: #202A3E !important;
+}
+
+[data-theme="dark"] .footer-col-title {
+  color: #FFFFFF !important;
+}
+
+[data-theme="dark"] .footer-links-list a {
+  color: #94A3B8 !important;
+}
+
+[data-theme="dark"] .footer-links-list a:hover {
+  color: #818CF8 !important;
+}
+
+[data-theme="dark"] .footer-bottom-bar {
+  border-top-color: #202A3E !important;
+  color: #94A3B8 !important;
 }
 
 .footer-top-grid {

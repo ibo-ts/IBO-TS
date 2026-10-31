@@ -75,6 +75,7 @@
             '</div>' +
           '</a>' +
           '<nav class="main-nav tpl-main-nav" aria-label="ناوبری دسکتاپ">' +
+            navItem('/', 'bi-house-door-fill', 'خانه') +
             navItem('/performance', 'bi-trophy-fill', 'کارنامه و عملکرد') +
             navItem('/signals', 'bi-broadcast-pin', 'سیگنال‌ها') +
             navItem('/pricing', 'bi-gem', 'پلن‌های اشتراک') +
