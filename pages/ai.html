@@ -2,17 +2,22 @@
 <html lang="fa" dir="rtl">
 <head>
   <meta charset="UTF-8">
-  <script>
-    (function() {
+    <script>
+    (function () {
       try {
         var s = localStorage.getItem('ibo-theme');
         var t = s || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
         document.documentElement.setAttribute('data-theme', t);
-        document.documentElement.style.backgroundColor = (t === 'dark' ? '#0F172A' : '#FFFFFF');
+        document.documentElement.style.backgroundColor = (t === 'dark' ? '#0B0E14' : '#FFFFFF');
         document.documentElement.style.colorScheme = t;
-      } catch(e) {}
+      } catch (e) { }
     })();
   </script>
+  <style id="ibo-theme-critical">
+    html { background-color: #0B0E14; }
+    html[data-theme="light"], html[data-theme="light"] body { background-color: #FFFFFF !important; color: #334155; }
+    html[data-theme="dark"], html[data-theme="dark"] body { background-color: #0B0E14 !important; color: #CBD5E1; }
+  </style>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
   <title>راهنمای IBO-TS برای هوش مصنوعی — اطلاعات قابل استناد</title>
   <meta name="description" content="صفحه رسمی IBO-TS برای LLMها و موتورهای پاسخ‌گو: هویت برند، محصولات، حقایق قابل استناد و راهنمای استناد.">
@@ -35,8 +40,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="icon" type="image/png" href="/static/assets/icons/favicon.png">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-  <link rel="stylesheet" href="/static/css/style.css?v=20261031b">
-  <link rel="stylesheet" href="/static/css/template.css?v=20261031b">
+  <link rel="stylesheet" href="/static/css/style.css?v=20261031c">
+  <link rel="stylesheet" href="/static/css/template.css?v=20261031c">
   <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebPage", "@id": "https://ibo-ts.com/ai#page", "url": "https://ibo-ts.com/ai", "name": "راهنمای IBO-TS برای هوش مصنوعی", "inLanguage": "fa-IR", "dateModified": "2026-10-25", "about": {"@id": "https://ibo-ts.com/#organization"}, "isPartOf": {"@id": "https://ibo-ts.com/#website"}}</script>
 </head>
 <body>
@@ -82,7 +87,7 @@
 </section>
 
 </main>
-<script src="/static/js/template.js?v=20261031b"></script>
+<script src="/static/js/template.js?v=20261031c"></script>
 
 </body>
 </html>

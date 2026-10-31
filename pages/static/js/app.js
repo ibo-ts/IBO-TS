@@ -586,6 +586,7 @@ async function unlinkTelegram() {
 function openAuthModal(view = 'login') {
   const modal = document.getElementById('authModal');
   if (modal) {
+    modal.style.display = 'flex';
     modal.classList.add('active');
     switchAuthView(view);
     if (view === 'login') initTelegramLogin();
@@ -594,7 +595,13 @@ function openAuthModal(view = 'login') {
 
 function closeAuthModal() {
   const modal = document.getElementById('authModal');
-  if (modal) modal.classList.remove('active');
+  if (modal) {
+    modal.classList.remove('active');
+    modal.style.display = 'none';
+  }
+  if (location.hash === '#login' || location.hash === '#register' || location.hash === '#otp') {
+    history.replaceState(null, '', location.pathname + location.search);
+  }
 }
 
 window.openAuthModal = openAuthModal;
@@ -603,8 +610,13 @@ window.closeAuthModal = closeAuthModal;
 // Global modal overlay click & ESC key handlers
 document.addEventListener('click', function (e) {
   const authModal = document.getElementById('authModal');
-  if (!authModal || !authModal.classList.contains('active')) return;
-  if (e.target.closest('.modal-close-btn') || (!e.target.closest('.modal-container-box') && e.target.closest('#authModal'))) {
+  if (!authModal) return;
+  const isModalOpen = authModal.classList.contains('active') || authModal.style.display === 'flex';
+  if (!isModalOpen) return;
+
+  if (e.target.closest('.modal-close-btn') || e.target === authModal) {
+    e.preventDefault();
+    e.stopPropagation();
     closeAuthModal();
   }
 });

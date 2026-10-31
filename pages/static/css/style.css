@@ -245,13 +245,19 @@ body {
   max-width: 1260px;
   width: calc(100% - 24px);
   z-index: 1000;
-  background: rgba(255, 255, 255, 0.95);
+  background: rgba(255, 255, 255, 0.88);
   backdrop-filter: blur(24px) saturate(180%);
   -webkit-backdrop-filter: blur(24px) saturate(180%);
-  border: 1.5px solid rgba(226, 232, 240, 0.85);
+  border: 1.5px solid rgba(226, 232, 240, 0.95);
   border-radius: 18px;
-  box-shadow: 0 10px 30px -5px rgba(79, 70, 229, 0.08), 0 20px 25px -5px rgba(0, 0, 0, 0.04);
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 0 10px 30px -5px rgba(15, 23, 42, 0.08), 0 4px 6px -2px rgba(15, 23, 42, 0.04);
+  transition: all 0.25s ease;
+}
+
+[data-theme="dark"] .site-header {
+  background: rgba(17, 24, 39, 0.85) !important;
+  border-color: rgba(255, 255, 255, 0.12) !important;
+  box-shadow: 0 12px 35px -8px rgba(0, 0, 0, 0.65) !important;
 }
 
 .site-header::before {
@@ -1613,7 +1619,8 @@ input:checked + .toggle-slider:before {
   align-items: center;
   justify-content: center;
   line-height: 1;
-  z-index: 100;
+  z-index: 1000;
+  pointer-events: auto !important;
   transition: all 0.2s ease;
 }
 .modal-close-btn:hover {
@@ -2340,4 +2347,34 @@ button, a.btn, .btn, input[type="submit"], .google-signin-btn {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+/* ==================== AUTH MODAL DARK MODE ENFORCEMENT ==================== */
+[data-theme="dark"] #authModal .modal-container-box {
+  background: #151D30 !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.14) !important;
+  color: #F8FAFC !important;
+}
+[data-theme="dark"] #authModal .form-input {
+  background: #0B0E14 !important;
+  border: 1px solid rgba(255, 255, 255, 0.16) !important;
+  color: #FFFFFF !important;
+}
+[data-theme="dark"] #authModal .form-input:focus {
+  border-color: #6366F1 !important;
+  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.25) !important;
+}
+[data-theme="dark"] #authModal .modal-head-title {
+  color: #FFFFFF !important;
+}
+[data-theme="dark"] #authModal .modal-head-desc {
+  color: #94A3B8 !important;
+}
+[data-theme="dark"] #authModal .auth-divider-line {
+  color: #64748B !important;
+}
+[data-theme="dark"] #authModal .modal-close-btn {
+  background: rgba(255, 255, 255, 0.1) !important;
+  border-color: rgba(255, 255, 255, 0.18) !important;
+  color: #F8FAFC !important;
 }
