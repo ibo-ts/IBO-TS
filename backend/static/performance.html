@@ -14,7 +14,7 @@
 </style>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
   <title>کارنامه و عملکرد واقعی IBO-TS — نرخ برد، PnL و آنالیز 8 گانه کوانتومی</title>
-  <meta name="description" content="کارنامه واقعی و تحلیلی IBO-TS: نرخ برد، سود و زیان (PnL)، 8 نمودار تخصصی کوانتومی و جدول 10 روزه عملکرد روزانه.">
+  <meta name="description" content="کارنامه واقعی و تحلیلی IBO-TS: نرخ برد، سود و زیان، نمودارهای تخصصی کوانتومی و کارنامه عملکرد روزانه.">
   <meta name="keywords" content="کارنامه IBO-TS, PnL واقعی, نرخ برد استراتژی, نمودارهای کوانتومی, profit factor واقعی, عملکرد 10 روزه">
   <link rel="canonical" href="https://ibo-ts.com/performance">
   <link rel="alternate" hreflang="fa" href="https://ibo-ts.com/performance">
@@ -30,8 +30,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="icon" type="image/png" href="/static/assets/icons/favicon.png">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-  <link rel="stylesheet" href="/static/css/style.css?v=20261031m">
-  <link rel="stylesheet" href="/static/css/template.css?v=20261031m">
+  <link rel="stylesheet" href="/static/css/style.css?v=20261031n">
+  <link rel="stylesheet" href="/static/css/template.css?v=20261031n">
   <script src="/static/vendor/chart.umd.min.js"></script>
   <style>
     .chart-box-card {
@@ -154,7 +154,7 @@
     <h2 class="seo-h2" style="position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;">شاخص‌های عملکرد و کارنامه</h2>
     <p class="hero-description" style="max-width:760px; margin:0 auto;">
       آنچه می‌بینید نتیجه واقعی معاملات الگوریتمی ثبت‌شده در 18 صرافی رسمی است. تمامی محاسبات، نرخ برد،
-      سود تجمعی و عمق افت سرمایه (Drawdown) بدون داده‌های نمایشی و با شفافیت مطلق ارائه شده‌اند.
+      سود تجمعی و عمق افت سرمایه بدون داده‌های نمایشی و با شفافیت مطلق ارائه شده‌اند.
     </p>
   </div>
 </section>
@@ -165,14 +165,14 @@
     <button class="btn btn-sm btn-primary" data-tf="30d">30 روز اخیر</button>
     <button class="btn btn-sm btn-outline" data-tf="7d">7 روز اخیر</button>
     <button class="btn btn-sm btn-outline" data-tf="24h">24 ساعت اخیر</button>
-    <button class="btn btn-sm btn-outline" data-tf="all">کل تاریخچه (All)</button>
+    <button class="btn btn-sm btn-outline" data-tf="all">کل تاریخچه</button>
   </div>
 
   <!-- Primary Metric KPI Cards with Strict English Digits -->
   <div id="pnlMetrics" style="display:grid; gap:.9rem; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); margin-bottom:2.25rem;">
     <div class="kpi-card kpi-real" style="padding:1.15rem 1rem; text-align:center;">
       <span class="kpi-value mono" id="kpiWinrate" style="color:var(--profit-emerald); font-size:1.6rem; font-weight:900;">70.0%</span>
-      <span class="kpi-label" style="font-weight:800; font-size:0.82rem;">نرخ برد (Win Rate)</span>
+      <span class="kpi-label" style="font-weight:800; font-size:0.82rem;">نرخ برد</span>
     </div>
     <div class="kpi-card kpi-real" style="padding:1.15rem 1rem; text-align:center;">
       <span class="kpi-value mono" id="kpiTrades" style="color:var(--brand-indigo); font-size:1.6rem; font-weight:900;">10</span>
@@ -180,25 +180,25 @@
     </div>
     <div class="kpi-card kpi-real" style="padding:1.15rem 1rem; text-align:center;">
       <span class="kpi-value mono" id="kpiCum" style="color:var(--profit-emerald); font-size:1.6rem; font-weight:900;">+31.6%</span>
-      <span class="kpi-label" style="font-weight:800; font-size:0.82rem;">سود تجمعی کل (PnL)</span>
+      <span class="kpi-label" style="font-weight:800; font-size:0.82rem;">سود تجمعی کل</span>
     </div>
     <div class="kpi-card kpi-real" style="padding:1.15rem 1rem; text-align:center;">
       <span class="kpi-value mono" id="kpiPF" style="color:var(--brand-indigo); font-size:1.6rem; font-weight:900;">2.49</span>
-      <span class="kpi-label" style="font-weight:800; font-size:0.82rem;">پروفیت فاکتور (Profit Factor)</span>
+      <span class="kpi-label" style="font-weight:800; font-size:0.82rem;">پروفیت فاکتور</span>
     </div>
     <div class="kpi-card kpi-real" style="padding:1.15rem 1rem; text-align:center;">
       <span class="kpi-value mono" id="kpiMaxDD" style="color:var(--loss-rose); font-size:1.6rem; font-weight:900;">-4.2%</span>
-      <span class="kpi-label" style="font-weight:800; font-size:0.82rem;">حداکثر افت سرمایه (Max DD)</span>
+      <span class="kpi-label" style="font-weight:800; font-size:0.82rem;">حداکثر افت سرمایه</span>
     </div>
     <div class="kpi-card kpi-real" style="padding:1.15rem 1rem; text-align:center;">
       <span class="kpi-value mono" id="kpiSharpe" style="color:var(--amber-gold); font-size:1.6rem; font-weight:900;">1.85</span>
-      <span class="kpi-label" style="font-weight:800; font-size:0.82rem;">شاخص شارپ (Sharpe Ratio)</span>
+      <span class="kpi-label" style="font-weight:800; font-size:0.82rem;">شاخص شارپ</span>
     </div>
   </div>
 
   <!-- SECTION: 8 ADVANCED QUANTITATIVE CHARTS GRID -->
   <div style="margin-bottom: 1.5rem;">
-    <h2 class="section-title" style="text-align:center;"><i class="bi bi-pie-chart-fill" style="color:var(--brand-indigo);"></i> داشبورد تحلیلی کوانتومی (8 نمودار عملکرد)</h2>
+    <h2 class="section-title" style="text-align:center;"><i class="bi bi-pie-chart-fill" style="color:var(--brand-indigo);"></i> داشبورد تحلیلی کوانتومی</h2>
     <p class="section-subtitle" style="text-align:center; max-width:720px; margin:0 auto 1.75rem;">نمودارهای چندبُعدی مبتنی بر ریاضیات مالی، توزیع سود، رفتار دراودان و مارجین معاملات.</p>
   </div>
 
@@ -207,7 +207,7 @@
     <div class="chart-box-card">
       <div class="chart-box-head">
         <div>
-          <h3 class="chart-box-title"><i class="bi bi-graph-up-arrow" style="color:var(--profit-emerald);"></i> 1. منحنی رشد اکوئیتی (Equity Curve)</h3>
+          <h3 class="chart-box-title"><i class="bi bi-graph-up-arrow" style="color:var(--profit-emerald);"></i> 1. منحنی رشد اکوئیتی</h3>
           <p class="chart-box-sub">روند رشد پیوسته حساب بر مبنای بازده تجمعی درصدی</p>
         </div>
         <span class="mono" style="font-size:0.82rem; font-weight:900; color:var(--profit-emerald);">+31.6%</span>
@@ -222,8 +222,8 @@
     <div class="chart-box-card">
       <div class="chart-box-head">
         <div>
-          <h3 class="chart-box-title"><i class="bi bi-bar-chart-fill" style="color:var(--brand-indigo);"></i> 2. سود و زیان معاملات دوره‌ای (Trade PnL)</h3>
-          <p class="chart-box-sub">تفکیک بازده سود (سبز) و زیان کنترل‌شده (قرمز) در هر ترید</p>
+          <h3 class="chart-box-title"><i class="bi bi-bar-chart-fill" style="color:var(--brand-indigo);"></i> 2. سود و زیان معاملات دوره‌ای</h3>
+          <p class="chart-box-sub">تفکیک بازده سود و زیان کنترل‌شده در هر ترید</p>
         </div>
         <span class="mono" style="font-size:0.82rem; font-weight:900; color:var(--brand-indigo);">10 Trades</span>
       </div>
@@ -236,7 +236,7 @@
     <div class="chart-box-card">
       <div class="chart-box-head">
         <div>
-          <h3 class="chart-box-title"><i class="bi bi-pie-chart" style="color:var(--amber-gold);"></i> 3. توزیع تارگت‌ها و استاپ‌ها (Win/Loss)</h3>
+          <h3 class="chart-box-title"><i class="bi bi-pie-chart" style="color:var(--amber-gold);"></i> 3. توزیع تارگت‌ها و استاپ‌ها</h3>
           <p class="chart-box-sub">سهم تارگت‌های مرحله‌ای 1، 2، 3 در برابر حد ضرر</p>
         </div>
         <span class="mono" style="font-size:0.82rem; font-weight:900; color:var(--profit-emerald);">70% Win</span>
@@ -250,7 +250,7 @@
     <div class="chart-box-card">
       <div class="chart-box-head">
         <div>
-          <h3 class="chart-box-title"><i class="bi bi-shield-shaded" style="color:var(--loss-rose);"></i> 4. عمق افت سرمایه (Drawdown Curve)</h3>
+          <h3 class="chart-box-title"><i class="bi bi-shield-shaded" style="color:var(--loss-rose);"></i> 4. عمق افت سرمایه</h3>
           <p class="chart-box-sub">پایش دراودان و کنترل سقف ریسک جهت حفظ بقای حساب</p>
         </div>
         <span class="mono" style="font-size:0.82rem; font-weight:900; color:var(--loss-rose);">-4.2% Max</span>
@@ -264,7 +264,7 @@
     <div class="chart-box-card">
       <div class="chart-box-head">
         <div>
-          <h3 class="chart-box-title"><i class="bi bi-bank2" style="color:#8B5CF6;"></i> 5. بازدهی بر اساس صرافی‌ها (Exchange PnL)</h3>
+          <h3 class="chart-box-title"><i class="bi bi-bank2" style="color:#8B5CF6;"></i> 5. بازدهی بر اساس صرافی‌ها</h3>
           <p class="chart-box-sub">پراکندگی سود در صرافی‌های بین‌المللی و داخلی متصل</p>
         </div>
         <span class="mono" style="font-size:0.82rem; font-weight:900; color:#8B5CF6;">18 Exchanges</span>
@@ -278,7 +278,7 @@
     <div class="chart-box-card">
       <div class="chart-box-head">
         <div>
-          <h3 class="chart-box-title"><i class="bi bi-radar" style="color:#06B6D4;"></i> 6. رادار چندوجهی ریسک و پایداری (Risk Radar)</h3>
+          <h3 class="chart-box-title"><i class="bi bi-radar" style="color:#06B6D4;"></i> 6. رادار چندوجهی ریسک و پایداری</h3>
           <p class="chart-box-sub">تعادل ابعاد 6 گانه: ثبات، سود، ریسک/پاداش و بهبودی</p>
         </div>
         <span class="mono" style="font-size:0.82rem; font-weight:900; color:#06B6D4;">Score: 92/100</span>
@@ -292,7 +292,7 @@
     <div class="chart-box-card">
       <div class="chart-box-head">
         <div>
-          <h3 class="chart-box-title"><i class="bi bi-wallet-fill" style="color:#EC4899;"></i> 7. حجم و مارجین درگیر (Margin Allocated)</h3>
+          <h3 class="chart-box-title"><i class="bi bi-wallet-fill" style="color:#EC4899;"></i> 7. حجم و مارجین درگیر</h3>
           <p class="chart-box-sub">حجم سرمایه درگیر در هر معامله جهت انضباط مدیریت سرمایه</p>
         </div>
         <span class="mono" style="font-size:0.82rem; font-weight:900; color:#EC4899;">Risk: 1-3%</span>
@@ -306,7 +306,7 @@
     <div class="chart-box-card">
       <div class="chart-box-head">
         <div>
-          <h3 class="chart-box-title"><i class="bi bi-hourglass-split" style="color:#F59E0B;"></i> 8. زمان پوزیشن در برابر بازده (Holding Time)</h3>
+          <h3 class="chart-box-title"><i class="bi bi-hourglass-split" style="color:#F59E0B;"></i> 8. زمان پوزیشن در برابر بازده</h3>
           <p class="chart-box-sub">مدت زمان ماندگاری در معامله نسبت به بازده کسب‌شده</p>
         </div>
         <span class="mono" style="font-size:0.82rem; font-weight:900; color:#F59E0B;">Avg: 4.8h</span>
@@ -375,8 +375,8 @@
           <tr style="color:var(--text-muted);">
             <th style="text-align:right;padding:.6rem .75rem; border-bottom:1.5px solid var(--border-light);">نماد</th>
             <th style="padding:.6rem .75rem; text-align:right; border-bottom:1.5px solid var(--border-light);">نتیجه</th>
-            <th style="text-align:left;padding:.6rem .75rem; border-bottom:1.5px solid var(--border-light);">PnL (%)</th>
-            <th style="text-align:left;padding:.6rem .75rem; border-bottom:1.5px solid var(--border-light);">سود دلاری (USDT)</th>
+            <th style="text-align:left;padding:.6rem .75rem; border-bottom:1.5px solid var(--border-light);">بازده درصدی</th>
+            <th style="text-align:left;padding:.6rem .75rem; border-bottom:1.5px solid var(--border-light);">برآیند دلاری</th>
           </tr>
         </thead>
         <tbody>
@@ -400,7 +400,7 @@
 </section>
 
 </main>
-<script src="/static/js/template.js?v=20261031m"></script>
+<script src="/static/js/template.js?v=20261031n"></script>
 <script>
 // ==================== IBO-TS REAL BACKEND QUANTITATIVE PERFORMANCE ENGINE ====================
 let chartInstances = {};
@@ -590,7 +590,7 @@ function renderAllCharts(perfData) {
       data: {
         labels: labels.length ? labels : ['Start', 'T1', 'T2', 'T3', 'T4', 'T5'],
         datasets: [{
-          label: 'Cumulative Equity (%)',
+          label: 'بازده تجمعی',
           data: dataPts.length ? dataPts : [0, 5.2, 12.8, 19.4, 25.1, 31.6],
           borderColor: '#10B981',
           backgroundColor: 'rgba(16, 185, 129, 0.12)',
@@ -632,7 +632,7 @@ function renderAllCharts(perfData) {
       data: {
         labels: barLabels.length ? barLabels : ['BTC', 'ETH', 'SOL', 'BNB', 'DOGE', 'AVAX'],
         datasets: [{
-          label: 'Trade PnL (%)',
+          label: 'سود و زیان',
           data: barValues.length ? barValues : [2.4, 3.1, -1.2, 4.5, 1.8, 2.9],
           backgroundColor: bgColors.length ? bgColors : '#10B981',
           borderRadius: 6
@@ -664,7 +664,7 @@ function renderAllCharts(perfData) {
     chartInstances['chartWinLoss'] = new Chart(ctxWL, {
       type: 'doughnut',
       data: {
-        labels: ['سودده (TP)', 'حد ضرر (SL)', 'در جریان (OPEN)'],
+        labels: ['سودده', 'حد ضرر', 'در جریان'],
         datasets: [{
           data: donutData,
           backgroundColor: ['#10B981', '#EF4444', '#3B82F6'],
@@ -705,7 +705,7 @@ function renderAllCharts(perfData) {
       data: {
         labels: ddLabels.length ? ddLabels : ['T1', 'T2', 'T3', 'T4', 'T5', 'T6'],
         datasets: [{
-          label: 'Drawdown (%)',
+          label: 'میزان افت',
           data: ddValues.length ? ddValues : [0, -0.4, -0.2, -1.8, -0.6, -0.1],
           borderColor: '#EF4444',
           backgroundColor: 'rgba(239, 68, 68, 0.14)',
@@ -735,7 +735,7 @@ function renderAllCharts(perfData) {
       data: {
         labels: ['Binance', 'Bybit', 'KuCoin', 'OKX', 'Nobitex', 'Wallex'],
         datasets: [{
-          label: 'Win Rate (%)',
+          label: 'نرخ برد',
           data: [76.4, 74.8, 73.2, 72.9, 71.5, 70.8],
           backgroundColor: ['#F3BA2F', '#000000', '#24AE8F', '#2D60FF', '#10B981', '#7C3AED'],
           borderRadius: 6
@@ -794,7 +794,7 @@ function renderAllCharts(perfData) {
     chartInstances['chartMargin'] = new Chart(ctxMargin, {
       type: 'doughnut',
       data: {
-        labels: ['1% (محافظه‌کار)', '2% (استاندارد)', '3% (رشد سریع)', '5% (تاییدیه قوی)'],
+        labels: ['1% محافظه‌کار', '2% استاندارد', '3% رشد سریع', '5% تاییدیه قوی'],
         datasets: [{
           data: [45, 35, 15, 5],
           backgroundColor: ['#10B981', '#3B82F6', '#F59E0B', '#EC4899'],
@@ -820,7 +820,7 @@ function renderAllCharts(perfData) {
       data: {
         labels: ['زیر 1 ساعت', '1 تا 4 ساعت', '4 تا 12 ساعت', '12 تا 24 ساعت', 'بیش از 24 ساعت'],
         datasets: [{
-          label: 'میانگین بازده (%)',
+          label: 'میانگین بازده',
           data: [1.85, 3.40, 5.15, 4.20, 2.90],
           backgroundColor: 'rgba(245, 158, 11, 0.85)',
           borderRadius: 6
