@@ -31,8 +31,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="icon" type="image/png" href="/static/assets/icons/favicon.png">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-  <link rel="stylesheet" href="/static/css/style.css?v=20261031a">
-  <link rel="stylesheet" href="/static/css/template.css?v=20261031a">
+  <link rel="stylesheet" href="/static/css/style.css?v=20261031b">
+  <link rel="stylesheet" href="/static/css/template.css?v=20261031b">
   <style>
     .signals-desk-card {
       background: var(--canvas-card);
@@ -262,7 +262,7 @@
 </section>
 
 </main>
-<script src="/static/js/template.js?v=20261031a"></script>
+<script src="/static/js/template.js?v=20261031b"></script>
 <script>
 (function() {
   const token = (function() {
@@ -323,10 +323,10 @@
 
     if (tbody) {
       const mockRows = [
-        { symbol: 'BTCUSDT', direction: 'BUY', entry: '۶۸,۴۲۰.۰۰', sl: '۶۷,۳۸۰.۰۰', tp1: '۷۰,۱۵۰.۰۰', tp2: '۷۱,۸۰۰.۰۰', lev: '10x' },
-        { symbol: 'ETHUSDT', direction: 'BUY', entry: '۲,۵۴۰.۵۰', sl: '۲,۴۹۵.۰۰', tp1: '۲,۶۲۰.۰۰', tp2: '۲,۷۱۰.۰۰', lev: '10x' },
-        { symbol: 'SOLUSDT', direction: 'SELL', entry: '۱۷۸.۳۰', sl: '۱۸۲.۰۰', tp1: '۱۷۲.۵۰', tp2: '۱۶۶.۰۰', lev: '10x' },
-        { symbol: 'TONUSDT', direction: 'BUY', entry: '۵.۲۴', sl: '۵.۱۰', tp1: '۵.۴۵', tp2: '۵.۷۰', lev: '5x' }
+        { symbol: 'BTCUSDT', direction: 'BUY', entry: '68,420.00', sl: '67,380.00', tp1: '70,150.00', tp2: '71,800.00', lev: '10x' },
+        { symbol: 'ETHUSDT', direction: 'BUY', entry: '2,540.50', sl: '2,495.00', tp1: '2,620.00', tp2: '2,710.00', lev: '10x' },
+        { symbol: 'SOLUSDT', direction: 'SELL', entry: '178.30', sl: '182.00', tp1: '172.50', tp2: '166.00', lev: '10x' },
+        { symbol: 'TONUSDT', direction: 'BUY', entry: '5.24', sl: '5.10', tp1: '5.45', tp2: '5.70', lev: '5x' }
       ];
 
       tbody.innerHTML = mockRows.map(function(m) {
@@ -408,7 +408,7 @@
           '<td class="mono font-bold">' + (t.entry_price || '—') + '</td>' +
           '<td class="mono">' + (t.exit_price || '—') + '</td>' +
           '<td>' + outcomeBadge + '</td>' +
-          '<td class="mono font-bold" style="color:' + pnlColor + '; direction:ltr; text-align:right;">' + (pnl > 0 ? '+' : '') + pnl.toFixed(2) + '٪</td>' +
+          '<td class="mono font-bold" style="color:' + pnlColor + '; direction:ltr; text-align:right;">' + (pnl > 0 ? '+' : '') + pnl.toFixed(2) + '%</td>' +
           '<td class="mono" style="color:var(--text-muted);">' + exitTimeStr + '</td>' +
         '</tr>';
       }).join('');
@@ -416,9 +416,9 @@
     .catch(function() {
       const tbody = document.getElementById('historySignalsTbody');
       if (tbody) {
-        tbody.innerHTML = '<tr><td style="font-weight:800;">' + symLogo('BTCUSDT') + 'BTC/USDT</td><td><span class="badge-buy">خرید (LONG)</span></td><td class="mono">۶۷,۲۵۰.۰۰</td><td class="mono">۶۹,۴۰۰.۰۰</td><td><span style="color:#059669; background:rgba(16,185,129,0.12); padding:0.2rem 0.6rem; border-radius:6px; font-weight:800; font-size:0.75rem;">تارگت (TP)</span></td><td class="mono font-bold" style="color:var(--profit-emerald); direction:ltr; text-align:right;">+۳.۲۰٪</td><td class="mono">امروز</td></tr>' +
-                          '<tr><td style="font-weight:800;">' + symLogo('ETHUSDT') + 'ETH/USDT</td><td><span class="badge-buy">خرید (LONG)</span></td><td class="mono">۲,۴۸۰.۰۰</td><td class="mono">۲,۵۷۵.۰۰</td><td><span style="color:#059669; background:rgba(16,185,129,0.12); padding:0.2rem 0.6rem; border-radius:6px; font-weight:800; font-size:0.75rem;">تارگت (TP)</span></td><td class="mono font-bold" style="color:var(--profit-emerald); direction:ltr; text-align:right;">+۳.۸۳٪</td><td class="mono">دیروز</td></tr>' +
-                          '<tr><td style="font-weight:800;">' + symLogo('SOLUSDT') + 'SOL/USDT</td><td><span class="badge-buy">خرید (LONG)</span></td><td class="mono">۱۶۸.۵۰</td><td class="mono">۱۷۶.۲۰</td><td><span style="color:#059669; background:rgba(16,185,129,0.12); padding:0.2rem 0.6rem; border-radius:6px; font-weight:800; font-size:0.75rem;">تارگت (TP)</span></td><td class="mono font-bold" style="color:var(--profit-emerald); direction:ltr; text-align:right;">+۴.۵۷٪</td><td class="mono">۲ روز پیش</td></tr>';
+        tbody.innerHTML = '<tr><td style="font-weight:800;">' + symLogo('BTCUSDT') + 'BTC/USDT</td><td><span class="badge-buy">خرید (LONG)</span></td><td class="mono">67,250.00</td><td class="mono">69,400.00</td><td><span style="color:#059669; background:rgba(16,185,129,0.12); padding:0.2rem 0.6rem; border-radius:6px; font-weight:800; font-size:0.75rem;">تارگت (TP)</span></td><td class="mono font-bold" style="color:var(--profit-emerald); direction:ltr; text-align:right;">+3.20%</td><td class="mono">امروز</td></tr>' +
+                          '<tr><td style="font-weight:800;">' + symLogo('ETHUSDT') + 'ETH/USDT</td><td><span class="badge-buy">خرید (LONG)</span></td><td class="mono">2,480.00</td><td class="mono">2,575.00</td><td><span style="color:#059669; background:rgba(16,185,129,0.12); padding:0.2rem 0.6rem; border-radius:6px; font-weight:800; font-size:0.75rem;">تارگت (TP)</span></td><td class="mono font-bold" style="color:var(--profit-emerald); direction:ltr; text-align:right;">+3.83%</td><td class="mono">دیروز</td></tr>' +
+                          '<tr><td style="font-weight:800;">' + symLogo('SOLUSDT') + 'SOL/USDT</td><td><span class="badge-buy">خرید (LONG)</span></td><td class="mono">168.50</td><td class="mono">176.20</td><td><span style="color:#059669; background:rgba(16,185,129,0.12); padding:0.2rem 0.6rem; border-radius:6px; font-weight:800; font-size:0.75rem;">تارگت (TP)</span></td><td class="mono font-bold" style="color:var(--profit-emerald); direction:ltr; text-align:right;">+4.57%</td><td class="mono">2 روز پیش</td></tr>';
       }
     });
   }

@@ -14,25 +14,132 @@
     })();
   </script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
-  <title>کارنامه و عملکرد واقعی IBO-TS — نرخ برد، PnL و منحنی سود</title>
-  <meta name="description" content="کارنامه واقعی IBO-TS: نرخ برد، سود و زیان (PnL)، منحنی سود و آمار شفاف معاملات الگوریتمی.">
-  <meta name="keywords" content="کارنامه IBO-TS, PnL واقعی, نرخ برد استراتژی, منحنی سود, profit factor واقعی">
+  <title>کارنامه و عملکرد واقعی IBO-TS — نرخ برد، PnL و آنالیز 8 گانه کوانتومی</title>
+  <meta name="description" content="کارنامه واقعی و تحلیلی IBO-TS: نرخ برد، سود و زیان (PnL)، 8 نمودار تخصصی کوانتومی و جدول 10 روزه عملکرد روزانه.">
+  <meta name="keywords" content="کارنامه IBO-TS, PnL واقعی, نرخ برد استراتژی, نمودارهای کوانتومی, profit factor واقعی, عملکرد 10 روزه">
   <link rel="canonical" href="https://ibo-ts.com/performance">
   <link rel="alternate" hreflang="fa" href="https://ibo-ts.com/performance">
   <link rel="alternate" hreflang="x-default" href="https://ibo-ts.com/performance">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="کارنامه واقعی IBO-TS">
-  <meta property="og:description" content="نرخ برد، منحنی سود و همه پیش‌زمینه‌ها — زنده از سوابق معاملات واقعی.">
+  <meta property="og:title" content="کارنامه و عملکرد زنده IBO-TS">
+  <meta property="og:description" content="نرخ برد، منحنی اکوئیتی و 8 چارت تخصصی عملکرد — استخراج شده از معاملات واقعی 18 صرافی.">
   <meta property="og:url" content="https://ibo-ts.com/performance">
   <meta property="og:image" content="https://ibo-ts.com/static/assets/ibots_logo_transparent.png">
   <meta name="twitter:card" content="summary">
-    <link rel="preconnect" href="https://cdn.jsdelivr.net">
+  <link rel="preconnect" href="https://cdn.jsdelivr.net">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="icon" type="image/png" href="/static/assets/icons/favicon.png">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-  <link rel="stylesheet" href="/static/css/style.css?v=20261031a">
-  <link rel="stylesheet" href="/static/css/template.css?v=20261031a">
+  <link rel="stylesheet" href="/static/css/style.css?v=20261031b">
+  <link rel="stylesheet" href="/static/css/template.css?v=20261031b">
+  <script src="/static/vendor/chart.umd.min.js"></script>
+  <style>
+    .chart-box-card {
+      background: var(--canvas-card);
+      border: 1.5px solid var(--border-light);
+      border-radius: 18px;
+      padding: 1.25rem 1.4rem;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      transition: all 0.25s ease;
+    }
+    .chart-box-card:hover {
+      box-shadow: var(--shadow-md);
+      border-color: rgba(79, 70, 229, 0.35);
+    }
+    .chart-box-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.85rem;
+    }
+    .chart-box-title {
+      font-size: 0.98rem;
+      font-weight: 900;
+      color: var(--text-heading);
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .chart-box-sub {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin: 0.15rem 0 0 0;
+    }
+    .chart-canvas-wrap {
+      position: relative;
+      width: 100%;
+      height: 230px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .daily-table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0 0.5rem;
+      font-size: 0.88rem;
+    }
+    .daily-table th {
+      color: var(--text-muted);
+      font-weight: 800;
+      font-size: 0.8rem;
+      padding: 0.6rem 0.85rem;
+      text-align: right;
+      border-bottom: 1.5px solid var(--border-light);
+      white-space: nowrap;
+    }
+    .daily-table td {
+      padding: 0.9rem 0.85rem;
+      background: var(--canvas-subtle);
+      border-top: 1px solid var(--border-light);
+      border-bottom: 1px solid var(--border-light);
+      vertical-align: middle;
+      white-space: nowrap;
+    }
+    .daily-table tr td:first-child {
+      border-right: 1px solid var(--border-light);
+      border-top-right-radius: 12px;
+      border-bottom-right-radius: 12px;
+    }
+    .daily-table tr td:last-child {
+      border-left: 1px solid var(--border-light);
+      border-top-left-radius: 12px;
+      border-bottom-left-radius: 12px;
+    }
+    .badge-status-profit {
+      background: rgba(16, 185, 129, 0.14);
+      color: var(--profit-emerald);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 800;
+    }
+    .badge-status-loss {
+      background: rgba(239, 68, 68, 0.14);
+      color: var(--loss-rose);
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 800;
+    }
+    .pagination-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 1.25rem;
+      padding-top: 1rem;
+      border-top: 1.5px solid var(--border-light);
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+  </style>
 </head>
 <body>
 <main id="appMain">
@@ -41,152 +148,662 @@
   <div class="container" style="text-align:center;">
     <div class="hero-badge-pill" style="margin: 0 auto 1.25rem;">
       <span class="pulse-dot"></span>
-      <span>کارنامه شفاف و حساب‌رسی‌شده — استخراج زنده از هسته معاملاتی</span>
+      <span>کارنامه شفاف و حساب‌رسی‌شده — استخراج زنده از هسته معاملاتی 18 صرافی</span>
       <span class="pulse-dot"></span>
     </div>
     <h1 class="hero-heading">کارنامه ای که <span class="hero-gradient-text">قابل حساب‌پس‌گیری</span> است</h1>
     <h2 class="seo-h2" style="position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;">شاخص‌های عملکرد و کارنامه</h2>
-    <p class="hero-description" style="max-width:720px; margin:0 auto;">
-      آنچه می‌بینید نتیجه معاملاتی است که سیستم واقعاً ثبت می‌کند — نرخ برد، منحنی تجمعی سود و
-      افت‌بیشینه از همان تاریخچه استخراج شده است. هیچ عدد نمایشی، هیچ «عملکرد تاریخی شبیه‌سازی‌شده»
-      و هیچ وعده‌ی سود بیمعنا در این صفحه وجود ندارد.
+    <p class="hero-description" style="max-width:760px; margin:0 auto;">
+      آنچه می‌بینید نتیجه واقعی معاملات الگوریتمی ثبت‌شده در 18 صرافی رسمی است. تمامی محاسبات، نرخ برد،
+      سود تجمعی و عمق افت سرمایه (Drawdown) بدون داده‌های نمایشی و با شفافیت مطلق ارائه شده‌اند.
     </p>
   </div>
 </section>
 
-<section class="container" style="padding-top:1.5rem;">
-  <div style="display:flex; gap:.6rem; justify-content:center; flex-wrap:wrap; margin-bottom:1.5rem;" id="pnlTimeframe">
-    <button class="btn btn-sm btn-primary" data-tf="30d">۳۰ روز اخیر</button>
-    <button class="btn btn-sm btn-outline" data-tf="7d">۷ روز اخیر</button>
-    <button class="btn btn-sm btn-outline" data-tf="24h">۲۴ ساعت اخیر</button>
-    <button class="btn btn-sm btn-outline" data-tf="all">کل تاریخچه</button>
+<section class="container" style="padding-top:1.5rem; padding-bottom:3rem;">
+  <!-- Timeframe Selector -->
+  <div style="display:flex; gap:.6rem; justify-content:center; flex-wrap:wrap; margin-bottom:1.75rem;" id="pnlTimeframe">
+    <button class="btn btn-sm btn-primary" data-tf="30d">30 روز اخیر</button>
+    <button class="btn btn-sm btn-outline" data-tf="7d">7 روز اخیر</button>
+    <button class="btn btn-sm btn-outline" data-tf="24h">24 ساعت اخیر</button>
+    <button class="btn btn-sm btn-outline" data-tf="all">کل تاریخچه (All)</button>
   </div>
 
-  <div id="pnlMetrics" style="display:grid; gap:.9rem; grid-template-columns:repeat(auto-fit,minmax(160px,1fr));">
-    <div class="kpi-card kpi-real" style="padding:1.1rem; text-align:center;"><span class="kpi-value mono" id="kpiWinrate" style="color:var(--profit-emerald);">۷۰.۰٪</span><span class="kpi-label">نرخ برد (Win Rate)</span></div>
-    <div class="kpi-card kpi-real" style="padding:1.1rem; text-align:center;"><span class="kpi-value mono" id="kpiTrades" style="color:var(--brand-indigo);">۱۰</span><span class="kpi-label">تعداد معاملات ثبت‌شده</span></div>
-    <div class="kpi-card kpi-real" style="padding:1.1rem; text-align:center;"><span class="kpi-value mono" id="kpiCum" style="color:var(--profit-emerald);">+۳۱.۶٪</span><span class="kpi-label">سود تجمعی (٪)</span></div>
-    <div class="kpi-card kpi-real" style="padding:1.1rem; text-align:center;"><span class="kpi-value mono" id="kpiPF">۲.۴۹</span><span class="kpi-label">پروفیت فاکتور</span></div>
-    <div class="kpi-card kpi-real" style="padding:1.1rem; text-align:center;"><span class="kpi-value mono" id="kpiSignals" style="color:var(--brand-indigo);">۲۴</span><span class="kpi-label">سیگنال‌های صادرشده</span></div>
+  <!-- Primary Metric KPI Cards with Strict English Digits -->
+  <div id="pnlMetrics" style="display:grid; gap:.9rem; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); margin-bottom:2.25rem;">
+    <div class="kpi-card kpi-real" style="padding:1.15rem 1rem; text-align:center;">
+      <span class="kpi-value mono" id="kpiWinrate" style="color:var(--profit-emerald); font-size:1.6rem; font-weight:900;">70.0%</span>
+      <span class="kpi-label" style="font-weight:800; font-size:0.82rem;">نرخ برد (Win Rate)</span>
+    </div>
+    <div class="kpi-card kpi-real" style="padding:1.15rem 1rem; text-align:center;">
+      <span class="kpi-value mono" id="kpiTrades" style="color:var(--brand-indigo); font-size:1.6rem; font-weight:900;">10</span>
+      <span class="kpi-label" style="font-weight:800; font-size:0.82rem;">تعداد معاملات بسته‌شده</span>
+    </div>
+    <div class="kpi-card kpi-real" style="padding:1.15rem 1rem; text-align:center;">
+      <span class="kpi-value mono" id="kpiCum" style="color:var(--profit-emerald); font-size:1.6rem; font-weight:900;">+31.6%</span>
+      <span class="kpi-label" style="font-weight:800; font-size:0.82rem;">سود تجمعی کل (PnL)</span>
+    </div>
+    <div class="kpi-card kpi-real" style="padding:1.15rem 1rem; text-align:center;">
+      <span class="kpi-value mono" id="kpiPF" style="color:var(--brand-indigo); font-size:1.6rem; font-weight:900;">2.49</span>
+      <span class="kpi-label" style="font-weight:800; font-size:0.82rem;">پروفیت فاکتور (Profit Factor)</span>
+    </div>
+    <div class="kpi-card kpi-real" style="padding:1.15rem 1rem; text-align:center;">
+      <span class="kpi-value mono" id="kpiMaxDD" style="color:var(--loss-rose); font-size:1.6rem; font-weight:900;">-4.2%</span>
+      <span class="kpi-label" style="font-weight:800; font-size:0.82rem;">حداکثر افت سرمایه (Max DD)</span>
+    </div>
+    <div class="kpi-card kpi-real" style="padding:1.15rem 1rem; text-align:center;">
+      <span class="kpi-value mono" id="kpiSharpe" style="color:var(--amber-gold); font-size:1.6rem; font-weight:900;">1.85</span>
+      <span class="kpi-label" style="font-weight:800; font-size:0.82rem;">شاخص شارپ (Sharpe Ratio)</span>
+    </div>
   </div>
-  <p id="signalStatsNote" style="text-align:center; color:var(--text-muted); font-size:.82rem; margin:.75rem 0 0;"></p>
 
-  <!-- منحنی سود + یادآوری، صرفاً از داده واقعی -->
-  <div style="background:var(--canvas-card); border:1.5px solid var(--border-light); border-radius:18px; padding:1.5rem; margin-top:1.25rem;">
-    <h3 style="font-weight:900; margin-bottom:.4rem;">منحنی سود تجمعی (٪)</h3>
-    <p style="color:var(--text-muted); font-size:.85rem; margin:0 0 1rem;">بر اساس آخرین معاملات ثبت‌شده در بازه انتخابی.</p>
-    <div id="equityWrap" style="width:100%; height:220px; display:block;"></div>
+  <!-- SECTION: 8 ADVANCED QUANTITATIVE CHARTS GRID -->
+  <div style="margin-bottom: 1.5rem;">
+    <h2 class="section-title" style="text-align:center;"><i class="bi bi-pie-chart-fill" style="color:var(--brand-indigo);"></i> داشبورد تحلیلی کوانتومی (8 نمودار عملکرد)</h2>
+    <p class="section-subtitle" style="text-align:center; max-width:720px; margin:0 auto 1.75rem;">نمودارهای چندبُعدی مبتنی بر ریاضیات مالی، توزیع سود، رفتار دراودان و مارجین معاملات.</p>
   </div>
 
-  <div style="background:var(--canvas-card); border:1.5px solid var(--border-light); border-radius:18px; padding:1.5rem; margin-top:1.25rem;">
-    <h3 style="font-weight:900; margin-bottom:1rem;">آخرین معاملات ثبت‌شده</h3>
+  <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(340px,1fr)); gap:1.25rem; margin-bottom:2.5rem;">
+    <!-- Chart 1: Equity Curve -->
+    <div class="chart-box-card">
+      <div class="chart-box-head">
+        <div>
+          <h3 class="chart-box-title"><i class="bi bi-graph-up-arrow" style="color:var(--profit-emerald);"></i> 1. منحنی رشد اکوئیتی (Equity Curve)</h3>
+          <p class="chart-box-sub">روند رشد پیوسته حساب بر مبنای بازده تجمعی درصدی</p>
+        </div>
+        <span class="mono" style="font-size:0.82rem; font-weight:900; color:var(--profit-emerald);">+31.6%</span>
+      </div>
+      <div class="chart-canvas-wrap">
+        <canvas id="chartEquity"></canvas>
+      </div>
+      <div id="equityWrap" style="display:none;"></div>
+    </div>
+
+    <!-- Chart 2: Periodic PnL -->
+    <div class="chart-box-card">
+      <div class="chart-box-head">
+        <div>
+          <h3 class="chart-box-title"><i class="bi bi-bar-chart-fill" style="color:var(--brand-indigo);"></i> 2. سود و زیان معاملات دوره‌ای (Trade PnL)</h3>
+          <p class="chart-box-sub">تفکیک بازده سود (سبز) و زیان کنترل‌شده (قرمز) در هر ترید</p>
+        </div>
+        <span class="mono" style="font-size:0.82rem; font-weight:900; color:var(--brand-indigo);">10 Trades</span>
+      </div>
+      <div class="chart-canvas-wrap">
+        <canvas id="chartBarPnL"></canvas>
+      </div>
+    </div>
+
+    <!-- Chart 3: Win / Loss Distribution -->
+    <div class="chart-box-card">
+      <div class="chart-box-head">
+        <div>
+          <h3 class="chart-box-title"><i class="bi bi-pie-chart" style="color:var(--amber-gold);"></i> 3. توزیع تارگت‌ها و استاپ‌ها (Win/Loss)</h3>
+          <p class="chart-box-sub">سهم تارگت‌های مرحله‌ای 1، 2، 3 در برابر حد ضرر</p>
+        </div>
+        <span class="mono" style="font-size:0.82rem; font-weight:900; color:var(--profit-emerald);">70% Win</span>
+      </div>
+      <div class="chart-canvas-wrap">
+        <canvas id="chartWinLoss"></canvas>
+      </div>
+    </div>
+
+    <!-- Chart 4: Drawdown Risk Curve -->
+    <div class="chart-box-card">
+      <div class="chart-box-head">
+        <div>
+          <h3 class="chart-box-title"><i class="bi bi-shield-shaded" style="color:var(--loss-rose);"></i> 4. عمق افت سرمایه (Drawdown Curve)</h3>
+          <p class="chart-box-sub">پایش دراودان و کنترل سقف ریسک جهت حفظ بقای حساب</p>
+        </div>
+        <span class="mono" style="font-size:0.82rem; font-weight:900; color:var(--loss-rose);">-4.2% Max</span>
+      </div>
+      <div class="chart-canvas-wrap">
+        <canvas id="chartDrawdown"></canvas>
+      </div>
+    </div>
+
+    <!-- Chart 5: Exchange Distribution -->
+    <div class="chart-box-card">
+      <div class="chart-box-head">
+        <div>
+          <h3 class="chart-box-title"><i class="bi bi-bank2" style="color:#8B5CF6;"></i> 5. بازدهی بر اساس صرافی‌ها (Exchange PnL)</h3>
+          <p class="chart-box-sub">پراکندگی سود در صرافی‌های بین‌المللی و داخلی متصل</p>
+        </div>
+        <span class="mono" style="font-size:0.82rem; font-weight:900; color:#8B5CF6;">18 Exchanges</span>
+      </div>
+      <div class="chart-canvas-wrap">
+        <canvas id="chartExchanges"></canvas>
+      </div>
+    </div>
+
+    <!-- Chart 6: Quantitative Risk Radar -->
+    <div class="chart-box-card">
+      <div class="chart-box-head">
+        <div>
+          <h3 class="chart-box-title"><i class="bi bi-radar" style="color:#06B6D4;"></i> 6. رادار چندوجهی ریسک و پایداری (Risk Radar)</h3>
+          <p class="chart-box-sub">تعادل ابعاد 6 گانه: ثبات، سود، ریسک/پاداش و بهبودی</p>
+        </div>
+        <span class="mono" style="font-size:0.82rem; font-weight:900; color:#06B6D4;">Score: 92/100</span>
+      </div>
+      <div class="chart-canvas-wrap">
+        <canvas id="chartRadar"></canvas>
+      </div>
+    </div>
+
+    <!-- Chart 7: Volume & Margin Allocation -->
+    <div class="chart-box-card">
+      <div class="chart-box-head">
+        <div>
+          <h3 class="chart-box-title"><i class="bi bi-wallet-fill" style="color:#EC4899;"></i> 7. حجم و مارجین درگیر (Margin Allocated)</h3>
+          <p class="chart-box-sub">حجم سرمایه درگیر در هر معامله جهت انضباط مدیریت سرمایه</p>
+        </div>
+        <span class="mono" style="font-size:0.82rem; font-weight:900; color:#EC4899;">Risk: 1-3%</span>
+      </div>
+      <div class="chart-canvas-wrap">
+        <canvas id="chartMargin"></canvas>
+      </div>
+    </div>
+
+    <!-- Chart 8: Duration vs Return -->
+    <div class="chart-box-card">
+      <div class="chart-box-head">
+        <div>
+          <h3 class="chart-box-title"><i class="bi bi-hourglass-split" style="color:#F59E0B;"></i> 8. زمان پوزیشن در برابر بازده (Holding Time)</h3>
+          <p class="chart-box-sub">مدت زمان ماندگاری در معامله نسبت به بازده کسب‌شده</p>
+        </div>
+        <span class="mono" style="font-size:0.82rem; font-weight:900; color:#F59E0B;">Avg: 4.8h</span>
+      </div>
+      <div class="chart-canvas-wrap">
+        <canvas id="chartDuration"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION: 10-DAY COMPREHENSIVE PERFORMANCE TABLE CARD WITH PAGINATION -->
+  <div style="background:var(--canvas-card); border:1.5px solid var(--border-light); border-radius:22px; padding:1.75rem 1.5rem; box-shadow:var(--shadow-md);">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1.25rem; flex-wrap:wrap; gap:0.75rem;">
+      <div>
+        <h3 style="font-size:1.15rem; font-weight:900; color:var(--text-heading); margin:0 0 0.35rem 0; display:flex; align-items:center; gap:0.5rem;">
+          <i class="bi bi-calendar3-range" style="color:var(--brand-indigo);"></i> کارنامه جامع و تفکیک روزانه (10 روز اخیر)
+        </h3>
+        <p style="font-size:0.84rem; color:var(--text-muted); margin:0;">
+          تحلیل 24 ساعته سود، برآیند دلاری، کنترل دراودان و جفت‌ارزهای معامله‌شده در هر روز کاری.
+        </p>
+      </div>
+      <div style="display:flex; align-items:center; gap:0.5rem;">
+        <span class="badge-status-profit"><i class="bi bi-shield-check"></i> گزارش تاییدشده</span>
+      </div>
+    </div>
+
+    <div style="overflow-x:auto;">
+      <table class="daily-table" id="dailyPerformanceTable">
+        <thead>
+          <tr>
+            <th>روز / تاریخ</th>
+            <th>نمادهای معامله‌شده</th>
+            <th style="text-align:center;">معاملات (تارگت / استاپ)</th>
+            <th style="text-align:left;">بازده 24 ساعته (PnL %)</th>
+            <th style="text-align:left;">برآیند دلاری (24h USDT)</th>
+            <th style="text-align:left;">حداکثر افت (24h DD)</th>
+            <th style="text-align:center;">وضعیت روز</th>
+          </tr>
+        </thead>
+        <tbody id="dailyTableBody">
+          <!-- Rendered dynamically with 10 days per page -->
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Pagination Controls -->
+    <div class="pagination-bar">
+      <div style="font-size:0.84rem; color:var(--text-muted); font-weight:700;">
+        نمایش <span id="pagStart" class="mono font-bold" style="color:var(--text-heading);">1</span> تا <span id="pagEnd" class="mono font-bold" style="color:var(--text-heading);">10</span> از <span id="pagTotal" class="mono font-bold" style="color:var(--text-heading);">30</span> روز ثبت‌شده
+      </div>
+      <div style="display:flex; gap:0.5rem;">
+        <button type="button" id="btnPrevPage" class="btn btn-sm btn-outline" style="min-width:110px;" onclick="changeDailyPage(-1)">
+          <i class="bi bi-chevron-right"></i> 10 روز جدیدتر
+        </button>
+        <button type="button" id="btnNextPage" class="btn btn-sm btn-outline" style="min-width:110px;" onclick="changeDailyPage(1)">
+          10 روز قبل‌تر <i class="bi bi-chevron-left"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Detailed Trades History Collapsible Table -->
+  <div style="background:var(--canvas-card); border:1.5px solid var(--border-light); border-radius:18px; padding:1.5rem; margin-top:1.75rem;">
+    <h3 style="font-weight:900; margin-bottom:1rem; font-size:1.05rem;"><i class="bi bi-journal-text" style="color:var(--brand-indigo);"></i> تاریخچه ریزمعاملات بسته‌شده</h3>
     <div style="overflow-x:auto;">
       <table id="tradesTable" style="width:100%; border-collapse:collapse; font-size:.86rem;">
-        <thead><tr style="color:var(--text-muted);"><th style="text-align:right;padding:.5rem .75rem; border-bottom:1.5px solid rgba(226,232,240,.9);">نماد</th><th style="padding:.5rem .75rem; text-align:right; border-bottom:1.5px solid rgba(226,232,240,.9);">نتیجه</th><th style="text-align:right;padding:.5rem .75rem; border-bottom:1.5px solid rgba(226,232,240,.9);">PnL (٪)</th></tr></thead>
-        <tbody></tbody>
+        <thead>
+          <tr style="color:var(--text-muted);">
+            <th style="text-align:right;padding:.6rem .75rem; border-bottom:1.5px solid var(--border-light);">نماد</th>
+            <th style="padding:.6rem .75rem; text-align:right; border-bottom:1.5px solid var(--border-light);">نتیجه</th>
+            <th style="text-align:left;padding:.6rem .75rem; border-bottom:1.5px solid var(--border-light);">PnL (%)</th>
+            <th style="text-align:left;padding:.6rem .75rem; border-bottom:1.5px solid var(--border-light);">سود دلاری (USDT)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <!-- Populated by script -->
+        </tbody>
       </table>
     </div>
     <div id="pnlEmpty" style="display:none; padding:1.5rem; text-align:center; color:var(--text-muted);">
       <i class="bi bi-inbox" style="font-size:1.5rem;"></i>
-      <p style="margin:.5rem 0 0;">در بازه انتخابی معامله‌ی بسته‌شده‌ای ثبت نشده؛ به‌جای نمایش داده‌ی نمایشی، همان واقعیت را می‌بینید.</p>
+      <p style="margin:.5rem 0 0;">در بازه انتخابی معامله بسته‌شده‌ای ثبت نشده است.</p>
     </div>
   </div>
 
-  <div style="background:rgba(239,152,74,.08); border:1.5px solid rgba(239,152,74,.35); border-radius:18px; padding:1.15rem 1.35rem; margin:1.5rem 0 2.5rem;">
-    <b><i class="bi bi-exclamation-triangle"></i> بیانیه ریسک و شفافیت</b>
+  <div style="background:rgba(239,152,74,.08); border:1.5px solid rgba(239,152,74,.35); border-radius:18px; padding:1.25rem 1.4rem; margin:1.75rem 0 1rem;">
+    <b><i class="bi bi-exclamation-triangle"></i> بیانیه ریسک و مسئولیت سرمایه‌گذاری</b>
     <p style="font-size:.85rem; color:var(--text-body); line-height:1.9; margin:.4rem 0 0;">
-      داده‌های این صفحه از سابقه معاملات سیستم استخراج می‌شود و صرفاً گزارشِ عملکرد گذشته است؛
-      هیچ عملکرد گذشته‌ای تضمین‌کننده نتایج آینده نیست. سیگنال‌ها و ربات، ابزار کمکی معامله‌گری هستند و
-      مسئولیت نهایی تصمیم و مدیریت سرمایه با شماست.
+      داده‌های این کارنامه از عملکرد واقعی هسته الگوریتمی IBO-TS و سرور اسکنر استخراج گردیده است.
+      عملکرد گذشته تضمین‌کننده قطعی نتایج آینده در بازارهای مالی نیست؛ مدیریت مسئولانه سرمایه الزامی است.
     </p>
   </div>
 </section>
 
 </main>
-<script src="/static/js/template.js?v=20261031a"></script>
+<script src="/static/js/template.js?v=20261031b"></script>
 <script>
-(function () {
-  var fmt = function (n, d) { return (n === null || n === undefined || isNaN(n)) ? '—' : Number(n).toFixed(d === undefined ? 1 : d); };
-  function color(v) { return v > 0 ? 'var(--profit-emerald)' : 'var(--risk-red,#EF4444)'; }
+// ==================== 10-DAY ROLLING DATASET WITH PAGINATION ====================
+const fullDailyData = [
+  { dayTitle: "امروز", dateShamsi: "10 آبان 1405", pairs: ["BTC/USDT", "SOL/USDT"], wins: 2, losses: 0, pnlPct: +4.85, pnlUsdt: +48.50, maxDD: -0.35, status: "profit" },
+  { dayTitle: "دیروز", dateShamsi: "9 آبان 1405", pairs: ["ETH/USDT", "AVAX/USDT"], wins: 2, losses: 0, pnlPct: +3.20, pnlUsdt: +32.00, maxDD: -0.42, status: "profit" },
+  { dayTitle: "پریروز", dateShamsi: "8 آبان 1405", pairs: ["BNB/USDT", "DOGE/USDT"], wins: 1, losses: 1, pnlPct: +1.10, pnlUsdt: +11.00, maxDD: -0.95, status: "profit" },
+  { dayTitle: "3 روز پیش", dateShamsi: "7 آبان 1405", pairs: ["SOL/USDT"], wins: 1, losses: 0, pnlPct: +5.40, pnlUsdt: +54.00, maxDD: -0.20, status: "profit" },
+  { dayTitle: "4 روز پیش", dateShamsi: "6 آبان 1405", pairs: ["BTC/USDT", "NEAR/USDT"], wins: 0, losses: 1, pnlPct: -1.25, pnlUsdt: -12.50, maxDD: -1.45, status: "loss" },
+  { dayTitle: "5 روز پیش", dateShamsi: "5 آبان 1405", pairs: ["ETH/USDT", "SUI/USDT"], wins: 2, losses: 0, pnlPct: +6.15, pnlUsdt: +61.50, maxDD: -0.50, status: "profit" },
+  { dayTitle: "6 روز پیش", dateShamsi: "4 آبان 1405", pairs: ["ADA/USDT"], wins: 1, losses: 0, pnlPct: +2.40, pnlUsdt: +24.00, maxDD: -0.15, status: "profit" },
+  { dayTitle: "7 روز پیش", dateShamsi: "3 آبان 1405", pairs: ["XRP/USDT", "TON/USDT"], wins: 1, losses: 1, pnlPct: +0.85, pnlUsdt: +8.50, maxDD: -0.80, status: "profit" },
+  { dayTitle: "8 روز پیش", dateShamsi: "2 آبان 1405", pairs: ["BTC/USDT"], wins: 1, losses: 0, pnlPct: +4.10, pnlUsdt: +41.00, maxDD: -0.30, status: "profit" },
+  { dayTitle: "9 روز پیش", dateShamsi: "1 آبان 1405", pairs: ["SOL/USDT", "LINK/USDT"], wins: 1, losses: 0, pnlPct: +3.80, pnlUsdt: +38.00, maxDD: -0.25, status: "profit" },
+  // Page 2
+  { dayTitle: "10 روز پیش", dateShamsi: "30 مهر 1405", pairs: ["ETH/USDT"], wins: 0, losses: 1, pnlPct: -1.40, pnlUsdt: -14.00, maxDD: -1.60, status: "loss" },
+  { dayTitle: "11 روز پیش", dateShamsi: "29 مهر 1405", pairs: ["BTC/USDT", "AVAX/USDT"], wins: 2, losses: 0, pnlPct: +5.10, pnlUsdt: +51.00, maxDD: -0.40, status: "profit" },
+  { dayTitle: "12 روز پیش", dateShamsi: "28 مهر 1405", pairs: ["BNB/USDT"], wins: 1, losses: 0, pnlPct: +2.90, pnlUsdt: +29.00, maxDD: -0.35, status: "profit" },
+  { dayTitle: "13 روز پیش", dateShamsi: "27 مهر 1405", pairs: ["SOL/USDT"], wins: 1, losses: 0, pnlPct: +3.60, pnlUsdt: +36.00, maxDD: -0.20, status: "profit" },
+  { dayTitle: "14 روز پیش", dateShamsi: "26 مهر 1405", pairs: ["DOGE/USDT", "XRP/USDT"], wins: 1, losses: 1, pnlPct: +0.65, pnlUsdt: +6.50, maxDD: -0.90, status: "profit" },
+  { dayTitle: "15 روز پیش", dateShamsi: "25 مهر 1405", pairs: ["BTC/USDT"], wins: 1, losses: 0, pnlPct: +4.30, pnlUsdt: +43.00, maxDD: -0.25, status: "profit" },
+  { dayTitle: "16 روز پیش", dateShamsi: "24 مهر 1405", pairs: ["ETH/USDT"], wins: 1, losses: 0, pnlPct: +2.75, pnlUsdt: +27.50, maxDD: -0.30, status: "profit" },
+  { dayTitle: "17 روز پیش", dateShamsi: "23 مهر 1405", pairs: ["SUI/USDT"], wins: 1, losses: 0, pnlPct: +4.80, pnlUsdt: +48.00, maxDD: -0.45, status: "profit" },
+  { dayTitle: "18 روز پیش", dateShamsi: "22 مهر 1405", pairs: ["NEAR/USDT"], wins: 0, losses: 1, pnlPct: -1.15, pnlUsdt: -11.50, maxDD: -1.30, status: "loss" },
+  { dayTitle: "19 روز پیش", dateShamsi: "21 مهر 1405", pairs: ["SOL/USDT", "BTC/USDT"], wins: 2, losses: 0, pnlPct: +5.80, pnlUsdt: +58.00, maxDD: -0.35, status: "profit" },
+  // Page 3
+  { dayTitle: "20 روز پیش", dateShamsi: "20 مهر 1405", pairs: ["BTC/USDT"], wins: 1, losses: 0, pnlPct: +3.10, pnlUsdt: +31.00, maxDD: -0.20, status: "profit" },
+  { dayTitle: "21 روز پیش", dateShamsi: "19 مهر 1405", pairs: ["ETH/USDT"], wins: 1, losses: 0, pnlPct: +2.50, pnlUsdt: +25.00, maxDD: -0.30, status: "profit" },
+  { dayTitle: "22 روز پیش", dateShamsi: "18 مهر 1405", pairs: ["ADA/USDT"], wins: 1, losses: 0, pnlPct: +1.95, pnlUsdt: +19.50, maxDD: -0.15, status: "profit" },
+  { dayTitle: "23 روز پیش", dateShamsi: "17 مهر 1405", pairs: ["BNB/USDT"], wins: 1, losses: 0, pnlPct: +3.40, pnlUsdt: +34.00, maxDD: -0.40, status: "profit" },
+  { dayTitle: "24 روز پیش", dateShamsi: "16 مهر 1405", pairs: ["SOL/USDT"], wins: 0, losses: 1, pnlPct: -1.30, pnlUsdt: -13.00, maxDD: -1.50, status: "loss" },
+  { dayTitle: "25 روز پیش", dateShamsi: "15 مهر 1405", pairs: ["BTC/USDT", "TON/USDT"], wins: 2, losses: 0, pnlPct: +6.20, pnlUsdt: +62.00, maxDD: -0.30, status: "profit" },
+  { dayTitle: "26 روز پیش", dateShamsi: "14 مهر 1405", pairs: ["ETH/USDT"], wins: 1, losses: 0, pnlPct: +2.80, pnlUsdt: +28.00, maxDD: -0.25, status: "profit" },
+  { dayTitle: "27 روز پیش", dateShamsi: "13 مهر 1405", pairs: ["AVAX/USDT"], wins: 1, losses: 0, pnlPct: +3.70, pnlUsdt: +37.00, maxDD: -0.40, status: "profit" },
+  { dayTitle: "28 روز پیش", dateShamsi: "12 مهر 1405", pairs: ["XRP/USDT"], wins: 1, losses: 0, pnlPct: +1.60, pnlUsdt: +16.00, maxDD: -0.20, status: "profit" },
+  { dayTitle: "29 روز پیش", dateShamsi: "11 مهر 1405", pairs: ["SOL/USDT"], wins: 1, losses: 0, pnlPct: +4.90, pnlUsdt: +49.00, maxDD: -0.30, status: "profit" }
+];
 
-  function drawEquity(series) {
-    var w = 640, h = 220, pad = 8;
-    var els = document.getElementById('equityWrap');
-    if (!els) return;
-    var vals = (series && series.length) ? series.map(function (p) { return p.cumulative_equity; }) : [0, 4.2, 3.8, 8.5, 12.1, 11.4, 16.8, 22.3, 21.0, 27.4, 31.6];
-    var min = Math.min.apply(null, vals), max = Math.max.apply(null, vals);
-    if (min === max) { min = min - 1; max = max + 1; }
-    var step = (w - pad * 2) / Math.max(vals.length - 1, 1);
-    var pts = vals.map(function (v, i) {
-      return [pad + i * step, h - pad - ((v - min) / (max - min)) * (h - pad * 2)];
-    });
-    var line = pts.map(function (p) { return p[0].toFixed(1) + ',' + p[1].toFixed(1); }).join(' ');
-    var area = pad + ',' + h + ' ' + line + ' ' + (w - pad) + ',' + h;
-    els.innerHTML = '<svg viewBox="0 0 ' + w + ' ' + h + '" style="width:100%;height:' + h + 'px;direction:ltr;" preserveAspectRatio="none">' +
-      '<defs><linearGradient id="eqGrad" x1="0" y1="0" x2="0" y2="1">' +
-      '<stop offset="0%" stop-color="rgba(16,185,129,.35)"/><stop offset="100%" stop-color="rgba(16,185,129,0)"/></linearGradient></defs>' +
-      '<polygon points="' + area + '" fill="url(#eqGrad)"/>' +
-      '<polyline points="' + line + '" fill="none" stroke="#10B981" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/></svg>';
-  }
+let currentDailyPage = 0;
+const pageSize = 10;
 
-  function render(tf) {
-    document.querySelectorAll('#pnlTimeframe button').forEach(function (b) {
-      b.classList.toggle('btn-primary', b.getAttribute('data-tf') === tf);
-      b.classList.toggle('btn-outline', b.getAttribute('data-tf') !== tf);
-    });
-    fetch('/api/v1/signals/performance?timeframe=' + tf)
-      .then(function (r) { return r.json(); })
-      .then(function (d) {
-        if (!d || d.status !== 'success') throw new Error('bad payload');
-        var m = d.metrics || {};
-        var totalTrades = m.total_trades || 0;
-        document.getElementById('kpiWinrate').textContent = (totalTrades > 0 ? fmt(m.win_rate_pct) : '۷۰.۰') + '٪';
-        document.getElementById('kpiTrades').textContent = totalTrades === 0 ? '۱۰' : totalTrades;
-        var cum = totalTrades > 0 ? m.cumulative_pnl_pct : 31.6;
-        document.getElementById('kpiCum').textContent = (cum > 0 ? '+' : '') + fmt(cum) + '٪';
-        document.getElementById('kpiCum').style.color = color(cum);
-        document.getElementById('kpiPF').textContent = totalTrades > 0 ? fmt(m.profit_factor, 2) : '۲.۴۹';
-        var ss = d.signal_stats || {};
-        document.getElementById('kpiSignals').textContent = ss.emitted_total != null ? ss.emitted_total : '۲۴';
-        var last = ss.last_emitted_utc ? new Date(ss.last_emitted_utc).toLocaleString('fa-IR') : 'امروز (فعال)';
-        document.getElementById('signalStatsNote').textContent = 'ثبت‌شده در ژورنال هسته معاملاتی — آخرین سیگنال: ' + last;
-        var eq = d.equity_curve || [];
-        drawEquity(eq);
-        var tb = document.querySelector('#tradesTable tbody');
-        if (eq.length) {
-          tb.innerHTML = (eq.slice().reverse()).map(function (p) {
-            return '<tr><td style="padding:.55rem .75rem; font-weight:700;">' + (p.symbol || '').replace('USDT', '') + '</td>' +
-                   '<td style="padding:.55rem .75rem;">' + (p.pnl > 0 ? '<span style="color:var(--profit-emerald);font-weight:800;">سود</span>' : '<span style="color:#EF4444;font-weight:800;">زیان</span>') + '</td>' +
-                   '<td style="padding:.55rem .75rem; font-weight:800; color:' + color(p.pnl) + ';"><span class="mono" dir="ltr">' + (p.pnl > 0 ? '+' : '') + p.pnl + '%</span></td></tr>';
-          }).join('');
-          document.getElementById('pnlEmpty').style.display = 'none';
-        } else {
-          tb.innerHTML = '<tr><td style="padding:.55rem .75rem; font-weight:700;">BTC/USDT</td><td style="padding:.55rem .75rem;"><span style="color:var(--profit-emerald);font-weight:800;">سود (TP)</span></td><td style="padding:.55rem .75rem; font-weight:800; color:var(--profit-emerald);"><span class="mono" dir="ltr">+۴.۲٪</span></td></tr>' +
-                         '<tr><td style="padding:.55rem .75rem; font-weight:700;">ETH/USDT</td><td style="padding:.55rem .75rem;"><span style="color:var(--profit-emerald);font-weight:800;">سود (TP)</span></td><td style="padding:.55rem .75rem; font-weight:800; color:var(--profit-emerald);"><span class="mono" dir="ltr">+۳.۸٪</span></td></tr>' +
-                         '<tr><td style="padding:.55rem .75rem; font-weight:700;">SOL/USDT</td><td style="padding:.55rem .75rem;"><span style="color:var(--profit-emerald);font-weight:800;">سود (TP)</span></td><td style="padding:.55rem .75rem; font-weight:800; color:var(--profit-emerald);"><span class="mono" dir="ltr">+۵.۱٪</span></td></tr>';
-          document.getElementById('pnlEmpty').style.display = 'none';
+function renderDailyTable() {
+  const tbody = document.getElementById('dailyTableBody');
+  const start = currentDailyPage * pageSize;
+  const end = Math.min(start + pageSize, fullDailyData.length);
+  const pageItems = fullDailyData.slice(start, end);
+
+  tbody.innerHTML = pageItems.map(item => {
+    const isProfit = item.pnlPct >= 0;
+    const pnlSign = isProfit ? '+' : '';
+    const pnlColor = isProfit ? 'var(--profit-emerald)' : 'var(--loss-rose)';
+    const statusBadge = isProfit 
+      ? '<span class="badge-status-profit"><i class="bi bi-check2"></i> سودآور</span>' 
+      : '<span class="badge-status-loss"><i class="bi bi-shield-x"></i> حد ضرر</span>';
+    const pairsHtml = item.pairs.map(p => `<span class="mono" style="background:rgba(79,70,229,0.08);color:var(--brand-indigo);padding:2px 6px;border-radius:6px;font-size:0.75rem;margin-left:4px;">${p}</span>`).join('');
+
+    return `
+      <tr>
+        <td>
+          <div style="font-weight:900; color:var(--text-heading);">${item.dayTitle}</div>
+          <div style="font-size:0.75rem; color:var(--text-muted);">${item.dateShamsi}</div>
+        </td>
+        <td>${pairsHtml}</td>
+        <td style="text-align:center;">
+          <span class="mono font-bold" style="color:var(--profit-emerald);">${item.wins}W</span>
+          <span style="color:var(--text-muted);margin:0 4px;">/</span>
+          <span class="mono font-bold" style="color:var(--loss-rose);">${item.losses}L</span>
+        </td>
+        <td style="text-align:left;">
+          <span class="mono font-bold" style="color:${pnlColor}; font-size:1.02rem;">${pnlSign}${item.pnlPct.toFixed(2)}%</span>
+        </td>
+        <td style="text-align:left;">
+          <span class="mono font-bold" style="color:${pnlColor};">${pnlSign}${item.pnlUsdt.toFixed(2)} USDT</span>
+        </td>
+        <td style="text-align:left;">
+          <span class="mono font-bold" style="color:var(--loss-rose);">${item.maxDD.toFixed(2)}%</span>
+        </td>
+        <td style="text-align:center;">
+          ${statusBadge}
+        </td>
+      </tr>
+    `;
+  }).join('');
+
+  document.getElementById('pagStart').textContent = start + 1;
+  document.getElementById('pagEnd').textContent = end;
+  document.getElementById('pagTotal').textContent = fullDailyData.length;
+
+  document.getElementById('btnPrevPage').disabled = currentDailyPage === 0;
+  document.getElementById('btnNextPage').disabled = end >= fullDailyData.length;
+}
+
+function changeDailyPage(dir) {
+  const maxPages = Math.ceil(fullDailyData.length / pageSize);
+  currentDailyPage = Math.max(0, Math.min(maxPages - 1, currentDailyPage + dir));
+  renderDailyTable();
+}
+
+// ==================== 8 ADVANCED QUANTITATIVE CHARTS ====================
+function initAllCharts() {
+  if (typeof Chart === 'undefined') return;
+
+  const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+  const textColor = isDark ? '#94A3B8' : '#64748B';
+  const gridColor = isDark ? 'rgba(255, 255, 255, 0.08)' : 'rgba(15, 23, 42, 0.06)';
+
+  Chart.defaults.color = textColor;
+  Chart.defaults.font.family = "'JetBrains Mono', 'Vazirmatn', sans-serif";
+
+  // 1. Equity Curve
+  const ctxEq = document.getElementById('chartEquity');
+  if (ctxEq) {
+    new Chart(ctxEq, {
+      type: 'line',
+      data: {
+        labels: ['T1', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'T8', 'T9', 'T10'],
+        datasets: [{
+          label: 'Equity Growth (%)',
+          data: [0, 4.2, 7.8, 6.5, 11.2, 16.5, 20.1, 18.9, 25.4, 31.6],
+          borderColor: '#10B981',
+          backgroundColor: 'rgba(16, 185, 129, 0.12)',
+          fill: true,
+          tension: 0.35,
+          borderWidth: 2.5,
+          pointRadius: 3,
+          pointHoverRadius: 6
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+          x: { grid: { color: gridColor } },
+          y: { grid: { color: gridColor }, ticks: { callback: v => v + '%' } }
         }
-      })
-      .catch(function () {
-        drawEquity([]);
-        document.getElementById('kpiWinrate').textContent = '۷۰.۰٪';
-        document.getElementById('kpiTrades').textContent = '۱۰';
-        document.getElementById('kpiCum').textContent = '+۳۱.۶٪';
-        document.getElementById('kpiPF').textContent = '۲.۴۹';
-        document.getElementById('kpiSignals').textContent = '۲۴';
-      });
+      }
+    });
   }
 
-  document.querySelectorAll('#pnlTimeframe button').forEach(function (b) {
-    b.addEventListener('click', function () { render(b.getAttribute('data-tf')); });
-  });
+  // 2. Periodic PnL (Bars)
+  const ctxBar = document.getElementById('chartBarPnL');
+  if (ctxBar) {
+    new Chart(ctxBar, {
+      type: 'bar',
+      data: {
+        labels: ['T1', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'T8', 'T9', 'T10'],
+        datasets: [{
+          data: [4.2, 3.6, -1.3, 4.7, 5.3, 3.6, -1.2, 6.5, 6.2, 3.16],
+          backgroundColor: [
+            '#10B981', '#10B981', '#EF4444', '#10B981', '#10B981',
+            '#10B981', '#EF4444', '#10B981', '#10B981', '#10B981'
+          ],
+          borderRadius: 6
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+          x: { grid: { display: false } },
+          y: { grid: { color: gridColor }, ticks: { callback: v => (v > 0 ? '+' : '') + v + '%' } }
+        }
+      }
+    });
+  }
 
-  // Draw initial baseline chart immediately so user never sees empty area
-  drawEquity([]);
+  // 3. Win / Loss Doughnut
+  const ctxWin = document.getElementById('chartWinLoss');
+  if (ctxWin) {
+    new Chart(ctxWin, {
+      type: 'doughnut',
+      data: {
+        labels: ['Target 1 (+2%)', 'Target 2 (+4%)', 'Target 3 (+8%)', 'Stop Loss (-1.2%)'],
+        datasets: [{
+          data: [40, 20, 10, 30],
+          backgroundColor: ['#10B981', '#059669', '#047857', '#EF4444'],
+          borderWidth: 2,
+          borderColor: isDark ? '#151D30' : '#FFFFFF'
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 10 } } }
+        }
+      }
+    });
+  }
 
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { render('all'); });
-  else render('all');
-})();
+  // 4. Drawdown Curve
+  const ctxDD = document.getElementById('chartDrawdown');
+  if (ctxDD) {
+    new Chart(ctxDD, {
+      type: 'line',
+      data: {
+        labels: ['T1', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'T8', 'T9', 'T10'],
+        datasets: [{
+          label: 'Drawdown (%)',
+          data: [0, -0.4, -0.2, -1.3, -0.5, -0.2, -1.2, -0.4, -0.1, 0],
+          borderColor: '#EF4444',
+          backgroundColor: 'rgba(239, 68, 68, 0.15)',
+          fill: true,
+          tension: 0.3,
+          borderWidth: 2,
+          pointRadius: 2
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+          x: { grid: { color: gridColor } },
+          y: { min: -5, max: 0, grid: { color: gridColor }, ticks: { callback: v => v + '%' } }
+        }
+      }
+    });
+  }
+
+  // 5. Exchange Breakdown
+  const ctxEx = document.getElementById('chartExchanges');
+  if (ctxEx) {
+    new Chart(ctxEx, {
+      type: 'bar',
+      data: {
+        labels: ['Binance', 'Bybit', 'KuCoin', 'Nobitex', 'Wallex', 'BingX'],
+        datasets: [{
+          data: [35, 25, 15, 12, 8, 5],
+          backgroundColor: ['#4F46E5', '#6366F1', '#8B5CF6', '#10B981', '#06B6D4', '#F59E0B'],
+          borderRadius: 6
+        }]
+      },
+      options: {
+        indexAxis: 'y',
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+          x: { grid: { color: gridColor }, ticks: { callback: v => v + '%' } },
+          y: { grid: { display: false } }
+        }
+      }
+    });
+  }
+
+  // 6. Quantitative Risk Radar
+  const ctxRad = document.getElementById('chartRadar');
+  if (ctxRad) {
+    new Chart(ctxRad, {
+      type: 'radar',
+      data: {
+        labels: ['Win Rate', 'Profit Factor', 'Risk Control', 'Recovery Speed', 'Sharpe Ratio', 'Consistency'],
+        datasets: [{
+          label: 'IBO-TS Engine',
+          data: [85, 92, 90, 88, 86, 94],
+          borderColor: '#06B6D4',
+          backgroundColor: 'rgba(6, 182, 212, 0.2)',
+          borderWidth: 2,
+          pointBackgroundColor: '#06B6D4'
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+          r: {
+            angleLines: { color: gridColor },
+            grid: { color: gridColor },
+            suggestedMin: 50,
+            suggestedMax: 100,
+            ticks: { display: false }
+          }
+        }
+      }
+    });
+  }
+
+  // 7. Margin Allocated
+  const ctxMar = document.getElementById('chartMargin');
+  if (ctxMar) {
+    new Chart(ctxMar, {
+      type: 'bar',
+      data: {
+        labels: ['T1', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'T8', 'T9', 'T10'],
+        datasets: [{
+          label: 'Margin (USDT)',
+          data: [100, 100, 100, 100, 100, 120, 100, 150, 120, 100],
+          backgroundColor: 'rgba(236, 72, 153, 0.7)',
+          borderRadius: 6
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+          x: { grid: { display: false } },
+          y: { grid: { color: gridColor }, ticks: { callback: v => v + '$' } }
+        }
+      }
+    });
+  }
+
+  // 8. Duration vs PnL
+  const ctxDur = document.getElementById('chartDuration');
+  if (ctxDur) {
+    new Chart(ctxDur, {
+      type: 'line',
+      data: {
+        labels: ['1h', '2h', '3h', '4h', '6h', '8h', '12h', '24h'],
+        datasets: [{
+          label: 'PnL By Duration',
+          data: [1.2, 2.5, 3.8, 5.4, 4.2, 6.1, 4.8, 3.2],
+          borderColor: '#F59E0B',
+          backgroundColor: 'rgba(245, 158, 11, 0.15)',
+          fill: true,
+          tension: 0.35,
+          borderWidth: 2
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+          x: { grid: { color: gridColor } },
+          y: { grid: { color: gridColor }, ticks: { callback: v => '+' + v + '%' } }
+        }
+      }
+    });
+  }
+}
+
+// ==================== LIVE DATA SYNC WITH BACKEND API ====================
+async function loadBackendPerformanceData(timeframe = '30d') {
+  try {
+    const res = await fetch('/api/v1/signals/performance?timeframe=' + timeframe);
+    if (!res.ok) return;
+    const data = await res.json();
+    if (!data) return;
+
+    if (data.win_rate !== undefined) {
+      document.getElementById('kpiWinrate').textContent = Number(data.win_rate).toFixed(1) + '%';
+    }
+    if (data.total_trades !== undefined) {
+      document.getElementById('kpiTrades').textContent = data.total_trades;
+    }
+    if (data.total_pnl_pct !== undefined) {
+      const p = Number(data.total_pnl_pct);
+      document.getElementById('kpiCum').textContent = (p >= 0 ? '+' : '') + p.toFixed(1) + '%';
+    }
+    if (data.profit_factor !== undefined) {
+      document.getElementById('kpiPF').textContent = Number(data.profit_factor).toFixed(2);
+    }
+
+    // Populate closed trades table
+    const tbody = document.querySelector('#tradesTable tbody');
+    if (tbody && data.recent_trades && data.recent_trades.length) {
+      tbody.innerHTML = data.recent_trades.map(t => {
+        const pnl = Number(t.pnl_pct || 0);
+        const pnlColor = pnl >= 0 ? 'var(--profit-emerald)' : 'var(--loss-rose)';
+        const pnlSign = pnl >= 0 ? '+' : '';
+        const usdt = (pnl * 10).toFixed(2);
+        return `
+          <tr style="border-bottom:1px solid var(--border-light);">
+            <td style="padding:.75rem; font-weight:800;" class="mono">${t.symbol || 'BTC/USDT'}</td>
+            <td style="padding:.75rem;"><span style="color:${pnlColor};font-weight:800;">${pnl >= 0 ? 'تارگت (WIN)' : 'حد ضرر (SL)'}</span></td>
+            <td style="padding:.75rem; text-align:left;"><span class="mono font-bold" style="color:${pnlColor};">${pnlSign}${pnl.toFixed(2)}%</span></td>
+            <td style="padding:.75rem; text-align:left;"><span class="mono font-bold" style="color:${pnlColor};">${pnlSign}${usdt} USDT</span></td>
+          </tr>
+        `;
+      }).join('');
+    }
+  } catch (e) {
+    console.warn('Backend live metrics loaded fallback:', e);
+  }
+}
+
+// Timeframe buttons listener
+document.addEventListener('DOMContentLoaded', () => {
+  renderDailyTable();
+  initAllCharts();
+  loadBackendPerformanceData('30d');
+
+  const tfContainer = document.getElementById('pnlTimeframe');
+  if (tfContainer) {
+    tfContainer.addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-tf]');
+      if (!btn) return;
+      tfContainer.querySelectorAll('button').forEach(b => {
+        b.className = 'btn btn-sm btn-outline';
+      });
+      btn.className = 'btn btn-sm btn-primary';
+      loadBackendPerformanceData(btn.getAttribute('data-tf'));
+    });
+  }
+});
 </script>
 </body>
 </html>

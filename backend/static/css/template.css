@@ -1,3 +1,6 @@
+@import url('https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css');
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700;800&family=Vazirmatn:wght@300;400;500;600;700;800;900&display=swap');
+
 /* ============ IBO-TS shared page chrome (template.js v20261025c) ============ */
 /* Chrome mirrors index's .site-header/.site-footer DNA. One RGB glass system:
    header (top) + floating dock (bottom) share the SAME animated gradient,
@@ -1253,4 +1256,28 @@ body.tpl-menu-open::after {
 [data-theme="dark"] .footer-bottom-bar {
   border-top-color: #202A3E !important;
   color: #94A3B8 !important;
+}
+
+.site-footer .brand-logo-img,
+.site-footer .brand-wrapper img,
+.tpl-footer img {
+  height: 28px !important;
+  max-height: 28px !important;
+  width: auto !important;
+  max-width: 110px !important;
+  object-fit: contain !important;
+  display: inline-block !important;
+}
+
+.footer-brand-slogan {
+  display: block !important;
+  font-size: 0.88rem !important;
+  font-weight: 800 !important;
+  line-height: 1.85 !important;
+  background: linear-gradient(135deg, #6366F1 0%, #A855F7 50%, #EC4899 100%) !important;
+  background-clip: text !important;
+  -webkit-background-clip: text !important;
+  -webkit-text-fill-color: transparent !important;
+  color: #A855F7;
+  margin: 0.35rem 0 1rem 0 !important;
 }

@@ -287,10 +287,10 @@
           '<div class="footer-top-grid">' +
             '<div>' +
               '<div class="brand-wrapper" style="margin-bottom:0.75rem; display:inline-flex; align-items:center; gap:0.5rem;">' +
-                '<img src="/static/assets/ibots_logo_transparent.png" alt="IBO-TS" style="height:30px; width:auto;">' +
+                '<img src="/static/assets/ibots_logo_transparent.png" alt="IBO-TS" class="brand-logo-img" style="height:28px; max-height:28px; width:auto;">' +
                 '<span class="brand-name" style="font-size:1.15rem; font-weight:900;">IBO-TS</span>' +
               '</div>' +
-              '<p class="footer-brand-slogan" style="font-size:0.86rem; font-weight:700; line-height:1.8; background: linear-gradient(135deg, #6366F1 0%, #A855F7 50%, #EC4899 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin: 0.25rem 0 1rem 0;">سامانه پردازش ابری و الگوریتمی سیگنال‌های معاملاتی بازارهای مالی متصل به ۱۸ صرافی رسمی؛ تصمیم‌گیری بی‌درنگ مبتنی بر داده و انضباط کامل در مدیریت ریسک.</p>' +
+              '<p class="footer-brand-slogan">سامانه پردازش ابری و الگوریتمی سیگنال‌های معاملاتی بازارهای مالی متصل به 18 صرافی رسمی؛ تصمیم‌گیری بی‌درنگ مبتنی بر داده و انضباط کامل در مدیریت ریسک.</p>' +
             '</div>' +
             '<div>' +
               '<h2 class="footer-col-title">دسترسی سریع</h2>' +
@@ -567,235 +567,81 @@
   };
 
   /* ─────────────── Onboarding Flow (First-time User Guide) ─────────────── */
+  /* ─────────────── Luxury Welcome & Platform Guide Modal ─────────────── */
   function initOnboarding() {
-    const hasSeenOnboarding = localStorage.getItem('ibo-onboarding-complete');
-    if (hasSeenOnboarding) return;
+    if (document.getElementById('tpl-onboarding-modal')) return;
 
-    const steps = [
-      {
-        target: '.tpl-dock',
-        title: 'نوار ناوبری پایین',
-        content: 'از این نوار برای دسترسی سریع به کارنامه، داشبورد، تعرفه و اپلیکیشن استفاده کنید.',
-        position: 'top'
-      },
-      {
-        target: '.tpl-burger',
-        title: 'منوی همبرگری',
-        content: 'اینجا به تمام بخش‌های سایت دسترسی دارید: معاملات، اشتراک، راهنما و قوانین.',
-        position: 'left'
-      },
-      {
-        target: '.tpl-profile-chip',
-        title: 'پروفایل کاربری',
-        content: 'اینجا می‌توانید نام، آواتار، رمز عبور و تنظیمات حساب خود را مدیریت کنید.',
-        position: 'left'
-      }
-    ];
+    const modal = document.createElement('div');
+    modal.id = 'tpl-onboarding-modal';
+    modal.className = 'modal-overlay active';
+    modal.style.cssText = 'position:fixed; inset:0; z-index:10001; background:rgba(15,23,42,0.72); backdrop-filter:blur(10px); display:flex; align-items:center; justify-content:center; padding:1.25rem; animation:fadeIn 0.25s ease;';
 
-    let currentStep = 0;
-    let overlay = null;
-    let tooltip = null;
-    let highlight = null;
-
-    function createOverlay() {
-      overlay = document.createElement('div');
-      overlay.id = 'tpl-onboarding-overlay';
-      overlay.style.cssText = `
-        position: fixed;
-        inset: 0;
-        background: rgba(15, 23, 42, 0.7);
-        z-index: 9998;
-        cursor: pointer;
-        animation: fadeIn 0.3s ease;
-      `;
-      overlay.onclick = skipOnboarding;
-      document.body.appendChild(overlay);
-
-      document.addEventListener('keydown', handleOnboardingEsc);
-    }
-
-    function handleOnboardingEsc(e) {
-      if (e.key === 'Escape') {
-        skipOnboarding();
-      }
-    }
-
-    function createTooltip(step) {
-      tooltip = document.createElement('div');
-      tooltip.id = 'tpl-onboarding-tooltip';
-      tooltip.style.cssText = `
-        position: fixed;
-        z-index: 9999;
-        max-width: 320px;
-        background: var(--tpl-card-bg);
-        border: 1.5px solid var(--tpl-card-border);
-        border-radius: 16px;
-        padding: 20px;
-        box-shadow: var(--tpl-shadow-xl);
-        direction: rtl;
-        text-align: right;
-        animation: slideUp 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
-      `;
-
-      tooltip.innerHTML = `
-        <div style="display: flex; align-items: flex-start; gap: 12px; margin-bottom: 16px;">
-          <div style="width: 36px; height: 36px; border-radius: 50%; background: var(--tpl-rgb-grad); display: flex; align-items: center; justify-content: center; flex-shrink: 0; color: white; font-weight: 900; font-size: 1.1rem;">
-            ${step.index + 1}
-          </div>
-          <div style="flex: 1;">
-            <h4 style="margin: 0 0 4px; font-size: 1rem; font-weight: 900; color: var(--tpl-text-primary);">${step.title}</h4>
-            <p style="margin: 0; font-size: 0.875rem; color: var(--tpl-text-secondary); line-height: 1.6;">${step.content}</p>
-          </div>
-          <button type="button" class="tpl-onboarding-skip" aria-label="رد کردن" style="
-            background: none; border: none; color: var(--tpl-text-muted); font-size: 1.25rem; cursor: pointer; padding: 4px; line-height: 1;
-          ">&times;</button>
+    modal.innerHTML = `
+      <div class="modal-container-box" style="position:relative; width:100%; max-width:540px; background:var(--canvas-card, #FFFFFF); border:1.5px solid var(--border-light, #E2E8F0); border-radius:22px; padding:2rem 1.75rem; box-shadow:0 25px 50px -12px rgba(15,23,42,0.35); text-align:center; direction:rtl;">
+        <button type="button" class="modal-close-btn" aria-label="بستن راهنما" style="position:absolute; top:1rem; left:1rem; width:36px; height:36px; border-radius:50%; border:1.5px solid var(--border-light, #E2E8F0); background:var(--canvas-subtle, #F8FAFC); color:var(--text-muted, #64748B); display:flex; align-items:center; justify-content:center; font-size:1.3rem; cursor:pointer; transition:all 0.2s;">&times;</button>
+        
+        <div style="display:inline-flex; align-items:center; justify-content:center; width:56px; height:56px; border-radius:16px; background:linear-gradient(135deg, rgba(79,70,229,0.12), rgba(124,58,237,0.12)); border:1.5px solid rgba(79,70,229,0.25); margin-bottom:1rem;">
+          <img src="/static/assets/ibots_logo_transparent.png" alt="IBO-TS" style="width:34px; height:34px; object-fit:contain;">
         </div>
-        <p style="font-size: 0.75rem; color: var(--tpl-text-muted); margin: 12px 0 0; text-align: center;">
-          مرحله ${step.index + 1} از ${3}
-        </p>
-        <div style="display: flex; gap: 8px; margin-top: 20px;">
-          <button type="button" class="tpl-onboarding-prev" style="flex: 1; padding: 10px 16px; border-radius: 10px; border: 1.5px solid var(--tpl-border-medium); background: transparent; color: var(--tpl-text-secondary); font-weight: 700; font-size: 0.875rem; cursor: pointer;" ${step.index === 0 ? 'disabled style="opacity: 0.5; pointer-events: none;"' : ''}>
-            قبلی
-          </button>
-          <button type="button" class="tpl-onboarding-next" style="flex: 1; padding: 10px 16px; border-radius: 10px; background: var(--tpl-rgb-grad); background-size: 200% 200%; animation: tpl-rgb-flow 8s ease-in-out infinite; color: white; font-weight: 800; font-size: 0.875rem; border: none; cursor: pointer;">
-            ${step.index === 2 ? 'شروع کنید' : 'بعدی'}
-          </button>
+
+        <h3 style="font-size:1.25rem; font-weight:900; color:var(--text-heading, #0F172A); margin:0 0 0.5rem 0;">راهنمای سریع سامانه IBO-TS</h3>
+        <p style="font-size:0.88rem; color:var(--text-muted, #64748B); line-height:1.75; margin:0 0 1.5rem 0;">بستر انحصاری سیگنال‌های کم‌ریسک کریپتو و ربات معامله‌گر خودکار متصل به 18 صرافی معتبر بین‌المللی و ایرانی.</p>
+
+        <div style="display:grid; gap:0.75rem; text-align:right; margin-bottom:1.5rem;">
+          <div style="display:flex; align-items:center; gap:0.85rem; padding:0.85rem 1rem; border-radius:14px; background:var(--canvas-subtle, #F8FAFC); border:1px solid var(--border-light, #E2E8F0);">
+            <div style="width:36px; height:36px; border-radius:10px; background:rgba(79,70,229,0.12); color:#4F46E5; display:flex; align-items:center; justify-content:center; font-size:1.15rem; flex-shrink:0;"><i class="bi bi-broadcast-pin"></i></div>
+            <div>
+              <h5 style="margin:0 0 2px 0; font-size:0.92rem; font-weight:800; color:var(--text-heading, #0F172A);">سیگنال‌های زنده الگوریتمی</h5>
+              <p style="margin:0; font-size:0.78rem; color:var(--text-muted, #64748B);">نقاط ورود، تارگت‌های مرحله‌ای و حد ضرر محافظتی محاسبه‌شده توسط موتور کوانتومی.</p>
+            </div>
+          </div>
+
+          <div style="display:flex; align-items:center; gap:0.85rem; padding:0.85rem 1rem; border-radius:14px; background:var(--canvas-subtle, #F8FAFC); border:1px solid var(--border-light, #E2E8F0);">
+            <div style="width:36px; height:36px; border-radius:10px; background:rgba(16,185,129,0.12); color:#10B981; display:flex; align-items:center; justify-content:center; font-size:1.15rem; flex-shrink:0;"><i class="bi bi-cpu-fill"></i></div>
+            <div>
+              <h5 style="margin:0 0 2px 0; font-size:0.92rem; font-weight:800; color:var(--text-heading, #0F172A);">اتوتریدر و مدیریت سرمایه</h5>
+              <p style="margin:0; font-size:0.78rem; color:var(--text-muted, #64748B);">اتصال مستقیم از طریق API با استاندارد امنیتی AES-256 و بدون مجوز برداشت.</p>
+            </div>
+          </div>
+
+          <div style="display:flex; align-items:center; gap:0.85rem; padding:0.85rem 1rem; border-radius:14px; background:var(--canvas-subtle, #F8FAFC); border:1px solid var(--border-light, #E2E8F0);">
+            <div style="width:36px; height:36px; border-radius:10px; background:rgba(124,58,237,0.12); color:#7C3AED; display:flex; align-items:center; justify-content:center; font-size:1.15rem; flex-shrink:0;"><i class="bi bi-layout-text-window-reverse"></i></div>
+            <div>
+              <h5 style="margin:0 0 2px 0; font-size:0.92rem; font-weight:800; color:var(--text-heading, #0F172A);">ناوبری سریع هدر و داک</h5>
+              <p style="margin:0; font-size:0.78rem; color:var(--text-muted, #64748B);">دسترسی فوری به کارنامه، سیگنال‌ها، تعرفه‌ها و تنظیمات با نوار شیشه‌ای بالا و پایین.</p>
+            </div>
+          </div>
         </div>
-      `;
 
-      document.body.appendChild(tooltip);
+        <div style="display:flex; gap:0.75rem;">
+          <button type="button" id="tplOnboardingConfirmBtn" class="btn btn-primary" style="flex:1; height:46px; border-radius:12px; font-weight:800; font-size:0.92rem; cursor:pointer;"><i class="bi bi-check2-circle"></i> متوجه شدم و شروع</button>
+        </div>
+      </div>
+    `;
 
-      // Position tooltip relative to target
-      positionTooltip(step);
+    document.body.appendChild(modal);
 
-      // Event listeners
-      tooltip.querySelector('.tpl-onboarding-next').onclick = nextStep;
-      tooltip.querySelector('.tpl-onboarding-prev').onclick = prevStep;
-      tooltip.querySelector('.tpl-onboarding-skip').onclick = skipOnboarding;
-    }
-
-    function positionTooltip(step) {
-      if (!tooltip || !step.target) return;
-      const target = document.querySelector(step.target);
-      if (!target) return nextStep();
-
-      const rect = target.getBoundingClientRect();
-      const tooltipRect = { width: 320, height: 280 }; // approximate
-      let top, left;
-
-      switch (step.position) {
-        case 'top':
-          top = rect.top - 300;
-          left = rect.left + rect.width / 2 - 160;
-          break;
-        case 'left':
-          top = rect.top + rect.height / 2 - 140;
-          left = rect.left - 340;
-          break;
-        case 'right':
-          top = rect.top + rect.height / 2 - 140;
-          left = rect.right + 20;
-          break;
-        default:
-          top = rect.top - 300;
-          left = rect.left + rect.width / 2 - 160;
-      }
-
-      // Keep within viewport
-      left = Math.max(16, Math.min(left, window.innerWidth - 336));
-      top = Math.max(16, Math.min(top, window.innerHeight - 300));
-
-      tooltip.style.top = top + 'px';
-      tooltip.style.left = left + 'px';
-    }
-
-    function createHighlight(step) {
-      const target = document.querySelector(step.target);
-      if (!target) return;
-
-      highlight = document.createElement('div');
-      highlight.id = 'tpl-onboarding-highlight';
-      highlight.style.cssText = `
-        position: fixed;
-        z-index: 9997;
-        border-radius: 12px;
-        border: 3px solid var(--tpl-accent-primary);
-        box-shadow: 0 0 0 9999px rgba(15, 23, 42, 0.7);
-        animation: pulse 1.5s ease-in-out infinite;
-        pointer-events: none;
-      `;
-      document.body.appendChild(highlight);
-
-      updateHighlight(step);
-    }
-
-    function updateHighlight(step) {
-      if (!highlight) return;
-      const target = document.querySelector(step.target);
-      if (!target) return;
-      const rect = target.getBoundingClientRect();
-      highlight.style.top = (rect.top - 6) + 'px';
-      highlight.style.left = (rect.left - 6) + 'px';
-      highlight.style.width = (rect.width + 12) + 'px';
-      highlight.style.height = (rect.height + 12) + 'px';
-    }
-
-    function showStep(index) {
-      if (index >= 3) {
-        completeOnboarding();
-        return;
-      }
-      currentStep = index;
-      const step = { ...steps[index], index };
-
-      // Clean up previous
-      if (tooltip) tooltip.remove();
-      if (highlight) highlight.remove();
-
-      createTooltip(step);
-      createHighlight(step);
-      updateHighlight({ target: steps[index].target });
-    }
-
-    function nextStep() {
-      showStep(currentStep + 1);
-    }
-
-    function prevStep() {
-      showStep(currentStep - 1);
-    }
-
-    function skipOnboarding() {
-      completeOnboarding();
-    }
-
-    function completeOnboarding() {
+    function closeModal() {
       localStorage.setItem('ibo-onboarding-complete', 'true');
-      cleanup();
+      modal.remove();
+      document.removeEventListener('keydown', handleEsc);
     }
 
-    function cleanup() {
-      document.removeEventListener('keydown', handleOnboardingEsc);
-      if (overlay) overlay.remove();
-      if (tooltip) tooltip.remove();
-      if (highlight) highlight.remove();
-      document.body.style.overflow = '';
+    function handleEsc(e) {
+      if (e.key === 'Escape') closeModal();
     }
 
-    // Start onboarding
-    createOverlay();
-    showStep(0);
+    modal.querySelector('.modal-close-btn').onclick = closeModal;
+    const confirmBtn = document.getElementById('tplOnboardingConfirmBtn');
+    if (confirmBtn) confirmBtn.onclick = closeModal;
+    modal.onclick = function(e) {
+      if (e.target === modal || !e.target.closest('.modal-container-box')) closeModal();
+    };
+    document.addEventListener('keydown', handleEsc);
   }
 
-  // Expose for manual trigger
+  // Expose for manual trigger via help button or menu
   window.startOnboarding = initOnboarding;
-
-  // Auto-start onboarding for new users (after a short delay)
-  setTimeout(() => {
-    if (!localStorage.getItem('ibo-onboarding-complete')) {
-      initOnboarding();
-    }
-  }, 2000);
 
   /* ─────────────── Offline Indicator ─────────────── */
   function initOfflineIndicator() {

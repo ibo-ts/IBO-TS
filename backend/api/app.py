@@ -5,12 +5,17 @@
 """
 
 import os
+import mimetypes
 from pathlib import Path
 from contextlib import asynccontextmanager
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse, FileResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.middleware.cors import CORSMiddleware
+
+# Ensure woff/woff2 fonts are served with correct font MIME types
+mimetypes.add_type("font/woff2", ".woff2")
+mimetypes.add_type("font/woff", ".woff")
 
 from core.config import settings
 from core.exceptions import ExchangeError

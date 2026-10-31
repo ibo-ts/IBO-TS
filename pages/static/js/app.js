@@ -373,46 +373,18 @@ window.addEventListener('hashchange', function () {
 async function initSplash() {
   try {
     const ov = document.getElementById('appSplash');
-    const v = document.getElementById('splashVideo');
-    if (!ov || !v) return;
-    let videoShown = false;
+    if (!ov) return;
     let closed = false;
-
     const close = () => {
       if (closed) return;
       closed = true;
-      ov.style.opacity = '0';                 // smooth fade-out
-      setTimeout(() => {                      // then release the page
+      ov.style.opacity = '0';
+      setTimeout(() => {
         ov.style.display = 'none';
-        try { v.pause(); v.removeAttribute('src'); v.load(); } catch (e) {}
-      }, 520);
+      }, 350);
     };
-
-    // Slow-network guard: logo splash alone still completes gracefully
-    const cap = setTimeout(close, 3800);
-
-    try {
-      const r = await fetch('/static/assets/splash/splash.mp4', { method: 'HEAD' });
-      if (r.status === 200) {
-        v.addEventListener('canplay', () => {
-          if (closed) return;
-          videoShown = true;
-          v.style.display = 'block';
-          requestAnimationFrame(() => { v.style.opacity = '1'; });
-          v.play().catch(() => {});
-        }, { once: true });
-        v.src = '/static/assets/splash/splash.mp4?v=' + Math.floor(Date.now() / 600000);
-        v.addEventListener('error', () => { if (!videoShown) close(); }, { once: true });
-      } else {
-        clearTimeout(cap);
-        setTimeout(close, 1600); // pure-brand splash, then release
-      }
-    } catch (e) {
-      clearTimeout(cap);
-      setTimeout(close, 1600);
-    }
-
-    ov.addEventListener('click', () => { clearTimeout(cap); close(); }, { once: true });
+    setTimeout(close, 500);
+    ov.addEventListener('click', close, { once: true });
   } catch (e) { /* optional splash disabled */ }
 }
 
@@ -1104,7 +1076,7 @@ function renderPricingCards() {
             ? `<li style="color: var(--brand-indigo); font-weight: 800;"><i class="bi bi-robot" style="color: var(--brand-indigo);"></i> اتصال مستقیم ربات اتوتریدر با API</li>`
             : `<li style="color: var(--text-muted);"><i class="bi bi-dash-circle"></i> بدون اتصال ربات معامله‌گر</li>`
           }
-          <li><i class="bi bi-check-circle-fill"></i> مدیریت سرمایه ریاضیاتی از 1٪ تا 100٪</li>
+          <li><i class="bi bi-check-circle-fill"></i> مدیریت سرمایه ریاضیاتی از 1% تا 100%</li>
           <li><i class="bi bi-check-circle-fill"></i> پشتیبانی اولویت‌دار اختصاصی</li>
         </ul>
 
@@ -1352,10 +1324,10 @@ function renderKPIValues(m) {
   const hPf = document.getElementById('heroProfitFactor');
   if (elPf) elPf.innerText = m.profit_factor;
   if (tPf) tPf.innerText = m.profit_factor;
-  if (hPf) hPf.innerText = m.profit_factor != null ? m.profit_factor : '۲.۴۹';
+  if (hPf) hPf.innerText = m.profit_factor != null ? m.profit_factor : '2.49';
 
   const hLosing = document.getElementById('heroLosingTrades');
-  if (hLosing) hLosing.innerText = (m.sl_hits != null ? m.sl_hits.toLocaleString('fa-IR') : '۰');
+  if (hLosing) hLosing.innerText = (m.sl_hits != null ? m.sl_hits.toLocaleString('fa-IR') : '0');
 
   const hTotalPnl = document.getElementById('heroTotalPnL');
   if (hTotalPnl) {

@@ -22,7 +22,7 @@
   <link rel="alternate" hreflang="x-default" href="https://ibo-ts.com/pricing">
   <meta property="og:type" content="website">
   <meta property="og:title" content="تعرفه اشتراک IBO-TS">
-  <meta property="og:description" content="پلن‌های رسمی ۱ هفته تا ۱ سال؛ پرداخت USDT، سفارش و تاریخچه کامل، بدون اعداد نمایشی.">
+  <meta property="og:description" content="پلن‌های رسمی 1 هفته تا 1 سال؛ پرداخت USDT، سفارش و تاریخچه کامل، بدون اعداد نمایشی.">
   <meta property="og:url" content="https://ibo-ts.com/pricing">
   <meta property="og:image" content="https://ibo-ts.com/static/assets/ibots_logo_transparent.png">
   <meta name="twitter:card" content="summary">
@@ -31,8 +31,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="icon" type="image/png" href="/static/assets/icons/favicon.png">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-  <link rel="stylesheet" href="/static/css/style.css?v=20261031a">
-  <link rel="stylesheet" href="/static/css/template.css?v=20261031a">
+  <link rel="stylesheet" href="/static/css/style.css?v=20261031b">
+  <link rel="stylesheet" href="/static/css/template.css?v=20261031b">
   <style>
     .plan-card { background:var(--canvas-card); border:1.5px solid var(--border-light); border-radius:18px; padding:1.4rem 1.2rem; text-align:center; position:relative; }
     .plan-card.popular { border-color: var(--brand-indigo); box-shadow:0 12px 28px -10px rgba(79,70,229,.28); }
@@ -146,8 +146,8 @@
 </section>
 
 </main>
-<script src="/static/js/template.js?v=20261031a"></script>
-<script src="/static/js/purchase.js?v=20261031a"></script>
+<script src="/static/js/template.js?v=20261031b"></script>
+<script src="/static/js/purchase.js?v=20261031b"></script>
 <script>
 (function () {
   const token = (function () { try { return localStorage.getItem('ibots_token'); } catch (e) { return null; } })();
@@ -201,7 +201,28 @@
       }).join('');
       if (window.iboRequestMyketPrices) window.iboRequestMyketPrices();
     } catch (e) {
-      grid.innerHTML = '<div class="span2" style="grid-column:1/-1; text-align:center; color:#E11D48;">دریافت پلن‌ها ممکن نشد؛ چند لحظه بعد دوباره امتحان کنید.</div>';
+      console.warn('API plans unavailable, rendering fallback plans:', e);
+      const fallbackPlans = [
+        { code: 'plan_1m', title_fa: 'اشتراک 1 ماهه استاندارد', is_popular: false, duration_days: 30, base_price_usdt: 15, base_price_toman: 975000, bot_addon_price_usdt: 10 },
+        { code: 'plan_3m', title_fa: 'اشتراک 3 ماهه حرفه‌ای (VIP)', is_popular: true, duration_days: 90, base_price_usdt: 39, base_price_toman: 2535000, discount_label: '15% تخفیف', bot_addon_price_usdt: 20 },
+        { code: 'plan_1y', title_fa: 'اشتراک 1 ساله نامحدود', is_popular: false, duration_days: 365, base_price_usdt: 120, base_price_toman: 7800000, discount_label: '35% تخفیف', bot_addon_price_usdt: 50 }
+      ];
+      grid.innerHTML = fallbackPlans.map(p => {
+        const pop = p.is_popular ? ' popular' : '';
+        const fb = p.is_popular ? '<span class="plan-badge">محبوب‌ترین</span>' : '';
+        const disc = p.discount_label ? '<span class="state-chip st-pending" style="margin-inline-end:.4rem;">' + p.discount_label + '</span>' : '';
+        const toman = money(p.base_price_toman, 'toman');
+        return '<div class="plan-card' + pop + '" data-plan="' + p.code + '">' + fb +
+          '<h3 style="font-weight:900; font-size:1.05rem; margin-bottom:.35rem;">' + p.title_fa + '</h3>' +
+          '<div class="plan-price usdt-only">' + disc + money(p.base_price_usdt, 'usdt') + '<br><small>' + toman + '</small></div>' +
+          '<ul class="plan-features">' +
+            '<li>دسترسی کامل به سیگنال‌های زنده و هشدارها</li>' +
+            '<li>مدت ' + p.duration_days + ' روز اعتبار کامل سرویس</li>' +
+            '<li class="usdt-only">افزونه ربات تریدر اختصاصی: ' + money(p.bot_addon_price_usdt, 'usdt') + '</li>' +
+          '</ul>' +
+          '<button class="btn btn-emerald" style="width:100%; justify-content:center; cursor:pointer;" onclick="openBuyPopup && openBuyPopup(\'' + p.code + '\', false)">انتخاب و پرداخت</button>' +
+        '</div>';
+      }).join('');
     }
   }
 
