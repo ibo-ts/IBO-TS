@@ -520,16 +520,27 @@
 }
 
 /* desktop nav = dock-shaped pills (icon + label, same visual family) */
+.tpl-main-nav {
+  display: flex;
+  align-items: center;
+  gap: .35rem;
+  flex-wrap: nowrap;
+  white-space: nowrap;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
 .tpl-main-nav .nav-link {
   display: inline-flex;
   align-items: center;
-  gap: .45rem;
-  padding: .42rem .85rem;
+  gap: .35rem;
+  padding: .35rem .65rem;
   border-radius: 12px;
   white-space: nowrap;
-  font-size: .88rem;
+  font-size: .84rem;
   font-weight: 700;
   text-decoration: none;
+  flex-shrink: 0;
   transition: all .2s ease;
 }
 .tpl-main-nav .nav-link i { color: var(--tpl-rgb-ink); font-size: .95rem; transition: transform .2s ease; }
@@ -599,8 +610,8 @@ body.tpl-menu-open .tpl-burger-glyph i:nth-child(1) { transform: translate(5px, 
 body.tpl-menu-open .tpl-burger-glyph i:nth-child(2) { transform: translate(-5px, 5px) rotate(-45deg) scale(2.5, .5); background: var(--tpl-text-secondary, #2a2a38); }
 body.tpl-menu-open .tpl-burger-glyph i:nth-child(3),
 body.tpl-menu-open .tpl-burger-glyph i:nth-child(4) { transform: scale(0); opacity: 0; }
-@media (max-width: 992px) {
-  .tpl-main-nav { display: none; }
+@media (max-width: 1200px) {
+  .tpl-main-nav { display: none !important; }
   body {
     padding-bottom: calc(78px + env(safe-area-inset-bottom, 0px)) !important;
   }
@@ -1345,7 +1356,7 @@ body.tpl-menu-open::after {
   color: #F8FAFC !important;
 }
 
-/* ─── Wide/Desktop: Header same height as dock ─── */
+/* ─── Wide/Desktop: Header matches dock luxury design system ─── */
 @media (min-width: 993px) {
   .site-header.tpl-header {
     left: 12px;
@@ -1361,18 +1372,20 @@ body.tpl-menu-open::after {
     min-height: 58px;
     max-height: 58px;
   }
-  /* On desktop: dock is wider (landscape full width) */
-  .tpl-dock-fixed {
-    padding: 0 12px;
-  }
+  /* Floating dock retains its luxury compact rectangular proportions */
   .tpl-dock {
-    max-width: 100%;
-    border-radius: 0 0 18px 18px;
+    max-width: 560px;
+    border-radius: 18px;
   }
 }
 
-/* ─── Mobile: dock same dimensions as header ─── */
+/* ─── Mobile: dock and header have identical rectangular dimensions ─── */
 @media (max-width: 992px) {
+  .site-header.tpl-header {
+    width: calc(100% - 24px);
+    margin: 0 auto;
+    border-radius: 18px;
+  }
   .tpl-dock {
     max-width: calc(100% - 24px);
     border-radius: 18px;
@@ -1380,4 +1393,27 @@ body.tpl-menu-open::after {
   .header-container {
     height: 58px;
   }
+}
+
+
+/* ==================== BOLD QUANT & PNL TYPOGRAPHY ==================== */
+.pnl-bold-profit, .mono.pnl-profit, span.pnl-profit, .text-profit, td.pnl-profit, [data-pnl="profit"] {
+  font-weight: 900 !important;
+  color: var(--profit-emerald, #10B981) !important;
+  font-family: 'JetBrains Mono', 'Courier New', monospace !important;
+  letter-spacing: -0.2px;
+}
+.pnl-bold-loss, .mono.pnl-loss, span.pnl-loss, .text-loss, td.pnl-loss, [data-pnl="loss"] {
+  font-weight: 900 !important;
+  color: var(--risk-red, #EF4444) !important;
+  font-family: 'JetBrains Mono', 'Courier New', monospace !important;
+  letter-spacing: -0.2px;
+}
+.kpi-value, .terminal-val, .metric-value, .stat-value {
+  font-weight: 900 !important;
+  font-family: 'JetBrains Mono', monospace !important;
+}
+.pnl-num-bold {
+  font-weight: 900 !important;
+  font-family: 'JetBrains Mono', monospace !important;
 }

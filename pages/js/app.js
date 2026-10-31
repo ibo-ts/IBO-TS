@@ -369,23 +369,10 @@ window.addEventListener('hashchange', function () {
   else if (h === 'login') openAuthModal('login');
 });
 
-// ==================== SPLASH (video-backed; activates only when asset exists) ====================
+// ==================== SPLASH (Disabled) ====================
 async function initSplash() {
-  try {
-    const ov = document.getElementById('appSplash');
-    if (!ov) return;
-    let closed = false;
-    const close = () => {
-      if (closed) return;
-      closed = true;
-      ov.style.opacity = '0';
-      setTimeout(() => {
-        ov.style.display = 'none';
-      }, 350);
-    };
-    setTimeout(close, 500);
-    ov.addEventListener('click', close, { once: true });
-  } catch (e) { /* optional splash disabled */ }
+  const ov = document.getElementById('appSplash');
+  if (ov) ov.remove();
 }
 
 // Subtle Scroll-Reveal Animation
@@ -1138,10 +1125,10 @@ async function fetchEngineStatus() {
         }
         const tCycles = document.getElementById('terminalTotalCycles');
         if (tCycles) {
-          tCycles.innerText = (sc.cycle || 0).toLocaleString('fa-IR');
+          tCycles.innerText = (sc.cycle || 0).toLocaleString('en-US');
         }
         // Update the hero badge pill if it exists
-        const heroBadge = document.querySelector('.hero-badge-pill span:last-child');
+        const heroBadge = document.getElementById('heroBadgeText') || document.querySelector('.hero-badge-pill .hero-badge-text');
         if (heroBadge && sc.total_markets) {
           heroBadge.innerText = `موتور اسکن و اجرای الگوریتمی فعال بر روی ${sc.total_markets} بازار بلادرنگ`;
         }
@@ -1174,7 +1161,7 @@ function updateConnectionBadge(status) {
   const [text, color] = map[status] || map['unknown'];
   el.innerText = text;
   el.style.color = color;
-  el.title = `آخرین بررسی: ${new Date().toLocaleTimeString('fa-IR')}`;
+  el.title = `آخرین بررسی: ${new Date().toLocaleTimeString('en-US')}`;
 }
 
 async function checkSystemHealth() {
@@ -1200,9 +1187,9 @@ async function checkSystemHealth() {
       }
       const tCycles = document.getElementById('terminalTotalCycles');
       if (tCycles) {
-        tCycles.innerText = (sc.cycle || 0).toLocaleString('fa-IR');
+        tCycles.innerText = (sc.cycle || 0).toLocaleString('en-US');
       }
-      const heroBadge = document.querySelector('.hero-badge-pill span:last-child');
+      const heroBadge = document.getElementById('heroBadgeText') || document.querySelector('.hero-badge-pill .hero-badge-text');
       if (heroBadge && sc.total_markets) {
         heroBadge.innerText = `موتور اسکن و اجرای الگوریتمی فعال بر روی ${sc.total_markets} بازار بلادرنگ`;
       }
@@ -1343,7 +1330,7 @@ function renderKPIValues(m) {
   if (hPf) hPf.innerText = m.profit_factor != null ? m.profit_factor : '2.49';
 
   const hLosing = document.getElementById('heroLosingTrades');
-  if (hLosing) hLosing.innerText = (m.sl_hits != null ? m.sl_hits.toLocaleString('fa-IR') : '0');
+  if (hLosing) hLosing.innerText = (m.sl_hits != null ? m.sl_hits.toLocaleString('en-US') : '0');
 
   const hTotalPnl = document.getElementById('heroTotalPnL');
   if (hTotalPnl) {

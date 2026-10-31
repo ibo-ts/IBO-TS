@@ -70,8 +70,8 @@
 
   <!-- Stylesheets & Bootstrap Icons -->
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-  <link rel="stylesheet" href="/static/css/style.css?v=20261031d">
-  <link rel="stylesheet" href="/static/css/template.css?v=20261031d">
+  <link rel="stylesheet" href="/static/css/style.css?v=20261031e">
+  <link rel="stylesheet" href="/static/css/template.css?v=20261031e">
 
   <!-- Google Identity Services SDK -->
   <script src="https://accounts.google.com/gsi/client" async defer></script>
@@ -95,75 +95,12 @@
       }
     }
 
-    /* Zero-Flash Dark Mode Pre-paint Styles */
-    #appSplash {
-      position: fixed; inset: 0; z-index: 99999;
-      background: #FFFFFF;
-      display: flex; align-items: center; justify-content: center; flex-direction: column;
-      opacity: 1; transition: opacity .4s ease;
-    }
-    #splashVideo {
-      display: none; position: absolute; inset: 0; width: 100%; height: 100%;
-      object-fit: cover; opacity: 0; transition: opacity .6s ease; background: #FFFFFF;
-    }
-    .splash-brand-title {
-      position: relative; margin-top: 1rem; font-weight: 900; font-size: 1.5rem; letter-spacing: -.5px; color: #0F172A;
-    }
-    .splash-brand-sub {
-      position: relative; margin-top: .35rem; font-size: .72rem; font-weight: 700; color: #64748B;
-    }
-    .splash-bar-track {
-      position: relative; margin-top: 1.2rem; width: 120px; height: 3px; border-radius: 999px; background: #EEF2FF; overflow: hidden;
-    }
-    [data-theme="dark"] #appSplash {
-      background: #0F172A !important;
-    }
-    [data-theme="dark"] #splashVideo {
-      background: #0F172A !important;
-    }
-    [data-theme="dark"] .splash-brand-title {
-      color: #F8FAFC !important;
-    }
-    [data-theme="dark"] .splash-brand-sub {
-      color: #94A3B8 !important;
-    }
-    [data-theme="dark"] .splash-bar-track {
-      background: #1E293B !important;
-    }
+    /* Splash styles removed */
   </style>
 </head>
 
 <body>
   <main id="appMain">
-    <!-- ============ SPLASH (sync — covers page instantly from first paint) ============ -->
-    <div id="appSplash">
-      
-      <img src="/static/assets/ibots_logo_transparent.png" alt="IBO-TS" width="88" height="88"
-        style="width:88px; height:88px; object-fit:contain; position:relative;">
-      <div class="splash-brand-title">IBO-TS</div>
-      <div class="splash-brand-sub">QUANTITATIVE TRADING PLATFORM</div>
-      <div class="splash-bar-track">
-        <div
-          style="width:40%; height:100%; border-radius:999px; background:linear-gradient(90deg,#4F46E5,#10B981); animation:__iboSplashBar 1.1s ease-in-out infinite;">
-        </div>
-      </div>
-      <style>
-        @keyframes __iboSplashBar {
-          0% {
-            margin-inline-start: -40%
-          }
-
-          100% {
-            margin-inline-start: 100%
-          }
-        }
-      </style>
-    </div>
-
-
-    <!-- Splash: activates only when /static/assets/splash/splash.mp4 exists (PWA/APK/browser) -->
-
-
     <!-- ==================== HEADER (shared chrome injected by template.js) ==================== -->
 
     <!-- ==================== MARQUEE: 18 EXCHANGES & COINCAP SYMBOLS ==================== -->
@@ -259,7 +196,7 @@
           <div>
             <div class="hero-badge-pill">
               <span class="pulse-dot"></span>
-              <span>موتور اسکن و اجرای الگوریتمی فعال بر روی 18 صرافی رسمی</span>
+              <span id="heroBadgeText" class="hero-badge-text">موتور اسکن و اجرای الگوریتمی فعال بر روی 18 صرافی رسمی</span>
               <span class="pulse-dot"></span>
             </div>
 
@@ -1020,7 +957,7 @@
     <!-- Scripts -->
     <script src="/static/vendor/chart.umd.min.js"></script>
   </main>
-  <script src="/static/js/template.js?v=20261031d"></script>
+  <script src="/static/js/template.js?v=20261031e"></script>
   <script>
     window.__IBO_APP_LINKS = {
       bazaar: 'https://cafebazaar.ir/app/com.ibots.trading',
@@ -1041,8 +978,8 @@
       showToast('ربات تلگرام در مرورگر جدید باز شد؛ لطفاً دکمه START را بزنید.', 'info');
     };
   </script>
-  <script src="/static/js/purchase.js?v=20261031d"></script>
-  <script src="/static/js/app.js?v=20261031d"></script>
+  <script src="/static/js/purchase.js?v=20261031e"></script>
+  <script src="/static/js/app.js?v=20261031e"></script>
   <script>    // Auto-advance OTP boxes
     document.addEventListener('DOMContentLoaded', () => {
       const otpInputs = document.querySelectorAll('.otp-digit');

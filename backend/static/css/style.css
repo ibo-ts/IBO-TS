@@ -2484,3 +2484,26 @@ button, a.btn, .btn, input[type="submit"], .google-signin-btn {
   margin: 0.35rem 0 1rem;
   display: block;
 }
+
+
+/* ==================== BOLD QUANT & PNL TYPOGRAPHY ==================== */
+.pnl-bold-profit, .mono.pnl-profit, span.pnl-profit, .text-profit, td.pnl-profit, [data-pnl="profit"] {
+  font-weight: 900 !important;
+  color: var(--profit-emerald, #10B981) !important;
+  font-family: 'JetBrains Mono', 'Courier New', monospace !important;
+  letter-spacing: -0.2px;
+}
+.pnl-bold-loss, .mono.pnl-loss, span.pnl-loss, .text-loss, td.pnl-loss, [data-pnl="loss"] {
+  font-weight: 900 !important;
+  color: var(--risk-red, #EF4444) !important;
+  font-family: 'JetBrains Mono', 'Courier New', monospace !important;
+  letter-spacing: -0.2px;
+}
+.kpi-value, .terminal-val, .metric-value, .stat-value {
+  font-weight: 900 !important;
+  font-family: 'JetBrains Mono', monospace !important;
+}
+.pnl-num-bold {
+  font-weight: 900 !important;
+  font-family: 'JetBrains Mono', monospace !important;
+}
