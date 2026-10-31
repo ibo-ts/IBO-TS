@@ -70,8 +70,8 @@
 
   <!-- Stylesheets & Bootstrap Icons -->
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-  <link rel="stylesheet" href="/static/css/style.css?v=20261031k">
-  <link rel="stylesheet" href="/static/css/template.css?v=20261031k">
+  <link rel="stylesheet" href="/static/css/style.css?v=20261031o">
+  <link rel="stylesheet" href="/static/css/template.css?v=20261031o">
 
   <!-- Google Identity Services SDK -->
   <script src="https://accounts.google.com/gsi/client" async defer></script>
@@ -281,11 +281,11 @@
 
           <!-- Timeframe Pills -->
           <div class="timeframe-pill-group">
-            <button class="tf-btn" data-tf="24h" onclick="fetchPerformanceAnalytics('24h')">24 ساعت اخیر</button>
-            <button class="tf-btn" data-tf="7d" onclick="fetchPerformanceAnalytics('7d')">7 روز گذشته</button>
-            <button class="tf-btn" data-tf="30d" onclick="fetchPerformanceAnalytics('30d')">30 روز گذشته</button>
-            <button class="tf-btn active" data-tf="all" onclick="fetchPerformanceAnalytics('all')">کل دوره
-              عملکرد</button>
+            <button type="button" class="tf-btn tf-btn-amber" data-tf="1h" onclick="fetchPerformanceAnalytics('1h')">1 ساعت اخیر</button>
+            <button type="button" class="tf-btn tf-btn-emerald" data-tf="24h" onclick="fetchPerformanceAnalytics('24h')">24 ساعت اخیر</button>
+            <button type="button" class="tf-btn tf-btn-cyan" data-tf="7d" onclick="fetchPerformanceAnalytics('7d')">7 روز گذشته</button>
+            <button type="button" class="tf-btn tf-btn-indigo" data-tf="30d" onclick="fetchPerformanceAnalytics('30d')">30 روز گذشته</button>
+            <button type="button" class="tf-btn tf-btn-rose active" data-tf="all" onclick="fetchPerformanceAnalytics('all')">کل دوره عملکرد</button>
           </div>
         </div>
 
@@ -957,7 +957,7 @@
     <!-- Scripts -->
     <script src="/static/vendor/chart.umd.min.js"></script>
   </main>
-  <script src="/static/js/template.js?v=20261031k"></script>
+  <script src="/static/js/template.js?v=20261031o"></script>
   <script>
     window.__IBO_APP_LINKS = {
       bazaar: 'https://cafebazaar.ir/app/com.ibots.trading',
@@ -978,8 +978,8 @@
       showToast('ربات تلگرام در مرورگر جدید باز شد؛ لطفاً دکمه START را بزنید.', 'info');
     };
   </script>
-  <script src="/static/js/purchase.js?v=20261031k"></script>
-  <script src="/static/js/app.js?v=20261031k"></script>
+  <script src="/static/js/purchase.js?v=20261031o"></script>
+  <script src="/static/js/app.js?v=20261031o"></script>
   <script>    // Auto-advance OTP boxes
     document.addEventListener('DOMContentLoaded', () => {
       const otpInputs = document.querySelectorAll('.otp-digit');

@@ -812,32 +812,171 @@ td .sym-logo {
   text-align: center;
 }
 
-.timeframe-pill-group {
-  display: flex;
+/* Unified Modern Timeframe Filter Buttons */
+.timeframe-pill-group,
+.tf-group {
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.5rem;
-  margin: 2rem 0;
+  gap: 0.65rem;
+  padding: 0.45rem;
+  background: var(--canvas-subtle);
+  border: 1.5px solid var(--border-light);
+  border-radius: 16px;
   flex-wrap: wrap;
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.05);
+  margin: 1.5rem auto;
 }
 
 .tf-btn {
-  background: #FFFFFF;
+  font-family: 'Vazirmatn', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
+  font-size: 0.88rem;
+  font-weight: 800 !important;
+  padding: 0.55rem 1.15rem;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: all 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  outline: none;
+  user-select: none;
+  letter-spacing: -0.01em;
+  position: relative;
+  overflow: hidden;
+  background: var(--canvas-card);
   border: 1.5px solid var(--border-medium);
   color: var(--text-body);
-  padding: 0.45rem 1.25rem;
-  border-radius: var(--radius-full);
-  font-size: 0.85rem;
-  font-weight: 800;
-  cursor: pointer;
-  transition: all 0.2s ease;
 }
 
-.tf-btn.active, .tf-btn:hover {
-  background: var(--brand-indigo);
-  border-color: var(--brand-indigo);
-  color: #FFFFFF;
-  box-shadow: 0 4px 12px rgba(79, 70, 229, 0.3);
+.tf-btn:hover {
+  transform: translateY(-1px);
+}
+
+/* 1. Amber (1h) */
+.tf-btn-amber {
+  background: rgba(245, 158, 11, 0.08) !important;
+  border: 1.5px solid rgba(245, 158, 11, 0.28) !important;
+  color: #D97706 !important;
+  opacity: 0.85;
+}
+[data-theme="dark"] .tf-btn-amber {
+  color: #FBBF24 !important;
+}
+.tf-btn-amber:hover {
+  opacity: 1;
+  background: rgba(245, 158, 11, 0.16) !important;
+  border-color: rgba(245, 158, 11, 0.5) !important;
+}
+.tf-btn-amber.active {
+  opacity: 1 !important;
+  background: linear-gradient(135deg, #F59E0B 0%, #D97706 100%) !important;
+  border-color: #FDE68A !important;
+  color: #FFFFFF !important;
+  font-weight: 900 !important;
+  box-shadow: 0 0 22px rgba(245, 158, 11, 0.7), 0 4px 14px rgba(217, 119, 6, 0.45) !important;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+}
+
+/* 2. Emerald (24h) */
+.tf-btn-emerald {
+  background: rgba(16, 185, 129, 0.08) !important;
+  border: 1.5px solid rgba(16, 185, 129, 0.28) !important;
+  color: #059669 !important;
+  opacity: 0.85;
+}
+[data-theme="dark"] .tf-btn-emerald {
+  color: #34D399 !important;
+}
+.tf-btn-emerald:hover {
+  opacity: 1;
+  background: rgba(16, 185, 129, 0.16) !important;
+  border-color: rgba(16, 185, 129, 0.5) !important;
+}
+.tf-btn-emerald.active {
+  opacity: 1 !important;
+  background: linear-gradient(135deg, #10B981 0%, #059669 100%) !important;
+  border-color: #A7F3D0 !important;
+  color: #FFFFFF !important;
+  font-weight: 900 !important;
+  box-shadow: 0 0 22px rgba(16, 185, 129, 0.7), 0 4px 14px rgba(5, 150, 105, 0.45) !important;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+}
+
+/* 3. Cyan (7d) */
+.tf-btn-cyan {
+  background: rgba(6, 182, 212, 0.08) !important;
+  border: 1.5px solid rgba(6, 182, 212, 0.28) !important;
+  color: #0891B2 !important;
+  opacity: 0.85;
+}
+[data-theme="dark"] .tf-btn-cyan {
+  color: #22D3EE !important;
+}
+.tf-btn-cyan:hover {
+  opacity: 1;
+  background: rgba(6, 182, 212, 0.16) !important;
+  border-color: rgba(6, 182, 212, 0.5) !important;
+}
+.tf-btn-cyan.active {
+  opacity: 1 !important;
+  background: linear-gradient(135deg, #06B6D4 0%, #0284C7 100%) !important;
+  border-color: #BAE6FD !important;
+  color: #FFFFFF !important;
+  font-weight: 900 !important;
+  box-shadow: 0 0 22px rgba(6, 182, 212, 0.7), 0 4px 14px rgba(8, 145, 178, 0.45) !important;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+}
+
+/* 4. Indigo (30d) */
+.tf-btn-indigo {
+  background: rgba(99, 102, 241, 0.08) !important;
+  border: 1.5px solid rgba(99, 102, 241, 0.28) !important;
+  color: #4F46E5 !important;
+  opacity: 0.85;
+}
+[data-theme="dark"] .tf-btn-indigo {
+  color: #A5B4FC !important;
+}
+.tf-btn-indigo:hover {
+  opacity: 1;
+  background: rgba(99, 102, 241, 0.16) !important;
+  border-color: rgba(99, 102, 241, 0.5) !important;
+}
+.tf-btn-indigo.active {
+  opacity: 1 !important;
+  background: linear-gradient(135deg, #6366F1 0%, #4338CA 100%) !important;
+  border-color: #C7D2FE !important;
+  color: #FFFFFF !important;
+  font-weight: 900 !important;
+  box-shadow: 0 0 22px rgba(99, 102, 241, 0.7), 0 4px 14px rgba(79, 70, 229, 0.45) !important;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+}
+
+/* 5. Rose (all) */
+.tf-btn-rose {
+  background: rgba(244, 63, 94, 0.08) !important;
+  border: 1.5px solid rgba(244, 63, 94, 0.28) !important;
+  color: #E11D48 !important;
+  opacity: 0.85;
+}
+[data-theme="dark"] .tf-btn-rose {
+  color: #FB7185 !important;
+}
+.tf-btn-rose:hover {
+  opacity: 1;
+  background: rgba(244, 63, 94, 0.16) !important;
+  border-color: rgba(244, 63, 94, 0.5) !important;
+}
+.tf-btn-rose.active {
+  opacity: 1 !important;
+  background: linear-gradient(135deg, #F43F5E 0%, #BE123C 100%) !important;
+  border-color: #FECDD3 !important;
+  color: #FFFFFF !important;
+  font-weight: 900 !important;
+  box-shadow: 0 0 22px rgba(244, 63, 94, 0.7), 0 4px 14px rgba(225, 29, 72, 0.45) !important;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
 }
 
 /* 4 Charts Grid (Institutional Financial Design) */
