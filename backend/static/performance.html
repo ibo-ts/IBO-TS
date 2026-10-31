@@ -142,7 +142,7 @@
         tb.innerHTML = (eq.slice().reverse()).map(function (p) {
           return '<tr><td style="padding:.55rem .75rem; font-weight:700;">' + (p.symbol || '').replace('USDT', '') + '</td>' +
                  '<td style="padding:.55rem .75rem;">' + (p.pnl > 0 ? '<span style="color:var(--profit-emerald);font-weight:800;">سود</span>' : '<span style="color:#EF4444;font-weight:800;">زیان</span>') + '</td>' +
-                 '<td style="padding:.55rem .75rem; font-weight:800; color:' + color(p.pnl) + ';">' + (p.pnl > 0 ? '+' : '') + p.pnl + '</td></tr>';
+                 '<td style="padding:.55rem .75rem; font-weight:800; color:' + color(p.pnl) + ';"><span class="mono" dir="ltr">' + (p.pnl > 0 ? '+' : '') + p.pnl + '%</span></td></tr>';
         }).join('');
         document.getElementById('pnlEmpty').style.display = eq.length ? 'none' : 'block';
         document.getElementById('pnlEmpty').style.display = m.total_trades === 0 ? 'block' : document.getElementById('pnlEmpty').style.display;

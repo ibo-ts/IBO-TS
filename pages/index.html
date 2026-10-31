@@ -1,1959 +1,963 @@
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>IBO-TS | سامانه انحصاری سیگنال‌های معاملاتی و ربات تریدر هوشمند 18 صرافی</title>
-    <meta name="description" content="IBO-TS، سامانه هوشمند سیگنال‌های لحظه‌ای و ربات تریدر خودکار برای 18 صرافی ارز دیجیتال؛ با داشبورد تحلیلی پیشرفته، مدیریت ریسک و ولت امن AES-256.">
-    <meta name="theme-color" content="#FFFFFF">
-    <meta property="og:title" content="IBO-TS | سیگنال هوشمند و ربات تریدر 18 صرافی">
-    <meta property="og:description" content="سیگنال لحظه‌ای، ربات تریدر خودکار، داشبورد تحلیلی و مدیریت ریسک — روی ibo-ts.com">
-    <meta property="og:type" content="website">
-    <link rel="icon" type="image/png" href="assets/ibots_logo_transparent.png">
-    <link rel="apple-touch-icon" href="assets/ibots_logo_transparent.png">
-
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&family=Outfit:wght@500;600;700;800;900&family=Vazirmatn:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-    <script src="assets/vendor/chart.umd.min.js"></script>
-
-    <style>
-        :root {
-            --bg-page: #FFFFFF;
-            --bg-card: #FFFFFF;
-            --border-subtle: #E2E8F0;
-            --border-hover: #6366F1;
-
-            --joy-indigo: #4F46E5;
-            --joy-cyan: #06B6D4;
-            --joy-emerald: #10B981;
-            --joy-rose: #F43F5E;
-            --joy-amber: #F59E0B;
-            --joy-purple: #9333EA;
-            --joy-pink: #EC4899;
-            --joy-orange: #F97316;
-            --joy-blue: #0284C7;
-            --joy-teal: #14B8A6;
-
-            --text-dark: #0F172A;
-            --text-body: #334155;
-            --text-muted: #64748B;
-
-            --radius-sm: 10px;
-            --radius-md: 16px;
-            --radius-lg: 24px;
-            --radius-xl: 32px;
-            --shadow-soft: 0 4px 20px rgba(99, 102, 241, 0.06);
-            --shadow-card: 0 10px 30px -5px rgba(99, 102, 241, 0.08), 0 4px 12px rgba(0, 0, 0, 0.02);
-            --shadow-card-hover: 0 18px 42px -6px rgba(99, 102, 241, 0.16);
-        }
-
-        *, *::before, *::after {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            -webkit-font-smoothing: antialiased;
-            -moz-osx-font-smoothing: grayscale;
-        }
-
-        html {
-            color-scheme: light;
-            scroll-behavior: smooth;
-            scroll-padding-top: 92px;
-        }
-
-        body {
-            background: var(--bg-page);
-            color: var(--text-dark);
-            font-family: 'Vazirmatn', 'Outfit', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-            min-height: 100vh;
-            overflow-x: hidden;
-            line-height: 1.8;
-        }
-
-        body::before {
-            content: "";
-            position: fixed;
-            inset: 0;
-            background:
-                radial-gradient(circle at 10% 10%, rgba(99, 102, 241, 0.06) 0%, transparent 40%),
-                radial-gradient(circle at 90% 12%, rgba(236, 72, 153, 0.07) 0%, transparent 40%),
-                radial-gradient(circle at 50% 35%, rgba(6, 182, 212, 0.05) 0%, transparent 45%),
-                radial-gradient(circle at 85% 85%, rgba(16, 185, 129, 0.06) 0%, transparent 40%),
-                radial-gradient(circle at 15% 85%, rgba(245, 158, 11, 0.06) 0%, transparent 40%);
-            pointer-events: none;
-            z-index: -1;
-        }
-
-        img { max-width: 100%; height: auto; display: block; }
-        a { color: inherit; text-decoration: none; }
-        button { font-family: inherit; }
-
-        ::-webkit-scrollbar { width: 8px; height: 8px; }
-        ::-webkit-scrollbar-track { background: #F8FAFC; border-radius: 8px; }
-        ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 8px; }
-        ::-webkit-scrollbar-thumb:hover { background: var(--joy-indigo); }
-
-        .container {
-            width: min(1200px, 100% - 40px);
-            margin-inline: auto;
-        }
-
-        .mono {
-            font-family: 'JetBrains Mono', monospace;
-            direction: ltr;
-            display: inline-block;
-            unicode-bidi: isolate;
-            letter-spacing: -0.02em;
-        }
-
-        .rainbow-top-bar {
-            height: 5px;
-            width: 100%;
-            background: linear-gradient(90deg, #EC4899 0%, #8B5CF6 20%, #3B82F6 40%, #06B6D4 60%, #10B981 80%, #F59E0B 100%);
-        }
-
-        /* ===================== NAVBAR ===================== */
-        .navbar {
-            position: sticky;
-            top: 0;
-            z-index: 1000;
-            background: rgba(255, 255, 255, 0.94);
-            -webkit-backdrop-filter: blur(22px);
-            backdrop-filter: blur(22px);
-            border-bottom: 1px solid #F1F5F9;
-            transition: box-shadow 0.25s ease;
-        }
-        .navbar.scrolled { box-shadow: 0 8px 26px rgba(15, 23, 42, 0.06); }
-
-        .nav-inner {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 18px;
-            min-height: 72px;
-            position: relative;
-        }
-
-        .brand {
-            display: inline-flex;
-            align-items: center;
-            gap: 10px;
-            flex-shrink: 0;
-        }
-        .brand img { width: 40px; height: 40px; object-fit: contain; }
-        .brand-name {
-            font-family: 'Outfit', 'Vazirmatn', sans-serif;
-            font-weight: 800;
-            font-size: 1.18rem;
-            letter-spacing: 0.2px;
-            line-height: 1.2;
-        }
-        .brand-domain {
-            display: block;
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 0.62rem;
-            font-weight: 600;
-            color: var(--joy-indigo);
-            letter-spacing: 0.04em;
-            direction: ltr;
-            text-align: right;
-        }
-
-        .nav-links {
-            display: flex;
-            align-items: center;
-            gap: 4px;
-            list-style: none;
-        }
-        .nav-links a {
-            display: inline-block;
-            padding: 9px 14px;
-            border-radius: 12px;
-            font-size: 0.92rem;
-            font-weight: 600;
-            color: var(--text-body);
-            transition: background 0.18s ease, color 0.18s ease;
-            white-space: nowrap;
-        }
-        .nav-links a:hover { background: #F1F5F9; color: var(--joy-indigo); }
-
-        .nav-actions { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
-
-        .nav-toggle {
-            display: none;
-            width: 44px;
-            height: 44px;
-            border: 2px solid var(--border-subtle);
-            border-radius: 12px;
-            background: #fff;
-            color: var(--text-dark);
-            font-size: 1.25rem;
-            cursor: pointer;
-            align-items: center;
-            justify-content: center;
-        }
-
-        /* ===================== BUTTONS ===================== */
-        .btn {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-            padding: 12px 22px;
-            border-radius: 14px;
-            border: 2px solid transparent;
-            font-family: inherit;
-            font-size: 0.95rem;
-            font-weight: 700;
-            cursor: pointer;
-            transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s ease, background 0.2s ease;
-            white-space: nowrap;
-            line-height: 1.4;
-        }
-        .btn:hover { transform: translateY(-2px); }
-        .btn:active { transform: scale(0.98); }
-        .btn:focus-visible { outline: 3px solid rgba(79, 70, 229, 0.35); outline-offset: 2px; }
-
-        .btn-primary {
-            background: linear-gradient(135deg, var(--joy-indigo), var(--joy-cyan));
-            color: #fff;
-            box-shadow: 0 8px 24px rgba(79, 70, 229, 0.28);
-        }
-        .btn-primary:hover { box-shadow: 0 12px 30px rgba(79, 70, 229, 0.38); }
-
-        .btn-emerald {
-            background: linear-gradient(135deg, var(--joy-emerald), #059669);
-            color: #fff;
-            box-shadow: 0 8px 24px rgba(16, 185, 129, 0.28);
-        }
-        .btn-emerald:hover { box-shadow: 0 12px 30px rgba(16, 185, 129, 0.38); }
-
-        .btn-outline {
-            background: #fff;
-            border-color: var(--border-subtle);
-            color: var(--text-dark);
-        }
-        .btn-outline:hover { border-color: var(--joy-indigo); color: var(--joy-indigo); }
-
-        .btn-light {
-            background: #fff;
-            color: var(--joy-indigo);
-            box-shadow: 0 8px 24px rgba(15, 23, 42, 0.18);
-        }
-
-        .btn-sm { padding: 9px 16px; font-size: 0.86rem; border-radius: 11px; }
-        .btn-block { width: 100%; }
-
-        /* ===================== COMMON ===================== */
-        .section { padding: clamp(48px, 7vw, 88px) 0; }
-        .section-tight { padding: clamp(32px, 4.5vw, 56px) 0; }
-
-        .section-head {
-            text-align: center;
-            max-width: 720px;
-            margin: 0 auto clamp(28px, 4vw, 48px);
-        }
-        .eyebrow {
-            display: inline-flex;
-            align-items: center;
-            gap: 7px;
-            padding: 6px 14px;
-            border-radius: 999px;
-            font-size: 0.78rem;
-            font-weight: 700;
-            background: #EEF2FF;
-            color: var(--joy-indigo);
-            border: 1px solid #E0E7FF;
-            margin-bottom: 14px;
-        }
-        .eyebrow.emerald { background: #ECFDF5; color: #047857; border-color: #D1FAE5; }
-        .eyebrow.amber { background: #FFFBEB; color: #B45309; border-color: #FDE68A; }
-
-        .section-title {
-            font-family: 'Outfit', 'Vazirmatn', sans-serif;
-            font-size: clamp(1.5rem, 3.4vw, 2.25rem);
-            font-weight: 800;
-            line-height: 1.35;
-            letter-spacing: -0.01em;
-        }
-        .section-sub {
-            margin-top: 10px;
-            color: var(--text-muted);
-            font-size: clamp(0.9rem, 1.6vw, 1.02rem);
-        }
-
-        .gradient-text {
-            background: linear-gradient(120deg, #4F46E5 0%, #0284C7 45%, #10B981 100%);
-            -webkit-background-clip: text;
-            background-clip: text;
-            -webkit-text-fill-color: transparent;
-            color: transparent;
-        }
-
-        .card {
-            background: var(--bg-card);
-            border: 1px solid var(--border-subtle);
-            border-radius: var(--radius-lg);
-            box-shadow: var(--shadow-card);
-            transition: box-shadow 0.25s cubic-bezier(0.16, 1, 0.3, 1), transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
-            position: relative;
-        }
-        .card-hover:hover { box-shadow: var(--shadow-card-hover); transform: translateY(-3px); }
-
-        .accent-indigo { border-top: 5px solid var(--joy-indigo); }
-        .accent-emerald { border-top: 5px solid var(--joy-emerald); }
-        .accent-cyan { border-top: 5px solid var(--joy-cyan); }
-        .accent-amber { border-top: 5px solid var(--joy-amber); }
-        .accent-rose { border-top: 5px solid var(--joy-rose); }
-        .accent-purple { border-top: 5px solid var(--joy-purple); }
-
-        .badge-demo {
-            display: inline-flex;
-            align-items: center;
-            gap: 5px;
-            padding: 3px 10px;
-            border-radius: 999px;
-            font-size: 0.68rem;
-            font-weight: 700;
-            background: #FFFBEB;
-            border: 1px solid #FDE68A;
-            color: #B45309;
-        }
-
-        .badge-live {
-            display: inline-flex;
-            align-items: center;
-            gap: 5px;
-            padding: 3px 10px;
-            border-radius: 999px;
-            font-size: 0.68rem;
-            font-weight: 700;
-            background: #ECFDF5;
-            border: 1px solid #A7F3D0;
-            color: #047857;
-        }
-        .badge-live i { animation: livePulse 1.4s ease-in-out infinite; }
-        @keyframes livePulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
-
-        .sig-empty {
-            text-align: center;
-            padding: 30px 20px;
-            grid-column: 1 / -1;
-        }
-        .sig-empty b { display: block; font-size: 1rem; margin-bottom: 8px; }
-        .sig-empty span { display: block; color: var(--text-muted); font-size: 0.85rem; line-height: 1.8; }
-        .sig-empty .btn { margin-top: 14px; }
-
-        /* ===================== HERO ===================== */
-        .hero {
-            padding: clamp(36px, 6vw, 76px) 0 clamp(28px, 4vw, 52px);
-            position: relative;
-        }
-        .hero-grid {
-            display: grid;
-            grid-template-columns: 1.05fr 0.95fr;
-            gap: clamp(28px, 5vw, 56px);
-            align-items: center;
-        }
-
-        .hero-badges { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
-
-        .hero h1 {
-            font-family: 'Outfit', 'Vazirmatn', sans-serif;
-            font-size: clamp(1.75rem, 4.4vw, 3.05rem);
-            font-weight: 900;
-            line-height: 1.3;
-            letter-spacing: -0.015em;
-        }
-
-        .hero-sub {
-            margin-top: 16px;
-            color: var(--text-body);
-            font-size: clamp(0.92rem, 1.8vw, 1.05rem);
-            max-width: 54ch;
-        }
-
-        .hero-ctas { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 26px; }
-
-        .hero-trust {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 10px 22px;
-            margin-top: 26px;
-            padding-top: 20px;
-            border-top: 1px dashed var(--border-subtle);
-        }
-        .trust-item {
-            display: inline-flex;
-            align-items: center;
-            gap: 7px;
-            font-size: 0.82rem;
-            font-weight: 600;
-            color: var(--text-muted);
-        }
-        .trust-item i { color: var(--joy-emerald); font-size: 0.95rem; }
-
-        /* Hero panel */
-        .hero-panel {
-            padding: 20px;
-            border-radius: var(--radius-xl);
-            overflow: hidden;
-        }
-        .hero-panel::after {
-            content: "";
-            position: absolute;
-            inset: 0;
-            background: radial-gradient(120% 80% at 100% 0%, rgba(6, 182, 212, 0.07), transparent 55%),
-                        radial-gradient(100% 70% at 0% 100%, rgba(16, 185, 129, 0.07), transparent 55%);
-            pointer-events: none;
-        }
-        .panel-head {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 10px;
-            margin-bottom: 16px;
-            position: relative;
-            z-index: 1;
-        }
-        .panel-title { display: inline-flex; align-items: center; gap: 8px; font-weight: 800; font-size: 0.95rem; }
-        .panel-title .dot {
-            width: 9px; height: 9px; border-radius: 50%;
-            background: var(--joy-emerald);
-            box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.15);
-            animation: pulse 2s infinite;
-        }
-        @keyframes pulse {
-            0%, 100% { box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.15); }
-            50% { box-shadow: 0 0 0 8px rgba(16, 185, 129, 0.05); }
-        }
-
-        .panel-value-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; position: relative; z-index: 1; }
-        .panel-label { font-size: 0.76rem; color: var(--text-muted); font-weight: 600; }
-        .panel-value { font-size: clamp(1.35rem, 3vw, 1.8rem); font-weight: 800; line-height: 1.3; }
-        .panel-change {
-            display: inline-flex;
-            align-items: center;
-            gap: 4px;
-            font-size: 0.78rem;
-            font-weight: 700;
-            color: #047857;
-            background: #ECFDF5;
-            border-radius: 999px;
-            padding: 3px 10px;
-            white-space: nowrap;
-        }
-
-        .hero-chart { height: 132px; margin-top: 8px; position: relative; z-index: 1; }
-
-        .panel-stats {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 10px;
-            margin-top: 14px;
-            position: relative;
-            z-index: 1;
-        }
-        .mini-stat {
-            background: #F8FAFC;
-            border: 1px solid #EEF2F7;
-            border-radius: 14px;
-            padding: 10px 12px;
-            text-align: center;
-        }
-        .mini-stat b { display: block; font-size: 0.98rem; line-height: 1.4; }
-        .mini-stat span { font-size: 0.68rem; color: var(--text-muted); font-weight: 600; }
-
-        .panel-signal {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 10px;
-            margin-top: 12px;
-            background: #F8FAFC;
-            border: 1px solid #EEF2F7;
-            border-radius: 14px;
-            padding: 10px 12px;
-            position: relative;
-            z-index: 1;
-        }
-        .panel-signal .sym { font-weight: 800; font-size: 0.86rem; }
-        .panel-signal .side {
-            font-size: 0.7rem;
-            font-weight: 800;
-            color: #fff;
-            padding: 2px 10px;
-            border-radius: 999px;
-            background: linear-gradient(135deg, var(--joy-emerald), #059669);
-        }
-        .panel-signal .price { font-size: 0.78rem; color: var(--text-muted); }
-
-        /* ===================== MARQUEE ===================== */
-        .marquee-wrap { border-block: 1px solid #F1F5F9; background: #FCFDFE; padding: 14px 0; }
-        .marquee {
-            overflow: hidden;
-            -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
-            mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
-        }
-        .marquee-track {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            width: max-content;
-            animation: marquee 42s linear infinite;
-        }
-        .marquee:hover .marquee-track { animation-play-state: paused; }
-        @keyframes marquee { to { transform: translateX(50%); } }
-        @media (prefers-reduced-motion: reduce) {
-            .marquee-track { animation: none; }
-            .panel-title .dot { animation: none; }
-            html { scroll-behavior: auto; }
-        }
-        .ex-chip {
-            display: inline-flex;
-            align-items: center;
-            gap: 7px;
-            padding: 7px 14px;
-            border-radius: 999px;
-            background: #fff;
-            border: 1px solid var(--border-subtle);
-            font-size: 0.8rem;
-            font-weight: 700;
-            color: var(--text-body);
-            white-space: nowrap;
-        }
-        .ex-chip i { color: var(--joy-amber); font-size: 0.85rem; }
-
-        /* ===================== STATS ===================== */
-        .stats-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
-            gap: 14px;
-        }
-        .stat-card {
-            padding: 20px 16px;
-            text-align: center;
-            border-radius: var(--radius-md);
-        }
-        .stat-icon {
-            width: 44px; height: 44px;
-            margin: 0 auto 10px;
-            border-radius: 13px;
-            display: grid;
-            place-items: center;
-            font-size: 1.15rem;
-            color: #fff;
-        }
-        .stat-card b { display: block; font-size: clamp(1.2rem, 2.6vw, 1.55rem); line-height: 1.35; }
-        .stat-card span { font-size: 0.78rem; color: var(--text-muted); font-weight: 600; }
-
-        /* ===================== CHARTS ===================== */
-        .charts-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-            gap: 16px;
-        }
-        .chart-card { padding: 20px; display: flex; flex-direction: column; }
-        .chart-card-head {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 10px;
-            margin-bottom: 6px;
-        }
-        .chart-card-head h3 { font-size: 0.95rem; font-weight: 800; display: inline-flex; align-items: center; gap: 8px; }
-        .chart-card-head h3 i { font-size: 1rem; }
-        .chart-card .hint { font-size: 0.72rem; color: var(--text-muted); margin-bottom: 12px; }
-        .chart-box { position: relative; height: 250px; }
-        .chart-box.sm { height: 215px; }
-        .donut-wrap { position: relative; height: 215px; }
-        .donut-center {
-            position: absolute;
-            inset: 0;
-            display: grid;
-            place-content: center;
-            text-align: center;
-            pointer-events: none;
-        }
-        .donut-center b { font-size: 1.45rem; line-height: 1.2; }
-        .donut-center span { font-size: 0.68rem; color: var(--text-muted); font-weight: 600; }
-        .chart-fallback {
-            position: absolute;
-            inset: 0;
-            display: none;
-            align-items: center;
-            justify-content: center;
-            text-align: center;
-            font-size: 0.78rem;
-            color: var(--text-muted);
-            padding: 12px;
-            background: #F8FAFC;
-            border-radius: 14px;
-        }
-        .chart-fallback.show { display: flex; }
-
-        /* ===================== SIGNALS ===================== */
-        .signals-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-            gap: 16px;
-        }
-        .signal-card { padding: 20px; }
-        .signal-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
-        .signal-sym { display: inline-flex; align-items: center; gap: 10px; }
-        .signal-ico {
-            width: 40px; height: 40px;
-            border-radius: 12px;
-            display: grid;
-            place-items: center;
-            color: #fff;
-            font-size: 1rem;
-        }
-        .signal-sym b { display: block; font-size: 0.98rem; line-height: 1.3; }
-        .signal-sym span { font-size: 0.68rem; color: var(--text-muted); font-weight: 600; }
-        .side-badge {
-            font-size: 0.72rem;
-            font-weight: 800;
-            color: #fff;
-            padding: 4px 12px;
-            border-radius: 999px;
-        }
-        .side-buy { background: linear-gradient(135deg, var(--joy-emerald), #059669); }
-        .side-sell { background: linear-gradient(135deg, var(--joy-rose), #E11D48); }
-
-        .signal-rows { display: grid; gap: 7px; }
-        .sig-row {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 10px;
-            font-size: 0.8rem;
-            padding: 6px 10px;
-            border-radius: 9px;
-            background: #F8FAFC;
-        }
-        .sig-row span { color: var(--text-muted); font-weight: 600; }
-        .sig-row b { font-weight: 700; }
-
-        .conf { margin-top: 14px; }
-        .conf-line { display: flex; align-items: center; justify-content: space-between; font-size: 0.74rem; font-weight: 700; margin-bottom: 6px; }
-        .conf-line span { color: var(--text-muted); }
-        .bar { height: 7px; border-radius: 999px; background: #EEF2F7; overflow: hidden; }
-        .bar > i {
-            display: block;
-            height: 100%;
-            border-radius: 999px;
-            background: linear-gradient(90deg, var(--joy-cyan), var(--joy-emerald));
-        }
-
-        /* ===================== FEATURES ===================== */
-        .features-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-            gap: 16px;
-        }
-        .feature-card { padding: 22px 20px; }
-        .feature-ico {
-            width: 46px; height: 46px;
-            border-radius: 14px;
-            display: grid;
-            place-items: center;
-            color: #fff;
-            font-size: 1.2rem;
-            margin-bottom: 14px;
-            box-shadow: 0 8px 20px rgba(15, 23, 42, 0.14);
-        }
-        .feature-card h3 { font-size: 0.98rem; font-weight: 800; margin-bottom: 6px; }
-        .feature-card p { font-size: 0.82rem; color: var(--text-muted); line-height: 1.9; }
-
-        /* ===================== STEPS ===================== */
-        .steps-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-            gap: 16px;
-        }
-        .step-card { padding: 24px 20px; }
-        .step-num {
-            font-family: 'Outfit', sans-serif;
-            font-size: 2.1rem;
-            font-weight: 900;
-            line-height: 1;
-            background: linear-gradient(135deg, var(--joy-indigo), var(--joy-cyan));
-            -webkit-background-clip: text;
-            background-clip: text;
-            -webkit-text-fill-color: transparent;
-            margin-bottom: 12px;
-            display: inline-block;
-        }
-        .step-card h3 { font-size: 0.98rem; font-weight: 800; margin-bottom: 6px; }
-        .step-card p { font-size: 0.82rem; color: var(--text-muted); }
-
-        /* ===================== PRICING ===================== */
-        .plans-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-            gap: 14px;
-            align-items: stretch;
-        }
-        .plan-card {
-            padding: 22px 18px;
-            display: flex;
-            flex-direction: column;
-            text-align: center;
-        }
-        .plan-card.popular {
-            border-color: var(--joy-emerald);
-            box-shadow: 0 16px 40px -8px rgba(16, 185, 129, 0.22);
-            background: linear-gradient(180deg, #F0FDF9 0%, #FFFFFF 55%);
-        }
-        .plan-ribbon {
-            position: absolute;
-            top: -13px;
-            inset-inline: 0;
-            margin-inline: auto;
-            width: fit-content;
-            font-size: 0.66rem;
-            font-weight: 800;
-            color: #fff;
-            background: linear-gradient(135deg, var(--joy-emerald), #059669);
-            padding: 4px 14px;
-            border-radius: 999px;
-            box-shadow: 0 6px 16px rgba(16, 185, 129, 0.35);
-        }
-        .plan-name { font-size: 0.92rem; font-weight: 800; }
-        .plan-duration { font-size: 0.7rem; color: var(--text-muted); font-weight: 600; margin-top: 2px; }
-        .plan-price { margin: 16px 0 4px; }
-        .plan-price b { font-size: 1.32rem; font-weight: 800; display: block; line-height: 1.3; }
-        .plan-price span { font-size: 0.7rem; color: var(--text-muted); font-weight: 600; }
-        .plan-usdt {
-            font-size: 0.78rem;
-            font-weight: 700;
-            color: var(--joy-indigo);
-            background: #EEF2FF;
-            border-radius: 999px;
-            padding: 3px 12px;
-            width: fit-content;
-            margin: 0 auto 14px;
-        }
-        .plan-discount {
-            display: inline-block;
-            font-size: 0.68rem;
-            font-weight: 700;
-            color: #B45309;
-            background: #FFFBEB;
-            border: 1px solid #FDE68A;
-            border-radius: 999px;
-            padding: 2px 10px;
-            margin-bottom: 14px;
-        }
-        .plan-addon { font-size: 0.68rem; color: var(--text-muted); margin-bottom: 14px; }
-        .plan-card .btn { margin-top: auto; }
-
-        /* ===================== SECURITY ===================== */
-        .security-panel {
-            padding: clamp(24px, 4vw, 40px);
-            border-radius: var(--radius-lg);
-            background: #FCFDFE;
-            border: 1px solid var(--border-subtle);
-        }
-        .security-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-            gap: 18px;
-            margin-top: 22px;
-        }
-        .sec-item { display: flex; gap: 12px; align-items: flex-start; }
-        .sec-item i {
-            flex-shrink: 0;
-            width: 40px; height: 40px;
-            border-radius: 12px;
-            display: grid;
-            place-items: center;
-            font-size: 1rem;
-            color: #fff;
-        }
-        .sec-item b { display: block; font-size: 0.88rem; margin-bottom: 2px; }
-        .sec-item p { font-size: 0.76rem; color: var(--text-muted); line-height: 1.9; }
-
-        /* ===================== DOWNLOAD ===================== */
-        .download-panel {
-            position: relative;
-            overflow: hidden;
-            border-radius: var(--radius-lg);
-            padding: clamp(28px, 5vw, 52px);
-            color: #fff;
-            background: linear-gradient(125deg, #4F46E5 0%, #0284C7 55%, #10B981 120%);
-            box-shadow: 0 24px 60px -20px rgba(79, 70, 229, 0.5);
-            display: grid;
-            grid-template-columns: 1.25fr 0.75fr;
-            align-items: center;
-            gap: clamp(20px, 4vw, 44px);
-        }
-        .download-panel::before {
-            content: "";
-            position: absolute;
-            inset: 0;
-            background-image: radial-gradient(rgba(255, 255, 255, 0.16) 1px, transparent 1px);
-            background-size: 22px 22px;
-            opacity: 0.5;
-            pointer-events: none;
-        }
-        .download-panel h2 {
-            font-family: 'Outfit', 'Vazirmatn', sans-serif;
-            font-size: clamp(1.35rem, 3vw, 2rem);
-            font-weight: 900;
-            line-height: 1.4;
-            position: relative;
-        }
-        .download-panel p {
-            margin-top: 8px;
-            font-size: 0.88rem;
-            line-height: 1.9;
-            color: rgba(255, 255, 255, 0.86);
-            position: relative;
-        }
-        .download-actions {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 10px;
-            margin-top: 20px;
-            position: relative;
-        }
-        .download-actions .btn { position: relative; }
-        .dl-visual {
-            position: relative;
-            display: flex;
-            justify-content: center;
-        }
-        .phone-mock {
-            width: min(180px, 100%);
-            aspect-ratio: 9 / 17;
-            border-radius: 26px;
-            border: 6px solid rgba(255, 255, 255, 0.35);
-            background: rgba(255, 255, 255, 0.12);
-            -webkit-backdrop-filter: blur(6px);
-            backdrop-filter: blur(6px);
-            box-shadow: 0 20px 50px rgba(15, 23, 42, 0.35);
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            gap: 12px;
-            padding: 16px;
-            text-align: center;
-        }
-        .phone-mock img { width: 54px; height: 54px; object-fit: contain; }
-        .phone-mock b { font-size: 0.8rem; }
-        .phone-mock span { font-size: 0.64rem; color: rgba(255, 255, 255, 0.8); direction: ltr; }
-
-        /* ===================== FAQ ===================== */
-        .faq-list { display: grid; gap: 10px; max-width: 820px; margin-inline: auto; }
-        .faq-item {
-            background: #fff;
-            border: 1px solid var(--border-subtle);
-            border-radius: var(--radius-md);
-            box-shadow: var(--shadow-soft);
-            overflow: hidden;
-        }
-        .faq-item summary {
-            list-style: none;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 12px;
-            padding: 16px 18px;
-            font-size: 0.88rem;
-            font-weight: 700;
-            transition: color 0.18s ease, background 0.18s ease;
-        }
-        .faq-item summary::-webkit-details-marker { display: none; }
-        .faq-item summary:hover { color: var(--joy-indigo); background: #FCFDFE; }
-        .faq-item summary i { transition: transform 0.22s ease; color: var(--text-muted); flex-shrink: 0; }
-        .faq-item[open] summary { color: var(--joy-indigo); }
-        .faq-item[open] summary i { transform: rotate(45deg); color: var(--joy-indigo); }
-        .faq-body { padding: 0 18px 16px; font-size: 0.82rem; color: var(--text-muted); line-height: 2; }
-
-        /* ===================== FOOTER ===================== */
-        .footer {
-            margin-top: clamp(40px, 6vw, 72px);
-            border-top: 1px solid #F1F5F9;
-            background: #F8FAFC;
-            padding: clamp(32px, 5vw, 52px) 0 24px;
-        }
-        .footer-grid {
-            display: grid;
-            grid-template-columns: 1.4fr 1fr 1fr;
-            gap: 28px;
-            padding-bottom: 28px;
-            border-bottom: 1px solid var(--border-subtle);
-        }
-        .footer-brand p {
-            margin-top: 12px;
-            font-size: 0.8rem;
-            color: var(--text-muted);
-            max-width: 40ch;
-            line-height: 2;
-        }
-        .footer h4 { font-size: 0.86rem; font-weight: 800; margin-bottom: 12px; }
-        .footer ul { list-style: none; display: grid; gap: 8px; }
-        .footer ul a, .footer ul li {
-            font-size: 0.8rem;
-            color: var(--text-muted);
-            font-weight: 600;
-            display: inline-flex;
-            align-items: center;
-            gap: 7px;
-            transition: color 0.18s ease;
-        }
-        .footer ul a:hover { color: var(--joy-indigo); }
-        .footer-bottom {
-            padding-top: 18px;
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            justify-content: space-between;
-            gap: 10px;
-            font-size: 0.72rem;
-            color: var(--text-muted);
-        }
-        .risk-note {
-            font-size: 0.7rem;
-            color: #B45309;
-            background: #FFFBEB;
-            border: 1px solid #FDE68A;
-            border-radius: 12px;
-            padding: 10px 14px;
-            margin-bottom: 18px;
-            line-height: 1.9;
-        }
-
-        /* ===================== TOAST ===================== */
-        .toast {
-            position: fixed;
-            bottom: 24px;
-            left: 50%;
-            transform: translate(-50%, 20px);
-            z-index: 3000;
-            background: #0F172A;
-            color: #fff;
-            padding: 12px 20px;
-            border-radius: 14px;
-            font-size: 0.82rem;
-            font-weight: 600;
-            box-shadow: 0 18px 44px rgba(15, 23, 42, 0.35);
-            opacity: 0;
-            pointer-events: none;
-            transition: opacity 0.25s ease, transform 0.25s ease;
-            max-width: min(92vw, 460px);
-            text-align: center;
-            line-height: 1.8;
-        }
-        .toast.show { opacity: 1; transform: translate(-50%, 0); }
-
-        /* ===================== RESPONSIVE ===================== */
-        @media (max-width: 1080px) {
-            .nav-links { gap: 0; }
-            .nav-links a { padding: 8px 10px; font-size: 0.86rem; }
-        }
-
-        @media (max-width: 960px) {
-            .nav-links { display: none; }
-            .nav-toggle { display: inline-flex; }
-            .nav-actions .btn-login { display: none; }
-
-            .nav-menu {
-                display: none;
-                position: absolute;
-                top: 100%;
-                inset-inline: 0;
-                background: #fff;
-                border-bottom: 1px solid var(--border-subtle);
-                box-shadow: 0 24px 40px -20px rgba(15, 23, 42, 0.18);
-                padding: 10px 20px 18px;
-            }
-            .navbar.open .nav-menu { display: block; }
-            .nav-menu ul { list-style: none; display: grid; gap: 2px; }
-            .nav-menu a {
-                display: block;
-                padding: 12px 10px;
-                border-radius: 10px;
-                font-size: 0.92rem;
-                font-weight: 700;
-                color: var(--text-body);
-            }
-            .nav-menu a:hover { background: #F8FAFC; color: var(--joy-indigo); }
-            .nav-menu .btn { margin-top: 10px; width: 100%; }
-
-            .hero-grid { grid-template-columns: 1fr; }
-            .hero-panel { max-width: 520px; margin-inline: auto; width: 100%; }
-
-            .download-panel { grid-template-columns: 1fr; text-align: center; }
-            .download-actions { justify-content: center; }
-            .dl-visual { display: none; }
-
-            .footer-grid { grid-template-columns: 1fr 1fr; }
-            .footer-brand { grid-column: 1 / -1; }
-        }
-
-        @media (min-width: 961px) {
-            .nav-menu { display: none !important; }
-        }
-
-        @media (max-width: 640px) {
-            .container { width: calc(100% - 32px); }
-            html { scroll-padding-top: 80px; }
-
-            .hero { padding-top: 28px; }
-            .hero-ctas .btn { flex: 1 1 100%; }
-            .hero-trust { gap: 8px 14px; }
-
-            .panel-stats { grid-template-columns: repeat(3, 1fr); gap: 8px; }
-            .mini-stat { padding: 8px; }
-            .mini-stat b { font-size: 0.86rem; }
-            .mini-stat span { font-size: 0.62rem; }
-
-            .charts-grid { grid-template-columns: 1fr; }
-            .chart-box { height: 220px; }
-            .chart-box.sm { height: 200px; }
-            .donut-wrap { height: 200px; }
-
-            .stats-grid { grid-template-columns: repeat(2, 1fr); }
-            .stat-card { padding: 16px 12px; }
-
-            .plans-grid { grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); }
-            .plan-card { padding: 18px 12px; }
-            .plan-price b { font-size: 1.12rem; }
-
-            .footer-grid { grid-template-columns: 1fr; gap: 22px; }
-            .footer-bottom { flex-direction: column; text-align: center; }
-            .toast { bottom: 16px; }
-        }
-
-        @media (max-width: 380px) {
-            .panel-stats { grid-template-columns: 1fr 1fr; }
-            .stats-grid { grid-template-columns: 1fr 1fr; }
-        }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>IBO-TS | سیگنال معاملاتی و ربات تریدر هوشمند ۱۸ صرافی</title>
+  
+  <!-- Canonical & Essential SEO -->
+  <link rel="canonical" href="https://ibo-ts.com/">
+  <link rel="alternate" hreflang="fa" href="https://ibo-ts.com/">
+  <link rel="alternate" hreflang="x-default" href="https://ibo-ts.com/">
+  <meta name="description" content="IBO-TS: سیگنال‌های دقیق ارز دیجیتال و اجرای خودکار معاملات با اتصال امن API به ۱۸ صرافی. مدیریت سرمایه و ریسک هوشمند.">
+  <meta name="keywords" content="سیگنال ارز دیجیتال, ربات معامله گر خودکار, ترید اتوماتیک, صرافی نوبیتکس, بایننس, بای بیت, بیت پین, رمزینکس, ibo-ts, مدیریت ریسک ترید">
+  <meta name="author" content="IBO-TS Financial Technologies">
+  <meta name="language" content="Persian">
+  <meta name="revisit-after" content="7 days">
+  <meta name="distribution" content="global">
+  <meta name="rating" content="general">
+  <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1">
+  <meta name="googlebot" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1">
+  <meta name="bingbot" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1">
+  
+  <!-- Open Graph / Social Media -->
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://ibo-ts.com/">
+  <meta property="og:title" content="IBO-TS | سامانه انحصاری سیگنال‌های معاملاتی و ربات تریدر هوشمند">
+  <meta property="og:description" content="دریافت سیگنال‌های معتبر و اتصال خودکار به ۱۸ صرافی معتبر کریپتو. رشد پیوسته سرمایه با مدیریت ریسک انحصاری.">
+  <meta property="og:image" content="https://ibo-ts.com/static/assets/ibots_logo_transparent.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:site_name" content="IBO-TS">
+  <meta property="og:locale" content="fa_IR">
+  <meta property="og:locale:alternate" content="en_US">
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:site" content="@IBOTradingSignals">
+  <meta name="twitter:creator" content="@IBOTradingSignals">
+  <meta name="twitter:url" content="https://ibo-ts.com/">
+  <meta name="twitter:title" content="IBO-TS TRADING SIGNALS">
+  <meta name="twitter:description" content="سیستم معاملاتی هوشمند و الگوریتمی متصل به ۱۸ صرافی ارز دیجیتال.">
+  <meta name="twitter:image" content="https://ibo-ts.com/static/assets/ibots_logo_transparent.png">
+
+  <!-- PWA & Mobile Web App Meta -->
+  <link rel="manifest" href="/manifest.json">
+  <meta name="theme-color" content="#4F46E5">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="IBO-TS">
+  <link rel="apple-touch-icon" href="/static/assets/icons/icon-192.png">
+    <link rel="preconnect" href="https://cdn.jsdelivr.net">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="icon" type="image/png" sizes="32x32" href="/static/assets/icons/favicon.png">
+  <link rel="shortcut icon" href="/static/assets/icons/favicon.ico">
+
+  <!-- Stylesheets & Bootstrap Icons -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="/static/css/style.css?v=20261029c">
+  <link rel="stylesheet" href="/static/css/template.css?v=20261029c">
+
+  <!-- Google Identity Services SDK -->
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+
+  <!-- Structured Data JSON-LD for SEO, GEO & AEO -->
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://ibo-ts.com/#organization","name":"IBO-TS TRADING SIGNALS","url":"https://ibo-ts.com","logo":"https://ibo-ts.com/static/assets/ibots_logo_transparent.png","email":"support@ibo-ts.com","description":"IBO-TS ارائه‌دهنده سیستم‌های انحصاری معاملات الگوریتمی و سیگنال‌های بازارهای مالی برای ۱۸ صرافی","alternateName":"IBO-TS","sameAs":["https://t.me/IBOTradingSignalsBot","https://cafebazaar.ir/app/com.ibots.trading","https://myket.ir/app/com.ibots.trading"],"contactPoint":{"@type":"ContactPoint","contactType":"customer support","email":"support@ibo-ts.com","availableLanguage":["fa","en"]},"dateModified":"2026-10-26"},{"@type":"SoftwareApplication","name":"IBO-TS Trader Platform","applicationCategory":"FinanceApplication","operatingSystem":"Android, Web, PWA","downloadUrl":"https://ibo-ts.com/download/ibo-ts-trader.apk","offers":{"@type":"Offer","priceCurrency":"USD","price":"29.00"},"description":"IBO-TS Trader Platform: سیگنال الگوریتمی و اجرای خودکار معاملات در ۱۸ صرافی با مدیریت ریسک","dateModified":"2026-10-26","version":"2.3.2","installUrl":"https://ibo-ts.com/download/ibo-ts-trader.apk","releaseNotes":"نسخه ۲.۳.۲: تثبیت نسخه، بازسازی پایپ‌لاین CI/CD و بهبود پایداری استقرار","permissions":["INTERNET","ACCESS_NETWORK_STATE"]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"سامانه معاملاتی IBO-TS چیست و چه مزایایی دارد؟","acceptedAnswer":{"@type":"Answer","text":"IBO-TS یک بستر پیشرفته معاملاتی است که با استفاده از موتور الگوریتمی انحصاری و پایش عمیق رفتار نقدینگی، سودآورترین فرصت‌های ورود و خروج را شناسایی کرده و به صورت خودکار یا سیگنال روی ۱۸ صرافی اجرا می‌نماید."}},{"@type":"Question","name":"امنیت کلیدهای API کاربران چگونه تضمین می‌شود؟","acceptedAnswer":{"@type":"Answer","text":"کلیدهای API با استاندارد رمزنگاری پیشرفته سخت‌افزاری AES-256 ذخیره می‌شوند. سیستم صرفاً به مجوز معامله (Trade) نیاز دارد و فاقد هرگونه دسترسی برداشت وجه (Withdrawal) است."}}],"dateModified":"2026-10-25"},{"@type":"WebSite","@id":"https://ibo-ts.com/#website","url":"https://ibo-ts.com","name":"IBO-TS","inLanguage":"fa-IR","publisher":{"@id":"https://ibo-ts.com/#organization"},"dateModified":"2026-10-26"},{"@type":"Article","@id":"https://ibo-ts.com/#article","headline":"IBO-TS | سیگنال معاملاتی و ربات تریدر هوشمند ۱۸ صرافی","description":"IBO-TS: سیگنال‌های دقیق ارز دیجیتال و اجرای خودکار معاملات با اتصال امن API به ۱۸ صرافی. مدیریت سرمایه و ریسک هوشمند.","inLanguage":"fa","datePublished":"2026-10-19","dateModified":"2026-10-26","author":{"@id":"https://ibo-ts.com/#organization"},"publisher":{"@id":"https://ibo-ts.com/#organization"},"mainEntityOfPage":{"@type":"WebPage","@id":"https://ibo-ts.com/"},"speakable":{"@type":"SpeakableSpecification","cssSelector":["h1.hero-heading",".hero-description"]},"isAccessibleForFree":true}]}</script>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+@keyframes pulse {
+  0% { opacity: 1; }
+  50% { opacity: 0.5; }
+  100% { opacity: 1; }
+}
+</style>
 </head>
 <body>
-
-<div class="rainbow-top-bar"></div>
-
-<!-- ═══════════════════ NAVBAR ═══════════════════ -->
-<header class="navbar" id="navbar">
-    <div class="container nav-inner">
-        <a class="brand" href="#" aria-label="IBO-TS">
-            <img src="assets/ibots_logo_transparent.png" alt="لوگوی IBO-TS" width="40" height="40">
-            <span>
-                <span class="brand-name">IBO-TS</span>
-                <span class="brand-domain">ibo-ts.com</span>
-            </span>
-        </a>
-
-        <nav class="nav-links" aria-label="منوی اصلی">
-            <a href="#features">امکانات</a>
-            <a href="#dashboard">داشبورد تحلیلی</a>
-            <a href="#signals">سیگنال‌ها</a>
-            <a href="#pricing">پلن‌ها</a>
-            <a href="#download">اپلیکیشن</a>
-            <a href="#faq">سؤالات متداول</a>
-        </nav>
-
-        <div class="nav-actions">
-            <button class="btn btn-outline btn-sm btn-login" type="button" data-soon>
-                <i class="bi bi-box-arrow-in-left"></i> ورود
-            </button>
-            <button class="btn btn-primary btn-sm" type="button" data-soon>
-                شروع معاملات <i class="bi bi-arrow-left"></i>
-            </button>
-            <button class="nav-toggle" type="button" id="navToggle" aria-label="باز و بسته کردن منو" aria-expanded="false" aria-controls="navMenu">
-                <i class="bi bi-list"></i>
-            </button>
-        </div>
+<main id="appMain">
+  <!-- ============ SPLASH (sync — covers page instantly from first paint) ============ -->
+  <div id="appSplash" style="position:fixed; inset:0; z-index:99999; background:#FFFFFF; display:flex; align-items:center; justify-content:center; flex-direction:column; opacity:1; transition:opacity .5s ease;">
+    <video id="splashVideo" muted autoplay loop playsinline style="display:none; position:absolute; inset:0; width:100%; height:100%; object-fit:cover; opacity:0; transition:opacity .6s ease; background:#FFFFFF;"></video>
+    <img src="/static/assets/ibots_logo_transparent.png" alt="IBO-TS" width="88" height="88" style="width:88px; height:88px; object-fit:contain; position:relative;">
+    <div style="position:relative; margin-top:1rem; font-weight:900; font-size:1.5rem; letter-spacing:-.5px; color:#0F172A;">IBO-TS</div>
+    <div style="position:relative; margin-top:.35rem; font-size:.72rem; font-weight:700; color:#64748B;">QUANTITATIVE TRADING PLATFORM</div>
+    <div style="position:relative; margin-top:1.2rem; width:120px; height:3px; border-radius:999px; background:#EEF2FF; overflow:hidden;">
+      <div style="width:40%; height:100%; border-radius:999px; background:linear-gradient(90deg,#4F46E5,#10B981); animation:__iboSplashBar 1.1s ease-in-out infinite;"></div>
     </div>
+    <style>@keyframes __iboSplashBar{0%{margin-inline-start:-40%}100%{margin-inline-start:100%}}</style>
+  </div>
 
-    <div class="nav-menu" id="navMenu">
-        <ul>
-            <li><a href="#features">امکانات</a></li>
-            <li><a href="#dashboard">داشبورد تحلیلی</a></li>
-            <li><a href="#signals">سیگنال‌ها</a></li>
-            <li><a href="#pricing">پلن‌ها</a></li>
-            <li><a href="#download">اپلیکیشن</a></li>
-            <li><a href="#faq">سؤالات متداول</a></li>
-        </ul>
-        <button class="btn btn-outline btn-sm" type="button" data-soon>
-            <i class="bi bi-box-arrow-in-left"></i> ورود به حساب
+
+  <!-- Splash: activates only when /static/assets/splash/splash.mp4 exists (PWA/APK/browser) -->
+
+
+  <!-- ==================== HEADER (shared chrome injected by template.js) ==================== -->
+
+  <!-- ==================== MARQUEE: 18 EXCHANGES & COINCAP SYMBOLS ==================== -->
+  <div class="marquee-bar">
+    <div class="marquee-track">
+      <!-- 18 Exchanges Official Logos -->
+      <div class="marquee-item"><img src="/static/assets/logos/binance.png" width="24" height="24" alt="Binance"><span>Binance</span></div>
+      <div class="marquee-item"><img src="/static/assets/logos/bybit.png" width="24" height="24" alt="Bybit"><span>Bybit</span></div>
+      <div class="marquee-item"><img src="/static/assets/logos/bitunix.png" width="24" height="24" alt="Bitunix"><span>Bitunix</span></div>
+      <div class="marquee-item"><img src="/static/assets/logos/bingx.png" width="24" height="24" alt="BingX"><span>BingX</span></div>
+      <div class="marquee-item"><img src="/static/assets/logos/okx.png" width="24" height="24" alt="OKX"><span>OKX</span></div>
+      <div class="marquee-item"><img src="/static/assets/logos/gateio.png" width="24" height="24" alt="Gate.io"><span>Gate.io</span></div>
+      <div class="marquee-item"><img src="/static/assets/logos/kucoin.png" width="24" height="24" alt="KuCoin"><span>KuCoin</span></div>
+      <div class="marquee-item"><img src="/static/assets/logos/mexc.png" width="24" height="24" alt="MEXC"><span>MEXC</span></div>
+      <div class="marquee-item"><img src="/static/assets/logos/bitget.png" width="24" height="24" alt="Bitget"><span>Bitget</span></div>
+      <div class="marquee-item"><img src="/static/assets/logos/nobitex.png" width="24" height="24" alt="Nobitex"><span>نوبیتکس (Nobitex)</span></div>
+      <div class="marquee-item"><img src="/static/assets/logos/wallex.png" width="24" height="24" alt="Wallex"><span>والکس (Wallex)</span></div>
+      <div class="marquee-item"><img src="/static/assets/logos/tabdeal.png" width="24" height="24" alt="Tabdeal"><span>تبدیل (Tabdeal)</span></div>
+      <div class="marquee-item"><img src="/static/assets/logos/abantether.png" width="24" height="24" onerror="this.src='/static/assets/icons/favicon.png'" alt="AbanTether"><span>آبان‌تتر (AbanTether)</span></div>
+      <div class="marquee-item"><img src="/static/assets/logos/ramzinex.png" width="24" height="24" alt="Ramzinex"><span>رمزینکس (Ramzinex)</span></div>
+      <div class="marquee-item"><img src="/static/assets/logos/bitpin.png" width="24" height="24" alt="Bitpin"><span>بیت‌پین (Bitpin)</span></div>
+      <div class="marquee-item"><img src="/static/assets/logos/sarmayex.png" width="24" height="24" alt="Sarmayex"><span>سرمایکس (Sarmayex)</span></div>
+      <div class="marquee-item"><img src="/static/assets/logos/exir.png" width="24" height="24" onerror="this.src='/static/assets/icons/favicon.png'" alt="Exir"><span>اکسیر (Exir)</span></div>
+      <div class="marquee-item"><img src="/static/assets/logos/ompfinex.png" width="24" height="24" onerror="this.src='/static/assets/icons/favicon.png'" alt="Ompfinex"><span>اوام‌پی فینکس (Ompfinex)</span></div>
+
+      <!-- CoinCap Official Symbols -->
+      <div class="marquee-item"><img src="/static/assets/symbols/btc.png" width="24" height="24" alt="BTC"><span class="mono">BTC/USDT</span></div>
+      <div class="marquee-item"><img src="/static/assets/symbols/eth.png" width="24" height="24" alt="ETH"><span class="mono">ETH/USDT</span></div>
+      <div class="marquee-item"><img src="/static/assets/symbols/sol.png" width="24" height="24" alt="SOL"><span class="mono">SOL/USDT</span></div>
+      <div class="marquee-item"><img src="/static/assets/symbols/bnb.png" width="24" height="24" alt="BNB"><span class="mono">BNB/USDT</span></div>
+      <div class="marquee-item"><img src="/static/assets/symbols/xrp.png" width="24" height="24" alt="XRP"><span class="mono">XRP/USDT</span></div>
+      <div class="marquee-item"><img src="/static/assets/symbols/doge.png" width="24" height="24" alt="DOGE"><span class="mono">DOGE/USDT</span></div>
+      <div class="marquee-item"><img src="/static/assets/symbols/ton.png" width="24" height="24" alt="TON"><span class="mono">TON/USDT</span></div>
+      <div class="marquee-item"><img src="/static/assets/symbols/ada.png" width="24" height="24" alt="ADA"><span class="mono">ADA/USDT</span></div>
+    </div>
+  </div>
+
+  <!-- ==================== LIVE USDT RATE STRIP (60s REFRESH) ==================== -->
+  <div class="live-usdt-strip">
+    <div class="container live-usdt-inner">
+      <div class="usdt-rate-box">
+        <span class="pulse-dot"></span>
+        <span>نرخ مرجع لحظه‌ای تتر (USDT):</span>
+        <strong id="liveUsdtRateDisplay" class="mono" style="font-size: 1.05rem; color: var(--profit-emerald);">263,300</strong>
+        <span>تومان</span>
+      </div>
+      <div style="display: flex; align-items: center; gap: 0.75rem;">
+        <span class="timer-pill">
+          <i class="bi bi-stopwatch"></i>
+          <span>به‌روزرسانی بعدی:</span>
+          <strong id="usdtTimerCountdown" class="mono">60</strong>s
+        </span>
+        <button class="btn-mini-refresh" onclick="fetchLiveUsdtRate(true)">
+          <i class="bi bi-arrow-repeat"></i> رفرش نرخ
         </button>
-        <button class="btn btn-primary btn-sm" type="button" data-soon>
-            شروع معاملات <i class="bi bi-arrow-left"></i>
-        </button>
+      </div>
     </div>
-</header>
+  </div>
 
-<main>
-    <!-- ═══════════════════ HERO ═══════════════════ -->
-    <section class="hero">
-        <div class="container hero-grid">
-            <div>
-                <div class="hero-badges">
-                    <span class="eyebrow"><i class="bi bi-stars"></i> موتور معاملاتی 2026</span>
-                    <span class="eyebrow emerald"><i class="bi bi-broadcast"></i> سیگنال لحظه‌ای</span>
-                </div>
-
-                <h1>
-                    سامانه انحصاری سیگنال و
-                    <span class="gradient-text">ربات تریدر هوشمند</span>
-                    برای 18 صرافی
-                </h1>
-
-                <p class="hero-sub">
-                    IBO-TS با موتور تحلیل چندلایه، سیگنال‌های دقیق لحظه‌ای را به‌همراه اجرای خودکار معاملات،
-                    مدیریت ریسک و داشبورد تحلیلی پیشرفته در یک پلتفرم یکپارچه به شما می‌دهد.
-                </p>
-
-                <div class="hero-ctas">
-                    <button class="btn btn-primary" type="button" data-soon>
-                        <i class="bi bi-rocket-takeoff"></i> شروع رایگان
-                    </button>
-                    <a class="btn btn-outline" href="#dashboard">
-                        <i class="bi bi-bar-chart-line"></i> مشاهده داشبورد تحلیلی
-                    </a>
-                </div>
-
-                <div class="hero-trust">
-                    <span class="trust-item"><i class="bi bi-shield-check"></i> ولت AES-256</span>
-                    <span class="trust-item"><i class="bi bi-lock"></i> بدون دسترسی برداشت</span>
-                    <span class="trust-item"><i class="bi bi-headset"></i> پشتیبانی 24/7</span>
-                    <span class="trust-item"><i class="bi bi-phone"></i> اپ اندروید</span>
-                </div>
-            </div>
-
-            <div class="card hero-panel">
-                <div class="panel-head">
-                    <span class="panel-title"><span class="dot"></span> داشبورد زنده معاملات</span>
-                    <span class="badge-live"><i class="bi bi-broadcast-fill"></i> زنده</span>
-                </div>
-
-                <div class="panel-value-row">
-                    <div>
-                        <div class="panel-label">بیت‌کوین · BTC/USDT</div>
-                        <div class="panel-value mono" id="heroPrice">—</div>
-                    </div>
-                    <span class="panel-change" id="heroChange">—</span>
-                </div>
-
-                <div class="hero-chart">
-                    <canvas id="heroChart" aria-label="روند قیمت بیت‌کوین"></canvas>
-                    <div class="chart-fallback" data-fallback>نمودار پس از اتصال اینترنت نمایش داده می‌شود.</div>
-                </div>
-
-                <div class="panel-stats">
-                    <div class="mini-stat">
-                        <b class="mono" id="miniEth">—</b>
-                      <span>تغییر 24س ETH</span>
-                    </div>
-                    <div class="mini-stat">
-                        <b class="mono" id="miniSol">—</b>
-                      <span>تغییر 24س SOL</span>
-                    </div>
-                    <div class="mini-stat">
-                        <b class="mono">18</b>
-                        <span>صرافی متصل</span>
-                    </div>
-                </div>
-
-                <div class="panel-signal">
-                    <span class="sym mono">BTC/USDT</span>
-                    <span class="side" id="tickSide">—</span>
-                    <span class="price mono" id="tickPrice">—</span>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- ═══════════════════ EXCHANGES MARQUEE ═══════════════════ -->
-    <div class="marquee-wrap" aria-hidden="true">
-        <div class="marquee">
-            <div class="marquee-track" id="exTrack">
-                <span class="ex-chip"><i class="bi bi-currency-bitcoin"></i> Binance</span>
-                <span class="ex-chip"><i class="bi bi-currency-bitcoin"></i> Bybit</span>
-                <span class="ex-chip"><i class="bi bi-currency-bitcoin"></i> OKX</span>
-                <span class="ex-chip"><i class="bi bi-currency-bitcoin"></i> KuCoin</span>
-                <span class="ex-chip"><i class="bi bi-currency-bitcoin"></i> Gate.io</span>
-                <span class="ex-chip"><i class="bi bi-currency-bitcoin"></i> MEXC</span>
-                <span class="ex-chip"><i class="bi bi-currency-bitcoin"></i> Bitget</span>
-                <span class="ex-chip"><i class="bi bi-currency-bitcoin"></i> Kraken</span>
-                <span class="ex-chip"><i class="bi bi-currency-bitcoin"></i> Coinbase</span>
-                <span class="ex-chip"><i class="bi bi-currency-bitcoin"></i> HTX</span>
-                <span class="ex-chip"><i class="bi bi-currency-bitcoin"></i> Bitfinex</span>
-                <span class="ex-chip"><i class="bi bi-currency-bitcoin"></i> Bitstamp</span>
-                <span class="ex-chip"><i class="bi bi-currency-bitcoin"></i> BingX</span>
-                <span class="ex-chip"><i class="bi bi-currency-bitcoin"></i> Phemex</span>
-                <span class="ex-chip"><i class="bi bi-currency-bitcoin"></i> WhiteBIT</span>
-                <span class="ex-chip"><i class="bi bi-currency-bitcoin"></i> LBank</span>
-                <span class="ex-chip"><i class="bi bi-currency-bitcoin"></i> Crypto.com</span>
-                <span class="ex-chip"><i class="bi bi-currency-bitcoin"></i> CoinEx</span>
-            </div>
-        </div>
-    </div>
-
-    <!-- ═══════════════════ DASHBOARD / CHARTS ═══════════════════ -->
-    <section class="section" id="dashboard">
-        <div class="container">
-            <div class="section-head">
-                <span class="eyebrow"><i class="bi bi-graph-up-arrow"></i> داده‌های زنده بازار</span>
-                <h2 class="section-title">بازارهای جهانی، <span class="gradient-text">زنده و لحظه‌ای</span></h2>
-                <p class="section-sub">قیمت، ترکیب بازار و حجم معاملات — مستقیماً از داده‌های لحظه‌ای بازارهای جهانی و بدون هیچ داده آزمایشی.</p>
-            </div>
-
-            <div class="charts-grid">
-                <div class="card chart-card accent-indigo card-hover">
-                    <div class="chart-card-head">
-                        <h3><i class="bi bi-activity" style="color:var(--joy-indigo)"></i> روند قیمت جهانی بیت‌کوین</h3>
-                        <span class="badge-live"><i class="bi bi-broadcast-fill"></i> زنده</span>
-                    </div>
-                    <div class="hint">BTC/USDT — 24 ساعت اخیر</div>
-                    <div class="chart-box">
-                        <canvas id="equityChart" aria-label="روند قیمت بیت‌کوین"></canvas>
-                        <div class="chart-fallback" data-fallback>نمودار پس از اتصال اینترنت نمایش داده می‌شود.</div>
-                    </div>
-                </div>
-
-                <div class="card chart-card accent-emerald card-hover">
-                    <div class="chart-card-head">
-                        <h3><i class="bi bi-pie-chart" style="color:var(--joy-emerald)"></i> ترکیب بازار جهانی</h3>
-                        <span class="badge-live"><i class="bi bi-broadcast-fill"></i> زنده</span>
-                    </div>
-                    <div class="hint">جفت‌ارزهای برتر — 24 ساعته</div>
-                    <div class="donut-wrap">
-                        <canvas id="winChart" aria-label="ترکیب صعودی و نزولی بازار"></canvas>
-                        <div class="donut-center">
-                            <b class="mono" id="breadthPct" style="color:#047857">—</b>
-                            <span>صعودی</span>
-                        </div>
-                        <div class="chart-fallback" data-fallback>نمودار پس از اتصال اینترنت نمایش داده می‌شود.</div>
-                    </div>
-                </div>
-
-                <div class="card chart-card accent-amber card-hover">
-                    <div class="chart-card-head">
-                        <h3><i class="bi bi-bar-chart" style="color:var(--joy-amber)"></i> بیشترین حجم معاملات</h3>
-                        <span class="badge-live"><i class="bi bi-broadcast-fill"></i> زنده</span>
-                    </div>
-                    <div class="hint">24 ساعت اخیر — دلار</div>
-                    <div class="chart-box sm">
-                        <canvas id="pnlChart" aria-label="حجم معاملات بازار"></canvas>
-                        <div class="chart-fallback" data-fallback>نمودار پس از اتصال اینترنت نمایش داده می‌شود.</div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- STATS -->
-            <div class="stats-grid" style="margin-top:20px">
-                <div class="card stat-card">
-                    <span class="stat-icon" style="background:linear-gradient(135deg,#4F46E5,#06B6D4)"><i class="bi bi-broadcast"></i></span>
-                    <b class="mono">1126</b>
-                    <span>بازار جهانی پایش‌شده</span>
-                </div>
-                <div class="card stat-card">
-                    <span class="stat-icon" style="background:linear-gradient(135deg,#10B981,#059669)"><i class="bi bi-graph-up-arrow"></i></span>
-                    <b class="mono" id="statWin">—</b>
-                    <span>نرخ برد واقعی 30 روزه</span>
-                </div>
-                <div class="card stat-card">
-                    <span class="stat-icon" style="background:linear-gradient(135deg,#EC4899,#8B5CF6)"><i class="bi bi-currency-exchange"></i></span>
-                    <b class="mono">18</b>
-                    <span>صرافی پشتیبانی‌شده</span>
-                </div>
-                <div class="card stat-card">
-                    <span class="stat-icon" style="background:linear-gradient(135deg,#F59E0B,#F97316)"><i class="bi bi-speedometer2"></i></span>
-                    <b class="mono">24/7</b>
-                    <span>پایش خودکار بازار</span>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- ═══════════════════ SIGNALS ═══════════════════ -->
-    <section class="section-tight" id="signals">
-        <div class="container">
-            <div class="section-head" style="margin-bottom:26px">
-                <span class="eyebrow emerald"><i class="bi bi-broadcast-pin"></i> سیگنال‌های زنده</span>
-                <h2 class="section-title">سیگنال حرفه‌ای، با <span class="gradient-text">حد سود و ضرر مشخص</span></h2>
-                <p class="section-sub">هر سیگنال شامل نقطه ورود، حد سود، حد ضرر و درصد اعتماد موتور تحلیل است.</p>
-            </div>
-
-            <div class="signals-grid" id="liveSignalsGrid"></div>
-        </div>
-    </section>
-
-    <!-- ═══════════════════ FEATURES ═══════════════════ -->
-    <section class="section" id="features">
-        <div class="container">
-            <div class="section-head">
-                <span class="eyebrow"><i class="bi bi-grid-1x2"></i> امکانات پلتفرم</span>
-                <h2 class="section-title">هرآنچه برای معامله حرفه‌ای نیاز دارید، <span class="gradient-text">در یک سامانه</span></h2>
-                <p class="section-sub">از تحلیل و سیگنال تا اجرای خودکار و مدیریت ریسک — همه در IBO-TS.</p>
-            </div>
-
-            <div class="features-grid">
-                <div class="card feature-card accent-indigo card-hover">
-                    <span class="feature-ico" style="background:linear-gradient(135deg,#4F46E5,#06B6D4)"><i class="bi bi-broadcast"></i></span>
-                    <h3>سیگنال لحظه‌ای 18 صرافی</h3>
-                    <p>پایش پیوسته بازار در تایم‌فریم‌های مختلف و انتشار سیگنال با نقطه ورود، حد سود و حد ضرر.</p>
-                </div>
-                <div class="card feature-card accent-emerald card-hover">
-                    <span class="feature-ico" style="background:linear-gradient(135deg,#10B981,#059669)"><i class="bi bi-robot"></i></span>
-                    <h3>ربات تریدر خودکار</h3>
-                    <p>اجرای خودکار سیگنال‌ها روی صرافی متصل، با کنترل کامل روی حجم، اهرم و حد ضرر.</p>
-                </div>
-                <div class="card feature-card accent-cyan card-hover">
-                    <span class="feature-ico" style="background:linear-gradient(135deg,#0284C7,#2563EB)"><i class="bi bi-shield-check"></i></span>
-                    <h3>مدیریت ریسک چندلایه</h3>
-                    <p>محاسبه خودکار حجم، سقف ریسک روزانه و توقف اضطراری برای حفاظت از سرمایه.</p>
-                </div>
-                <div class="card feature-card accent-amber card-hover">
-                    <span class="feature-ico" style="background:linear-gradient(135deg,#F59E0B,#F97316)"><i class="bi bi-bar-chart-line"></i></span>
-                    <h3>داشبورد تحلیلی پیشرفته</h3>
-                    <p>نمودار پورتفوی، وین‌ریت، سود ماهانه و گزارش کامل معاملات به‌صورت شفاف.</p>
-                </div>
-                <div class="card feature-card accent-rose card-hover">
-                    <span class="feature-ico" style="background:linear-gradient(135deg,#F43F5E,#E11D48)"><i class="bi bi-lock"></i></span>
-                    <h3>امنیت و ولت AES-256</h3>
-                    <p>ذخیره‌سازی رمزنگاری‌شده کلیدها؛ دسترسی API فقط برای معامله، بدون امکان برداشت.</p>
-                </div>
-                <div class="card feature-card accent-purple card-hover">
-                    <span class="feature-ico" style="background:linear-gradient(135deg,#9333EA,#EC4899)"><i class="bi bi-headset"></i></span>
-                    <h3>پشتیبانی 24/7</h3>
-                    <p>تیم پشتیبانی فنی در تمام ساعات، همراه با آکادمی آموزش معامله‌گر حرفه‌ای.</p>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- ═══════════════════ STEPS ═══════════════════ -->
-    <section class="section-tight">
-        <div class="container">
-            <div class="section-head" style="margin-bottom:26px">
-                <span class="eyebrow emerald"><i class="bi bi-signpost-split"></i> شروع آسان</span>
-                <h2 class="section-title">در 3 قدم، معامله هوشمند را <span class="gradient-text">شروع کنید</span></h2>
-            </div>
-            <div class="steps-grid">
-                <div class="card step-card card-hover">
-                    <span class="step-num mono">01</span>
-                    <h3>ثبت‌نام و ساخت حساب</h3>
-                    <p>حساب خود را امن بسازید و به داشبورد اختصاصی دسترسی بگیرید.</p>
-                </div>
-                <div class="card step-card card-hover">
-                    <span class="step-num mono">02</span>
-                    <h3>اتصال API صرافی</h3>
-                    <p>کلید API صرافی را با مجوز معامله (بدون برداشت) متصل کنید.</p>
-                </div>
-                <div class="card step-card card-hover">
-                    <span class="step-num mono">03</span>
-                    <h3>دریافت سیگنال و معامله</h3>
-                    <p>سیگنال‌ها را دستی اجرا کنید یا ربات تریدر را فعال کنید.</p>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- ═══════════════════ PRICING ═══════════════════ -->
-    <section class="section" id="pricing">
-        <div class="container">
-            <div class="section-head">
-                <span class="eyebrow amber"><i class="bi bi-gem"></i> پلن‌های اشتراک</span>
-                <h2 class="section-title">پلن مناسب خود را <span class="gradient-text">انتخاب کنید</span></h2>
-                <p class="section-sub">پرداخت با تتر (TRC20 / BEP20)، TON یا کارت بانکی — فعال‌سازی آنی.</p>
-            </div>
-
-            <div class="plans-grid">
-                <div class="card plan-card card-hover">
-                    <div class="plan-name">1 هفته‌ای آزمایشی</div>
-                    <div class="plan-duration">7 روز دسترسی</div>
-                    <div class="plan-price">
-                        <b class="mono">1٬950٬000</b>
-                        <span>تومان</span>
-                    </div>
-                    <span class="plan-usdt mono">$29</span>
-                    <span class="plan-discount">تست استراتژی</span>
-                    <div class="plan-addon">افزونه ربات: +950٬000 تومان</div>
-                    <button class="btn btn-outline btn-sm btn-block" type="button" data-soon>انتخاب پلن</button>
-                </div>
-
-                <div class="card plan-card popular card-hover">
-                    <span class="plan-ribbon">محبوب‌ترین انتخاب</span>
-                    <div class="plan-name">1 ماهه حرفه‌ای (VIP)</div>
-                    <div class="plan-duration">30 روز دسترسی</div>
-                    <div class="plan-price">
-                        <b class="mono">5٬900٬000</b>
-                        <span>تومان</span>
-                    </div>
-                    <span class="plan-usdt mono">$89</span>
-                    <span class="plan-discount">پرفروش‌ترین</span>
-                    <div class="plan-addon">افزونه ربات: +2٬500٬000 تومان</div>
-                    <button class="btn btn-emerald btn-sm btn-block" type="button" data-soon>شروع کنید</button>
-                </div>
-
-                <div class="card plan-card card-hover">
-                    <div class="plan-name">3 ماهه کوانتوم</div>
-                    <div class="plan-duration">90 روز دسترسی</div>
-                    <div class="plan-price">
-                        <b class="mono">14٬900٬000</b>
-                        <span>تومان</span>
-                    </div>
-                    <span class="plan-usdt mono">$225</span>
-                    <span class="plan-discount">15٪ تخفیف</span>
-                    <div class="plan-addon">افزونه ربات: +6٬000٬000 تومان</div>
-                    <button class="btn btn-outline btn-sm btn-block" type="button" data-soon>انتخاب پلن</button>
-                </div>
-
-                <div class="card plan-card card-hover">
-                    <div class="plan-name">6 ماهه الماس</div>
-                    <div class="plan-duration">180 روز دسترسی</div>
-                    <div class="plan-price">
-                        <b class="mono">26٬900٬000</b>
-                        <span>تومان</span>
-                    </div>
-                    <span class="plan-usdt mono">$400</span>
-                    <span class="plan-discount">25٪ تخفیف</span>
-                    <div class="plan-addon">افزونه ربات: +10٬000٬000 تومان</div>
-                    <button class="btn btn-outline btn-sm btn-block" type="button" data-soon>انتخاب پلن</button>
-                </div>
-
-                <div class="card plan-card card-hover">
-                    <div class="plan-name">1 ساله جامع انحصاری</div>
-                    <div class="plan-duration">365 روز دسترسی</div>
-                    <div class="plan-price">
-                        <b class="mono">45٬000٬000</b>
-                        <span>تومان</span>
-                    </div>
-                    <span class="plan-usdt mono">$680</span>
-                    <span class="plan-discount">40٪ تخفیف سالانه</span>
-                    <div class="plan-addon">افزونه ربات: +16٬000٬000 تومان</div>
-                    <button class="btn btn-outline btn-sm btn-block" type="button" data-soon>انتخاب پلن</button>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- ═══════════════════ SECURITY ═══════════════════ -->
-    <section class="section-tight">
-        <div class="container">
-            <div class="security-panel">
-                <div style="text-align:center;max-width:620px;margin-inline:auto">
-                    <span class="eyebrow emerald"><i class="bi bi-shield-lock"></i> امنیت سرمایه</span>
-                    <h2 class="section-title" style="font-size:clamp(1.3rem,2.6vw,1.8rem)">امنیت، پایه <span class="gradient-text">اعتماد</span> است</h2>
-                </div>
-                <div class="security-grid">
-                    <div class="sec-item">
-                        <i style="background:linear-gradient(135deg,#4F46E5,#06B6D4)"><i class="bi bi-key"></i></i>
-                        <div>
-                            <b>ولت رمزنگاری‌شده AES-256</b>
-                            <p>کلیدهای API به‌صورت رمزنگاری‌شده ذخیره می‌شوند و هرگز به‌صورت متن ساده در دسترس نیستند.</p>
-                        </div>
-                    </div>
-                    <div class="sec-item">
-                        <i style="background:linear-gradient(135deg,#10B981,#059669)"><i class="bi bi-slash-circle"></i></i>
-                        <div>
-                            <b>بدون دسترسی برداشت</b>
-                            <p>مجوز API فقط برای مشاهده و معامله است؛ برداشت دارایی از حساب صرافی غیرفعال می‌ماند.</p>
-                        </div>
-                    </div>
-                    <div class="sec-item">
-                        <i style="background:linear-gradient(135deg,#F59E0B,#F97316)"><i class="bi bi-globe2"></i></i>
-                        <div>
-                            <b>ارتباط امن HTTPS/HSTS</b>
-                            <p>تمام ارتباطات با TLS رمزنگاری می‌شوند و سامانه روی دامنه رسمی ibo-ts.com سرو می‌شود.</p>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- ═══════════════════ DOWNLOAD ═══════════════════ -->
-    <section class="section-tight" id="download">
-        <div class="container">
-            <div class="download-panel">
-                <div>
-                    <h2>اپلیکیشن اندروید IBO-TS</h2>
-                    <p>داشبورد معاملاتی، سیگنال‌ها و ربات تریدر را همیشه همراه داشته باشید. نسخه رسمی و امضاشده، مستقیماً از مخزن پروژه.</p>
-                    <div class="download-actions">
-                        <a class="btn btn-light" href="downloads/ibo-ts-latest.apk" download>
-                            <i class="bi bi-android2"></i> دانلود APK
-                        </a>
-                        <a class="btn btn-outline" style="background:rgba(255,255,255,0.12);border-color:rgba(255,255,255,0.45);color:#fff" href="https://ibo-ts.com">
-                            <i class="bi bi-box-arrow-in-left"></i> ورود به سامانه
-                        </a>
-                    </div>
-                </div>
-                <div class="dl-visual" aria-hidden="true">
-                    <div class="phone-mock">
-                        <img src="assets/ibots_logo_transparent.png" alt="">
-                        <b>IBO-TS Trader</b>
-                        <span>ibo-ts.com</span>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- ═══════════════════ FAQ ═══════════════════ -->
-    <section class="section-tight" id="faq">
-        <div class="container">
-            <div class="section-head" style="margin-bottom:26px">
-                <span class="eyebrow"><i class="bi bi-question-circle"></i> سؤالات متداول</span>
-                <h2 class="section-title">پاسخ پرتکرارترین <span class="gradient-text">سؤالات</span></h2>
-            </div>
-
-            <div class="faq-list">
-                <details class="faq-item">
-                    <summary>آیا IBO-TS به حساب صرافی من دسترسی برداشت دارد؟ <i class="bi bi-plus-lg"></i></summary>
-                    <div class="faq-body">خیر. کلید API تنها با مجوز «مشاهده» و «معامله» متصل می‌شود و مجوز برداشت غیرفعال است؛ بنابراین هیچ‌کس جز خود شما نمی‌تواند دارایی را از حساب خارج کند.</div>
-                </details>
-                <details class="faq-item">
-                    <summary>حداقل سرمایه برای شروع چقدر است؟ <i class="bi bi-plus-lg"></i></summary>
-                    <div class="faq-body">برای استفاده از سیگنال‌ها محدودیت خاصی وجود ندارد؛ اما برای اجرای ربات تریدر توصیه می‌شود سرمایه‌ای متناسب با مدیریت ریسک و حجم معاملات خود در نظر بگیرید.</div>
-                </details>
-                <details class="faq-item">
-                    <summary>روش‌های پرداخت اشتراک چیست؟ <i class="bi bi-plus-lg"></i></summary>
-                    <div class="faq-body">پرداخت با تتر (شبکه‌های TRC20 و BEP20)، TON و همچنین درگاه کارت بانکی پشتیبانی می‌شود. پس از واریز، اشتراک به‌صورت آنی فعال می‌شود.</div>
-                </details>
-                <details class="faq-item">
-                    <summary>آیا اپلیکیشن اندروید دارد؟ <i class="bi bi-plus-lg"></i></summary>
-                    <div class="faq-body">بله. نسخه رسمی APK مستقیماً از بخش «اپلیکیشن» همین صفحه قابل دانلود است و به‌صورت مستقیم به داشبورد ibo-ts.com متصل می‌شود.</div>
-                </details>
-                <details class="faq-item">
-                    <summary>تفاوت پلن‌ها در چیست؟ <i class="bi bi-plus-lg"></i></summary>
-                    <div class="faq-body">همه پلن‌ها دسترسی کامل به سیگنال‌ها و داشبورد دارند و تنها مدت اعتبار و قیمت متفاوت است. افزونه ربات تریدر به‌صورت اختیاری قابل افزودن است.</div>
-                </details>
-            </div>
-        </div>
-    </section>
-</main>
-
-<!-- ═══════════════════ FOOTER ═══════════════════ -->
-<footer class="footer">
+  <!-- ==================== HERO SECTION ==================== -->
+  <section class="hero-section">
     <div class="container">
-        <div class="footer-grid">
-            <div class="footer-brand">
-                <a class="brand" href="#">
-                    <img src="assets/ibots_logo_transparent.png" alt="لوگوی IBO-TS" width="40" height="40">
-                    <span>
-                        <span class="brand-name">IBO-TS</span>
-                        <span class="brand-domain">ibo-ts.com</span>
-                    </span>
-                </a>
-                <p>سامانه انحصاری سیگنال‌های معاملاتی و ربات تریدر هوشمند برای 18 صرافی ارز دیجیتال؛ با داشبورد تحلیلی، مدیریت ریسک و امنیت ولت AES-256.</p>
+      <div class="hero-grid">
+        <div>
+          <div class="hero-badge-pill">
+            <span class="pulse-dot"></span>
+            <span>موتور اسکن و اجرای الگوریتمی فعال بر روی ۱۸ صرافی رسمی</span>
+          </div>
+
+          <h1 class="hero-heading">
+            ترید خودکار و مطمئن با <span class="hero-gradient-text">سامانه هوشمند IBO-TS</span>
+          </h1>
+
+          <p class="hero-description">
+            پلتفرم پیشرفته و محاسباتی <strong>IBO-TS</strong> با حذف کامل خطاهای روانی و رفتاری تریدرها، ردپای ورود و خروج نقدینگی کلان را به صورت بلادرنگ شناسایی کرده و با کنترل سخت‌گیرانه ریسک، بالاترین نرخ برد تثبیت‌شده را برای کاربران به ارمغان می‌آورد.
+          </p>
+
+          <div class="hero-cta-row">
+            <a href="/pricing" class="btn btn-emerald btn-lg">
+              <i class="bi bi-lightning-charge-fill"></i> فعال‌سازی و خرید اشتراک
+            </a>
+            <a href="/performance" class="btn btn-primary btn-lg">
+              <i class="bi bi-graph-up-arrow"></i> کارنامه و چارت‌های PnL
+            </a>
+            <a href="/download" class="btn btn-amber btn-lg">
+              <i class="bi bi-android2"></i> دانلود اپلیکیشن اندروید
+            </a>
+          </div>
+
+          <div class="hero-kpis">
+            <div class="kpi-card">
+              <span id="heroWinRate" class="kpi-value mono" style="color: #047857;">—</span>
+              <span class="kpi-label">نرخ برد استراتژی (Win Rate)</span>
             </div>
-            <div>
-                <h4>دسترسی سریع</h4>
-                <ul>
-                    <li><a href="#features"><i class="bi bi-chevron-left"></i> امکانات</a></li>
-                    <li><a href="#dashboard"><i class="bi bi-chevron-left"></i> داشبورد تحلیلی</a></li>
-                    <li><a href="#pricing"><i class="bi bi-chevron-left"></i> پلن‌ها</a></li>
-                    <li><a href="#faq"><i class="bi bi-chevron-left"></i> سؤالات متداول</a></li>
-                </ul>
+            <div class="kpi-card">
+              <span class="kpi-value mono" style="color: var(--brand-indigo);">18</span>
+              <span class="kpi-label">صرافی بین‌المللی و داخلی</span>
             </div>
-            <div>
-                <h4>پشتیبانی</h4>
-                <ul>
-                    <li><a href="downloads/ibo-ts-latest.apk" download><i class="bi bi-android2"></i> دانلود اپ اندروید</a></li>
-                    <li><a href="https://ibo-ts.com"><i class="bi bi-globe2"></i> سامانه اصلی</a></li>
-                    <li><span><i class="bi bi-envelope"></i> info@ibo-ts.com</span></li>
-                </ul>
+            <div class="kpi-card">
+              <span class="kpi-value mono" style="color: var(--amber-gold);">1% - 100%</span>
+              <span class="kpi-label">تخصیص سرمایه منعطف</span>
             </div>
+            <div class="kpi-card">
+              <span class="kpi-value mono" style="color: var(--text-heading);">24/7</span>
+              <span class="kpi-label">پایش مداوم بازارها</span>
+            </div>
+          </div>
         </div>
 
-        <p class="risk-note" style="margin-top:18px">
-            <i class="bi bi-exclamation-triangle"></i>
-            هشدار ریسک: معامله در بازارهای مالی و ارز دیجیتال همواره با ریسک همراه است. عملکرد گذشته تضمینی برای نتایج آینده نیست؛ تنها با سرمایه‌ای معامله کنید که توان از دست دادن آن را دارید.
-        </p>
+        <!-- Hero Right: Executive Terminal Card -->
+        <div class="executive-terminal">
+          <div class="terminal-header">
+            <div class="terminal-title">
+              <i class="bi bi-cpu-fill" style="color: var(--brand-indigo);"></i>
+              <span>هسته پردازش IBO-TS</span>
+            </div>
+            <span id="terminalStatusBadge" class="terminal-badge mono">STATUS: LIVE</span>
+          </div>
 
-        <div class="footer-bottom">
-            <span>© 2026 IBO-TS — تمامی حقوق محفوظ است.</span>
-            <span class="mono">ibo-ts.com</span>
+          <div class="terminal-metric-row">
+            <span class="terminal-label">کل دوره‌های معاملاتی موفق ثبت‌شده:</span>
+            <span id="terminalTotalCycles" class="terminal-val mono">—</span>
+          </div>
+
+          <div class="terminal-metric-row">
+            <span class="terminal-label">سودآوری تجمعی استراتژی سود و زیان (PnL):</span>
+            <span id="terminalTotalPnL" class="terminal-val mono" style="color: #047857;">—</span>
+          </div>
+
+          <div class="terminal-metric-row">
+            <span class="terminal-label">ضریب سود ناخالص به زیان پلتفرم:</span>
+            <span id="terminalProfitFactor" class="terminal-val mono">—</span>
+          </div>
+
+          <div class="terminal-footer-security">
+            <i class="bi bi-shield-lock-fill" style="color: var(--profit-emerald); font-size: 1.1rem;"></i>
+            <span>رمزنگاری سخت‌افزاری کلیدهای API با پروتکل AES-256 بدون دسترسی برداشت</span>
+          </div>
         </div>
+      </div>
     </div>
-</footer>
+  </section>
 
-<div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <!-- ==================== SECTION: 4 PNL CHARTS & METRICS ==================== -->
+  <section id="pnl-performance" class="section-pnl">
+    <div class="container">
+      <div class="section-head">
+        <span class="section-tag"><i class="bi bi-award-fill"></i> کارنامه رسمی و شفاف عملکرد</span>
+        <h2 class="section-title">چارت‌ها و نمودارهای تحلیل بازدهی استراتژی</h2>
+        <p class="section-subtitle">
+          گزارش آماری دقیق سود و زیان (PnL) استخراج‌شده از تاریخچه معاملات بسته شده. شفافیت مطلق در ارزیابی نرخ برد، بدون بازنمایی جزئیات متغیرهای محرمانه الگوریتم.
+        </p>
+        <p class="section-subtitle" style="margin-top:.4rem;font-weight:800;">IBO-TS تا اکتبر ۲۰۲۶: نرخ برد ۷۰٪، سود تجمعی ۳۱.۶٪ و فاکتور سود ۲.۴۹ در ۱۰ معامله بسته‌شده — <a href="/performance" style="color:var(--brand-indigo);">کارنامه کامل</a>.</p>
 
-<script>
-(function () {
-    "use strict";
+        <!-- Timeframe Pills -->
+        <div class="timeframe-pill-group">
+          <button class="tf-btn" data-tf="24h" onclick="fetchPerformanceAnalytics('24h')">24 ساعت اخیر</button>
+          <button class="tf-btn" data-tf="7d" onclick="fetchPerformanceAnalytics('7d')">7 روز گذشته</button>
+          <button class="tf-btn" data-tf="30d" onclick="fetchPerformanceAnalytics('30d')">30 روز گذشته</button>
+          <button class="tf-btn active" data-tf="all" onclick="fetchPerformanceAnalytics('all')">کل دوره عملکرد</button>
+        </div>
+      </div>
 
-    var nav = document.getElementById("navbar");
-    var navToggle = document.getElementById("navToggle");
-    var toastEl = document.getElementById("toast");
-    var toastTimer = null;
+      <!-- 4 Visual Analytics & Charts Grid -->
+      <div class="charts-grid-four">
+        <!-- Chart 1: Donut Ratio (Take Profit vs Stop Loss) -->
+        <div class="chart-card">
+          <div class="chart-card-head">
+            <h3 class="chart-card-title"><i class="bi bi-pie-chart-fill" style="color: var(--profit-emerald);"></i> توزیع معاملات تارگت در برابر حد ضرر</h3>
+            <span class="mono" style="font-size: 0.82rem; font-weight: 800; color: var(--text-muted);">TP / SL RATIO</span>
+          </div>
+          <div class="chart-canvas-wrapper">
+            <canvas id="donutChartCanvas"></canvas>
+          </div>
+          <div style="display: flex; justify-content: center; gap: 2rem; margin-top: 1rem; font-size: 0.85rem; font-weight: 800;">
+            <div style="display: flex; align-items: center; gap: 0.4rem;">
+              <span style="width: 12px; height: 12px; background: #10B981; border-radius: 3px;"></span>
+              <span>سودده TP</span>
+            </div>
+            <div style="display: flex; align-items: center; gap: 0.4rem;">
+              <span style="width: 12px; height: 12px; background: #F43F5E; border-radius: 3px;"></span>
+              <span>حد ضرر SL</span>
+            </div>
+            <div style="display: flex; align-items: center; gap: 0.4rem;">
+              <span style="width: 12px; height: 12px; background: #3B82F6; border-radius: 3px;"></span>
+              <span>در جریان OPEN (<b id="donutOpenCount">0</b>)</span>
+            </div>
+          </div>
+        </div>
 
-    function toast(msg) {
-        if (!toastEl) return;
-        toastEl.textContent = msg;
-        toastEl.classList.add("show");
-        clearTimeout(toastTimer);
-        toastTimer = setTimeout(function () {
-            toastEl.classList.remove("show");
-        }, 3600);
-    }
+        <!-- Chart 2: Cumulative Equity Growth Curve -->
+        <div class="chart-card">
+          <div class="chart-card-head">
+            <h3 class="chart-card-title"><i class="bi bi-graph-up" style="color: var(--brand-indigo);"></i> روند صعودی و رشد پیوسته کل سرمایه</h3>
+            <span class="mono" style="font-size: 0.82rem; font-weight: 800; color: var(--brand-indigo);">CUMULATIVE GROWTH</span>
+          </div>
+          <div class="chart-canvas-wrapper">
+            <canvas id="equityChartCanvas"></canvas>
+          </div>
+          <div style="text-align: center; margin-top: 1rem; font-size: 0.82rem; color: var(--text-muted); font-weight: 700;">
+            مسیر پیوسته رشد سرمایه با مدیریت بهینه افت سرمایه
+          </div>
+        </div>
 
-    if (navToggle && nav) {
-        navToggle.addEventListener("click", function () {
-            var open = nav.classList.toggle("open");
-            navToggle.setAttribute("aria-expanded", open ? "true" : "false");
-            var icon = navToggle.querySelector("i");
-            if (icon) icon.className = open ? "bi bi-x-lg" : "bi bi-list";
+        <!-- Chart 3: PnL Histogram -->
+        <div class="chart-card">
+          <div class="chart-card-head">
+            <h3 class="chart-card-title"><i class="bi bi-bar-chart-fill" style="color: var(--profit-emerald);"></i> توزیع بازدهی معاملات (سود / زیان)</h3>
+            <span class="mono" style="font-size: 0.82rem; font-weight: 800; color: var(--text-muted);">PnL HISTOGRAM</span>
+          </div>
+          <div class="chart-canvas-wrapper">
+            <canvas id="pnlHistogramCanvas"></canvas>
+          </div>
+          <div style="text-align: center; margin-top: 1rem; font-size: 0.82rem; color: var(--text-muted); font-weight: 700;">
+            درصد بازدهی هر معامله بسته‌شده در بازه انتخابی
+          </div>
+        </div>
+
+        <!-- Chart 4: Drawdown -->
+        <div class="chart-card">
+          <div class="chart-card-head">
+            <h3 class="chart-card-title"><i class="bi bi-activity" style="color: #F59E0B;"></i> نمودار افت سرمایه از سقف (Drawdown)</h3>
+            <span class="mono" style="font-size: 0.82rem; font-weight: 800; color: #B45309;">RISK CONTROL</span>
+          </div>
+          <div class="chart-canvas-wrapper">
+            <canvas id="drawdownChartCanvas"></canvas>
+          </div>
+          <div style="text-align: center; margin-top: 1rem; font-size: 0.82rem; color: var(--text-muted); font-weight: 700;">
+            میزان افت سرمایه نسبت به بالاترین سقف ثبت‌شده
+          </div>
+        </div>
+      </div>
+
+      <!-- KPI Summary 4-Row -->
+      <div class="kpi-four-row">
+        <div class="kpi-stat-box">
+          <span id="metricWinRate" class="kpi-stat-num mono" style="color: #047857;">—</span>
+          <span class="kpi-stat-title">نرخ برد استراتژی</span>
+        </div>
+        <div class="kpi-stat-box">
+          <span id="metricTotalTrades" class="kpi-stat-num mono">—</span>
+          <span class="kpi-stat-title">مجموع معاملات ثبت‌شده</span>
+        </div>
+        <div class="kpi-stat-box">
+          <span id="metricCumPnl" class="kpi-stat-num mono" style="color: #047857;">—</span>
+          <span class="kpi-stat-title">سود و زیان (PnL) کل دوره</span>
+        </div>
+        <div class="kpi-stat-box">
+          <span id="metricProfitFactor" class="kpi-stat-num mono">—</span>
+          <span class="kpi-stat-title">فاکتور سودآوری پلتفرم</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== SECTION: SUBSCRIPTION PLANS ==================== -->
+  <section id="pricing" class="section-pricing">
+    <div class="container">
+      <div class="section-head">
+        <span class="section-tag"><i class="bi bi-gem"></i> پلن‌های سرمایه‌گذاری و اشتراک</span>
+        <h2 class="section-title">انتخاب دوره اشتراک معاملاتی IBO-TS</h2>
+        <p class="section-subtitle">
+          تمامی مبالغ با نرخ لحظه‌ای تتر محاسبه می‌شوند. پرداخت با تتر (USDT) روی شبکه‌های TRC20، BEP20، TON و درگاه‌های رسمی پشتیبانی می‌شود.
+        </p>
+      </div>
+
+      <!-- Interactive Trading Bot Addon Switch -->
+      <div class="bot-addon-selector-card">
+        <div class="addon-info-left">
+          <div class="addon-icon"><i class="bi bi-robot"></i></div>
+          <div>
+            <div class="addon-title">افزونه ربات معامله‌گر خودکار اتوتریدر اختصاصی ۱۸ صرافی</div>
+            <div class="addon-desc">اجرای اتوماتیک سفارشات با API Key بدون نیاز به رصد دائمی چارت توسط کاربر</div>
+          </div>
+        </div>
+        <label class="addon-toggle-switch">
+          <input type="checkbox" id="botAddonToggle" aria-label="فعال‌سازی ربات معامله‌گر خودکار" onchange="toggleBotAddon(this.checked)">
+          <span class="toggle-slider"></span>
+        </label>
+      </div>
+
+      <!-- Pricing Plans Grid (5 Tiers) -->
+      <div id="pricingCardsGrid" class="pricing-grid">
+        <!-- Rendered dynamically by JavaScript with live rate and bot addon calculations -->
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== SECTION: WHY US (PSYCHOLOGICAL & EXCLUSIVE) ==================== -->
+  <section id="why-us" class="section-features">
+    <div class="container">
+      <div class="section-head">
+        <span class="section-tag pulse-tag"><i class="bi bi-stars"></i> مزیت‌های رقابتی و انحصاری</span>
+        <h2 class="section-title">چرا تریدرهای حرفه‌ای IBO-TS را انتخاب می‌کنند؟</h2>
+        <p class="section-subtitle">
+          بازار ارزهای دیجیتال میدان نبرد داده‌هاست. ما احساسات، تردید و طمع را با محاسبات سرد و منظم جایگزین کرده‌ایم.
+        </p>
+      </div>
+
+      <div class="features-grid-four">
+        <div class="feature-box feature-grad-1">
+          <div class="feature-icon-badge icon-grad-1">
+            <i class="bi bi-shield-check"></i>
+          </div>
+          <h3 class="feature-title">خنثی‌سازی تله‌های نقدینگی نهنگ‌ها</h3>
+          <p class="feature-text">
+            اکثر فعالان بازار در شکست‌های فیک به دام می‌افتند. هسته پردازشی IBO-TS جریان سفارشات تجمیعی را غربالگری کرده و تنها زمانی وارد معامله می‌شود که خلوص مومنتوم تایید شده باشد.
+          </p>
+        </div>
+
+        <div class="feature-box feature-grad-2">
+          <div class="feature-icon-badge icon-grad-2">
+            <i class="bi bi-sliders2"></i>
+          </div>
+          <h3 class="feature-title">مدیریت سرمایه ریاضیاتی</h3>
+          <p class="feature-text">
+            در صرافی‌های بین‌المللی، هر معامله بر مبنای 1% از موجودی تتر وارد می‌شود تا ریسک بازار خرد شود. در صرافی‌های ایرانی نیز کل دارایی به تتر سنجیده شده و در مارکت اسپات ترید می‌گردد.
+          </p>
+        </div>
+
+        <div class="feature-box feature-grad-3">
+          <div class="feature-icon-badge icon-grad-3">
+            <i class="bi bi-lightning-charge"></i>
+          </div>
+          <h3 class="feature-title">استراتژی انحصاری و اختصاصی</h3>
+          <p class="feature-text">
+            ما از هیچ اندیکاتور عمومی یا فرمول بازاری استفاده نمی‌کنیم. سیستم بر پایه الگوریتم‌های اختصاصی، پایش عمق نقدینگی و محاسبات آماری انحصاری استوار است.
+          </p>
+        </div>
+
+        <div class="feature-box feature-grad-4">
+          <div class="feature-icon-badge icon-grad-4">
+            <i class="bi bi-cpu-fill"></i>
+          </div>
+          <h3 class="feature-title">اجرای پرسرعت فرکانس بالا</h3>
+          <p class="feature-text">
+            ارسال و اجرای بلادرنگ سفارشات با تاخیر زیر 50 میلی‌ثانیه بر بستر سرورهای اختصاصی مستقر در مراکز داده متصل به 18 صرافی بین‌المللی و داخلی.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== SECTION: ABOUT US ==================== -->
+  <section id="about" class="section-about">
+    <div class="container">
+      <div class="about-grid">
+        <div class="about-content">
+          <span class="section-tag"><i class="bi bi-info-circle-fill"></i> هویت و رسالت پلتفرم</span>
+          <h2>درباره تیم مهندسی مالی IBO-TS</h2>
+          <h3 style="position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;">تخصص‌های تیم مهندسی مالی</h3>
+          <p>
+            پلتفرم <strong>IBO-TS</strong> حاصل سال‌ها پژوهش در حوزه مهندسی مالی، ترید فرکانس بالا (HFT) و تحلیل رفتار نهنگ‌های کریپتو است. هدف ما توانمندسازی سرمایه‌گذاران با تکیه بر ابزارهای نظام‌مند و دور ماندن از تصمیمات هیجانی است.
+          </p>
+          <p>
+            تعهد ما ایجاد بستری ایمن، اتوماتیک و با کمترین تاخیر در اجرای سفارشات روی ۱۸ صرافی پیشرو است؛ بستری که کاربر بتواند بدون دغدغه بیداری شبانه، جریان مداوم معاملات را تجربه کند.
+          </p>
+        </div>
+
+        <div class="about-badges-grid">
+          <div class="about-badge-item badge-spectrum-1">
+            <h4><i class="bi bi-shield-lock-fill" style="color: var(--brand-indigo);"></i> امنیت سخت‌افزاری AES-256</h4>
+            <p>ذخیره‌سازی ایزوله کلیدها بدون دسترسی برداشت سرمایه</p>
+          </div>
+          <div class="about-badge-item badge-spectrum-2">
+            <h4><i class="bi bi-diagram-3-fill" style="color: var(--profit-emerald);"></i> پوشش سراسری ۱۸ صرافی</h4>
+            <p>همگام‌سازی همزمان میان صرافی‌های بین‌المللی و داخلی</p>
+          </div>
+          <div class="about-badge-item badge-spectrum-3">
+            <h4><i class="bi bi-activity" style="color: var(--amber-gold);"></i> اعتبارسنجی مداوم داده‌ها</h4>
+            <p>پایش مداوم قیمت، تارگت سود و حد ضرر پویا</p>
+          </div>
+          <div class="about-badge-item badge-spectrum-4">
+            <h4><i class="bi bi-headset" style="color: #EC4899;"></i> پشتیبانی اختصاصی 24/7</h4>
+            <p>رسیدگی فوری به پیام‌ها از طریق support@ibo-ts.com</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== USER DASHBOARD VIEW (GATED AFTER AUTH) ==================== -->
+  <section id="dashboardSection" class="dashboard-view-wrapper">
+    <div class="container">
+      <div class="dashboard-header-bar">
+        <div class="dashboard-user-greeting">
+          <h2>میز کار و داشبورد معاملاتی کاربر</h2>
+          <h3 style="position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;">اجزای داشبورد معاملاتی کاربر</h3>
+          <p>خوش آمدید | حساب: <span id="dashboardUserEmail" class="mono font-bold">کاربر گرامی</span></p>
+        </div>
+        <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
+          <a href="/settings" class="btn btn-primary btn-sm"><i class="bi bi-gear-fill"></i> تنظیمات ربات و صرافی‌ها</a>
+          <button class="btn btn-danger btn-sm" onclick="triggerPanicKillSwitch()">
+            <i class="bi bi-shield-slash-fill"></i> توقف اضطراری (Panic Kill-Switch)
+          </button>
+        </div>
+      </div>
+
+      <!-- Telegram signal alerts (works with or without active subscription) -->
+      <div id="telegramCard" style="background:#FFFFFF;border:1.5px solid var(--border-light);border-radius:var(--radius-lg);padding:1.25rem 1.5rem;margin-bottom:1.5rem;display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;">
+        <div style="display:flex;align-items:center;gap:0.9rem;">
+          <div style="width:44px;height:44px;border-radius:50%;background:#229ED9;display:flex;align-items:center;justify-content:center;color:#fff;font-size:1.35rem;"><i class="bi bi-telegram"></i></div>
+          <div>
+            <h4 style="font-size:1rem;font-weight:900;color:var(--text-heading);margin:0;">دریافت سیگنال در تلگرام</h4>
+            <p id="telegramCardStatus" style="font-size:0.82rem;color:var(--text-muted);margin:2px 0 0;">در حال بررسی وضعیت اتصال...</p>
+          </div>
+        </div>
+        <div style="display:flex;gap:0.5rem;">
+          <button id="telegramLinkBtn" class="btn btn-primary btn-sm" onclick="connectTelegram()" style="display:none;">
+            <i class="bi bi-telegram"></i> اتصال تلگرام
+          </button>
+          <button id="telegramUnlinkBtn" class="btn btn-outline btn-sm" onclick="unlinkTelegram()" style="display:none;">
+            قطع اتصال
+          </button>
+        </div>
+      </div>
+
+      <!-- Locked Screen State for Non-Subscribers -->
+      <div id="dashboardLockScreen" class="subscription-lock-screen">
+        <div class="lock-icon-circle"><i class="bi bi-lock-fill"></i></div>
+        <h3 class="lock-title">داشبورد معاملاتی شما با اشتراک فعال باز می‌شود</h3>
+        <p class="lock-desc">
+          کاربر گرامی، داشبورد اختصاصی شما (اتصال صرافی، مانده و مارجین، اجرا/توقف/راه‌اندازی مجدد ربات،
+          تنظیم ریسک و مانیتورینگ زنده) پس از فعال‌سازی اشتراک به‌صورت کامل و شخصی برایتان باز می‌شود.
+          طبق سیاست شفافیت ما، در این حالت <b>داده‌ی نمایشی و نمونه‌ساز</b> جایگزین واقعیت نمی‌شود؛
+          داشبورد یا واقعاً باز است یا صادقانه قفل.
+        </p>
+        <a href="/pricing" class="btn btn-emerald btn-lg"><i class="bi bi-gem"></i> مشاهده و خرید پلن اشتراک</a>
+
+        <div style="max-width:720px; margin:2rem auto 0; text-align:right; background:var(--canvas-subtle); border:1.5px solid var(--border-light); border-radius:16px; padding:1.25rem 1.4rem;">
+          <h4 style="font-size:.98rem; font-weight:900; margin-bottom:.6rem;"><i class="bi bi-list-ol"></i> مسیر شما بعد از فعال‌سازی (۴ گام واقعی)</h4>
+          <ol style="font-size:.86rem; color:var(--text-body); line-height:2; margin:0; padding-inline-start:1.25rem;">
+            <li><b>اتصال صرافی:</b> صرافی خود را انتخاب و کلید <kbd>API Key</kbd> + <kbd>Secret</kbd> را — بدون مجوز برداشت — در <a href="/settings" style="color:var(--brand-indigo);font-weight:bold;text-decoration:underline;">صفحه تنظیمات صرافی (Vault)</a> ثبت می‌کنید؛ سیستم فوراً آن را <b>تست</b> می‌کند و پاسخ OK می‌دهد.</li>
+            <li><b>مشاهده واقعی حساب:</b> چارت‌ها، نمودارها، ترازو مانده‌ی صرافی، سرمایه درگیر (مارجین) و پوزیشن‌های بازِ همان حساب برایتان زنده نمایش داده می‌شود.</li>
+            <li><b>کنترل کامل اجرا:</b> در هر لحظه می‌توانید ربات را <b>توقف/شروع مجدد</b> کنید، <b>Stop اضطراری (Panic Close)</b> را بزنید تا همه‌ی پوزیشن‌های آن حساب بسته شوند، و وضعیت را مانیتور کنید.</li>
+            <li><b>تنظیم کارشناسی ریسک:</b> مبلغ USDT ورودی هر معامله را به‌صورت درصدی از سرمایه (۱٪ تا ۱۰۰٪، پیش‌فرض محافظه‌کارانه ۱٪) و <b>حداکثر تعداد پوزیشن هم‌زمان</b> را تعیین می‌کنید.</li>
+          </ol>
+          <p style="font-size:.78rem; color:var(--text-muted); margin:.75rem 0 0; line-height:1.9;">
+            نمونه: با سرمایه ۱٬۰۰۰ USDT و ریسک ۱٪، هر پوزیشن در حدود ۱۰ USDT درگیر می‌شود؛ با حداکثر ۳ پوزیشن
+            هم‌زمان، بیشترین سرمایه درگیر شما حدود ۳۰ USDT می‌ماند — مثلاً حتی اگر همه SL بخورند، کل ریسک‌شده ≈ همان ۳۰ USDT است.
+          </p>
+        </div>
+      </div>
+
+      <!-- Unlocked Content for Active Subscribers -->
+      <div id="dashboardUnlockedContent" style="display: none;">
+        <!-- Trading Settings Slider -->
+        <div style="background: var(--canvas-subtle); border: 1.5px solid var(--border-light); border-radius: var(--radius-lg); padding: 1.75rem; margin-bottom: 2rem;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+            <div>
+              <h4 style="font-size: 1.1rem; font-weight: 900; color: var(--text-heading);">مدیریت درصد سرمایه در هر پوزیشن</h4>
+              <p style="font-size: 0.82rem; color: var(--text-muted);">پیش‌فرض سیستم ۱٪ می‌باشد (امکان تنظیم از ۱٪ تا ۱۰۰٪ بر مبنای USDT)</p>
+            </div>
+            <span id="capitalPctDisplay" class="mono font-bold" style="font-size: 1.4rem; color: var(--brand-indigo);">1%</span>
+          </div>
+          <input type="range" id="capitalPctSlider" min="1" max="100" value="1" style="width: 100%; accent-color: var(--brand-indigo);" oninput="updateCapitalAllocation(this.value)">
+        </div>
+
+        <!-- Live Subscribed Signals Feed -->
+        <div style="background: #FFFFFF; border: 1.5px solid var(--border-light); border-radius: var(--radius-lg); padding: 1.75rem; box-shadow: var(--shadow-md);">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem;">
+            <h3 style="font-size: 1.2rem; font-weight: 900; color: var(--text-heading);">سیگنال‌های معاملاتی فعال (جریان زنده)</h3>
+            <span class="badge-direction badge-buy"><i class="bi bi-broadcast"></i> استریم زنده</span>
+          </div>
+          <div style="overflow-x: auto;">
+            <table style="width: 100%; border-collapse: collapse; text-align: right; font-size: 0.88rem;">
+              <thead>
+                <tr style="border-bottom: 1.5px solid var(--border-light); color: var(--text-muted);">
+                  <th style="padding: 10px;">نماد</th>
+                  <th style="padding: 10px;">جهت</th>
+                  <th style="padding: 10px;">قیمت ورود</th>
+                  <th style="padding: 10px;">حد سود (TP)</th>
+                  <th style="padding: 10px;">حد ضرر (SL)</th>
+                  <th style="padding: 10px;">سود فعلی</th>
+                  <th style="padding: 10px;">تاییدیه هسته</th>
+                </tr>
+              </thead>
+              <tbody id="unlockedSignalsTableBody">
+                <!-- Loaded dynamically -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== USER PROFILE VIEW (IDENTITY: name / email / password / avatar) ==================== -->
+  <section id="profileSection" class="dashboard-view-wrapper">
+    <div class="container" style="max-width: 840px;">
+      <div class="profile-card">
+        <div class="profile-head">
+          <div class="profile-avatar-wrap">
+            <img id="profileAvatarImg" alt="تصویر پروفایل" hidden>
+            <span id="profileAvatarInitials" class="profile-avatar-initials">IB</span>
+            <label class="profile-avatar-cam" for="profileAvatarInput" title="تغییر تصویر پروفایل" aria-label="تغییر تصویر پروفایل">
+              <i class="bi bi-camera-fill" aria-hidden="true"></i>
+            </label>
+            <input type="file" id="profileAvatarInput" accept="image/png,image/jpeg,image/webp" hidden>
+          </div>
+          <div class="profile-head-text">
+            <h2 id="profileName">پروفایل کاربری</h2>
+            <span id="profileEmailText" class="profile-email mono">—</span>
+            <span id="profileVerifyBadge" class="profile-badge"></span>
+          </div>
+          <button type="button" class="btn btn-outline btn-sm profile-back" onclick="hideProfileView()">
+            <i class="bi bi-arrow-right" aria-hidden="true"></i> بازگشت
+          </button>
+        </div>
+
+        <div id="profileMsg" class="profile-msg" hidden></div>
+
+        <form id="profileInfoForm" class="profile-form" autocomplete="off">
+          <h3><i class="bi bi-person-badge-fill" aria-hidden="true"></i> اطلاعات هویتی (نام و نام خانوادگی)</h3>
+          <div class="profile-grid">
+            <label class="profile-field">نام
+              <input class="form-input" id="pfFirstName" name="first_name" maxlength="128" placeholder="مثال: علی" autocomplete="given-name">
+            </label>
+            <label class="profile-field">نام خانوادگی
+              <input class="form-input" id="pfLastName" name="last_name" maxlength="128" placeholder="مثال: رضایی" autocomplete="family-name">
+            </label>
+          </div>
+          <label class="profile-field">ایمیل حساب (برای حفظ احراز هویت، تغییر آن فقط با تایید پشتیبانی انجام می‌شود)
+            <input class="form-input" id="pfEmail" readonly tabindex="-1">
+          </label>
+          <div class="profile-actions">
+            <button class="btn btn-emerald" type="submit"><i class="bi bi-check2-circle" aria-hidden="true"></i> ذخیره اطلاعات</button>
+          </div>
+        </form>
+
+        <form id="profilePasswordForm" class="profile-form" autocomplete="new-password">
+          <h3><i class="bi bi-shield-lock-fill" aria-hidden="true"></i> تغییر رمز عبور</h3>
+          <div class="profile-grid">
+            <label class="profile-field" id="pfCurrentWrap"><span id="pfCurrentLabel">رمز عبور فعلی</span>
+              <input class="form-input" type="password" id="pfCurrentPw" autocomplete="current-password">
+              <button type="button" class="profile-eye" onclick="var f=this.previousElementSibling; f.type=f.type==='password'?'text':'password'; this.querySelector('i').className=f.type==='text'?'bi bi-eye-slash-fill':'bi bi-eye-fill';" aria-label="نمایش رمز عبور"><i class="bi bi-eye-fill" aria-hidden="true"></i></button>
+            </label>
+            <label class="profile-field">رمز عبور جدید (حداقل ۸ کاراکتر)
+              <input class="form-input" type="password" id="pfNewPw" minlength="8" autocomplete="new-password">
+              <button type="button" class="profile-eye" onclick="var f=this.previousElementSibling; f.type=f.type==='password'?'text':'password'; this.querySelector('i').className=f.type==='text'?'bi bi-eye-slash-fill':'bi bi-eye-fill';" aria-label="نمایش رمز عبور"><i class="bi bi-eye-fill" aria-hidden="true"></i></button>
+            </label>
+            <label class="profile-field">تکرار رمز عبور جدید
+              <input class="form-input" type="password" id="pfNewPw2" minlength="8" autocomplete="new-password">
+              <button type="button" class="profile-eye" onclick="var f=this.previousElementSibling; f.type=f.type==='password'?'text':'password'; this.querySelector('i').className=f.type==='text'?'bi bi-eye-slash-fill':'bi bi-eye-fill';" aria-label="نمایش رمز عبور"><i class="bi bi-eye-fill" aria-hidden="true"></i></button>
+            </label>
+          </div>
+          <div class="profile-actions">
+            <button class="btn btn-primary" type="submit"><i class="bi bi-key-fill" aria-hidden="true"></i> بروزرسانی رمز عبور</button>
+          </div>
+        </form>
+
+        <div class="profile-meta">
+          <span><i class="bi bi-calendar-check-fill" aria-hidden="true"></i> تاریخ عضویت: <b id="profileSince">—</b></span>
+          <span><i class="bi bi-door-open-fill" aria-hidden="true"></i> روش ورود: <b id="profileProvider">—</b></span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== SECTION: FAQ ==================== -->
+  <section id="faq" class="section-faq">
+    <div class="container">
+      <div class="section-head">
+        <span class="section-tag"><i class="bi bi-question-circle-fill"></i> راهنمای جامع کاربران</span>
+        <h2 class="section-title">پرسش‌های متداول و پاسخ‌های تخصصی</h2>
+        <p class="section-subtitle">پاسخ شفاف به مهم‌ترین سوالات پیرامون سازوکار پلتفرم و نحوه اتصال صرافی‌ها</p>
+      </div>
+
+      <div class="faq-accordion-wrapper">
+        <div class="faq-item active">
+          <button class="faq-question-btn">
+            <span>سامانه معاملاتی IBO-TS دقیقا چگونه کار می‌کند؟</span>
+            <i class="bi bi-chevron-down faq-icon-arrow"></i>
+          </button>
+          <div class="faq-answer-panel">
+            <p>
+              IBO-TS یک موتور محاسباتی پیشرفته است که حرکات نقدینگی بازار را لحظه‌به‌لحظه اسکن می‌کند. پس از شناسایی موقعیت با احتمال برد بالا، سیگنال صادر شده و در صورت تمایل کاربر به فعال‌سازی اتوتریدر، از طریق اتصال امن API Key، سفارش در صرافی انتخابی شما اجرا می‌گردد.
+            </p>
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <button class="faq-question-btn">
+            <span>آیا سرمایه من در اختیار IBO-TS قرار می‌گیرد؟</span>
+            <i class="bi bi-chevron-down faq-icon-arrow"></i>
+          </button>
+          <div class="faq-answer-panel">
+            <p>
+              خیر! دارایی‌های شما به طور کامل در حساب صرافی شخصی خودتان باقی می‌ماند. شما صرفاً مجوزهای معامله را در کلید API فعال می‌کنید و تیک مجوز برداشت وجه خاموش است. دسترسی به وجوه شما برای هیچ شخص ثالثی مقدور نیست.
+            </p>
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <button class="faq-question-btn">
+            <span>تفاوت ترید در صرافی‌های بین‌المللی و صرافی‌های ایرانی چیست؟</span>
+            <i class="bi bi-chevron-down faq-icon-arrow"></i>
+          </button>
+          <div class="faq-answer-panel">
+            <p>
+              در صرافی‌های بین‌المللی نظیر بایننس، بای‌بیت، بیت‌یونیکس و اوکی‌اکس، معاملات بر مبنای قراردادهای فیوچرز USDT با اهرم کنترل‌شده و حد ضرر سخت‌گیرانه اجرا می‌شوند. در صرافی‌های ایرانی نظیر نوبیتکس، والکس، تبدیل و آبان‌تتر، معاملات روی بازار اسپات اجرا شده و موجودی به صورت تتر معادل مدیریت می‌شود.
+            </p>
+          </div>
+        </div>
+
+        <div class="faq-item myket-hide">
+          <button class="faq-question-btn">
+            <span>روش‌های پرداخت اشتراک چگونه است؟</span>
+            <i class="bi bi-chevron-down faq-icon-arrow"></i>
+          </button>
+          <div class="faq-answer-panel">
+            <p>
+              پرداخت از طریق رمزارز تتر USDT روی شبکه‌های TRC20 و BEP20 و TON با راستی‌آزمایی آنی بلاکچین و فعال‌سازی فوری ثانیه‌شمار اشتراک انجام می‌شود.
+            </p>
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <button class="faq-question-btn">
+            <span>آیا در صورت قطع اینترنت من، معاملات ربات متوقف می‌شود؟</span>
+            <i class="bi bi-chevron-down faq-icon-arrow"></i>
+          </button>
+          <div class="faq-answer-panel">
+            <p>
+              خیر، موتور تریدینگ IBO-TS روی کلاسترهای ابری 24/7 اختصاصی با آپ‌تایم 99.9% فعال است و مستقل از روشن یا خاموش بودن دیوایس یا اینترنت کاربر، کلیه حد سودها و حد ضررها را مستقیماً در صرافی مدیریت می‌کند.
+            </p>
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <button class="faq-question-btn">
+            <span>آیا می‌توانم فقط سیگنال‌ها را دریافت کنم و ربات معامله‌گر را خاموش نگه دارم؟</span>
+            <i class="bi bi-chevron-down faq-icon-arrow"></i>
+          </button>
+          <div class="faq-answer-panel">
+            <p>
+              بله، شما می‌توانید بدون فعال‌سازی افزونه ربات، پلن اشتراک مورد نظر خود را با هزینه پایه تهیه کنید و سیگنال‌ها را در داشبورد یا نوتیفیکیشن موبایل دریافت و به صورت دستی ترید نمایید.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== SECTION: CONTACT & SUPPORT ==================== -->
+  <section id="contact" class="section-contact">
+    <div class="container">
+      <div class="contact-card-box">
+        <div style="text-align: center; margin-bottom: 2rem;">
+          <span class="section-tag"><i class="bi bi-envelope-at-fill"></i> مرکز ارتباط و پشتیبانی</span>
+          <h2 style="font-size: var(--font-h2); font-weight: 900; color: var(--text-heading); margin-bottom: 0.5rem;">
+            ارتباط مستقیم با واحد پشتیبانی IBO-TS
+          </h2>
+          <p style="color: var(--text-muted); font-size: 0.95rem;">
+            پاسخگویی به سوالات، مشاوره خرید اشتراک و راهنمایی اتصال کلیدهای صرافی از طریق <strong>support@ibo-ts.com</strong>
+          </p>
+        </div>
+
+        <form id="contactForm" onsubmit="handleSupportMessageSubmit(event)">
+          <div class="contact-form-grid">
+            <div class="form-group">
+              <label class="form-label">نام و نام خانوادگی:</label>
+              <input type="text" id="contactName" class="form-input" placeholder="مثال: علی احمدی">
+            </div>
+            <div class="form-group">
+              <label class="form-label">آدرس ایمیل پاسخگویی:</label>
+              <input type="email" id="contactEmail" class="form-input" placeholder="user@gmail.com" required>
+            </div>
+          </div>
+          <div class="form-group" style="margin-bottom: 1.25rem;">
+            <label class="form-label">موضوع پیام:</label>
+            <input type="text" id="contactSubject" class="form-input" placeholder="راهنمایی در فعال‌سازی اتوتریدر">
+          </div>
+          <div class="form-group" style="margin-bottom: 1.5rem;">
+            <label class="form-label">متن پیام:</label>
+            <textarea id="contactMessage" class="form-textarea" rows="4" placeholder="پیام خود را به صورت دقیق یادداشت فرمایید..." required></textarea>
+          </div>
+          <button type="submit" class="btn btn-primary btn-lg" style="width: 100%;">
+            <i class="bi bi-send-fill"></i> ارسال پیام به واحد پشتیبانی
+          </button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== FOOTER ==================== -->
+
+  <!-- ==================== AUTH MODAL (OFFICIAL GOOGLE SSO & OTP) ==================== -->
+  <div id="authModal" class="modal-overlay">
+    <div class="modal-container-box">
+      <button class="modal-close-btn" onclick="closeAuthModal()">&times;</button>
+
+      <!-- View 1: Login -->
+      <div id="loginView">
+        <div class="modal-head-center">
+          <h3 class="modal-head-title">ورود به سامانه IBO-TS</h3>
+          <p class="modal-head-desc">جهت دسترسی به داشبورد و سیگنال‌های انحصاری</p>
+        </div>
+
+        <!-- Telegram Login: same google-signin-btn class => same exact size; the official widget (iframe) sits invisibly on top to capture clicks -->
+        <div id="tgLoginSection" style="display: none; margin-bottom: 1rem;">
+          <div id="tgLoginWrap" style="position: relative;">
+            <button id="tgLoginBtnView" class="google-signin-btn" onclick="handleTelegramLoginManual()" style="justify-content: center; gap: 0.85rem; height: 52px; width: 100%; margin-bottom: 0.5rem;" type="button">
+              <svg viewBox="0 0 24 24" class="google-icon-svg" aria-hidden="true"><path fill="#2AABEE" d="m21.9 4.3-3.1 14.7c-.24 1.02-.86 1.27-1.74.79l-4.82-3.55-2.32 2.24c-.26.26-.47.47-.96.47l.34-4.86 8.86-8.01c.38-.34.17-.53-.19-.19l-10.9 6.85-4.65-1.45c-1.01-.32-1.03-1 -.21-1.28l17.49-6.75c.84-.31 1.58.2 1.2.79z"/></svg>
+              <span>ورود با تلگرام</span>
+            </button>
+            <div id="tgLoginWidget" style="position: absolute; inset: 0; opacity: 0; overflow: hidden; z-index: 2;"></div>
+          </div>
+        </div>
+
+        <!-- Official Google Sign-In Button Container -->
+        <button id="googleLoginBtn" class="google-signin-btn" onclick="triggerGoogleSignIn()" style="height: 52px; width: 100%; margin-bottom: 0.5rem;">
+          <svg class="google-icon-svg" viewBox="0 0 24 24">
+            <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+            <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+            <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"/>
+            <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"/>
+          </svg>
+          <span>ورود با حساب گوگل (Google)</span>
+        </button>
+
+        <!-- OAuth2 redirect flow fallback (works everywhere incl. mirror host) -->
+        <a id="googleOAuthStart" style="display:none; text-align:center; font-size:.85rem; color:var(--text-muted); margin-top:.75rem; cursor:pointer;" onclick="onGoogleRedirectSignIn()">ورود با گوگل (دومین گزینه امن)</a>
+
+        <!-- Hidden GSI render target if client library renders native button -->
+        <div id="gsiButtonRenderContainer" style="display: flex; justify-content: center; margin-bottom: 1rem;"></div>
+
+        <div class="auth-divider-line">یا ورود با ایمیل و رمز عبور</div>
+
+        <form id="emailLoginForm" onsubmit="handleEmailLogin(event)">
+          <div class="form-group" style="margin-bottom: 1rem;">
+            <label class="form-label">ایمیل:</label>
+            <input type="email" id="loginEmail" class="form-input" placeholder="user@gmail.com" required>
+          </div>
+          <div class="form-group" style="margin-bottom: 1.5rem;">
+            <label class="form-label">رمز عبور:</label>
+            <input type="password" id="loginPassword" class="form-input" placeholder="••••••••" required>
+          </div>
+          <button type="submit" class="btn btn-primary" style="width: 100%; margin-bottom: 1rem;">
+            <i class="bi bi-box-arrow-in-left"></i> ورود به حساب
+          </button>
+        </form>
+
+        <p style="text-align: center; font-size: 0.85rem; color: var(--text-muted);">
+          حساب کاربری ندارید؟ <a href="#register" onclick="event.preventDefault();switchAuthView('register')" style="color: var(--brand-indigo); font-weight: 800;">ثبت‌نام جدید</a>
+        </p>
+      </div>
+
+      <!-- View 2: Register -->
+      <div id="registerView" style="display: none;">
+        <div class="modal-head-center">
+          <h3 class="modal-head-title">ثبت‌نام در سامانه IBO-TS</h3>
+          <p class="modal-head-desc">ارسال کد تایید ۶ رقمی به ایمیل شما</p>
+        </div>
+
+        <form id="registerForm" onsubmit="handleRegister(event)">
+          <div class="form-group" style="margin-bottom: 1rem;">
+            <label class="form-label">نام و نام خانوادگی:</label>
+            <input type="text" id="regFullName" class="form-input" placeholder="مثال: رضا محمدی">
+          </div>
+          <div class="form-group" style="margin-bottom: 1rem;">
+            <label class="form-label">آدرس ایمیل:</label>
+            <input type="email" id="regEmail" class="form-input" placeholder="your-email@gmail.com" required>
+          </div>
+          <div class="form-group" style="margin-bottom: 1.5rem;">
+            <label class="form-label">رمز عبور (حداقل ۶ کاراکتر):</label>
+            <input type="password" id="regPassword" class="form-input" placeholder="••••••••" minlength="6" required>
+          </div>
+          <button type="submit" class="btn btn-emerald" style="width: 100%; margin-bottom: 1rem;">
+            <i class="bi bi-envelope-check"></i> دریافت کد تایید ایمیل
+          </button>
+        </form>
+
+        <p style="text-align: center; font-size: 0.85rem; color: var(--text-muted);">
+          از قبل حساب دارید؟ <a href="#register" onclick="event.preventDefault();switchAuthView('login')" style="color: var(--brand-indigo); font-weight: 800;">ورود به حساب</a>
+        </p>
+      </div>
+
+      <!-- View 3: OTP Verification -->
+      <div id="otpView" style="display: none;">
+        <div class="modal-head-center">
+          <h3 class="modal-head-title">تایید کد احراز هویت</h3>
+          <p class="modal-head-desc">کد ۶ رقمی ارسال‌شده به <span id="otpTargetEmail" class="mono font-bold"></span> را وارد نمایید:</p>
+        </div>
+
+        <form id="otpVerifyForm" onsubmit="handleVerifyOtp(event)">
+          <input type="hidden" id="otpInputEmail">
+          <div class="otp-inputs-row">
+            <input type="text" maxlength="1" class="otp-digit" required>
+            <input type="text" maxlength="1" class="otp-digit" required>
+            <input type="text" maxlength="1" class="otp-digit" required>
+            <input type="text" maxlength="1" class="otp-digit" required>
+            <input type="text" maxlength="1" class="otp-digit" required>
+            <input type="text" maxlength="1" class="otp-digit" required>
+          </div>
+          <button type="submit" class="btn btn-primary" style="width: 100%; margin-bottom: 1rem;">
+            <i class="bi bi-check2-circle"></i> تایید و فعال‌سازی حساب
+          </button>
+        </form>
+
+        <p style="text-align: center; font-size: 0.82rem; color: var(--text-muted);">
+          کدی دریافت نکردید؟ <a href="#register" onclick="event.preventDefault();switchAuthView('register')" style="color: var(--brand-indigo); font-weight: 800;">ارسال مجدد کد</a>
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast-container"></div>
+
+  <!-- Scripts -->
+  <script src="/static/vendor/chart.umd.min.js"></script>
+  </main>
+<script src="/static/js/template.js?v=2.3.2"></script>
+  <script>
+    window.__IBO_APP_LINKS = {
+      bazaar: 'https://cafebazaar.ir/app/com.ibots.trading',
+      myket: 'https://myket.ir/app/com.ibots.trading',
+      crypto: ''
+    };
+    // Telegram login fallback: if widget not loaded within 3s, open bot link directly
+    window.handleTelegramLoginManual = function () {
+      var btn = document.getElementById('tgLoginBtnView');
+      var wrap = document.getElementById('tgLoginWrap');
+      var box = document.getElementById('tgLoginWidget');
+      if (box && box.querySelector('iframe')) {
+        // Widget loaded — click simulated by user tapping the visible area
+        return;
+      }
+      // Fallback: open Telegram bot chat directly
+      window.open('https://t.me/IBOTradingSignalsBot?start=login', '_blank');
+      showToast('ربات تلگرام در مرورگر جدید باز شد؛ لطفاً دکمه START را بزنید.', 'info');
+    };
+  </script>
+  <script src="/static/js/purchase.js?v=2.3.2"></script>
+  <script src="/static/js/app.js?v=20261027b"></script>
+  <script>    // Auto-advance OTP boxes
+    document.addEventListener('DOMContentLoaded', () => {
+      const otpInputs = document.querySelectorAll('.otp-digit');
+      otpInputs.forEach((inp, idx) => {
+        inp.addEventListener('input', () => {
+          if (inp.value.length === 1 && idx < otpInputs.length - 1) {
+            otpInputs[idx + 1].focus();
+          }
         });
-    }
-
-    Array.prototype.forEach.call(document.querySelectorAll("#navMenu a"), function (a) {
-        a.addEventListener("click", function () {
-            nav.classList.remove("open");
-            if (navToggle) {
-                navToggle.setAttribute("aria-expanded", "false");
-                var icon = navToggle.querySelector("i");
-                if (icon) icon.className = "bi bi-list";
-            }
+        inp.addEventListener('keydown', (e) => {
+          if (e.key === 'Backspace' && !inp.value && idx > 0) {
+            otpInputs[idx - 1].focus();
+          }
         });
+      });
     });
 
-    window.addEventListener("scroll", function () {
-        nav.classList.toggle("scrolled", window.scrollY > 8);
-    }, { passive: true });
-
-    Array.prototype.forEach.call(document.querySelectorAll("[data-soon]"), function (el) {
-        el.addEventListener("click", function (e) {
-            e.preventDefault();
-            toast("این بخش روی سامانه اصلی ibo-ts.com فعال می‌شود — به‌زودی");
+    // PWA Service Worker Registration
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/sw.js').catch(err => {
+          console.warn('SW registration:', err);
         });
-    });
-
-    /* Duplicate marquee content once for a seamless loop */
-    var track = document.getElementById("exTrack");
-    if (track) {
-        track.innerHTML += track.innerHTML;
+      });
     }
+  </script>
 
-    function showFallbacks() {
-        Array.prototype.forEach.call(document.querySelectorAll("[data-fallback]"), function (el) {
-            el.classList.add("show");
-        });
-    }
-
-    /* ═══════════════ LIVE WORLD-MARKET DATA (CoinGecko, CORS-open) ═══════════════ */
-    var API_BASE = "https://ibo-ts.com";
-    var CG = "https://api.coingecko.com/api/v3";
-    var STABLE_SYMS = { usdt: 1, usdc: 1, dai: 1, fdusd: 1, tusd: 1, usdp: 1, pyusd: 1, frax: 1, lusd: 1, usde: 1, usds: 1, susds: 1, eurt: 1, eurs: 1 };
-
-    function esc(t) { var d = document.createElement("div"); d.textContent = (t == null ? "" : String(t)); return d.innerHTML; }
-    function chg24(c) {
-        if (!c) return null;
-        var v = (c.price_change_percentage_24h_in_currency != null) ? c.price_change_percentage_24h_in_currency : c.price_change_percentage_24h;
-        return (v == null || isNaN(v)) ? null : v;
-    }
-    function fmtPct(v) { if (v == null || isNaN(v)) return "—"; return (v >= 0 ? "+" : "") + Number(v).toFixed(2) + "٪"; }
-    function fmtUsdBig(v) {
-        if (v == null || isNaN(v)) return "—";
-        if (Math.abs(v) >= 1e9) return "$" + (v / 1e9).toFixed(2) + "B";
-        if (Math.abs(v) >= 1e6) return "$" + (v / 1e6).toFixed(2) + "M";
-        return "$" + Math.round(v).toLocaleString("en-US");
-    }
-    function fmtPrice(p) {
-        if (p == null || isNaN(p)) return "—";
-        var d = p >= 1000 ? 2 : (p >= 1 ? 3 : 6);
-        return "$" + Number(p).toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d });
-    }
-    function setChange(el, v) {
-        if (!el) return;
-        if (v == null || isNaN(v)) { el.textContent = "—"; return; }
-        var up = v >= 0;
-        el.innerHTML = '<i class="bi bi-arrow-' + (up ? "up" : "down") + '-left"></i> ' + esc(fmtPct(v));
-        el.style.color = up ? "#047857" : "#BE123C";
-        el.style.background = up ? "#ECFDF5" : "#FFF1F2";
-    }
-    function absUrl(p) { return (/^https?:/).test(p) ? p : API_BASE + p; }
-    function accentFor(i) { return ["accent-emerald", "accent-rose", "accent-cyan"][i % 3]; }
-    function chartGradient(ctx, area, from, to) {
-        var g = ctx.createLinearGradient(0, area.top, 0, area.bottom);
-        g.addColorStop(0, from); g.addColorStop(1, to); return g;
-    }
-
-    function initCharts() {
-        if (typeof window.Chart === "undefined") { showFallbacks(); return; }
-        Chart.defaults.font.family = "'Vazirmatn', 'Inter', sans-serif";
-        Chart.defaults.font.size = 11;
-        Chart.defaults.color = "#64748B";
-        Chart.defaults.plugins.tooltip.rtl = true;
-        Chart.defaults.plugins.tooltip.backgroundColor = "rgba(15, 23, 42, 0.92)";
-        Chart.defaults.plugins.tooltip.padding = 10;
-        Chart.defaults.plugins.tooltip.cornerRadius = 10;
-        Chart.defaults.plugins.tooltip.titleFont = { family: "'Vazirmatn', sans-serif", weight: "700" };
-        Chart.defaults.plugins.tooltip.bodyFont = { family: "'Vazirmatn', sans-serif" };
-
-        loadMarketData().then(renderMarketCharts).catch(function () { showFallbacks(); });
-        loadProductData();
-    }
-
-    function loadMarketData() {
-        var q1 = "/coins/markets?vs_currency=usd&order=market_cap_desc&per_page=100&page=1&price_change_percentage=24h";
-        var q2 = "/coins/bitcoin/market_chart?vs_currency=usd&days=1";
-        return Promise.all([
-            fetch(CG + q1).then(function (r) { if (!r.ok) throw new Error("markets " + r.status); return r.json(); }),
-            fetch(CG + q2).then(function (r) { if (!r.ok) throw new Error("chart " + r.status); return r.json(); })
-        ]).then(function (res) { return { coins: res[0], btc: res[1] }; });
-    }
-
-    function renderMarketCharts(d) {
-        var coins = (d.coins || []).filter(function (c) { return c && c.id; });
-        var prices = ((d.btc || {}).prices || []);
-        if (!coins.length || prices.length < 2) { showFallbacks(); return; }
-        var btc = null, i;
-        for (i = 0; i < coins.length; i++) { if (coins[i].id === "bitcoin") { btc = coins[i]; break; } }
-        btc = btc || coins[0];
-        var btcChg = chg24(btc);
-
-        var hp = document.getElementById("heroPrice"); if (hp) hp.textContent = fmtPrice(btc.current_price);
-        setChange(document.getElementById("heroChange"), btcChg);
-        var tp = document.getElementById("tickPrice"); if (tp) tp.textContent = fmtPrice(btc.current_price);
-        var ts = document.getElementById("tickSide");
-        if (ts) {
-            ts.textContent = (btcChg != null && btcChg >= 0) ? "▲ صعود" : "▼ نزول";
-            ts.style.background = (btcChg != null && btcChg >= 0)
-                ? "linear-gradient(135deg, var(--joy-emerald), #059669)"
-                : "linear-gradient(135deg, var(--joy-rose), #E11D48)";
-        }
-        var bySym = {};
-        coins.forEach(function (c) { bySym[String(c.symbol || "").toLowerCase()] = c; });
-        setChange(document.getElementById("miniEth"), chg24(bySym.eth));
-        setChange(document.getElementById("miniSol"), chg24(bySym.sol));
-
-        var top = coins.filter(function (c) { return !STABLE_SYMS[String(c.symbol || "").toLowerCase()]; });
-
-        var up = 0, down = 0;
-        top.forEach(function (c) { var p = chg24(c); if (p == null) return; if (p >= 0) up++; else down++; });
-        var bp = document.getElementById("breadthPct");
-        if (bp) bp.textContent = (up + down) ? (Math.round(up / (up + down) * 100) + "٪") : "—";
-
-        var step = Math.max(1, Math.ceil(prices.length / 48));
-        var labels = [], closes = [];
-        for (i = 0; i < prices.length; i += step) {
-            labels.push(new Date(prices[i][0]).toLocaleTimeString("fa-IR", { hour: "2-digit", minute: "2-digit" }));
-            closes.push(prices[i][1]);
-        }
-        labels.push(new Date(prices[prices.length - 1][0]).toLocaleTimeString("fa-IR", { hour: "2-digit", minute: "2-digit" }));
-        closes.push(prices[prices.length - 1][1]);
-        if (labels.length < 3) { showFallbacks(); return; }
-
-        var heroCanvas = document.getElementById("heroChart");
-        if (heroCanvas) {
-            new Chart(heroCanvas.getContext("2d"), {
-                type: "line",
-                data: {
-                    labels: labels,
-                    datasets: [{
-                        data: closes,
-                        borderColor: "#4F46E5",
-                        borderWidth: 2.5,
-                        pointRadius: 0,
-                        tension: 0.42,
-                        fill: true,
-                        backgroundColor: function (context) {
-                            var chart = context.chart, area = chart.chartArea;
-                            if (!area) return "rgba(79, 70, 229, 0.10)";
-                            return chartGradient(chart.ctx, area, "rgba(79, 70, 229, 0.20)", "rgba(79, 70, 229, 0)");
-                        }
-                    }]
-                },
-                options: {
-                    responsive: true, maintainAspectRatio: false, animation: { duration: 900 },
-                    plugins: { legend: { display: false }, tooltip: { enabled: false } },
-                    scales: { x: { display: false }, y: { display: false, beginAtZero: false } },
-                    elements: { line: { borderJoinStyle: "round" } }
-                }
-            });
-        }
-
-        var equityCanvas = document.getElementById("equityChart");
-        if (equityCanvas) {
-            new Chart(equityCanvas.getContext("2d"), {
-                type: "line",
-                data: {
-                    labels: labels,
-                    datasets: [{
-                        label: "BTC/USDT",
-                        data: closes,
-                        borderColor: "#4F46E5",
-                        borderWidth: 2.5,
-                        pointRadius: 0, pointHoverRadius: 4,
-                        pointHoverBackgroundColor: "#4F46E5",
-                        tension: 0.4, fill: true,
-                        backgroundColor: function (context) {
-                            var chart = context.chart, area = chart.chartArea;
-                            if (!area) return "rgba(79, 70, 229, 0.10)";
-                            return chartGradient(chart.ctx, area, "rgba(6, 182, 212, 0.24)", "rgba(79, 70, 229, 0)");
-                        }
-                    }]
-                },
-                options: {
-                    responsive: true, maintainAspectRatio: false,
-                    interaction: { mode: "index", intersect: false },
-                    plugins: { legend: { display: false } },
-                    scales: {
-                        x: { grid: { display: false }, border: { display: false }, ticks: { maxTicksLimit: 6, font: { family: "'Vazirmatn', sans-serif" } } },
-                        y: { grid: { color: "#F1F5F9" }, border: { display: false }, ticks: { maxTicksLimit: 5, callback: function (v) { return "$" + Number(v).toLocaleString("en-US"); } } }
-                    }
-                }
-            });
-        }
-
-        var winCanvas = document.getElementById("winChart");
-        if (winCanvas) {
-            new Chart(winCanvas.getContext("2d"), {
-                type: "doughnut",
-                data: {
-                    labels: ["صعودی", "نزولی"],
-                    datasets: [{
-                        data: [up, down],
-                        backgroundColor: ["#10B981", "#F43F5E"],
-                        borderColor: "#FFFFFF", borderWidth: 4, hoverOffset: 6
-                    }]
-                },
-                options: {
-                    responsive: true, maintainAspectRatio: false, cutout: "70%",
-                    plugins: {
-                        legend: { position: "bottom", rtl: true, labels: { boxWidth: 10, boxHeight: 10, usePointStyle: true, pointStyle: "circle", padding: 16 } },
-                        tooltip: { callbacks: { label: function (ctx) { return " " + ctx.label + ": " + ctx.parsed + "٪"; } } }
-                    }
-                }
-            });
-        }
-
-        var vol = top.slice().sort(function (a, b) { return (b.total_volume || 0) - (a.total_volume || 0); }).slice(0, 7);
-        var volLabels = vol.map(function (c) { return String(c.symbol || "").toUpperCase(); });
-        var volData = vol.map(function (c) { return c.total_volume || 0; });
-        var pnlCanvas = document.getElementById("pnlChart");
-        if (pnlCanvas && volData.length) {
-            new Chart(pnlCanvas.getContext("2d"), {
-                type: "bar",
-                data: {
-                    labels: volLabels,
-                    datasets: [{
-                        label: "حجم 24 ساعته",
-                        data: volData,
-                        backgroundColor: volData.map(function () { return "#4F46E5"; }),
-                        borderRadius: 8, maxBarThickness: 34
-                    }]
-                },
-                options: {
-                    responsive: true, maintainAspectRatio: false,
-                    plugins: {
-                        legend: { display: false },
-                        tooltip: { callbacks: { label: function (ctx) { return " حجم: " + fmtUsdBig(ctx.parsed.y); } } }
-                    },
-                    scales: {
-                        x: { grid: { display: false }, border: { display: false }, ticks: { font: { family: "'Vazirmatn', sans-serif" } } },
-                        y: { grid: { color: "#F1F5F9" }, border: { display: false }, ticks: { maxTicksLimit: 5, callback: function (v) { return fmtUsdBig(v); } } }
-                    }
-                }
-            });
-        }
-    }
-
-    /* ── Product stats + signals: REAL data from our own backend (no demo, ever) ── */
-    function loadProductData() {
-        fetch(API_BASE + "/api/v1/signals/performance?timeframe=30d")
-            .then(function (r) { return r.ok ? r.json() : null; })
-            .then(function (d) {
-                var el = document.getElementById("statWin");
-                if (!el) return;
-                if (d && d.metrics && d.metrics.total_trades > 0) el.textContent = d.metrics.win_rate_pct + "٪";
-                else el.textContent = "—";
-            })
-            .catch(function () { var el = document.getElementById("statWin"); if (el) el.textContent = "—"; });
-        loadSignalsSection();
-    }
-
-    function logoTag(logo) {
-        if (!logo) return '<span class="signal-ico" style="background:linear-gradient(135deg,#4F46E5,#06B6D4)"><i class="bi bi-currency-bitcoin"></i></span>';
-        return '<span class="signal-ico" style="background:linear-gradient(135deg,#1E293B,#334155)"><img src="' + esc(absUrl(logo)) + '" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:50%;display:block" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'block\'"><i class="bi bi-currency-bitcoin" style="display:none"></i></span>';
-    }
-    function sigRow(label, value, valueStyle) {
-        return '<div class="sig-row"><span>' + label + '</span><b class="mono"' + (valueStyle ? ' style="' + valueStyle + '"' : '') + '>' + value + '</b></div>';
-    }
-    function closedCard(t, i) {
-        var dir = String(t.direction || "BUY").toUpperCase();
-        var isTp = /TP|سود/.test(String(t.outcome || ""));
-        var time = String(t.time || "").replace("T", " ").slice(0, 16);
-        return '<div class="card signal-card ' + accentFor(i) + ' card-hover">' +
-            '<div class="signal-top"><span class="signal-sym">' + logoTag(t.symbol_logo) +
-            '<span><b class="mono">' + esc(t.symbol || "") + '</b><span>معامله بسته‌شده' + (time ? " · " + esc(time) : "") + '</span></span></span>' +
-            '<span class="side-badge ' + (dir === "SELL" ? "side-sell" : "side-buy") + '">' + esc(dir) + '</span></div>' +
-            '<div class="signal-rows">' +
-            sigRow("ورود", esc(fmtPrice(t.entry_price))) +
-            sigRow("خروج", esc(fmtPrice(t.exit_price))) +
-            sigRow("نتیجه", esc(String(t.outcome || "")) + " (" + esc(fmtPct(t.pnl_pct)) + ")",
-                   isTp ? "color:#047857" : "color:#BE123C") +
-            '</div></div>';
-    }
-    function liveCard(s, i) {
-        var dir = String(s.direction || "BUY").toUpperCase();
-        var conf = Number(s.confidence_score);
-        var confRow = (!isNaN(conf))
-            ? '<div class="conf"><div class="conf-line"><span>اعتماد موتور</span><b class="mono" style="color:#047857">' + esc(conf) + '٪</b></div><div class="bar"><i style="width:' + Math.min(100, conf) + '%"></i></div></div>'
-            : '';
-        return '<div class="card signal-card ' + accentFor(i) + ' card-hover">' +
-            '<div class="signal-top"><span class="signal-sym">' + logoTag(s.symbol_logo) +
-            '<span><b class="mono">' + esc(s.symbol || "") + '</b><span>' + esc(s.timeframe || "") + (s.grade ? " · " + esc(s.grade) : "") + '</span></span></span>' +
-            '<span class="side-badge ' + (dir === "SELL" ? "side-sell" : "side-buy") + '">' + esc(dir) + '</span></div>' +
-            '<div class="signal-rows">' +
-            sigRow("ورود", esc(fmtPrice(s.entry_price))) +
-            sigRow("حد سود (TP)", esc(fmtPrice(s.tp_price)), "color:#047857") +
-            sigRow("حد ضرر (SL)", esc(fmtPrice(s.sl_price)), "color:#BE123C") +
-            '</div>' + confRow + '</div>';
-    }
-    function lockCard(msg) {
-        return '<div class="card signal-card accent-indigo sig-empty">' +
-            '<b>سیگنال‌های زنده، مخصوص مشترکین فعال</b>' +
-            '<span>' + esc(msg || "برای دسترسی لحظه‌ای به سیگنال‌ها، اشتراک فعال کنید.") + '</span>' +
-            '<a class="btn btn-primary" href="' + API_BASE + '">مشاهده پلن‌ها</a>' +
-            '</div>';
-    }
-    function emptyCard(err) {
-        return '<div class="card signal-card accent-emerald sig-empty">' +
-            '<b>' + (err ? "ارتباط با سامانه برقرار نشد" : "فعلاً سیگنال بازی ثبت نشده است") + '</b>' +
-            '<span>' + (err ? "چند لحظه بعد دوباره تلاش کنید." : "موتور تحلیل 24 ساعته بازارهای جهانی را پایش می‌کند؛ سیگنال‌های جدید به‌محض صدور همین‌جا نمایش داده می‌شوند.") + '</span>' +
-            '</div>';
-    }
-    function loadSignalsSection() {
-        var grid = document.getElementById("liveSignalsGrid");
-        if (!grid) return;
-        fetch(API_BASE + "/api/v1/signals/history?limit=6")
-            .then(function (r) { return r.ok ? r.json() : { history: [] }; })
-            .then(function (h) {
-                var rows = (h && h.history) || [];
-                if (rows.length) { grid.innerHTML = rows.slice(0, 3).map(closedCard).join(""); return null; }
-                return fetch(API_BASE + "/api/v1/signals/live?limit=3")
-                    .then(function (r) { return r.ok ? r.json() : null; })
-                    .then(function (l) {
-                        if (l && l.status === "locked") grid.innerHTML = lockCard(l.message);
-                        else if (l && l.signals && l.signals.length) grid.innerHTML = l.signals.map(liveCard).join("");
-                        else grid.innerHTML = emptyCard(false);
-                    });
-            })
-            .catch(function () { grid.innerHTML = emptyCard(true); });
-    }
-
-    if (document.readyState === "loading") {
-        document.addEventListener("DOMContentLoaded", initCharts);
-    } else {
-        initCharts();
-    }
-})();
-</script>
+<nav aria-label="پیوندهای سایت" style="position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;">
+  <a href="/">خانه</a> <a href="/features">امکانات</a> <a href="/signals">سیگنال‌ها</a>
+  <a href="/performance">کارنامه عملکرد</a> <a href="/pricing">تعرفه اشتراک</a> <a href="/download">دانلود اپلیکیشن</a>
+  <a href="/faq">سوالات متداول</a> <a href="/support">پشتیبانی</a> <a href="/terms">قوانین</a> <a href="/privacy">حریم خصوصی</a>
+  <a href="/about">درباره ما</a> <a href="/ai">راهنمای هوش مصنوعی</a> <a href="/llms.txt">llms.txt</a>
+</nav>
 </body>
 </html>

@@ -70,6 +70,71 @@
   --radius-full: 9999px;
 }
 
+/* ==================== DARK THEME SYSTEM ==================== */
+[data-theme="dark"] {
+  --canvas-bg: #0B0E14;
+  --canvas-subtle: #111726;
+  --canvas-card: #151D30;
+  --canvas-contrast: #1C263D;
+
+  --text-heading: #F8FAFC;
+  --text-body: #CBD5E1;
+  --text-muted: #94A3B8;
+  --text-light: #64748B;
+
+  --border-light: #202A3E;
+  --border-medium: #2D3B55;
+  --border-dark: #475569;
+
+  --brand-indigo-subtle: rgba(79, 70, 229, 0.16);
+  --profit-bg: rgba(5, 150, 105, 0.16);
+  --profit-border: rgba(16, 185, 129, 0.35);
+  --loss-bg: rgba(225, 29, 72, 0.16);
+  --loss-border: rgba(244, 63, 94, 0.35);
+  --amber-bg: rgba(217, 119, 6, 0.16);
+  --amber-border: rgba(245, 158, 11, 0.35);
+  --cyan-bg: rgba(8, 145, 178, 0.16);
+  --violet-bg: rgba(124, 58, 237, 0.16);
+
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.4);
+  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.45);
+  --shadow-lg: 0 12px 24px -4px rgba(0, 0, 0, 0.55);
+  --shadow-xl: 0 20px 32px -8px rgba(0, 0, 0, 0.65);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --canvas-bg: #0B0E14;
+    --canvas-subtle: #111726;
+    --canvas-card: #151D30;
+    --canvas-contrast: #1C263D;
+
+    --text-heading: #F8FAFC;
+    --text-body: #CBD5E1;
+    --text-muted: #94A3B8;
+    --text-light: #64748B;
+
+    --border-light: #202A3E;
+    --border-medium: #2D3B55;
+    --border-dark: #475569;
+
+    --brand-indigo-subtle: rgba(79, 70, 229, 0.16);
+    --profit-bg: rgba(5, 150, 105, 0.16);
+    --profit-border: rgba(16, 185, 129, 0.35);
+    --loss-bg: rgba(225, 29, 72, 0.16);
+    --loss-border: rgba(244, 63, 94, 0.35);
+    --amber-bg: rgba(217, 119, 6, 0.16);
+    --amber-border: rgba(245, 158, 11, 0.35);
+    --cyan-bg: rgba(8, 145, 178, 0.16);
+    --violet-bg: rgba(124, 58, 237, 0.16);
+
+    --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.4);
+    --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.45);
+    --shadow-lg: 0 12px 24px -4px rgba(0, 0, 0, 0.55);
+    --shadow-xl: 0 20px 32px -8px rgba(0, 0, 0, 0.65);
+  }
+}
+
 /* Global Reset */
 *, *::before, *::after {
   box-sizing: border-box;
@@ -547,11 +612,11 @@ td .sym-logo {
 
 /* Executive Terminal Card (Hero Right) */
 .executive-terminal {
-  background: linear-gradient(145deg, #FFFFFF 0%, #FAFAFF 100%);
-  border: 2px solid rgba(226, 232, 240, 0.9);
+  background: var(--canvas-card);
+  border: 2px solid var(--border-light);
   border-radius: var(--radius-lg);
   padding: 2rem;
-  box-shadow: 0 20px 40px -15px rgba(79, 70, 229, 0.12), 0 0 15px rgba(16, 185, 129, 0.05);
+  box-shadow: var(--shadow-xl);
   position: relative;
   overflow: hidden;
   transition: all 0.3s ease;
@@ -630,7 +695,7 @@ td .sym-logo {
 /* ==================== SECTION: 4 PNL CHARTS & METRICS ==================== */
 .section-pnl {
   padding: clamp(3rem, 6vw, 5rem) 0;
-  background: #FFFFFF;
+  background: var(--canvas-bg);
   border-top: 1.5px solid var(--border-light);
 }
 
@@ -702,8 +767,8 @@ td .sym-logo {
 }
 
 .chart-card {
-  background: #FFFFFF;
-  border: 1px solid #E2E8F0;
+  background: var(--canvas-card);
+  border: 1.5px solid var(--border-light);
   border-radius: var(--radius-md);
   padding: 1.15rem 1.25rem;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
@@ -854,15 +919,15 @@ td .sym-logo {
 /* ==================== SECTION: SUBSCRIPTION PLANS ==================== */
 .section-pricing {
   padding: clamp(3.5rem, 6vw, 5.5rem) 0;
-  background: #FFFFFF;
+  background: var(--canvas-subtle);
   border-top: 1.5px solid var(--border-light);
 }
 
 .bot-addon-selector-card {
   max-width: 680px;
   margin: 0 auto 3rem auto;
-  background: linear-gradient(135deg, #EEF2FF 0%, #FFFFFF 100%);
-  border: 2px solid #C7D2FE;
+  background: linear-gradient(135deg, var(--brand-indigo-subtle) 0%, var(--canvas-card) 100%);
+  border: 2px solid var(--border-medium);
   border-radius: var(--radius-lg);
   padding: 1.5rem 2rem;
   display: flex;
@@ -955,7 +1020,7 @@ input:checked + .toggle-slider:before {
 }
 
 .plan-card {
-  background: #FFFFFF;
+  background: var(--canvas-card);
   border: 2px solid var(--border-light);
   border-radius: var(--radius-lg);
   padding: 1.75rem 1.25rem;
@@ -974,7 +1039,7 @@ input:checked + .toggle-slider:before {
 
 .plan-card.popular {
   border-color: var(--brand-indigo);
-  background: linear-gradient(180deg, #FAF5FF 0%, #FFFFFF 30%);
+  background: linear-gradient(180deg, var(--canvas-contrast) 0%, var(--canvas-card) 30%);
   box-shadow: 0 8px 30px rgba(79, 70, 229, 0.15);
 }
 
@@ -1054,7 +1119,7 @@ input:checked + .toggle-slider:before {
 /* ==================== SECTION: WHY US (PSYCHOLOGICAL & EXCLUSIVE) ==================== */
 .section-features {
   padding: clamp(3.5rem, 6vw, 5.5rem) 0;
-  background: #FFFFFF;
+  background: var(--canvas-bg);
   border-top: 1.5px solid var(--border-light);
 }
 
@@ -1078,7 +1143,7 @@ input:checked + .toggle-slider:before {
 }
 
 .feature-box {
-  background: #FFFFFF;
+  background: var(--canvas-card);
   border: 1.5px solid var(--border-light);
   border-radius: var(--radius-lg);
   padding: 1.85rem;
@@ -1230,7 +1295,7 @@ input:checked + .toggle-slider:before {
 /* ==================== SECTION: FAQ ACCORDION ==================== */
 .section-faq {
   padding: clamp(3.5rem, 6vw, 5.5rem) 0;
-  background: #FFFFFF;
+  background: var(--canvas-bg);
 }
 
 .faq-accordion-wrapper {
@@ -1239,7 +1304,7 @@ input:checked + .toggle-slider:before {
 }
 
 .faq-item {
-  background: #FFFFFF;
+  background: var(--canvas-card);
   border: 1.5px solid var(--border-light);
   border-radius: var(--radius-md);
   margin-bottom: 1rem;
@@ -1302,14 +1367,14 @@ input:checked + .toggle-slider:before {
 /* ==================== SECTION: CONTACT & SUPPORT ==================== */
 .section-contact {
   padding: clamp(3.5rem, 6vw, 5.5rem) 0;
-  background: #FFFFFF;
+  background: var(--canvas-subtle);
   border-top: 1.5px solid var(--border-light);
 }
 
 .contact-card-box {
   max-width: 780px;
   margin: 0 auto;
-  background: #FFFFFF;
+  background: var(--canvas-card);
   border: 2px solid var(--border-light);
   border-radius: var(--radius-lg);
   padding: clamp(1.75rem, 4vw, 3rem);
@@ -1341,7 +1406,7 @@ input:checked + .toggle-slider:before {
   padding: 0.75rem 1rem;
   border: 1.5px solid var(--border-light);
   border-radius: var(--radius-md);
-  background: #FFFFFF;
+  background: var(--canvas-subtle);
   color: var(--text-heading);
   transition: border-color 0.2s ease, box-shadow 0.2s ease;
   outline: none;
@@ -1355,7 +1420,7 @@ input:checked + .toggle-slider:before {
 /* ==================== USER DASHBOARD & PORTFOLIO ==================== */
 .dashboard-view-wrapper {
   padding: clamp(2rem, 5vw, 4rem) 0;
-  background: #FFFFFF;
+  background: var(--canvas-bg);
   display: none;
 }
 
@@ -1444,7 +1509,8 @@ input:checked + .toggle-slider:before {
 }
 
 .modal-container-box {
-  background: #FFFFFF;
+  background: var(--canvas-card);
+  color: var(--text-body);
   border: 1.5px solid var(--border-light);
   border-radius: var(--radius-lg);
   width: 100%;

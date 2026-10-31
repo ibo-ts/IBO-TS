@@ -35,9 +35,8 @@ for hf in html_files:
 
     # 3. Check for hardcoded fixed width without max-width
     for line_num, line in enumerate(content.splitlines(), 1):
-        # find style="... width: 800px ... " where max-width is missing
-        m = re.search(r'style=["\'][^"\']*\bwidth:\s*([4-9]\d\d|\d{4,})px(?![^"\']*max-width)', line, re.IGNORECASE)
-        if m:
+        m = re.search(r'style=["\'][^"\']*(?<!max-)(?<!min-)\bwidth:\s*([4-9]\d\d|\d{4,})px', line, re.IGNORECASE)
+        if m and "max-width" not in line:
             issues.append((str(rel_path), "Mobile Overflow Risk", f"Line {line_num}: inline width={m.group(1)}px without max-width"))
 
 print("=== FOUND ISSUES IN HTML FILES ===")
