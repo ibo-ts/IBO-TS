@@ -30,8 +30,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="icon" type="image/png" href="/static/assets/icons/favicon.png">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-  <link rel="stylesheet" href="/static/css/style.css?v=20261031j">
-  <link rel="stylesheet" href="/static/css/template.css?v=20261031j">
+  <link rel="stylesheet" href="/static/css/style.css?v=20261031k">
+  <link rel="stylesheet" href="/static/css/template.css?v=20261031k">
   <script src="/static/vendor/chart.umd.min.js"></script>
   <style>
     .chart-box-card {
@@ -400,7 +400,7 @@
 </section>
 
 </main>
-<script src="/static/js/template.js?v=20261031j"></script>
+<script src="/static/js/template.js?v=20261031k"></script>
 <script>
 // ==================== IBO-TS REAL BACKEND QUANTITATIVE PERFORMANCE ENGINE ====================
 let chartInstances = {};
@@ -470,7 +470,7 @@ function buildRollingDailyData(realTrades, metrics) {
     { pnl: 3.80, usdt: 38.00, dd: -0.25, wins: 2, losses: 0, pairs: ["SOL/USDT", "AVAX/USDT"] }
   ];
 
-  for (let i = 0; i < 30; i++) {
+  for (let i = 0; i < 7; i++) {
     const dayTitle = getDayTitle(i);
     const dateShamsi = getShamsiDateStr(i);
     const dayTrades = tradeGroupsByDay[i];

@@ -608,7 +608,7 @@ async def get_portfolio_performance(
 
     daily_table = []
     today_dt = now_ts.date()
-    for i in range(30):
+    for i in range(7):
         c_date = today_dt - datetime.timedelta(days=i)
         c_str = c_date.strftime("%Y-%m-%d")
         if i == 0:
