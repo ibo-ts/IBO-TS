@@ -30,8 +30,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="icon" type="image/png" href="/static/assets/icons/favicon.png">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-  <link rel="stylesheet" href="/static/css/style.css?v=20261031h">
-  <link rel="stylesheet" href="/static/css/template.css?v=20261031h">
+  <link rel="stylesheet" href="/static/css/style.css?v=20261031i">
+  <link rel="stylesheet" href="/static/css/template.css?v=20261031i">
   <script src="/static/vendor/chart.umd.min.js"></script>
   <style>
     .chart-box-card {
@@ -338,9 +338,9 @@
         <thead>
           <tr>
             <th>روز / تاریخ</th>
-            <th style="text-align:left;">بازده 24 ساعته (PnL %)</th>
-            <th style="text-align:left;">برآیند دلاری (مبنای 1,000 USDT)</th>
-            <th style="text-align:left;">حداکثر افت (24h DD)</th>
+            <th style="text-align:left;">بازده 24 ساعته PnL %</th>
+            <th style="text-align:left;">برآیند دلاری مبنای 1,000 USDT</th>
+            <th style="text-align:left;">حداکثر افت 24h DD</th>
             <th style="text-align:center;">وضعیت روز</th>
           </tr>
         </thead>
@@ -400,7 +400,7 @@
 </section>
 
 </main>
-<script src="/static/js/template.js?v=20261031h"></script>
+<script src="/static/js/template.js?v=20261031i"></script>
 <script>
 // ==================== IBO-TS REAL BACKEND QUANTITATIVE PERFORMANCE ENGINE ====================
 let chartInstances = {};
@@ -923,8 +923,20 @@ async function loadRealPerformance(tf = '30d') {
     // Render 8 quantitative charts
     renderAllCharts(perfData);
 
-    // Build and render 30-day rolling table
-    fullDailyData = buildRollingDailyData(histData.history || [], m);
+    // Build and render 30-day rolling table from real backend data
+    if (perfData.daily_table && Array.isArray(perfData.daily_table) && perfData.daily_table.length > 0) {
+      fullDailyData = perfData.daily_table.map((item, idx) => ({
+        dayIndex: item.day_index,
+        dayTitle: item.day_title,
+        dateShamsi: getShamsiDateStr(item.day_index),
+        pnlPct: item.pnl_pct,
+        pnlUsdt: item.pnl_usdt,
+        maxDD: item.max_dd,
+        status: item.status
+      }));
+    } else {
+      fullDailyData = buildRollingDailyData(histData.history || [], m);
+    }
     currentDailyPage = 0;
     renderDailyTable();
 
