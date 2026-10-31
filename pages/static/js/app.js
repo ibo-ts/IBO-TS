@@ -599,8 +599,12 @@ function closeAuthModal() {
     modal.classList.remove('active');
     modal.style.display = 'none';
   }
-  if (location.hash === '#login' || location.hash === '#register' || location.hash === '#otp') {
-    history.replaceState(null, '', location.pathname + location.search);
+  if (location.hash) {
+    try {
+      history.replaceState(null, '', location.pathname + location.search);
+    } catch (e) {
+      location.hash = '';
+    }
   }
 }
 
@@ -614,7 +618,7 @@ document.addEventListener('click', function (e) {
   const isModalOpen = authModal.classList.contains('active') || authModal.style.display === 'flex';
   if (!isModalOpen) return;
 
-  if (e.target.closest('.modal-close-btn') || e.target === authModal) {
+  if (e.target.closest('#authModalClose') || e.target.closest('.auth-modal-close') || e.target.closest('.modal-close-btn') || e.target === authModal) {
     e.preventDefault();
     e.stopPropagation();
     closeAuthModal();

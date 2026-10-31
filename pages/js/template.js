@@ -1,0 +1,710 @@
+/* IBO-TS shared page chrome: identical site-header (+ mobile hamburger),
+   site-footer and the floating bottom dock on EVERY page including home.
+   Pages include: <script src="/static/js/template.js?..."></script>
+   Options (set BEFORE include):
+     window.__IBO_TPL = { header: false }          // page ships its own header
+     window.__IBO_TPL = { footer: false }          // page ships its own footer
+     window.__IBO_TPL = { dock: false }            // page opt-out of the bottom dock
+   Logo/branding same assets as the SPA => one visual identity everywhere.
+   v20261025d: RGB glass nav (header+dock matched), grouped icon menu, dark mode, toast, onboarding, offline indicator,
+   dock shortcuts -> کارنامه + داشبورد معاملاتی, profile chip. */
+(function () {
+  'use strict';
+  if (window.__IBO_TPL_LOADED) return;
+  window.__IBO_TPL_LOADED = true;
+
+  const V = '20261031d';
+  const opts = Object.assign({ header: true, footer: true, dock: true }, window.__IBO_TPL || {});
+
+  // APK build flag (WebView UA "IBO-TS-App/…") — hides PWA-specific affordances via CSS
+  document.documentElement.classList.toggle('ibots-apk', /IBO-TS-App/i.test(navigator.userAgent || ''));
+
+  // Myket build: apply myket-hide/myket-only rules on EVERY page (not only index/pricing)
+  try {
+    if (window.IboApp && IboApp.getMarket && IboApp.getMarket() === 'myket') {
+      document.documentElement.classList.add('ibots-myket');
+    }
+  } catch (e) {}
+
+  function path() {
+    let p = (location.pathname || '/').replace(/\.html$/, '');
+    if (p.length > 1 && p.endsWith('/')) p = p.slice(0, -1);
+    return p || '/';
+  }
+
+  function getToken() {
+    try { return localStorage.getItem('ibots_token'); } catch (e) { return null; }
+  }
+
+  function el(html) {
+    const d = document.createElement('div');
+    d.innerHTML = html.trim();
+    return d.firstElementChild;
+  }
+
+  function initials(name) {
+    const parts = String(name || '').trim().split(/\s+/).filter(Boolean);
+    if (!parts.length) return 'IB';
+    return (parts[0][0] + (parts[1] ? parts[1][0] : '')).toUpperCase();
+  }
+
+  // Canonical SPA route for a path (home page never acts on sub-paths)
+  function isActive(href) {
+    if (!href) return false;
+    const route = href.split('#')[0];
+    const p = path();
+    if (route === '/') return p === '/' || p === '/index.html';
+    return p === route;
+  }
+
+  /* ─────────────── header (desktop nav + mobile hamburger) ─────────────── */
+  function buildHeader() {
+    function navItem(href, icon, label) {
+      const act = (href.indexOf('#') === -1 && isActive(href)) ? ' tpl-active' : '';
+      return '<a href="' + href + '" class="nav-link' + act + '"><i class="bi ' + icon + '" aria-hidden="true"></i><span>' + label + '</span></a>';
+    }
+
+    const h = el(
+      '<header class="site-header tpl-header">' +
+        '<div class="container header-container">' +
+          '<a href="/" class="brand-wrapper">' +
+            '<img src="/static/assets/ibots_logo_transparent.png" alt="IBO-TS Logo" class="brand-logo-img">' +
+            '<div class="brand-text-block">' +
+              '<span class="brand-name">IBO-TS</span>' +
+              '<span class="brand-sub">QUANTITATIVE TRADING PLATFORM</span>' +
+            '</div>' +
+          '</a>' +
+          '<nav class="main-nav tpl-main-nav" aria-label="ناوبری دسکتاپ">' +
+            navItem('/', 'bi-house-door-fill', 'خانه') +
+            navItem('/performance', 'bi-trophy-fill', 'کارنامه و عملکرد') +
+            navItem('/signals', 'bi-broadcast-pin', 'سیگنال‌ها') +
+            navItem('/pricing', 'bi-gem', 'پلن‌های اشتراک') +
+            navItem('/features', 'bi-grid-1x2-fill', 'امکانات') +
+            navItem('/faq', 'bi-patch-question-fill', 'سوالات متداول') +
+            navItem('/support', 'bi-headset', 'پشتیبانی') +
+          '</nav>' +
+          '<div class="header-actions">' +
+            '<button type="button" class="tpl-burger" aria-label="منوی دسته‌بندی سامانه" aria-expanded="false" aria-controls="tplMenuSheet" title="منوی دسته‌بندی">' +
+              '<span class="tpl-burger-glyph" aria-hidden="true"><i></i><i></i><i></i><i></i></span>' +
+            '</button>' +
+            '<button type="button" class="tpl-theme-toggle" aria-label="تغییر تم" aria-pressed="false" title="تغییر تم (روشن/تیره)">' +
+              '<i class="bi bi-sun-fill" aria-hidden="true"></i>' +
+            '</button>' +
+            '<div id="tplAuthContainer"></div>' +
+          '</div>' +
+        '</div>' +
+      '</header>');
+    document.body.insertBefore(h, document.body.firstChild);
+
+    // Same auth-aware CTA as home: token in localStorage => profile+dashboard else ورود
+    const c = document.getElementById('tplAuthContainer');
+    const token = getToken();
+    if (token) {
+      c.innerHTML =
+        '<div class="tpl-header-auth">' +
+          '<a href="/#profile" class="tpl-profile-chip" title="پروفایل کاربری" aria-label="پروفایل کاربری">' +
+            '<img alt="" hidden><span class="tpl-chip-initials">IB</span>' +
+          '</a>' +
+          '<a href="/settings" class="btn btn-outline btn-sm tpl-btn-flex" title="تنظیمات صرافی و ربات"><i class="bi bi-gear-fill"></i> <span class="tpl-btn-label">تنظیمات</span></a>' +
+          '<a href="/#dashboard" class="btn btn-emerald btn-sm tpl-btn-flex"><i class="bi bi-speedometer2"></i> <span class="tpl-btn-label">داشبورد معاملاتی</span></a>' +
+          '<a href="#" onclick="if(window.handleLogout){handleLogout();return false;}" class="btn btn-outline btn-sm tpl-btn-flex" title="خروج از حساب" aria-label="خروج از حساب"><i class="bi bi-box-arrow-right"></i> <span class="tpl-btn-label">خروج</span></a>' +
+        '</div>';
+      loadProfileChip();
+    } else {
+      // Blue login button removed — menu + dock provide access; header kept clean
+      c.innerHTML = '<div class="tpl-header-auth" aria-label="دسترسی سریع"></div>';
+    }
+
+    // Burger button opens/closes menu sheet
+    const burger = h.querySelector('.tpl-burger');
+    if (burger) {
+      burger.addEventListener('click', function () {
+        const open = document.body.classList.toggle('tpl-menu-open');
+        burger.setAttribute('aria-expanded', open ? 'true' : 'false');
+      });
+      document.addEventListener('click', function (ev) {
+        if (!document.body.classList.contains('tpl-menu-open')) return;
+        if (ev.target.closest('.tpl-menu-sheet') || ev.target.closest('.tpl-burger')) return;
+        document.body.classList.remove('tpl-menu-open');
+        burger.setAttribute('aria-expanded', 'false');
+      });
+      document.addEventListener('keydown', function (ev) {
+        if (ev.key === 'Escape' && document.body.classList.contains('tpl-menu-open')) {
+          document.body.classList.remove('tpl-menu-open');
+          burger.setAttribute('aria-expanded', 'false');
+        }
+      });
+    }
+
+    // Theme Toggle (Dark/Light Mode)
+    const themeToggle = h.querySelector('.tpl-theme-toggle');
+    if (themeToggle) {
+      // Initialize theme from localStorage or system preference
+      function getTheme() {
+        const saved = localStorage.getItem('ibo-theme');
+        if (saved) return saved;
+        return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      }
+
+      function applyTheme(theme) {
+        document.documentElement.setAttribute('data-theme', theme);
+        localStorage.setItem('ibo-theme', theme);
+        const icon = themeToggle.querySelector('i');
+        if (icon) {
+          icon.className = theme === 'dark' ? 'bi bi-moon-fill' : 'bi bi-sun-fill';
+        }
+        themeToggle.setAttribute('aria-pressed', theme === 'dark' ? 'true' : 'false');
+      }
+
+      // Initialize
+      applyTheme(getTheme());
+
+      // Toggle on click
+      themeToggle.addEventListener('click', function (ev) {
+        ev.preventDefault();
+        ev.stopPropagation();
+        const current = document.documentElement.getAttribute('data-theme') || 'light';
+        const newTheme = current === 'dark' ? 'light' : 'dark';
+        applyTheme(newTheme);
+      });
+    }
+
+    buildMenuSheet();
+  }
+
+  // Live avatar/initials for the header profile chip (identity preview)
+  function loadProfileChip() {
+    const token = getToken();
+    if (!token) return;
+    fetch('/api/v1/auth/me', { headers: { 'Authorization': 'Bearer ' + token } })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) {
+        if (!d || !d.user) return;
+        const name = d.user.first_name ? ((d.user.last_name ? d.user.first_name + ' ' + d.user.last_name : d.user.first_name)) : (d.user.full_name || d.user.email || '');
+        document.querySelectorAll('.tpl-profile-chip').forEach(function (chip) {
+          const img = chip.querySelector('img');
+          const ini = chip.querySelector('.tpl-chip-initials');
+          if (d.user.avatar_url && img) {
+            img.onerror = function () { img.style.display = 'none'; if (ini) ini.style.display = ''; };
+            img.onload = function () { img.style.display = 'block'; if (ini) ini.style.display = 'none'; };
+            img.src = d.user.avatar_url;
+          }
+          if (ini && !d.user.avatar_url) ini.textContent = initials(name);
+          chip.title = 'پروفایل کاربری — ' + name;
+          chip.setAttribute('aria-label', 'پروفایل کاربری — ' + name);
+        });
+      })
+      .catch(function () {});
+  }
+
+  if (typeof window.handleLogout !== 'function') {
+    window.handleLogout = function () {
+      var t = null;
+      try { t = localStorage.getItem('ibots_token'); localStorage.removeItem('ibots_token'); } catch (e) {}
+      try {
+        var x = new XMLHttpRequest();
+        x.open('POST', '/api/v1/auth/logout', true);
+        if (t) x.setRequestHeader('Authorization', 'Bearer ' + t);
+        x.send();
+      } catch (e) {}
+      setTimeout(function () { location.href = '/'; }, 200);
+    };
+  }
+
+  /* ─────────────── categorized mobile menu sheet ─────────────── */
+  function menuGroup(title, icon, links) {
+    let html = '<section class="tpl-menu-group">' +
+      '<h3 class="tpl-menu-group-title"><i class="bi ' + icon + '" aria-hidden="true"></i> ' + title + '</h3>' +
+      '<div class="tpl-menu-group-links">';
+    links.forEach(function (l) {
+      const cls = 'tpl-menu-link' + (l.cls ? ' ' + l.cls : '') +
+        (l.href.indexOf('#') === -1 && isActive(l.href) ? ' tpl-menu-active' : '');
+      html += '<a href="' + l.href + '" class="' + cls + '"><i class="bi ' + l.icon + '" aria-hidden="true"></i><span>' + l.label + '</span></a>';
+    });
+    return html + '</div></section>';
+  }
+
+  function buildMenuSheet() {
+    const token = getToken();
+    const authCmd = token
+      ? '<div class="tpl-menu-user">' +
+          '<a href="/#profile" class="tpl-menu-link"><i class="bi bi-person-vcard-fill"></i><span>پروفایل کاربری</span></a>' +
+          '<a href="/settings" class="tpl-menu-link"><i class="bi bi-gear-fill"></i><span>تنظیمات و اتصال صرافی</span></a>' +
+          '<a href="/#dashboard" class="tpl-menu-link"><i class="bi bi-speedometer2"></i><span>داشبورد معاملاتی</span></a>' +
+          '<a href="#" class="tpl-menu-link tpl-api-logout" onclick="if(window.handleLogout){handleLogout();return false;}"><i class="bi bi-box-arrow-right"></i><span>خروج از حساب</span></a>' +
+        '</div>'
+      : '<div class="tpl-menu-user">' +
+          '<a href="/#login" class="tpl-menu-link"><i class="bi bi-person-fill-lock"></i><span>ورود و ثبت‌نام</span></a>' +
+        '</div>';
+
+    const sheet = el(
+      '<div class="tpl-menu-sheet" id="tplMenuSheet" role="dialog" aria-label="فهرست اصلی">' +
+        '<div class="tpl-menu-head"><img src="/static/assets/ibots_logo_transparent.png" alt="IBO-TS">' +
+          '<div><span class="brand-name">IBO-TS</span><span class="brand-sub">QUANTITATIVE TRADING PLATFORM</span></div>' +
+          '<button type="button" class="tpl-menu-close" aria-label="بستن منو"><i class="bi bi-x-lg" aria-hidden="true"></i></button>' +
+        '</div>' +
+        '<div class="tpl-menu-scroll">' +
+          menuGroup('معاملات', 'bi-graph-up-arrow', [
+            { href: '/', label: 'خانه', icon: 'bi-house-door-fill' },
+            { href: '/signals', label: 'سیگنال‌ها', icon: 'bi-broadcast-pin' },
+            { href: '/performance', label: 'کارنامه و عملکرد', icon: 'bi-trophy-fill' },
+            { href: '/settings', label: 'تنظیمات و صرافی‌ها', icon: 'bi-gear-fill' },
+            { href: '/features', label: 'امکانات سامانه', icon: 'bi-grid-1x2-fill' },
+            { href: '/#dashboard', label: 'داشبورد معاملاتی', icon: 'bi-speedometer2' }
+          ]) +
+          menuGroup('اشتراک و اپلیکیشن', 'bi-gem', [
+            { href: '/pricing', label: 'پلن‌های اشتراک', icon: 'bi-tags-fill' },
+            { href: '/download', label: 'دانلود اپلیکیشن اندروید', icon: 'bi-android2', cls: 'tpl-menu-apkhide' }
+          ]) +
+          menuGroup('راهنما و پشتیبانی', 'bi-headset', [
+            { href: '/faq', label: 'سوالات متداول', icon: 'bi-patch-question-fill' },
+            { href: '/support', label: 'ارتباط با پشتیبانی', icon: 'bi-life-preserver' },
+            { href: '/about', label: 'درباره ما', icon: 'bi-building' },
+            { href: '/ai', label: 'راهنمای هوش مصنوعی', icon: 'bi-robot' }
+          ]) +
+          menuGroup('قوانین و حریم خصوصی', 'bi-shield-check', [
+            { href: '/privacy', label: 'حریم خصوصی داده‌ها', icon: 'bi-shield-lock-fill' },
+            { href: '/terms', label: 'شرایط استفاده و قوانین', icon: 'bi-file-earmark-text-fill' }
+          ]) +
+        '</div>' +
+        '<div class="tpl-menu-auth">' + authCmd + '</div>' +
+      '</div>');
+    sheet.addEventListener('click', function (ev) {
+      if (ev.target.closest('.tpl-menu-close') || ev.target.closest('a')) {
+        document.body.classList.remove('tpl-menu-open');
+        const b = document.querySelector('.tpl-burger');
+        if (b) b.setAttribute('aria-expanded', 'false');
+      }
+    });
+    document.body.appendChild(sheet);
+    document.body.classList.add('ready');
+  }
+
+  /* ─────────────── footer ─────────────── */
+  function buildFooter() {
+    const f = el(
+      '<footer class="site-footer tpl-footer">' +
+        '<div class="container">' +
+          '<div class="footer-top-grid">' +
+            '<div>' +
+              '<div class="brand-wrapper" style="margin-bottom:0.75rem; display:inline-flex; align-items:center; gap:0.5rem;">' +
+                '<img src="/static/assets/ibots_logo_transparent.png" alt="IBO-TS" class="brand-logo-img" style="height:28px; max-height:28px; width:auto;">' +
+                '<span class="brand-name" style="font-size:1.15rem; font-weight:900;">IBO-TS</span>' +
+              '</div>' +
+              '<p class="footer-brand-slogan">سامانه پردازش ابری و الگوریتمی سیگنال‌های معاملاتی بازارهای مالی متصل به 18 صرافی رسمی؛ تصمیم‌گیری بی‌درنگ مبتنی بر داده و انضباط کامل در مدیریت ریسک.</p>' +
+            '</div>' +
+            '<div>' +
+              '<h2 class="footer-col-title">دسترسی سریع</h2>' +
+              '<ul class="footer-links-list">' +
+                '<li><a href="/features">امکانات سامانه</a></li>' +
+                '<li><a href="/performance">کارنامه عملکرد</a></li>' +
+                '<li><a href="/pricing">پلن‌های اشتراک</a></li>' +
+                '<li><a href="/download" class="tpl-apkhide">دانلود اپلیکیشن اندروید</a></li>' +
+              '</ul>' +
+            '</div>' +
+            '<div>' +
+              '<h2 class="footer-col-title">قوانین و امنیت</h2>' +
+              '<ul class="footer-links-list">' +
+                '<li><a href="/privacy">حریم خصوصی داده‌ها</a></li>' +
+                '<li><a href="/terms">شرایط استفاده و قوانین</a></li>' +
+                '<li><a href="/about">درباره ما</a></li>' +
+                '<li><a href="/faq">پرسش‌های متداول</a></li>' +
+                '<li><a href="/support">ارتباط با پشتیبانی</a></li>' +
+              '</ul>' +
+            '</div>' +
+            '<div>' +
+              '<h2 class="footer-col-title">بیانیه ریسک</h2>' +
+              '<p style="font-size:.78rem;color:var(--text-muted);line-height:1.7;">معاملات در بازارهای مالی و دارایی‌های دیجیتال دارای ریسک ذاتی نوسانات قیمتی است. هیچ عملکرد گذشته‌ای تضمین‌کننده قطعی آینده نیست. کاربران باید مدیریت سرمایه مسئولانه را در اولویت قرار دهند.</p>' +
+            '</div>' +
+          '</div>' +
+          '<div class="footer-bottom-bar">' +
+            '<span>© 2026 IBO-TS Financial Technologies. کلیه حقوق محفوظ است.</span>' +
+            '<span>پشتیبانی تلگرام: @IBOTradingSignalsBot | دامنه رسمی: ibo-ts.com | <a href="/llms.txt" style="color:inherit">llms.txt</a></span>' +
+          '</div>' +
+        '</div>' +
+      '</footer>');
+    document.body.appendChild(f);
+    f.style.paddingBottom = '2rem';
+  }
+
+  /* ─────────────── floating bottom dock (RGB glass) ─────────────── */
+  function buildDock() {
+    const p = path();
+    const wrap = el('<div class="tpl-dock-fixed"></div>');
+    const dock = el('<nav class="tpl-dock" aria-label="ناوبری اصلی"></nav>');
+
+    const apk = document.documentElement.classList.contains('ibots-apk');
+    const item = function (n, center) {
+      const a = document.createElement('a');
+      if (!center && !n) return a;
+      a.href = (n && typeof n === 'object') ? n.href : '#';
+      a.className = center ? 'tpl-dock-item tpl-dock-center' : 'tpl-dock-item';
+      if (center) {
+        a.href = '/';
+        a.setAttribute('aria-label', 'خانه');
+        a.innerHTML = '<i class="bi bi-house-door" aria-hidden="true"></i><b>خانه</b>';
+        if (p === '/' || p === '/index.html') a.classList.add('tpl-active');
+      } else {
+        a.innerHTML = '<i class="bi ' + n.icon + '" aria-hidden="true"></i><b>' + n.label + '</b>';
+        if (n.aria) a.setAttribute('aria-label', n.aria);
+        if (n.href.indexOf('#') === -1 && isActive(n.href)) a.classList.add('tpl-active');
+      }
+      return a;
+    };
+
+    // Dock 1: کارنامه و عملکرد — Dock 2: ورود به داشبورد معاملاتی (login-gated via /#dashboard)
+    const slotPerf = { href: '/performance', icon: 'bi-trophy-fill', label: 'کارنامه', aria: 'کارنامه و عملکرد' };
+    const slotDash = { href: '/#dashboard', icon: 'bi-speedometer2', label: 'داشبورد معاملاتی', aria: 'ورود به داشبورد معاملاتی' };
+
+    if (apk) {
+      dock.appendChild(item(slotPerf));
+      dock.appendChild(item(slotDash));
+      dock.appendChild(item(null, true)); // HOME — centered absolutely
+      dock.appendChild(item({ href: '/pricing', icon: 'bi-tag', label: 'تعرفه' }));
+      const token = getToken();
+      if (token) {
+        const logoutLink = document.createElement('a');
+        logoutLink.href = '#';
+        logoutLink.className = 'tpl-dock-item';
+        logoutLink.setAttribute('aria-label', 'خروج از حساب');
+        logoutLink.innerHTML = '<i class="bi bi-box-arrow-right" aria-hidden="true"></i><b>خروج</b>';
+        logoutLink.onclick = function (ev) { ev.preventDefault(); if (window.handleLogout) handleLogout(); };
+        dock.appendChild(logoutLink);
+      } else {
+        const spacer = document.createElement('a');
+        spacer.className = 'tpl-dock-item';
+        spacer.setAttribute('aria-hidden', 'true');
+        spacer.style.visibility = 'hidden';
+        spacer.style.pointerEvents = 'none';
+        dock.appendChild(spacer);
+      }
+    } else {
+      dock.appendChild(item(slotPerf));
+      dock.appendChild(item(slotDash));
+      dock.appendChild(item(null, true)); // HOME
+      dock.appendChild(item({ href: '/pricing', icon: 'bi-tag', label: 'تعرفه' }));
+      dock.appendChild(item({ href: '/download', icon: 'bi-phone', label: 'اپلیکیشن' }));
+    }
+
+    wrap.appendChild(dock);
+    document.body.appendChild(wrap);
+    const f = document.querySelector('.site-footer');
+    if (f) f.style.marginBottom = '6.5rem';
+    else document.body.style.paddingBottom = '6.5rem';
+  }
+
+  /* ─────────────── Toast Notification System ─────────────── */
+  function showToast(message, type = 'info', duration = 4000, action = null) {
+    // Create toast container if not exists
+    let container = document.getElementById('tpl-toast-container');
+    if (!container) {
+      container = document.createElement('div');
+      container.id = 'tpl-toast-container';
+      container.setAttribute('role', 'region');
+      container.setAttribute('aria-label', 'اعلان‌ها');
+      container.setAttribute('aria-live', 'polite');
+      container.setAttribute('aria-atomic', 'true');
+      container.style.cssText = `
+        position: fixed;
+        bottom: 80px;
+        right: 16px;
+        left: 16px;
+        z-index: 9999;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        pointer-events: none;
+        max-width: 400px;
+        margin: 0 auto;
+      `;
+      document.body.appendChild(container);
+    }
+
+    const toast = document.createElement('div');
+    const toastId = 'toast-' + Date.now() + '-' + Math.random().toString(36).substr(2, 9);
+    toast.id = toastId;
+    toast.setAttribute('role', 'alert');
+    toast.setAttribute('aria-live', 'assertive');
+    toast.setAttribute('aria-atomic', 'true');
+
+    const icons = {
+      success: 'bi-check-circle-fill',
+      error: 'bi-x-circle-fill',
+      warning: 'bi-exclamation-triangle-fill',
+      info: 'bi-info-circle-fill'
+    };
+
+    const bgColors = {
+      success: 'var(--tpl-toast-bg-success)',
+      error: 'var(--tpl-toast-bg-error)',
+      warning: 'var(--tpl-toast-bg-warning)',
+      info: 'var(--tpl-toast-bg-info)'
+    };
+
+    const borderColors = {
+      success: 'var(--tpl-toast-border-success)',
+      error: 'var(--tpl-toast-border-error)',
+      warning: 'var(--tpl-toast-border-warning)',
+      info: 'var(--tpl-toast-border-info)'
+    };
+
+    const textColors = {
+      success: 'var(--tpl-toast-success)',
+      error: 'var(--tpl-toast-error)',
+      warning: 'var(--tpl-toast-warning)',
+      info: 'var(--tpl-toast-info)'
+    };
+
+    const icon = icons[type] || icons.info;
+    const bgColor = bgColors[type] || bgColors.info;
+    const borderColor = borderColors[type] || borderColors.info;
+    const textColor = textColors[type] || textColors.info;
+
+    toast.style.cssText = `
+      background: ${bgColor};
+      border: 1.5px solid ${borderColor};
+      border-radius: 12px;
+      padding: 12px 16px;
+      color: ${textColor};
+      font-size: 0.875rem;
+      font-weight: 600;
+      line-height: 1.5;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.2), inset 0 0 0 1.5px ${borderColor};
+      animation: tpl-toast-in 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+      direction: rtl;
+      text-align: right;
+      pointer-events: auto;
+    `;
+
+    toast.innerHTML = `
+      <i class="bi ${icons[type] || icons.info}" aria-hidden="true" style="font-size: 1.1rem; flex-shrink: 0; margin-top: 2px;"></i>
+      <span style="flex: 1;">${message}</span>
+      <button type="button" class="tpl-toast-close" aria-label="بستن" style="
+        background: none;
+        border: none;
+        color: inherit;
+        opacity: 0.6;
+        cursor: pointer;
+        padding: 4px;
+        font-size: 1rem;
+        line-height: 1;
+        flex-shrink: 0;
+        transition: opacity 0.2s;
+      ">&times;</button>
+    `;
+
+    // Add action button if provided
+    if (action && action.label && typeof action.onClick === 'function') {
+      const actionBtn = document.createElement('button');
+      actionBtn.type = 'button';
+      actionBtn.textContent = action.label;
+      actionBtn.style.cssText = `
+        margin-right: 8px;
+        padding: 6px 12px;
+        border-radius: 8px;
+        border: 1.5px solid currentColor;
+        background: transparent;
+        color: inherit;
+        font-weight: 700;
+        font-size: 0.75rem;
+        cursor: pointer;
+        transition: background 0.2s, color 0.2s;
+        flex-shrink: 0;
+      `;
+      actionBtn.onmouseover = () => { actionBtn.style.background = 'currentColor'; actionBtn.style.color = 'var(--tpl-bg-primary)'; };
+      actionBtn.onmouseout = () => { actionBtn.style.background = 'transparent'; actionBtn.style.color = 'inherit'; };
+      actionBtn.onclick = (e) => {
+        e.stopPropagation();
+        action.onClick();
+        removeToast(toastId);
+      };
+      toast.appendChild(actionBtn);
+    }
+
+    // Add close button handler
+    const closeBtn = toast.querySelector('.tpl-toast-close');
+    if (closeBtn) {
+      closeBtn.onclick = (e) => {
+        e.stopPropagation();
+        removeToast(toast.id);
+      };
+    }
+
+    // Click on toast to dismiss (optional)
+    toast.onclick = () => removeToast(toast.id);
+
+    // Add to container
+    container.appendChild(toast);
+
+    // Auto-remove after duration
+    const timeoutId = setTimeout(() => removeToast(toastId), duration);
+
+    // Store timeout ID for cleanup
+    toast._timeoutId = timeoutId;
+
+    function removeToast(id) {
+      const toastEl = document.getElementById(id);
+      if (!toastEl) return;
+      clearTimeout(toastEl._timeoutId);
+      toastEl.style.animation = 'tpl-toast-out 0.25s ease-in forwards';
+      setTimeout(() => {
+        if (toastEl.parentNode) toastEl.parentNode.removeChild(toastEl);
+      }, 250);
+    }
+
+    return { id: toastId, remove: () => removeToast(toastId) };
+  }
+
+  // Convenience methods
+  window.showToast = showToast;
+  window.toast = {
+    success: (msg, dur, act) => showToast(msg, 'success', dur, act),
+    error: (msg, dur, act) => showToast(msg, 'error', dur, act),
+    warning: (msg, dur, act) => showToast(msg, 'warning', dur, act),
+    info: (msg, dur, act) => showToast(msg, 'info', dur, act),
+  };
+
+  /* ─────────────── Onboarding Flow (First-time User Guide) ─────────────── */
+  /* ─────────────── Luxury Welcome & Platform Guide Modal ─────────────── */
+  function initOnboarding() {
+    if (document.getElementById('tpl-onboarding-modal')) return;
+
+    const modal = document.createElement('div');
+    modal.id = 'tpl-onboarding-modal';
+    modal.className = 'modal-overlay active';
+    modal.style.cssText = 'position:fixed; inset:0; z-index:10001; background:rgba(15,23,42,0.72); backdrop-filter:blur(10px); display:flex; align-items:center; justify-content:center; padding:1.25rem; animation:fadeIn 0.25s ease;';
+
+    modal.innerHTML = `
+      <div class="modal-container-box" style="position:relative; width:100%; max-width:540px; background:var(--canvas-card, #FFFFFF); border:1.5px solid var(--border-light, #E2E8F0); border-radius:22px; padding:2rem 1.75rem; box-shadow:0 25px 50px -12px rgba(15,23,42,0.35); text-align:center; direction:rtl;">
+        <button type="button" class="modal-close-btn" aria-label="بستن راهنما" style="position:absolute; top:1rem; left:1rem; width:36px; height:36px; border-radius:50%; border:1.5px solid var(--border-light, #E2E8F0); background:var(--canvas-subtle, #F8FAFC); color:var(--text-muted, #64748B); display:flex; align-items:center; justify-content:center; font-size:1.3rem; cursor:pointer; transition:all 0.2s;">&times;</button>
+        
+        <div style="display:inline-flex; align-items:center; justify-content:center; width:56px; height:56px; border-radius:16px; background:linear-gradient(135deg, rgba(79,70,229,0.12), rgba(124,58,237,0.12)); border:1.5px solid rgba(79,70,229,0.25); margin-bottom:1rem;">
+          <img src="/static/assets/ibots_logo_transparent.png" alt="IBO-TS" style="width:34px; height:34px; object-fit:contain;">
+        </div>
+
+        <h3 style="font-size:1.25rem; font-weight:900; color:var(--text-heading, #0F172A); margin:0 0 0.5rem 0;">راهنمای سریع سامانه IBO-TS</h3>
+        <p style="font-size:0.88rem; color:var(--text-muted, #64748B); line-height:1.75; margin:0 0 1.5rem 0;">بستر انحصاری سیگنال‌های کم‌ریسک کریپتو و ربات معامله‌گر خودکار متصل به 18 صرافی معتبر بین‌المللی و ایرانی.</p>
+
+        <div style="display:grid; gap:0.75rem; text-align:right; margin-bottom:1.5rem;">
+          <div style="display:flex; align-items:center; gap:0.85rem; padding:0.85rem 1rem; border-radius:14px; background:var(--canvas-subtle, #F8FAFC); border:1px solid var(--border-light, #E2E8F0);">
+            <div style="width:36px; height:36px; border-radius:10px; background:rgba(79,70,229,0.12); color:#4F46E5; display:flex; align-items:center; justify-content:center; font-size:1.15rem; flex-shrink:0;"><i class="bi bi-broadcast-pin"></i></div>
+            <div>
+              <h5 style="margin:0 0 2px 0; font-size:0.92rem; font-weight:800; color:var(--text-heading, #0F172A);">سیگنال‌های زنده الگوریتمی</h5>
+              <p style="margin:0; font-size:0.78rem; color:var(--text-muted, #64748B);">نقاط ورود، تارگت‌های مرحله‌ای و حد ضرر محافظتی محاسبه‌شده توسط موتور کوانتومی.</p>
+            </div>
+          </div>
+
+          <div style="display:flex; align-items:center; gap:0.85rem; padding:0.85rem 1rem; border-radius:14px; background:var(--canvas-subtle, #F8FAFC); border:1px solid var(--border-light, #E2E8F0);">
+            <div style="width:36px; height:36px; border-radius:10px; background:rgba(16,185,129,0.12); color:#10B981; display:flex; align-items:center; justify-content:center; font-size:1.15rem; flex-shrink:0;"><i class="bi bi-cpu-fill"></i></div>
+            <div>
+              <h5 style="margin:0 0 2px 0; font-size:0.92rem; font-weight:800; color:var(--text-heading, #0F172A);">اتوتریدر و مدیریت سرمایه</h5>
+              <p style="margin:0; font-size:0.78rem; color:var(--text-muted, #64748B);">اتصال مستقیم از طریق API با استاندارد امنیتی AES-256 و بدون مجوز برداشت.</p>
+            </div>
+          </div>
+
+          <div style="display:flex; align-items:center; gap:0.85rem; padding:0.85rem 1rem; border-radius:14px; background:var(--canvas-subtle, #F8FAFC); border:1px solid var(--border-light, #E2E8F0);">
+            <div style="width:36px; height:36px; border-radius:10px; background:rgba(124,58,237,0.12); color:#7C3AED; display:flex; align-items:center; justify-content:center; font-size:1.15rem; flex-shrink:0;"><i class="bi bi-layout-text-window-reverse"></i></div>
+            <div>
+              <h5 style="margin:0 0 2px 0; font-size:0.92rem; font-weight:800; color:var(--text-heading, #0F172A);">ناوبری سریع هدر و داک</h5>
+              <p style="margin:0; font-size:0.78rem; color:var(--text-muted, #64748B);">دسترسی فوری به کارنامه، سیگنال‌ها، تعرفه‌ها و تنظیمات با نوار شیشه‌ای بالا و پایین.</p>
+            </div>
+          </div>
+        </div>
+
+        <div style="display:flex; gap:0.75rem;">
+          <button type="button" id="tplOnboardingConfirmBtn" class="btn btn-primary" style="flex:1; height:46px; border-radius:12px; font-weight:800; font-size:0.92rem; cursor:pointer;"><i class="bi bi-check2-circle"></i> متوجه شدم و شروع</button>
+        </div>
+      </div>
+    `;
+
+    document.body.appendChild(modal);
+
+    function closeModal() {
+      localStorage.setItem('ibo-onboarding-complete', 'true');
+      modal.remove();
+      document.removeEventListener('keydown', handleEsc);
+    }
+
+    function handleEsc(e) {
+      if (e.key === 'Escape') closeModal();
+    }
+
+    modal.querySelector('.modal-close-btn').onclick = closeModal;
+    const confirmBtn = document.getElementById('tplOnboardingConfirmBtn');
+    if (confirmBtn) confirmBtn.onclick = closeModal;
+    modal.onclick = function(e) {
+      if (e.target === modal || !e.target.closest('.modal-container-box')) closeModal();
+    };
+    document.addEventListener('keydown', handleEsc);
+  }
+
+  // Expose for manual trigger via help button or menu
+  window.startOnboarding = initOnboarding;
+
+  /* ─────────────── Offline Indicator ─────────────── */
+  function initOfflineIndicator() {
+    // Create offline indicator element
+    const indicator = document.createElement('div');
+    indicator.id = 'tpl-offline-indicator';
+    indicator.className = 'tpl-offline-indicator';
+    indicator.innerHTML = '<i class="bi bi-wifi-off" aria-hidden="true"></i> <span>آفلاین هستید</span>';
+    document.body.appendChild(indicator);
+
+    function updateOnlineStatus() {
+      const indicator = document.getElementById('tpl-offline-indicator');
+      if (!indicator) return;
+      
+      if (navigator.onLine) {
+        indicator.classList.remove('visible');
+      } else {
+        indicator.classList.add('visible');
+      }
+    }
+
+    // Initial check
+    updateOnlineStatus();
+
+    // Listen for online/offline events
+    window.addEventListener('online', updateOnlineStatus);
+    window.addEventListener('offline', updateOnlineStatus);
+  }
+
+  /* ─────────────── boot ─────────────── */
+  function boot() {
+    if (opts.header) buildHeader();
+    if (opts.footer) buildFooter();
+    if (opts.dock) buildDock();
+    if (typeof bindBurst === 'function') bindBurst();
+    initOfflineIndicator();
+    if (opts.header) {
+      // Google OAuth redirect-flow fallback link (added by app.js on home)
+      const go = document.getElementById('googleOAuthStart');
+      if (go) { go.style.display = 'block'; }
+    }
+    document.body.classList.add('ready');
+  }
+
+  window.closeAuthModal = window.closeAuthModal || function () {
+    const modal = document.getElementById('authModal');
+    if (modal) {
+      modal.classList.remove('active');
+      modal.style.display = 'none';
+    }
+    if (location.hash) {
+      try {
+        history.replaceState(null, '', location.pathname + location.search);
+      } catch (e) {
+        location.hash = '';
+      }
+    }
+  };
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', boot);
+  } else {
+    boot();
+  }
+})();

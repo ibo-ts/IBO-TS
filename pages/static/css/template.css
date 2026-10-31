@@ -1279,3 +1279,105 @@ body.tpl-menu-open::after {
   color: #A855F7;
   margin: 0.35rem 0 1rem 0 !important;
 }
+
+
+/* ─── Dark Mode Menu Sheet ─── */
+[data-theme="dark"] .tpl-menu-sheet {
+  background: rgba(11,14,20,0.97) !important;
+  border-left-color: rgba(255,255,255,0.1) !important;
+  box-shadow: -18px 0 40px -18px rgba(0,0,0,0.7) !important;
+}
+[data-theme="dark"] .tpl-menu-head {
+  border-bottom-color: rgba(255,255,255,0.1) !important;
+}
+[data-theme="dark"] .tpl-menu-head .brand-name { color: #F8FAFC !important; }
+[data-theme="dark"] .tpl-menu-head .brand-sub { color: #94A3B8 !important; }
+[data-theme="dark"] .tpl-menu-group-title { color: #64748B !important; }
+[data-theme="dark"] .tpl-menu-link { color: #CBD5E1 !important; }
+[data-theme="dark"] .tpl-menu-link i { color: #94A3B8 !important; }
+[data-theme="dark"] .tpl-menu-link:hover,
+[data-theme="dark"] .tpl-menu-link:focus {
+  background: rgba(255,255,255,0.08) !important;
+  color: #FFFFFF !important;
+}
+[data-theme="dark"] .tpl-menu-link:hover i { color: #A5B4FC !important; }
+[data-theme="dark"] .tpl-menu-auth {
+  background: rgba(17,24,39,0.95) !important;
+  border-top-color: rgba(255,255,255,0.1) !important;
+}
+[data-theme="dark"] .tpl-menu-close {
+  background: rgba(30,41,59,0.9) !important;
+  border-color: rgba(255,255,255,0.15) !important;
+  color: #F8FAFC !important;
+}
+
+/* ─── Dark Mode Auth Modal ─── */
+[data-theme="dark"] #authModal {
+  background: rgba(0,0,0,0.75) !important;
+}
+[data-theme="dark"] #authModal .modal-content,
+[data-theme="dark"] #authModal > div > div,
+[data-theme="dark"] .auth-modal-inner {
+  background: #151D30 !important;
+  color: #F8FAFC !important;
+  border: 1.5px solid rgba(255,255,255,0.12) !important;
+}
+[data-theme="dark"] #authModal input,
+[data-theme="dark"] .auth-modal-inner input {
+  background: #1C263D !important;
+  border-color: #2D3B55 !important;
+  color: #F8FAFC !important;
+}
+[data-theme="dark"] #authModal label,
+[data-theme="dark"] .auth-modal-inner label { color: #94A3B8 !important; }
+[data-theme="dark"] #authModal h2,
+[data-theme="dark"] #authModal h3,
+[data-theme="dark"] .auth-modal-inner h2,
+[data-theme="dark"] .auth-modal-inner h3 { color: #F8FAFC !important; }
+
+/* ─── Dark Mode Onboarding Popup ─── */
+[data-theme="dark"] #tpl-onboarding-overlay {
+  background: rgba(0,0,0,0.7) !important;
+}
+[data-theme="dark"] #tpl-onboarding-tooltip {
+  background: #151D30 !important;
+  border: 1.5px solid rgba(255,255,255,0.12) !important;
+  color: #F8FAFC !important;
+}
+
+/* ─── Wide/Desktop: Header same height as dock ─── */
+@media (min-width: 993px) {
+  .site-header.tpl-header {
+    left: 12px;
+    right: 12px;
+    top: 12px;
+    border-radius: 18px;
+    margin: 0 auto;
+    max-width: 1400px;
+    width: calc(100% - 24px);
+  }
+  .header-container {
+    height: 58px;
+    min-height: 58px;
+    max-height: 58px;
+  }
+  /* On desktop: dock is wider (landscape full width) */
+  .tpl-dock-fixed {
+    padding: 0 12px;
+  }
+  .tpl-dock {
+    max-width: 100%;
+    border-radius: 0 0 18px 18px;
+  }
+}
+
+/* ─── Mobile: dock same dimensions as header ─── */
+@media (max-width: 992px) {
+  .tpl-dock {
+    max-width: calc(100% - 24px);
+    border-radius: 18px;
+  }
+  .header-container {
+    height: 58px;
+  }
+}

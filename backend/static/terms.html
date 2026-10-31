@@ -3,21 +3,15 @@
 <head>
   <meta charset="UTF-8">
     <script>
-    (function () {
-      try {
-        var s = localStorage.getItem('ibo-theme');
-        var t = s || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
-        document.documentElement.setAttribute('data-theme', t);
-        document.documentElement.style.backgroundColor = (t === 'dark' ? '#0B0E14' : '#FFFFFF');
-        document.documentElement.style.colorScheme = t;
-      } catch (e) { }
-    })();
-  </script>
-  <style id="ibo-theme-critical">
-    html { background-color: #0B0E14; }
-    html[data-theme="light"], html[data-theme="light"] body { background-color: #FFFFFF !important; color: #334155; }
-    html[data-theme="dark"], html[data-theme="dark"] body { background-color: #0B0E14 !important; color: #CBD5E1; }
-  </style>
+(function(){try{var s=localStorage.getItem('ibo-theme');var t=s||(window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.setAttribute('data-theme',t);document.documentElement.style.backgroundColor=(t==='dark'?'#0B0E14':'#FFFFFF');document.documentElement.style.colorScheme=t;}catch(e){}}());
+</script>
+<style id="ibo-theme-critical">
+  html{background-color:#0B0E14}
+  html[data-theme="light"],html[data-theme="light"] body{background-color:#FFFFFF!important;color:#334155}
+  html[data-theme="dark"],html[data-theme="dark"] body{background-color:#0B0E14!important;color:#CBD5E1}
+  body{opacity:0;transition:opacity .15s}
+  body.ready{opacity:1}
+</style>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
   <title>قوانین و شرایط استفاده — IBO-TS</title>
   <meta name="description" content="قوانین رسمی استفاده از سرویس سیگنال و ربات معامله‌گر IBO-TS: شمول خدمات، مسئولیت کاربر، پرداخت و اشتراک، بیانیه ریسک، ممنوعیت‌ها و قطع سرویس.">
@@ -41,20 +35,20 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="icon" type="image/png" href="/static/assets/icons/favicon.png">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-  <link rel="stylesheet" href="/static/css/style.css?v=20261031c">
-  <link rel="stylesheet" href="/static/css/template.css?v=20261031c">
+  <link rel="stylesheet" href="/static/css/style.css?v=20261031d">
+  <link rel="stylesheet" href="/static/css/template.css?v=20261031d">
 </head>
 <body>
 <main id="appMain">
 
 <section style="padding-top:5.5rem;">
   <div class="container" style="max-width:860px; text-align:center;">
-    <div class="hero-badge-pill" style="margin: 0 auto 1.25rem;">
+    <div class="hero-badge-pill" style="margin: 0 auto 1.25rem; text-align:center;">
       <span class="pulse-dot"></span>
       <span>قوانین شفاف و شرایط استفاده از خدمات معاملاتی الگوریتمی IBO-TS</span>
       <span class="pulse-dot"></span>
     </div>
-    <h1 class="hero-heading" style="font-size:1.9rem;">قوانین و شرایط استفاده</h1>
+    <h1 class="hero-heading" style="font-size:1.9rem; text-align:center;">قوانین و شرایط استفاده</h1>
     <p style="color:var(--text-muted); font-size:.88rem; margin-bottom:2rem;">آخرین بازنگری: مهر 1405 — با ثبت‌نام یا استفاده از سرویس، این شرایط را می‌پذیرید.</p>
 
     <div style="background:var(--canvas-card); border:1.5px solid var(--border-light); border-radius:16px; padding:1.4rem 1.5rem; margin-bottom:1rem;">
@@ -100,7 +94,7 @@
 </section>
 
 </main>
-<script src="/static/js/template.js?v=20261031c"></script>
+<script src="/static/js/template.js?v=20261031d"></script>
 
 </body>
 </html>

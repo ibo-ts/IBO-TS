@@ -3,21 +3,15 @@
 <head>
   <meta charset="UTF-8">
     <script>
-    (function () {
-      try {
-        var s = localStorage.getItem('ibo-theme');
-        var t = s || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
-        document.documentElement.setAttribute('data-theme', t);
-        document.documentElement.style.backgroundColor = (t === 'dark' ? '#0B0E14' : '#FFFFFF');
-        document.documentElement.style.colorScheme = t;
-      } catch (e) { }
-    })();
-  </script>
-  <style id="ibo-theme-critical">
-    html { background-color: #0B0E14; }
-    html[data-theme="light"], html[data-theme="light"] body { background-color: #FFFFFF !important; color: #334155; }
-    html[data-theme="dark"], html[data-theme="dark"] body { background-color: #0B0E14 !important; color: #CBD5E1; }
-  </style>
+(function(){try{var s=localStorage.getItem('ibo-theme');var t=s||(window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.setAttribute('data-theme',t);document.documentElement.style.backgroundColor=(t==='dark'?'#0B0E14':'#FFFFFF');document.documentElement.style.colorScheme=t;}catch(e){}}());
+</script>
+<style id="ibo-theme-critical">
+  html{background-color:#0B0E14}
+  html[data-theme="light"],html[data-theme="light"] body{background-color:#FFFFFF!important;color:#334155}
+  html[data-theme="dark"],html[data-theme="dark"] body{background-color:#0B0E14!important;color:#CBD5E1}
+  body{opacity:0;transition:opacity .15s}
+  body.ready{opacity:1}
+</style>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
   <title>پشتیبانی و ارتباط با ما — IBO-TS</title>
   <meta name="description" content="راه‌های تماس واقعی با پشتیبانی IBO-TS: ربات تلگرام رسمی @IBOTradingSignalsBot، فرم ارتباط داخل داشبورد و پاسخ‌گویی شفاف درباره حساب، پرداخت و اختلال‌های صرافی.">
@@ -36,20 +30,20 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="icon" type="image/png" href="/static/assets/icons/favicon.png">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-  <link rel="stylesheet" href="/static/css/style.css?v=20261031c">
-  <link rel="stylesheet" href="/static/css/template.css?v=20261031c">
+  <link rel="stylesheet" href="/static/css/style.css?v=20261031d">
+  <link rel="stylesheet" href="/static/css/template.css?v=20261031d">
 </head>
 <body>
 <main id="appMain">
 
 <section class="hero-section" style="padding-top:5.5rem; padding-bottom:1rem;">
   <div class="container" style="text-align:center;">
-    <div class="hero-badge-pill" style="margin: 0 auto 1.25rem;">
+    <div class="hero-badge-pill" style="margin: 0 auto 1.25rem; text-align:center;">
       <span class="pulse-dot"></span>
-      <span>پشتیبانی مستقیم و پاسخ‌گویی تخصصی — از طریق درگاه‌های رسمی</span>
+      <span>«راهی که مشکلت را حل کند، نه صرفاً پاسخ دهد» — تیم پشتیبانی IBO-TS همیشه در دسترس است.</span>
       <span class="pulse-dot"></span>
     </div>
-    <h1 class="hero-heading">ارتباط مستقیم، <span class="hero-gradient-text">پاسخ‌گویی شفاف</span> و پشتیبانی تخصصی</h1>
+    <h1 class="hero-heading" style="text-align:center;">ارتباط مستقیم، <span class="hero-gradient-text">پاسخ‌گویی شفاف</span> و پشتیبانی تخصصی</h1>
     <h2 class="seo-h2" style="position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;">راه‌های ارتباط با پشتیبانی</h2>
     <p class="hero-description" style="max-width:730px; margin:0 auto;">
       پاسخ به سوالات فنی، پیگیری تراکنش‌ها و راهنمایی تنظیمات اتصال به صرافی؛ کارشناسان IBO-TS به صورت مستقیم و شفاف در کنار شما هستند.
@@ -220,6 +214,6 @@ document.addEventListener('DOMContentLoaded', function() {
 </script>
 
 </main>
-<script src="/static/js/template.js?v=20261031c"></script>
+<script src="/static/js/template.js?v=20261031d"></script>
 </body>
 </html>

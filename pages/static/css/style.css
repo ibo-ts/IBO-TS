@@ -2378,3 +2378,109 @@ button, a.btn, .btn, input[type="submit"], .google-signin-btn {
   border-color: rgba(255, 255, 255, 0.18) !important;
   color: #F8FAFC !important;
 }
+
+
+/* =====================================================================
+   COMPREHENSIVE DARK MODE OVERRIDES — All Pages
+   ===================================================================== */
+[data-theme="dark"] body {
+  background-color: #0B0E14 !important;
+  color: #CBD5E1 !important;
+}
+[data-theme="dark"] .kpi-card,
+[data-theme="dark"] .card,
+[data-theme="dark"] .feature-card {
+  background: #151D30 !important;
+  border-color: #202A3E !important;
+  color: #CBD5E1 !important;
+}
+[data-theme="dark"] .kpi-card h3,
+[data-theme="dark"] .card h3,
+[data-theme="dark"] .feature-card h3 { color: #F8FAFC !important; }
+[data-theme="dark"] .section-title { color: #F8FAFC !important; }
+[data-theme="dark"] .section-subtitle { color: #94A3B8 !important; }
+[data-theme="dark"] .hero-section { background: transparent !important; }
+[data-theme="dark"] .hero-heading { color: #F8FAFC !important; }
+[data-theme="dark"] .hero-description { color: #94A3B8 !important; }
+[data-theme="dark"] .hero-badge-pill {
+  background: rgba(79,70,229,0.16) !important;
+  border-color: rgba(99,102,241,0.35) !important;
+  color: #A5B4FC !important;
+}
+[data-theme="dark"] table { color: #CBD5E1 !important; }
+[data-theme="dark"] th { color: #94A3B8 !important; border-bottom-color: #202A3E !important; }
+[data-theme="dark"] td { border-bottom-color: #202A3E !important; }
+[data-theme="dark"] .form-input,
+[data-theme="dark"] input,
+[data-theme="dark"] textarea,
+[data-theme="dark"] select {
+  background: #1C263D !important;
+  border-color: #2D3B55 !important;
+  color: #F8FAFC !important;
+}
+[data-theme="dark"] .btn-outline {
+  border-color: rgba(255,255,255,0.25) !important;
+  color: #CBD5E1 !important;
+}
+[data-theme="dark"] .btn-outline:hover {
+  background: rgba(255,255,255,0.1) !important;
+  color: #FFFFFF !important;
+}
+/* Signals page dark mode */
+[data-theme="dark"] .signals-desk-card {
+  background: #151D30 !important;
+  border-color: #202A3E !important;
+}
+[data-theme="dark"] .signals-toolbar {
+  border-bottom-color: #202A3E !important;
+}
+[data-theme="dark"] .filter-btn-group {
+  background: #111726 !important;
+  border-color: #202A3E !important;
+}
+[data-theme="dark"] .filter-btn { color: #94A3B8 !important; }
+[data-theme="dark"] .filter-btn.active {
+  background: #1C263D !important;
+  color: #F8FAFC !important;
+}
+/* Performance page dark mode */
+[data-theme="dark"] .chart-card,
+[data-theme="dark"] .perf-card {
+  background: #151D30 !important;
+  border-color: #202A3E !important;
+}
+/* Support page dark mode */
+[data-theme="dark"] .ticket-form-wrap,
+[data-theme="dark"] .support-card {
+  background: #151D30 !important;
+  border-color: #202A3E !important;
+}
+/* Pricing page dark mode */
+[data-theme="dark"] .pricing-card,
+[data-theme="dark"] .plan-card {
+  background: #151D30 !important;
+  border-color: #202A3E !important;
+  color: #CBD5E1 !important;
+}
+[data-theme="dark"] .pricing-card h3,
+[data-theme="dark"] .plan-card h3 { color: #F8FAFC !important; }
+/* FAQ dark mode */
+[data-theme="dark"] .faq-item,
+[data-theme="dark"] details {
+  background: #151D30 !important;
+  border-color: #202A3E !important;
+}
+[data-theme="dark"] summary { color: #F8FAFC !important; }
+/* Footer slogan gradient always visible */
+.footer-brand-slogan {
+  background: linear-gradient(135deg, #6366F1 0%, #A855F7 50%, #EC4899 100%);
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: #A855F7;
+  font-size: 0.88rem;
+  font-weight: 700;
+  line-height: 1.8;
+  margin: 0.35rem 0 1rem;
+  display: block;
+}

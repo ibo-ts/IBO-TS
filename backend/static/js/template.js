@@ -13,7 +13,7 @@
   if (window.__IBO_TPL_LOADED) return;
   window.__IBO_TPL_LOADED = true;
 
-  const V = '20261025d';
+  const V = '20261031d';
   const opts = Object.assign({ header: true, footer: true, dock: true }, window.__IBO_TPL || {});
 
   // APK build flag (WebView UA "IBO-TS-App/…") — hides PWA-specific affordances via CSS
@@ -277,6 +277,7 @@
       }
     });
     document.body.appendChild(sheet);
+    document.body.classList.add('ready');
   }
 
   /* ─────────────── footer ─────────────── */
@@ -683,7 +684,23 @@
       const go = document.getElementById('googleOAuthStart');
       if (go) { go.style.display = 'block'; }
     }
+    document.body.classList.add('ready');
   }
+
+  window.closeAuthModal = window.closeAuthModal || function () {
+    const modal = document.getElementById('authModal');
+    if (modal) {
+      modal.classList.remove('active');
+      modal.style.display = 'none';
+    }
+    if (location.hash) {
+      try {
+        history.replaceState(null, '', location.pathname + location.search);
+      } catch (e) {
+        location.hash = '';
+      }
+    }
+  };
 
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', boot);
