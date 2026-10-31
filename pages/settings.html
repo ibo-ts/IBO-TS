@@ -7,6 +7,17 @@
   </script>
 
   <meta charset="UTF-8">
+  <script>
+    (function() {
+      try {
+        var s = localStorage.getItem('ibo-theme');
+        var t = s || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+        document.documentElement.setAttribute('data-theme', t);
+        document.documentElement.style.backgroundColor = (t === 'dark' ? '#0F172A' : '#FFFFFF');
+        document.documentElement.style.colorScheme = t;
+      } catch(e) {}
+    })();
+  </script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
   <meta name="robots" content="noindex,nofollow">
   <title>تنظیمات کاربر و ربات معامله‌گر — IBO-TS</title>

@@ -2,6 +2,17 @@
 <html lang="fa" dir="rtl">
 <head>
   <meta charset="UTF-8">
+  <script>
+    (function() {
+      try {
+        var s = localStorage.getItem('ibo-theme');
+        var t = s || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+        document.documentElement.setAttribute('data-theme', t);
+        document.documentElement.style.backgroundColor = (t === 'dark' ? '#0F172A' : '#FFFFFF');
+        document.documentElement.style.colorScheme = t;
+      } catch(e) {}
+    })();
+  </script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
   <title>تعرفه اشتراک IBO-TS — پرداخت USDT و ثبت سفارش</title>
   <meta name="description" content="تعرفه اشتراک IBO-TS با پرداخت USDT (TRC20/BEP20/TON)، ثبت سفارش، تاریخچه پرداخت و پلن‌های متنوع.">
@@ -42,9 +53,10 @@
 
 <section class="hero-section" style="padding-top:5.5rem; padding-bottom:1rem;">
   <div class="container" style="text-align:center;">
-    <div class="hero-badge-pill" style="margin-bottom:1.25rem;">
+    <div class="hero-badge-pill" style="margin: 0 auto 1.25rem;">
       <span class="pulse-dot"></span>
-      <span>قیمت‌ها مستقیماً از سرور؛ هیچ عددی این‌جا دستی نمی‌نویسیم</span>
+      <span>نرخ‌ها و تعرفه‌های رسمی — همگام‌سازی مستقیم با قرارداد هوشمند سرور</span>
+      <span class="pulse-dot"></span>
     </div>
     <h1 class="hero-heading">اشتراک خود را <span class="hero-gradient-text">چند دقیقه‌ای</span> فعال کنید</h1>
     <p class="hero-description usdt-only" style="max-width:720px; margin:0 auto;">
@@ -322,12 +334,5 @@
   }
 })();
 </script>
-
-<nav aria-label="پیوندهای سایت" style="position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;">
-  <a href="/">خانه</a> <a href="/features">امکانات</a> <a href="/signals">سیگنال‌ها</a>
-  <a href="/performance">کارنامه عملکرد</a> <a href="/pricing">تعرفه اشتراک</a> <a href="/download">دانلود اپلیکیشن</a>
-  <a href="/faq">سوالات متداول</a> <a href="/support">پشتیبانی</a> <a href="/terms">قوانین</a> <a href="/privacy">حریم خصوصی</a>
-  <a href="/about">درباره ما</a> <a href="/ai">راهنمای هوش مصنوعی</a> <a href="/llms.txt">llms.txt</a>
-</nav>
 </body>
 </html>

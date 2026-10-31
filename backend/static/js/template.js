@@ -59,6 +59,11 @@
 
   /* ─────────────── header (desktop nav + mobile hamburger) ─────────────── */
   function buildHeader() {
+    function navItem(href, icon, label) {
+      const act = (href.indexOf('#') === -1 && isActive(href)) ? ' tpl-active' : '';
+      return '<a href="' + href + '" class="nav-link' + act + '"><i class="bi ' + icon + '" aria-hidden="true"></i><span>' + label + '</span></a>';
+    }
+
     const h = el(
       '<header class="site-header tpl-header">' +
         '<div class="container header-container">' +
@@ -70,15 +75,15 @@
             '</div>' +
           '</a>' +
           '<nav class="main-nav tpl-main-nav" aria-label="ناوبری دسکتاپ">' +
-            '<a href="/performance" class="nav-link"><i class="bi bi-trophy-fill" aria-hidden="true"></i><span>کارنامه و عملکرد</span></a>' +
-            '<a href="/signals" class="nav-link"><i class="bi bi-broadcast-pin" aria-hidden="true"></i><span>سیگنال‌ها</span></a>' +
-            '<a href="/pricing" class="nav-link"><i class="bi bi-gem" aria-hidden="true"></i><span>پلن‌های اشتراک</span></a>' +
-            '<a href="/features" class="nav-link"><i class="bi bi-grid-1x2-fill" aria-hidden="true"></i><span>امکانات</span></a>' +
-            '<a href="/faq" class="nav-link"><i class="bi bi-patch-question-fill" aria-hidden="true"></i><span>سوالات متداول</span></a>' +
-            '<a href="/support" class="nav-link"><i class="bi bi-headset" aria-hidden="true"></i><span>پشتیبانی</span></a>' +
+            navItem('/performance', 'bi-trophy-fill', 'کارنامه و عملکرد') +
+            navItem('/signals', 'bi-broadcast-pin', 'سیگنال‌ها') +
+            navItem('/pricing', 'bi-gem', 'پلن‌های اشتراک') +
+            navItem('/features', 'bi-grid-1x2-fill', 'امکانات') +
+            navItem('/faq', 'bi-patch-question-fill', 'سوالات متداول') +
+            navItem('/support', 'bi-headset', 'پشتیبانی') +
           '</nav>' +
           '<div class="header-actions">' +
-            '<button type="button" class="tpl-burger" aria-label="منو" aria-expanded="false" aria-controls="tplMenuSheet">' +
+            '<button type="button" class="tpl-burger" aria-label="منوی دسته‌بندی سامانه" aria-expanded="false" aria-controls="tplMenuSheet" title="منوی دسته‌بندی">' +
               '<span class="tpl-burger-glyph" aria-hidden="true"><i></i><i></i><i></i><i></i></span>' +
             '</button>' +
             '<button type="button" class="tpl-theme-toggle" aria-label="تغییر تم" aria-pressed="false" title="تغییر تم (روشن/تیره)">' +
@@ -109,16 +114,6 @@
       c.innerHTML = '<div class="tpl-header-auth" aria-label="دسترسی سریع"></div>';
     }
 
-    // Brand logo also opens menu (clean alternative to burger)
-    const brand = h.querySelector('.brand-wrapper');
-    if (brand) {
-      brand.addEventListener('click', function (ev) {
-        if (ev.ctrlKey || ev.metaKey || ev.altKey) return;
-        ev.preventDefault();
-        document.body.classList.toggle('tpl-menu-open');
-      });
-    }
-
     // Burger button opens/closes menu sheet
     const burger = h.querySelector('.tpl-burger');
     if (burger) {
@@ -128,7 +123,7 @@
       });
       document.addEventListener('click', function (ev) {
         if (!document.body.classList.contains('tpl-menu-open')) return;
-        if (ev.target.closest('.tpl-menu-sheet') || ev.target.closest('.tpl-burger') || ev.target.closest('.brand-wrapper')) return;
+        if (ev.target.closest('.tpl-menu-sheet') || ev.target.closest('.tpl-burger')) return;
         document.body.classList.remove('tpl-menu-open');
         burger.setAttribute('aria-expanded', 'false');
       });
@@ -290,11 +285,11 @@
         '<div class="container">' +
           '<div class="footer-top-grid">' +
             '<div>' +
-              '<div class="brand-wrapper" style="margin-bottom:1rem;">' +
-                '<img src="/static/assets/ibots_logo_transparent.png" alt="IBO-TS" style="height:40px;">' +
-                '<span class="brand-name">IBO-TS</span>' +
+              '<div class="brand-wrapper" style="margin-bottom:0.75rem; display:inline-flex; align-items:center; gap:0.5rem;">' +
+                '<img src="/static/assets/ibots_logo_transparent.png" alt="IBO-TS" style="height:30px; width:auto;">' +
+                '<span class="brand-name" style="font-size:1.15rem; font-weight:900;">IBO-TS</span>' +
               '</div>' +
-              '<p style="font-size:.88rem;color:var(--text-muted);line-height:1.8;">سامانه پردازش ابری و الگوریتمی سیگنال‌های معاملاتی بازارهای مالی متصل به ۱۸ صرافی رسمی. مدیریت منظم ریسک و انضباط کامل معاملاتی.</p>' +
+              '<p class="footer-brand-slogan" style="font-size:0.86rem; font-weight:700; line-height:1.8; background: linear-gradient(135deg, #6366F1 0%, #A855F7 50%, #EC4899 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin: 0.25rem 0 1rem 0;">سامانه پردازش ابری و الگوریتمی سیگنال‌های معاملاتی بازارهای مالی متصل به ۱۸ صرافی رسمی؛ تصمیم‌گیری بی‌درنگ مبتنی بر داده و انضباط کامل در مدیریت ریسک.</p>' +
             '</div>' +
             '<div>' +
               '<h2 class="footer-col-title">دسترسی سریع</h2>' +

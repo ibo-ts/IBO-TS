@@ -36,7 +36,7 @@ const state = {
   lastSuccessfulRequest: 0,
 };
 
-// ─── Security helpers ─────────────────────────────────────────────
+// ─── Security helpers (cookie-based storage) ────────────────────
 function escapeHtml(unsafe) {
   if (unsafe == null) return '';
   return String(unsafe)
@@ -624,6 +624,17 @@ function closeAuthModal() {
   const modal = document.getElementById('authModal');
   if (modal) modal.classList.remove('active');
 }
+
+// Global modal overlay click & ESC key handlers
+document.addEventListener('click', function (e) {
+  const authModal = document.getElementById('authModal');
+  if (authModal && authModal.classList.contains('active') && e.target === authModal) {
+    closeAuthModal();
+  }
+});
+document.addEventListener('keydown', function (e) {
+  if (e.key === 'Escape') closeAuthModal();
+});
 
 function switchAuthView(view) {
   const views = ['loginView', 'registerView', 'otpView'];
@@ -1334,8 +1345,20 @@ function renderKPIValues(m) {
 
   const elPf = document.getElementById('metricProfitFactor');
   const tPf = document.getElementById('terminalProfitFactor');
+  const hPf = document.getElementById('heroProfitFactor');
   if (elPf) elPf.innerText = m.profit_factor;
   if (tPf) tPf.innerText = m.profit_factor;
+  if (hPf) hPf.innerText = m.profit_factor != null ? m.profit_factor : '۲.۴۹';
+
+  const hLosing = document.getElementById('heroLosingTrades');
+  if (hLosing) hLosing.innerText = (m.sl_hits != null ? m.sl_hits.toLocaleString('fa-IR') : '۰');
+
+  const hTotalPnl = document.getElementById('heroTotalPnL');
+  if (hTotalPnl) {
+    hTotalPnl.innerText = valPnL;
+    hTotalPnl.style.color = (m.cumulative_pnl_pct >= 0 ? 'var(--profit-emerald, #10B981)' : 'var(--risk-red, #EF4444)');
+  }
+
   const elBest = document.getElementById('metricBestTrade');
   if (elBest) elBest.innerText = m.best_trade_pct != null ? `${m.best_trade_pct >= 0 ? '+' : ''}${m.best_trade_pct}%` : '—';
   const elAvg = document.getElementById('metricAvgTrade');

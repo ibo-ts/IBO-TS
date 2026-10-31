@@ -135,6 +135,9 @@
     document.body.appendChild(MODAL);
     MODAL.addEventListener('click', function (e) { if (e.target === MODAL) close(); });
     document.getElementById('pumClose').onclick = close;
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && MODAL && MODAL.style.display !== 'none') close();
+    });
   }
 
   function totalsRefresh() {
