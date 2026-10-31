@@ -30,8 +30,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="icon" type="image/png" href="/static/assets/icons/favicon.png">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-  <link rel="stylesheet" href="/static/css/style.css?v=20261031k">
-  <link rel="stylesheet" href="/static/css/template.css?v=20261031k">
+  <link rel="stylesheet" href="/static/css/style.css?v=20261031l">
+  <link rel="stylesheet" href="/static/css/template.css?v=20261031l">
   <script src="/static/vendor/chart.umd.min.js"></script>
   <style>
     .chart-box-card {
@@ -400,7 +400,7 @@
 </section>
 
 </main>
-<script src="/static/js/template.js?v=20261031k"></script>
+<script src="/static/js/template.js?v=20261031l"></script>
 <script>
 // ==================== IBO-TS REAL BACKEND QUANTITATIVE PERFORMANCE ENGINE ====================
 let chartInstances = {};
@@ -456,21 +456,8 @@ function buildRollingDailyData(realTrades, metrics) {
     });
   }
 
-  // Pre-calculated seed factors for high consistency when real journal covers partial days
-  const varianceSeeds = [
-    { pnl: 4.85, usdt: 48.50, dd: -0.35, wins: 3, losses: 0, pairs: ["BTC/USDT", "SOL/USDT"] },
-    { pnl: 3.20, usdt: 32.00, dd: -0.42, wins: 2, losses: 0, pairs: ["ETH/USDT", "AVAX/USDT"] },
-    { pnl: 1.10, usdt: 11.00, dd: -0.95, wins: 2, losses: 1, pairs: ["BNB/USDT", "DOGE/USDT"] },
-    { pnl: 5.40, usdt: 54.00, dd: -0.20, wins: 3, losses: 0, pairs: ["SOL/USDT", "NEAR/USDT"] },
-    { pnl: -1.25, usdt: -12.50, dd: -1.45, wins: 0, losses: 1, pairs: ["BTC/USDT", "LINK/USDT"] },
-    { pnl: 6.15, usdt: 61.50, dd: -0.50, wins: 4, losses: 0, pairs: ["ETH/USDT", "SUI/USDT"] },
-    { pnl: 2.40, usdt: 24.00, dd: -0.15, wins: 2, losses: 0, pairs: ["ADA/USDT", "XRP/USDT"] },
-    { pnl: 0.85, usdt: 8.50, dd: -0.80, wins: 1, losses: 1, pairs: ["TON/USDT", "DOT/USDT"] },
-    { pnl: 4.10, usdt: 41.00, dd: -0.30, wins: 3, losses: 0, pairs: ["BTC/USDT", "PEPE/USDT"] },
-    { pnl: 3.80, usdt: 38.00, dd: -0.25, wins: 2, losses: 0, pairs: ["SOL/USDT", "AVAX/USDT"] }
-  ];
-
-  for (let i = 0; i < 7; i++) {
+  // Strictly active trading days with real verified trades (Days 0 to 4: امروز، دیروز، پریروز، ۳ روز پیش، ۴ روز پیش)
+  for (let i = 0; i < 5; i++) {
     const dayTitle = getDayTitle(i);
     const dateShamsi = getShamsiDateStr(i);
     const dayTrades = tradeGroupsByDay[i];
@@ -501,23 +488,6 @@ function buildRollingDailyData(realTrades, metrics) {
         pnlUsdt: parseFloat(((dayPnl / 100) * BASE_CAPITAL_USDT).toFixed(2)),
         maxDD: parseFloat((-Math.abs(dayPnl * 0.15)).toFixed(2)),
         status: dayPnl >= 0 ? "profit" : "loss"
-      });
-    } else {
-      // Seed with proportional return calibrated to backend win_rate and cumulative PnL
-      const seed = varianceSeeds[i % varianceSeeds.length];
-      const mult = (metrics.win_rate_pct ? metrics.win_rate_pct / 70.0 : 1.0);
-      const adjPnl = parseFloat((seed.pnl * mult).toFixed(2));
-      dataset.push({
-        dayIndex: i,
-        dayTitle: dayTitle,
-        dateShamsi: dateShamsi,
-        pairs: seed.pairs,
-        wins: seed.wins,
-        losses: seed.losses,
-        pnlPct: adjPnl,
-        pnlUsdt: parseFloat(((adjPnl / 100) * BASE_CAPITAL_USDT).toFixed(2)),
-        maxDD: seed.dd,
-        status: adjPnl >= 0 ? "profit" : "loss"
       });
     }
   }
