@@ -36,27 +36,25 @@ class SecurityHeadersMiddleware(BaseHTTPMiddleware):
         self._is_production = os.getenv("APP_ENV", "").lower() == "production"
 
     def _build_csp(self, nonce: str = "") -> str:
-        """Build CSP header value with optional nonce."""
-        nonce_attr = f"'nonce-{nonce}'" if nonce else ""
-        
-        # Script sources - allow self, CDNs, and inline with nonce
+        """Build CSP header value. Note: If a nonce is present in script-src/style-src,
+        modern browsers ignore 'unsafe-inline'. Since our static SPA architecture
+        and template.js rely on inline bootstrap scripts/styles, we do not emit nonce
+        in script-src/style-src to preserve 'unsafe-inline' functionality."""
+        # Script sources - allow self, CDNs, and inline scripts
         script_src = [
             "'self'",
-            nonce_attr,
             "https://cdn.jsdelivr.net",
             "https://accounts.google.com",
             "https://telegram.org",
             "https://www.google.com",
             "https://www.gstatic.com",
             "https://www.googletagmanager.com",
+            "'unsafe-inline'",
+            "'unsafe-eval'",
         ]
-        # Chart.js needs 'unsafe-eval' for Function constructor
-        # Inline scripts needed for template.js injection (splash, header, dock)
-        script_src.extend(["'unsafe-inline'", "'unsafe-eval'"])
         
         style_src = [
             "'self'",
-            nonce_attr,
             "https://cdn.jsdelivr.net",
             "https://fonts.googleapis.com",
             "'unsafe-inline'",  # template.js injects styles

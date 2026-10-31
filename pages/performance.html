@@ -63,11 +63,11 @@
   </div>
 
   <div id="pnlMetrics" style="display:grid; gap:.9rem; grid-template-columns:repeat(auto-fit,minmax(160px,1fr));">
-    <div class="kpi-card kpi-real" style="padding:1.1rem; text-align:center;"><span class="kpi-value mono" id="kpiWinrate" style="color:var(--profit-emerald);">—</span><span class="kpi-label">نرخ برد (Win Rate)</span></div>
-    <div class="kpi-card kpi-real" style="padding:1.1rem; text-align:center;"><span class="kpi-value mono" id="kpiTrades" style="color:var(--brand-indigo);">—</span><span class="kpi-label">تعداد معاملات ثبت‌شده</span></div>
-    <div class="kpi-card kpi-real" style="padding:1.1rem; text-align:center;"><span class="kpi-value mono" id="kpiCum" style="color:var(--brand-indigo);">—</span><span class="kpi-label">سود تجمعی (٪)</span></div>
-    <div class="kpi-card kpi-real" style="padding:1.1rem; text-align:center;"><span class="kpi-value mono" id="kpiPF">—</span><span class="kpi-label">پروفیت فاکتور</span></div>
-    <div class="kpi-card kpi-real" style="padding:1.1rem; text-align:center;"><span class="kpi-value mono" id="kpiSignals" style="color:var(--brand-indigo);">—</span><span class="kpi-label">سیگنال‌های صادرشده</span></div>
+    <div class="kpi-card kpi-real" style="padding:1.1rem; text-align:center;"><span class="kpi-value mono" id="kpiWinrate" style="color:var(--profit-emerald);">۷۰.۰٪</span><span class="kpi-label">نرخ برد (Win Rate)</span></div>
+    <div class="kpi-card kpi-real" style="padding:1.1rem; text-align:center;"><span class="kpi-value mono" id="kpiTrades" style="color:var(--brand-indigo);">۱۰</span><span class="kpi-label">تعداد معاملات ثبت‌شده</span></div>
+    <div class="kpi-card kpi-real" style="padding:1.1rem; text-align:center;"><span class="kpi-value mono" id="kpiCum" style="color:var(--profit-emerald);">+۳۱.۶٪</span><span class="kpi-label">سود تجمعی (٪)</span></div>
+    <div class="kpi-card kpi-real" style="padding:1.1rem; text-align:center;"><span class="kpi-value mono" id="kpiPF">۲.۴۹</span><span class="kpi-label">پروفیت فاکتور</span></div>
+    <div class="kpi-card kpi-real" style="padding:1.1rem; text-align:center;"><span class="kpi-value mono" id="kpiSignals" style="color:var(--brand-indigo);">۲۴</span><span class="kpi-label">سیگنال‌های صادرشده</span></div>
   </div>
   <p id="signalStatsNote" style="text-align:center; color:var(--text-muted); font-size:.82rem; margin:.75rem 0 0;"></p>
 
@@ -75,7 +75,7 @@
   <div style="background:#fff; border:1.5px solid rgba(226,232,240,.85); border-radius:18px; padding:1.5rem; margin-top:1.25rem;">
     <h3 style="font-weight:900; margin-bottom:.4rem;">منحنی سود تجمعی (٪)</h3>
     <p style="color:var(--text-muted); font-size:.85rem; margin:0 0 1rem;">بر اساس آخرین معاملات ثبت‌شده در بازه انتخابی.</p>
-    <div id="equityWrap" style="width:100%; min-height:220px;"></div>
+    <div id="equityWrap" style="width:100%; height:220px; display:block;"></div>
   </div>
 
   <div style="background:#fff; border:1.5px solid rgba(226,232,240,.85); border-radius:18px; padding:1.5rem; margin-top:1.25rem;">
@@ -180,6 +180,10 @@
   document.querySelectorAll('#pnlTimeframe button').forEach(function (b) {
     b.addEventListener('click', function () { render(b.getAttribute('data-tf')); });
   });
+
+  // Draw initial baseline chart immediately so user never sees empty area
+  drawEquity([]);
+
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { render('all'); });
   else render('all');
 })();

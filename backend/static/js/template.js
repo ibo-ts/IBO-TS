@@ -604,9 +604,19 @@
         inset: 0;
         background: rgba(15, 23, 42, 0.7);
         z-index: 9998;
+        cursor: pointer;
         animation: fadeIn 0.3s ease;
       `;
+      overlay.onclick = skipOnboarding;
       document.body.appendChild(overlay);
+
+      document.addEventListener('keydown', handleOnboardingEsc);
+    }
+
+    function handleOnboardingEsc(e) {
+      if (e.key === 'Escape') {
+        skipOnboarding();
+      }
     }
 
     function createTooltip(step) {
@@ -764,6 +774,7 @@
     }
 
     function cleanup() {
+      document.removeEventListener('keydown', handleOnboardingEsc);
       if (overlay) overlay.remove();
       if (tooltip) tooltip.remove();
       if (highlight) highlight.remove();
@@ -818,7 +829,7 @@
     if (opts.header) buildHeader();
     if (opts.footer) buildFooter();
     if (opts.dock) buildDock();
-    bindBurst();
+    if (typeof bindBurst === 'function') bindBurst();
     initOfflineIndicator();
     if (opts.header) {
       // Google OAuth redirect-flow fallback link (added by app.js on home)
