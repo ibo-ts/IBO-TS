@@ -13,7 +13,7 @@
   if (window.__IBO_TPL_LOADED) return;
   window.__IBO_TPL_LOADED = true;
 
-  const V = '20261031g';
+  const V = '20261031h';
   const opts = Object.assign({ header: true, footer: true, dock: true }, window.__IBO_TPL || {});
 
   // APK build flag (WebView UA "IBO-TS-App/…") — hides PWA-specific affordances via CSS

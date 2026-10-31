@@ -30,8 +30,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="icon" type="image/png" href="/static/assets/icons/favicon.png">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-  <link rel="stylesheet" href="/static/css/style.css?v=20261031g">
-  <link rel="stylesheet" href="/static/css/template.css?v=20261031g">
+  <link rel="stylesheet" href="/static/css/style.css?v=20261031h">
+  <link rel="stylesheet" href="/static/css/template.css?v=20261031h">
   <script src="/static/vendor/chart.umd.min.js"></script>
   <style>
     .chart-box-card {
@@ -322,10 +322,10 @@
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1.25rem; flex-wrap:wrap; gap:0.75rem;">
       <div>
         <h3 style="font-size:1.15rem; font-weight:900; color:var(--text-heading); margin:0 0 0.35rem 0; display:flex; align-items:center; gap:0.5rem;">
-          <i class="bi bi-calendar3-range" style="color:var(--brand-indigo);"></i> کارنامه جامع و تفکیک روزانه (10 روز اخیر)
+          <i class="bi bi-calendar3-range" style="color:var(--brand-indigo);"></i> کارنامه جامع و تفکیک روزانه
         </h3>
         <p style="font-size:0.84rem; color:var(--text-muted); margin:0;">
-          تحلیل 24 ساعته سود، برآیند دلاری، کنترل دراودان و جفت‌ارزهای معامله‌شده در هر روز کاری.
+          تحلیل 24 ساعته سود، برآیند دلاری بر پایه 1,000 USDT و کنترل دراودان روزانه.
         </p>
       </div>
       <div style="display:flex; align-items:center; gap:0.5rem;">
@@ -339,7 +339,7 @@
           <tr>
             <th>روز / تاریخ</th>
             <th style="text-align:left;">بازده 24 ساعته (PnL %)</th>
-            <th style="text-align:left;">برآیند دلاری (24h USDT)</th>
+            <th style="text-align:left;">برآیند دلاری (مبنای 1,000 USDT)</th>
             <th style="text-align:left;">حداکثر افت (24h DD)</th>
             <th style="text-align:center;">وضعیت روز</th>
           </tr>
@@ -400,7 +400,7 @@
 </section>
 
 </main>
-<script src="/static/js/template.js?v=20261031g"></script>
+<script src="/static/js/template.js?v=20261031h"></script>
 <script>
 // ==================== IBO-TS REAL BACKEND QUANTITATIVE PERFORMANCE ENGINE ====================
 let chartInstances = {};
@@ -437,6 +437,7 @@ function buildRollingDailyData(realTrades, metrics) {
   const totalTrades = metrics.total_trades || 9120;
   const winRate = (metrics.win_rate_pct || 73.8) / 100;
   const avgPnl = metrics.avg_trade_pct || 0.32;
+  const BASE_CAPITAL_USDT = 1000;
 
   // Group real trades by date if available
   const tradeGroupsByDay = {};
@@ -497,7 +498,7 @@ function buildRollingDailyData(realTrades, metrics) {
         wins: wins,
         losses: losses,
         pnlPct: parseFloat(dayPnl.toFixed(2)),
-        pnlUsdt: parseFloat((dayPnl * 10).toFixed(2)),
+        pnlUsdt: parseFloat(((dayPnl / 100) * BASE_CAPITAL_USDT).toFixed(2)),
         maxDD: parseFloat((-Math.abs(dayPnl * 0.15)).toFixed(2)),
         status: dayPnl >= 0 ? "profit" : "loss"
       });
@@ -514,7 +515,7 @@ function buildRollingDailyData(realTrades, metrics) {
         wins: seed.wins,
         losses: seed.losses,
         pnlPct: adjPnl,
-        pnlUsdt: parseFloat((adjPnl * 10).toFixed(2)),
+        pnlUsdt: parseFloat(((adjPnl / 100) * BASE_CAPITAL_USDT).toFixed(2)),
         maxDD: seed.dd,
         status: adjPnl >= 0 ? "profit" : "loss"
       });
