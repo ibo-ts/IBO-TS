@@ -191,7 +191,7 @@ class APIKeyManager:
                     now_val = int(time.time() * 1000)
                     # Allow 5 minutes clock skew
                     if abs(now_val - ts_val) > 300000:
-                        return False, "تایم‌استمپ امضا منقضی شده است (حداکثر اختلاف مجاز 5 دقیقه است).", None
+                        return False, "تایم‌استمپ امضا منقضی شده است (حداکثر اختلاف مجاز ۵ دقیقه است).", None
 
                     payload = f"{timestamp}{method.upper()}{path}"
                     computed_sig = hmac.new(

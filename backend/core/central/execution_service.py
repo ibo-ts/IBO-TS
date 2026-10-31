@@ -75,68 +75,36 @@ class CentralExecutionService:
         results = {"exchange": exchange_id, "conversions": [], "skipped": [], "status": "ok"}
         creds = await VaultService.get_decrypted_credentials(session, user_id, exchange_id, label)
         ex = create_exchange_instance(exchange_id, credentials=creds)
-        # AccountBalances.balances is a LIST of Balance objects (not a ccxt-style
-        # {"free": {...}} dict). The old dict access silently failed and made the
-        # 100%-to-USDT start policy a no-op.
-        holdings: list = []
         async with ex:
             bal = await ex.fetch_balance(market_type=MarketType.SPOT)
-            rows = getattr(bal, "balances", None) or []
-            if isinstance(rows, dict):
-                free_map = rows.get("free", {}) if isinstance(rows.get("free"), dict) else rows
-                holdings = [(str(k).upper(), float(v or 0)) for k, v in free_map.items()]
-            else:
-                for row in rows:
-                    asset = str(getattr(row, "asset", "") or "").upper()
-                    amount = getattr(row, "free", None)
-                    if amount is None:
-                        amount = getattr(row, "total", 0)
-                    try:
-                        holdings.append((asset, float(amount or 0)))
-                    except Exception:
-                        continue
-
-            for asset, amt in holdings:
+            free = (bal.balances or {}).get("free", {}) if hasattr(bal, "balances") else {}
+            for asset, amount in (free or {}).items():
+                asset = (asset or "").upper()
+                try:
+                    amt = float(amount or 0)
+                except Exception:
+                    amt = 0.0
                 if asset == "USDT" or amt <= 0:
                     continue
-                fiat = asset in ("IRT", "RIAL", "TOMAN", "RLS", "TMN")
+                # skip tiny dust (<0.5$ equivalent is unknowable without pricing; use 0.01 coin floor as prudence)
+                if amt < 0.01:
+                    results["skipped"].append({"asset": asset, "amount": amt, "reason": "dust"})
+                    continue
+                symbol = f"{asset}USDT"
                 try:
-                    if fiat:
-                        # Toman/Rial cannot be sold as a base asset; buy USDT with it.
-                        ticker = await ex.fetch_ticker("USDT/IRT", MarketType.SPOT)
-                        price = float(ticker.last_price or 0)
-                        if price <= 0:
-                            raise ValueError("USDT/IRT price unavailable")
-                        qty = amt / price
-                        if qty <= 0:
-                            continue
-                        order = await ex.create_order(OrderRequest(
-                            exchange=exchange_id, symbol="USDT/IRT",
-                            side=OrderSide.BUY, order_type=OrderType.MARKET,
-                            quantity=qty, market_type=MarketType.SPOT,
-                        ))
-                        usdt_value = qty
-                    else:
-                        ticker = await ex.fetch_ticker(f"{asset}/USDT", MarketType.SPOT)
-                        price = float(ticker.last_price or 0)
-                        if price <= 0:
-                            raise ValueError("price unavailable")
-                        usdt_value = amt * price
-                        if usdt_value < 1.0:
-                            results["skipped"].append({"asset": asset, "amount": amt, "reason": "dust_under_1_usdt"})
-                            continue
-                        order = await ex.create_order(OrderRequest(
-                            exchange=exchange_id, symbol=f"{asset}/USDT",
-                            side=OrderSide.SELL, order_type=OrderType.MARKET,
-                            quantity=amt, market_type=MarketType.SPOT,
-                        ))
+                    order = await CentralExecutionService.execute_user_order(
+                        session=session, user_id=user_id,
+                        exchange_id=exchange_id, symbol=symbol,
+                        side=OrderSide.SELL, quantity=amt,
+                        order_type=OrderType.MARKET,
+                        market_type=MarketType.SPOT,
+                        label=label,
+                    )
                     results["conversions"].append({
-                        "asset": asset, "amount": round(amt, 8),
-                        "usdt_value": round(usdt_value, 4),
-                        "order_id": getattr(order, "order_id", None),
+                        "asset": asset, "amount": amt, "order_id": order.order_id
                     })
                 except Exception as ce:
-                    results["skipped"].append({"asset": asset, "amount": round(amt, 8), "reason": str(ce)[:200]})
+                    results["skipped"].append({"asset": asset, "amount": amt, "reason": str(ce)[:200]})
         if not results["conversions"]:
             results["status"] = "nothing_to_convert"
         return results

@@ -514,7 +514,7 @@ async def telegram_sso_login(req: TelegramAuthRequest, db: AsyncSession = Depend
 async def register_manual_email(req: RegisterRequest, db: AsyncSession = Depends(get_db)):
     clean_email = req.email.lower().strip()
     if len(req.password) < 6:
-        raise HTTPException(status_code=400, detail="رمز عبور باید حداقل 6 کاراکتر باشد.")
+        raise HTTPException(status_code=400, detail="رمز عبور باید حداقل ۶ کاراکتر باشد.")
 
     result = await db.execute(select(User).where(User.email == clean_email))
     existing = result.scalar_one_or_none()
@@ -580,8 +580,27 @@ async def login_manual_email(req: LoginRequest, db: AsyncSession = Depends(get_d
     result = await db.execute(select(User).where(User.email == clean_email))
     user = result.scalar_one_or_none()
 
+    # Account lockout check
+    if user and user.locked_until and user.locked_until > get_utc_now():
+        raise HTTPException(
+            status_code=403,
+            detail=f"حساب به دلیل تلاش‌های مکرر قفل شده است. تا {user.locked_until.strftime('%H:%M')} قابل ورود نیست.",
+        )
+
     if not user or not user.password_hash or not verify_password(user.password_hash, req.password):
+        # Increment failed attempts and lock if threshold reached
+        if user:
+            user.failed_login_attempts = (user.failed_login_attempts or 0) + 1
+            if user.failed_login_attempts >= 5:
+                from datetime import timedelta as _timedelta
+                user.locked_until = get_utc_now() + _timedelta(minutes=15)
+            await db.commit()
         raise HTTPException(status_code=400, detail="ایمیل یا رمز عبور اشتباه است.")
+
+    # Successful login: reset failed attempts
+    user.failed_login_attempts = 0
+    user.locked_until = None
+    await db.commit()
 
     if not user.is_verified:
         code = generate_otp_code()
@@ -635,10 +654,7 @@ async def get_my_profile(current_user: User = Depends(get_current_user), db: Asy
     creds = res_creds.scalars().all()
 
     res_settings = await db.execute(
-        select(UserTradingSettings)
-        .where(UserTradingSettings.user_id == current_user.id)
-        .order_by(UserTradingSettings.updated_at.desc())
-        .limit(1)
+        select(UserTradingSettings).where(UserTradingSettings.user_id == current_user.id)
     )
     settings = res_settings.scalar_one_or_none()
 
@@ -725,7 +741,7 @@ async def update_my_profile(
     first = (payload.first_name or "").strip()
     last = (payload.last_name or "").strip()
     if len(first) > 128 or len(last) > 128:
-        raise HTTPException(status_code=400, detail="نام باید حداکثر 128 کاراکتر باشد")
+        raise HTTPException(status_code=400, detail="نام باید حداکثر ۱۲۸ کاراکتر باشد")
 
     setattr(current_user, "first_name", first or None)
     setattr(current_user, "last_name", last or None)
@@ -745,9 +761,9 @@ async def change_my_password(
 ):
     new_pw = payload.new_password or ""
     if len(new_pw) < 8:
-        raise HTTPException(status_code=400, detail="رمز عبور جدید باید حداقل 8 کاراکتر باشد")
+        raise HTTPException(status_code=400, detail="رمز عبور جدید باید حداقل ۸ کاراکتر باشد")
     if len(new_pw) > 128:
-        raise HTTPException(status_code=400, detail="رمز عبور جدید باید حداکثر 128 کاراکتر باشد")
+        raise HTTPException(status_code=400, detail="رمز عبور جدید باید حداکثر ۱۲۸ کاراکتر باشد")
     if new_pw.strip() == (payload.current_password or "").strip() and payload.current_password:
         raise HTTPException(status_code=400, detail="رمز جدید نباید با رمز فعلی یکسان باشد")
 
@@ -785,7 +801,7 @@ async def upload_my_avatar(
     if not raw:
         raise HTTPException(status_code=400, detail="تصویر ارسالی خالی است")
     if len(raw) > _MAX_AVATAR_BYTES:
-        raise HTTPException(status_code=413, detail="حجم تصویر نباید بیشتر از 2 مگابایت باشد")
+        raise HTTPException(status_code=413, detail="حجم تصویر نباید بیشتر از ۲ مگابایت باشد")
 
     try:
         from PIL import Image

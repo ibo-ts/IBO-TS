@@ -106,9 +106,10 @@ def test_branding_and_cobranded_logos():
         assert cap.cobrand_logo_url is not None
         assert "ibots_logo_transparent" in cap.user_brand_logo_url
         
-        # Check files exist on disk
-        logo_disk = os.path.join("static", "assets", "logos", f"{cap.exchange_id}.png")
-        cobrand_disk = os.path.join("static", "assets", "cobranded", f"{cap.exchange_id}_cobranded.png")
+        # Check files exist on disk (resilient to execution from repo root or backend/)
+        static_dir = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "static")
+        logo_disk = os.path.join(static_dir, "assets", "logos", f"{cap.exchange_id}.png")
+        cobrand_disk = os.path.join(static_dir, "assets", "cobranded", f"{cap.exchange_id}_cobranded.png")
         assert os.path.exists(logo_disk), f"Logo file missing: {logo_disk}"
         assert os.path.exists(cobrand_disk), f"Co-branded file missing: {cobrand_disk}"
 

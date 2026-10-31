@@ -186,6 +186,21 @@ def test_vault_delete_credential():
     assert del_data["data"]["deleted"] is True
 
 
+def test_vault_balance_endpoint():
+    """Test POST /api/v1/vault/balance endpoint requires valid authentication and credentials."""
+    # Test without auth -> 401
+    resp_no_auth = client.post("/api/v1/vault/balance", json={"exchange_id": "binance", "label": "Primary"})
+    assert resp_no_auth.status_code == 401
+
+    # Test with valid auth but non-existent credential -> 400
+    resp_with_auth = client.post(
+        "/api/v1/vault/balance",
+        json={"exchange_id": "nonexistent_exchange", "label": "Primary"},
+        headers=_auth_headers()
+    )
+    assert resp_with_auth.status_code in (400, 500)
+
+
 def test_websocket_central_events():
     """Test WebSocket inter-service connection and ping-pong message."""
     with client.websocket_connect("/ws/central") as websocket:

@@ -591,9 +591,14 @@ async def _process_store_purchase(
                             detail=f"خرید درون‌برنامه‌ای {store_key} تایید نشد. لطفاً مجدداً تلاش کنید.")
 
     # Single-use purchase token: reject replays of an already-activated token.
+    # Store SHA-256 hash of full token (fixed-length, collision-resistant)
+    # instead of truncated [:64] which could collide across different tokens.
+    import hashlib as _hashlib
+    token_hash = _hashlib.sha256(req.purchase_token.encode()).hexdigest()
+
     # The lock closes the verify→insert race so one token cannot activate twice.
     async with _store_commit_lock:
-        replay = await db.execute(select(Subscription).where(Subscription.tx_hash == req.purchase_token[:64]))
+        replay = await db.execute(select(Subscription).where(Subscription.tx_hash == token_hash))
         if replay.scalar_one_or_none():
             raise HTTPException(status_code=400, detail="این کد خرید قبلاً استفاده شده است.")
 
@@ -606,7 +611,7 @@ async def _process_store_purchase(
             price_usdt=str(plan.base_price_usdt),
             price_toman=plan.base_price_toman,
             payment_method=store_key,
-            tx_hash=req.purchase_token[:64],
+            tx_hash=token_hash,
             payment_status="active",
             starts_at=now,
             expires_at=now + datetime.timedelta(days=plan.duration_days),

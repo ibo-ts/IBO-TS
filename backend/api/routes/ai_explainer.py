@@ -8,7 +8,7 @@ import os
 import json
 import asyncio
 from typing import Optional, Dict, Any, List
-from datetime import datetime
+from datetime import datetime, timezone
 from fastapi import APIRouter, Depends, HTTPException, status
 from pydantic import BaseModel, Field
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -134,9 +134,9 @@ def build_explanation_prompt(request: SignalExplanationRequest, user_lang: str =
 
 لطفاً به زبان فارسی و به صورت ساختاریافته توضیح دهید:
 1. چرا این سیگنال تولید شده؟ (عوامل کلیدی)
-2. ارزیابی ریسک این معامله
-3. چرا اعتماد {request.confidence}% به این سیگنال داریم؟
-4. توصیه برای مدیریت موقعیت"""
+۲. ارزیابی ریسک این معامله
+۳. چرا اعتماد {request.confidence}% به این سیگنال داریم؟
+۴. توصیه برای مدیریت موقعیت"""
         
         return system_prompt, prompt
     else:
@@ -237,7 +237,7 @@ async def explain_signal(
         key_factors=key_factors,
         risk_assessment=risk_assessment,
         confidence_explanation=confidence_explanation,
-        generated_at=datetime.utcnow()
+        generated_at=datetime.now(timezone.utc)
     )
 
 
@@ -290,7 +290,7 @@ async def get_risk_dashboard(
                 "برای محاسبه ریسک، ابتدا API صرافی را در بخش کیف پول ثبت کنید",
                 "پس از اتصال، این داشبورد بر اساس موقعیت‌های واقعی به‌روزرسانی می‌شود",
             ],
-            generated_at=datetime.utcnow(),
+            generated_at=datetime.now(timezone.utc),
             data_source="no_portfolio",
             positions_evaluated=0,
             note="No connected exchange positions were found for this account.",
@@ -356,7 +356,7 @@ async def get_risk_dashboard(
         liquidation_risk=round(liquidation_risk, 2),
         risk_score=round(risk_score, 2),
         recommendations=recommendations,
-        generated_at=datetime.utcnow(),
+        generated_at=datetime.now(timezone.utc),
         data_source="portfolio",
         positions_evaluated=len(positions),
         note="Parametric VaR assumes 3% daily volatility; Sharpe/Sortino need return history and are not computed.",

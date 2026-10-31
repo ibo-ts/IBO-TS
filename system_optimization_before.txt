@@ -1,0 +1,47 @@
+IBO-TS SYSTEM OPTIMIZATION - LISTE EBTEDAYI (BEFORE)
+=====================================================
+Date: 10/31/2026
+Platform: Windows - Docker not installed, stack running locally
+Path: c:\Users\Administrator\Downloads\IBO-TS
+
+A. RUNNING PROCESSES
+--------------------
+PID    NAME              PORT(S)          MEMORY     CPU        RELATED TO IBO-TS?
+----   ----              -------          --------     ---        ------------------
+4852   nginx             80               ~3MB         28         YES (Reverse proxy ibo-ts.com)
+4696   python            3001             ~277MB       2296       YES (FastAPI Backend)
+4684   python            5500             ~4.4GB       50395      YES (Bitunix Scanner) - HIGH MEM
+4432   cloudflared       20241            ~67MB        358        YES (Cloudflare Tunnel ibo-ts.com)
+4256   python (.venv)    -                ~0.7MB       0.015      MAYBE (dev venv)
+4424   python (.venv)    -                ~0.7MB       0.031      MAYBE (dev venv)
+2720   xray.exe          8443, 2053       ~57MB        52         NO - Xray VPN/Proxy
+193960 agy.exe           61609, 50770     ~178MB       21         NO - Gemini CLI
+79620  cmw_srv.exe       -                ~86MB        20         NO - Hotspot Shield VPN
+1180   svchost.exe       3389             ~160MB       5617       NO - Windows System
+
+B. NOT RELATED TO IBO-TS.COM - CAN BE STOPPED
+---------------------------------------------
+1. xray.exe (PID 2720) - C:\XrayServer\xray.exe - VPN/Proxy, not ibo-ts related
+2. agy.exe (PID 193960) - C:\Users\Administrator\.gemini\bin\agy.exe - Gemini CLI, not ibo-ts
+3. cmw_srv.exe (PID 79620) - Hotspot Shield VPN, not ibo-ts related
+
+C. RELATED BUT MOMENTARY / CAN BE DISABLED
+------------------------------------------
+1. self_ping (RENDER_SELF_PING_URL) - pings render.com every 4 min, not needed locally
+2. telegram_notifier - polls scanner journal, only if TELEGRAM_ENABLED=1
+3. auto_trader - auto executes trades, only if AUTOTRADE_ENABLED=1
+
+D. PERFORMANCE DRAINS
+---------------------
+1. Scanner python PID 4684 - 4.4GB RAM, ACTIVE_THREADS=64
+2. xray, agy, cmw_srv - wasting system resources without ibo-ts benefit
+
+E. MUST STAY ONLINE (DO NOT STOP)
+---------------------------------
+1. nginx (PID 4852, port 80) - Reverse proxy
+2. python backend (PID 4696, port 3001) - FastAPI
+3. python scanner (PID 4684, port 5500) - Bitunix scanner
+4. cloudflared (PID 4432) - Cloudflare Tunnel for ibo-ts.com
+
+ACTION: Will stop xray.exe, agy.exe, cmw_srv.exe automatically.
+Will NOT touch nginx, backend, scanner, cloudflared.

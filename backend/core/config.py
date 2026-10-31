@@ -4,11 +4,11 @@ import os
 from pathlib import Path
 from dotenv import load_dotenv
 
-# Load .env file from project root
-BASE_DIR = Path(__file__).resolve().parent.parent
-ENV_PATH = BASE_DIR / ".env"
+# Load .env file from BACKEND directory (not project root)
+BASE_DIR = Path(__file__).resolve().parent.parent  # backend/
+ENV_PATH = BASE_DIR / ".env"                      # backend/.env
 if ENV_PATH.exists():
-    load_dotenv(dotenv_path=ENV_PATH)
+    load_dotenv(dotenv_path=ENV_PATH, override=True)
 else:
     load_dotenv()
 

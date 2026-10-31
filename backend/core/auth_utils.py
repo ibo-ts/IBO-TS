@@ -13,13 +13,9 @@ from typing import Optional, Dict, Any
 
 AUTH_SECRET = os.environ.get("AUTH_SECRET_KEY", "")
 if not AUTH_SECRET:
-    # In production this MUST be set. In dev we generate a random one per process (not persistent across restarts).
-    import warnings
-    AUTH_SECRET = secrets.token_hex(32)
-    warnings.warn(
-        "AUTH_SECRET_KEY not set in environment! Using a random key - tokens will invalidate on restart. "
-        "Set AUTH_SECRET_KEY in your .env file.",
-        stacklevel=1
+    raise RuntimeError(
+        "AUTH_SECRET_KEY is not set in environment! "
+        "Set AUTH_SECRET_KEY in backend/.env before starting the backend."
     )
 
 
@@ -105,7 +101,7 @@ def _otp_email_html(full_name: str, code: str) -> str:
 <tr><td align="center" style="padding:14px 30px 6px 30px;">
 <div style="background:#F8FAFC;border:2px dashed #4F46E5;border-radius:14px;padding:18px 10px;">
 <span style="font-family:'JetBrains Mono',Consolas,monospace;font-size:34px;font-weight:900;letter-spacing:12px;color:#4F46E5;">{code}</span>
-<div style="font-size:11.5px;color:#94A3B8;margin-top:8px;">مدت اعتبار کد: 15 دقیقه</div>
+<div style="font-size:11.5px;color:#94A3B8;margin-top:8px;">مدت اعتبار کد: ۱۵ دقیقه</div>
 </div>
 </td></tr>
 <tr><td style="padding:10px 30px 4px 30px;">
@@ -147,7 +143,7 @@ def send_verification_email(to_email: str, code: str, full_name: str = "") -> bo
 
     subject = "کد تایید احراز هویت | سامانه IBO-TS"
     greet = f"{(full_name or '').strip()} عزیز،" if (full_name or "").strip() else ""
-    plain = f"{greet}\nکد تایید شما: {code}\nمدت اعتبار: 15 دقیقه\nhttps://ibo-ts.com · support@ibo-ts.com"
+    plain = f"{greet}\nکد تایید شما: {code}\nمدت اعتبار: ۱۵ دقیقه\nhttps://ibo-ts.com · support@ibo-ts.com"
     html = _otp_email_html(full_name, code)
 
     havito_token = os.getenv("HAVITO_API_TOKEN", "")
@@ -213,3 +209,55 @@ def send_verification_email(to_email: str, code: str, full_name: str = "") -> bo
 
     print(f"[DEV] Email OTP for {to_email}: {code}")
     return True
+
+
+def send_support_reply_email(to_email: str, subject: str, reply_text: str) -> bool:
+    import smtplib
+    from email.mime.multipart import MIMEMultipart
+    from email.mime.text import MIMEText
+    from email.header import Header
+    from email.utils import formatdate, make_msgid
+
+    full_subject = f"پاسخ پشتیبانی IBO-TS: {subject}"
+    plain = f"کاربر گرامی IBO-TS،\n\nپاسخ کارشناسان پشتیبانی به پیام شما:\n\n{reply_text}\n\n---\nتیم پشتیبانی IBO-TS\nsupport@ibo-ts.com\nhttps://ibo-ts.com"
+    html = f"""<div dir="rtl" style="font-family:Tahoma,sans-serif;line-height:1.8;color:#1e293b;padding:20px;">
+    <h3 style="color:#4f46e5;">پاسخ پشتیبانی IBO-TS</h3>
+    <p>کاربر گرامی، با سلام.</p>
+    <div style="background:#f8fafc;border-right:4px solid #4f46e5;padding:15px;margin:15px 0;border-radius:4px;">
+        <p style="white-space:pre-wrap;margin:0;">{reply_text}</p>
+    </div>
+    <p style="font-size:12px;color:#64748b;">تیم پشتیبانی IBO-TS · <a href="https://ibo-ts.com">ibo-ts.com</a></p>
+    </div>"""
+
+    smtp_host = os.getenv("SMTP_HOST", "")
+    smtp_port = int(os.getenv("SMTP_PORT", "587"))
+    smtp_user = os.getenv("SMTP_USER", "")
+    smtp_pass = os.getenv("SMTP_PASS", "")
+    smtp_from = os.getenv("SMTP_FROM", smtp_user or "support@ibo-ts.com")
+
+    if smtp_host and smtp_user and smtp_pass:
+        try:
+            msg = MIMEMultipart("alternative")
+            msg["Subject"] = Header(full_subject, "utf-8").encode()
+            msg["From"] = f"IBO-TS Support <{smtp_from}>"
+            msg["To"] = to_email
+            msg["Date"] = formatdate(localtime=True)
+            msg["Message-ID"] = make_msgid(domain="ibo-ts.com")
+            msg.attach(MIMEText(plain, "plain", "utf-8"))
+            msg.attach(MIMEText(html, "html", "utf-8"))
+            if smtp_port == 465:
+                with smtplib.SMTP_SSL(smtp_host, smtp_port, timeout=10) as srv:
+                    srv.login(smtp_user, smtp_pass)
+                    srv.sendmail(smtp_from, [to_email], msg.as_string())
+            else:
+                with smtplib.SMTP(smtp_host, smtp_port, timeout=10) as srv:
+                    srv.starttls()
+                    srv.login(smtp_user, smtp_pass)
+                    srv.sendmail(smtp_from, [to_email], msg.as_string())
+            return True
+        except Exception as e:
+            print(f"[SUPPORT SMTP ERROR] {e}")
+            return False
+    print(f"[DEV] Support reply for {to_email}: {reply_text[:50]}...")
+    return True
+

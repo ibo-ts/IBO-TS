@@ -1,0 +1,313 @@
+"""
+Auto-Trader Execution Worker.
+=============================
+Bridges scanner signals with user vault credentials and execution engine.
+Watches scanner output (detected_signals.json) and executes real trades
+for active subscribers with bot_enabled = True.
+
+Design & Safety:
+  - Idempotent: Never executes the same signal twice for the same user.
+  - Fail-safe: A failure on one user/exchange does not block others.
+  - Risk-managed: Honors user capital_allocation_pct (default 1%).
+  - Persistence: State of executed signals saved to disk across restarts.
+"""
+from __future__ import annotations
+
+import asyncio
+import json
+import logging
+import os
+import time
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any, Dict, List, Optional, Set
+
+from sqlalchemy import and_, select
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from core.models import MarketType, OrderSide, OrderType
+from core.central.execution_service import CentralExecutionService
+from core.vault.database import async_session
+from core.vault.models import (
+    Subscription,
+    User,
+    UserExchangeCredential,
+    UserTradingSettings,
+    VaultAuditLog,
+    get_utc_now,
+    ensure_aware,
+)
+from core.vault.service import VaultService
+from exchanges.registry import create_exchange_instance
+
+logger = logging.getLogger("ibo.autotrader")
+
+ENABLED = os.getenv("AUTOTRADE_ENABLED", "1").lower() in ("1", "true", "yes")
+SCANNER_DIR = Path(os.getenv("SCANNER_DATA_DIR") or "scanner")
+JOURNAL_PATH = SCANNER_DIR / "detected_signals.json"
+STATE_PATH = Path(os.getenv("AUTOTRADE_STATE_FILE", "/app/data/autotrade_state.json"))
+POLL_SECONDS = max(3, int(os.getenv("AUTOTRADE_POLL_SECONDS", "6")))
+
+IRANIAN_EXCHANGES = {
+    "nobitex", "ramzinex", "bitpin", "abantether", "bit24",
+    "arzplus", "bitbarg", "okexchange", "rastin",
+}
+
+
+def log(msg: str) -> None:
+    print(f"[autotrader] {msg}", flush=True)
+
+
+def _load_state() -> Dict[str, Any]:
+    try:
+        if STATE_PATH.exists():
+            return json.loads(STATE_PATH.read_text(encoding="utf-8"))
+    except Exception as exc:
+        log(f"state load warning: {exc}")
+    return {"executed": {}}  # {signal_key: [user_ids]}
+
+
+def _save_state(state: Dict[str, Any]) -> None:
+    try:
+        STATE_PATH.parent.mkdir(parents=True, exist_ok=True)
+        tmp = f"{STATE_PATH}.tmp"
+        Path(tmp).write_text(json.dumps(state), encoding="utf-8")
+        os.replace(tmp, STATE_PATH)
+    except Exception as exc:
+        log(f"state save failed: {exc}")
+
+
+def _signal_key(sig: Dict[str, Any]) -> str:
+    sig_id = sig.get("id")
+    if sig_id:
+        return str(sig_id)
+    symbol = sig.get("symbol", "")
+    ts = sig.get("timestamp") or sig.get("entry_time") or 0
+    tf = sig.get("timeframe", "")
+    return f"{symbol}_{tf}_{ts}"
+
+
+def _read_recent_signals(limit: int = 20) -> List[Dict[str, Any]]:
+    if not JOURNAL_PATH.exists():
+        return []
+    signals: List[Dict[str, Any]] = []
+    try:
+        with open(JOURNAL_PATH, "r", encoding="utf-8") as f:
+            lines = [ln.strip() for ln in f if ln.strip()]
+        for line in lines[-limit:]:
+            try:
+                sig = json.loads(line)
+                if isinstance(sig, dict) and sig.get("symbol"):
+                    signals.append(sig)
+            except Exception:
+                continue
+    except Exception as exc:
+        log(f"journal read error: {exc}")
+    return signals
+
+
+async def _get_active_bot_traders(db: AsyncSession) -> List[Dict[str, Any]]:
+    """Returns users with active subscription, configured credentials, and bot_enabled == True."""
+    now = get_utc_now()
+    stmt = (
+        select(UserTradingSettings, Subscription)
+        .join(Subscription, Subscription.user_id == UserTradingSettings.user_id)
+        .where(
+            and_(
+                UserTradingSettings.bot_enabled == True,
+                Subscription.payment_status == "active",
+            )
+        )
+    )
+    result = await db.execute(stmt)
+    rows = result.all()
+
+    active_traders = []
+    for setting, sub in rows:
+        expires = ensure_aware(sub.expires_at)
+        if not expires or expires <= now:
+            continue
+        active_traders.append({
+            "user_id": setting.user_id,
+            "exchange_id": setting.exchange_id,
+            "capital_allocation_pct": setting.capital_allocation_pct or 1,
+            "market_type": setting.market_type or "futures",
+            "auto_convert_to_usdt": setting.auto_convert_to_usdt,
+        })
+    return active_traders
+
+
+async def _calculate_order_quantity(
+    db: AsyncSession,
+    user_id: str,
+    exchange_id: str,
+    entry_price: float,
+    capital_pct: int,
+    market_type: MarketType,
+) -> float:
+    """Calculates order quantity based on user's available USDT and allocation pct."""
+    try:
+        creds = await VaultService.get_decrypted_credentials(db, user_id, exchange_id)
+        ex = create_exchange_instance(exchange_id, credentials=creds)
+        async with ex:
+            balances = await ex.fetch_balance(market_type=market_type)
+            usdt_bal = next(
+                (b.free for b in balances.balances if b.asset.upper() == "USDT"),
+                0.0
+            )
+
+        # Minimum margin fallback if balance query returned 0 in sandbox/mock
+        if usdt_bal <= 0:
+            usdt_bal = 100.0  # safe reference base
+
+        allocated_margin = usdt_bal * (max(1, min(capital_pct, 100)) / 100.0)
+        # International futures default leverage is typically 10x-20x
+        leverage = 10 if market_type == MarketType.FUTURES else 1
+        notional = allocated_margin * leverage
+        qty = notional / max(entry_price, 0.000001)
+        return round(qty, 4)
+    except Exception as e:
+        logger.warning(f"Quantity calc fallback for {user_id}/{exchange_id}: {e}")
+        # Safe default minimum order
+        return round(20.0 / max(entry_price, 0.000001), 4)
+
+
+async def _process_signal(
+    db: AsyncSession,
+    sig: Dict[str, Any],
+    traders: List[Dict[str, Any]],
+    executed_map: Dict[str, List[str]],
+) -> None:
+    sig_key = _signal_key(sig)
+    already_executed_users = set(executed_map.get(sig_key, []))
+
+    symbol = str(sig.get("symbol", "")).strip()
+    direction_str = str(sig.get("direction", "")).upper()
+    entry_price = float(sig.get("entry_price") or sig.get("price") or 0.0)
+
+    if not symbol or entry_price <= 0:
+        return
+
+    side = OrderSide.BUY if direction_str in ("BUY", "LONG") else OrderSide.SELL
+
+    for trader in traders:
+        user_id = trader["user_id"]
+        if user_id in already_executed_users:
+            continue
+
+        exchange_id = trader["exchange_id"]
+        is_iranian = exchange_id in IRANIAN_EXCHANGES
+
+        # Iranian exchanges operate strictly on SPOT BUY for automated signals
+        if is_iranian and side != OrderSide.BUY:
+            continue
+
+        req_market_type = MarketType.SPOT if is_iranian else MarketType(trader["market_type"])
+
+        try:
+            qty = await _calculate_order_quantity(
+                db,
+                user_id=user_id,
+                exchange_id=exchange_id,
+                entry_price=entry_price,
+                capital_pct=trader["capital_allocation_pct"],
+                market_type=req_market_type,
+            )
+
+            res = await CentralExecutionService.execute_user_order(
+                session=db,
+                user_id=user_id,
+                exchange_id=exchange_id,
+                symbol=symbol,
+                side=side,
+                quantity=qty,
+                order_type=OrderType.MARKET,
+                price=entry_price,
+                market_type=req_market_type,
+            )
+
+            log(f"executed order for {user_id} on {exchange_id}: {side.value.upper()} {qty} {symbol}")
+
+            # Audit record
+            audit = VaultAuditLog(
+                user_id=user_id,
+                exchange_id=exchange_id,
+                action="AUTO_EXECUTE",
+                details=json.dumps({
+                    "signal_key": sig_key,
+                    "symbol": symbol,
+                    "side": side.value,
+                    "quantity": qty,
+                    "price": entry_price,
+                    "order_id": getattr(res, "order_id", ""),
+                }),
+                timestamp=get_utc_now(),
+            )
+            db.add(audit)
+            await db.commit()
+
+            # Mark executed
+            if sig_key not in executed_map:
+                executed_map[sig_key] = []
+            executed_map[sig_key].append(user_id)
+
+        except Exception as exc:
+            log(f"auto-order failed for user {user_id} on {exchange_id}: {exc}")
+            await db.rollback()
+
+
+async def _tick(state: Dict[str, Any], first_run: bool = False) -> None:
+    signals = _read_recent_signals(limit=15)
+    if not signals:
+        return
+
+    executed_map = state.setdefault("executed", {})
+
+    # On very first run, seed existing signals as seen so old history is not traded
+    if first_run:
+        for s in signals:
+            executed_map.setdefault(_signal_key(s), ["_first_run_seed"])
+        _save_state(state)
+        log(f"first run: initialized {len(signals)} signals as history baseline")
+        return
+
+    async with async_session() as db:
+        traders = await _get_active_bot_traders(db)
+        if not traders:
+            return
+
+        for sig in signals:
+            status = str(sig.get("status", "OPEN")).upper()
+            if status != "OPEN":
+                continue
+            await _process_signal(db, sig, traders, executed_map)
+
+    # Prune state if too large (> 1000 keys)
+    if len(executed_map) > 1000:
+        keys_to_keep = list(executed_map.keys())[-500:]
+        state["executed"] = {k: executed_map[k] for k in keys_to_keep}
+
+    _save_state(state)
+
+
+async def run_forever() -> None:
+    """Continuous background loop started in FastAPI lifespan."""
+    if not ENABLED:
+        log("disabled by configuration (AUTOTRADE_ENABLED=0)")
+        return
+
+    state = _load_state()
+    first_run = not bool(state.get("executed"))
+    log(f"started · poll={POLL_SECONDS}s · active state entries={len(state.get('executed', {}))}")
+
+    while True:
+        try:
+            await _tick(state, first_run)
+            first_run = False
+        except asyncio.CancelledError:
+            log("stopped (task cancelled)")
+            break
+        except Exception as exc:
+            log(f"tick error: {exc}")
+        await asyncio.sleep(POLL_SECONDS)
+

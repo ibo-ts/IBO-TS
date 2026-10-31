@@ -16,9 +16,9 @@ services:
       - "3001:3001"
     environment:
       SCANNER_DATA_DIR: /app/scanner_data
-      # Public market/signal reads are consumed cross-origin (landing on CF Pages);
-      # auth is Bearer-only (no cookies) so wildcard is safe.
-      ALLOWED_ORIGINS: "*"
+      # Public market/signal reads are consumed cross-origin (landing on CF Pages).
+      # auth is Bearer-only (no cookies). Restrict to your domain in production.
+      ALLOWED_ORIGINS: "https://ibo-ts.com,https://www.ibo-ts.com,https://landing.ibo-ts.com"
     env_file:
       - ./backend/.env
     volumes:

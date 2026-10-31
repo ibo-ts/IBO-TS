@@ -4,6 +4,7 @@ import asyncio
 import os
 from datetime import timedelta
 
+os.environ.setdefault("DATABASE_URL", "sqlite+aiosqlite:///./test.db")
 os.environ.setdefault("AUTH_SECRET_KEY", "ci-test-auth-secret-key")
 os.environ.setdefault("VAULT_MASTER_KEY", "ci-test-vault-master-key")
 

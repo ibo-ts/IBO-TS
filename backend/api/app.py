@@ -74,12 +74,16 @@ async def lifespan(app: FastAPI):
 
     from core.telegram_notifier import run_forever as telegram_run_forever
     tg_task = asyncio.create_task(telegram_run_forever())
+
+    from core.central.auto_trader import run_forever as autotrader_run_forever
+    autotrade_task = asyncio.create_task(autotrader_run_forever())
     try:
         yield
     finally:
         if ping_task:
             ping_task.cancel()
         tg_task.cancel()
+        autotrade_task.cancel()
         await close_rate_limiter()
 
 
@@ -180,6 +184,22 @@ async def get_service_worker():
     return JSONResponse(status_code=404, content={"error": "Service worker not found"})
 
 
+@app.get("/llms.txt", include_in_schema=False)
+async def get_llms_txt():
+    p = STATIC_DIR / "llms.txt"
+    if p.exists():
+        return FileResponse(str(p), media_type="text/plain; charset=utf-8")
+    return JSONResponse(status_code=404, content={"error": "llms.txt not found"})
+
+
+@app.get("/llms-full.txt", include_in_schema=False)
+async def get_llms_full_txt():
+    p = STATIC_DIR / "llms-full.txt"
+    if p.exists():
+        return FileResponse(str(p), media_type="text/plain; charset=utf-8")
+    return JSONResponse(status_code=404, content={"error": "llms-full.txt not found"})
+
+
 @app.get("/download/ibo-ts-trader.apk", include_in_schema=False)
 async def download_apk():
     candidates = [
@@ -206,9 +226,9 @@ _STATIC_PAGES = {
     "/terms": "terms.html",
     "/privacy": "privacy.html",
     "/download": "download.html",
+    "/settings": "settings.html",
     "/about": "about.html",
     "/ai": "ai.html",
-    "/settings": "settings.html",
 }
 
 

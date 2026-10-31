@@ -26,7 +26,7 @@ async def send_support_inquiry(
 ):
     """Dispatches a support message or ticket destined for support@ibo-ts.com."""
     if len(req.message.strip()) < 10:
-        raise HTTPException(status_code=400, detail="متن پیام باید حداقل 10 کاراکتر باشد.")
+        raise HTTPException(status_code=400, detail="متن پیام باید حداقل ۱۰ کاراکتر باشد.")
 
     msg = SupportMessage(
         sender_email=req.sender_email.lower().strip(),

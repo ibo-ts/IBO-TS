@@ -56,7 +56,7 @@ python main.py
 
 ## Scanner (Flask) — `/scanner`
 
-**Entry point**: `scanner/app.py` → `flask run`
+**Entry point**: `scanner/smart_server.py` → `python smart_server.py`
 
 **Config**: `scanner/.env` (copied from `.env.example`)
 

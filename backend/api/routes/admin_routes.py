@@ -190,6 +190,10 @@ async def reply_support_ticket(
     msg.status = "replied"
     await db.commit()
 
+    import asyncio
+    from core.auth_utils import send_support_reply_email
+    await asyncio.to_thread(send_support_reply_email, msg.sender_email, msg.subject or "پشتیبانی", req.reply_text)
+
     return {
         "status": "success",
         "message": f"پاسخ پشتیبانی برای کاربر ({msg.sender_email}) با موفقیت ثبت و ارسال شد."

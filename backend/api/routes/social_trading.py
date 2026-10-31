@@ -4,7 +4,7 @@ Social Trading & Copy Trading API
 Social trading features: follow traders, copy trades, leaderboards.
 """
 
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Optional, List, Dict, Any
 from fastapi import APIRouter, Depends, HTTPException, status, Query
 from pydantic import BaseModel, Field
@@ -114,7 +114,7 @@ def get_mock_trader_profile(user_id: str) -> TraderProfile:
         risk_score=3.2,
         is_verified=True,
         joined_at=datetime(2024, 1, 15),
-        bio="تجربه 5 ساله در ترید الگوریتمی، تخصص در فیوچرز BTC/ETH",
+        bio="تجربه ۵ ساله در ترید الگوریتمی، تخصص در فیوچرز BTC/ETH",
         preferred_exchanges=["Binance", "Bybit", "Nobitex"],
         preferred_symbols=["BTCUSDT", "ETHUSDT", "SOLUSDT"]
     )
@@ -218,7 +218,7 @@ async def start_copy_trading(
     if settings.allocation_pct > 20:
         return CopyTradeResponse(
             success=False,
-            message="حداکثر تخصیص 20% سرمایه مجاز است"
+            message="حداکثر تخصیص ۲۰٪ سرمایه مجاز است"
         )
     
     # Create copy relationship
@@ -231,7 +231,7 @@ async def start_copy_trading(
     copy_settings_db[user_id][trader_id] = settings.dict()
     
     # Generate copy ID
-    copy_id = f"copy_{current_user['id']}_{trader_id}_{int(datetime.utcnow().timestamp())}"
+    copy_id = f"copy_{current_user['id']}_{trader_id}_{int(datetime.now(timezone.utc).timestamp())}"
     
     return CopyTradeResponse(
         success=True,
@@ -276,7 +276,7 @@ async def get_active_copies(
         active.append({
             "trader_id": trader_id,
             "settings": settings,
-            "started_at": datetime.utcnow().isoformat(),  # Placeholder
+            "started_at": datetime.now(timezone.utc).isoformat(),  # Placeholder
             "total_pnl_pct": 12.5,  # Placeholder
             "total_trades": 47,  # Placeholder
         })

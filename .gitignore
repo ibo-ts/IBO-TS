@@ -14,6 +14,7 @@ backend/.env.*
 data/
 backend/data/
 scanner/data/
+scanner_data/
 *.db
 *.sqlite3
 detected_signals.json
@@ -50,6 +51,11 @@ venv/
 node_modules/
 .DS_Store
 Thumbs.db
+.vscode/
+.kilo/
+.kilocode/
+logs/
+tools/bin/
 
 # Directories placeholder files that must stay
 !data/.gitkeep
@@ -72,5 +78,20 @@ pages/downloads/
 # deployer/ctl mutual-exclusion lock
 .deployer.lock
 
-# Local source backups (contain no secrets, but stay out of git)
+# Local Windows scripts and configs
+nginx/nginx-windows.conf
+tools/test_cf_credentials.py
+tools/cf_manager.py
+tools/save_tunnel_token.py
+tools/setup_cloudflared_service.py
+tools/cutover_dns_to_vps.py
+tools/update_tunnel_ingress.py
+tools/download_cloudflared.py
+tools/install_windows_services.ps1
+tools/run_stack_windows.ps1
+tools/test_local_endpoints.py
+tools/test_auth_flow.py
+tools/check_system_health.py
+TEXT_GUIDE.md
+
 bckupsrc/

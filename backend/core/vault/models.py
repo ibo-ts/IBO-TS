@@ -38,6 +38,8 @@ class User(Base):
     role = Column(String(20), default="user", doc="user | admin")
     is_verified = Column(Boolean, default=False)
     is_active = Column(Boolean, default=True)
+    failed_login_attempts = Column(Integer, default=0, doc="Brute-force protection counter")
+    locked_until = Column(DateTime(timezone=True), nullable=True, doc="Account locked until this timestamp")
     created_at = Column(DateTime(timezone=True), default=get_utc_now)
     updated_at = Column(DateTime(timezone=True), default=get_utc_now, onupdate=get_utc_now)
 

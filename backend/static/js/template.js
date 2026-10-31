@@ -99,8 +99,9 @@
           '<a href="/#profile" class="tpl-profile-chip" title="پروفایل کاربری" aria-label="پروفایل کاربری">' +
             '<img alt="" hidden><span class="tpl-chip-initials">IB</span>' +
           '</a>' +
+          '<a href="/settings" class="btn btn-outline btn-sm tpl-btn-flex" title="تنظیمات صرافی و ربات"><i class="bi bi-gear-fill"></i> <span class="tpl-btn-label">تنظیمات</span></a>' +
           '<a href="/#dashboard" class="btn btn-emerald btn-sm tpl-btn-flex"><i class="bi bi-speedometer2"></i> <span class="tpl-btn-label">داشبورد معاملاتی</span></a>' +
-          '<a href="/settings" class="btn btn-outline btn-sm tpl-btn-flex" title="تنظیمات کاربر و کانفیگ ربات" aria-label="تنظیمات کاربر"><i class="bi bi-gear-fill"></i> <span class="tpl-btn-label">تنظیمات کاربر</span></a>' +
+          '<a href="#" onclick="if(window.handleLogout){handleLogout();return false;}" class="btn btn-outline btn-sm tpl-btn-flex" title="خروج از حساب" aria-label="خروج از حساب"><i class="bi bi-box-arrow-right"></i> <span class="tpl-btn-label">خروج</span></a>' +
         '</div>';
       loadProfileChip();
     } else {
@@ -144,33 +145,19 @@
     if (themeToggle) {
       // Initialize theme from localStorage or system preference
       function getTheme() {
-        let saved = null;
-        try { saved = localStorage.getItem('ibo-theme'); } catch (e) {}
-        if (saved === 'dark' || saved === 'light') return saved;
-        try {
-          return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-        } catch (e) {
-          return 'light';
-        }
+        const saved = localStorage.getItem('ibo-theme');
+        if (saved) return saved;
+        return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
       }
 
       function applyTheme(theme) {
-        const isDark = theme === 'dark';
         document.documentElement.setAttribute('data-theme', theme);
-        document.documentElement.setAttribute('data-bs-theme', theme);
-        document.documentElement.style.colorScheme = theme;
-        try { localStorage.setItem('ibo-theme', theme); } catch (e) {}
+        localStorage.setItem('ibo-theme', theme);
         const icon = themeToggle.querySelector('i');
         if (icon) {
-          icon.className = isDark ? 'bi bi-moon-stars-fill' : 'bi bi-sun-fill';
+          icon.className = theme === 'dark' ? 'bi bi-moon-fill' : 'bi bi-sun-fill';
         }
-        themeToggle.setAttribute('aria-pressed', isDark ? 'true' : 'false');
-        themeToggle.setAttribute('aria-label', isDark ? 'تغییر به حالت روشن' : 'تغییر به حالت تاریک');
-        themeToggle.title = isDark ? 'حالت روشن (Light)' : 'حالت تاریک (Dark)';
-        const meta = document.querySelector('meta[name="theme-color"]');
-        if (meta) meta.setAttribute('content', isDark ? '#070D18' : '#4F46E5');
-        // Let charts / page widgets restyle themselves in the same tick.
-        document.dispatchEvent(new CustomEvent('ibo:themechange', { detail: { theme: theme } }));
+        themeToggle.setAttribute('aria-pressed', theme === 'dark' ? 'true' : 'false');
       }
 
       // Initialize
@@ -246,8 +233,9 @@
     const authCmd = token
       ? '<div class="tpl-menu-user">' +
           '<a href="/#profile" class="tpl-menu-link"><i class="bi bi-person-vcard-fill"></i><span>پروفایل کاربری</span></a>' +
+          '<a href="/settings" class="tpl-menu-link"><i class="bi bi-gear-fill"></i><span>تنظیمات و اتصال صرافی</span></a>' +
           '<a href="/#dashboard" class="tpl-menu-link"><i class="bi bi-speedometer2"></i><span>داشبورد معاملاتی</span></a>' +
-          '<a href="/settings" class="tpl-menu-link"><i class="bi bi-gear-fill"></i><span>تنظیمات کاربر و کانفیگ</span></a>' +
+          '<a href="#" class="tpl-menu-link tpl-api-logout" onclick="if(window.handleLogout){handleLogout();return false;}"><i class="bi bi-box-arrow-right"></i><span>خروج از حساب</span></a>' +
         '</div>'
       : '<div class="tpl-menu-user">' +
           '<a href="/#login" class="tpl-menu-link"><i class="bi bi-person-fill-lock"></i><span>ورود و ثبت‌نام</span></a>' +
@@ -264,6 +252,7 @@
             { href: '/', label: 'خانه', icon: 'bi-house-door-fill' },
             { href: '/signals', label: 'سیگنال‌ها', icon: 'bi-broadcast-pin' },
             { href: '/performance', label: 'کارنامه و عملکرد', icon: 'bi-trophy-fill' },
+            { href: '/settings', label: 'تنظیمات و صرافی‌ها', icon: 'bi-gear-fill' },
             { href: '/features', label: 'امکانات سامانه', icon: 'bi-grid-1x2-fill' },
             { href: '/#dashboard', label: 'داشبورد معاملاتی', icon: 'bi-speedometer2' }
           ]) +
@@ -305,7 +294,7 @@
                 '<img src="/static/assets/ibots_logo_transparent.png" alt="IBO-TS" style="height:40px;">' +
                 '<span class="brand-name">IBO-TS</span>' +
               '</div>' +
-              '<p style="font-size:.88rem;color:var(--text-muted);line-height:1.8;">سامانه پردازش ابری و الگوریتمی سیگنال‌های معاملاتی بازارهای مالی متصل به 18 صرافی رسمی. مدیریت منظم ریسک و انضباط کامل معاملاتی.</p>' +
+              '<p style="font-size:.88rem;color:var(--text-muted);line-height:1.8;">سامانه پردازش ابری و الگوریتمی سیگنال‌های معاملاتی بازارهای مالی متصل به ۱۸ صرافی رسمی. مدیریت منظم ریسک و انضباط کامل معاملاتی.</p>' +
             '</div>' +
             '<div>' +
               '<h2 class="footer-col-title">دسترسی سریع</h2>' +
@@ -377,12 +366,13 @@
       dock.appendChild(item({ href: '/pricing', icon: 'bi-tag', label: 'تعرفه' }));
       const token = getToken();
       if (token) {
-        const settingsLink = document.createElement('a');
-        settingsLink.href = '/settings';
-        settingsLink.className = 'tpl-dock-item';
-        settingsLink.setAttribute('aria-label', 'تنظیمات کاربر و کانفیگ');
-        settingsLink.innerHTML = '<i class="bi bi-gear-fill" aria-hidden="true"></i><b>تنظیمات</b>';
-        dock.appendChild(settingsLink);
+        const logoutLink = document.createElement('a');
+        logoutLink.href = '#';
+        logoutLink.className = 'tpl-dock-item';
+        logoutLink.setAttribute('aria-label', 'خروج از حساب');
+        logoutLink.innerHTML = '<i class="bi bi-box-arrow-right" aria-hidden="true"></i><b>خروج</b>';
+        logoutLink.onclick = function (ev) { ev.preventDefault(); if (window.handleLogout) handleLogout(); };
+        dock.appendChild(logoutLink);
       } else {
         const spacer = document.createElement('a');
         spacer.className = 'tpl-dock-item';
@@ -826,17 +816,6 @@
     // Listen for online/offline events
     window.addEventListener('online', updateOnlineStatus);
     window.addEventListener('offline', updateOnlineStatus);
-  }
-
-  /* Icon-tap burst: a tiny RGB pop on dock / menu / header taps. */
-  function bindBurst() {
-    const selector = '.tpl-dock-item, .tpl-dock-center, .tpl-menu-link, .tpl-main-nav .nav-link, .tpl-burger';
-    document.addEventListener('pointerdown', function (ev) {
-      const item = ev.target.closest(selector);
-      if (!item || item.classList.contains('tpl-burst')) return;
-      item.classList.add('tpl-burst');
-      setTimeout(function () { item.classList.remove('tpl-burst'); }, 760);
-    }, { passive: true });
   }
 
   /* ─────────────── boot ─────────────── */

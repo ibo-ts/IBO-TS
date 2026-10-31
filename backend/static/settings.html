@@ -19,8 +19,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&family=Outfit:wght@500;600;700;800;900&family=Vazirmatn:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-  <link rel="stylesheet" href="/static/css/style.css?v=20261028a">
-  <link rel="stylesheet" href="/static/css/template.css?v=20261028a">
+  <link rel="stylesheet" href="/static/css/style.css?v=20261029_v3">
+  <link rel="stylesheet" href="/static/css/template.css?v=20261029_v3">
   <style>
     .settings-hero{padding:2.2rem 0 1.2rem;text-align:center}
     .settings-hero h1{font-size:clamp(1.5rem,3vw,2.2rem);font-weight:900;color:var(--text-heading);margin:0 0 .5rem}
@@ -87,6 +87,7 @@
     <div id="settingsContent" class="settings-grid" style="display:none">
       <div>
         <section class="settings-card" id="exchangeCard">
+          <span class="section-tag tag-security" style="margin-bottom:.65rem;font-size:.78rem;padding:.25rem .85rem;"><i class="bi bi-shield-lock-fill"></i> والت رمزنگاری‌شده با استاندارد نظامی AES-256</span>
           <h2><i class="bi bi-key-fill" style="color:var(--brand-indigo)"></i> اتصال ربات به صرافی</h2>
           <p class="sub">کلیدهای API را با مجوز <b>معامله (Trade)</b> و بدون مجوز برداشت بسازید. سیستم ابتدا اتصال را آزمایش می‌کند، سپس ذخیره می‌کند و مانده حساب را به USDT نشان می‌دهد.</p>
 
@@ -162,6 +163,7 @@
         </section>
 
         <section class="settings-card" style="margin-top:1.15rem">
+          <span class="section-tag tag-quant" style="margin-bottom:.65rem;font-size:.78rem;padding:.25rem .85rem;"><i class="bi bi-cpu-fill"></i> هسته تبدیل نقدینگی و اجرای الگوریتمی</span>
           <h2><i class="bi bi-robot" style="color:#10B981"></i> شروع ربات معامله‌گر</h2>
           <p class="sub">با شروع ربات، تمام دارایی‌های آزاد حساب — چه تومان، چه هر کوین دیگری — به‌صورت <b>100% به USDT</b> تبدیل می‌شود؛ سپس ربات با تنظیمات ریسک شما شروع به کار می‌کند. صرافی‌های ایرانی روی <b>Spot</b> و صرافی‌های بین‌المللی روی <b>Futures</b> اجرا می‌شوند.</p>
           <button type="button" class="start-bot-btn" id="startBotBtn" onclick="toggleBot(true)"><i class="bi bi-play-fill"></i> شروع ربات و تبدیل 100% به USDT</button>
@@ -205,7 +207,7 @@
   </main>
 
   <div class="settings-toast" id="settingsToast"></div>
-  <script src="/static/js/template.js?v=20261028a"></script>
+  <script src="/static/js/template.js?v=20261029_v3"></script>
   <script>
   (function () {
     'use strict';
