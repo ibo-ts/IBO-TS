@@ -315,9 +315,14 @@
                 '<li><a href="/support">ارتباط با پشتیبانی</a></li>' +
               '</ul>' +
             '</div>' +
-            '<div>' +
-              '<h2 class="footer-col-title">بیانیه ریسک</h2>' +
-              '<p style="font-size:.78rem;color:var(--text-muted);line-height:1.7;">معاملات در بازارهای مالی و دارایی‌های دیجیتال دارای ریسک ذاتی نوسانات قیمتی است. هیچ عملکرد گذشته‌ای تضمین‌کننده قطعی آینده نیست. کاربران باید مدیریت سرمایه مسئولانه را در اولویت قرار دهند.</p>' +
+            '<div class="footer-risk-col">' +
+              '<div class="footer-risk-card">' +
+                '<div class="footer-risk-header">' +
+                  '<i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i>' +
+                  '<span>بیانیه ریسک و مسئولیت سرمایه‌گذاری</span>' +
+                '</div>' +
+                '<p class="footer-risk-desc">معاملات در بازارهای مالی و دارایی‌های دیجیتال دارای ریسک ذاتی نوسانات قیمتی است. هیچ عملکرد گذشته‌ای تضمین‌کننده قطعی آینده نیست. کاربران باید مدیریت سرمایه مسئولانه را در اولویت قرار دهند.</p>' +
+              '</div>' +
             '</div>' +
           '</div>' +
           '<div class="footer-bottom-bar">' +

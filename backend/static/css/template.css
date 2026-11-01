@@ -1677,3 +1677,50 @@ body:has(.site-footer) {
   flex-shrink: 0;
   fill: #FFFFFF;
 }
+
+
+/* ==================== FOOTER RISK CARD BOX (UNIFIED PROJECT-WIDE) ==================== */
+.footer-risk-col {
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: flex-start !important;
+}
+.footer-risk-card {
+  background: rgba(239, 152, 74, 0.08) !important;
+  border: 1.5px solid rgba(239, 152, 74, 0.35) !important;
+  border-radius: 16px !important;
+  padding: 1.15rem 1.25rem !important;
+  transition: all 0.22s ease !important;
+}
+.footer-risk-header {
+  display: flex !important;
+  align-items: center !important;
+  gap: 0.5rem !important;
+  color: #D97706 !important;
+  font-weight: 800 !important;
+  font-size: 0.88rem !important;
+  margin-bottom: 0.45rem !important;
+  font-family: 'Vazirmatn', sans-serif !important;
+}
+.footer-risk-header i {
+  color: #F59E0B !important;
+  font-size: 1.05rem !important;
+  line-height: 1 !important;
+}
+.footer-risk-desc {
+  font-size: 0.80rem !important;
+  color: var(--text-body, #475569) !important;
+  line-height: 1.85 !important;
+  margin: 0 !important;
+  font-family: 'Vazirmatn', sans-serif !important;
+}
+[data-theme="dark"] .footer-risk-card {
+  background: rgba(245, 158, 11, 0.09) !important;
+  border-color: rgba(245, 158, 11, 0.28) !important;
+}
+[data-theme="dark"] .footer-risk-header {
+  color: #FBBF24 !important;
+}
+[data-theme="dark"] .footer-risk-desc {
+  color: #CBD5E1 !important;
+}
