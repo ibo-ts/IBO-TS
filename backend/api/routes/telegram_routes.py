@@ -434,7 +434,7 @@ async def telegram_me(
 async def telegram_health() -> Dict[str, Any]:
     return {
         "status": "success",
-        "enabled": bool(BOT_TOKEN),
+        "enabled": bool(BOT_TOKEN or BOT_USERNAME),
         "bot_username": BOT_USERNAME,
         "webhook_secret_set": bool(WEBHOOK_SECRET),
     }

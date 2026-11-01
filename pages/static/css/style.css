@@ -2740,3 +2740,37 @@ body:has(.site-footer) {
 [data-theme="dark"] .footer-meta-sep {
   color: #475569 !important;
 }
+
+
+/* Dedicated High-Converting Telegram Sign-In Button */
+.telegram-signin-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.85rem;
+  height: 52px;
+  background: linear-gradient(135deg, #2AABEE 0%, #229ED9 50%, #0088CC 100%);
+  border: 1.5px solid rgba(255, 255, 255, 0.25);
+  border-radius: var(--radius-md, 12px);
+  color: #FFFFFF !important;
+  font-family: 'Vazirmatn', sans-serif !important;
+  font-size: 0.95rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: all 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+  box-shadow: 0 4px 14px rgba(0, 136, 204, 0.32), inset 0 1px 1px rgba(255, 255, 255, 0.35);
+  margin-bottom: 0.65rem;
+  box-sizing: border-box;
+}
+.telegram-signin-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(0, 136, 204, 0.5), inset 0 1px 1px rgba(255, 255, 255, 0.5);
+  color: #FFFFFF !important;
+}
+.telegram-icon-svg {
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+  fill: #FFFFFF;
+}

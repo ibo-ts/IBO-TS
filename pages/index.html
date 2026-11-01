@@ -70,8 +70,8 @@
 
   <!-- Stylesheets & Bootstrap Icons -->
   <link rel="stylesheet" href="/static/vendor/bootstrap-icons/bootstrap-icons.min.css">
-  <link rel="stylesheet" href="/static/css/style.css?v=20261031u">
-  <link rel="stylesheet" href="/static/css/template.css?v=20261031u">
+  <link rel="stylesheet" href="/static/css/style.css?v=20261031v">
+  <link rel="stylesheet" href="/static/css/template.css?v=20261031v">
 
   <!-- Google Identity Services SDK -->
   <script src="https://accounts.google.com/gsi/client" async defer></script>
@@ -828,16 +828,15 @@
           </div>
 
           <!-- Telegram Login: same google-signin-btn class => same exact size; the official widget (iframe) sits invisibly on top to capture clicks -->
-          <div id="tgLoginSection" style="display: none; margin-bottom: 1rem;">
+          <div id="tgLoginSection" style="display: block; margin-bottom: 0.75rem;">
             <div id="tgLoginWrap" style="position: relative;">
-              <button id="tgLoginBtnView" class="google-signin-btn" onclick="handleTelegramLoginManual()"
-                style="justify-content: center; gap: 0.85rem; height: 52px; width: 100%; margin-bottom: 0.5rem;"
-                type="button">
-                <svg viewBox="0 0 24 24" class="google-icon-svg" aria-hidden="true">
-                  <path fill="#2AABEE"
+              <button id="tgLoginBtnView" class="telegram-signin-btn" onclick="handleTelegramLoginManual()"
+                type="button" aria-label="ورود با حساب تلگرام">
+                <svg viewBox="0 0 24 24" class="telegram-icon-svg" aria-hidden="true">
+                  <path fill="#FFFFFF"
                     d="m21.9 4.3-3.1 14.7c-.24 1.02-.86 1.27-1.74.79l-4.82-3.55-2.32 2.24c-.26.26-.47.47-.96.47l.34-4.86 8.86-8.01c.38-.34.17-.53-.19-.19l-10.9 6.85-4.65-1.45c-1.01-.32-1.03-1 -.21-1.28l17.49-6.75c.84-.31 1.58.2 1.2.79z" />
                 </svg>
-                <span>ورود با تلگرام</span>
+                <span>ورود با حساب تلگرام</span>
               </button>
               <div id="tgLoginWidget" style="position: absolute; inset: 0; opacity: 0; overflow: hidden; z-index: 2;">
               </div>
@@ -857,13 +856,13 @@
               <path fill="#EA4335"
                 d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z" />
             </svg>
-            <span>ورود با حساب گوگل (Google)</span>
+            <span>ورود با حساب گوگل</span>
           </button>
 
           <!-- OAuth2 redirect flow fallback (works everywhere incl. mirror host) -->
           <a id="googleOAuthStart"
             style="display:none; text-align:center; font-size:.85rem; color:var(--text-muted); margin-top:.75rem; cursor:pointer;"
-            onclick="onGoogleRedirectSignIn()">ورود با گوگل (دومین گزینه امن)</a>
+            onclick="onGoogleRedirectSignIn()">ورود مستقیم با حساب گوگل</a>
 
           <!-- Hidden GSI render target if client library renders native button -->
           <div id="gsiButtonRenderContainer" style="display: flex; justify-content: center; margin-bottom: 1rem;"></div>
@@ -957,7 +956,7 @@
     <!-- Scripts -->
     <script src="/static/vendor/chart.umd.min.js"></script>
   </main>
-  <script src="/static/js/template.js?v=20261031u"></script>
+  <script src="/static/js/template.js?v=20261031v"></script>
   <script>
     window.__IBO_APP_LINKS = {
       bazaar: 'https://cafebazaar.ir/app/com.ibots.trading',
@@ -978,8 +977,8 @@
       showToast('ربات تلگرام در مرورگر جدید باز شد؛ لطفاً دکمه START را بزنید.', 'info');
     };
   </script>
-  <script src="/static/js/purchase.js?v=20261031u"></script>
-  <script src="/static/js/app.js?v=20261031u"></script>
+  <script src="/static/js/purchase.js?v=20261031v"></script>
+  <script src="/static/js/app.js?v=20261031v"></script>
   <script>    // Auto-advance OTP boxes
     document.addEventListener('DOMContentLoaded', () => {
       const otpInputs = document.querySelectorAll('.otp-digit');
