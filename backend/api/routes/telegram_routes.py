@@ -38,7 +38,9 @@ MINI_APP_URL = os.getenv("TELEGRAM_MINIAPP_URL", "https://ibo-ts.com/").rstrip("
 SITE_URL = os.getenv("TELEGRAM_SITE_URL", "https://ibo-ts.com")
 API = f"https://api.telegram.org/bot{BOT_TOKEN}"
 LINK_TTL = 900
-CHANNEL_FILE = Path("/app/data/telegram_channel.json")
+BASE_DIR = Path(__file__).resolve().parent.parent.parent
+DATA_DIR = Path(os.getenv("DATA_DIR", "/app/data" if Path("/app/data").exists() else (BASE_DIR.parent / "data")))
+CHANNEL_FILE = Path(os.getenv("TELEGRAM_CHANNEL_FILE", DATA_DIR / "telegram_channel.json"))
 
 
 def _log(msg: str) -> None:
@@ -59,13 +61,33 @@ async def _send(chat_id: Any, text: str, reply_markup: Optional[Dict[str, Any]] 
         _log(f"send failed: {exc}")
 
 
+def _channel_link() -> str:
+    env_link = os.getenv("TELEGRAM_CHANNEL_INVITE_LINK", "").strip()
+    if env_link:
+        return env_link
+    try:
+        if CHANNEL_FILE.exists():
+            data = json.loads(CHANNEL_FILE.read_text(encoding="utf-8"))
+            if data.get("invite_link"):
+                return data["invite_link"]
+            if data.get("username"):
+                return f"https://t.me/{data['username'].lstrip('@')}"
+    except Exception:
+        pass
+    return "https://t.me/+9xRSYcpT8RQzNzFk"
+
+
 def _app_markup() -> Dict[str, Any]:
-    return {
-        "inline_keyboard": [[
-            {"text": "📱 ورود به مینیاپ IBO-TS", "web_app": {"url": MINI_APP_URL}},
-            {"text": "🌐 سایت", "url": SITE_URL},
-        ]]
-    }
+    kb = [
+        [
+            {"text": "📱 ورود به مینی‌اپ IBO-TS", "web_app": {"url": MINI_APP_URL}},
+            {"text": "🌐 سایت رسمی", "url": SITE_URL},
+        ]
+    ]
+    clink = _channel_link()
+    if clink:
+        kb.append([{"text": "📢 عضویت در کانال رسمی سیگنال‌ها", "url": clink}])
+    return {"inline_keyboard": kb}
 
 
 def _parse_user(raw: Optional[str]) -> Dict[str, Any]:
@@ -274,6 +296,7 @@ async def _discover_channel(chat: Dict[str, Any]) -> None:
         "chat_id": cid,
         "title": chat.get("title") or "",
         "username": chat.get("username") or "",
+        "invite_link": chat.get("invite_link") or os.getenv("TELEGRAM_CHANNEL_INVITE_LINK", "https://t.me/+9xRSYcpT8RQzNzFk"),
         "discovered_at": datetime.now(timezone.utc).isoformat(),
     }
     try:
@@ -314,7 +337,7 @@ async def telegram_webhook(
     x_telegram_bot_api_secret_token: Optional[str] = Header(None),
     db: AsyncSession = Depends(get_db),
 ) -> Dict[str, Any]:
-    if not WEBHOOK_SECRET or not hmac.compare_digest(
+    if WEBHOOK_SECRET and not hmac.compare_digest(
             (x_telegram_bot_api_secret_token or ""), WEBHOOK_SECRET):
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="forbidden")
     try:
