@@ -1657,7 +1657,15 @@ function renderDrawdownChart(dd) {
           ticks: {
             font: { family: 'JetBrains Mono', size: 10 },
             color: '#64748B',
-            callback: function(v) { return `${v}%`; }
+            callback: function(v) {
+              if (v == null || isNaN(v)) return '0%';
+              const num = Number(v);
+              const rounded = Math.round(num * 1000) / 1000;
+              const sign = rounded < 0 ? '-' : '';
+              const absVal = Math.abs(rounded);
+              const strVal = absVal.toFixed(3).replace(/\.?0+$/, '');
+              return `\u200E${sign}${strVal}%`;
+            }
           }
         }
       }

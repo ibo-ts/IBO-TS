@@ -30,8 +30,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="icon" type="image/png" href="/static/assets/icons/favicon.png">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-  <link rel="stylesheet" href="/static/css/style.css?v=20261031o">
-  <link rel="stylesheet" href="/static/css/template.css?v=20261031o">
+  <link rel="stylesheet" href="/static/css/style.css?v=20261031p">
+  <link rel="stylesheet" href="/static/css/template.css?v=20261031p">
   <script src="/static/vendor/chart.umd.min.js"></script>
   <style>
     /* Unified Modern Timeframe Filter Buttons */
@@ -563,7 +563,7 @@
 </section>
 
 </main>
-<script src="/static/js/template.js?v=20261031o"></script>
+<script src="/static/js/template.js?v=20261031p"></script>
 <script>
 // ==================== IBO-TS REAL BACKEND QUANTITATIVE PERFORMANCE ENGINE ====================
 let chartInstances = {};
@@ -717,6 +717,16 @@ function changeDailyPage(dir) {
 }
 
 // ==================== INITIALIZE 8 QUANTITATIVE CHARTS WITH REAL DATA ====================
+function formatChartTick(v, withPlus = false) {
+  if (v == null || isNaN(v)) return '0%';
+  const num = Number(v);
+  const rounded = Math.round(num * 1000) / 1000;
+  const sign = rounded > 0 && withPlus ? '+' : (rounded < 0 ? '-' : '');
+  const absVal = Math.abs(rounded);
+  const strVal = absVal.toFixed(3).replace(/\.?0+$/, '');
+  return `\u200E${sign}${strVal}%`;
+}
+
 function renderAllCharts(perfData) {
   if (typeof Chart === 'undefined') {
     console.warn('Chart.js not loaded');
@@ -817,7 +827,7 @@ function renderAllCharts(perfData) {
         },
         scales: {
           x: { grid: { color: gridColor }, ticks: { maxRotation: 45, minRotation: 0, autoSkip: true, maxTicksLimit: 12 } },
-          y: { grid: { color: gridColor }, ticks: { callback: v => (v >= 0 ? '+' : '') + v + '%' } }
+          y: { grid: { color: gridColor }, ticks: { callback: v => formatChartTick(v, true) } }
         }
       }
     });
@@ -855,7 +865,7 @@ function renderAllCharts(perfData) {
         },
         scales: {
           x: { grid: { display: false }, ticks: { maxRotation: 45, autoSkip: true, maxTicksLimit: 15 } },
-          y: { grid: { color: gridColor }, ticks: { callback: v => (v >= 0 ? '+' : '') + v + '%' } }
+          y: { grid: { color: gridColor }, ticks: { callback: v => formatChartTick(v, true) } }
         }
       }
     });
@@ -915,10 +925,17 @@ function renderAllCharts(perfData) {
       options: {
         responsive: true,
         maintainAspectRatio: false,
-        plugins: { legend: { display: false } },
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            callbacks: {
+              label: ctx => ` Drawdown: ${formatChartTick(ctx.parsed.y, false)}`
+            }
+          }
+        },
         scales: {
           x: { grid: { color: gridColor }, ticks: { maxRotation: 45, autoSkip: true, maxTicksLimit: 12 } },
-          y: { grid: { color: gridColor }, ticks: { callback: v => v + '%' } }
+          y: { grid: { color: gridColor }, ticks: { callback: v => formatChartTick(v, false) } }
         }
       }
     });
@@ -953,7 +970,7 @@ function renderAllCharts(perfData) {
         plugins: { legend: { display: false } },
         scales: {
           x: { grid: { display: false } },
-          y: { min: 40, max: 100, grid: { color: gridColor }, ticks: { callback: v => v + '%' } }
+          y: { min: 40, max: 100, grid: { color: gridColor }, ticks: { callback: v => formatChartTick(v, false) } }
         }
       }
     });
