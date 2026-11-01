@@ -1,0 +1,247 @@
+// 2. Cumulative Equity Line Curve (Compound Growth)
+function renderEquityChart(curve) {
+  const canvas = document.getElementById('equityChartCanvas');
+  if (!canvas || typeof Chart === 'undefined') return;
+
+  const points = curve || [];
+  if (points.length < 2) return;
+
+  const labels = points.map(p => `معامله ${p.trade_index}`);
+  const dataValues = points.map(p => p.cumulative_equity);
+
+  if (chartInstances.equity) {
+    chartInstances.equity.data.labels = labels;
+    chartInstances.equity.data.datasets[0].data = dataValues;
+    chartInstances.equity.update('active');
+    return;
+  }
+
+  const ctx = canvas.getContext('2d');
+  const gradient = ctx.createLinearGradient(0, 0, 0, 200);
+  gradient.addColorStop(0, 'rgba(79, 70, 229, 0.20)');
+  gradient.addColorStop(1, 'rgba(79, 70, 229, 0.00)');
+
+  chartInstances.equity = new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels: labels,
+      datasets: [{
+        label: 'رشد تجمعی سرمایه',
+        data: dataValues,
+        borderColor: '#4F46E5',
+        borderWidth: 2.2,
+        backgroundColor: gradient,
+        fill: true,
+        tension: 0.35,
+        pointRadius: 0,
+        pointHoverRadius: 5,
+        pointHoverBackgroundColor: '#4F46E5',
+        pointHoverBorderColor: '#FFFFFF',
+        pointHoverBorderWidth: 2
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      interaction: {
+        intersect: false,
+        mode: 'index'
+      },
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          rtl: true,
+          backgroundColor: 'rgba(15, 23, 42, 0.92)',
+          padding: 10,
+          cornerRadius: 8,
+          titleFont: { family: 'Vazirmatn', size: 11 },
+          bodyFont: { family: 'JetBrains Mono', size: 12 },
+          callbacks: {
+            label: function(ctx) {
+              return ` اکوئیتی تجمعی: +${ctx.raw}%`;
+            }
+          }
+        }
+      },
+      scales: {
+        x: {
+          display: true,
+          grid: { display: false },
+          ticks: {
+            font: { family: 'JetBrains Mono', size: 9 },
+            color: '#94A3B8',
+            maxTicksLimit: 6
+          }
+        },
+        y: {
+          display: true,
+          grid: {
+            color: 'rgba(226, 232, 240, 0.6)'
+          },
+          ticks: {
+            font: { family: 'JetBrains Mono', size: 10 },
+            color: '#64748B',
+            callback: function(v) { return `+${v}%`; }
+          }
+        }
+      }
+    }
+  });
+}
+
+// 3. Periodic PnL Histogram (Return Distribution)
+function renderHistogramChart(hist) {
+  const canvas = document.getElementById('pnlHistogramCanvas');
+  if (!canvas || typeof Chart === 'undefined') return;
+
+  const values = (hist && hist.values) ? hist.values : [];
+  const labels = (hist && hist.labels) ? hist.labels : values.map((_, i) => `T${i + 1}`);
+  const bgColors = values.map(v => v >= 0 ? '#10B981' : '#F43F5E');
+
+  if (chartInstances.histogram) {
+    chartInstances.histogram.data.labels = labels;
+    chartInstances.histogram.data.datasets[0].data = values;
+    chartInstances.histogram.data.datasets[0].backgroundColor = bgColors;
+    chartInstances.histogram.update('active');
+    return;
+  }
+
+  const ctx = canvas.getContext('2d');
+  chartInstances.histogram = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: labels,
+      datasets: [{
+        label: 'بازدهی معامله (%)',
+        data: values,
+        backgroundColor: bgColors,
+        borderRadius: 4,
+        borderSkipped: false
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          rtl: true,
+          backgroundColor: 'rgba(15, 23, 42, 0.92)',
+          padding: 8,
+          cornerRadius: 8,
+          bodyFont: { family: 'JetBrains Mono', size: 11 },
+          callbacks: {
+            label: function(ctx) {
+              const v = ctx.raw;
+              return ` سود/زیان: ${v > 0 ? '+' : ''}${v}%`;
+            }
+          }
+        }
+      },
+      scales: {
+        x: {
+          grid: { display: false },
+          ticks: {
+            font: { family: 'JetBrains Mono', size: 9 },
+            color: '#94A3B8',
+            maxTicksLimit: 8
+          }
+        },
+        y: {
+          grid: { color: 'rgba(226, 232, 240, 0.6)' },
+          ticks: {
+            font: { family: 'JetBrains Mono', size: 10 },
+            color: '#64748B',
+            callback: function(v) { return `${v > 0 ? '+' : ''}${v}%`; }
+          }
+        }
+      }
+    }
+  });
+}
+
+// 4. Max Drawdown & Risk Containment (Ceiling < 4.2%)
+function renderDrawdownChart(dd) {
+  const canvas = document.getElementById('drawdownChartCanvas');
+  if (!canvas || typeof Chart === 'undefined') return;
+
+  const values = (dd && dd.drawdown_pct) ? dd.drawdown_pct : [];
+  const labels = (dd && dd.labels) ? dd.labels : values.map((_, i) => `P${i + 1}`);
+
+  if (chartInstances.drawdown) {
+    chartInstances.drawdown.data.labels = labels;
+    chartInstances.drawdown.data.datasets[0].data = values;
+    chartInstances.drawdown.update('active');
+    return;
+  }
+
+  const ctx = canvas.getContext('2d');
+  const gradient = ctx.createLinearGradient(0, 0, 0, 200);
+  gradient.addColorStop(0, 'rgba(245, 158, 11, 0.0)');
+  gradient.addColorStop(1, 'rgba(245, 158, 11, 0.18)');
+
+  chartInstances.drawdown = new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels: labels,
+      datasets: [{
+        label: 'میزان افت از سقف (Drawdown %)',
+        data: values,
+        borderColor: '#F59E0B',
+        borderWidth: 2,
+        backgroundColor: gradient,
+        fill: true,
+        tension: 0.35,
+        pointRadius: 0,
+        pointHoverRadius: 4,
+        pointHoverBackgroundColor: '#F59E0B'
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          rtl: true,
+          backgroundColor: 'rgba(15, 23, 42, 0.92)',
+          padding: 8,
+          cornerRadius: 8,
+          bodyFont: { family: 'JetBrains Mono', size: 11 },
+          callbacks: {
+            label: function(ctx) { return ` افت از سقف: ${ctx.raw}%`; }
+          }
+        }
+      },
+      scales: {
+        x: {
+          grid: { display: false },
+          ticks: {
+            font: { family: 'JetBrains Mono', size: 9 },
+            color: '#94A3B8',
+            maxTicksLimit: 6
+          }
+        },
+        y: {
+          min: -5,
+          max: 0,
+          grid: { color: 'rgba(226, 232, 240, 0.6)' },
+          ticks: {
+            font: { family: 'JetBrains Mono', size: 10 },
+            color: '#64748B',
+            callback: function(v) {
+              if (v == null || isNaN(v)) return '0%';
+              const num = Number(v);
+              const rounded = Math.round(num * 1000) / 1000;
+              const sign = rounded < 0 ? '-' : '';
+              const absVal = Math.abs(rounded);
+              const strVal = absVal.toFixed(3).replace(/\.?0+$/, '');
+              return `\u200E${sign}${strVal}%`;
+            }
+          }
+        }
+      }
+    }
+  });
+}
+
