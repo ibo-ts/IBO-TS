@@ -369,23 +369,10 @@ window.addEventListener('hashchange', function () {
   else if (h === 'login') openAuthModal('login');
 });
 
-// ==================== SPLASH (video-backed; activates only when asset exists) ====================
+// ==================== SPLASH (Disabled) ====================
 async function initSplash() {
-  try {
-    const ov = document.getElementById('appSplash');
-    if (!ov) return;
-    let closed = false;
-    const close = () => {
-      if (closed) return;
-      closed = true;
-      ov.style.opacity = '0';
-      setTimeout(() => {
-        ov.style.display = 'none';
-      }, 350);
-    };
-    setTimeout(close, 500);
-    ov.addEventListener('click', close, { once: true });
-  } catch (e) { /* optional splash disabled */ }
+  const ov = document.getElementById('appSplash');
+  if (ov) ov.remove();
 }
 
 // Subtle Scroll-Reveal Animation
@@ -1138,10 +1125,10 @@ async function fetchEngineStatus() {
         }
         const tCycles = document.getElementById('terminalTotalCycles');
         if (tCycles) {
-          tCycles.innerText = (sc.cycle || 0).toLocaleString('fa-IR');
+          tCycles.innerText = (sc.cycle || 0).toLocaleString('en-US');
         }
         // Update the hero badge pill if it exists
-        const heroBadge = document.querySelector('.hero-badge-pill span:last-child');
+        const heroBadge = document.getElementById('heroBadgeText') || document.querySelector('.hero-badge-pill .hero-badge-text');
         if (heroBadge && sc.total_markets) {
           heroBadge.innerText = `موتور اسکن و اجرای الگوریتمی فعال بر روی ${sc.total_markets} بازار بلادرنگ`;
         }
@@ -1174,7 +1161,7 @@ function updateConnectionBadge(status) {
   const [text, color] = map[status] || map['unknown'];
   el.innerText = text;
   el.style.color = color;
-  el.title = `آخرین بررسی: ${new Date().toLocaleTimeString('fa-IR')}`;
+  el.title = `آخرین بررسی: ${new Date().toLocaleTimeString('en-US')}`;
 }
 
 async function checkSystemHealth() {
@@ -1200,9 +1187,9 @@ async function checkSystemHealth() {
       }
       const tCycles = document.getElementById('terminalTotalCycles');
       if (tCycles) {
-        tCycles.innerText = (sc.cycle || 0).toLocaleString('fa-IR');
+        tCycles.innerText = (sc.cycle || 0).toLocaleString('en-US');
       }
-      const heroBadge = document.querySelector('.hero-badge-pill span:last-child');
+      const heroBadge = document.getElementById('heroBadgeText') || document.querySelector('.hero-badge-pill .hero-badge-text');
       if (heroBadge && sc.total_markets) {
         heroBadge.innerText = `موتور اسکن و اجرای الگوریتمی فعال بر روی ${sc.total_markets} بازار بلادرنگ`;
       }
@@ -1343,7 +1330,7 @@ function renderKPIValues(m) {
   if (hPf) hPf.innerText = m.profit_factor != null ? m.profit_factor : '2.49';
 
   const hLosing = document.getElementById('heroLosingTrades');
-  if (hLosing) hLosing.innerText = (m.sl_hits != null ? m.sl_hits.toLocaleString('fa-IR') : '0');
+  if (hLosing) hLosing.innerText = (m.sl_hits != null ? m.sl_hits.toLocaleString('en-US') : '0');
 
   const hTotalPnl = document.getElementById('heroTotalPnL');
   if (hTotalPnl) {
@@ -1439,6 +1426,17 @@ function renderDonutChart(donut) {
   });
 }
 
+// Helper to resolve exact theme-aware coordinate grid colors
+function getAppChartThemeConfig() {
+  const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+  return {
+    isDark: isDark,
+    textColor: isDark ? '#94A3B8' : '#475569',
+    gridColor: isDark ? 'rgba(255, 255, 255, 0.08)' : 'rgba(100, 116, 139, 0.22)',
+    borderColor: isDark ? 'rgba(255, 255, 255, 0.16)' : 'rgba(100, 116, 139, 0.35)'
+  };
+}
+
 // 2. Cumulative Equity Line Curve (Compound Growth)
 function renderEquityChart(curve) {
   const canvas = document.getElementById('equityChartCanvas');
@@ -1449,10 +1447,21 @@ function renderEquityChart(curve) {
 
   const labels = points.map(p => `معامله ${p.trade_index}`);
   const dataValues = points.map(p => p.cumulative_equity);
+  const themeCfg = getAppChartThemeConfig();
 
   if (chartInstances.equity) {
     chartInstances.equity.data.labels = labels;
     chartInstances.equity.data.datasets[0].data = dataValues;
+    if (chartInstances.equity.options && chartInstances.equity.options.scales) {
+      if (chartInstances.equity.options.scales.x && chartInstances.equity.options.scales.x.grid) {
+        chartInstances.equity.options.scales.x.grid.color = themeCfg.gridColor;
+        chartInstances.equity.options.scales.x.grid.tickColor = themeCfg.gridColor;
+      }
+      if (chartInstances.equity.options.scales.y && chartInstances.equity.options.scales.y.grid) {
+        chartInstances.equity.options.scales.y.grid.color = themeCfg.gridColor;
+        chartInstances.equity.options.scales.y.grid.tickColor = themeCfg.gridColor;
+      }
+    }
     chartInstances.equity.update('active');
     return;
   }
@@ -1507,21 +1516,31 @@ function renderEquityChart(curve) {
       scales: {
         x: {
           display: true,
-          grid: { display: false },
+          grid: {
+            display: true,
+            color: themeCfg.gridColor,
+            borderDash: [3, 3],
+            tickColor: themeCfg.gridColor
+          },
+          border: { color: themeCfg.borderColor },
           ticks: {
             font: { family: 'JetBrains Mono', size: 9 },
-            color: '#94A3B8',
+            color: themeCfg.textColor,
             maxTicksLimit: 6
           }
         },
         y: {
           display: true,
           grid: {
-            color: 'rgba(226, 232, 240, 0.6)'
+            display: true,
+            color: themeCfg.gridColor,
+            borderDash: [3, 3],
+            tickColor: themeCfg.gridColor
           },
+          border: { color: themeCfg.borderColor },
           ticks: {
             font: { family: 'JetBrains Mono', size: 10 },
-            color: '#64748B',
+            color: themeCfg.textColor,
             callback: function(v) { return `+${v}%`; }
           }
         }
@@ -1538,11 +1557,22 @@ function renderHistogramChart(hist) {
   const values = (hist && hist.values) ? hist.values : [];
   const labels = (hist && hist.labels) ? hist.labels : values.map((_, i) => `T${i + 1}`);
   const bgColors = values.map(v => v >= 0 ? '#10B981' : '#F43F5E');
+  const themeCfg = getAppChartThemeConfig();
 
   if (chartInstances.histogram) {
     chartInstances.histogram.data.labels = labels;
     chartInstances.histogram.data.datasets[0].data = values;
     chartInstances.histogram.data.datasets[0].backgroundColor = bgColors;
+    if (chartInstances.histogram.options && chartInstances.histogram.options.scales) {
+      if (chartInstances.histogram.options.scales.x && chartInstances.histogram.options.scales.x.grid) {
+        chartInstances.histogram.options.scales.x.grid.color = themeCfg.gridColor;
+        chartInstances.histogram.options.scales.x.grid.tickColor = themeCfg.gridColor;
+      }
+      if (chartInstances.histogram.options.scales.y && chartInstances.histogram.options.scales.y.grid) {
+        chartInstances.histogram.options.scales.y.grid.color = themeCfg.gridColor;
+        chartInstances.histogram.options.scales.y.grid.tickColor = themeCfg.gridColor;
+      }
+    }
     chartInstances.histogram.update('active');
     return;
   }
@@ -1581,18 +1611,32 @@ function renderHistogramChart(hist) {
       },
       scales: {
         x: {
-          grid: { display: false },
+          display: true,
+          grid: {
+            display: true,
+            color: themeCfg.gridColor,
+            borderDash: [3, 3],
+            tickColor: themeCfg.gridColor
+          },
+          border: { color: themeCfg.borderColor },
           ticks: {
             font: { family: 'JetBrains Mono', size: 9 },
-            color: '#94A3B8',
+            color: themeCfg.textColor,
             maxTicksLimit: 8
           }
         },
         y: {
-          grid: { color: 'rgba(226, 232, 240, 0.6)' },
+          display: true,
+          grid: {
+            display: true,
+            color: themeCfg.gridColor,
+            borderDash: [3, 3],
+            tickColor: themeCfg.gridColor
+          },
+          border: { color: themeCfg.borderColor },
           ticks: {
             font: { family: 'JetBrains Mono', size: 10 },
-            color: '#64748B',
+            color: themeCfg.textColor,
             callback: function(v) { return `${v > 0 ? '+' : ''}${v}%`; }
           }
         }
@@ -1608,10 +1652,21 @@ function renderDrawdownChart(dd) {
 
   const values = (dd && dd.drawdown_pct) ? dd.drawdown_pct : [];
   const labels = (dd && dd.labels) ? dd.labels : values.map((_, i) => `P${i + 1}`);
+  const themeCfg = getAppChartThemeConfig();
 
   if (chartInstances.drawdown) {
     chartInstances.drawdown.data.labels = labels;
     chartInstances.drawdown.data.datasets[0].data = values;
+    if (chartInstances.drawdown.options && chartInstances.drawdown.options.scales) {
+      if (chartInstances.drawdown.options.scales.x && chartInstances.drawdown.options.scales.x.grid) {
+        chartInstances.drawdown.options.scales.x.grid.color = themeCfg.gridColor;
+        chartInstances.drawdown.options.scales.x.grid.tickColor = themeCfg.gridColor;
+      }
+      if (chartInstances.drawdown.options.scales.y && chartInstances.drawdown.options.scales.y.grid) {
+        chartInstances.drawdown.options.scales.y.grid.color = themeCfg.gridColor;
+        chartInstances.drawdown.options.scales.y.grid.tickColor = themeCfg.gridColor;
+      }
+    }
     chartInstances.drawdown.update('active');
     return;
   }
@@ -1656,27 +1711,88 @@ function renderDrawdownChart(dd) {
       },
       scales: {
         x: {
-          grid: { display: false },
+          display: true,
+          grid: {
+            display: true,
+            color: themeCfg.gridColor,
+            borderDash: [3, 3],
+            tickColor: themeCfg.gridColor
+          },
+          border: { color: themeCfg.borderColor },
           ticks: {
             font: { family: 'JetBrains Mono', size: 9 },
-            color: '#94A3B8',
+            color: themeCfg.textColor,
             maxTicksLimit: 6
           }
         },
         y: {
           min: -5,
           max: 0,
-          grid: { color: 'rgba(226, 232, 240, 0.6)' },
+          display: true,
+          grid: {
+            display: true,
+            color: themeCfg.gridColor,
+            borderDash: [3, 3],
+            tickColor: themeCfg.gridColor
+          },
+          border: { color: themeCfg.borderColor },
           ticks: {
             font: { family: 'JetBrains Mono', size: 10 },
-            color: '#64748B',
-            callback: function(v) { return `${v}%`; }
+            color: themeCfg.textColor,
+            callback: function(v) {
+              if (v == null || isNaN(v)) return '0%';
+              const num = Number(v);
+              const rounded = Math.round(num * 1000) / 1000;
+              const sign = rounded < 0 ? '-' : '';
+              const absVal = Math.abs(rounded);
+              const strVal = absVal.toFixed(3).replace(/\.?0+$/, '');
+              return `\u200E${sign}${strVal}%`;
+            }
           }
         }
       }
     }
   });
 }
+
+// Instant theme synchronization for dashboard charts
+function refreshAppChartsTheme() {
+  const themeCfg = getAppChartThemeConfig();
+  ['equity', 'histogram', 'drawdown'].forEach(k => {
+    const chart = chartInstances[k];
+    if (chart && chart.options && chart.options.scales) {
+      if (chart.options.scales.x) {
+        if (chart.options.scales.x.grid) {
+          chart.options.scales.x.grid.color = themeCfg.gridColor;
+          chart.options.scales.x.grid.tickColor = themeCfg.gridColor;
+        }
+        if (chart.options.scales.x.border) chart.options.scales.x.border.color = themeCfg.borderColor;
+        if (chart.options.scales.x.ticks) chart.options.scales.x.ticks.color = themeCfg.textColor;
+      }
+      if (chart.options.scales.y) {
+        if (chart.options.scales.y.grid) {
+          chart.options.scales.y.grid.color = themeCfg.gridColor;
+          chart.options.scales.y.grid.tickColor = themeCfg.gridColor;
+        }
+        if (chart.options.scales.y.border) chart.options.scales.y.border.color = themeCfg.borderColor;
+        if (chart.options.scales.y.ticks) chart.options.scales.y.ticks.color = themeCfg.textColor;
+      }
+      chart.update();
+    }
+  });
+}
+
+window.addEventListener('themechanged', refreshAppChartsTheme);
+
+const appThemeObserver = new MutationObserver((mutations) => {
+  for (const m of mutations) {
+    if (m.attributeName === 'data-theme') {
+      refreshAppChartsTheme();
+      break;
+    }
+  }
+});
+appThemeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 
 // ==================== DASHBOARD VIEW & GATED ACCESS ====================
 function isDashboardActive() {

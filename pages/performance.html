@@ -30,8 +30,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="icon" type="image/png" href="/static/assets/icons/favicon.png">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-  <link rel="stylesheet" href="/static/css/style.css?v=20261031p">
-  <link rel="stylesheet" href="/static/css/template.css?v=20261031p">
+  <link rel="stylesheet" href="/static/css/style.css?v=20261031q">
+  <link rel="stylesheet" href="/static/css/template.css?v=20261031q">
   <script src="/static/vendor/chart.umd.min.js"></script>
   <style>
     /* Unified Modern Timeframe Filter Buttons */
@@ -563,7 +563,7 @@
 </section>
 
 </main>
-<script src="/static/js/template.js?v=20261031p"></script>
+<script src="/static/js/template.js?v=20261031q"></script>
 <script>
 // ==================== IBO-TS REAL BACKEND QUANTITATIVE PERFORMANCE ENGINE ====================
 let chartInstances = {};
@@ -727,6 +727,8 @@ function formatChartTick(v, withPlus = false) {
   return `\u200E${sign}${strVal}%`;
 }
 
+let lastPerfData = null;
+
 function renderAllCharts(perfData) {
   if (typeof Chart === 'undefined') {
     console.warn('Chart.js not loaded');
@@ -734,8 +736,10 @@ function renderAllCharts(perfData) {
   }
 
   const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
-  const textColor = isDark ? '#94A3B8' : '#64748B';
-  const gridColor = isDark ? 'rgba(255, 255, 255, 0.08)' : 'rgba(15, 23, 42, 0.06)';
+  const textColor = isDark ? '#94A3B8' : '#475569';
+  // Precise institutional Cartesian coordinate grid colors for both light and dark modes
+  const gridColor = isDark ? 'rgba(255, 255, 255, 0.08)' : 'rgba(100, 116, 139, 0.22)';
+  const borderColor = isDark ? 'rgba(255, 255, 255, 0.16)' : 'rgba(100, 116, 139, 0.35)';
 
   Chart.defaults.color = textColor;
   Chart.defaults.font.family = "'JetBrains Mono', 'Vazirmatn', sans-serif";
@@ -826,8 +830,16 @@ function renderAllCharts(perfData) {
           }
         },
         scales: {
-          x: { grid: { color: gridColor }, ticks: { maxRotation: 45, minRotation: 0, autoSkip: true, maxTicksLimit: 12 } },
-          y: { grid: { color: gridColor }, ticks: { callback: v => formatChartTick(v, true) } }
+          x: {
+            grid: { color: gridColor, borderDash: [3, 3], tickColor: gridColor },
+            border: { color: borderColor },
+            ticks: { maxRotation: 45, minRotation: 0, autoSkip: true, maxTicksLimit: 12, color: textColor }
+          },
+          y: {
+            grid: { color: gridColor, borderDash: [3, 3], tickColor: gridColor },
+            border: { color: borderColor },
+            ticks: { callback: v => formatChartTick(v, true), color: textColor }
+          }
         }
       }
     });
@@ -864,8 +876,16 @@ function renderAllCharts(perfData) {
           }
         },
         scales: {
-          x: { grid: { display: false }, ticks: { maxRotation: 45, autoSkip: true, maxTicksLimit: 15 } },
-          y: { grid: { color: gridColor }, ticks: { callback: v => formatChartTick(v, true) } }
+          x: {
+            grid: { color: gridColor, borderDash: [3, 3], tickColor: gridColor },
+            border: { color: borderColor },
+            ticks: { maxRotation: 45, autoSkip: true, maxTicksLimit: 15, color: textColor }
+          },
+          y: {
+            grid: { color: gridColor, borderDash: [3, 3], tickColor: gridColor },
+            border: { color: borderColor },
+            ticks: { callback: v => formatChartTick(v, true), color: textColor }
+          }
         }
       }
     });
@@ -892,7 +912,7 @@ function renderAllCharts(perfData) {
         plugins: {
           legend: {
             position: 'bottom',
-            labels: { boxWidth: 12, padding: 14, font: { weight: '800' } }
+            labels: { boxWidth: 12, padding: 14, font: { weight: '800' }, color: textColor }
           }
         },
         cutout: '68%'
@@ -934,8 +954,16 @@ function renderAllCharts(perfData) {
           }
         },
         scales: {
-          x: { grid: { color: gridColor }, ticks: { maxRotation: 45, autoSkip: true, maxTicksLimit: 12 } },
-          y: { grid: { color: gridColor }, ticks: { callback: v => formatChartTick(v, false) } }
+          x: {
+            grid: { color: gridColor, borderDash: [3, 3], tickColor: gridColor },
+            border: { color: borderColor },
+            ticks: { maxRotation: 45, autoSkip: true, maxTicksLimit: 12, color: textColor }
+          },
+          y: {
+            grid: { color: gridColor, borderDash: [3, 3], tickColor: gridColor },
+            border: { color: borderColor },
+            ticks: { callback: v => formatChartTick(v, false), color: textColor }
+          }
         }
       }
     });
@@ -969,8 +997,18 @@ function renderAllCharts(perfData) {
         maintainAspectRatio: false,
         plugins: { legend: { display: false } },
         scales: {
-          x: { grid: { display: false } },
-          y: { min: 40, max: 100, grid: { color: gridColor }, ticks: { callback: v => formatChartTick(v, false) } }
+          x: {
+            grid: { color: gridColor, borderDash: [3, 3], tickColor: gridColor },
+            border: { color: borderColor },
+            ticks: { color: textColor }
+          },
+          y: {
+            min: 40,
+            max: 100,
+            grid: { color: gridColor, borderDash: [3, 3], tickColor: gridColor },
+            border: { color: borderColor },
+            ticks: { callback: v => formatChartTick(v, false), color: textColor }
+          }
         }
       }
     });
@@ -1002,6 +1040,7 @@ function renderAllCharts(perfData) {
           r: {
             angleLines: { color: gridColor },
             grid: { color: gridColor },
+            pointLabels: { color: textColor, font: { weight: '700', size: 11 } },
             suggestedMin: 30,
             suggestedMax: 100,
             ticks: { display: false }
@@ -1029,7 +1068,7 @@ function renderAllCharts(perfData) {
         responsive: true,
         maintainAspectRatio: false,
         plugins: {
-          legend: { position: 'bottom', labels: { boxWidth: 10, padding: 10, font: { weight: '800' } } }
+          legend: { position: 'bottom', labels: { boxWidth: 10, padding: 10, font: { weight: '800' }, color: textColor } }
         },
         cutout: '60%'
       }
@@ -1056,8 +1095,16 @@ function renderAllCharts(perfData) {
         maintainAspectRatio: false,
         plugins: { legend: { display: false } },
         scales: {
-          x: { grid: { display: false } },
-          y: { grid: { color: gridColor }, ticks: { precision: 0 } }
+          x: {
+            grid: { color: gridColor, borderDash: [3, 3], tickColor: gridColor },
+            border: { color: borderColor },
+            ticks: { color: textColor }
+          },
+          y: {
+            grid: { color: gridColor, borderDash: [3, 3], tickColor: gridColor },
+            border: { color: borderColor },
+            ticks: { precision: 0, color: textColor }
+          }
         }
       }
     });
@@ -1076,6 +1123,9 @@ async function loadRealPerformance(tf = '30d') {
     if (!perfRes.ok) throw new Error('Performance API call failed');
     const perfData = await perfRes.json();
     const histData = histRes.ok ? await histRes.json() : { history: [] };
+
+    // Cache latest performance data for instant theme-switching coordinate grid redraws
+    lastPerfData = perfData;
 
     const m = perfData.metrics || {};
     
@@ -1157,6 +1207,21 @@ function initPerformancePage() {
   // Load real backend performance (default 30d)
   loadRealPerformance('30d');
 }
+
+// Instant theme synchronization for coordinate grids (supports both custom event & attribute change)
+window.addEventListener('themechanged', () => {
+  if (lastPerfData) renderAllCharts(lastPerfData);
+});
+
+const themeObserver = new MutationObserver((mutations) => {
+  for (const m of mutations) {
+    if (m.attributeName === 'data-theme' && lastPerfData) {
+      renderAllCharts(lastPerfData);
+      break;
+    }
+  }
+});
+themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 
 if (document.readyState === 'loading') {
   document.addEventListener('DOMContentLoaded', initPerformancePage);

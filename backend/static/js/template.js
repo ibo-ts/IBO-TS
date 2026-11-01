@@ -154,6 +154,9 @@
           icon.className = theme === 'dark' ? 'bi bi-moon-fill' : 'bi bi-sun-fill';
         }
         themeToggle.setAttribute('aria-pressed', theme === 'dark' ? 'true' : 'false');
+        try {
+          window.dispatchEvent(new CustomEvent('themechanged', { detail: { theme: theme } }));
+        } catch(e) {}
       }
 
       // Initialize
