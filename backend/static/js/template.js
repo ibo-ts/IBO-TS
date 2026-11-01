@@ -344,9 +344,9 @@
       a.className = center ? 'tpl-dock-item tpl-dock-center' : 'tpl-dock-item';
       if (center) {
         a.href = '/';
-        a.setAttribute('aria-label', 'خانه');
-        a.innerHTML = '<i class="bi bi-house-door" aria-hidden="true"></i><b>خانه</b>';
-        if (p === '/' || p === '/index.html') a.classList.add('tpl-active');
+        a.setAttribute('aria-label', 'صفحه اصلی خانه');
+        a.innerHTML = '<div class="tpl-dock-center-badge"><i class="bi bi-house-door-fill" aria-hidden="true"></i></div><b>خانه</b>';
+        if (p === '/' || p === '/index.html' || p === '') a.classList.add('tpl-active');
       } else {
         a.innerHTML = '<i class="bi ' + n.icon + '" aria-hidden="true"></i><b>' + n.label + '</b>';
         if (n.aria) a.setAttribute('aria-label', n.aria);
@@ -355,15 +355,15 @@
       return a;
     };
 
-    // Dock 1: کارنامه و عملکرد — Dock 2: ورود به داشبورد معاملاتی (login-gated via /#dashboard)
+    // 5 prominent, balanced navigation anchors: کارنامه, داشبورد, خانه (مرکزی), اشتراک, اپلیکیشن
     const slotPerf = { href: '/performance', icon: 'bi-trophy-fill', label: 'کارنامه', aria: 'کارنامه و عملکرد' };
-    const slotDash = { href: '/#dashboard', icon: 'bi-speedometer2', label: 'داشبورد معاملاتی', aria: 'ورود به داشبورد معاملاتی' };
+    const slotDash = { href: '/#dashboard', icon: 'bi-speedometer2', label: 'داشبورد', aria: 'داشبورد معاملاتی' };
 
     if (apk) {
       dock.appendChild(item(slotPerf));
       dock.appendChild(item(slotDash));
-      dock.appendChild(item(null, true)); // HOME — centered absolutely
-      dock.appendChild(item({ href: '/pricing', icon: 'bi-tag', label: 'تعرفه' }));
+      dock.appendChild(item(null, true)); // HOME — Center Elevated
+      dock.appendChild(item({ href: '/pricing', icon: 'bi-gem', label: 'اشتراک', aria: 'تعرفه و اشتراک' }));
       const token = getToken();
       if (token) {
         const logoutLink = document.createElement('a');
@@ -384,13 +384,37 @@
     } else {
       dock.appendChild(item(slotPerf));
       dock.appendChild(item(slotDash));
-      dock.appendChild(item(null, true)); // HOME
-      dock.appendChild(item({ href: '/pricing', icon: 'bi-tag', label: 'تعرفه' }));
-      dock.appendChild(item({ href: '/download', icon: 'bi-phone', label: 'اپلیکیشن' }));
+      dock.appendChild(item(null, true)); // HOME — Center Elevated
+      dock.appendChild(item({ href: '/pricing', icon: 'bi-gem', label: 'اشتراک', aria: 'تعرفه و اشتراک' }));
+      dock.appendChild(item({ href: '/download', icon: 'bi-phone', label: 'اپلیکیشن', aria: 'دانلود اپلیکیشن' }));
     }
 
     wrap.appendChild(dock);
     document.body.appendChild(wrap);
+
+    // Live hash & route active synchronizer
+    function syncDockState() {
+      const curPath = path();
+      const curHash = window.location.hash || '';
+      dock.querySelectorAll('.tpl-dock-item').forEach(el => el.classList.remove('tpl-active'));
+      if (curHash === '#dashboard') {
+        const d = dock.querySelector('a[href="/#dashboard"]');
+        if (d) d.classList.add('tpl-active');
+      } else if (curPath === '/' || curPath === '/index.html' || curPath === '') {
+        const h = dock.querySelector('.tpl-dock-center');
+        if (h) h.classList.add('tpl-active');
+      } else {
+        dock.querySelectorAll('.tpl-dock-item:not(.tpl-dock-center)').forEach(el => {
+          const href = el.getAttribute('href');
+          if (href && href !== '#' && href.indexOf('#') === -1 && isActive(href)) {
+            el.classList.add('tpl-active');
+          }
+        });
+      }
+    }
+    window.addEventListener('hashchange', syncDockState);
+    syncDockState();
+
     const f = document.querySelector('.site-footer');
     if (f) f.style.marginBottom = '6.5rem';
     else document.body.style.paddingBottom = '6.5rem';

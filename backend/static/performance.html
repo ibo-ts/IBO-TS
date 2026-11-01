@@ -30,8 +30,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="icon" type="image/png" href="/static/assets/icons/favicon.png">
   <link rel="stylesheet" href="/static/vendor/bootstrap-icons/bootstrap-icons.min.css">
-  <link rel="stylesheet" href="/static/css/style.css?v=20261031r">
-  <link rel="stylesheet" href="/static/css/template.css?v=20261031r">
+  <link rel="stylesheet" href="/static/css/style.css?v=20261031t">
+  <link rel="stylesheet" href="/static/css/template.css?v=20261031t">
   <script src="/static/vendor/chart.umd.min.js"></script>
   <style>
     /* Unified Modern Timeframe Filter Buttons */
@@ -563,7 +563,7 @@
 </section>
 
 </main>
-<script src="/static/js/template.js?v=20261031r"></script>
+<script src="/static/js/template.js?v=20261031t"></script>
 <script>
 // ==================== IBO-TS REAL BACKEND QUANTITATIVE PERFORMANCE ENGINE ====================
 let chartInstances = {};
@@ -738,8 +738,8 @@ function renderAllCharts(perfData) {
   const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
   const textColor = isDark ? '#94A3B8' : '#475569';
   // Precise institutional Cartesian coordinate grid colors for both light and dark modes
-  const gridColor = isDark ? 'rgba(255, 255, 255, 0.08)' : 'rgba(100, 116, 139, 0.22)';
-  const borderColor = isDark ? 'rgba(255, 255, 255, 0.16)' : 'rgba(100, 116, 139, 0.35)';
+  const gridColor = isDark ? 'rgba(255, 255, 255, 0.09)' : 'rgba(100, 116, 139, 0.28)';
+  const borderColor = isDark ? 'rgba(255, 255, 255, 0.18)' : 'rgba(100, 116, 139, 0.40)';
 
   Chart.defaults.color = textColor;
   Chart.defaults.font.family = "'JetBrains Mono', 'Vazirmatn', sans-serif";
@@ -831,12 +831,12 @@ function renderAllCharts(perfData) {
         },
         scales: {
           x: {
-            grid: { color: gridColor, borderDash: [3, 3], tickColor: gridColor },
+            grid: { display: true, drawOnChartArea: true, color: gridColor, borderDash: [3, 3], tickColor: gridColor },
             border: { color: borderColor },
             ticks: { maxRotation: 45, minRotation: 0, autoSkip: true, maxTicksLimit: 12, color: textColor }
           },
           y: {
-            grid: { color: gridColor, borderDash: [3, 3], tickColor: gridColor },
+            grid: { display: true, drawOnChartArea: true, color: gridColor, borderDash: [3, 3], tickColor: gridColor },
             border: { color: borderColor },
             ticks: { callback: v => formatChartTick(v, true), color: textColor }
           }
@@ -877,12 +877,12 @@ function renderAllCharts(perfData) {
         },
         scales: {
           x: {
-            grid: { color: gridColor, borderDash: [3, 3], tickColor: gridColor },
+            grid: { display: true, drawOnChartArea: true, color: gridColor, borderDash: [3, 3], tickColor: gridColor },
             border: { color: borderColor },
             ticks: { maxRotation: 45, autoSkip: true, maxTicksLimit: 15, color: textColor }
           },
           y: {
-            grid: { color: gridColor, borderDash: [3, 3], tickColor: gridColor },
+            grid: { display: true, drawOnChartArea: true, color: gridColor, borderDash: [3, 3], tickColor: gridColor },
             border: { color: borderColor },
             ticks: { callback: v => formatChartTick(v, true), color: textColor }
           }
@@ -955,12 +955,12 @@ function renderAllCharts(perfData) {
         },
         scales: {
           x: {
-            grid: { color: gridColor, borderDash: [3, 3], tickColor: gridColor },
+            grid: { display: true, drawOnChartArea: true, color: gridColor, borderDash: [3, 3], tickColor: gridColor },
             border: { color: borderColor },
             ticks: { maxRotation: 45, autoSkip: true, maxTicksLimit: 12, color: textColor }
           },
           y: {
-            grid: { color: gridColor, borderDash: [3, 3], tickColor: gridColor },
+            grid: { display: true, drawOnChartArea: true, color: gridColor, borderDash: [3, 3], tickColor: gridColor },
             border: { color: borderColor },
             ticks: { callback: v => formatChartTick(v, false), color: textColor }
           }
@@ -998,14 +998,14 @@ function renderAllCharts(perfData) {
         plugins: { legend: { display: false } },
         scales: {
           x: {
-            grid: { color: gridColor, borderDash: [3, 3], tickColor: gridColor },
+            grid: { display: true, drawOnChartArea: true, color: gridColor, borderDash: [3, 3], tickColor: gridColor },
             border: { color: borderColor },
             ticks: { color: textColor }
           },
           y: {
             min: 40,
             max: 100,
-            grid: { color: gridColor, borderDash: [3, 3], tickColor: gridColor },
+            grid: { display: true, drawOnChartArea: true, color: gridColor, borderDash: [3, 3], tickColor: gridColor },
             border: { color: borderColor },
             ticks: { callback: v => formatChartTick(v, false), color: textColor }
           }
@@ -1096,12 +1096,12 @@ function renderAllCharts(perfData) {
         plugins: { legend: { display: false } },
         scales: {
           x: {
-            grid: { color: gridColor, borderDash: [3, 3], tickColor: gridColor },
+            grid: { display: true, drawOnChartArea: true, color: gridColor, borderDash: [3, 3], tickColor: gridColor },
             border: { color: borderColor },
             ticks: { color: textColor }
           },
           y: {
-            grid: { color: gridColor, borderDash: [3, 3], tickColor: gridColor },
+            grid: { display: true, drawOnChartArea: true, color: gridColor, borderDash: [3, 3], tickColor: gridColor },
             border: { color: borderColor },
             ticks: { precision: 0, color: textColor }
           }

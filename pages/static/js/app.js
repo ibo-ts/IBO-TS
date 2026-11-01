@@ -1426,14 +1426,25 @@ function renderDonutChart(donut) {
   });
 }
 
+// Institutional Cartesian coordinate tick formatter (max 3 decimals, sanitized floating-point)
+function formatChartTick(v, withPlus = false) {
+  if (v == null || isNaN(v)) return '0%';
+  const num = Number(v);
+  const rounded = Math.round(num * 1000) / 1000;
+  const sign = rounded > 0 && withPlus ? '+' : (rounded < 0 ? '-' : '');
+  const absVal = Math.abs(rounded);
+  const strVal = absVal.toFixed(3).replace(/\.?0+$/, '');
+  return `\u200E${sign}${strVal}%`;
+}
+
 // Helper to resolve exact theme-aware coordinate grid colors
 function getAppChartThemeConfig() {
   const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
   return {
     isDark: isDark,
     textColor: isDark ? '#94A3B8' : '#475569',
-    gridColor: isDark ? 'rgba(255, 255, 255, 0.08)' : 'rgba(100, 116, 139, 0.22)',
-    borderColor: isDark ? 'rgba(255, 255, 255, 0.16)' : 'rgba(100, 116, 139, 0.35)'
+    gridColor: isDark ? 'rgba(255, 255, 255, 0.09)' : 'rgba(100, 116, 139, 0.28)',
+    borderColor: isDark ? 'rgba(255, 255, 255, 0.18)' : 'rgba(100, 116, 139, 0.40)'
   };
 }
 
@@ -1508,7 +1519,7 @@ function renderEquityChart(curve) {
           bodyFont: { family: 'JetBrains Mono', size: 12 },
           callbacks: {
             label: function(ctx) {
-              return ` اکوئیتی تجمعی: +${ctx.raw}%`;
+              return ` اکوئیتی تجمعی: ${formatChartTick(ctx.raw, true)}`;
             }
           }
         }
@@ -1541,7 +1552,7 @@ function renderEquityChart(curve) {
           ticks: {
             font: { family: 'JetBrains Mono', size: 10 },
             color: themeCfg.textColor,
-            callback: function(v) { return `+${v}%`; }
+            callback: function(v) { return formatChartTick(v, true); }
           }
         }
       }
@@ -1604,7 +1615,7 @@ function renderHistogramChart(hist) {
           callbacks: {
             label: function(ctx) {
               const v = ctx.raw;
-              return ` سود/زیان: ${v > 0 ? '+' : ''}${v}%`;
+              return ` سود/زیان: ${formatChartTick(v, true)}`;
             }
           }
         }
@@ -1637,7 +1648,7 @@ function renderHistogramChart(hist) {
           ticks: {
             font: { family: 'JetBrains Mono', size: 10 },
             color: themeCfg.textColor,
-            callback: function(v) { return `${v > 0 ? '+' : ''}${v}%`; }
+            callback: function(v) { return formatChartTick(v, true); }
           }
         }
       }
@@ -1705,7 +1716,7 @@ function renderDrawdownChart(dd) {
           cornerRadius: 8,
           bodyFont: { family: 'JetBrains Mono', size: 11 },
           callbacks: {
-            label: function(ctx) { return ` افت از سقف: ${ctx.raw}%`; }
+            label: function(ctx) { return ` افت از سقف: ${formatChartTick(ctx.raw, false)}`; }
           }
         }
       },
