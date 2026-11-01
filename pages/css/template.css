@@ -1895,3 +1895,64 @@ body:has(.site-footer) {
   font-size: 1rem !important;
   line-height: 1 !important;
 }
+
+
+/* ==========================================================================
+   GLOBAL ROOT-LEVEL BOLD NUMBERS & DIGITS (MANDATORY REQUIREMENT)
+   Every number, digit, metric, tick, price, and math value must be bold
+   ========================================================================== */
+
+.mono,
+.stat-num,
+.price-val,
+.ticker-val,
+.ticker-price,
+.pnl-badge,
+.badge-direction,
+.math-num,
+.kpi-value,
+.kpi-stat-num,
+.terminal-val,
+.terminal-metric-row .terminal-val,
+.trade-pnl,
+.trade-price,
+.trade-vol,
+.table-mono,
+table td.mono,
+table th.mono,
+span.mono,
+strong.mono,
+div.mono,
+code.mono,
+.chart-metric-num,
+.chart-badge,
+.plan-price,
+.plan-price-usd,
+.plan-price-toman,
+.kpi-real .kpi-value,
+.kpi-card .kpi-value,
+.executive-terminal .terminal-val,
+.kpi-four-row .kpi-stat-num,
+#liveUsdtRateDisplay,
+#usdtTimerCountdown,
+#capitalPctDisplay,
+#statWinRate,
+#statLossRate,
+#statTotalPnl,
+#statAvgPnl,
+.mono-bold,
+[data-mono="true"],
+.font-bold,
+.font-black {
+  font-family: 'JetBrains Mono', 'Courier New', monospace !important;
+  font-weight: 800 !important;
+  letter-spacing: -0.2px !important;
+}
+
+table td.mono {
+  font-weight: 800 !important;
+}
+
+.kpi-value {
+  font-weight: 900 !important;
+}
