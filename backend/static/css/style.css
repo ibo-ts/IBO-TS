@@ -2646,3 +2646,97 @@ button, a.btn, .btn, input[type="submit"], .google-signin-btn {
   font-weight: 900 !important;
   font-family: 'JetBrains Mono', monospace !important;
 }
+
+
+/* ==================== FOOTER REFINEMENT & NO-VOID CLEARANCE ==================== */
+.site-footer {
+  padding-top: 3.5rem !important;
+  padding-bottom: 0.75rem !important;
+  margin-bottom: calc(84px + env(safe-area-inset-bottom, 0px)) !important;
+}
+body:has(.site-footer) {
+  padding-bottom: 0 !important;
+}
+
+.footer-bottom-bar {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  flex-wrap: wrap !important;
+  gap: 0.85rem !important;
+  padding-top: 1.25rem !important;
+  padding-bottom: 0.25rem !important;
+  border-top: 1px solid var(--tpl-border-light, #E2E8F0) !important;
+  font-size: 0.82rem !important;
+  color: var(--tpl-text-muted, #64748B) !important;
+}
+[data-theme="dark"] .footer-bottom-bar {
+  border-top-color: rgba(255, 255, 255, 0.1) !important;
+  color: #94A3B8 !important;
+}
+
+.footer-bottom-meta {
+  display: inline-flex !important;
+  align-items: center !important;
+  flex-wrap: wrap !important;
+  gap: 0.75rem !important;
+}
+
+.footer-tg-pill-btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  padding: 0.32rem 0.95rem !important;
+  border-radius: 999px !important;
+  background: linear-gradient(135deg, #2AABEE 0%, #229ED9 50%, #0088CC 100%) !important;
+  color: #FFFFFF !important;
+  font-family: 'Vazirmatn', sans-serif !important;
+  font-size: 0.78rem !important;
+  font-weight: 800 !important;
+  text-decoration: none !important;
+  box-shadow: 0 3px 10px rgba(0, 136, 204, 0.32), inset 0 1px 1px rgba(255, 255, 255, 0.35) !important;
+  border: 1px solid rgba(255, 255, 255, 0.25) !important;
+  transition: all 0.22s cubic-bezier(0.34, 1.56, 0.64, 1) !important;
+  cursor: pointer !important;
+  white-space: nowrap !important;
+}
+.footer-tg-pill-btn i {
+  font-size: 1.05rem !important;
+  line-height: 1 !important;
+  color: #FFFFFF !important;
+  transition: transform 0.2s ease !important;
+}
+.footer-tg-pill-btn:hover {
+  transform: translateY(-2px) scale(1.04) !important;
+  box-shadow: 0 6px 18px rgba(0, 136, 204, 0.55), inset 0 1px 1px rgba(255, 255, 255, 0.6) !important;
+  color: #FFFFFF !important;
+}
+.footer-tg-pill-btn:hover i {
+  transform: scale(1.15) rotate(-6deg) !important;
+}
+
+.footer-bottom-link {
+  color: #4F46E5 !important;
+  font-weight: 800 !important;
+  text-decoration: none !important;
+  transition: color 0.18s ease, text-decoration 0.18s ease !important;
+}
+.footer-bottom-link:hover {
+  color: #7C3AED !important;
+  text-decoration: underline !important;
+}
+[data-theme="dark"] .footer-bottom-link {
+  color: #818CF8 !important;
+}
+[data-theme="dark"] .footer-bottom-link:hover {
+  color: #C084FC !important;
+}
+
+.footer-meta-sep {
+  color: var(--tpl-border-medium, #CBD5E1) !important;
+  opacity: 0.6 !important;
+  user-select: none !important;
+}
+[data-theme="dark"] .footer-meta-sep {
+  color: #475569 !important;
+}

@@ -321,13 +321,21 @@
             '</div>' +
           '</div>' +
           '<div class="footer-bottom-bar">' +
-            '<span>© 2026 IBO-TS Financial Technologies. کلیه حقوق محفوظ است.</span>' +
-            '<span>پشتیبانی تلگرام: @IBOTradingSignalsBot | دامنه رسمی: ibo-ts.com | <a href="/llms.txt" style="color:inherit">llms.txt</a></span>' +
+            '<span class="footer-copy">© 2026 IBO-TS Financial Technologies. کلیه حقوق محفوظ است.</span>' +
+            '<div class="footer-bottom-meta">' +
+              '<a href="https://t.me/IBOTradingSignalsBot" target="_blank" rel="noopener" class="footer-tg-pill-btn" aria-label="ورود به ربات رسمی تلگرام IBO-TS" title="ورود مستقیم به ربات رسمی تلگرام">' +
+                '<i class="bi bi-telegram" aria-hidden="true"></i>' +
+                '<span>ربات پشتیبانی تلگرام</span>' +
+              '</a>' +
+              '<span class="footer-meta-sep">|</span>' +
+              '<span class="footer-domain-text">دامنه رسمی: <a href="https://ibo-ts.com" class="footer-bottom-link" target="_blank" rel="noopener">ibo-ts.com</a></span>' +
+              '<span class="footer-meta-sep">|</span>' +
+              '<a href="/llms.txt" class="footer-bottom-link" target="_blank">llms.txt</a>' +
+            '</div>' +
           '</div>' +
         '</div>' +
       '</footer>');
     document.body.appendChild(f);
-    f.style.paddingBottom = '2rem';
   }
 
   /* ─────────────── floating bottom dock (RGB glass) ─────────────── */
@@ -416,8 +424,13 @@
     syncDockState();
 
     const f = document.querySelector('.site-footer');
-    if (f) f.style.marginBottom = '6.5rem';
-    else document.body.style.paddingBottom = '6.5rem';
+    if (f) {
+      f.style.marginBottom = 'calc(84px + env(safe-area-inset-bottom, 0px))';
+      f.style.paddingBottom = '0.75rem';
+      document.body.style.paddingBottom = '0px';
+    } else {
+      document.body.style.paddingBottom = 'calc(84px + env(safe-area-inset-bottom, 0px))';
+    }
   }
 
   /* ─────────────── Toast Notification System ─────────────── */
