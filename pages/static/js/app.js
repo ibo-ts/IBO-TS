@@ -459,45 +459,13 @@ async function fetchPricingPlans() {
 
 
 function showProfileView() {
-
-
-
   if (!state.token) { openAuthModal('login'); return; }
-
-
-
-  const prof = document.getElementById('profileSection');
-
-
-
-  const dash = document.getElementById('dashboardSection');
-
-
-
-  if (!prof) return;
-
-
-
-  if (dash) dash.classList.remove('active');
-
-
-
-  prof.classList.add('active');
-
-
-
+  if (window.location.pathname !== '/profile' && window.location.pathname !== '/profile.html') {
+    window.location.href = '/profile';
+    return;
+  }
   fillProfileForm();
-
-
-
   fetchUserProfile().then(fillProfileForm);
-
-
-
-  prof.scrollIntoView({ behavior: 'smooth', block: 'start' });
-
-
-
 }
 
 
@@ -1326,8 +1294,20 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   try {
     const currentHash = (location.hash || '').replace(/^#/, '');
-    if (currentHash === 'dashboard') showDashboardView();
-    if (currentHash === 'profile') showProfileView();
+    if (currentHash === 'dashboard') {
+      if (window.location.pathname !== '/dashboard' && window.location.pathname !== '/dashboard.html') {
+        window.location.href = '/dashboard';
+      } else {
+        showDashboardView();
+      }
+    }
+    if (currentHash === 'profile') {
+      if (window.location.pathname !== '/profile' && window.location.pathname !== '/profile.html') {
+        window.location.href = '/profile';
+      } else {
+        showProfileView();
+      }
+    }
   } catch (e) {}
 
   initProfileView();
@@ -1443,26 +1423,24 @@ document.addEventListener('DOMContentLoaded', async () => {
 
 
 window.addEventListener('hashchange', function () {
-
-
-
   const h = (location.hash || '').replace(/^#/, '');
-
-
-
-  if (h === 'profile') showProfileView();
-
-
-
-  else if (h === 'dashboard') showDashboardView();
-
-
-
-  else if (h === 'login') openAuthModal('login');
-  else if (h === 'register') openAuthModal('register');
-
-
-
+  if (h === 'profile') {
+    if (window.location.pathname !== '/profile' && window.location.pathname !== '/profile.html') {
+      window.location.href = '/profile';
+    } else {
+      showProfileView();
+    }
+  } else if (h === 'dashboard') {
+    if (window.location.pathname !== '/dashboard' && window.location.pathname !== '/dashboard.html') {
+      window.location.href = '/dashboard';
+    } else {
+      showDashboardView();
+    }
+  } else if (h === 'login') {
+    openAuthModal('login');
+  } else if (h === 'register') {
+    openAuthModal('register');
+  }
 });
 
 
@@ -7389,12 +7367,11 @@ function showDashboardView() {
     openAuthModal('login');
     return;
   }
-  const dashEl = document.getElementById('dashboardSection');
-  if (dashEl) {
-    dashEl.classList.add('active');
-    dashEl.scrollIntoView({ behavior: 'smooth' });
-    renderDashboardAccessState();
+  if (window.location.pathname !== '/dashboard' && window.location.pathname !== '/dashboard.html') {
+    window.location.href = '/dashboard';
+    return;
   }
+  renderDashboardAccessState();
 }
 
 

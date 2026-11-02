@@ -4,6 +4,8 @@ import re
 
 files_to_sync = [
     ('backend/static/index.html', 'pages/index.html'),
+    ('backend/static/dashboard.html', 'pages/dashboard.html'),
+    ('backend/static/profile.html', 'pages/profile.html'),
     ('backend/static/download.html', 'pages/download.html'),
     ('backend/static/settings.html', 'pages/settings.html'),
     ('backend/static/signals.html', 'pages/signals.html'),
@@ -26,8 +28,8 @@ for src, dst in files_to_sync:
         shutil.copy2(src, dst)
         print(f"Copied {src} -> {dst}")
 
-old_ver_pattern = re.compile(r'\?v=20261101[a-z0-9]+|\?v=20261031[a-z0-9]+')
-new_ver = '?v=20261101e'
+old_ver_pattern = re.compile(r'\?v=20261101[a-z0-9]+|\?v=20261031[a-z0-9]+|\?v=20261102[a-z0-9]+')
+new_ver = '?v=20261102a'
 
 html_count = 0
 for root, dirs, files in os.walk('.'):

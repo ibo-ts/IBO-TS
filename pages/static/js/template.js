@@ -102,11 +102,11 @@
     if (token) {
       c.innerHTML =
         '<div class="tpl-header-auth">' +
-          '<a href="/#profile" class="tpl-profile-chip" title="پروفایل کاربری" aria-label="پروفایل کاربری">' +
+          '<a href="/profile" class="tpl-profile-chip" title="پروفایل کاربری" aria-label="پروفایل کاربری">' +
             '<img alt="" hidden><span class="tpl-chip-initials">IB</span>' +
           '</a>' +
           '<a href="/settings" class="btn btn-outline btn-sm tpl-btn-flex" title="تنظیمات صرافی و ربات"><i class="bi bi-gear-fill"></i> <span class="tpl-btn-label">تنظیمات</span></a>' +
-          '<a href="/#dashboard" class="btn btn-emerald btn-sm tpl-btn-flex"><i class="bi bi-speedometer2"></i> <span class="tpl-btn-label">داشبورد معاملاتی</span></a>' +
+          '<a href="/dashboard" class="btn btn-emerald btn-sm tpl-btn-flex"><i class="bi bi-speedometer2"></i> <span class="tpl-btn-label">داشبورد معاملاتی</span></a>' +
           '<a href="#" onclick="if(window.handleLogout){handleLogout();return false;}" class="btn btn-outline btn-sm tpl-btn-flex" title="خروج از حساب" aria-label="خروج از حساب"><i class="bi bi-box-arrow-right"></i> <span class="tpl-btn-label">خروج</span></a>' +
         '</div>';
       loadProfileChip();
@@ -231,9 +231,9 @@
     const token = getToken();
     const authCmd = token
       ? '<div class="tpl-menu-user">' +
-          '<a href="/#profile" class="tpl-menu-link tpl-menu-link-user"><div class="tpl-menu-icon-badge"><i class="bi bi-person-vcard-fill"></i></div><span>پروفایل کاربری</span></a>' +
+          '<a href="/profile" class="tpl-menu-link tpl-menu-link-user"><div class="tpl-menu-icon-badge"><i class="bi bi-person-vcard-fill"></i></div><span>پروفایل کاربری</span></a>' +
           '<a href="/settings" class="tpl-menu-link tpl-menu-link-user"><div class="tpl-menu-icon-badge"><i class="bi bi-gear-fill"></i></div><span>تنظیمات و اتصال صرافی</span></a>' +
-          '<a href="/#dashboard" class="tpl-menu-link tpl-menu-link-user"><div class="tpl-menu-icon-badge"><i class="bi bi-speedometer2"></i></div><span>داشبورد معاملاتی</span></a>' +
+          '<a href="/dashboard" class="tpl-menu-link tpl-menu-link-user"><div class="tpl-menu-icon-badge"><i class="bi bi-speedometer2"></i></div><span>داشبورد معاملاتی</span></a>' +
           '<a href="#" class="tpl-menu-link tpl-menu-link-logout" onclick="if(window.handleLogout){handleLogout();return false;}"><div class="tpl-menu-icon-badge"><i class="bi bi-box-arrow-right"></i></div><span>خروج از حساب</span></a>' +
         '</div>'
       : '<div class="tpl-menu-user">' +
@@ -253,7 +253,7 @@
             { href: '/performance', label: 'کارنامه و عملکرد', icon: 'bi-trophy-fill' },
             { href: '/settings', label: 'تنظیمات و صرافی‌ها', icon: 'bi-gear-fill' },
             { href: '/features', label: 'امکانات سامانه', icon: 'bi-grid-1x2-fill' },
-            { href: '/#dashboard', label: 'داشبورد معاملاتی', icon: 'bi-speedometer2' }
+            { href: '/dashboard', label: 'داشبورد معاملاتی', icon: 'bi-speedometer2' }
           ]) +
           menuGroup('اشتراک و اپلیکیشن', 'bi-gem', 'sub', [
             { href: '/pricing', label: 'پلن‌های اشتراک', icon: 'bi-tags-fill' },
@@ -371,7 +371,7 @@
 
     // 5 prominent, balanced navigation anchors: کارنامه, داشبورد, خانه (مرکزی), اشتراک, اپلیکیشن
     const slotPerf = { href: '/performance', icon: 'bi-trophy-fill', label: 'کارنامه', aria: 'کارنامه و عملکرد', key: 'perf' };
-    const slotDash = { href: '/#dashboard', icon: 'bi-speedometer2', label: 'داشبورد', aria: 'داشبورد معاملاتی', key: 'dash' };
+    const slotDash = { href: '/dashboard', icon: 'bi-speedometer2', label: 'داشبورد', aria: 'داشبورد معاملاتی', key: 'dash' };
 
     if (apk) {
       dock.appendChild(item(slotPerf));
@@ -412,7 +412,7 @@
       const curHash = window.location.hash || '';
       dock.querySelectorAll('.tpl-dock-item').forEach(el => el.classList.remove('tpl-active'));
       if (curHash === '#dashboard') {
-        const d = dock.querySelector('a[href="/#dashboard"]');
+        const d = dock.querySelector('a[href="/dashboard"]');
         if (d) d.classList.add('tpl-active');
       } else if (curPath === '/' || curPath === '/index.html' || curPath === '') {
         const h = dock.querySelector('.tpl-dock-center');

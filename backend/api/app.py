@@ -239,6 +239,8 @@ _STATIC_PAGES = {
     "/settings": "settings.html",
     "/about": "about.html",
     "/ai": "ai.html",
+    "/dashboard": "dashboard.html",
+    "/profile": "profile.html",
 }
 
 
