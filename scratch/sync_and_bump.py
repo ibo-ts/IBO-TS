@@ -4,6 +4,7 @@ import re
 
 files_to_sync = [
     ('backend/static/index.html', 'pages/index.html'),
+    ('backend/static/download.html', 'pages/download.html'),
     ('backend/static/settings.html', 'pages/settings.html'),
     ('backend/static/signals.html', 'pages/signals.html'),
     ('backend/static/performance.html', 'pages/performance.html'),

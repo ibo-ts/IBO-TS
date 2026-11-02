@@ -1320,21 +1320,15 @@ document.addEventListener('DOMContentLoaded', async () => {
 
 
 
-    if (hash === 'dashboard') showDashboardView();
-
-
-
-    if (hash === 'profile') showProfileView();
-
-
-
-  } catch (e) {}
-
-
+      } catch (e) {}
 
   checkAuth();
 
-
+  try {
+    const currentHash = (location.hash || '').replace(/^#/, '');
+    if (currentHash === 'dashboard') showDashboardView();
+    if (currentHash === 'profile') showProfileView();
+  } catch (e) {}
 
   initProfileView();
 
@@ -7391,54 +7385,18 @@ function refreshLiveDashboardFeed() {
 
 
 function showDashboardView() {
-
-
-
   if (!state.token) {
-
-
-
     openAuthModal('login');
-
-
-
     return;
-
-
-
   }
-
-
-
   const dashEl = document.getElementById('dashboardSection');
-
-
-
   if (dashEl) {
-
-
-
     dashEl.classList.add('active');
-
-
-
     dashEl.scrollIntoView({ behavior: 'smooth' });
-
-
-
     renderDashboardAccessState();
-
-
-
-    refreshTelegramCard();
-
-
-
   }
-
-
-
 }
+
 
 
 
@@ -7494,19 +7452,32 @@ function renderDashboardAccessState() {
 
 
 
-    fetchSubscribedSignalsFeed();
-
-
-
-    fetchUserTradingSettings();
-
-
-
+        fetchSubscribedSignalsFeed();
+    updateDashboardMetrics();
   }
-
-
-
 }
+
+async function updateDashboardMetrics() {
+  if (!state.token) return;
+  try {
+    const res = await fetch('/api/v1/vault/balance', {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${state.token}`,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({ exchange_id: 'binance', label: 'Primary' })
+    });
+    if (res.ok) {
+      const bData = await res.json();
+      if (bData.success && bData.data && bData.data.total_usdt !== undefined) {
+        const balEl = document.getElementById('dashTotalBalance');
+        if (balEl) balEl.textContent = Number(bData.data.total_usdt).toFixed(2) + ' USDT';
+      }
+    }
+  } catch(e) {}
+}
+
 
 
 
@@ -7559,6 +7530,10 @@ async function fetchSubscribedSignalsFeed() {
 
 
       if (requestSeq !== liveFeedRequestSeq) return;
+      const activeCountEl = document.getElementById('dashActiveSignalsCount');
+      if (activeCountEl) {
+        activeCountEl.textContent = (data.signals || []).length;
+      }
 
 
 

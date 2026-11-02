@@ -35,3 +35,4 @@ with open('backend/static/js/app.js', 'w', encoding='utf-8') as f:
     f.write(content)
 
 print("Successfully updated backend/static/js/app.js")
+

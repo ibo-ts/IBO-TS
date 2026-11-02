@@ -210,6 +210,7 @@ async def get_llms_full_txt():
 
 
 @app.get("/download/ibo-ts-trader.apk", include_in_schema=False)
+@app.get("/downloads/ibo-ts-trader.apk", include_in_schema=False)
 async def download_apk():
     candidates = [
         STATIC_DIR / "downloads" / "ibo-ts-trader.apk",
@@ -251,6 +252,8 @@ def _register_static_pages():
                 return RedirectResponse("/", status_code=302)
             return handler
         app.get(path, include_in_schema=False)(_make())
+        if path != "/":
+            app.get(path + "/", include_in_schema=False)(_make())
 
 
 _register_static_pages()

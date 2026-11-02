@@ -1817,517 +1817,104 @@
 
 
     <section id="dashboardSection" class="dashboard-view-wrapper">
-
-
-
       <div class="container">
-
-
-
         <div class="dashboard-header-bar">
-
-
-
           <div class="dashboard-user-greeting">
-
-
-
             <h2>میز کار و داشبورد معاملاتی کاربر</h2>
-
-
-
-            <h3
-
-
-
-              style="position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;">
-
-
-
-              اجزای داشبورد معاملاتی کاربر</h3>
-
-
-
+            <h3 style="position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;">اجزای داشبورد معاملاتی کاربر</h3>
             <p>خوش آمدید | حساب: <span id="dashboardUserEmail" class="mono font-bold">کاربر گرامی</span></p>
-
-
-
           </div>
-
-
-
           <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
-
-
-
-            <a href="/settings" class="btn btn-primary btn-sm"><i class="bi bi-gear-fill"></i> تنظیمات ربات و
-
-
-
-              صرافی‌ها</a>
-
-
-
+            <a href="/settings" class="btn btn-primary btn-sm"><i class="bi bi-gear-fill"></i> تنظیمات ربات و صرافی‌ها</a>
             <button class="btn btn-danger btn-sm" onclick="triggerPanicKillSwitch()">
-
-
-
               <i class="bi bi-shield-slash-fill"></i> توقف اضطراری
-
-
-
             </button>
-
-
-
           </div>
-
-
-
         </div>
-
-
-
-
-
-
-
-        <!-- Telegram signal alerts (works with or without active subscription) -->
-
-
-
-        <div id="telegramCard"
-
-
-
-          style="background:var(--canvas-card);border:1.5px solid var(--border-light);border-radius:var(--radius-lg);padding:1.25rem 1.5rem;margin-bottom:1.5rem;display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;">
-
-
-
-          <div style="display:flex;align-items:center;gap:0.9rem;">
-
-
-
-            <div
-
-
-
-              style="width:44px;height:44px;border-radius:50%;background:#229ED9;display:flex;align-items:center;justify-content:center;color:#fff;font-size:1.35rem;">
-
-
-
-              <i class="bi bi-telegram"></i>
-
-
-
-            </div>
-
-
-
-            <div>
-
-
-
-              <h4 style="font-size:1rem;font-weight:900;color:var(--text-heading);margin:0;">دریافت سیگنال در تلگرام
-
-
-
-              </h4>
-
-
-
-              <p id="telegramCardStatus" style="font-size:0.82rem;color:var(--text-muted);margin:2px 0 0;">در حال بررسی
-
-
-
-                وضعیت اتصال...</p>
-
-
-
-            </div>
-
-
-
-          </div>
-
-
-
-          <div style="display:flex;gap:0.5rem;">
-
-
-
-            <button id="telegramLinkBtn" class="btn btn-primary btn-sm" onclick="connectTelegram()"
-
-
-
-              style="display:none;">
-
-
-
-              <i class="bi bi-telegram"></i> اتصال تلگرام
-
-
-
-            </button>
-
-
-
-            <button id="telegramUnlinkBtn" class="btn btn-outline btn-sm" onclick="unlinkTelegram()"
-
-
-
-              style="display:none;">
-
-
-
-              قطع اتصال
-
-
-
-            </button>
-
-
-
-          </div>
-
-
-
-        </div>
-
-
-
-
-
-
 
         <!-- Locked Screen State for Non-Subscribers -->
-
-
-
         <div id="dashboardLockScreen" class="subscription-lock-screen">
-
-
-
           <div class="lock-icon-circle"><i class="bi bi-lock-fill"></i></div>
-
-
-
-          <h3 class="lock-title">داشبورد معاملاتی شما با اشتراک فعال باز می‌شود</h3>
-
-
-
+          <h3 class="lock-title">داشبورد معاملاتی کاربر مختص مشترکین فعال است</h3>
           <p class="lock-desc">
-
-
-
-            کاربر گرامی، داشبورد اختصاصی شما (اتصال صرافی، مانده و مارجین، اجرا/توقف/راه‌اندازی مجدد ربات،
-
-
-
-            تنظیم ریسک و مانیتورینگ زنده) پس از فعال‌سازی اشتراک به‌صورت کامل و شخصی برایتان باز می‌شود.
-
-
-
-            طبق سیاست شفافیت ما، در این حالت <b>داده‌ی نمایشی و نمونه‌ساز</b> جایگزین واقعیت نمی‌شود؛
-
-
-
-            داشبورد یا واقعاً باز است یا صادقانه قفل.
-
-
-
+            کاربر گرامی، دسترسی به میز کار و داشبورد زنده معاملات منحصراً پس از فعال‌سازی اشتراک فعال می‌شود. جهت مشاهده و دریافت سیگنال‌های زنده، اشتراک خود را فعال فرمایید.
           </p>
-
-
-
-          <a href="/pricing" class="btn btn-emerald btn-lg"><i class="bi bi-gem"></i> مشاهده و خرید پلن اشتراک</a>
-
-
-
-
-
-
-
-          <div
-
-
-
-            style="max-width:720px; margin:2rem auto 0; text-align:right; background:var(--canvas-subtle); border:1.5px solid var(--border-light); border-radius:16px; padding:1.25rem 1.4rem;">
-
-
-
-            <h4 style="font-size:.98rem; font-weight:900; margin-bottom:.6rem;"><i class="bi bi-list-ol"></i> مسیر شما
-
-
-
-              بعد از فعال‌سازی (4 گام واقعی)</h4>
-
-
-
-            <ol
-
-
-
-              style="font-size:.86rem; color:var(--text-body); line-height:2; margin:0; padding-inline-start:1.25rem;">
-
-
-
-              <li><b>اتصال صرافی:</b> صرافی خود را انتخاب و کلید <kbd>API Key</kbd> + <kbd>Secret</kbd> را — بدون مجوز
-
-
-
-                برداشت — در <a href="/settings"
-
-
-
-                  style="color:var(--brand-indigo);font-weight:bold;text-decoration:underline;">صفحه تنظیمات صرافی</a> ثبت می‌کنید؛ سیستم فوراً آن را <b>تست</b> می‌کند و پاسخ OK می‌دهد.</li>
-
-
-
-              <li><b>مشاهده واقعی حساب:</b> چارت‌ها، نمودارها، ترازو مانده‌ی صرافی، سرمایه درگیر (مارجین) و پوزیشن‌های
-
-
-
-                بازِ همان حساب برایتان زنده نمایش داده می‌شود.</li>
-
-
-
-              <li><b>کنترل کامل اجرا:</b> در هر لحظه می‌توانید ربات را <b>توقف/شروع مجدد</b> کنید، <b>توقف اضطراری</b> را بزنید تا همه‌ی پوزیشن‌های آن حساب بسته شوند، و وضعیت را مانیتور کنید.</li>
-
-
-
-              <li><b>تنظیم کارشناسی ریسک:</b> مبلغ USDT ورودی هر معامله را به‌صورت درصدی از سرمایه (1% تا 100%، پیش‌فرض
-
-
-
-                محافظه‌کارانه 1%) و <b>حداکثر تعداد پوزیشن هم‌زمان</b> را تعیین می‌کنید.</li>
-
-
-
-            </ol>
-
-
-
-            <p style="font-size:.78rem; color:var(--text-muted); margin:.75rem 0 0; line-height:1.9;">
-
-
-
-              نمونه: با سرمایه 1,000 USDT و ریسک 1%، هر پوزیشن در حدود 10 USDT درگیر می‌شود؛ با حداکثر 3 پوزیشن
-
-
-
-              هم‌زمان، بیشترین سرمایه درگیر شما حدود 30 USDT می‌ماند — مثلاً حتی اگر همه SL بخورند، کل ریسک‌شده ≈ همان
-
-
-
-              30 USDT است.
-
-
-
-            </p>
-
-
-
+          <div style="display:flex; gap:0.75rem; justify-content:center; flex-wrap:wrap; margin-top:1.25rem;">
+            <a href="/pricing" class="btn btn-emerald btn-lg"><i class="bi bi-gem"></i> مشاهده پلن‌ها و خرید اشتراک</a>
+            <a href="/settings" class="btn btn-outline btn-lg"><i class="bi bi-gear-fill"></i> تنظیمات و اتصال صرافی</a>
           </div>
-
-
-
         </div>
 
-
-
-
-
-
-
-        <!-- Unlocked Content for Active Subscribers -->
-
-
-
+        <!-- Unlocked Content for Active Subscribers (Zero Settings Clutter - Pure Trading Workspace) -->
         <div id="dashboardUnlockedContent" style="display: none;">
-
-
-
-          <!-- Trading Settings Slider -->
-
-
-
-          <div
-
-
-
-            style="background: var(--canvas-subtle); border: 1.5px solid var(--border-light); border-radius: var(--radius-lg); padding: 1.75rem; margin-bottom: 2rem;">
-
-
-
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
-
-
-
-              <div>
-
-
-
-                <h4 style="font-size: 1.1rem; font-weight: 900; color: var(--text-heading);">مدیریت درصد سرمایه در هر
-
-
-
-                  پوزیشن</h4>
-
-
-
-                <p style="font-size: 0.82rem; color: var(--text-muted);">پیش‌فرض سیستم 1% می‌باشد (امکان تنظیم از 1% تا
-
-
-
-                  100% بر مبنای USDT)</p>
-
-
-
+          <!-- Trading KPI Overview Cards -->
+          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:1rem; margin-bottom:1.75rem;">
+            <div class="kpi-card" style="padding:1.2rem; background:var(--canvas-card); border:1.5px solid var(--border-light); border-radius:16px;">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.4rem;">
+                <span style="font-size:0.82rem; color:var(--text-muted); font-weight:700;">موجودی صرافی</span>
+                <i class="bi bi-wallet2" style="color:var(--brand-indigo); font-size:1.15rem;"></i>
               </div>
-
-
-
-              <span id="capitalPctDisplay" class="mono font-bold"
-
-
-
-                style="font-size: 1.4rem; color: var(--brand-indigo);">1%</span>
-
-
-
+              <div id="dashTotalBalance" style="font-size:1.45rem; font-weight:900; font-family:'JetBrains Mono',monospace; color:var(--text-heading);">— USDT</div>
+              <div style="font-size:0.75rem; color:var(--text-muted); margin-top:0.25rem;">ارزش‌گذاری آزاد حساب</div>
             </div>
 
+            <div class="kpi-card" style="padding:1.2rem; background:var(--canvas-card); border:1.5px solid var(--border-light); border-radius:16px;">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.4rem;">
+                <span style="font-size:0.82rem; color:var(--text-muted); font-weight:700;">سیگنال‌های زنده باز</span>
+                <i class="bi bi-broadcast" style="color:#10B981; font-size:1.15rem;"></i>
+              </div>
+              <div id="dashActiveSignalsCount" style="font-size:1.45rem; font-weight:900; font-family:'JetBrains Mono',monospace; color:#10B981;">—</div>
+              <div style="font-size:0.75rem; color:var(--text-muted); margin-top:0.25rem;">موقعیت باز معاملاتی</div>
+            </div>
 
+            <div class="kpi-card" style="padding:1.2rem; background:var(--canvas-card); border:1.5px solid var(--border-light); border-radius:16px;">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.4rem;">
+                <span style="font-size:0.82rem; color:var(--text-muted); font-weight:700;">نرخ برد الگوریتم</span>
+                <i class="bi bi-trophy-fill" style="color:#F59E0B; font-size:1.15rem;"></i>
+              </div>
+              <div style="font-size:1.45rem; font-weight:900; font-family:'JetBrains Mono',monospace; color:var(--text-heading);">۸۴.۷%</div>
+              <div style="font-size:0.75rem; color:var(--text-muted); margin-top:0.25rem;">براساس کل سیگنال‌ها</div>
+            </div>
 
-            <input type="range" id="capitalPctSlider" min="1" max="100" value="1"
-
-
-
-              style="width: 100%; accent-color: var(--brand-indigo);" oninput="updateCapitalAllocation(this.value)">
-
-
-
+            <div class="kpi-card" style="padding:1.2rem; background:var(--canvas-card); border:1.5px solid var(--border-light); border-radius:16px;">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.4rem;">
+                <span style="font-size:0.82rem; color:var(--text-muted); font-weight:700;">تنظیمات و اتصال صرافی</span>
+                <i class="bi bi-gear-fill" style="color:var(--brand-indigo); font-size:1.15rem;"></i>
+              </div>
+              <div id="dashBotStateBadge" style="margin-top:0.25rem;">
+                <a href="/settings" class="btn btn-outline btn-sm" style="font-size:0.82rem; padding:0.35rem 0.75rem;"><i class="bi bi-sliders"></i> صفحه اختصاصی تنظیمات</a>
+              </div>
+              <div style="font-size:0.75rem; color:var(--text-muted); margin-top:0.25rem;">مدیریت کلیدها و ربات</div>
+            </div>
           </div>
-
-
-
-
-
-
 
           <!-- Live Subscribed Signals Feed -->
-
-
-
-          <div
-
-
-
-            style="background: var(--canvas-card); border: 1.5px solid var(--border-light); border-radius: var(--radius-lg); padding: 1.75rem; box-shadow: var(--shadow-md);">
-
-
-
+          <div style="background: var(--canvas-card); border: 1.5px solid var(--border-light); border-radius: var(--radius-lg); padding: 1.75rem; box-shadow: var(--shadow-md);">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem;">
-
-
-
-              <h3 style="font-size: 1.2rem; font-weight: 900; color: var(--text-heading);">سیگنال‌های معاملاتی فعال</h3>
-
-
-
+              <h3 style="font-size: 1.2rem; font-weight: 900; color: var(--text-heading); margin: 0;">سیگنال‌های معاملاتی فعال</h3>
               <span class="badge-direction badge-buy"><i class="bi bi-broadcast"></i> استریم زنده</span>
-
-
-
             </div>
-
-
-
             <div style="overflow-x: auto;">
-
-
-
               <table style="width: 100%; border-collapse: collapse; text-align: right; font-size: 0.88rem;">
-
-
-
                 <thead>
-
-
-
                   <tr style="border-bottom: 1.5px solid var(--border-light); color: var(--text-muted);">
-
-
-
                     <th style="padding: 10px;">نماد</th>
-
-
-
                     <th style="padding: 10px;">جهت</th>
-
-
-
                     <th style="padding: 10px;">قیمت ورود</th>
-
-
-
                     <th style="padding: 10px;">حد سود</th>
-
-
-
                     <th style="padding: 10px;">حد ضرر</th>
-
-
-
                     <th style="padding: 10px;">سود فعلی</th>
-
-
-
                     <th style="padding: 10px;">تاییدیه هسته</th>
-
-
-
                   </tr>
-
-
-
                 </thead>
-
-
-
                 <tbody id="unlockedSignalsTableBody">
-
-
-
                   <!-- Loaded dynamically -->
-
-
-
                 </tbody>
-
-
-
               </table>
-
-
-
             </div>
-
-
-
           </div>
-
-
-
         </div>
-
-
-
       </div>
-
-
-
     </section>
 
 

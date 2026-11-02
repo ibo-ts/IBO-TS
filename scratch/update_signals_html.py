@@ -73,3 +73,4 @@ with open('backend/static/signals.html', 'w', encoding='utf-8') as f:
     f.write(content)
 
 print("Successfully updated backend/static/signals.html")
+
