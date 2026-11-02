@@ -36,6 +36,51 @@ def notify_admin_telegram(text: str, reply_markup: Optional[Dict[str, Any]] = No
         return False
 
 
+def send_via_brevo_api(
+    to_email: str,
+    subject: str,
+    plain_text: str,
+    html_text: str,
+    from_name: str = "IBO-TS Quantitative Trading",
+    from_email: str = "auth@ibo-ts.com"
+) -> bool:
+    """Sends outbound transactional email using Brevo REST API with custom domain."""
+    brevo_key = os.getenv("BREVO_API_KEY", "").strip()
+    if not brevo_key:
+        return False
+    try:
+        url = "https://api.brevo.com/v3/smtp/email"
+        payload = {
+            "sender": {"name": from_name, "email": from_email},
+            "to": [{"email": to_email}],
+            "subject": subject,
+            "htmlContent": html_text,
+            "textContent": plain_text
+        }
+        data = json.dumps(payload).encode("utf-8")
+        req = urllib.request.Request(
+            url,
+            data=data,
+            headers={
+                "api-key": brevo_key,
+                "Content-Type": "application/json",
+                "accept": "application/json"
+            }
+        )
+        with urllib.request.urlopen(req, timeout=12) as resp:
+            body = json.loads(resp.read().decode("utf-8"))
+            msg_id = body.get("messageId")
+            print(f"[BREVO EMAIL SUCCESS] Sent to {to_email} | MessageID: {msg_id}")
+            return True
+    except urllib.error.HTTPError as e:
+        err_msg = e.read().decode("utf-8", errors="ignore")
+        print(f"[BREVO HTTP ERROR] Status {e.code}: {err_msg}")
+        return False
+    except Exception as e:
+        print(f"[BREVO EMAIL ERROR] {e}")
+        return False
+
+
 def send_system_email(
     to_email: str,
     subject: str,
@@ -43,7 +88,14 @@ def send_system_email(
     html_text: str,
     from_address: Optional[str] = None
 ) -> bool:
-    """Dispatches transactional email via configured SMTP relay with domain ibo-ts.com."""
+    """Dispatches transactional email via Brevo API or configured SMTP relay with domain ibo-ts.com."""
+    # 1. Primary: Brevo API with custom domain sender
+    if os.getenv("BREVO_API_KEY"):
+        if send_via_brevo_api(to_email, subject, plain_text, html_text, from_email=from_address or "auth@ibo-ts.com"):
+            return True
+
+    # 2. Secondary: SMTP relay
+
     smtp_host = os.getenv("SMTP_HOST", "").strip()
     smtp_port = int(os.getenv("SMTP_PORT", "587"))
     smtp_user = os.getenv("SMTP_USER", "").strip()
