@@ -3861,8 +3861,8 @@
 
 
     // ==================== TELEGRAM BOT / WEBAPP AUTH FLOW ====================
-let tgLoginPollTimer = null;
-let tgLoginSessionToken = null;
+var tgLoginPollTimer = window.tgLoginPollTimer || null;
+var tgLoginSessionToken = window.tgLoginSessionToken || null;
 
 async function startTelegramLoginFlow(btnEl) {
   // 1. If running inside Telegram Mini App, use instant signed initData login:
