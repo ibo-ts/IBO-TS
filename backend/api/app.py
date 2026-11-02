@@ -12,6 +12,7 @@ from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse, FileResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.middleware.cors import CORSMiddleware
+from starlette.middleware.gzip import GZipMiddleware
 
 # Ensure woff/woff2 fonts are served with correct font MIME types
 mimetypes.add_type("font/woff2", ".woff2")
@@ -116,6 +117,9 @@ app.add_middleware(
     allow_methods=["GET", "POST", "PUT", "DELETE", "OPTIONS"],
     allow_headers=["Authorization", "Content-Type", "Accept", "X-Telegram-Init-Data"],
 )
+
+# Fast Gzip Compression (reduces transfer sizes by up to 75% for Iranian mobile/web)
+app.add_middleware(GZipMiddleware, minimum_size=1000)
 
 # Security Headers (CSP, HSTS, X-Frame-Options, Permissions-Policy, etc.)
 add_security_headers(app, csp_report_only=False)
@@ -251,8 +255,17 @@ def _register_static_pages():
 
 _register_static_pages()
 
+class CachedStaticFiles(StaticFiles):
+    """Static file handler that emits persistent caching headers for performance."""
+    async def get_response(self, path: str, scope):
+        response = await super().get_response(path, scope)
+        if response.status_code == 200:
+            response.headers["Cache-Control"] = "public, max-age=2592000, immutable"
+        return response
+
+
 if STATIC_DIR.exists():
-    app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
+    app.mount("/static", CachedStaticFiles(directory=str(STATIC_DIR)), name="static")
 
 
 @app.get("/", include_in_schema=False)
@@ -265,7 +278,7 @@ async def root(request: Request):
                 "supported_exchanges": 18}
     idx = STATIC_DIR / "index.html"
     if idx.exists():
-        return FileResponse(str(idx), media_type="text/html; charset=utf-8")
+        return FileResponse(str(idx), media_type="text/html; charset=utf-8", headers={"Cache-Control": "public, max-age=300, stale-while-revalidate=86400"})
     return {"engine": "IBO-TS", "status": "online"}
 
 

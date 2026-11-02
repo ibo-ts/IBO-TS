@@ -46,7 +46,7 @@
 
 
 
-  body{opacity:0;transition:opacity .15s}
+  body{opacity:1;transition:opacity .15s}
 
 
 
@@ -254,18 +254,6 @@
 
 
 
-  <link rel="preconnect" href="https://cdn.jsdelivr.net">
-
-
-
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-
-
-
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-
-
-
   <link rel="icon" type="image/png" sizes="32x32" href="/static/assets/icons/favicon.png">
 
 
@@ -286,11 +274,16 @@
 
 
 
-  <link rel="stylesheet" href="/static/css/style.css?v=20261101b">
+    <!-- Local Self-Hosted Fonts (Zero Latency & 100% Offline in Iran) -->
+  <link rel="preload" href="/static/assets/fonts/Vazirmatn-Regular.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/static/assets/fonts/Vazirmatn-Bold.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/static/assets/fonts/JetBrainsMono-700.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/static/css/fonts.css?v=20261101c">
+  <link rel="stylesheet" href="/static/css/style.css?v=20261101c">
 
 
 
-  <link rel="stylesheet" href="/static/css/template.css?v=20261101b">
+  <link rel="stylesheet" href="/static/css/template.css?v=20261101c">
 
 
 
@@ -322,7 +315,7 @@
 
 
 
-  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <script src="/static/vendor/telegram-web-app.js?v=20261101c" defer></script>
 
 
 
@@ -438,7 +431,7 @@
 
 
 
-            alt="Binance"><span>Binance</span></div>
+            alt="Binance" loading="lazy" decoding="async"><span>Binance</span></div>
 
 
 
@@ -446,7 +439,7 @@
 
 
 
-            alt="Bybit"><span>Bybit</span></div>
+            alt="Bybit" loading="lazy" decoding="async"><span>Bybit</span></div>
 
 
 
@@ -454,7 +447,7 @@
 
 
 
-            alt="Bitunix"><span>Bitunix</span></div>
+            alt="Bitunix" loading="lazy" decoding="async"><span>Bitunix</span></div>
 
 
 
@@ -462,7 +455,7 @@
 
 
 
-            alt="BingX"><span>BingX</span></div>
+            alt="BingX" loading="lazy" decoding="async"><span>BingX</span></div>
 
 
 
@@ -470,7 +463,7 @@
 
 
 
-            alt="OKX"><span>OKX</span></div>
+            alt="OKX" loading="lazy" decoding="async"><span>OKX</span></div>
 
 
 
@@ -478,7 +471,7 @@
 
 
 
-            alt="Gate.io"><span>Gate.io</span></div>
+            alt="Gate.io" loading="lazy" decoding="async"><span>Gate.io</span></div>
 
 
 
@@ -486,7 +479,7 @@
 
 
 
-            alt="KuCoin"><span>KuCoin</span></div>
+            alt="KuCoin" loading="lazy" decoding="async"><span>KuCoin</span></div>
 
 
 
@@ -494,7 +487,7 @@
 
 
 
-            alt="MEXC"><span>MEXC</span></div>
+            alt="MEXC" loading="lazy" decoding="async"><span>MEXC</span></div>
 
 
 
@@ -502,7 +495,7 @@
 
 
 
-            alt="Bitget"><span>Bitget</span></div>
+            alt="Bitget" loading="lazy" decoding="async"><span>Bitget</span></div>
 
 
 
@@ -510,7 +503,7 @@
 
 
 
-            alt="Nobitex"><span>نوبیتکس</span></div>
+            alt="Nobitex" loading="lazy" decoding="async"><span>نوبیتکس</span></div>
 
 
 
@@ -518,7 +511,7 @@
 
 
 
-            alt="Wallex"><span>والکس</span></div>
+            alt="Wallex" loading="lazy" decoding="async"><span>والکس</span></div>
 
 
 
@@ -526,7 +519,7 @@
 
 
 
-            alt="Tabdeal"><span>تبدیل</span></div>
+            alt="Tabdeal" loading="lazy" decoding="async"><span>تبدیل</span></div>
 
 
 
@@ -534,7 +527,7 @@
 
 
 
-            onerror="this.src='/static/assets/icons/favicon.png'" alt="AbanTether"><span>آبان‌تتر</span>
+            onerror="this.src='/static/assets/icons/favicon.png'" alt="AbanTether" loading="lazy" decoding="async"><span>آبان‌تتر</span>
 
 
 
@@ -546,7 +539,7 @@
 
 
 
-            alt="Ramzinex"><span>رمزینکس</span></div>
+            alt="Ramzinex" loading="lazy" decoding="async"><span>رمزینکس</span></div>
 
 
 
@@ -554,7 +547,7 @@
 
 
 
-            alt="Bitpin"><span>بیت‌پین</span></div>
+            alt="Bitpin" loading="lazy" decoding="async"><span>بیت‌پین</span></div>
 
 
 
@@ -562,7 +555,7 @@
 
 
 
-            alt="Sarmayex"><span>سرمایکس</span></div>
+            alt="Sarmayex" loading="lazy" decoding="async"><span>سرمایکس</span></div>
 
 
 
@@ -570,7 +563,7 @@
 
 
 
-            onerror="this.src='/static/assets/icons/favicon.png'" alt="Exir"><span>اکسیر</span></div>
+            onerror="this.src='/static/assets/icons/favicon.png'" alt="Exir" loading="lazy" decoding="async"><span>اکسیر</span></div>
 
 
 
@@ -578,7 +571,7 @@
 
 
 
-            onerror="this.src='/static/assets/icons/favicon.png'" alt="Ompfinex"><span>اوام‌پی فینکس</span>
+            onerror="this.src='/static/assets/icons/favicon.png'" alt="Ompfinex" loading="lazy" decoding="async"><span>اوام‌پی فینکس</span>
 
 
 
@@ -594,7 +587,7 @@
 
 
 
-        <div class="marquee-item"><img src="/static/assets/symbols/btc.png" width="24" height="24" alt="BTC"><span
+        <div class="marquee-item"><img src="/static/assets/symbols/btc.png" width="24" height="24" alt="BTC" loading="lazy" decoding="async"><span
 
 
 
@@ -602,7 +595,7 @@
 
 
 
-        <div class="marquee-item"><img src="/static/assets/symbols/eth.png" width="24" height="24" alt="ETH"><span
+        <div class="marquee-item"><img src="/static/assets/symbols/eth.png" width="24" height="24" alt="ETH" loading="lazy" decoding="async"><span
 
 
 
@@ -610,7 +603,7 @@
 
 
 
-        <div class="marquee-item"><img src="/static/assets/symbols/sol.png" width="24" height="24" alt="SOL"><span
+        <div class="marquee-item"><img src="/static/assets/symbols/sol.png" width="24" height="24" alt="SOL" loading="lazy" decoding="async"><span
 
 
 
@@ -618,7 +611,7 @@
 
 
 
-        <div class="marquee-item"><img src="/static/assets/symbols/bnb.png" width="24" height="24" alt="BNB"><span
+        <div class="marquee-item"><img src="/static/assets/symbols/bnb.png" width="24" height="24" alt="BNB" loading="lazy" decoding="async"><span
 
 
 
@@ -626,7 +619,7 @@
 
 
 
-        <div class="marquee-item"><img src="/static/assets/symbols/xrp.png" width="24" height="24" alt="XRP"><span
+        <div class="marquee-item"><img src="/static/assets/symbols/xrp.png" width="24" height="24" alt="XRP" loading="lazy" decoding="async"><span
 
 
 
@@ -634,7 +627,7 @@
 
 
 
-        <div class="marquee-item"><img src="/static/assets/symbols/doge.png" width="24" height="24" alt="DOGE"><span
+        <div class="marquee-item"><img src="/static/assets/symbols/doge.png" width="24" height="24" alt="DOGE" loading="lazy" decoding="async"><span
 
 
 
@@ -642,7 +635,7 @@
 
 
 
-        <div class="marquee-item"><img src="/static/assets/symbols/ton.png" width="24" height="24" alt="TON"><span
+        <div class="marquee-item"><img src="/static/assets/symbols/ton.png" width="24" height="24" alt="TON" loading="lazy" decoding="async"><span
 
 
 
@@ -650,7 +643,7 @@
 
 
 
-        <div class="marquee-item"><img src="/static/assets/symbols/ada.png" width="24" height="24" alt="ADA"><span
+        <div class="marquee-item"><img src="/static/assets/symbols/ada.png" width="24" height="24" alt="ADA" loading="lazy" decoding="async"><span
 
 
 
@@ -2542,7 +2535,7 @@
 
 
 
-              <img id="profileAvatarImg" alt="تصویر پروفایل" hidden>
+              <img id="profileAvatarImg" alt="تصویر پروفایل" hidden loading="lazy" decoding="async">
 
 
 
@@ -3835,7 +3828,7 @@
 
 
 
-  <script src="/static/js/template.js?v=20261101b"></script>
+  <script src="/static/js/template.js?v=20261101c"></script>
 
 
 
@@ -3997,11 +3990,11 @@ window.handleTelegramLoginManual = startTelegramLoginFlow;
 
 
 
-  <script src="/static/js/purchase.js?v=20261101b"></script>
+  <script src="/static/js/purchase.js?v=20261101c"></script>
 
 
 
-  <script src="/static/js/app.js?v=20261101b"></script>
+  <script src="/static/js/app.js?v=20261101c"></script>
 
 
 

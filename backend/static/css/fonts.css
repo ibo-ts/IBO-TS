@@ -1,0 +1,112 @@
+/* ==========================================================================
+   IBO-TS Local Self-Hosted Fonts (Zero External CDN Dependency)
+   Optimized for high-speed delivery inside Iran & globally
+   ========================================================================== */
+
+/* Vazirmatn Persian Font (Local WOFF2) */
+@font-face {
+  font-family: 'Vazirmatn';
+  font-style: normal;
+  font-weight: 300;
+  font-display: swap;
+  src: url('/static/assets/fonts/Vazirmatn-Regular.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Vazirmatn';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/static/assets/fonts/Vazirmatn-Regular.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Vazirmatn';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('/static/assets/fonts/Vazirmatn-Medium.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Vazirmatn';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('/static/assets/fonts/Vazirmatn-SemiBold.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Vazirmatn';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('/static/assets/fonts/Vazirmatn-Bold.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Vazirmatn';
+  font-style: normal;
+  font-weight: 800;
+  font-display: swap;
+  src: url('/static/assets/fonts/Vazirmatn-ExtraBold.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Vazirmatn';
+  font-style: normal;
+  font-weight: 900;
+  font-display: swap;
+  src: url('/static/assets/fonts/Vazirmatn-Black.woff2') format('woff2');
+}
+
+/* JetBrains Mono Latin & Numeric Font (Local WOFF2) */
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/static/assets/fonts/JetBrainsMono-400.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('/static/assets/fonts/JetBrainsMono-400.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('/static/assets/fonts/JetBrainsMono-600.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('/static/assets/fonts/JetBrainsMono-700.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-weight: 800;
+  font-display: swap;
+  src: url('/static/assets/fonts/JetBrainsMono-800.woff2') format('woff2');
+}
+
+/* Local Bootstrap Icons */
+@font-face {
+  font-family: 'bootstrap-icons';
+  font-style: normal;
+  font-weight: normal;
+  font-display: swap;
+  src: url('/static/vendor/bootstrap-icons/fonts/bootstrap-icons.woff2') format('woff2'),
+       url('/static/vendor/bootstrap-icons/fonts/bootstrap-icons.woff') format('woff');
+}

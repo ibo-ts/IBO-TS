@@ -9,7 +9,7 @@
   html{background-color:#0B0E14}
   html[data-theme="light"],html[data-theme="light"] body{background-color:#FFFFFF!important;color:#334155}
   html[data-theme="dark"],html[data-theme="dark"] body{background-color:#0B0E14!important;color:#CBD5E1}
-  body{opacity:0;transition:opacity .15s}
+  body{opacity:1;transition:opacity .15s}
   body.ready{opacity:1}
 </style>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
@@ -25,13 +25,15 @@
   <meta property="og:url" content="https://ibo-ts.com/performance">
   <meta property="og:image" content="https://ibo-ts.com/static/assets/ibots_logo_transparent.png">
   <meta name="twitter:card" content="summary">
-  <link rel="preconnect" href="https://cdn.jsdelivr.net">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="icon" type="image/png" href="/static/assets/icons/favicon.png">
   <link rel="stylesheet" href="/static/vendor/bootstrap-icons/bootstrap-icons.min.css">
-  <link rel="stylesheet" href="/static/css/style.css?v=20261101b">
-  <link rel="stylesheet" href="/static/css/template.css?v=20261101b">
+    <!-- Local Self-Hosted Fonts (Zero Latency & 100% Offline in Iran) -->
+  <link rel="preload" href="/static/assets/fonts/Vazirmatn-Regular.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/static/assets/fonts/Vazirmatn-Bold.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/static/assets/fonts/JetBrainsMono-700.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/static/css/fonts.css?v=20261101c">
+  <link rel="stylesheet" href="/static/css/style.css?v=20261101c">
+  <link rel="stylesheet" href="/static/css/template.css?v=20261101c">
   <script src="/static/vendor/chart.umd.min.js"></script>
   <style>
     /* Unified Modern Timeframe Filter Buttons */
@@ -557,7 +559,7 @@
 </section>
 
 </main>
-<script src="/static/js/template.js?v=20261101b"></script>
+<script src="/static/js/template.js?v=20261101c"></script>
 <script>
 // ==================== IBO-TS REAL BACKEND QUANTITATIVE PERFORMANCE ENGINE ====================
 let chartInstances = {};
