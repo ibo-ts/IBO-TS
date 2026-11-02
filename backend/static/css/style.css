@@ -883,6 +883,22 @@ body {
 
   position: relative;
 
+  width: 100%;
+
+  direction: ltr !important;
+
+  user-select: none;
+
+  -webkit-user-select: none;
+
+}
+
+[data-theme="dark"] .marquee-bar {
+
+  background: #0B0E14 !important;
+
+  border-bottom-color: #202A3E !important;
+
 }
 
 
@@ -893,19 +909,39 @@ body {
 
   align-items: center;
 
-  gap: 2.5rem;
-
   width: max-content;
 
-  animation: infiniteScroll 38s linear infinite;
+  will-change: transform;
+
+  animation: infiniteScroll 42s linear infinite;
 
 }
 
 
 
-.marquee-track:hover {
+@media (hover: hover) and (pointer: fine) {
 
-  animation-play-state: paused;
+  .marquee-track:hover {
+
+    animation-play-state: paused;
+
+  }
+
+}
+
+
+
+.marquee-group {
+
+  display: flex;
+
+  align-items: center;
+
+  gap: 2rem;
+
+  padding-right: 2rem;
+
+  flex-shrink: 0;
 
 }
 
@@ -915,7 +951,7 @@ body {
 
   0% { transform: translateX(0); }
 
-  100% { transform: translateX(50%); }
+  100% { transform: translateX(-50%); }
 
 }
 
@@ -5039,13 +5075,25 @@ button, a.btn, .btn, input[type="submit"], .google-signin-btn {
 
 @media (prefers-reduced-motion: reduce) {
 
-  *, *::before, *::after {
+  *:not(.marquee-track):not(.marquee-group):not(.pulse-dot),
+
+  *:not(.marquee-track):not(.marquee-group):not(.pulse-dot)::before,
+
+  *:not(.marquee-track):not(.marquee-group):not(.pulse-dot)::after {
 
     animation-duration: 0.01ms !important;
 
     animation-iteration-count: 1 !important;
 
     transition-duration: 0.01ms !important;
+
+  }
+
+  .marquee-track {
+
+    animation-duration: 80s !important;
+
+    animation-iteration-count: infinite !important;
 
   }
 
