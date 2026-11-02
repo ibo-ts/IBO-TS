@@ -39,6 +39,17 @@ async def send_support_inquiry(
     await db.commit()
     await db.refresh(msg)
 
+    import asyncio
+    from core.email_service import dispatch_support_inquiry
+    asyncio.create_task(asyncio.to_thread(
+        dispatch_support_inquiry,
+        msg.sender_email,
+        msg.sender_name or "کاربر سامانه",
+        msg.subject,
+        msg.message,
+        msg.id
+    ))
+
     return {
         "status": "success",
         "message": "پیام شما با موفقیت برای تیم پشتیبانی support@ibo-ts.com ارسال شد. کارشناسان ما به زودی از طریق ایمیل پاسخ خواهند داد.",
