@@ -105,6 +105,19 @@ async def update_trading_settings(
     db: AsyncSession = Depends(get_db)
 ):
     """Updates capital allocation (1% to 100%), exchange choice, and bot status."""
+    if req.bot_enabled and current_user.role != "admin":
+        if not getattr(_sub, "has_bot_addon", False):
+            raise HTTPException(
+                status_code=403,
+                detail={
+                    "error": "BOT_ADDON_REQUIRED",
+                    "has_subscription": True,
+                    "has_bot_addon": False,
+                    "addon_price_usdt": 15,
+                    "message": "شما اشتراک سیگنال‌ها را دارید و می‌توانید سیگنال‌ها را از تمامی بسترها دریافت فرمایید (هزینه اشتراک پرداخت شده است). اما جهت اتصال API Key و Secret Key صرافی و اجرای ترید خودکار توسط ربات، نیاز به فعال‌سازی افزونه ربات به مبلغ ۱۵ تتر دارید."
+                }
+            )
+
     stmt = select(UserTradingSettings).where(
         UserTradingSettings.user_id == current_user.id,
         UserTradingSettings.exchange_id == req.exchange_id
@@ -156,6 +169,19 @@ async def toggle_bot_state(
     db: AsyncSession = Depends(get_db)
 ):
     """Starts or stops the automated trader bot for the user's exchange."""
+    if req.bot_enabled and current_user.role != "admin":
+        if not getattr(_sub, "has_bot_addon", False):
+            raise HTTPException(
+                status_code=403,
+                detail={
+                    "error": "BOT_ADDON_REQUIRED",
+                    "has_subscription": True,
+                    "has_bot_addon": False,
+                    "addon_price_usdt": 15,
+                    "message": "شما اشتراک سیگنال‌ها را دارید و می‌توانید سیگنال‌ها را از تمامی بسترها دریافت فرمایید (هزینه اشتراک پرداخت شده است). اما جهت اتصال API Key و Secret Key صرافی و اجرای ترید خودکار توسط ربات، نیاز به فعال‌سازی افزونه ربات به مبلغ ۱۵ تتر دارید."
+                }
+            )
+
     stmt = select(UserTradingSettings).where(
         UserTradingSettings.user_id == current_user.id,
         UserTradingSettings.exchange_id == req.exchange_id

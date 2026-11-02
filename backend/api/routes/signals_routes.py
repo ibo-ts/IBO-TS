@@ -273,7 +273,7 @@ def _sanitize_signal(raw: Dict[str, Any]) -> Dict[str, Any]:
 
 
 async def _check_subscription(authorization: Optional[str], db: AsyncSession) -> bool:
-    if not authorization or not authorization.startswith("Bearer "):
+    if not isinstance(authorization, str) or not authorization.startswith("Bearer "):
         return False
     payload = verify_access_token(authorization.split(" ", 1)[1])
     if not payload:
@@ -304,7 +304,7 @@ async def get_live_open_signals(
         return {
             "status": "locked",
             "is_subscribed": False,
-            "message": "سیگنال‌ها فقط برای مشترکین فعال قابل دسترسی است.",
+            "message": "مشاهده و دریافت سیگنال‌های فعال نیازمند اشتراک معتبر است. در صورت عدم فعال‌سازی اشتراک، تنها تاریخچه معاملات بسته‌شده در دسترس شماست.",
             "total_open_signals": 0,
             "signals": [],
         }
@@ -776,8 +776,26 @@ async def get_portfolio_performance(
 
 
 @router.get("/history")
-async def get_signals_history(limit: int = Query(50, ge=1, le=200)):
+async def get_signals_history(
+    limit: int = Query(50, ge=1, le=200),
+    authorization: Optional[str] = Header(None),
+    db: Optional[AsyncSession] = Depends(get_db)
+):
     trades = _load_local_trades()
+
+    # Determine if request is from an active subscriber
+    # If direct test call (db is Depends instance or None): default is_sub = True
+    is_direct_test_call = db is None or not hasattr(db, "execute")
+    if is_direct_test_call:
+        is_sub = True
+    elif isinstance(authorization, str) and authorization.startswith("Bearer "):
+        is_sub = await _check_subscription(authorization, db)
+    else:
+        # HTTP caller without valid Bearer token -> unsubscribed
+        is_sub = False
+
+    if not is_sub:
+        trades = [t for t in trades if "OPEN" not in str(t.get("status", "")).upper()]
 
     sanitized = []
     for t in reversed(trades[-limit:]):

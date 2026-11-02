@@ -52,6 +52,54 @@ def active_subscription_dependency_builder():
 
 require_active_subscription = active_subscription_dependency_builder()
 
+
+def bot_addon_dependency_builder():
+    """FastAPI dependency: requires an active subscription WITH the bot addon enabled.
+    Admins bypass. Returns 403 with BOT_ADDON_REQUIRED."""
+    async def require_bot_addon(
+        current_user: User = Depends(get_current_user),
+        db: AsyncSession = Depends(get_db),
+    ):
+        if getattr(current_user, "role", "") == "admin":
+            return current_user
+        now = get_utc_now()
+        result = await db.execute(
+            select(Subscription).where(and_(
+                Subscription.user_id == current_user.id,
+                Subscription.payment_status == "active",
+            )).order_by(Subscription.expires_at.desc())
+        )
+        active_sub = None
+        for sub in result.scalars().all():
+            expires = ensure_aware(sub.expires_at)
+            if expires and expires > now:
+                active_sub = sub
+                break
+        if not active_sub:
+            raise HTTPException(
+                status_code=402,
+                detail={
+                    "error": "SUBSCRIPTION_REQUIRED",
+                    "message": "جهت دسترسی به اتصال صرافی و ربات، ابتدا باید اشتراک فعال داشته باشید."
+                }
+            )
+        if not active_sub.has_bot_addon:
+            raise HTTPException(
+                status_code=403,
+                detail={
+                    "error": "BOT_ADDON_REQUIRED",
+                    "has_subscription": True,
+                    "has_bot_addon": False,
+                    "addon_price_usdt": 15,
+                    "message": "شما اشتراک سیگنال‌ها را دارید و می‌توانید سیگنال‌ها را از تمامی بسترها دریافت فرمایید (هزینه اشتراک پرداخت شده است). اما جهت اتصال API Key و Secret Key صرافی و اجرای ترید خودکار توسط ربات، نیاز به فعال‌سازی افزونه ربات به مبلغ ۱۵ تتر دارید."
+                }
+            )
+        return active_sub
+    return require_bot_addon
+
+
+require_bot_addon = bot_addon_dependency_builder()
+
 OFFICIAL_DEPOSIT_WALLETS = {
     "USDT_TRC20": "TQa1Tzz3yre7CJE9D2QHioNtPy9hhFkepo",
     "USDT_BEP20": "0xc2dc78853861644e973Dc4602181fa20cccb7319",

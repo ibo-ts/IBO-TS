@@ -118,12 +118,12 @@
   <link rel="preload" href="/static/assets/fonts/Vazirmatn-Regular.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/static/assets/fonts/Vazirmatn-Bold.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/static/assets/fonts/JetBrainsMono-700.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/static/css/fonts.css?v=20261101d">
-  <link rel="stylesheet" href="/static/css/style.css?v=20261101d">
+  <link rel="stylesheet" href="/static/css/fonts.css?v=20261101e">
+  <link rel="stylesheet" href="/static/css/style.css?v=20261101e">
 
 
 
-  <link rel="stylesheet" href="/static/css/template.css?v=20261101d">
+  <link rel="stylesheet" href="/static/css/template.css?v=20261101e">
 
 
 
@@ -1039,7 +1039,7 @@
 
 
 
-<script src="/static/js/template.js?v=20261101d"></script>
+<script src="/static/js/template.js?v=20261101e"></script>
 
 
 
@@ -1257,17 +1257,28 @@
 
   function renderBlurredPreview() {
 
-
-
     const tbody = document.getElementById('liveSignalsTbody');
-
-
 
     const overlay = document.getElementById('signalsLockOverlay');
 
-
-
-    if (overlay) overlay.style.display = 'flex';
+    if (overlay) {
+      overlay.style.display = 'flex';
+      const loginBtn = overlay.querySelector('a[href="/#login"]');
+      const pricingBtn = overlay.querySelector('a[href="/pricing"]');
+      if (token) {
+        if (loginBtn) loginBtn.style.display = 'none';
+        if (pricingBtn) {
+          pricingBtn.className = 'btn btn-emerald btn-lg';
+          pricingBtn.innerHTML = '<i class="bi bi-gem"></i> خرید و فعال‌سازی اشتراک';
+        }
+        const h3 = overlay.querySelector('h3');
+        if (h3) h3.textContent = 'سیگنال‌های معاملاتی فعال مختص مشترکین است';
+        const p = overlay.querySelector('p');
+        if (p) p.textContent = 'شما وارد حساب کاربری خود شده‌اید؛ اما مشاهده و دریافت سیگنال‌های فعال و باز نیازمند اشتراک معتبر است. کاربران عادی تنها می‌توانند تاریخچه معاملات بسته‌شده را بررسی نمایند.';
+      } else {
+        if (loginBtn) loginBtn.style.display = 'inline-flex';
+      }
+    }
 
 
 
@@ -1461,11 +1472,12 @@
 
     .then(function(d) {
 
-
-
       const overlay = document.getElementById('signalsLockOverlay');
 
-
+      if (d && (d.status === 'locked' || d.is_subscribed === false)) {
+        renderBlurredPreview();
+        return;
+      }
 
       if (overlay) overlay.style.display = 'none';
 

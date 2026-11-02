@@ -50,10 +50,10 @@
   <link rel="preload" href="/static/assets/fonts/Vazirmatn-Regular.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/static/assets/fonts/Vazirmatn-Bold.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/static/assets/fonts/JetBrainsMono-700.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/static/css/fonts.css?v=20261101d">
-  <link rel="stylesheet" href="/static/css/style.css?v=20261101d">
+  <link rel="stylesheet" href="/static/css/fonts.css?v=20261101e">
+  <link rel="stylesheet" href="/static/css/style.css?v=20261101e">
 
-  <link rel="stylesheet" href="/static/css/template.css?v=20261101d">
+  <link rel="stylesheet" href="/static/css/template.css?v=20261101e">
 
   <style>
 
@@ -148,6 +148,13 @@
     .auth-gate{display:none;text-align:center;padding:3rem 1rem;background:var(--canvas-card);border:1.5px solid var(--border-light);border-radius:20px;margin:2rem auto;max-width:640px}
 
     .auth-gate i{font-size:2.2rem;color:var(--brand-indigo)}
+    .settings-addon-alert{border-radius:16px;padding:1.1rem 1.3rem;margin-bottom:1.25rem;display:flex;align-items:flex-start;gap:1rem;border:1.5px solid transparent;transition:all .25s ease}
+    .settings-addon-alert.alert-bot-needed{background:rgba(245,158,11,.09);border-color:rgba(245,158,11,.4)}
+    .settings-addon-alert.alert-no-sub{background:rgba(239,68,68,.08);border-color:rgba(239,68,68,.35)}
+    .addon-modal-backdrop{position:fixed;inset:0;background:rgba(11,14,20,.85);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);z-index:10000;display:flex;align-items:center;justify-content:center;padding:1rem;opacity:0;pointer-events:none;transition:opacity .25s ease}
+    .addon-modal-backdrop.show{opacity:1;pointer-events:auto}
+    .addon-modal-box{background:var(--canvas-card,#1E293B);border:1.5px solid var(--border-light,#334155);border-radius:20px;max-width:520px;width:100%;padding:1.8rem;box-shadow:0 25px 60px rgba(0,0,0,.45);transform:translateY(20px) scale(.96);transition:transform .25s cubic-bezier(.16,1,.3,1);text-align:center}
+    .addon-modal-backdrop.show .addon-modal-box{transform:translateY(0) scale(1)}
 
   </style>
 
@@ -184,6 +191,20 @@
     <div id="settingsContent" class="settings-grid" style="display:none">
 
       <div>
+
+        <!-- Subscription & Bot Addon Status Notice -->
+        <div id="subNoticeBanner" class="settings-addon-alert" style="display:none">
+          <i id="subNoticeIcon" class="bi bi-robot" style="font-size:1.6rem;color:#F59E0B;flex-shrink:0;margin-top:2px"></i>
+          <div style="flex:1">
+            <h3 id="subNoticeTitle" style="font-size:.98rem;font-weight:900;color:var(--text-heading);margin:0 0 .35rem">اشتراک سیگنال فعال است — نیازمند فعال‌سازی افزونه ربات</h3>
+            <p id="subNoticeDesc" style="font-size:.85rem;color:var(--text-body);margin:0 0 .75rem;line-height:1.85">
+              شما اشتراک سیگنال‌ها را دارید و می‌توانید سیگنال‌ها را از تمامی بسترها دریافت فرمایید [چون هزینه اشتراک پرداخت شده است]. اما برای اتصال API Key و Secret Key صرافی و اجرای ترید خودکار توسط ربات، باید افزونه ربات را به مبلغ <b>۱۵ تتر</b> فعال نمایید.
+            </p>
+            <a id="subNoticeBtn" href="/pricing" class="btn btn-primary btn-sm" style="display:inline-flex;align-items:center;gap:.4rem">
+              <i class="bi bi-robot"></i> خرید و فعال‌سازی افزونه ربات [۱۵ تتر]
+            </a>
+          </div>
+        </div>
 
         <section class="settings-card" id="exchangeCard">
 
@@ -554,9 +575,30 @@
 
 
 
+  <!-- Modal Popup for Bot Addon / Subscription Requirement -->
+  <div id="botAddonModal" class="addon-modal-backdrop" onclick="if(event.target===this)closeAddonModal()">
+    <div class="addon-modal-box" role="dialog" aria-modal="true">
+      <div style="width:64px;height:64px;border-radius:50%;background:rgba(245,158,11,.14);color:#F59E0B;display:inline-flex;align-items:center;justify-content:center;font-size:2rem;margin:0 auto 1rem">
+        <i id="modalIcon" class="bi bi-robot"></i>
+      </div>
+      <h3 id="modalTitle" style="font-size:1.15rem;font-weight:900;color:var(--text-heading);margin:0 0 .65rem">نیازمند فعال‌سازی افزونه ربات معامله‌گر خودکار</h3>
+      <p id="modalDesc" style="font-size:.88rem;color:var(--text-body);line-height:1.9;margin:0 0 1.35rem">
+        شما اشتراک سیگنال‌ها را دارید و می‌توانید سیگنال‌ها را از تمامی بسترها دریافت فرمایید [چون هزینه اشتراک پرداخت شده است]. اما برای اتصال API Key و Secret Key صرافی و اجرای ترید خودکار توسط ربات، باید افزونه ربات را به مبلغ <b>۱۵ تتر</b> فعال نمایید.
+      </p>
+      <div style="display:flex;gap:.75rem;justify-content:center;flex-wrap:wrap">
+        <a id="modalCtaBtn" href="/pricing" class="btn btn-primary" style="padding:.65rem 1.4rem">
+          <i class="bi bi-gem"></i> خرید و فعال‌سازی افزونه ربات [۱۵ تتر]
+        </a>
+        <button type="button" class="btn btn-outline" onclick="closeAddonModal()" style="padding:.65rem 1.2rem">
+          متوجه شدم
+        </button>
+      </div>
+    </div>
+  </div>
+
   <div class="settings-toast" id="settingsToast"></div>
 
-  <script src="/static/js/template.js?v=20261101d"></script>
+  <script src="/static/js/template.js?v=20261101e"></script>
 
   <script>
 
@@ -577,6 +619,21 @@
     function isIranian(id) { return IRANIAN.indexOf((id || '').toLowerCase()) !== -1; }
 
     function fmt(n, d) { return (n === null || n === undefined || isNaN(n)) ? '—' : Number(n).toFixed(d === undefined ? 2 : d); }
+
+    function showAddonModal(title, desc, ctaHref, ctaText, iconClass) {
+      if (title) $('modalTitle').textContent = title;
+      if (desc) $('modalDesc').innerHTML = desc;
+      if (ctaHref) $('modalCtaBtn').href = ctaHref;
+      if (ctaText) $('modalCtaBtn').innerHTML = '<i class="bi bi-gem"></i> ' + ctaText;
+      if (iconClass) $('modalIcon').className = 'bi ' + iconClass;
+      $('botAddonModal').classList.add('show');
+    }
+
+    function closeAddonModal() {
+      $('botAddonModal').classList.remove('show');
+    }
+    window.showAddonModal = showAddonModal;
+    window.closeAddonModal = closeAddonModal;
 
 
 
@@ -723,37 +780,53 @@
 
 
       try {
-
         var s = await api('/api/v1/subscriptions/current');
-
         var sub = s.subscription || null;
-
         state.sub = sub;
+        var banner = $('subNoticeBanner');
+        var bannerTitle = $('subNoticeTitle');
+        var bannerDesc = $('subNoticeDesc');
+        var bannerBtn = $('subNoticeBtn');
+        var bannerIcon = $('subNoticeIcon');
 
         if (sub && sub.payment_status === 'active') {
-
           $('subStatus').textContent = 'فعال';
-
           $('subPlan').textContent = sub.plan_title || sub.plan_code || '—';
-
           var daysLeft = (sub.countdown && sub.countdown.days !== undefined) ? sub.countdown.days : '—';
-
           $('subDays').textContent = daysLeft + ' روز';
 
-          $('subBot').textContent = sub.has_bot_addon ? 'فعال' : 'غیرفعال';
-
+          if (sub.has_bot_addon) {
+            $('subBot').innerHTML = '<span style="color:#047857;font-weight:800;">فعال</span>';
+            if (banner) banner.style.display = 'none';
+          } else {
+            $('subBot').innerHTML = '<span style="color:#D97706;font-weight:800;">غیرفعال [نیازمند افزونه ربات]</span>';
+            if (banner) {
+              banner.className = 'settings-addon-alert alert-bot-needed';
+              banner.style.display = 'flex';
+              bannerIcon.className = 'bi bi-robot';
+              bannerIcon.style.color = '#F59E0B';
+              bannerTitle.textContent = 'اشتراک سیگنال شما فعال است — نیاز به فعال‌سازی افزونه ربات';
+              bannerDesc.innerHTML = 'شما اشتراک سیگنال‌ها را دارید و می‌توانید سیگنال‌ها را از تمامی بسترها دریافت فرمایید [چون هزینه اشتراک پرداخت شده است]. اما برای اتصال API Key و Secret Key صرافی و اجرای ترید خودکار توسط ربات، باید افزونه ربات را به مبلغ <b>۱۵ تتر</b> فعال نمایید.';
+              bannerBtn.href = '/pricing';
+              bannerBtn.innerHTML = '<i class="bi bi-robot"></i> خرید و فعال‌سازی افزونه ربات [۱۵ تتر]';
+            }
+          }
         } else {
-
           $('subStatus').textContent = 'غیرفعال';
-
           $('subPlan').textContent = '—';
-
           $('subDays').textContent = '—';
-
-          $('subBot').textContent = '—';
-
+          $('subBot').innerHTML = '<span style="color:#94A3B8;font-weight:700;">غیرفعال</span>';
+          if (banner) {
+            banner.className = 'settings-addon-alert alert-no-sub';
+            banner.style.display = 'flex';
+            bannerIcon.className = 'bi bi-lock-fill';
+            bannerIcon.style.color = '#EF4444';
+            bannerTitle.textContent = 'اتصال صرافی نیازمند اشتراک فعال و افزونه ربات است';
+            bannerDesc.innerHTML = 'برای اتصال کلیدهای صرافی و استفاده از ربات تریدر الگوریتمی خودکار، ابتدا باید اشتراک فعال به همراه افزونه ربات تهیه فرمایید.';
+            bannerBtn.href = '/pricing';
+            bannerBtn.innerHTML = '<i class="bi bi-gem"></i> مشاهده پلن‌ها و خرید اشتراک';
+          }
         }
-
       } catch (e) { $('subStatus').textContent = 'نامشخص'; }
 
     }
@@ -832,7 +905,27 @@
 
 
 
-    async function testConnectionOnly() {
+        async function testConnectionOnly() {
+      if (!state.sub || state.sub.payment_status !== 'active') {
+        showAddonModal(
+          'نیازمند اشتراک فعال',
+          'برای اتصال کلیدهای صرافی و آزمایش دسترسی، داشتن اشتراک فعال در سامانه الزامی است.',
+          '/pricing',
+          'مشاهده پلن‌ها و خرید اشتراک',
+          'bi-lock-fill'
+        );
+        return;
+      }
+      if (!state.sub.has_bot_addon) {
+        showAddonModal(
+          'نیازمند فعال‌سازی افزونه ربات',
+          'شما اشتراک سیگنال‌ها را دارید و می‌توانید سیگنال‌ها را از تمامی بسترها دریافت فرمایید [چون هزینه اشتراک پرداخت شده است]. اما برای اتصال API Key و Secret Key صرافی و اجرای ترید خودکار توسط ربات، باید افزونه ربات را به مبلغ <b>۱۵ تتر</b> فعال نمایید.',
+          '/pricing',
+          'خرید و فعال‌سازی افزونه ربات [۱۵ تتر]',
+          'bi-robot'
+        );
+        return;
+      }
 
       var id = $('exchangeSelect').value;
 
@@ -875,6 +968,11 @@
         $('exchangeStatusText').textContent = 'وضعیت: آزمایش ناموفق — ' + e.message;
 
         toast('آزمایش اتصال ناموفق: ' + e.message, 'err');
+        if (e.message && (e.message.indexOf('BOT_ADDON_REQUIRED') !== -1 || e.message.indexOf('افزونه ربات') !== -1)) {
+          showAddonModal('نیازمند فعال‌سازی افزونه ربات', 'شما اشتراک سیگنال‌ها را دارید و می‌توانید سیگنال‌ها را از تمامی بسترها دریافت فرمایید [چون هزینه اشتراک پرداخت شده است]. اما برای اتصال API Key و Secret Key صرافی و اجرای ترید خودکار توسط ربات، باید افزونه ربات را به مبلغ <b>۱۵ تتر</b> فعال نمایید.', '/pricing', 'خرید و فعال‌سازی افزونه ربات [۱۵ تتر]', 'bi-robot');
+        } else if (e.message && (e.message.indexOf('SUBSCRIPTION_REQUIRED') !== -1 || e.message.indexOf('اشتراک فعال') !== -1)) {
+          showAddonModal('نیازمند اشتراک فعال', 'برای اتصال کلیدهای صرافی و فعال‌سازی ربات، تهیه اشتراک فعال در سامانه الزامی است.', '/pricing', 'مشاهده پلن‌ها و خرید اشتراک', 'bi-lock-fill');
+        }
 
       } finally { $('testBtn').disabled = false; }
 
@@ -882,7 +980,27 @@
 
 
 
-    async function testAndSave() {
+        async function testAndSave() {
+      if (!state.sub || state.sub.payment_status !== 'active') {
+        showAddonModal(
+          'نیازمند اشتراک فعال',
+          'برای اتصال کلیدهای صرافی و آزمایش دسترسی، داشتن اشتراک فعال در سامانه الزامی است.',
+          '/pricing',
+          'مشاهده پلن‌ها و خرید اشتراک',
+          'bi-lock-fill'
+        );
+        return;
+      }
+      if (!state.sub.has_bot_addon) {
+        showAddonModal(
+          'نیازمند فعال‌سازی افزونه ربات',
+          'شما اشتراک سیگنال‌ها را دارید و می‌توانید سیگنال‌ها را از تمامی بسترها دریافت فرمایید [چون هزینه اشتراک پرداخت شده است]. اما برای اتصال API Key و Secret Key صرافی و اجرای ترید خودکار توسط ربات، باید افزونه ربات را به مبلغ <b>۱۵ تتر</b> فعال نمایید.',
+          '/pricing',
+          'خرید و فعال‌سازی افزونه ربات [۱۵ تتر]',
+          'bi-robot'
+        );
+        return;
+      }
 
       var id = $('exchangeSelect').value;
 
@@ -955,6 +1073,11 @@
         $('exchangeStatusText').textContent = 'وضعیت: خطا — ' + e.message;
 
         toast('آزمایش/ذخیره ناموفق: ' + e.message, 'err');
+        if (e.message && (e.message.indexOf('BOT_ADDON_REQUIRED') !== -1 || e.message.indexOf('افزونه ربات') !== -1)) {
+          showAddonModal('نیازمند فعال‌سازی افزونه ربات', 'شما اشتراک سیگنال‌ها را دارید و می‌توانید سیگنال‌ها را از تمامی بسترها دریافت فرمایید [چون هزینه اشتراک پرداخت شده است]. اما برای اتصال API Key و Secret Key صرافی و اجرای ترید خودکار توسط ربات، باید افزونه ربات را به مبلغ <b>۱۵ تتر</b> فعال نمایید.', '/pricing', 'خرید و فعال‌سازی افزونه ربات [۱۵ تتر]', 'bi-robot');
+        } else if (e.message && (e.message.indexOf('SUBSCRIPTION_REQUIRED') !== -1 || e.message.indexOf('اشتراک فعال') !== -1)) {
+          showAddonModal('نیازمند اشتراک فعال', 'برای اتصال کلیدهای صرافی و فعال‌سازی ربات، تهیه اشتراک فعال در سامانه الزامی است.', '/pricing', 'مشاهده پلن‌ها و خرید اشتراک', 'bi-lock-fill');
+        }
 
       } finally { btn.disabled = false; }
 
@@ -962,7 +1085,29 @@
 
 
 
-    async function toggleBot(start) {
+        async function toggleBot(start) {
+      if (start) {
+        if (!state.sub || state.sub.payment_status !== 'active') {
+          showAddonModal(
+            'نیازمند اشتراک فعال',
+            'برای فعال‌سازی و اجرای ربات معامله‌گر، داشتن اشتراک فعال در سامانه الزامی است.',
+            '/pricing',
+            'مشاهده پلن‌ها و خرید اشتراک',
+            'bi-lock-fill'
+          );
+          return;
+        }
+        if (!state.sub.has_bot_addon) {
+          showAddonModal(
+            'نیازمند فعال‌سازی افزونه ربات',
+            'شما اشتراک سیگنال‌ها را دارید و می‌توانید سیگنال‌ها را از تمامی بسترها دریافت فرمایید [چون هزینه اشتراک پرداخت شده است]. اما برای اتصال API Key و Secret Key صرافی و اجرای ترید خودکار توسط ربات، باید افزونه ربات را به مبلغ <b>۱۵ تتر</b> فعال نمایید.',
+            '/pricing',
+            'خرید و فعال‌سازی افزونه ربات [۱۵ تتر]',
+            'bi-robot'
+          );
+          return;
+        }
+      }
 
       var id = $('exchangeSelect').value;
 
@@ -1075,6 +1220,11 @@
         $('botStateNote').textContent = 'وضعیت ربات: خطا — ' + e.message;
 
         toast('شروع ربات ناموفق: ' + e.message, 'err');
+        if (e.message && (e.message.indexOf('BOT_ADDON_REQUIRED') !== -1 || e.message.indexOf('افزونه ربات') !== -1)) {
+          showAddonModal('نیازمند فعال‌سازی افزونه ربات', 'شما اشتراک سیگنال‌ها را دارید و می‌توانید سیگنال‌ها را از تمامی بسترها دریافت فرمایید [چون هزینه اشتراک پرداخت شده است]. اما برای اتصال API Key و Secret Key صرافی و اجرای ترید خودکار توسط ربات، باید افزونه ربات را به مبلغ <b>۱۵ تتر</b> فعال نمایید.', '/pricing', 'خرید و فعال‌سازی افزونه ربات [۱۵ تتر]', 'bi-robot');
+        } else if (e.message && (e.message.indexOf('SUBSCRIPTION_REQUIRED') !== -1 || e.message.indexOf('اشتراک فعال') !== -1)) {
+          showAddonModal('نیازمند اشتراک فعال', 'برای اتصال کلیدهای صرافی و فعال‌سازی ربات، تهیه اشتراک فعال در سامانه الزامی است.', '/pricing', 'مشاهده پلن‌ها و خرید اشتراک', 'bi-lock-fill');
+        }
 
       }
 

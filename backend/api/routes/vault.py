@@ -12,7 +12,7 @@ from core.vault.models import User
 from core.exceptions import ExchangeError
 from exchanges.registry import create_exchange_instance
 from api.routes.auth_routes import get_current_user
-from api.routes.subscription_routes import require_active_subscription
+from api.routes.subscription_routes import require_active_subscription, require_bot_addon
 
 router = APIRouter(prefix="/api/v1/vault", tags=["Multi-Tenant Credential Vault"])
 
@@ -68,7 +68,7 @@ async def sync_user_profile(
 async def save_exchange_credentials(
     req: SaveCredentialRequest = Body(...),
     current_user: User = Depends(get_current_user),
-    _sub_ok = Depends(require_active_subscription),   # FIXED: auth required
+    _sub_ok = Depends(require_bot_addon),   # Bot addon required for connecting exchange API keys
     db: AsyncSession = Depends(get_db)
 ):
     try:
@@ -126,7 +126,7 @@ async def verify_exchange_credentials(
     exchange_id: str = Path(...),
     label: str = Query("Primary"),
     current_user: User = Depends(get_current_user),
-    _sub_ok = Depends(require_active_subscription),   # FIXED: auth required
+    _sub_ok = Depends(require_bot_addon),   # Bot addon required to verify exchange credentials
     db: AsyncSession = Depends(get_db)
 ):
     try:
@@ -146,7 +146,7 @@ async def verify_exchange_credentials(
 async def get_vault_exchange_balance(
     req: VaultBalanceRequest = Body(...),
     current_user: User = Depends(get_current_user),
-    _sub_ok = Depends(require_active_subscription),
+    _sub_ok = Depends(require_bot_addon),   # Bot addon required to read live exchange balance
     db: AsyncSession = Depends(get_db)
 ):
     """Fetches real-time asset balance in USDT for user's configured exchange."""

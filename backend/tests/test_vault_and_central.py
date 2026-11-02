@@ -13,6 +13,8 @@ client = TestClient(app)
 
 TEST_USER_ID = "usr_test_google_101"
 ADMIN_USER_ID = "usr_test_admin_001"
+NO_BOT_USER_ID = "usr_test_no_bot_102"
+NO_SUB_USER_ID = "usr_test_no_sub_103"
 
 
 @pytest.fixture(scope="module", autouse=True)
@@ -51,22 +53,69 @@ def setup_database():
                 )
                 await session.commit()
 
+            no_bot = await session.get(User, NO_BOT_USER_ID)
+            if not no_bot:
+                session.add(
+                    User(
+                        id=NO_BOT_USER_ID,
+                        email="nobot102@ibo-ts.test",
+                        auth_provider="email_manual",
+                        full_name="No Bot Trader",
+                        is_active=True,
+                    )
+                )
+                await session.commit()
+
+            no_sub = await session.get(User, NO_SUB_USER_ID)
+            if not no_sub:
+                session.add(
+                    User(
+                        id=NO_SUB_USER_ID,
+                        email="nosub103@ibo-ts.test",
+                        auth_provider="email_manual",
+                        full_name="No Sub Trader",
+                        is_active=True,
+                    )
+                )
+                await session.commit()
+
+            now = get_utc_now()
             result = await session.execute(
                 select(Subscription).where(Subscription.user_id == TEST_USER_ID)
             )
-            if not result.scalars().first():
-                now = get_utc_now()
+            sub_test = result.scalars().first()
+            if not sub_test:
                 session.add(
                     Subscription(
                         user_id=TEST_USER_ID,
                         plan_code="1m",
                         plan_title="Test Plan",
+                        has_bot_addon=True,
                         payment_status="active",
                         starts_at=now,
                         expires_at=now + timedelta(days=30),
                     )
                 )
-                await session.commit()
+            else:
+                sub_test.has_bot_addon = True
+
+            result_nb = await session.execute(
+                select(Subscription).where(Subscription.user_id == NO_BOT_USER_ID)
+            )
+            if not result_nb.scalars().first():
+                session.add(
+                    Subscription(
+                        user_id=NO_BOT_USER_ID,
+                        plan_code="1m",
+                        plan_title="No Bot Plan",
+                        has_bot_addon=False,
+                        payment_status="active",
+                        starts_at=now,
+                        expires_at=now + timedelta(days=30),
+                    )
+                )
+
+            await session.commit()
 
     asyncio.run(_seed())
 
@@ -199,6 +248,74 @@ def test_vault_balance_endpoint():
         headers=_auth_headers()
     )
     assert resp_with_auth.status_code in (400, 500)
+
+
+def test_vault_requires_bot_addon_when_addon_false():
+    """Verify that users with active subscription but WITHOUT bot addon cannot connect exchange keys (403 BOT_ADDON_REQUIRED)."""
+    # 1. User with subscription but no bot addon -> 403
+    resp_no_bot = client.post(
+        "/api/v1/vault/credentials",
+        json={
+            "exchange_id": "binance",
+            "api_key": "some_binance_api_key",
+            "secret_key": "some_binance_secret_key",
+            "label": "Primary"
+        },
+        headers=_auth_headers(NO_BOT_USER_ID, "nobot102@ibo-ts.test")
+    )
+    assert resp_no_bot.status_code == 403
+    data = resp_no_bot.json()
+    assert data["detail"]["error"] == "BOT_ADDON_REQUIRED"
+    assert "افزونه ربات" in data["detail"]["message"]
+
+    # 2. User without subscription -> 402
+    resp_no_sub = client.post(
+        "/api/v1/vault/credentials",
+        json={
+            "exchange_id": "binance",
+            "api_key": "some_binance_api_key",
+            "secret_key": "some_binance_secret_key",
+            "label": "Primary"
+        },
+        headers=_auth_headers(NO_SUB_USER_ID, "nosub103@ibo-ts.test")
+    )
+    assert resp_no_sub.status_code == 402
+    assert resp_no_sub.json()["detail"]["error"] == "SUBSCRIPTION_REQUIRED"
+
+
+def test_signals_live_locked_without_subscription():
+    """Verify that unsubscribed users receive locked status and empty signals on /api/v1/signals/live."""
+    # With auth token but no active subscription
+    resp = client.get(
+        "/api/v1/signals/live",
+        headers=_auth_headers(NO_SUB_USER_ID, "nosub103@ibo-ts.test")
+    )
+    assert resp.status_code == 200
+    data = resp.json()
+    assert data["status"] == "locked"
+    assert data["is_subscribed"] is False
+    assert data["signals"] == []
+    assert "مشاهده و دریافت سیگنال‌های فعال" in data["message"]
+
+    # Without token
+    resp_anon = client.get("/api/v1/signals/live")
+    assert resp_anon.status_code == 200
+    assert resp_anon.json()["status"] == "locked"
+    assert resp_anon.json()["is_subscribed"] is False
+    assert resp_anon.json()["signals"] == []
+
+
+def test_signals_history_contains_only_closed_trades():
+    """Verify that /api/v1/signals/history strictly contains closed trades and no open positions."""
+    resp = client.get("/api/v1/signals/history?limit=100")
+    assert resp.status_code == 200
+    data = resp.json()
+    assert data["status"] == "success"
+    history = data.get("history", [])
+    for trade in history:
+        assert "OPEN" not in str(trade.get("status", "")).upper()
+        assert "در جریان" not in str(trade.get("outcome", ""))
+
 
 
 def test_websocket_central_events():
