@@ -24,7 +24,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from core.vault.database import get_db
-from core.vault.models import User, EmailOtp, TelegramLink, get_utc_now, ensure_aware
+from core.vault.models import User, EmailOtp, TelegramLink, TelegramLoginSession, get_utc_now, ensure_aware
 from core.auth_utils import (
     hash_password, verify_password, create_access_token,
     verify_access_token, generate_otp_code, send_verification_email
@@ -408,32 +408,9 @@ def _verify_widget_payload(data: dict) -> Optional[dict]:
         return None
 
 
-@router.post("/telegram", response_model=AuthResponse)
-async def telegram_sso_login(req: TelegramAuthRequest, db: AsyncSession = Depends(get_db)):
-    """Login with Telegram (Web Login Widget payload or Mini App initData).
-
-    First use auto-provisions a platform account bound to the Telegram id and a
-    TelegramLink; later logins resolve through the existing link first (so a
-    link-code binding created in the dashboard wins over the auto-provisioned
-    account). role always resolves from the target account, never attacker input.
-    """
-    from api.routes.telegram_routes import BOT_TOKEN, verify_init_data
-
-    if not BOT_TOKEN:
-        raise HTTPException(status_code=503,
-                            detail="ورود با تلگرام در حال حاضر در دسترس نیست.")
-
-    if req.init_data:
-        tg = verify_init_data(req.init_data, max_age_sec=3600)
-        if not tg or not tg.get("id"):
-            raise HTTPException(status_code=401,
-                                detail="اطلاعات ورود تلگرام نامعتبر یا منقضی شده است.")
-    else:
-        tg = _verify_widget_payload(req.model_dump())
-        if not tg:
-            raise HTTPException(status_code=401,
-                                detail="امضای تلگرام نامعتبر است. دوباره تلاش کنید.")
-
+async def provision_or_login_telegram_user(db: AsyncSession, tg: dict) -> tuple:
+    """Provisions or updates a user from verified Telegram data, binds TelegramLink,
+    sends welcome notification, and returns (user, token, photo_url)."""
     tg_id = str(tg.get("id") or "")
     if not tg_id.isdigit():
         raise HTTPException(status_code=401, detail="شناسه تلگرام نامعتبر است.")
@@ -465,7 +442,7 @@ async def telegram_sso_login(req: TelegramAuthRequest, db: AsyncSession = Depend
                     password_hash=None, is_verified=True, is_active=True, role="user")
         db.add(user)
     elif user.auth_provider == "telegram_login":
-        user.full_name = full_name   # auto-managed names follow the TG profile
+        user.full_name = full_name
 
     if link is None:
         db.add(TelegramLink(user_id=user.id, chat_id=tg_id,
@@ -480,7 +457,6 @@ async def telegram_sso_login(req: TelegramAuthRequest, db: AsyncSession = Depend
     try:
         await db.commit()
     except IntegrityError:
-        # parallel first-time login: adopt the winner's rows and bind the link
         await db.rollback()
         user = (await db.execute(
             select(User).where(User.id == f"tg_{tg_id}"))).scalar_one_or_none()
@@ -499,7 +475,7 @@ async def telegram_sso_login(req: TelegramAuthRequest, db: AsyncSession = Depend
             try:
                 await db.commit()
             except IntegrityError:
-                await db.rollback()   # another request bound it — fine
+                await db.rollback()
 
     try:
         import asyncio
@@ -525,6 +501,82 @@ async def telegram_sso_login(req: TelegramAuthRequest, db: AsyncSession = Depend
         pass
 
     token = create_access_token(user.id, user.email, role=user.role or "user")
+    return user, token, photo_url
+
+
+@router.post("/telegram/request-session")
+async def request_telegram_login_session(db: AsyncSession = Depends(get_db)):
+    """Creates a short-lived login session for web/app Telegram bot deep-link authentication."""
+    from api.routes.telegram_routes import BOT_TOKEN, BOT_USERNAME
+    if not BOT_TOKEN:
+        raise HTTPException(status_code=503, detail="ورود با تلگرام در حال حاضر در دسترس نیست.")
+    bot_name = (BOT_USERNAME or "IBOTradingSignalsBot").replace("@", "")
+    sess_token = "tg_sess_" + secrets.token_urlsafe(16)
+    expires_at = get_utc_now() + datetime.timedelta(minutes=5)
+    sess = TelegramLoginSession(token=sess_token, expires_at=expires_at, status="pending")
+    db.add(sess)
+    await db.commit()
+    deep_link = f"https://t.me/{bot_name}?start=login_{sess_token}"
+    tg_link = f"tg://resolve?domain={bot_name}&start=login_{sess_token}"
+    return {
+        "status": "success",
+        "token": sess_token,
+        "bot_username": bot_name,
+        "deep_link": deep_link,
+        "tg_link": tg_link
+    }
+
+
+@router.get("/telegram/check-session")
+async def check_telegram_login_session(token: str, db: AsyncSession = Depends(get_db)):
+    """Polls status of a Telegram login session."""
+    if not token:
+        raise HTTPException(status_code=400, detail="توکن الزامی است.")
+    sess = (await db.execute(
+        select(TelegramLoginSession).where(TelegramLoginSession.token == token))).scalar_one_or_none()
+    if not sess:
+        return {"status": "not_found"}
+    if ensure_aware(sess.expires_at) < get_utc_now():
+        sess.status = "expired"
+        await db.commit()
+        return {"status": "expired"}
+    if sess.status == "authenticated" and sess.jwt_token:
+        user = (await db.execute(
+            select(User).where(User.id == sess.user_id))).scalar_one_or_none()
+        return {
+            "status": "authenticated",
+            "token": sess.jwt_token,
+            "user": {
+                "id": user.id if user else sess.user_id,
+                "email": user.email if user else "",
+                "full_name": user.full_name if user else "",
+                "role": user.role if user else "user"
+            }
+        }
+    return {"status": "pending"}
+
+
+@router.post("/telegram", response_model=AuthResponse)
+async def telegram_sso_login(req: TelegramAuthRequest, db: AsyncSession = Depends(get_db)):
+    """Login with Telegram (Web Login Widget payload or Mini App initData)."""
+    from api.routes.telegram_routes import BOT_TOKEN, verify_init_data
+
+    if not BOT_TOKEN:
+        raise HTTPException(status_code=503,
+                            detail="ورود با تلگرام در حال حاضر در دسترس نیست.")
+
+    if req.init_data:
+        tg = verify_init_data(req.init_data, max_age_sec=3600)
+        if not tg or not tg.get("id"):
+            raise HTTPException(status_code=401,
+                                detail="اطلاعات ورود تلگرام نامعتبر یا منقضی شده است.")
+    else:
+        tg = _verify_widget_payload(req.model_dump())
+        if not tg:
+            raise HTTPException(status_code=401,
+                                detail="امضای تلگرام نامعتبر است. دوباره تلاش کنید.")
+
+    user, token, photo_url = await provision_or_login_telegram_user(db, tg)
     return AuthResponse(status="success", token=token,
                         user={"id": user.id, "email": user.email,
                               "full_name": user.full_name, "role": user.role,

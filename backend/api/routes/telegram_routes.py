@@ -17,6 +17,7 @@ from pathlib import Path
 from datetime import datetime, timedelta, timezone
 from typing import Any, Dict, Optional
 from urllib.parse import parse_qsl
+import html as _html
 
 import httpx
 from fastapi import APIRouter, Depends, Header, HTTPException, Request, status
@@ -26,7 +27,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from api.routes.auth_routes import User, get_current_user
 from core.vault.database import get_db
 from core.vault.models import (
-    Subscription, TelegramLink, TelegramLinkCode, get_utc_now, ensure_aware,
+    Subscription, TelegramLink, TelegramLinkCode, TelegramLoginSession, get_utc_now, ensure_aware,
 )
 
 router = APIRouter(prefix="/api/v1/telegram", tags=["Telegram"])
@@ -184,6 +185,54 @@ async def _handle_start(db: AsyncSession, msg: Dict[str, Any], payload: str) -> 
         return
     if (msg.get("chat") or {}).get("type") != "private":
         return
+    if payload.startswith("login_"):
+        sess_token = payload[6:].strip()
+        res = await db.execute(
+            select(TelegramLoginSession).where(TelegramLoginSession.token == sess_token)
+        )
+        sess = res.scalar_one_or_none()
+        if not sess or ensure_aware(sess.expires_at) < get_utc_now():
+            await _send(
+                chat_id,
+                "⌛️ نشست ورود منقضی شده است.\nلطفاً در صفحه ورود سایت دوباره دکمه «ورود با حساب تلگرام» را بزنید.",
+                _app_markup(is_subscribed=False)
+            )
+            return
+        if sess.status == "authenticated":
+            await _send(
+                chat_id,
+                "✅ این نشست ورود قبلاً تایید شده است. می‌توانید به سایت یا اپلیکیشن بازگردید.",
+                _app_markup(is_subscribed=False)
+            )
+            return
+
+        from api.routes.auth_routes import provision_or_login_telegram_user
+        user, jwt_token, _ = await provision_or_login_telegram_user(db, tg_user)
+        sess.status = "authenticated"
+        sess.user_id = user.id
+        sess.jwt_token = jwt_token
+        await db.commit()
+
+        sub = await _subscription_status(db, user.id)
+        is_sub = bool(sub.get("active"))
+        safe_name = _html.escape(user.full_name or "کاربر گرامی")
+        await _send(
+            chat_id,
+            f"✅ ورود شما با موفقیت تایید شد!\n\n"
+            f"👋 سلام <b>{safe_name}</b> عزیز، خوش آمدید.\n"
+            "احراز هویت حساب تلگرام شما انجام شد و ارتباط با وبسایت برقرار گردید. اکنون می‌توانید به پنجره مرورگر یا اپلیکیشن بازگردید.",
+            _app_markup(is_subscribed=is_sub)
+        )
+        return
+
+    if payload == "login":
+        await _send(
+            chat_id,
+            "👋 برای ورود به سیستم IBO-TS، لطفاً در صفحه ورود سایت یا اپلیکیشن روی دکمه «ورود با حساب تلگرام» کلیک کنید تا ارتباط امن و مستقیم برقرار شود.",
+            _app_markup(is_subscribed=False)
+        )
+        return
+
     if payload.startswith("link_"):
         code = payload[5:].strip()
         res = await db.execute(select(TelegramLinkCode).where(TelegramLinkCode.code == code))

@@ -3111,6 +3111,130 @@ async function initTelegramLogin() {
 
 
 
+// ==================== TELEGRAM BOT / WEBAPP AUTH FLOW ====================
+let tgLoginPollTimer = null;
+let tgLoginSessionToken = null;
+
+async function startTelegramLoginFlow(btnEl) {
+  // 1. If running inside Telegram Mini App, use instant signed initData login:
+  if (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initData) {
+    if (typeof tryTelegramAutoLogin === 'function') {
+      tryTelegramAutoLogin();
+      return;
+    }
+  }
+
+  // 2. Clear any active poll timer:
+  if (tgLoginPollTimer) {
+    clearInterval(tgLoginPollTimer);
+    tgLoginPollTimer = null;
+  }
+
+  const targetBtn = btnEl || document.getElementById('tgLoginBtnView');
+  const origHtml = targetBtn ? targetBtn.innerHTML : '';
+  if (targetBtn) {
+    targetBtn.disabled = true;
+    targetBtn.style.opacity = '0.75';
+    targetBtn.innerHTML = '<span class="spinner-border spinner-border-sm" style="display:inline-block; width:16px; height:16px; border:2px solid #fff; border-top-color:transparent; border-radius:50%; animation:spin 0.6s linear infinite; margin-left:8px; vertical-align:middle;"></span> <span>در حال اتصال به تلگرام...</span>';
+  }
+
+  try {
+    const res = await fetch('/api/v1/auth/telegram/request-session', { method: 'POST' });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err.detail || 'امکان اتصال به سرور تلگرام وجود ندارد.');
+    }
+    const data = await res.json();
+    tgLoginSessionToken = data.token;
+    const deepLink = data.deep_link;
+    const tgLink = data.tg_link;
+
+    // Detect Android APK or Mobile
+    const ua = navigator.userAgent || '';
+    const isApk = ua.includes('ibots-apk') || ua.includes('Android');
+    if (isApk) {
+      try {
+        window.location.href = tgLink;
+        setTimeout(() => { window.open(deepLink, '_blank'); }, 600);
+      } catch (e) {
+        window.open(deepLink, '_blank');
+      }
+    } else {
+      window.open(deepLink, '_blank');
+    }
+
+    if (typeof showToast === 'function') {
+      showToast('ربات تلگرام باز شد؛ لطفاً دکمه START را بزنید.', 'info');
+    }
+
+    if (targetBtn) {
+      targetBtn.disabled = false;
+      targetBtn.style.opacity = '1';
+      targetBtn.innerHTML = '<svg viewBox="0 0 24 24" class="telegram-icon-svg" aria-hidden="true" style="animation:pulse 1.5s infinite;"><path fill="#FFFFFF" d="m21.9 4.3-3.1 14.7c-.24 1.02-.86 1.27-1.74.79l-4.82-3.55-2.32 2.24c-.26.26-.47.47-.96.47l.34-4.86 8.86-8.01c.38-.34.17-.53-.19-.19l-10.9 6.85-4.65-1.45c-1.01-.32-1.03-1 -.21-1.28l17.49-6.75c.84-.31 1.58.2 1.2.79z"/></svg> <span>منتظر START در تلگرام (کلیک برای باز کردن)</span>';
+      targetBtn.onclick = function() { window.open(deepLink, '_blank'); };
+    }
+
+    // Start polling every 1300ms
+    const startTime = Date.now();
+    tgLoginPollTimer = setInterval(async () => {
+      // 5-minute timeout
+      if (Date.now() - startTime > 300000) {
+        clearInterval(tgLoginPollTimer);
+        tgLoginPollTimer = null;
+        if (targetBtn) {
+          targetBtn.innerHTML = origHtml;
+          targetBtn.onclick = function() { startTelegramLoginFlow(this); };
+        }
+        return;
+      }
+      try {
+        const checkRes = await fetch(`/api/v1/auth/telegram/check-session?token=${encodeURIComponent(tgLoginSessionToken)}`);
+        if (checkRes.ok) {
+          const checkData = await checkRes.json();
+          if (checkData.status === 'authenticated' && checkData.token) {
+            clearInterval(tgLoginPollTimer);
+            tgLoginPollTimer = null;
+            localStorage.setItem('ibots_token', checkData.token);
+            if (typeof state !== 'undefined') {
+              state.token = checkData.token;
+              state.user = checkData.user;
+            }
+            if (typeof closeAuthModal === 'function') closeAuthModal();
+            if (typeof checkAuth === 'function') await checkAuth();
+            if (typeof showToast === 'function') {
+              showToast('ورود با حساب تلگرام با موفقیت انجام شد. خوش آمدید!', 'success');
+            }
+            if (typeof showDashboardView === 'function') showDashboardView();
+          } else if (checkData.status === 'expired') {
+            clearInterval(tgLoginPollTimer);
+            tgLoginPollTimer = null;
+            if (targetBtn) {
+              targetBtn.innerHTML = origHtml;
+              targetBtn.onclick = function() { startTelegramLoginFlow(this); };
+            }
+          }
+        }
+      } catch (e) {
+        // network polling retry
+      }
+    }, 1300);
+
+  } catch (err) {
+    if (targetBtn) {
+      targetBtn.disabled = false;
+      targetBtn.style.opacity = '1';
+      targetBtn.innerHTML = origHtml;
+    }
+    if (typeof showToast === 'function') {
+      showToast(err.message || 'خطا در اتصال به تلگرام.', 'error');
+    }
+  }
+}
+
+window.startTelegramLoginFlow = startTelegramLoginFlow;
+window.handleTelegramLoginManual = startTelegramLoginFlow;
+
+
 window.onTelegramAuth = async function (user) {
 
 

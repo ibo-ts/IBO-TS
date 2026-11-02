@@ -237,3 +237,16 @@ class UserNotificationSettings(Base):
     updated_at = Column(DateTime(timezone=True), default=get_utc_now, onupdate=get_utc_now)
 
     user = relationship("User", backref="notification_settings")
+
+
+class TelegramLoginSession(Base):
+    """Short-lived session for browser/app login via Telegram bot deep-link."""
+    __tablename__ = "telegram_login_sessions"
+
+    token = Column(String(64), primary_key=True)
+    status = Column(String(20), default="pending", index=True)  # pending | authenticated | expired
+    user_id = Column(String(64), ForeignKey("users.id", ondelete="CASCADE"), nullable=True)
+    jwt_token = Column(Text, nullable=True)
+    expires_at = Column(DateTime(timezone=True), nullable=False)
+    created_at = Column(DateTime(timezone=True), default=get_utc_now)
+
