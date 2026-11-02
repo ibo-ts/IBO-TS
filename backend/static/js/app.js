@@ -7405,60 +7405,39 @@ function showDashboardView() {
 
 
 function renderDashboardAccessState() {
-
-
-
   const lockEl = document.getElementById('dashboardLockScreen');
-
-
-
   const unlockedEl = document.getElementById('dashboardUnlockedContent');
-
-
-
-
-
-
 
   const hasSub = state.subscription && state.subscription.payment_status === 'active';
 
-
-
-
-
-
-
   if (!hasSub) {
-
-
-
     if (lockEl) lockEl.style.display = 'block';
-
-
-
     if (unlockedEl) unlockedEl.style.display = 'none';
-
-
-
   } else {
-
-
-
     if (lockEl) lockEl.style.display = 'none';
-
-
-
     if (unlockedEl) unlockedEl.style.display = 'block';
-
-
-
-        fetchSubscribedSignalsFeed();
     updateDashboardMetrics();
   }
 }
 
 async function updateDashboardMetrics() {
   if (!state.token) return;
+
+  // 1. Subscription details
+  if (state.subscription) {
+    const planEl = document.getElementById('dashSubPlanName');
+    if (planEl) planEl.textContent = state.subscription.plan_title || 'اشتراک فعال';
+    const expEl = document.getElementById('dashSubExpiryCountdown');
+    if (expEl) {
+      if (state.subscription.countdown && state.subscription.countdown.formatted) {
+        expEl.textContent = 'باقی‌مانده: ' + state.subscription.countdown.formatted;
+      } else {
+        expEl.textContent = 'فعال';
+      }
+    }
+  }
+
+  // 2. Exchange balance
   try {
     const res = await fetch('/api/v1/vault/balance', {
       method: 'POST',
@@ -7476,162 +7455,28 @@ async function updateDashboardMetrics() {
       }
     }
   } catch(e) {}
+
+  // 3. Active open signals count
+  try {
+    const res = await fetch('/api/v1/signals/live?limit=100', {
+      headers: { 'Authorization': `Bearer ${state.token}` }
+    });
+    if (res.ok) {
+      const d = await res.json();
+      const countEl = document.getElementById('dashActiveSignalsCount');
+      if (countEl) {
+        if (d && d.signals && Array.isArray(d.signals)) {
+          countEl.textContent = d.signals.length;
+        } else {
+          countEl.textContent = '۰';
+        }
+      }
+    }
+  } catch(e) {}
 }
 
-
-
-
-
-
-
-
-let liveFeedRequestSeq = 0;
-
-
-
-
-
-
-
 async function fetchSubscribedSignalsFeed() {
-
-
-
-  if (!state.token) return;
-
-
-
-  const requestSeq = ++liveFeedRequestSeq;
-
-
-
-  try {
-
-
-
-    const res = await fetch('/api/v1/signals/live?limit=15', {
-
-
-
-      headers: { 'Authorization': `Bearer ${state.token}` }
-
-
-
-    });
-
-
-
-    if (res.ok) {
-
-
-
-      const data = await res.json();
-
-
-
-      if (requestSeq !== liveFeedRequestSeq) return;
-      const activeCountEl = document.getElementById('dashActiveSignalsCount');
-      if (activeCountEl) {
-        activeCountEl.textContent = (data.signals || []).length;
-      }
-
-
-
-      const container = document.getElementById('unlockedSignalsTableBody');
-
-      if (container) {
-        if (data.status === 'locked' || data.is_subscribed === false) {
-          container.innerHTML = `<tr><td colspan="7" style="text-align:center; padding: 2.2rem 1rem;">
-            <div style="display:flex; flex-direction:column; align-items:center; gap:0.75rem;">
-              <i class="bi bi-shield-lock-fill" style="font-size:2.4rem; color:var(--brand-indigo);"></i>
-              <strong style="color:var(--text-heading); font-size:1.1rem; font-weight:900;">سیگنال‌های فعال مختص مشترکین است</strong>
-              <p style="color:var(--text-muted); font-size:0.88rem; margin:0; max-width:480px; line-height:1.7;">برای مشاهده و دریافت سیگنال‌های فعال لحظه‌ای، لطفاً اشتراک خود را فعال فرمایید. در بخش عملکرد یا تاریخچه می‌توانید کارنامه معاملات بسته‌شده را بررسی فرمایید.</p>
-              <a href="/pricing" class="btn btn-emerald btn-sm" style="margin-top:0.5rem;"><i class="bi bi-gem"></i> خرید و فعال‌سازی اشتراک</a>
-            </div>
-          </td></tr>`;
-          return;
-        }
-
-        if (!data.signals || !data.signals.length) {
-
-
-
-          container.innerHTML = `<tr><td colspan="7" style="text-align:center; padding: 18px; color: var(--text-muted);">در حال حاضر سیگنال بازی وجود ندارد.</td></tr>`;
-
-
-
-        } else {
-
-
-
-          container.innerHTML = data.signals.map(s => `
-
-
-
-            <tr>
-
-
-
-              <td>${symLogoImg(s.symbol)}<span class="mono font-bold">${safeText(s.symbol)}</span></td>
-
-
-
-              <td><span class="badge-direction ${s.direction === 'BUY' ? 'badge-buy' : 'badge-sell'}">${safeText(s.direction)}</span></td>
-
-
-
-              <td class="mono">${safeText(s.entry_price)}</td>
-
-
-
-              <td class="mono" style="color: var(--profit-emerald);">${safeText(s.tp_price)} (+${safeText(s.tp_pct)}%)</td>
-
-
-
-              <td class="mono" style="color: var(--loss-rose);">${safeText(s.sl_price)} (-${safeText(s.sl_pct)}%)</td>
-
-
-
-              <td class="mono ${s.live_pnl_pct >= 0 ? 'text-emerald' : 'text-rose'}">${s.live_pnl_pct > 0 ? '+' : ''}${safeText(s.live_pnl_pct)}%</td>
-
-
-
-              <td><span style="font-size: 0.75rem; background: var(--canvas-subtle); padding: 2px 8px; border-radius: 4px;">${safeText(s.verification_note)}</span></td>
-
-
-
-            </tr>
-
-
-
-          `).join('');
-
-
-
-        }
-
-
-
-      }
-
-
-
-    }
-
-
-
-  } catch (e) {
-
-
-
-    console.error('Signals fetch error:', e);
-
-
-
-  }
-
-
-
+  return updateDashboardMetrics();
 }
 
 

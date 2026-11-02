@@ -18,12 +18,10 @@ def run_tests():
         )
         page = browser.new_page()
 
-        print("\n--- [TEST 1] Navigation to Download Page from Homepage & Direct Download Link ---", flush=True)
-        # 1. Test via Port 80 (Nginx reverse proxy)
+        print("\n--- [TEST 1] Navigation to Download Page & Direct APK Download ---", flush=True)
         page.goto("http://localhost/")
         page.wait_for_timeout(1000)
 
-        # Click dock download button or footer link
         dl_link = page.locator(".tpl-dock a[href='/download'], .site-footer a[href='/download']").first
         dl_link.scroll_into_view_if_needed()
         dl_link.click()
@@ -36,25 +34,22 @@ def run_tests():
 
         title = page.title()
         print(f"Page Title: {title}", flush=True)
-        assert "دانلود اپلیکیشن" in title, f"Expected download in page title, got {title}"
+        assert "دانلود اپلیکیشن" in title
 
-        # Check APK download button
         apk_btn = page.locator("a[href='/download/ibo-ts-trader.apk']")
-        assert apk_btn.is_visible(), "Direct APK download button should be visible"
+        assert apk_btn.is_visible()
         btn_text = apk_btn.inner_text()
         print(f"APK Button text: {btn_text}", flush=True)
-        assert "(" not in btn_text and ")" not in btn_text, "No parentheses in button text"
+        assert "(" not in btn_text and ")" not in btn_text
 
-        # 2. Test direct download response
         response = page.request.get("http://localhost/download/ibo-ts-trader.apk")
         print(f"APK download HTTP status: {response.status}", flush=True)
-        assert response.status == 200, f"Expected 200, got {response.status}"
+        assert response.status == 200
         content_type = response.headers.get("content-type", "")
-        print(f"APK Content-Type: {content_type}", flush=True)
         assert "application/vnd.android.package-archive" in content_type
         body_bytes = response.body()
         print(f"APK file size: {len(body_bytes)} bytes", flush=True)
-        assert len(body_bytes) > 200000, "APK size should be > 200KB"
+        assert len(body_bytes) > 200000
         print("PASS: Download page & APK download work seamlessly without any redirect to 3001!", flush=True)
 
         print("\n--- [TEST 2] Dashboard View Cleanliness for Active Subscriber ---", flush=True)
@@ -64,30 +59,33 @@ def run_tests():
         page.wait_for_selector("#dashboardSection", state="visible", timeout=10000)
 
         dash = page.locator("#dashboardSection")
-        assert dash.is_visible(), "Dashboard section should be visible"
+        assert dash.is_visible()
 
         # Check that settings clutter is GONE
-        tg_card = page.locator("#dashboardSection #telegramCard")
-        assert tg_card.count() == 0, "telegramCard must NOT exist inside dashboardSection"
-        print("Confirmed: #telegramCard is NOT inside dashboard", flush=True)
+        assert page.locator("#dashboardSection #telegramCard").count() == 0, "telegramCard must NOT exist inside dashboard"
+        assert page.locator("#dashboardSection #capitalPctSlider").count() == 0, "capitalPctSlider must NOT exist inside dashboard"
+        print("Confirmed: Settings clutter is completely removed from dashboard", flush=True)
 
-        slider = page.locator("#dashboardSection #capitalPctSlider")
-        assert slider.count() == 0, "capitalPctSlider must NOT exist inside dashboardSection"
-        print("Confirmed: Trading Settings Slider is NOT inside dashboard", flush=True)
+        # Check that embedded signals table is GONE from dashboard (per user instruction)
+        assert page.locator("#dashboardSection #unlockedSignalsTableBody").count() == 0, "Live signals table must NOT be embedded in dashboard"
+        print("Confirmed: Embedded signals table is GONE from dashboard (signals belong to /signals)", flush=True)
 
         # Wait for subscription load and unlocked content
         page.wait_for_selector("#dashTotalBalance", state="visible", timeout=10000)
 
-        # Check that clean trading overview KPI cards exist
+        # Check KPI cards
         kpi_balance = page.locator("#dashTotalBalance")
-        assert kpi_balance.is_visible(), "Dashboard balance card should be visible"
+        assert kpi_balance.is_visible()
         kpi_signals = page.locator("#dashActiveSignalsCount")
-        assert kpi_signals.is_visible(), "Dashboard active signals count card should be visible"
+        assert kpi_signals.is_visible()
+        kpi_sub = page.locator("#dashSubPlanName")
+        assert kpi_sub.is_visible()
 
-        # Check that settings button is present and links to dedicated /settings page
-        settings_link = page.locator("#dashboardSection a[href='/settings']").first
-        assert settings_link.is_visible(), "Link to /settings must be present in dashboard header"
-        print("PASS: Dashboard is a pure trading workspace with zero settings clutter!", flush=True)
+        # Check Hub navigation cards linking to dedicated pages
+        assert page.locator("#dashboardSection a[href='/signals']").count() >= 1, "Must link to /signals"
+        assert page.locator("#dashboardSection a[href='/performance']").count() >= 1, "Must link to /performance"
+        assert page.locator("#dashboardSection a[href='/settings']").count() >= 1, "Must link to /settings"
+        print("PASS: Dashboard is a pure modular executive hub with zero settings or signal table clutter!", flush=True)
 
         print("\n--- [TEST 3] Dashboard View for Unsubscribed User ---", flush=True)
         page.evaluate(f"localStorage.setItem('ibots_token', '{token_unsub}')")
@@ -95,17 +93,39 @@ def run_tests():
         page.wait_for_selector("#dashboardLockScreen", state="visible", timeout=10000)
 
         lock_screen = page.locator("#dashboardLockScreen")
-        assert lock_screen.is_visible(), "Lock screen should be visible for unsubscribed user"
+        assert lock_screen.is_visible()
 
-        # Verify no 4-step tutorial with settings clutter on lock screen
+        # Verify unlocked content is hidden
+        unlocked_disp = page.evaluate("document.getElementById('dashboardUnlockedContent').style.display")
+        assert unlocked_disp == "none", "Unlocked content must be hidden for unsubscribed user"
+
+        # Verify no 4-step tutorial or settings instructions on lock screen
         lock_text = lock_screen.inner_text()
-        assert "API Key" not in lock_text, "Lock screen should not contain API Key instructions"
-        assert "Secret" not in lock_text, "Lock screen should not contain Secret Key instructions"
-        print("PASS: Unsubscribed user sees a clean lock screen without settings instructions!", flush=True)
+        assert "API Key" not in lock_text
+        assert "Secret" not in lock_text
+        print("PASS: Unsubscribed user sees a clean lock screen with zero settings clutter!", flush=True)
+
+        print("\n--- [TEST 4] Dedicated /signals Page for Unsubscribed User (Gated Access) ---", flush=True)
+        page.goto("http://localhost/signals")
+        page.wait_for_selector("#signalsLockOverlay", state="visible", timeout=10000)
+        overlay = page.locator("#signalsLockOverlay")
+        assert overlay.is_visible(), "Signals lock overlay must be visible for unsubscribed user"
+        print("PASS: Unsubscribed user cannot view live open signals on /signals page!", flush=True)
+
+        print("\n--- [TEST 5] Dedicated /signals Page for Subscribed User (Full Access) ---", flush=True)
+        page.evaluate(f"localStorage.setItem('ibots_token', '{token_withbot}')")
+        page.reload()
+        page.wait_for_timeout(2500)
+        overlay_disp = page.evaluate("document.getElementById('signalsLockOverlay').style.display")
+        assert overlay_disp == "none", "Signals lock overlay must be hidden for subscribed user"
+        open_signals_count = page.locator("#liveSignalsTbody tr").count()
+        print(f"Subscribed user sees {open_signals_count} live signals on /signals page", flush=True)
+        assert open_signals_count > 0, "Subscribed user should see live open signals"
+        print("PASS: Subscribed user has full live stream access on dedicated /signals page!", flush=True)
 
         browser.close()
         print("\n==========================================", flush=True)
-        print(" ALL VERIFICATION TESTS PASSED SUCCESSFULLY! ", flush=True)
+        print(" ALL 5 PLAYWRIGHT SUITE TESTS PASSED 100%! ", flush=True)
         print("==========================================", flush=True)
 
 if __name__ == "__main__":
