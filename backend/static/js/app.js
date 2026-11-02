@@ -3628,25 +3628,21 @@ async function handleRegister(e) {
 
 
     if (res.ok) {
-
-
-
       document.getElementById('otpTargetEmail').innerText = email;
-
-
-
       document.getElementById('otpInputEmail').value = email;
-
-
-
       switchAuthView('otp');
-
-
-
       showToast(data.message, 'success');
-
-
-
+      const devHint = document.getElementById('otpDevHint');
+      if (devHint) {
+        if (data.dev_otp) {
+          devHint.innerHTML = '<div style="background: rgba(245, 158, 11, 0.15); border: 1px solid rgba(245, 158, 11, 0.4); border-radius: 8px; padding: 10px; margin-bottom: 14px; font-size: 0.85rem; color: #fbbf24; text-align: center;"><i class="bi bi-info-circle"></i> سرور ایمیل SMTP تنظیم نشده است. کد تایید تستی شما: <strong style="font-size: 1.15rem; letter-spacing: 2px; color: #fff;">' + data.dev_otp + '</strong></div>';
+          devHint.style.display = 'block';
+          fillOtpInput(data.dev_otp);
+        } else {
+          devHint.innerHTML = '';
+          devHint.style.display = 'none';
+        }
+      }
     } else {
 
 
@@ -3784,45 +3780,31 @@ async function handleEmailLogin(e) {
 
 
     if (res.ok && data.token) {
-
-
-
       localStorage.setItem('ibots_token', data.token);
-
-
-
       state.token = data.token;
-
-
-
       state.user = data.user;
-
-
-
       closeAuthModal();
-
-
-
       checkAuth();
-
-
-
       showToast('ورود با موفقیت انجام شد.', 'success');
-
-
-
       showDashboardView();
-
-
-
+    } else if (res.ok && data.status === 'pending_verification') {
+      document.getElementById('otpTargetEmail').innerText = (data.user && data.user.email) || email;
+      document.getElementById('otpInputEmail').value = (data.user && data.user.email) || email;
+      switchAuthView('otp');
+      showToast(data.message || 'حساب کاربری نیازمند تایید است.', 'info');
+      const devHint = document.getElementById('otpDevHint');
+      if (devHint) {
+        if (data.dev_otp) {
+          devHint.innerHTML = '<div style="background: rgba(245, 158, 11, 0.15); border: 1px solid rgba(245, 158, 11, 0.4); border-radius: 8px; padding: 10px; margin-bottom: 14px; font-size: 0.85rem; color: #fbbf24; text-align: center;"><i class="bi bi-info-circle"></i> سرور ایمیل SMTP تنظیم نشده است. کد تایید تستی شما: <strong style="font-size: 1.15rem; letter-spacing: 2px; color: #fff;">' + data.dev_otp + '</strong></div>';
+          devHint.style.display = 'block';
+          fillOtpInput(data.dev_otp);
+        } else {
+          devHint.innerHTML = '';
+          devHint.style.display = 'none';
+        }
+      }
     } else {
-
-
-
       showToast(data.detail || 'ایمیل یا کلمه عبور نادرست است.', 'error');
-
-
-
     }
 
 
@@ -3952,29 +3934,46 @@ async function handleVerifyOtp(e) {
 
 
     } else {
-
-
-
       showToast(data.detail || 'کد تایید نامعتبر یا منقضی شده است.', 'error');
-
-
-
     }
-
-
-
   } catch (err) {
-
-
-
     showToast('خطای ارتباط با سرور', 'error');
-
-
-
   }
+}
 
-
-
+async function handleResendOtp() {
+  const email = (document.getElementById('otpInputEmail').value || document.getElementById('otpTargetEmail').innerText || '').trim();
+  if (!email) {
+    showToast('ایمیل معتبری برای ارسال مجدد کد یافت نشد.', 'error');
+    return;
+  }
+  showToast('در حال درخواست کد تایید جدید...', 'info');
+  try {
+    const res = await fetch('/api/v1/auth/resend-otp', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: email })
+    });
+    const data = await res.json();
+    if (res.ok) {
+      showToast(data.message, 'success');
+      const devHint = document.getElementById('otpDevHint');
+      if (devHint) {
+        if (data.dev_otp) {
+          devHint.innerHTML = '<div style="background: rgba(245, 158, 11, 0.15); border: 1px solid rgba(245, 158, 11, 0.4); border-radius: 8px; padding: 10px; margin-bottom: 14px; font-size: 0.85rem; color: #fbbf24; text-align: center;"><i class="bi bi-info-circle"></i> سرور ایمیل SMTP تنظیم نشده است. کد تایید تستی شما: <strong style="font-size: 1.15rem; letter-spacing: 2px; color: #fff;">' + data.dev_otp + '</strong></div>';
+          devHint.style.display = 'block';
+          fillOtpInput(data.dev_otp);
+        } else {
+          devHint.innerHTML = '';
+          devHint.style.display = 'none';
+        }
+      }
+    } else {
+      showToast(data.detail || 'خطا در ارسال مجدد کد تایید', 'error');
+    }
+  } catch (err) {
+    showToast('خطای ارتباط با سرور در ارسال مجدد کد', 'error');
+  }
 }
 
 

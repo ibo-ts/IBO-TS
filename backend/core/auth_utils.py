@@ -207,8 +207,8 @@ def send_verification_email(to_email: str, code: str, full_name: str = "") -> bo
             print(f"[SMTP ERROR] {e}")
             return False
 
-    print(f"[DEV] Email OTP for {to_email}: {code}")
-    return True
+    print(f"[DEV] Email OTP for {to_email}: {code} (SMTP unconfigured or failed)")
+    return False
 
 
 def send_support_reply_email(to_email: str, subject: str, reply_text: str) -> bool:

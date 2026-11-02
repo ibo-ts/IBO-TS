@@ -3710,11 +3710,7 @@
 
           </div>
 
-
-
-
-
-
+          <div id="otpDevHint" style="display: none;"></div>
 
           <form id="otpVerifyForm" onsubmit="handleVerifyOtp(event)">
 
@@ -3780,10 +3776,7 @@
 
 
 
-            کدی دریافت نکردید؟ <a href="#register" onclick="event.preventDefault();switchAuthView('register')"
-
-
-
+            کدی دریافت نکردید؟ <a href="#" onclick="event.preventDefault();handleResendOtp()"
               style="color: var(--brand-indigo); font-weight: 800;">ارسال مجدد کد</a>
 
 

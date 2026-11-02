@@ -72,11 +72,16 @@ class GoogleVerifyTokenRequest(BaseModel):
     credential: str
 
 
+class ResendOtpRequest(BaseModel):
+    email: str
+
+
 class AuthResponse(BaseModel):
     status: str
     token: Optional[str] = None
     user: Optional[dict] = None
     message: str
+    dev_otp: Optional[str] = None
 
 
 async def get_current_user(
@@ -611,9 +616,15 @@ async def register_manual_email(req: RegisterRequest, db: AsyncSession = Depends
                    expires_at=get_utc_now() + datetime.timedelta(minutes=15))
     db.add(otp)
     await db.commit()
-    await asyncio.to_thread(send_verification_email, clean_email, code, req.full_name or "")
+    sent = await asyncio.to_thread(send_verification_email, clean_email, code, req.full_name or "")
+    if sent:
+        msg = f"کد تایید به {clean_email} ارسال شد."
+        dev_code = None
+    else:
+        msg = f"کد تایید تستی: {code} (تنظیمات سرور SMTP در فایل .env تعریف نشده است)"
+        dev_code = code
 
-    return AuthResponse(status="pending_verification", message=f"کد تایید به {clean_email} ارسال شد.")
+    return AuthResponse(status="pending_verification", message=msg, dev_otp=dev_code)
 
 
 @router.post("/verify-otp", response_model=AuthResponse)
@@ -647,6 +658,33 @@ async def verify_email_otp(req: VerifyOtpRequest, db: AsyncSession = Depends(get
                         user={"id": user.id, "email": user.email, "full_name": user.full_name,
                               "role": user.role},
                         message="حساب کاربری تایید و فعال شد.")
+
+
+@router.post("/resend-otp", response_model=AuthResponse)
+async def resend_email_otp(req: ResendOtpRequest, db: AsyncSession = Depends(get_db)):
+    clean_email = req.email.lower().strip()
+    result = await db.execute(select(User).where(User.email == clean_email))
+    user = result.scalar_one_or_none()
+    if not user:
+        raise HTTPException(status_code=404, detail="کاربری با این ایمیل یافت نشد.")
+    if user.is_verified:
+        raise HTTPException(status_code=400, detail="این حساب قبلاً تایید شده است. لطفاً وارد شوید.")
+
+    code = generate_otp_code()
+    await db.execute(delete(EmailOtp).where(EmailOtp.email == clean_email))
+    otp = EmailOtp(email=clean_email, code=code, is_verified=False,
+                   expires_at=get_utc_now() + datetime.timedelta(minutes=15))
+    db.add(otp)
+    await db.commit()
+    sent = await asyncio.to_thread(send_verification_email, clean_email, code, user.full_name or "")
+    if sent:
+        msg = f"کد تایید جدید به {clean_email} ارسال شد."
+        dev_code = None
+    else:
+        msg = f"کد تایید جدید تستی: {code} (تنظیمات سرور SMTP در فایل .env تعریف نشده است)"
+        dev_code = code
+
+    return AuthResponse(status="pending_verification", message=msg, dev_otp=dev_code)
 
 
 @router.post("/login", response_model=AuthResponse)
@@ -684,10 +722,17 @@ async def login_manual_email(req: LoginRequest, db: AsyncSession = Depends(get_d
                        expires_at=get_utc_now() + datetime.timedelta(minutes=15))
         db.add(otp)
         await db.commit()
-        await asyncio.to_thread(send_verification_email, clean_email, code, user.full_name or "")
+        sent = await asyncio.to_thread(send_verification_email, clean_email, code, user.full_name or "")
+        if sent:
+            msg = "حساب تایید نشده است. کد جدید ارسال شد."
+            dev_code = None
+        else:
+            msg = f"حساب تایید نشده است. کد تایید تستی: {code} (تنظیمات سرور SMTP تعریف نشده است)"
+            dev_code = code
         return AuthResponse(status="pending_verification",
                             user={"email": clean_email},
-                            message="حساب تایید نشده است. کد جدید ارسال شد.")
+                            message=msg,
+                            dev_otp=dev_code)
 
     token = create_access_token(user.id, user.email, role=user.role or "user")
     return AuthResponse(status="success", token=token,
