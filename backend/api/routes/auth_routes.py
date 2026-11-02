@@ -504,14 +504,23 @@ async def telegram_sso_login(req: TelegramAuthRequest, db: AsyncSession = Depend
     try:
         import asyncio
         import html as _html
-        from api.routes.telegram_routes import _send, _app_markup
+        from api.routes.telegram_routes import _send, _app_markup, _subscription_status
         safe_name = _html.escape(user.full_name or "کاربر گرامی")
-        welcome_msg = (
-            f"👋 سلام <b>{safe_name}</b> عزیز، خوش آمدید!\n\n"
-            "✅ احراز هویت حساب شما در <b>IBO-TS</b> با موفقیت انجام شد.\n"
-            "برای دسترسی سریع به مینی‌اپ و عضویت در کانال رسمی سیگنال‌ها از گزینه‌های زیر استفاده فرمایید:"
-        )
-        asyncio.create_task(_send(tg_id, welcome_msg, _app_markup()))
+        sub = await _subscription_status(db, user.id)
+        is_sub = bool(sub.get("active"))
+        if is_sub:
+            welcome_msg = (
+                f"👋 سلام <b>{safe_name}</b> عزیز، خوش آمدید!\n\n"
+                "✅ احراز هویت حساب شما در <b>IBO-TS</b> با موفقیت انجام شد.\n"
+                "💎 اشتراک VIP شما فعال است؛ برای عضویت در کانال خصوصی سیگنال‌ها از دکمه زیر استفاده فرمایید:"
+            )
+        else:
+            welcome_msg = (
+                f"👋 سلام <b>{safe_name}</b> عزیز، خوش آمدید!\n\n"
+                "✅ ورود شما به سامانه <b>IBO-TS</b> با موفقیت انجام شد.\n"
+                "🔒 کانال سیگنال‌ها کاملاً خصوصی بوده و پس از فعال‌سازی اشتراک VIP در دسترس قرار می‌گیرد."
+            )
+        asyncio.create_task(_send(tg_id, welcome_msg, _app_markup(is_subscribed=is_sub)))
     except Exception:
         pass
 

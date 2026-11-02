@@ -50,9 +50,9 @@
 
   <link rel="stylesheet" href="/static/vendor/bootstrap-icons/bootstrap-icons.min.css">
 
-  <link rel="stylesheet" href="/static/css/style.css?v=20261031ad">
+  <link rel="stylesheet" href="/static/css/style.css?v=20261101a">
 
-  <link rel="stylesheet" href="/static/css/template.css?v=20261031ad">
+  <link rel="stylesheet" href="/static/css/template.css?v=20261101a">
 
   <style>
 
@@ -383,6 +383,135 @@
           </div>
 
         </section>
+        <section class="settings-card" id="notificationsCard" style="margin-top:1.15rem">
+          <span class="section-tag tag-quant"><i class="bi bi-broadcast-pin"></i> پیام‌رسانی هوشمند و سیگنال‌های VIP</span>
+          <h2><i class="bi bi-bell-fill" style="color:var(--brand-indigo)"></i> تنظیمات اطلاع‌رسانی و ارسال سیگنال‌ها</h2>
+          <p class="sub">شخصی‌سازی نحوه دریافت سیگنال‌های زنده الگوریتمی، هشدارهای آنی و دسترسی به کانال خصوصی تلگرام.</p>
+
+          <!-- VIP Telegram Private Channel Section -->
+          <div style="background:var(--canvas-subtle);border:1.5px solid var(--border-light);border-radius:14px;padding:1.1rem;margin-bottom:1.15rem;">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:.75rem;margin-bottom:.65rem;flex-wrap:wrap;">
+              <div style="display:flex;align-items:center;gap:.55rem;">
+                <i class="bi bi-telegram" style="color:#229ED9;font-size:1.35rem;"></i>
+                <strong style="color:var(--text-heading);font-size:.95rem;">کانال اختصاصی VIP تلگرام</strong>
+              </div>
+              <span id="tgChannelBadge" class="indicator"><span class="dot"></span><span id="tgChannelBadgeText">در حال بررسی...</span></span>
+            </div>
+
+            <!-- Shown only for active subscribers -->
+            <div id="tgChannelSubscribedBox" style="display:none;">
+              <p style="font-size:.82rem;color:var(--text-body);line-height:1.8;margin:0 0 .75rem;">
+                اشتراک VIP شما فعال است. سیگنال‌های بلادرنگ با لوگوی رسمی رمزارزها مستقیماً به این کانال خصوصی ارسال می‌شوند:
+              </p>
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:1rem;margin-bottom:.85rem;padding:.65rem .85rem;background:var(--canvas-card);border:1px solid var(--border-light);border-radius:10px;">
+                <div>
+                  <div style="font-weight:800;font-size:.85rem;color:var(--text-heading);">ارسال سیگنال به کانال تلگرام</div>
+                  <div style="font-size:.75rem;color:var(--text-muted);">خاموش/روشن کردن دریافت سیگنال‌های کانال تلگرام</div>
+                </div>
+                <label class="addon-toggle-switch">
+                  <input type="checkbox" id="tgChannelToggle" checked onchange="saveNotificationSettings(false)">
+                  <span class="toggle-slider"></span>
+                </label>
+              </div>
+              <a id="tgChannelJoinBtn" href="#" target="_blank" class="btn btn-primary btn-sm" style="width:100%;justify-content:center;background:linear-gradient(135deg,#2AABEE 0%,#229ED9 50%,#0088CC 100%);border:none;">
+                <i class="bi bi-telegram"></i> ورود به کانال خصوصی VIP تلگرام
+              </a>
+            </div>
+
+            <!-- Shown for users without active subscription -->
+            <div id="tgChannelLockedBox" style="display:block;">
+              <div style="display:flex;align-items:flex-start;gap:.65rem;padding:.75rem;background:rgba(239,68,68,0.06);border:1px dashed rgba(239,68,68,0.3);border-radius:10px;margin-bottom:.75rem;">
+                <i class="bi bi-lock-fill" style="color:#EF4444;font-size:1.15rem;margin-top:2px;"></i>
+                <div style="font-size:.82rem;color:var(--text-body);line-height:1.8;">
+                  این کانال به‌صورت <b>کاملاً خصوصی (Private)</b> طراحی شده و عضویت در آن صرفاً پس از فعال‌سازی اشتراک VIP امکان‌پذیر است. پیش از اشتراک، لینک کانال نمایش داده نمی‌شود.
+                </div>
+              </div>
+              <a href="/pricing" class="btn btn-emerald btn-sm" style="width:100%;justify-content:center;">
+                <i class="bi bi-gem"></i> مشاهده پلن‌ها و خرید اشتراک VIP
+              </a>
+            </div>
+          </div>
+
+          <!-- Telegram Bot Direct Messages Toggle -->
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:1rem;margin-bottom:1rem;padding:.85rem 1rem;background:var(--canvas-subtle);border:1.5px solid var(--border-light);border-radius:14px;">
+            <div style="display:flex;align-items:center;gap:.75rem;">
+              <i class="bi bi-chat-dots-fill" style="color:#8B5CF6;font-size:1.25rem;"></i>
+              <div>
+                <div style="font-weight:800;font-size:.88rem;color:var(--text-heading);">هشدار اختصاصی در ربات تلگرام</div>
+                <div style="font-size:.76rem;color:var(--text-muted);" id="tgBotStatusDesc">ارسال آنی سیگنال‌ها در چت خصوصی بات @IBOTradingSignalsBot</div>
+              </div>
+            </div>
+            <label class="addon-toggle-switch">
+              <input type="checkbox" id="tgBotToggle" checked onchange="saveNotificationSettings(false)">
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+
+          <!-- Push Notifications Toggle -->
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:1rem;margin-bottom:1.15rem;padding:.85rem 1rem;background:var(--canvas-subtle);border:1.5px solid var(--border-light);border-radius:14px;">
+            <div style="display:flex;align-items:center;gap:.75rem;">
+              <i class="bi bi-app-indicator" style="color:#10B981;font-size:1.25rem;"></i>
+              <div>
+                <div style="font-weight:800;font-size:.88rem;color:var(--text-heading);">پوش‌نوتیفیکیشن مرورگر و اپلیکیشن</div>
+                <div style="font-size:.76rem;color:var(--text-muted);">نمایش اعلان‌های پاپ‌آپ بلادرنگ حتی زمان بسته بودن مرورگر</div>
+              </div>
+            </div>
+            <label class="addon-toggle-switch">
+              <input type="checkbox" id="pushToggle" checked onchange="togglePushNotifications(this.checked)">
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+
+          <!-- Professional Optional Filters & Features -->
+          <div style="border-top:1.5px solid var(--border-light);padding-top:1rem;margin-top:1rem;">
+            <div style="font-size:.82rem;font-weight:900;color:var(--brand-indigo);margin-bottom:.85rem;display:flex;align-items:center;gap:.4rem;">
+              <i class="bi bi-sliders"></i> فیلترهای حرفه‌ای و تنظیمات پیشرفته
+            </div>
+
+            <div class="settings-row">
+              <div>
+                <label class="settings-label" for="minConfidenceSelect">حداقل ضریب اعتماد سیگنال</label>
+                <select id="minConfidenceSelect" class="settings-select" onchange="saveNotificationSettings(false)">
+                  <option value="70">70% — همه سیگنال‌های معتبر</option>
+                  <option value="75">75% — سیگنال‌های باکیفیت بالا</option>
+                  <option value="80">80% — سیگنال‌های با احتمال برد بالا</option>
+                  <option value="85">85% — فقط سیگنال‌های طلایی و الماس</option>
+                </select>
+              </div>
+
+              <div>
+                <label class="settings-label" for="marketFilterSelect">فیلتر بازار معاملاتی</label>
+                <select id="marketFilterSelect" class="settings-select" onchange="saveNotificationSettings(false)">
+                  <option value="all">همه بازارها (فیوچرز + اسپات)</option>
+                  <option value="futures">فقط فیوچرز (Futures)</option>
+                  <option value="spot">فقط اسپات (Spot)</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Sound Alerts Toggle -->
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.75rem 1rem;background:var(--canvas-subtle);border:1px solid var(--border-light);border-radius:12px;margin-bottom:1rem;">
+              <div style="display:flex;align-items:center;gap:.65rem;">
+                <i class="bi bi-volume-up-fill" style="color:#F59E0B;font-size:1.15rem;"></i>
+                <div>
+                  <div style="font-weight:800;font-size:.85rem;color:var(--text-heading);">هشدار صوتی زنده (Chime Alert)</div>
+                  <div style="font-size:.74rem;color:var(--text-muted);">پخش صدای اعلان اختصاصی در لحظه صدور سیگنال</div>
+                </div>
+              </div>
+              <label class="addon-toggle-switch">
+                <input type="checkbox" id="soundToggle" checked onchange="saveNotificationSettings(false)">
+                <span class="toggle-slider"></span>
+              </label>
+            </div>
+
+            <div style="display:flex;justify-content:flex-end;">
+              <button type="button" class="btn btn-primary btn-sm" onclick="saveNotificationSettings(true)">
+                <i class="bi bi-check2-circle"></i> ذخیره تغییرات اطلاع‌رسانی
+              </button>
+            </div>
+          </div>
+        </section>
+
 
 
 
@@ -426,7 +555,7 @@
 
   <div class="settings-toast" id="settingsToast"></div>
 
-  <script src="/static/js/template.js?v=20261031ad"></script>
+  <script src="/static/js/template.js?v=20261101a"></script>
 
   <script>
 
@@ -975,6 +1104,94 @@
       await loadSettings();
 
       await loadCreds();
+      await loadNotificationSettings();
+    async function loadNotificationSettings() {
+      try {
+        var res = await api('/api/v1/notifications/settings');
+        if (!res || res.status !== 'success') return;
+
+        var hasSub = res.has_active_subscription;
+        var lockedBox = $('tgChannelLockedBox');
+        var subBox = $('tgChannelSubscribedBox');
+        var badge = $('tgChannelBadge');
+        var badgeText = $('tgChannelBadgeText');
+        var joinBtn = $('tgChannelJoinBtn');
+
+        if (hasSub) {
+          if (lockedBox) lockedBox.style.display = 'none';
+          if (subBox) subBox.style.display = 'block';
+          if (badge) {
+            badge.className = 'indicator ok';
+            if (badgeText) badgeText.textContent = 'اشتراک VIP فعال';
+          }
+          if (joinBtn && res.channel_invite_link) {
+            joinBtn.href = res.channel_invite_link;
+          }
+        } else {
+          if (lockedBox) lockedBox.style.display = 'block';
+          if (subBox) subBox.style.display = 'none';
+          if (badge) {
+            badge.className = 'indicator';
+            if (badgeText) badgeText.textContent = 'نیازمند اشتراک VIP';
+          }
+        }
+
+        var s = res.settings || {};
+        if ($('tgChannelToggle')) $('tgChannelToggle').checked = s.tg_channel_enabled !== false;
+        if ($('tgBotToggle')) $('tgBotToggle').checked = s.tg_bot_enabled !== false;
+        if ($('pushToggle')) $('pushToggle').checked = s.push_enabled !== false;
+        if ($('minConfidenceSelect')) $('minConfidenceSelect').value = String(s.min_confidence || 70);
+        if ($('marketFilterSelect')) $('marketFilterSelect').value = String(s.market_filter || 'all');
+        if ($('soundToggle')) $('soundToggle').checked = s.sound_alerts !== false;
+
+        if (res.telegram_connected && res.telegram_username) {
+          var desc = $('tgBotStatusDesc');
+          if (desc) desc.textContent = 'متصل به حساب @' + res.telegram_username;
+        }
+      } catch (e) {
+        console.warn('loadNotificationSettings error:', e);
+      }
+    }
+
+    async function saveNotificationSettings(showToastMsg) {
+      try {
+        var payload = {
+          tg_channel_enabled: $('tgChannelToggle') ? $('tgChannelToggle').checked : true,
+          tg_bot_enabled: $('tgBotToggle') ? $('tgBotToggle').checked : true,
+          push_enabled: $('pushToggle') ? $('pushToggle').checked : true,
+          min_confidence: $('minConfidenceSelect') ? parseInt($('minConfidenceSelect').value, 10) : 70,
+          market_filter: $('marketFilterSelect') ? $('marketFilterSelect').value : 'all',
+          sound_alerts: $('soundToggle') ? $('soundToggle').checked : true
+        };
+        var res = await api('/api/v1/notifications/settings', {
+          method: 'POST',
+          body: JSON.stringify(payload)
+        });
+        if (res && res.status === 'success') {
+          if (showToastMsg) toast('تنظیمات اطلاع‌رسانی با موفقیت ذخیره شد.', 'ok');
+        }
+      } catch (e) {
+        toast('خطا در ذخیره تنظیمات اطلاع‌رسانی', 'err');
+      }
+    }
+
+    async function togglePushNotifications(enable) {
+      if (enable && 'Notification' in window) {
+        try {
+          var perm = await Notification.requestPermission();
+          if (perm === 'granted') {
+            toast('پوش‌نوتیفیکیشن مرورگر فعال شد.', 'ok');
+          } else {
+            toast('مجوز نوتیفیکیشن مرورگر رد شد.', 'err');
+            if ($('pushToggle')) $('pushToggle').checked = false;
+          }
+        } catch(e) {}
+      }
+      saveNotificationSettings(false);
+    }
+    window.saveNotificationSettings = saveNotificationSettings;
+    window.togglePushNotifications = togglePushNotifications;
+
 
     })();
 

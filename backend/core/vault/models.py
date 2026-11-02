@@ -220,3 +220,20 @@ class TelegramLinkCode(Base):
     user_id = Column(String(64), ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
     expires_at = Column(DateTime(timezone=True), nullable=False)
     created_at = Column(DateTime(timezone=True), default=get_utc_now)
+
+
+class UserNotificationSettings(Base):
+    """User-specific signal alerts & notification preferences."""
+    __tablename__ = "user_notification_settings"
+
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    user_id = Column(String(64), ForeignKey("users.id", ondelete="CASCADE"), nullable=False, unique=True, index=True)
+    tg_channel_enabled = Column(Boolean, default=True)
+    tg_bot_enabled = Column(Boolean, default=True)
+    push_enabled = Column(Boolean, default=True)
+    min_confidence = Column(Integer, default=70)
+    market_filter = Column(String(20), default="all")  # all | futures | spot
+    sound_alerts = Column(Boolean, default=True)
+    updated_at = Column(DateTime(timezone=True), default=get_utc_now, onupdate=get_utc_now)
+
+    user = relationship("User", backref="notification_settings")

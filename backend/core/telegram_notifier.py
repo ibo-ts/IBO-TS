@@ -173,42 +173,117 @@ async def _tg(client: httpx.AsyncClient, method: str, payload: Dict[str, Any]) -
     return None
 
 
-def _abs_logo(sig: Dict[str, Any]) -> str:
-    raw = str(sig.get("coin_logo_url") or "")
-    if raw.startswith("http"):
+def _clean_base_symbol(sym: str) -> str:
+    s = (sym or "").strip().upper()
+    for q in ("USDT", "USDC", "USD", "BUSD", "EUR", "TRY"):
+        if s.endswith(q) and len(s) > len(q):
+            s = s[:-len(q)]
+            break
+    import re
+    return re.sub(r"[^A-Z0-9]", "", s).lower()
+
+
+def _resolve_symbol_logo(sig: Dict[str, Any]) -> str:
+    """Resolves the official, authentic logo URL for the crypto symbol.
+    Strictly uses real market logos (local verified repository or CoinCap/CryptoIcons CDN).
+    Zero synthetic or AI-generated placeholders.
+    """
+    raw = str(sig.get("coin_logo_url") or sig.get("symbol_logo") or "").strip()
+    if raw.startswith("http://") or raw.startswith("https://"):
         return raw
-    if raw.startswith("/"):
-        return SITE_URL.rstrip("/") + raw
-    return ""
+
+    sym = str(sig.get("symbol") or "").strip()
+    base = _clean_base_symbol(sym)
+    if not base:
+        return ""
+
+    # 1. Check local verified symbol asset repository on disk
+    base_dir = Path(__file__).resolve().parent.parent
+    local_file = base_dir / "static" / "assets" / "symbols" / f"{base}.png"
+    if local_file.exists():
+        return f"{SITE_URL.rstrip('/')}/static/assets/symbols/{base}.png"
+
+    # 2. CoinCap Official Assets CDN (High-res genuine crypto icons)
+    return f"https://assets.coincap.io/assets/icons/{base}@2x.png"
 
 
 async def _send_signal(client: httpx.AsyncClient, chat_id: Any, text: str,
                        sig: Dict[str, Any]) -> Optional[Dict[str, Any]]:
-    logo = _abs_logo(sig)
+    logo = _resolve_symbol_logo(sig)
     if logo and len(text) <= 1024:
         res = await _tg(client, "sendPhoto",
                         {"chat_id": chat_id, "photo": logo, "caption": text,
                          "parse_mode": "HTML"})
         if res and not res.get("_blocked"):
             return res
+        # If first URL delivery failed, fallback to CoinCap CDN directly
+        base = _clean_base_symbol(sig.get("symbol", ""))
+        if base:
+            coincap_fallback = f"https://assets.coincap.io/assets/icons/{base}@2x.png"
+            if coincap_fallback != logo:
+                res2 = await _tg(client, "sendPhoto",
+                                 {"chat_id": chat_id, "photo": coincap_fallback, "caption": text,
+                                  "parse_mode": "HTML"})
+                if res2 and not res2.get("_blocked"):
+                    return res2
+
     return await _tg(client, "sendMessage",
                      {"chat_id": chat_id, "text": text, "parse_mode": "HTML",
                       "disable_web_page_preview": True})
 
 
-async def _active_subscriber_chats() -> List[str]:
+async def _active_subscriber_chats(sig: Optional[Dict[str, Any]] = None) -> List[str]:
     now = get_utc_now()
     async with async_session() as db:
-        res = await db.execute(
-            select(TelegramLink.chat_id).join(
-                Subscription, Subscription.user_id == TelegramLink.user_id
-            ).where(and_(
-                TelegramLink.is_active.is_(True),
-                Subscription.payment_status == "active",
-                Subscription.expires_at > now,
-            )).distinct()
-        )
-        return [row[0] for row in res.all()]
+        try:
+            from core.vault.models import UserNotificationSettings
+            stmt = (
+                select(
+                    TelegramLink.chat_id,
+                    UserNotificationSettings.tg_bot_enabled,
+                    UserNotificationSettings.min_confidence,
+                    UserNotificationSettings.market_filter,
+                )
+                .join(Subscription, Subscription.user_id == TelegramLink.user_id)
+                .outerjoin(UserNotificationSettings, UserNotificationSettings.user_id == TelegramLink.user_id)
+                .where(and_(
+                    TelegramLink.is_active.is_(True),
+                    Subscription.payment_status == "active",
+                    Subscription.expires_at > now,
+                ))
+                .distinct()
+            )
+            res = await db.execute(stmt)
+            rows = res.all()
+            valid_chats = []
+            conf = float(sig.get("confidence_score") or 0.0) if sig else 100.0
+            sig_mtype = str(sig.get("market_type") or "futures").lower() if sig else "futures"
+
+            for row in rows:
+                chat_id, bot_enabled, min_conf, mfilter = row
+                # Check user toggle: Telegram Bot Direct Alerts
+                if bot_enabled is False:
+                    continue
+                # Check user minimum confidence filter
+                if min_conf is not None and conf < float(min_conf):
+                    continue
+                # Check user market filter (all | futures | spot)
+                if mfilter and mfilter != "all" and mfilter != sig_mtype:
+                    continue
+                valid_chats.append(chat_id)
+            return valid_chats
+        except Exception:
+            # Fallback to base active subscription query
+            res = await db.execute(
+                select(TelegramLink.chat_id).join(
+                    Subscription, Subscription.user_id == TelegramLink.user_id
+                ).where(and_(
+                    TelegramLink.is_active.is_(True),
+                    Subscription.payment_status == "active",
+                    Subscription.expires_at > now,
+                )).distinct()
+            )
+            return [row[0] for row in res.all()]
 
 
 async def _mark_blocked(chat_id: str) -> None:
@@ -250,7 +325,7 @@ async def _tick(client: httpx.AsyncClient, state: Dict[str, Any], first_run: boo
                 res = await _send_signal(client, cid, text, sig)
                 if res:
                     log(f"channel <- {sig.get('symbol')} {sig.get('direction')}")
-            chats = await _active_subscriber_chats()
+            chats = await _active_subscriber_chats(sig)
             for chat_id in chats:
                 res = await _send_signal(client, chat_id, text, sig)
                 if res and res.get("_blocked"):

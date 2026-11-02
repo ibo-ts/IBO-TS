@@ -77,7 +77,7 @@ def _channel_link() -> str:
     return "https://t.me/+9xRSYcpT8RQzNzFk"
 
 
-def _app_markup() -> Dict[str, Any]:
+def _app_markup(is_subscribed: bool = False) -> Dict[str, Any]:
     kb = [
         [
             {"text": "📱 ورود به مینی‌اپ IBO-TS", "web_app": {"url": MINI_APP_URL}},
@@ -85,8 +85,10 @@ def _app_markup() -> Dict[str, Any]:
         ]
     ]
     clink = _channel_link()
-    if clink:
-        kb.append([{"text": "📢 عضویت در کانال رسمی سیگنال‌ها", "url": clink}])
+    if is_subscribed and clink:
+        kb.append([{"text": "📢 ورود به کانال خصوصی VIP تلگرام", "url": clink}])
+    else:
+        kb.append([{"text": "💎 فعال‌سازی اشتراک VIP (دسترسی به سیگنال‌ها)", "url": f"{SITE_URL}/#pricing"}])
     return {"inline_keyboard": kb}
 
 
@@ -199,13 +201,13 @@ async def _handle_start(db: AsyncSession, msg: Dict[str, Any], payload: str) -> 
                         f"✅ اتصال حساب انجام شد.\n"
                         f"📦 پلن: <b>{sub.get('plan_title', '')}</b>\n"
                         f"🗓 اعتبار تا: <b>{until}</b>\n\n"
-                        "از این پس سیگنالهای زنده برای شما ارسال میشود.",
-                        _app_markup())
+                        "از این پس سیگنالهای زنده در کانال خصوصی VIP برای شما ارسال میشود.",
+                        _app_markup(is_subscribed=True))
         else:
             await _send(chat_id,
                         "✅ اتصال انجام شد، اما اشتراک فعالی پیدا نشد.\n"
-                        "برای دریافت سیگنال در تلگرام ابتدا اشتراک تهیه کنید.",
-                        _app_markup())
+                        "🔒 کانال سیگنال‌ها خصوصی بوده و ویژه مشترکین VIP است. برای دریافت دسترسی ابتدا اشتراک تهیه فرمایید.",
+                        _app_markup(is_subscribed=False))
         return
     # Plain /start (or any non-link payload) from an already-connected account:
     # welcome back + real subscription status instead of the generic onboarding text.
@@ -221,18 +223,18 @@ async def _handle_start(db: AsyncSession, msg: Dict[str, Any], payload: str) -> 
                 "✅ حساب تلگرامِ شما از قبل به IBO-TS متصل است.\n"
                 f"📦 پلن: <b>{sub.get('plan_title', '')}</b>\n"
                 f"🗓 اعتبار تا: <b>{str(sub.get('expires_at', ''))[:10]}</b>\n\n"
-                "از این پس سیگنالهای زنده برای شما ارسال میشود.\n"
+                "از این پس سیگنالهای زنده برای شما فعال است.\n"
                 "/signals — آخرین سیگنالها\n"
                 "/status — وضعیت اشتراک",
-                _app_markup(),
+                _app_markup(is_subscribed=True),
             )
         else:
             await _send(
                 chat_id,
                 "✅ حساب تلگرامِ شما متصل است، اما اشتراک فعالی پیدا نشد.\n"
-                "برای دریافت سیگنالها ابتدا اشتراک تهیه کنید:\n"
-                "/vip — خرید اشتراک",
-                _app_markup(),
+                "🔒 کانال سیگنال‌ها خصوصی بوده و پس از فعال‌سازی اشتراک VIP در دسترس قرار می‌گیرد:\n"
+                "/vip — فعال‌سازی اشتراک",
+                _app_markup(is_subscribed=False),
             )
         return
     await _send(
@@ -460,4 +462,26 @@ async def telegram_health() -> Dict[str, Any]:
         "enabled": bool(BOT_TOKEN or BOT_USERNAME),
         "bot_username": BOT_USERNAME,
         "webhook_secret_set": bool(WEBHOOK_SECRET),
+    }
+
+
+@router.get("/channel-access")
+async def telegram_channel_access(
+    user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+) -> Dict[str, Any]:
+    """Provides the VIP private Telegram channel link ONLY to active subscribers."""
+    sub = await _subscription_status(db, user.id)
+    if not sub.get("active"):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="کانال تلگرام به‌صورت کاملاً خصوصی (Private) بوده و دسترسی به آن مختص مشترکین VIP است.",
+        )
+    return {
+        "status": "success",
+        "has_access": True,
+        "is_private": True,
+        "channel_title": "IBO-TS",
+        "invite_link": _channel_link(),
+        "subscription": sub,
     }
