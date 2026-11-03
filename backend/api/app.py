@@ -228,6 +228,11 @@ async def download_apk():
 
 _STATIC_PAGES = {
     "/features": "features.html",
+    "/features/ai-analysis": "features/ai-analysis.html",
+    "/features/risk-management": "features/risk-management.html",
+    "/features/signals": "features/signals.html",
+    "/features/trading-bot": "features/trading-bot.html",
+    "/features/exchange-integration": "features/exchange-integration.html",
     "/signals": "signals.html",
     "/performance": "performance.html",
     "/pricing": "pricing.html",

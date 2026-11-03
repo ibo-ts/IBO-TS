@@ -333,6 +333,15 @@ async def _tick(client: httpx.AsyncClient, state: Dict[str, Any], first_run: boo
                 await asyncio.sleep(0.05)
             if chats:
                 log(f"{sig.get('symbol')}: sent to {len(chats)} active subscriber(s)")
+
+            # Dispatch Web Push notifications to PWA and browsers
+            try:
+                from core.push_service import broadcast_signal_push
+                push_res = await broadcast_signal_push(sig)
+                if push_res.get('sent', 0) > 0:
+                    log(f"{sig.get('symbol')}: WebPush dispatched to {push_res.get('sent')} device(s)")
+            except Exception as pe:
+                log(f"WebPush dispatch warning for {key}: {pe}")
         except Exception as exc:  # noqa: BLE001 - one bad signal must not spin forever
             log(f"delivery failed for {key}: {exc}")
         _commit(key)

@@ -48,13 +48,18 @@
     return (parts[0][0] + (parts[1] ? parts[1][0] : '')).toUpperCase();
   }
 
-  // Canonical SPA route for a path (home page never acts on sub-paths)
+  // Canonical SPA route for a path (home page never acts on sub-paths or when hash exists)
   function isActive(href) {
     if (!href) return false;
-    const route = href.split('#')[0];
+    const cleanHref = href.split('#')[0].replace(/\.html$/, '');
     const p = path();
-    if (route === '/') return p === '/' || p === '/index.html';
-    return p === route;
+    const hash = (window.location.hash || '').replace(/^#/, '');
+
+    // If there is an active hash/sub-route, home is never active
+    if (cleanHref === '/' || cleanHref === '') {
+      return (p === '/' || p === '/index.html') && !hash;
+    }
+    return p === cleanHref;
   }
 
   /* ─────────────── header (desktop nav + mobile hamburger) ─────────────── */
@@ -222,7 +227,7 @@
     links.forEach(function (l) {
       const cls = 'tpl-menu-link tpl-menu-link-' + groupKey + (l.cls ? ' ' + l.cls : '') +
         (l.href.indexOf('#') === -1 && isActive(l.href) ? ' tpl-menu-active' : '');
-      html += '<a href="' + l.href + '" class="' + cls + '"><div class="tpl-menu-icon-badge"><i class="bi ' + l.icon + '" aria-hidden="true"></i></div><span>' + l.label + '</span></a>';
+      html += '<a href="' + l.href + '" class="' + cls + '"><i class="bi ' + l.icon + ' tpl-menu-icon" aria-hidden="true"></i><span>' + l.label + '</span></a>';
     });
     return html + '</div></section>';
   }
@@ -231,13 +236,13 @@
     const token = getToken();
     const authCmd = token
       ? '<div class="tpl-menu-user">' +
-          '<a href="/profile" class="tpl-menu-link tpl-menu-link-user"><div class="tpl-menu-icon-badge"><i class="bi bi-person-vcard-fill"></i></div><span>پروفایل کاربری</span></a>' +
-          '<a href="/settings" class="tpl-menu-link tpl-menu-link-user"><div class="tpl-menu-icon-badge"><i class="bi bi-gear-fill"></i></div><span>تنظیمات و اتصال صرافی</span></a>' +
-          '<a href="/dashboard" class="tpl-menu-link tpl-menu-link-user"><div class="tpl-menu-icon-badge"><i class="bi bi-speedometer2"></i></div><span>داشبورد معاملاتی</span></a>' +
-          '<a href="#" class="tpl-menu-link tpl-menu-link-logout" onclick="if(window.handleLogout){handleLogout();return false;}"><div class="tpl-menu-icon-badge"><i class="bi bi-box-arrow-right"></i></div><span>خروج از حساب</span></a>' +
+          '<a href="/profile" class="tpl-menu-link tpl-menu-link-user"><i class="bi bi-person-vcard-fill tpl-menu-icon"></i><span>پروفایل کاربری</span></a>' +
+          '<a href="/settings" class="tpl-menu-link tpl-menu-link-user"><i class="bi bi-gear-fill tpl-menu-icon"></i><span>تنظیمات و اتصال صرافی</span></a>' +
+          '<a href="/dashboard" class="tpl-menu-link tpl-menu-link-user"><i class="bi bi-speedometer2 tpl-menu-icon"></i><span>داشبورد معاملاتی</span></a>' +
+          '<a href="#" class="tpl-menu-link tpl-menu-link-logout" onclick="if(window.handleLogout){handleLogout();return false;}"><i class="bi bi-box-arrow-right tpl-menu-icon"></i><span>خروج از حساب</span></a>' +
         '</div>'
       : '<div class="tpl-menu-user">' +
-          '<a href="/#login" class="tpl-menu-link tpl-menu-link-login"><div class="tpl-menu-icon-badge"><i class="bi bi-person-fill-lock"></i></div><span>ورود و ثبت‌نام</span></a>' +
+          '<a href="/#login" class="tpl-menu-link tpl-menu-link-login"><i class="bi bi-person-fill-lock tpl-menu-icon"></i><span>ورود و ثبت‌نام</span></a>' +
         '</div>';
 
     const sheet = el(
@@ -256,8 +261,8 @@
             { href: '/dashboard', label: 'داشبورد معاملاتی', icon: 'bi-speedometer2' }
           ]) +
           menuGroup('اشتراک و اپلیکیشن', 'bi-gem', 'sub', [
-            { href: '/pricing', label: 'پلن‌های اشتراک', icon: 'bi-tags-fill' },
-            { href: '/download', label: 'دانلود اپلیکیشن اندروید', icon: 'bi-android2', cls: 'tpl-menu-apkhide' }
+            { href: '/pricing', label: 'پلن‌های اشتراک', icon: 'bi-gem' },
+            { href: '/download', label: 'دانلود اپلیکیشن اندروید', icon: 'bi-phone', cls: 'tpl-menu-apkhide' }
           ]) +
           menuGroup('راهنما و پشتیبانی', 'bi-headset', 'support', [
             { href: '/faq', label: 'سوالات متداول', icon: 'bi-patch-question-fill' },
@@ -350,33 +355,26 @@
     const dock = el('<nav class="tpl-dock" aria-label="ناوبری اصلی"></nav>');
 
     const apk = document.documentElement.classList.contains('ibots-apk');
-    const item = function (n, center) {
+    const item = function (n) {
       const a = document.createElement('a');
-      if (!center && !n) return a;
-      a.href = (n && typeof n === 'object') ? n.href : '#';
-      a.className = center ? 'tpl-dock-item tpl-dock-center' : 'tpl-dock-item';
-      if (center) {
-        a.href = '/';
-        a.setAttribute('aria-label', 'صفحه اصلی خانه');
-        a.innerHTML = '<div class="tpl-dock-icon-badge tpl-dock-center-badge tpl-dock-badge-home"><i class="bi bi-house-door-fill" aria-hidden="true"></i></div><b>خانه</b>';
-        if (p === '/' || p === '/index.html' || p === '') a.classList.add('tpl-active');
-      } else {
-        const key = n.key || 'item';
-        a.innerHTML = '<div class="tpl-dock-icon-badge tpl-dock-badge-' + key + '"><i class="bi ' + n.icon + '" aria-hidden="true"></i></div><b>' + n.label + '</b>';
-        if (n.aria) a.setAttribute('aria-label', n.aria);
-        if (n.href.indexOf('#') === -1 && isActive(n.href)) a.classList.add('tpl-active');
-      }
+      if (!n) return a;
+      a.href = n.href || '#';
+      a.className = 'tpl-dock-item';
+      const key = n.key || 'item';
+      a.innerHTML = '<i class="bi ' + n.icon + ' tpl-dock-icon tpl-icon-' + key + '" aria-hidden="true"></i><b>' + n.label + '</b>';
+      if (n.aria) a.setAttribute('aria-label', n.aria);
       return a;
     };
 
-    // 5 prominent, balanced navigation anchors: کارنامه, داشبورد, خانه (مرکزی), اشتراک, اپلیکیشن
+    // 5 prominent, unified navigation anchors: کارنامه, داشبورد, خانه, اشتراک, اپلیکیشن
     const slotPerf = { href: '/performance', icon: 'bi-trophy-fill', label: 'کارنامه', aria: 'کارنامه و عملکرد', key: 'perf' };
     const slotDash = { href: '/dashboard', icon: 'bi-speedometer2', label: 'داشبورد', aria: 'داشبورد معاملاتی', key: 'dash' };
+    const slotHome = { href: '/', icon: 'bi-house-door-fill', label: 'خانه', aria: 'صفحه اصلی خانه', key: 'home' };
 
     if (apk) {
       dock.appendChild(item(slotPerf));
       dock.appendChild(item(slotDash));
-      dock.appendChild(item(null, true)); // HOME — Center Elevated
+      dock.appendChild(item(slotHome));
       dock.appendChild(item({ href: '/pricing', icon: 'bi-gem', label: 'اشتراک', aria: 'تعرفه و اشتراک', key: 'pricing' }));
       const token = getToken();
       if (token) {
@@ -384,7 +382,7 @@
         logoutLink.href = '#';
         logoutLink.className = 'tpl-dock-item';
         logoutLink.setAttribute('aria-label', 'خروج از حساب');
-        logoutLink.innerHTML = '<div class="tpl-dock-icon-badge tpl-dock-badge-logout"><i class="bi bi-box-arrow-right" aria-hidden="true"></i></div><b>خروج</b>';
+        logoutLink.innerHTML = '<i class="bi bi-box-arrow-right tpl-dock-icon tpl-icon-logout" aria-hidden="true"></i><b>خروج</b>';
         logoutLink.onclick = function (ev) { ev.preventDefault(); if (window.handleLogout) handleLogout(); };
         dock.appendChild(logoutLink);
       } else {
@@ -398,7 +396,7 @@
     } else {
       dock.appendChild(item(slotPerf));
       dock.appendChild(item(slotDash));
-      dock.appendChild(item(null, true)); // HOME — Center Elevated
+      dock.appendChild(item(slotHome));
       dock.appendChild(item({ href: '/pricing', icon: 'bi-gem', label: 'اشتراک', aria: 'تعرفه و اشتراک', key: 'pricing' }));
       dock.appendChild(item({ href: '/download', icon: 'bi-phone', label: 'اپلیکیشن', aria: 'دانلود اپلیکیشن', key: 'app' }));
     }
@@ -406,24 +404,41 @@
     wrap.appendChild(dock);
     document.body.appendChild(wrap);
 
-    // Live hash & route active synchronizer
+    // Live hash & route active synchronizer - Strict isolated selection
     function syncDockState() {
       const curPath = path();
-      const curHash = window.location.hash || '';
+      const rawHash = (window.location.hash || '').replace(/^#/, '');
       dock.querySelectorAll('.tpl-dock-item').forEach(el => el.classList.remove('tpl-active'));
-      if (curHash === '#dashboard') {
-        const d = dock.querySelector('a[href="/dashboard"]');
-        if (d) d.classList.add('tpl-active');
-      } else if (curPath === '/' || curPath === '/index.html' || curPath === '') {
-        const h = dock.querySelector('.tpl-dock-center');
-        if (h) h.classList.add('tpl-active');
-      } else {
-        dock.querySelectorAll('.tpl-dock-item:not(.tpl-dock-center)').forEach(el => {
-          const href = el.getAttribute('href');
-          if (href && href !== '#' && href.indexOf('#') === -1 && isActive(href)) {
-            el.classList.add('tpl-active');
+
+      let matched = null;
+
+      // 1. If hash exists, match hash to dock item href
+      if (rawHash) {
+        matched = dock.querySelector('a[href="/' + rawHash + '"]') ||
+                  dock.querySelector('a[href="/' + rawHash + '.html"]') ||
+                  dock.querySelector('a[href="#' + rawHash + '"]');
+      }
+
+      // 2. If no hash match, match against dedicated page route
+      if (!matched) {
+        dock.querySelectorAll('.tpl-dock-item').forEach(el => {
+          const rawHref = el.getAttribute('href');
+          if (rawHref && rawHref !== '#' && rawHref !== '/' && rawHref !== '/index.html') {
+            const clean = rawHref.split('#')[0].replace(/\.html$/, '');
+            if (clean === curPath) {
+              matched = el;
+            }
           }
         });
+      }
+
+      // 3. Fallback to Home strictly if we are on root / and there is NO active sub-hash or other matched item
+      if (!matched && (curPath === '/' || curPath === '/index.html' || curPath === '') && !rawHash) {
+        matched = dock.querySelector('a[href="/"]') || dock.querySelector('a[href="/index.html"]');
+      }
+
+      if (matched) {
+        matched.classList.add('tpl-active');
       }
     }
     window.addEventListener('hashchange', syncDockState);
@@ -725,6 +740,7 @@
     if (opts.dock) buildDock();
     if (typeof bindBurst === 'function') bindBurst();
     initOfflineIndicator();
+    if ('serviceWorker' in navigator) { navigator.serviceWorker.register('/sw.js').catch(function(){}); }
     if (opts.header) {
       // Google OAuth redirect-flow fallback link (added by app.js on home)
       const go = document.getElementById('googleOAuthStart');

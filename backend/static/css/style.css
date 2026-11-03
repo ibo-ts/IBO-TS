@@ -435,18 +435,17 @@ body {
 
 
 
-/* Strict English Digits & Math Characters */
+/* Strict English Digits & Math Characters (Rule 4) */
+:root {
+  font-feature-settings: "ss01" 0, "ss02" 0, "tnum" 1;
+}
 
-.mono, .stat-num, .price-val, .ticker-val, .pnl-badge, .badge-direction, .math-num {
-
-  font-family: 'JetBrains Mono', 'Courier New', monospace !important;
-
+.mono, .stat-num, .price-val, .ticker-val, .pnl-badge, .badge-direction, .math-num, .num-bold {
+  font-family: 'JetBrains Mono', 'Segoe UI', system-ui, monospace !important;
+  font-weight: 800 !important;
   direction: ltr !important;
-
   unicode-bidi: isolate;
-
   display: inline-block;
-
 }
 
 

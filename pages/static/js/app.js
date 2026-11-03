@@ -706,63 +706,35 @@ function fillProfileForm() {
 
 
 
-    if (u.avatar_url) {
+    img.hidden = false;
 
 
 
-      img.hidden = false;
+    img.onerror = function () {
 
 
 
-      img.onerror = function () {
+      img.src = '/static/assets/ibots_logo_transparent.png';
 
 
 
-        img.style.display = 'none';
+      img.style.display = 'block';
 
 
 
-        ini.style.display = '';
+      ini.style.display = 'none';
 
 
 
-        ini.textContent = profileInitials(nameVal);
+    };
 
 
 
-      };
+    img.onload = function () { img.style.display = 'block'; ini.style.display = 'none'; };
 
 
 
-      img.onload = function () { img.style.display = 'block'; ini.style.display = 'none'; };
-
-
-
-      img.src = u.avatar_url;
-
-
-
-    } else {
-
-
-
-      img.hidden = true;
-
-
-
-      img.style.display = 'none';
-
-
-
-      ini.style.display = '';
-
-
-
-      ini.textContent = profileInitials(nameVal);
-
-
-
-    }
+    img.src = u.avatar_url || '/static/assets/ibots_logo_transparent.png';
 
 
 
@@ -2474,6 +2446,21 @@ async function initGoogleIdentity() {
 
 
 
+
+    if (!client_id) return;
+
+    if (!window.google || !window.google.accounts) {
+      await new Promise(function(resolve) {
+        const s = document.createElement('script');
+        s.src = 'https://accounts.google.com/gsi/client';
+        s.async = true;
+        s.defer = true;
+        const timer = setTimeout(function() { resolve(); }, 2500);
+        s.onload = function() { clearTimeout(timer); resolve(); };
+        s.onerror = function() { clearTimeout(timer); resolve(); };
+        document.head.appendChild(s);
+      });
+    }
 
     if (window.google && window.google.accounts && client_id) {
 

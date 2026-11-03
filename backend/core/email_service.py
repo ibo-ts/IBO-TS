@@ -10,6 +10,15 @@ from email.mime.text import MIMEText
 from email.header import Header
 from email.utils import formatdate, make_msgid
 from typing import Optional, Dict, Any
+from pathlib import Path
+
+try:
+    from dotenv import load_dotenv
+    _env_path = Path(__file__).resolve().parent.parent / ".env"
+    if _env_path.exists():
+        load_dotenv(dotenv_path=_env_path, override=False)
+except Exception:
+    pass
 
 BOT_TOKEN = os.getenv("TELEGRAM_BOT_TOKEN", "8796874455:AAHEjlrB6MQYwK1Lo3IfLuJ3XWbQHqeFKt8").strip()
 ADMIN_CHAT_ID = os.getenv("TELEGRAM_ADMIN_CHAT_ID", "8952731444").strip()
@@ -64,7 +73,8 @@ def send_via_brevo_api(
             headers={
                 "api-key": brevo_key,
                 "Content-Type": "application/json",
-                "accept": "application/json"
+                "accept": "application/json",
+                "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"
             }
         )
         with urllib.request.urlopen(req, timeout=12) as resp:

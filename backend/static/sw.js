@@ -3,7 +3,7 @@
    Offline caching, background sync, and trading signal push notifications
    ========================================================================== */
 
-const CACHE_NAME = 'ibots-pwa-v2.6.6';
+const CACHE_NAME = 'ibots-pwa-v2.7.0';
 const STATIC_ASSETS = [
   '/',
   '/manifest.json',
@@ -11,7 +11,7 @@ const STATIC_ASSETS = [
   '/static/css/style.css',
   '/static/css/template.css',
   '/static/vendor/bootstrap-icons/bootstrap-icons.min.css',
-  '/static/vendor/telegram-web-app.js',
+  '/static/vendor/bootstrap-icons/fonts/bootstrap-icons.woff2',
   '/static/assets/fonts/Vazirmatn-Regular.woff2',
   '/static/assets/fonts/Vazirmatn-Bold.woff2',
   '/static/assets/fonts/JetBrainsMono-700.woff2',
@@ -72,8 +72,7 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Navigation requests: NETWORK FIRST — never serve a stale cached page
-  // (fallback to cache only when truly offline). Ensures updates land on 1st open.
+  // Navigation requests: NETWORK FIRST — fallback to cache when offline
   if (event.request.mode === 'navigate' || requestUrl.mode === 'navigate') {
     event.respondWith(
       fetch(event.request).then((networkResponse) => {
@@ -87,18 +86,24 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Stale-while-revalidate for static files
+  // Stale-while-revalidate for static assets (with fallback to pathname without query params)
   event.respondWith(
     caches.match(event.request).then((cachedResponse) => {
-      const fetchPromise = fetch(event.request).then((networkResponse) => {
-        if (networkResponse && networkResponse.status === 200) {
-          const clone = networkResponse.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
-        }
-        return networkResponse;
-      }).catch(() => cachedResponse);
+      const matchPromise = cachedResponse
+        ? Promise.resolve(cachedResponse)
+        : caches.match(requestUrl.pathname);
 
-      return cachedResponse || fetchPromise;
+      return matchPromise.then((matched) => {
+        const fetchPromise = fetch(event.request).then((networkResponse) => {
+          if (networkResponse && networkResponse.status === 200) {
+            const clone = networkResponse.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
+          }
+          return networkResponse;
+        }).catch(() => matched);
+
+        return matched || fetchPromise;
+      });
     })
   );
 });
@@ -123,8 +128,6 @@ self.addEventListener('push', (event) => {
     }
   }
 
-  // Per-market notification icon: use the official logo of the signal's
-  // symbol from the daily-synced symbol library, else the app icon.
   if (!data.icon && data.symbol) {
     let b = String(data.symbol).toUpperCase();
     for (const q of ['USDT', 'USDC', 'USD', 'BUSD']) {

@@ -50,10 +50,11 @@
   <link rel="preload" href="/static/assets/fonts/Vazirmatn-Regular.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/static/assets/fonts/Vazirmatn-Bold.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/static/assets/fonts/JetBrainsMono-700.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/static/vendor/bootstrap-icons/fonts/bootstrap-icons.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/static/css/fonts.css?v=20261102a">
-  <link rel="stylesheet" href="/static/css/style.css?v=20261102a">
+  <link rel="stylesheet" href="/static/css/style.css?v=20261102g">
 
-  <link rel="stylesheet" href="/static/css/template.css?v=20261102a">
+  <link rel="stylesheet" href="/static/css/template.css?v=20261103pureiconv2">
 
   <style>
 
@@ -182,7 +183,7 @@
 
       <p style="color:var(--text-muted);font-size:.9rem;line-height:1.9">این صفحه فقط برای کاربران دارای اشتراک فعال باز می‌شود. پس از ورود، به‌صورت خودکار به همین صفحه بازمی‌گردید.</p>
 
-      <a class="btn btn-primary btn-lg" href="/?auth=login"><i class="bi bi-box-arrow-in-right"></i> ورود به حساب</a>
+      <a class="btn btn-primary" href="/?auth=login" style="padding:0.75rem 1.6rem; font-weight:800; font-size:0.95rem; display:inline-flex; align-items:center; gap:0.5rem;"><i class="bi bi-box-arrow-in-right"></i> ورود به حساب کاربری</a>
 
     </div>
 
@@ -273,6 +274,18 @@
               </select>
 
               <div class="balance-meta" id="marketTypeHint" style="color:var(--text-muted);margin-top:.4rem">بازار اجرا: فیوچرز (Futures)</div>
+              
+              <div style="margin-top:0.75rem;">
+                <label class="settings-label" for="envModeSelect">محیط معاملاتی (Demo / Real)</label>
+                <select id="envModeSelect" class="settings-select" onchange="handleEnvModeChange()">
+                  <option value="real">معاملات واقعی (Real)</option>
+                  <option value="demo">معاملات آزمایشی (Demo / Testnet)</option>
+                </select>
+                <div id="demoWarningNotice" style="display:none; margin-top:0.5rem; padding:0.65rem 0.85rem; border-radius:10px; background:rgba(239,68,68,0.12); border:1px solid rgba(239,68,68,0.35); color:#EF4444; font-size:0.82rem; line-height:1.7;">
+                  <i class="bi bi-exclamation-triangle-fill" style="margin-left:0.35rem;"></i>
+                  متأسفانه این صرافی در حال حاضر از معاملات آزمایشی (Demo) پشتیبانی نمی‌کند. در این اتصال فقط امکان استفاده از حالت واقعی (Real) وجود دارد.
+                </div>
+              </div>
 
             </div>
 
@@ -299,11 +312,13 @@
             </div>
 
             <div>
-
               <label class="settings-label" for="secretKeyInput">Secret Key</label>
-
-              <input id="secretKeyInput" class="settings-input" type="password" placeholder="Secret Key صرافی" autocomplete="off" spellcheck="false">
-
+              <div style="position:relative; display:flex; align-items:center;">
+                <input id="secretKeyInput" class="settings-input" type="password" placeholder="Secret Key صرافی" autocomplete="off" spellcheck="false" style="padding-left:2.5rem;">
+                <button type="button" onclick="toggleInputVisibility('secretKeyInput', this)" aria-label="نمایش کلید مخفی" style="position:absolute; left:8px; top:50%; transform:translateY(-50%); background:none; border:none; padding:4px 6px; cursor:pointer; color:var(--text-muted); font-size:1.15rem; display:flex; align-items:center; justify-content:center;">
+                  <i class="bi bi-eye-fill"></i>
+                </button>
+              </div>
             </div>
 
           </div>
@@ -311,11 +326,13 @@
 
 
           <div style="margin-bottom:.85rem">
-
             <label class="settings-label" for="passphraseInput">Passphrase <span style="font-weight:500;color:var(--text-muted)">(اختیاری — فقط برای صرافی‌های دارای Passphrase)</span></label>
-
-            <input id="passphraseInput" class="settings-input" type="password" placeholder="در صورت نیاز صرافی" autocomplete="off" spellcheck="false">
-
+            <div style="position:relative; display:flex; align-items:center;">
+              <input id="passphraseInput" class="settings-input" type="password" placeholder="در صورت نیاز صرافی" autocomplete="off" spellcheck="false" style="padding-left:2.5rem;">
+              <button type="button" onclick="toggleInputVisibility('passphraseInput', this)" aria-label="نمایش پس‌فریز" style="position:absolute; left:8px; top:50%; transform:translateY(-50%); background:none; border:none; padding:4px 6px; cursor:pointer; color:var(--text-muted); font-size:1.15rem; display:flex; align-items:center; justify-content:center;">
+                <i class="bi bi-eye-fill"></i>
+              </button>
+            </div>
           </div>
 
 
@@ -398,7 +415,7 @@
 
           <div class="settings-actions" style="margin-top:1rem">
 
-            <a href="/#profile" class="btn btn-outline btn-sm"><i class="bi bi-pencil-square"></i> ویرایش پروفایل و رمز</a>
+            <a href="/profile" class="btn btn-outline btn-sm"><i class="bi bi-pencil-square"></i> ویرایش پروفایل و رمز</a>
 
             <a href="/#dashboard" class="btn btn-primary btn-sm"><i class="bi bi-speedometer2"></i> داشبورد معاملاتی</a>
 
@@ -423,7 +440,7 @@
             <!-- Shown only for active subscribers -->
             <div id="tgChannelSubscribedBox" style="display:none;">
               <p style="font-size:.82rem;color:var(--text-body);line-height:1.8;margin:0 0 .75rem;">
-                اشتراک VIP شما فعال است. سیگنال‌های بلادرنگ با لوگوی رسمی رمزارزها مستقیماً به این کانال خصوصی ارسال می‌شوند:
+                اشتراک VIP شما فعال است. سیگنال‌های لحظه‌ای و فوری با لوگوی رسمی رمزارزها مستقیماً به این کانال خصوصی ارسال می‌شوند:
               </p>
               <div style="display:flex;align-items:center;justify-content:space-between;gap:1rem;margin-bottom:.85rem;padding:.65rem .85rem;background:var(--canvas-card);border:1px solid var(--border-light);border-radius:10px;">
                 <div>
@@ -475,7 +492,7 @@
               <i class="bi bi-app-indicator" style="color:#10B981;font-size:1.25rem;"></i>
               <div>
                 <div style="font-weight:800;font-size:.88rem;color:var(--text-heading);">پوش‌نوتیفیکیشن مرورگر و اپلیکیشن</div>
-                <div style="font-size:.76rem;color:var(--text-muted);">نمایش اعلان‌های پاپ‌آپ بلادرنگ حتی زمان بسته بودن مرورگر</div>
+                <div style="font-size:.76rem;color:var(--text-muted);">نمایش اعلان‌های آنی و فوری حتی زمان بسته بودن مرورگر</div>
               </div>
             </div>
             <label class="addon-toggle-switch">
@@ -598,7 +615,7 @@
 
   <div class="settings-toast" id="settingsToast"></div>
 
-  <script src="/static/js/template.js?v=20261102a"></script>
+  <script src="/static/js/template.js?v=20261103pureiconv2"></script>
 
   <script>
 
@@ -701,7 +718,34 @@
 
 
 
+    
+    function toggleInputVisibility(inputId, btn) {
+      const inp = $(inputId);
+      if (!inp) return;
+      const isPass = inp.type === 'password';
+      inp.type = isPass ? 'text' : 'password';
+      const icon = btn.querySelector('i');
+      if (icon) {
+        icon.className = isPass ? 'bi bi-eye-slash-fill' : 'bi bi-eye-fill';
+      }
+    }
+
+    const DEMO_SUPPORTED_EXCHANGES = ['binance', 'bybit'];
+
+    function handleEnvModeChange() {
+      const ex = $('exchangeSelect').value;
+      const env = $('envModeSelect').value;
+      const warn = $('demoWarningNotice');
+      if (env === 'demo' && !DEMO_SUPPORTED_EXCHANGES.includes(ex)) {
+        if (warn) warn.style.display = 'block';
+        $('envModeSelect').value = 'real';
+      } else {
+        if (warn) warn.style.display = 'none';
+      }
+    }
+
     function updateMarketHint() {
+      handleEnvModeChange();
 
       var id = $('exchangeSelect').value;
 
@@ -1326,17 +1370,67 @@
       }
     }
 
+    function urlBase64ToUint8Array(base64String) {
+      const padding = '='.repeat((4 - base64String.length % 4) % 4);
+      const base64 = (base64String + padding).replace(/\-/g, '+').replace(/_/g, '/');
+      const rawData = window.atob(base64);
+      const outputArray = new Uint8Array(rawData.length);
+      for (let i = 0; i < rawData.length; ++i) {
+        outputArray[i] = rawData.charCodeAt(i);
+      }
+      return outputArray;
+    }
+
+    async function subscribeBrowserWebPush() {
+      if (!('serviceWorker' in navigator) || !('PushManager' in window)) return false;
+      try {
+        const reg = await navigator.serviceWorker.ready;
+        const keyRes = await api('/api/v1/notifications/vapid-public-key');
+        if (!keyRes || !keyRes.public_key) return false;
+
+        const sub = await reg.pushManager.subscribe({
+          userVisibleOnly: true,
+          applicationServerKey: urlBase64ToUint8Array(keyRes.public_key)
+        });
+
+        const rawKey = sub.getKey('p256dh');
+        const rawAuth = sub.getKey('auth');
+        const p256dh = rawKey ? btoa(String.fromCharCode.apply(null, new Uint8Array(rawKey))) : '';
+        const auth = rawAuth ? btoa(String.fromCharCode.apply(null, new Uint8Array(rawAuth))) : '';
+
+        await api('/api/v1/notifications/subscribe', {
+          method: 'POST',
+          body: JSON.stringify({
+            endpoint: sub.endpoint,
+            p256dh: p256dh,
+            auth: auth
+          })
+        });
+        return true;
+      } catch(err) {
+        console.error('WebPush subscription error:', err);
+        return false;
+      }
+    }
+
     async function togglePushNotifications(enable) {
       if (enable && 'Notification' in window) {
         try {
           var perm = await Notification.requestPermission();
           if (perm === 'granted') {
-            toast('پوش‌نوتیفیکیشن مرورگر فعال شد.', 'ok');
+            const subSuccess = await subscribeBrowserWebPush();
+            if (subSuccess) {
+              toast('پوش‌نوتیفیکیشن استاندارد PWA فعال و توکن با موفقیت در سرور ثبت شد.', 'ok');
+            } else {
+              toast('پوش‌نوتیفیکیشن مرورگر فعال شد.', 'ok');
+            }
           } else {
             toast('مجوز نوتیفیکیشن مرورگر رد شد.', 'err');
             if ($('pushToggle')) $('pushToggle').checked = false;
           }
-        } catch(e) {}
+        } catch(e) {
+          toast('خطا در فعال‌سازی نوتیفیکیشن: ' + e.message, 'err');
+        }
       }
       saveNotificationSettings(false);
     }
