@@ -3,10 +3,13 @@
    Offline caching, background sync, and trading signal push notifications
    ========================================================================== */
 
-const CACHE_NAME = 'ibots-pwa-v3.0.0';
+const CACHE_NAME = 'ibots-pwa-v3.2.0';
 const STATIC_ASSETS = [
   '/',
   '/manifest.json',
+  '/offline.html',
+  '/404.html',
+  '/500.html',
   '/static/css/fonts.css',
   '/static/vendor/bootstrap-icons/bootstrap-icons.min.css',
   '/static/vendor/bootstrap-icons/fonts/bootstrap-icons.woff2',
@@ -78,7 +81,7 @@ self.addEventListener('fetch', (event) => {
           caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
         }
         return networkResponse;
-      }).catch(() => caches.match(event.request).then((c) => c || caches.match('/')))
+      }).catch(() => caches.match(event.request).then((c) => c || caches.match('/offline.html') || caches.match('/')))
     );
     return;
   }

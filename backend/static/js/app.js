@@ -1212,6 +1212,15 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   initSplash();
 
+  // Build mobile navigation drawer (left sidebar) with signal badge
+  buildMobileNavDrawer();
+
+  // Initial signal count badge
+  await updateSignalBadge();
+
+  // Refresh signal badge every 10 seconds
+  setInterval(updateSignalBadge, 10000);
+
 
 
   initAOS();
@@ -7945,94 +7954,114 @@ function createToastContainer() {
 
 
 
-function toggleMobileNav() {
+// ==================== MOBILE NAVIGATION DRAWER ====================
 
+function buildMobileNavDrawer() {
+    const drawer = document.getElementById('mobileNavDrawer');
+    if (!drawer) return;
 
+    const menuItems = `
+        <!-- منوی اصلی -->
+        <nav class="mobile-nav">
+            <div class="mobile-nav-header">
+                <span class="mobile-nav-brand">IBO-TS</span>
+            </div>
+            <ul class="mobile-nav-list">
+                <!-- Signals -->
+                <li>
+                    <a href="/signals" class="nav-item nav-signals">
+                        <i class="bi bi-signal" style="color: #10B981;"></i>
+                        <span class="nav-label">سیگنال‌ها</span>
+                        <span class="signal-count-badge" id="signalCountBadge">0</span>
+                    </a>
+                </li>
+                <!-- Performance -->
+                <li>
+                    <a href="/performance" class="nav-item">
+                        <i class="bi bi-trophy-fill"></i>
+                        <span class="nav-label">کارنامه</span>
+                    </a>
+                </li>
+                <!-- Settings -->
+                <li>
+                    <a href="/settings" class="nav-item">
+                        <i class="bi bi-gear"></i>
+                        <span class="nav-label">تنظیمات</span>
+                    </a>
+                </li>
+                <!-- Profile -->
+                <li>
+                    <a href="/profile" class="nav-item">
+                        <i class="bi bi-person-vcard"></i>
+                        <span class="nav-label">پrofایل</span>
+                    </a>
+                </li>
+                <!-- Support -->
+                <li>
+                    <a href="/support" class="nav-item">
+                        <i class="bi bi-headset"></i>
+                        <span class="nav-label">پشتیبانی</span>
+                    </a>
+                </li>
+                <!-- Pricing -->
+                <li>
+                    <a href="/pricing" class="nav-item">
+                        <i class="bi bi-cash-coin"></i>
+                        <span class="nav-label">اشتراک</span>
+                    </a>
+                </li>
+            </ul>
+            <div class="mobile-nav-footer">
+                <small>IBO-TS v2.3.2</small>
+            </div>
+        </nav>
+    `;
 
-  const drawer = document.getElementById('mobileNavDrawer');
-
-
-
-  const backdrop = document.getElementById('mobileDrawerBackdrop');
-
-
-
-  if (drawer && backdrop) {
-
-
-
-    const isOpen = drawer.classList.contains('open');
-
-
-
-    if (isOpen) {
-
-
-
-      drawer.classList.remove('open');
-
-
-
-      backdrop.classList.remove('open');
-
-
-
-    } else {
-
-
-
-      drawer.classList.add('open');
-
-
-
-      backdrop.classList.add('open');
-
-
-
-    }
-
-
-
-  }
-
-
-
+    drawer.innerHTML = menuItems;
 }
 
+// تابع به‌روزرسانی شمارش سیگنال‌ها در منو
+async function updateSignalBadge() {
+    try {
+        const token = localStorage.getItem('ibots_token');
+        if (!token) return;
 
+        const response = await fetch('/api/v1/signals/live?limit=1', {
+            headers: { 'Authorization': 'Bearer ' + token }
+        });
+        if (response.ok) {
+            const data = await response.json();
+            const badge = document.getElementById('signalCountBadge');
+            if (badge) {
+                badge.textContent = data.signals && data.signals.length > 0 ? data.signals.length : '0';
+            }
+        }
+    } catch (e) {
+        console.error('Failed to update signal badge:', e);
+    }
+}
 
-
-
-
+function toggleMobileNav() {
+    const drawer = document.getElementById('mobileNavDrawer');
+    const backdrop = document.getElementById('mobileDrawerBackdrop');
+    if (drawer && backdrop) {
+        const isOpen = drawer.classList.contains('open');
+        if (isOpen) {
+            drawer.classList.remove('open');
+            backdrop.classList.remove('open');
+        } else {
+            drawer.classList.add('open');
+            backdrop.classList.add('open');
+        }
+    }
+}
 
 function closeMobileNav() {
-
-
-
-  const drawer = document.getElementById('mobileNavDrawer');
-
-
-
-  const backdrop = document.getElementById('mobileDrawerBackdrop');
-
-
-
-  if (drawer) drawer.classList.remove('open');
-
-
-
-  if (backdrop) backdrop.classList.remove('open');
-
-
-
+    const drawer = document.getElementById('mobileNavDrawer');
+    const backdrop = document.getElementById('mobileDrawerBackdrop');
+    if (drawer) drawer.classList.remove('open');
+    if (backdrop) backdrop.classList.remove('open');
 }
-
-
-
-
-
-
-
 // ==================== PWA INSTALL PROMPT ====================
 
 

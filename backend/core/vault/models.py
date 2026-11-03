@@ -122,7 +122,7 @@ class Subscription(Base):
     price_toman = Column(Integer, default=0)
     payment_method = Column(String(50), default="crypto_usdt", doc="crypto_usdt | bazaar | myket | iranapps")
     tx_hash = Column(String(255), nullable=True, index=True)
-    payment_status = Column(String(50), default="active", doc="active | pending | expired")
+    payment_status = Column(String(50), default="pending", doc="active | pending | expired")
     starts_at = Column(DateTime(timezone=True), default=get_utc_now, nullable=False)
     expires_at = Column(DateTime(timezone=True), nullable=False)
     created_at = Column(DateTime(timezone=True), default=get_utc_now)

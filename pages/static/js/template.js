@@ -705,36 +705,87 @@
   // Expose for manual trigger via help button or menu
   window.startOnboarding = initOnboarding;
 
-  /* ─────────────── Offline Indicator ─────────────── */
+  /* ─────────────── Unified Page Loader & Splash Overlay ─────────────── */
+  function initPageLoader() {
+    let loader = document.getElementById('tpl-page-loader');
+    if (!loader) {
+      loader = document.createElement('div');
+      loader.id = 'tpl-page-loader';
+      loader.innerHTML =
+        '<div class="tpl-loader-content">' +
+          '<div class="tpl-loader-brand">' +
+            '<img src="/static/assets/ibots_logo_transparent.png" alt="IBO-TS" class="tpl-loader-logo">' +
+            '<div class="tpl-loader-title">IBO-TS</div>' +
+            '<div class="tpl-loader-sub">QUANTITATIVE TRADING PLATFORM</div>' +
+          '</div>' +
+          '<div class="tpl-loader-track">' +
+            '<div class="tpl-loader-beam"></div>' +
+          '</div>' +
+        '</div>';
+      document.body.appendChild(loader);
+    }
+
+    function dismiss() {
+      if (!loader) return;
+      loader.classList.add('tpl-loader-hidden');
+      setTimeout(function () {
+        if (loader && loader.parentNode) loader.remove();
+      }, 450);
+    }
+
+    if (document.readyState === 'complete') {
+      setTimeout(dismiss, 160);
+    } else {
+      window.addEventListener('load', function () {
+        setTimeout(dismiss, 160);
+      });
+      setTimeout(dismiss, 2400);
+    }
+  }
+
+  window.showAppLoading = function () {
+    let loader = document.getElementById('tpl-page-loader');
+    if (!loader) {
+      initPageLoader();
+    } else {
+      loader.classList.remove('tpl-loader-hidden');
+    }
+  };
+
+  window.hideAppLoading = function () {
+    let loader = document.getElementById('tpl-page-loader');
+    if (loader) loader.classList.add('tpl-loader-hidden');
+  };
+
+  /* ─────────────── Unified In-App Offline Banner ─────────────── */
   function initOfflineIndicator() {
-    // Create offline indicator element
-    const indicator = document.createElement('div');
-    indicator.id = 'tpl-offline-indicator';
-    indicator.className = 'tpl-offline-indicator';
-    indicator.innerHTML = '<i class="bi bi-wifi-off" aria-hidden="true"></i> <span>آفلاین هستید</span>';
-    document.body.appendChild(indicator);
+    let banner = document.getElementById('tpl-offline-banner');
+    if (!banner) {
+      banner = document.createElement('div');
+      banner.id = 'tpl-offline-banner';
+      banner.className = 'tpl-offline-banner';
+      banner.innerHTML = '<i class="bi bi-wifi-off" aria-hidden="true"></i><span>اتصال به اینترنت قطع شد، در حال تلاش مجدد...</span>';
+      document.body.appendChild(banner);
+    }
 
     function updateOnlineStatus() {
-      const indicator = document.getElementById('tpl-offline-indicator');
-      if (!indicator) return;
-      
+      if (!banner) banner = document.getElementById('tpl-offline-banner');
+      if (!banner) return;
       if (navigator.onLine) {
-        indicator.classList.remove('visible');
+        banner.classList.remove('visible');
       } else {
-        indicator.classList.add('visible');
+        banner.classList.add('visible');
       }
     }
 
-    // Initial check
     updateOnlineStatus();
-
-    // Listen for online/offline events
     window.addEventListener('online', updateOnlineStatus);
     window.addEventListener('offline', updateOnlineStatus);
   }
 
   /* ─────────────── boot ─────────────── */
   function boot() {
+    initPageLoader();
     if (opts.header) buildHeader();
     if (opts.footer) buildFooter();
     if (opts.dock) buildDock();

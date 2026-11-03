@@ -47,6 +47,7 @@ async def lifespan(app: FastAPI):
 
     # Initialize rate limiter
     await init_rate_limiter()
+    setup_rate_limiter(app)
 
     # Always-on keepalive: GET our own PUBLIC Render URL every 4 min so the
     # free instance never idle-spins. A sleeping instance drops the in-container
