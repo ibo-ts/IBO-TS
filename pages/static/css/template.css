@@ -2964,22 +2964,24 @@ body.tpl-menu-open::after {
 }
 
 /* ==========================================================================
-   IBO-TS AUTHORITATIVE PURE ICON SYSTEM — ZERO BOX, ZERO FRAME, ZERO BORDER
-   Inactive: Opacity ~0.52, Category-matched natural color
-   Active: Full Opacity 1.0, Gentle Heartbeat Pulse (scale 1 -> 1.16 -> 1)
-   NO square box around buttons or icons in any state (light or dark theme)
+   IBO-TS DEFINITIVE MULTI-COLOR VIBRANT ICON & UI SYSTEM
+   - Inspired by Google / Bootstrap 5 vibrant joyful palette
+   - ZERO square boxes around icons or buttons in any state (NO frame, NO border)
+   - Inactive: Bare icon only, opacity 0.52, distinct category color
+   - Active: Full opacity 1.0, gentle heartbeat pulse (scale 1 -> 1.15 -> 1), NO box
+   - Typography: Vazirmatn + Amiri + JetBrains Mono for numbers
    ========================================================================== */
 
-/* ─── Gentle Heartbeat Pulse Keyframe (Icons Only) ─── */
+/* ─── Gentle Heartbeat Pulse (Icon Only, Zero Box) ─── */
 @keyframes tpl-icon-beat {
   0%   { transform: scale(1.00); }
-  28%  { transform: scale(1.16); }
+  28%  { transform: scale(1.15); }
   55%  { transform: scale(1.00); }
-  78%  { transform: scale(1.09); }
+  78%  { transform: scale(1.08); }
   100% { transform: scale(1.00); }
 }
 
-/* ─── Absolute Zero Box / Zero Border / Zero Background for Nav & Dock Containers ─── */
+/* ─── Global Reset: Wipe all square frames, boxes & borders from nav & dock ─── */
 .tpl-main-nav .nav-link,
 .tpl-main-nav .nav-link:hover,
 .tpl-main-nav .nav-link.tpl-active,
@@ -2998,7 +3000,7 @@ body.tpl-menu-open::after {
   animation: none !important;
 }
 
-/* ─── All Icon Elements: Pure glyph, no badge, no box ─── */
+/* ─── All Icon Glyphs: Pure symbol, zero background, zero box ─── */
 .tpl-dock-icon,
 .tpl-menu-icon,
 .tpl-main-nav .nav-link i,
@@ -3016,110 +3018,389 @@ body.tpl-menu-open::after {
 }
 
 /* ══════════════════════════════════════════════════════════════════════════
-   1. TOP NAVBAR ICONS (Header Desktop)
-   ══════════════════════════════════════════════════════════════════════════ */
-.tpl-main-nav .nav-link i {
-  font-size: 1.22rem !important;
-  opacity: 0.52;
-  color: #0284C7;
-}
-.tpl-main-nav .nav-link i.bi-house-door-fill    { color: #0284C7; }
-.tpl-main-nav .nav-link i.bi-trophy-fill        { color: #0E7A4D; }
-.tpl-main-nav .nav-link i.bi-broadcast-pin      { color: #1D70B8; }
-.tpl-main-nav .nav-link i.bi-gem                { color: #0E7A4D; }
-.tpl-main-nav .nav-link i.bi-grid-1x2-fill      { color: #1D70B8; }
-.tpl-main-nav .nav-link i.bi-patch-question-fill { color: #B45309; }
-.tpl-main-nav .nav-link i.bi-headset            { color: #B45309; }
-
-/* Navbar Active State — full color + gentle pulse, NO BOX */
-.tpl-main-nav .nav-link.tpl-active i {
-  opacity: 1 !important;
-  animation: tpl-icon-beat 2s cubic-bezier(0.25, 1, 0.5, 1) infinite !important;
-}
-.tpl-main-nav .nav-link.tpl-active i.bi-house-door-fill    { color: #0369A1 !important; }
-.tpl-main-nav .nav-link.tpl-active i.bi-trophy-fill        { color: #047857 !important; }
-.tpl-main-nav .nav-link.tpl-active i.bi-broadcast-pin      { color: #1D70B8 !important; }
-.tpl-main-nav .nav-link.tpl-active i.bi-gem                { color: #047857 !important; }
-.tpl-main-nav .nav-link.tpl-active i.bi-grid-1x2-fill      { color: #1D70B8 !important; }
-.tpl-main-nav .nav-link.tpl-active i.bi-patch-question-fill { color: #92400E !important; }
-.tpl-main-nav .nav-link.tpl-active i.bi-headset            { color: #92400E !important; }
-
-/* ══════════════════════════════════════════════════════════════════════════
-   2. BOTTOM DOCK ICONS (Mobile / Tablet Floating Dock)
+   1. MOBILE / TABLET DOCK (5 Distinct Vibrant Joyful Colors)
    ══════════════════════════════════════════════════════════════════════════ */
 .tpl-dock-item i,
 .tpl-dock-icon {
   font-size: 1.48rem !important;
   opacity: 0.52;
-  color: #0284C7;
 }
 
-/* Per-key natural category idle colors */
-.tpl-icon-perf    { color: #0E7A4D !important; opacity: 0.52; }
-.tpl-icon-dash    { color: #1D70B8 !important; opacity: 0.52; }
-.tpl-icon-home    { color: #0284C7 !important; opacity: 0.52; }
-.tpl-icon-pricing { color: #047857 !important; opacity: 0.52; }
-.tpl-icon-app     { color: #6D28D9 !important; opacity: 0.52; }
-.tpl-icon-logout  { color: #B91C1C !important; opacity: 0.52; }
-
-.tpl-dock-item b {
-  opacity: 0.72;
-  font-weight: 500;
-  transition: opacity 0.22s ease, font-weight 0.22s ease;
+/* 1. کارنامه — Trophy Gold / Google Yellow */
+.tpl-icon-perf {
+  color: #F59E0B !important;
 }
-
-/* Dock Active State — full color + gentle pulse, bold text, NO BOX */
-.tpl-dock-item.tpl-active i,
-.tpl-dock-item.tpl-active .tpl-dock-icon {
+.tpl-dock-item.tpl-active .tpl-icon-perf {
+  color: #D97706 !important;
   opacity: 1 !important;
   animation: tpl-icon-beat 2s cubic-bezier(0.25, 1, 0.5, 1) infinite !important;
 }
-.tpl-dock-item.tpl-active .tpl-icon-perf    { color: #047857 !important; }
-.tpl-dock-item.tpl-active .tpl-icon-dash    { color: #1D70B8 !important; }
-.tpl-dock-item.tpl-active .tpl-icon-home    { color: #0369A1 !important; }
-.tpl-dock-item.tpl-active .tpl-icon-pricing { color: #059669 !important; }
-.tpl-dock-item.tpl-active .tpl-icon-app     { color: #5B21B6 !important; }
-.tpl-dock-item.tpl-active .tpl-icon-logout  { color: #B91C1C !important; }
 
+/* 2. داشبورد — Royal Blue / Google Blue */
+.tpl-icon-dash {
+  color: #2563EB !important;
+}
+.tpl-dock-item.tpl-active .tpl-icon-dash {
+  color: #1D4ED8 !important;
+  opacity: 1 !important;
+  animation: tpl-icon-beat 2s cubic-bezier(0.25, 1, 0.5, 1) infinite !important;
+}
+
+/* 3. خانه — Coral Red / Google Red */
+.tpl-icon-home {
+  color: #EF4444 !important;
+}
+.tpl-dock-item.tpl-active .tpl-icon-home {
+  color: #DC2626 !important;
+  opacity: 1 !important;
+  animation: tpl-icon-beat 2s cubic-bezier(0.25, 1, 0.5, 1) infinite !important;
+}
+
+/* 4. اشتراک — Emerald Green / Google Green */
+.tpl-icon-pricing {
+  color: #10B981 !important;
+}
+.tpl-dock-item.tpl-active .tpl-icon-pricing {
+  color: #059669 !important;
+  opacity: 1 !important;
+  animation: tpl-icon-beat 2s cubic-bezier(0.25, 1, 0.5, 1) infinite !important;
+}
+
+/* 5. اپلیکیشن — Vibrant Cyan / Teal */
+.tpl-icon-app {
+  color: #06B6D4 !important;
+}
+.tpl-dock-item.tpl-active .tpl-icon-app {
+  color: #0891B2 !important;
+  opacity: 1 !important;
+  animation: tpl-icon-beat 2s cubic-bezier(0.25, 1, 0.5, 1) infinite !important;
+}
+
+/* 6. خروج — Crimson Red */
+.tpl-icon-logout {
+  color: #DC2626 !important;
+}
+.tpl-dock-item.tpl-active .tpl-icon-logout {
+  color: #B91C1C !important;
+  opacity: 1 !important;
+  animation: tpl-icon-beat 2s cubic-bezier(0.25, 1, 0.5, 1) infinite !important;
+}
+
+/* Dock text labels */
+.tpl-dock-item b {
+  opacity: 0.72;
+  font-weight: 500;
+  transition: opacity 0.22s ease, font-weight 0.22s ease, color 0.22s ease;
+}
 .tpl-dock-item.tpl-active b {
   opacity: 1 !important;
   font-weight: 700 !important;
 }
+.tpl-dock-item.tpl-active:has(.tpl-icon-perf) b    { color: #D97706 !important; }
+.tpl-dock-item.tpl-active:has(.tpl-icon-dash) b    { color: #1D4ED8 !important; }
+.tpl-dock-item.tpl-active:has(.tpl-icon-home) b    { color: #DC2626 !important; }
+.tpl-dock-item.tpl-active:has(.tpl-icon-pricing) b { color: #059669 !important; }
+.tpl-dock-item.tpl-active:has(.tpl-icon-app) b     { color: #0891B2 !important; }
 
 /* ══════════════════════════════════════════════════════════════════════════
-   3. DRAWER MENU ICONS (Categorized Side Menu)
+   2. DESKTOP NAVBAR (7 Distinct Vibrant Colors Side by Side)
+   ══════════════════════════════════════════════════════════════════════════ */
+.tpl-main-nav .nav-link i {
+  font-size: 1.22rem !important;
+  opacity: 0.52;
+}
+
+/* Unselected idle state: half-lit translucent */
+.tpl-main-nav .nav-link i.bi-house-door-fill     { color: #EF4444; } /* Coral Red */
+.tpl-main-nav .nav-link i.bi-trophy-fill         { color: #F59E0B; } /* Trophy Gold */
+.tpl-main-nav .nav-link i.bi-broadcast-pin       { color: #2563EB; } /* Electric Blue */
+.tpl-main-nav .nav-link i.bi-gem                 { color: #10B981; } /* Emerald Green */
+.tpl-main-nav .nav-link i.bi-grid-1x2-fill       { color: #8B5CF6; } /* Royal Violet */
+.tpl-main-nav .nav-link i.bi-patch-question-fill { color: #06B6D4; } /* Cyan Teal */
+.tpl-main-nav .nav-link i.bi-headset             { color: #F97316; } /* Warm Orange */
+
+/* Selected active state: full vibrant color + gentle heartbeat, NO BOX */
+.tpl-main-nav .nav-link.tpl-active i {
+  opacity: 1 !important;
+  animation: tpl-icon-beat 2s cubic-bezier(0.25, 1, 0.5, 1) infinite !important;
+}
+.tpl-main-nav .nav-link.tpl-active i.bi-house-door-fill     { color: #DC2626 !important; }
+.tpl-main-nav .nav-link.tpl-active i.bi-trophy-fill         { color: #D97706 !important; }
+.tpl-main-nav .nav-link.tpl-active i.bi-broadcast-pin       { color: #1D4ED8 !important; }
+.tpl-main-nav .nav-link.tpl-active i.bi-gem                 { color: #059669 !important; }
+.tpl-main-nav .nav-link.tpl-active i.bi-grid-1x2-fill       { color: #7C3AED !important; }
+.tpl-main-nav .nav-link.tpl-active i.bi-patch-question-fill { color: #0891B2 !important; }
+.tpl-main-nav .nav-link.tpl-active i.bi-headset             { color: #EA580C !important; }
+
+.tpl-main-nav .nav-link.tpl-active span {
+  font-weight: 700 !important;
+  opacity: 1 !important;
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   3. DRAWER MENU (Harmonized Category Colors)
    ══════════════════════════════════════════════════════════════════════════ */
 .tpl-menu-link i.tpl-menu-icon {
   font-size: 1.15rem !important;
-  background: none !important;
-  border: none !important;
-  box-shadow: none !important;
-  border-radius: 0 !important;
   opacity: 0.52;
   min-width: 1.6rem;
   text-align: center;
 }
 
-.tpl-menu-group-trading  .tpl-menu-link i { color: #1D70B8 !important; }
-.tpl-menu-group-sub      .tpl-menu-link i { color: #047857 !important; }
-.tpl-menu-group-support  .tpl-menu-link i { color: #B45309 !important; }
-.tpl-menu-group-legal    .tpl-menu-link i { color: #6D28D9 !important; }
-.tpl-menu-link-user      i                { color: #0284C7 !important; }
-.tpl-menu-link-logout    i                { color: #B91C1C !important; }
-.tpl-menu-link-login     i                { color: #0284C7 !important; }
+.tpl-menu-group-trading  .tpl-menu-link i { color: #2563EB !important; }
+.tpl-menu-group-sub      .tpl-menu-link i { color: #10B981 !important; }
+.tpl-menu-group-support  .tpl-menu-link i { color: #F59E0B !important; }
+.tpl-menu-group-legal    .tpl-menu-link i { color: #8B5CF6 !important; }
+.tpl-menu-link-user      i                { color: #06B6D4 !important; }
+.tpl-menu-link-logout    i                { color: #EF4444 !important; }
+.tpl-menu-link-login     i                { color: #2563EB !important; }
 
-.tpl-menu-group-trading  .tpl-menu-group-icon-badge i { color: #1D70B8 !important; opacity: 1; }
-.tpl-menu-group-sub      .tpl-menu-group-icon-badge i { color: #047857 !important; opacity: 1; }
-.tpl-menu-group-support  .tpl-menu-group-icon-badge i { color: #B45309 !important; opacity: 1; }
-.tpl-menu-group-legal    .tpl-menu-group-icon-badge i { color: #6D28D9 !important; opacity: 1; }
+.tpl-menu-group-trading  .tpl-menu-group-icon-badge i { color: #2563EB !important; opacity: 1; }
+.tpl-menu-group-sub      .tpl-menu-group-icon-badge i { color: #10B981 !important; opacity: 1; }
+.tpl-menu-group-support  .tpl-menu-group-icon-badge i { color: #F59E0B !important; opacity: 1; }
+.tpl-menu-group-legal    .tpl-menu-group-icon-badge i { color: #8B5CF6 !important; opacity: 1; }
 
-.tpl-menu-link:hover i { opacity: 0.85 !important; transform: scale(1.08); }
+.tpl-menu-link:hover i { opacity: 0.88 !important; transform: scale(1.08); }
 
 .tpl-menu-link.tpl-menu-active i {
   opacity: 1 !important;
   animation: tpl-icon-beat 2s cubic-bezier(0.25, 1, 0.5, 1) infinite !important;
 }
-.tpl-menu-group-trading  .tpl-menu-link.tpl-menu-active i { color: #1D70B8 !important; }
-.tpl-menu-group-sub      .tpl-menu-link.tpl-menu-active i { color: #047857 !important; }
-.tpl-menu-group-support  .tpl-menu-link.tpl-menu-active i { color: #B45309 !important; }
-.tpl-menu-group-legal    .tpl-menu-link.tpl-menu-active i { color: #6D28D9 !important; }
+.tpl-menu-group-trading  .tpl-menu-link.tpl-menu-active i { color: #1D4ED8 !important; }
+.tpl-menu-group-sub      .tpl-menu-link.tpl-menu-active i { color: #059669 !important; }
+.tpl-menu-group-support  .tpl-menu-link.tpl-menu-active i { color: #D97706 !important; }
+.tpl-menu-group-legal    .tpl-menu-link.tpl-menu-active i { color: #7C3AED !important; }
+
+/* ══════════════════════════════════════════════════════════════════════════
+   4. GLASSMORPHISM CARDS & NUMERIC MONOSPACE BOLD
+   ══════════════════════════════════════════════════════════════════════════ */
+.glass-card,
+.pricing-card,
+.plan-card,
+.exchange-card,
+.settings-card,
+.feature-card {
+  background: rgba(255, 255, 255, 0.76) !important;
+  backdrop-filter: blur(14px) !important;
+  -webkit-backdrop-filter: blur(14px) !important;
+  border: 1px solid rgba(226, 232, 240, 0.85) !important;
+  border-radius: 16px !important;
+  box-shadow: 0 8px 30px 0 rgba(31, 38, 135, 0.06) !important;
+  transition: transform 0.28s ease, box-shadow 0.28s ease, border-color 0.28s ease !important;
+}
+.glass-card:hover,
+.pricing-card:hover,
+.plan-card:hover,
+.exchange-card:hover,
+.feature-card:hover {
+  transform: translateY(-4px) !important;
+  box-shadow: 0 16px 38px 0 rgba(37, 99, 235, 0.12) !important;
+  border-color: rgba(37, 99, 235, 0.35) !important;
+}
+
+[data-theme="dark"] .glass-card,
+[data-theme="dark"] .pricing-card,
+[data-theme="dark"] .plan-card,
+[data-theme="dark"] .exchange-card,
+[data-theme="dark"] .settings-card,
+[data-theme="dark"] .feature-card {
+  background: rgba(15, 23, 42, 0.68) !important;
+  backdrop-filter: blur(16px) !important;
+  -webkit-backdrop-filter: blur(16px) !important;
+  border: 1px solid rgba(51, 65, 85, 0.7) !important;
+  box-shadow: 0 8px 30px 0 rgba(0, 0, 0, 0.35) !important;
+}
+[data-theme="dark"] .glass-card:hover,
+[data-theme="dark"] .pricing-card:hover,
+[data-theme="dark"] .plan-card:hover,
+[data-theme="dark"] .exchange-card:hover,
+[data-theme="dark"] .feature-card:hover {
+  transform: translateY(-4px) !important;
+  box-shadow: 0 16px 38px 0 rgba(56, 189, 248, 0.15) !important;
+  border-color: rgba(56, 189, 248, 0.4) !important;
+}
+
+/* Numeric values: Bold English JetBrains Mono */
+.mono,
+.num,
+.stat-value,
+.price-value,
+.pnl-bold-profit,
+.pnl-bold-loss,
+[data-numeric] {
+  font-family: 'JetBrains Mono', 'Courier New', monospace !important;
+  font-weight: 700 !important;
+  direction: ltr !important;
+  display: inline-block;
+}
+
+
+/* ==========================================================================
+   UNIFIED LUXURY PAGE LOADER & SPLASH OVERLAY
+   - Pure solid white (#FFFFFF) in light mode
+   - Pure solid dark (#0B0E14) in dark mode
+   - Centered branding logo with breathing pulse
+   - Slim loading track with trailing multi-spectrum light beam runner
+   ========================================================================== */
+
+#tpl-page-loader {
+  position: fixed;
+  inset: 0;
+  z-index: 9999999;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background-color: #FFFFFF;
+  transition: opacity 0.4s cubic-bezier(0.4, 0, 0.2, 1), visibility 0.4s ease;
+  user-select: none;
+}
+
+[data-theme="dark"] #tpl-page-loader {
+  background-color: #0B0E14 !important;
+}
+
+#tpl-page-loader.tpl-loader-hidden {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.tpl-loader-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.tpl-loader-brand {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.65rem;
+  margin-bottom: 2rem;
+}
+
+.tpl-loader-logo {
+  width: 76px;
+  height: 76px;
+  object-fit: contain;
+  filter: drop-shadow(0 6px 16px rgba(37, 99, 235, 0.16));
+  animation: tpl-logo-breathe 2.4s ease-in-out infinite;
+}
+
+.tpl-loader-title {
+  font-family: 'Vazirmatn', -apple-system, sans-serif;
+  font-size: 1.4rem;
+  font-weight: 900;
+  letter-spacing: 0.5px;
+  color: #0F172A;
+}
+
+[data-theme="dark"] .tpl-loader-title {
+  color: #F8FAFC !important;
+}
+
+.tpl-loader-sub {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 2px;
+  color: #64748B;
+  text-transform: uppercase;
+}
+
+/* ─── Slim Loading Track ─── */
+.tpl-loader-track {
+  position: relative;
+  width: 220px;
+  height: 3.5px;
+  background: rgba(15, 23, 42, 0.08);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+[data-theme="dark"] .tpl-loader-track {
+  background: rgba(255, 255, 255, 0.10) !important;
+}
+
+/* ─── Trailing Multi-Spectrum Light Runner ─── */
+.tpl-loader-beam {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 90px;
+  border-radius: 999px;
+  background: linear-gradient(
+    90deg,
+    rgba(239, 68, 68, 0) 0%,
+    #EF4444 15%,
+    #F59E0B 35%,
+    #10B981 55%,
+    #06B6D4 75%,
+    #2563EB 90%,
+    #8B5CF6 100%
+  );
+  box-shadow: 0 0 14px 1px rgba(37, 99, 235, 0.7);
+  animation: tpl-beam-runner 1.6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+@keyframes tpl-beam-runner {
+  0% {
+    left: -95px;
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    left: 225px;
+    opacity: 0;
+  }
+}
+
+@keyframes tpl-logo-breathe {
+  0%, 100% {
+    transform: scale(1);
+    filter: drop-shadow(0 6px 16px rgba(37, 99, 235, 0.16));
+  }
+  50% {
+    transform: scale(1.05);
+    filter: drop-shadow(0 8px 22px rgba(37, 99, 235, 0.30));
+  }
+}
+
+/* ─── In-App Floating Glass Offline Banner ─── */
+.tpl-offline-banner {
+  position: fixed;
+  top: -80px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 999999;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  background: rgba(239, 68, 68, 0.94);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  color: #FFFFFF;
+  padding: 0.75rem 1.5rem;
+  border-radius: 999px;
+  box-shadow: 0 10px 30px rgba(239, 68, 68, 0.35);
+  font-size: 0.9rem;
+  font-weight: 700;
+  transition: top 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+  pointer-events: none;
+}
+
+.tpl-offline-banner.visible {
+  top: 20px;
+}
+
+.tpl-offline-banner i {
+  font-size: 1.15rem;
+  animation: tpl-icon-beat 2s infinite ease-in-out;
+}

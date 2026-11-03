@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <script>
+    (function(){try{var s=localStorage.getItem('ibo-theme');var t=s||(window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.setAttribute('data-theme',t);document.documentElement.style.backgroundColor=(t==='dark'?'#0B0E14':'#FFFFFF');document.documentElement.style.colorScheme=t;}catch(e){}}());
+  </script>
+  <style id="ibo-theme-critical">
+    html{background-color:#0B0E14}
+    html[data-theme="light"],html[data-theme="light"] body{background-color:#FFFFFF!important;color:#334155}
+    html[data-theme="dark"],html[data-theme="dark"] body{background-color:#0B0E14!important;color:#CBD5E1}
+    body{opacity:1;transition:opacity .15s}
+    body.ready{opacity:1}
+  </style>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>عدم اتصال به اینترنت | پلتفرم معاملاتی IBO-TS</title>
+  <link rel="icon" type="image/png" href="/static/assets/icons/favicon.png">
+  <link rel="stylesheet" href="/static/vendor/bootstrap-icons/bootstrap-icons.min.css">
+  <link rel="preload" href="/static/assets/fonts/Vazirmatn-Regular.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/static/assets/fonts/Vazirmatn-Bold.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/static/assets/fonts/JetBrainsMono-700.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/static/vendor/bootstrap-icons/fonts/bootstrap-icons.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/static/css/fonts.css?v=20261103completev4">
+  <link rel="stylesheet" href="/static/css/template.css?v=20261103completev4">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background-color: #FFFFFF;
+      font-family: 'Vazirmatn', -apple-system, sans-serif;
+      padding: 1.5rem;
+      text-align: center;
+      transition: background-color 0.25s ease;
+    }
+    [data-theme="dark"] body {
+      background-color: #0B0E14 !important;
+    }
+    .status-card {
+      max-width: 540px;
+      width: 100%;
+      background: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(226, 232, 240, 0.9);
+      border-radius: 24px;
+      padding: 3rem 2rem;
+      box-shadow: 0 16px 40px -10px rgba(37, 99, 235, 0.08);
+      position: relative;
+      overflow: hidden;
+    }
+    [data-theme="dark"] .status-card {
+      background: rgba(15, 23, 42, 0.72) !important;
+      border-color: rgba(51, 65, 85, 0.75) !important;
+      box-shadow: 0 20px 48px -10px rgba(0, 0, 0, 0.5) !important;
+    }
+    .status-card::before {
+      content: "";
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3.5px;
+      background: linear-gradient(90deg, #EF4444 0%, #F59E0B 35%, #10B981 65%, #2563EB 100%);
+    }
+    .brand-block {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 2rem;
+    }
+    .brand-logo {
+      width: 68px;
+      height: 68px;
+      object-fit: contain;
+      filter: drop-shadow(0 4px 12px rgba(37, 99, 235, 0.16));
+    }
+    .brand-name {
+      font-size: 1.25rem;
+      font-weight: 900;
+      letter-spacing: 0.5px;
+      color: #0F172A;
+    }
+    [data-theme="dark"] .brand-name {
+      color: #F8FAFC !important;
+    }
+    .brand-sub {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.65rem;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      color: #64748B;
+    }
+    .status-icon-wrap {
+      width: 80px;
+      height: 80px;
+      margin: 0 auto 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      background: rgba(239, 68, 68, 0.08);
+      color: #EF4444;
+      font-size: 2.5rem;
+      animation: wifi-pulse 2.2s infinite ease-in-out;
+    }
+    [data-theme="dark"] .status-icon-wrap {
+      background: rgba(239, 68, 68, 0.16);
+      color: #F87171;
+    }
+    @keyframes wifi-pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.08); }
+    }
+    .status-title {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: #0F172A;
+      margin-bottom: 0.75rem;
+    }
+    [data-theme="dark"] .status-title {
+      color: #F8FAFC !important;
+    }
+    .status-desc {
+      font-size: 0.92rem;
+      color: #64748B;
+      line-height: 1.85;
+      margin-bottom: 2rem;
+    }
+    [data-theme="dark"] .status-desc {
+      color: #94A3B8 !important;
+    }
+    .actions-cluster {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      justify-content: center;
+    }
+    .btn-action {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-weight: 700;
+      font-size: 0.9rem;
+      padding: 0.75rem 1.6rem;
+      border-radius: 12px;
+      text-decoration: none;
+      cursor: pointer;
+      transition: all 0.22s ease;
+      border: none;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #2563EB, #1D4ED8);
+      color: #FFFFFF;
+      box-shadow: 0 4px 14px rgba(37, 99, 235, 0.25);
+    }
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(37, 99, 235, 0.35);
+    }
+    .btn-secondary {
+      background: rgba(241, 245, 249, 0.9);
+      color: #334155;
+      border: 1px solid rgba(203, 213, 225, 0.8);
+    }
+    [data-theme="dark"] .btn-secondary {
+      background: rgba(30, 41, 59, 0.8) !important;
+      color: #E2E8F0 !important;
+      border-color: rgba(71, 85, 105, 0.6) !important;
+    }
+    .btn-secondary:hover {
+      transform: translateY(-2px);
+    }
+  </style>
+</head>
+<body>
+  <div class="status-card">
+    <div class="brand-block">
+      <img src="/static/assets/ibots_logo_transparent.png" alt="IBO-TS" class="brand-logo">
+      <div class="brand-name">IBO-TS</div>
+      <div class="brand-sub">QUANTITATIVE TRADING PLATFORM</div>
+    </div>
+
+    <div class="status-icon-wrap">
+      <i class="bi bi-wifi-off"></i>
+    </div>
+
+    <h1 class="status-title">اتصال به اینترنت برقرار نیست</h1>
+    <p class="status-desc">
+      دستگاه شما در حال حاضر به شبکه اینترنت دسترسی ندارد. اطلاعات قبلی شما در حافظه محلی ذخیره است و به محض اتصال مجدد، سامانه به صورت خودکار داده‌های تحلیلی را همگام‌سازی خواهد کرد.
+    </p>
+
+    <div class="actions-cluster">
+      <button type="button" class="btn-action btn-primary" onclick="window.location.reload()">
+        <i class="bi bi-arrow-clockwise"></i> تلاش مجدد اتصال
+      </button>
+      <a href="/" class="btn-action btn-secondary">
+        <i class="bi bi-house-door-fill"></i> بازگشت به خانه
+      </a>
+    </div>
+  </div>
+
+  <script>
+    document.body.classList.add('ready');
+    window.addEventListener('online', function() {
+      window.location.reload();
+    });
+  </script>
+</body>
+</html>
