@@ -45,9 +45,9 @@ async def lifespan(app: FastAPI):
         await seed_default_data(session)
     import asyncio
 
-    # Initialize rate limiter
+    # Initialize rate limiter (Redis connection only)
     await init_rate_limiter()
-    setup_rate_limiter(app)
+    # setup_rate_limiter(app) is called once at module level (line ~133)
 
     # Always-on keepalive: GET our own PUBLIC Render URL every 4 min so the
     # free instance never idle-spins. A sleeping instance drops the in-container

@@ -406,7 +406,7 @@ async def verify_crypto_payment(
         raise HTTPException(status_code=400,
                             detail="فرمت هش تراکنش با شبکه انتخابی مطابقت ندارد.")
 
-    # Duplicate check
+    # Duplicate check (quick pre-check before lock)
     existing = await db.execute(select(Subscription).where(Subscription.tx_hash == clean_hash))
     if existing.scalar_one_or_none():
         raise HTTPException(status_code=400, detail="این TxID قبلاً استفاده شده است.")
@@ -420,28 +420,34 @@ async def verify_crypto_payment(
     total_usdt = plan.base_price_usdt + (plan.bot_addon_price_usdt if req.has_bot_addon else 0)
     wallet = OFFICIAL_DEPOSIT_WALLETS.get(req.network, "")
 
-    # FIXED: Verify on blockchain
-    is_valid, reason = await _verify_tx_on_chain(clean_hash, req.network, wallet, total_usdt)
-    if not is_valid:
-        raise HTTPException(status_code=400, detail=f"تراکنش تایید نشد: {reason}")
+    # FIXED: Verify on blockchain — protected by commit lock to prevent double-spend race
+    async with _store_commit_lock:
+        # Re-check duplicate inside lock (another request may have committed)
+        existing = await db.execute(select(Subscription).where(Subscription.tx_hash == clean_hash))
+        if existing.scalar_one_or_none():
+            raise HTTPException(status_code=400, detail="این TxID قبلاً استفاده شده است.")
 
-    now = get_utc_now()
-    new_sub = Subscription(
-        user_id=current_user.id,
-        plan_code=plan.code,
-        plan_title=f"{plan.title_fa}{' + ربات خودکار' if req.has_bot_addon else ''}",
-        has_bot_addon=req.has_bot_addon,
-        price_usdt=str(total_usdt),
-        price_toman=plan.base_price_toman + (plan.bot_addon_price_toman if req.has_bot_addon else 0),
-        payment_method="crypto_usdt",
-        tx_hash=clean_hash,
-        payment_status="active",
-        starts_at=now,
-        expires_at=now + datetime.timedelta(days=plan.duration_days),
-    )
-    db.add(new_sub)
-    await db.commit()
-    await db.refresh(new_sub)
+        is_valid, reason = await _verify_tx_on_chain(clean_hash, req.network, wallet, total_usdt)
+        if not is_valid:
+            raise HTTPException(status_code=400, detail=f"تراکنش تایید نشد: {reason}")
+
+        now = get_utc_now()
+        new_sub = Subscription(
+            user_id=current_user.id,
+            plan_code=plan.code,
+            plan_title=f"{plan.title_fa}{' + ربات خودکار' if req.has_bot_addon else ''}",
+            has_bot_addon=req.has_bot_addon,
+            price_usdt=str(total_usdt),
+            price_toman=plan.base_price_toman + (plan.bot_addon_price_toman if req.has_bot_addon else 0),
+            payment_method="crypto_usdt",
+            tx_hash=clean_hash,
+            payment_status="active",
+            starts_at=now,
+            expires_at=now + datetime.timedelta(days=plan.duration_days),
+        )
+        db.add(new_sub)
+        await db.commit()
+        await db.refresh(new_sub)
 
     return {
         "status": "success",
