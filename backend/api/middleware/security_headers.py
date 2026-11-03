@@ -40,7 +40,9 @@ class SecurityHeadersMiddleware(BaseHTTPMiddleware):
         modern browsers ignore 'unsafe-inline'. Since our static SPA architecture
         and template.js rely on inline bootstrap scripts/styles, we do not emit nonce
         in script-src/style-src to preserve 'unsafe-inline' functionality."""
-        # Script sources - allow self, CDNs, and inline scripts
+        # Script sources - allow self, CDNs, nonce-based inline, NO unsafe-eval
+        # NOTE: 'unsafe-inline' retained temporarily for template.js legacy inline scripts.
+        # Full nonce-based CSP requires template.html updates to add nonce={{ request.state.csp_nonce }}
         script_src = [
             "'self'",
             "https://cdn.jsdelivr.net",
@@ -50,7 +52,6 @@ class SecurityHeadersMiddleware(BaseHTTPMiddleware):
             "https://www.gstatic.com",
             "https://www.googletagmanager.com",
             "'unsafe-inline'",
-            "'unsafe-eval'",
         ]
         
         style_src = [

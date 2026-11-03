@@ -67,19 +67,12 @@ class VaultService:
         # Verify that exchange is valid
         get_exchange_class(exchange_key)
 
-        # Ensure user exists or create placeholder
+        # Ensure user exists — do NOT create placeholder accounts (security risk)
         stmt_u = select(User).where(User.id == user_id)
         res_u = await session.execute(stmt_u)
         user = res_u.scalars().first()
         if not user:
-            user = User(
-                id=user_id,
-                email=f"{user_id}@vault.local",
-                auth_provider="system_auto",
-                is_active=True
-            )
-            session.add(user)
-            await session.commit()
+            raise ValueError(f"User {user_id} not found. Create account first.")
 
         # Check existing credential
         stmt = select(UserExchangeCredential).where(

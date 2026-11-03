@@ -22,10 +22,9 @@ current_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 KEYS_FILE_PATH = os.path.join(os.environ.get("SCANNER_DATA_DIR") or current_dir,
                               "api_keys.json")
 
-# Legacy hardcoded master pair from the repo — must never be honored again
-# (it was public in git, so anyone could sign bot API requests with it).
-_LEGACY_MASTER_API_KEY = "ibo_live_master_2026_key"
-_LEGACY_MASTER_SECRET = "ibo_sec_89f7a2d1e04b5c6d3e1a7b9c2d4e6f80a91e3b5d"
+# NOTE: All legacy hardcoded master keys have been removed from source code.
+# Any previously committed public credentials are invalid and must not be used.
+# Keys are generated randomly at first run and stored in api_keys.json only.
 
 
 class APIKeyManager:

@@ -58,10 +58,10 @@ app = Flask(
     static_folder=os.path.join(base_dir, "static")
 )
 
-# Calculate hardware capacity - Maximize to 64 threads for maximum power
+# Calculate hardware capacity - Balanced for Bitunix API rate limits
 CPU_CORES = os.cpu_count() or 4
-# Maximum power multi-threading mode (up to 64 concurrent threads)
-ACTIVE_THREADS = 64
+# Balanced multi-threading (avoids 429/403 from exchange rate limits)
+ACTIVE_THREADS = min(16, CPU_CORES * 2)
 
 # Global instances
 analyzer_engine = SmartAnalyzerEngine()

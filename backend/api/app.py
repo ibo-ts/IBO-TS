@@ -56,7 +56,7 @@ async def lifespan(app: FastAPI):
     # which resets the idle timer. Set RENDER_SELF_PING_URL="" to disable
     # (e.g. codespace-primary failover windows).
     self_ping_url = os.getenv("RENDER_SELF_PING_URL",
-                              "https://ibo-ts.onrender.com/api/v1/telegram/health")
+                              "https://ibo-ts.com/api/v1/health")
     self_ping_interval = int(os.getenv("RENDER_SELF_PING_INTERVAL", "240"))
     ping_task = None
     if self_ping_url:
