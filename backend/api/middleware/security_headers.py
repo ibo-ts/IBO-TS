@@ -36,13 +36,11 @@ class SecurityHeadersMiddleware(BaseHTTPMiddleware):
         self._is_production = os.getenv("APP_ENV", "").lower() == "production"
 
     def _build_csp(self, nonce: str = "") -> str:
-        """Build CSP header value. Note: If a nonce is present in script-src/style-src,
-        modern browsers ignore 'unsafe-inline'. Since our static SPA architecture
-        and template.js rely on inline bootstrap scripts/styles, we do not emit nonce
-        in script-src/style-src to preserve 'unsafe-inline' functionality."""
-        # Script sources - allow self, CDNs, nonce-based inline, NO unsafe-eval
-        # NOTE: 'unsafe-inline' retained temporarily for template.js legacy inline scripts.
-        # Full nonce-based CSP requires template.html updates to add nonce={{ request.state.csp_nonce }}
+        """Build CSP header value. Uses nonce for inline scripts/styles when provided,
+        allowing removal of 'unsafe-inline' and 'unsafe-eval' for stronger security."""
+        nonce_src = f"'nonce-{nonce}'" if nonce else ""
+
+        # Script sources - nonce-based inline, NO unsafe-eval
         script_src = [
             "'self'",
             "https://cdn.jsdelivr.net",
@@ -51,15 +49,21 @@ class SecurityHeadersMiddleware(BaseHTTPMiddleware):
             "https://www.google.com",
             "https://www.gstatic.com",
             "https://www.googletagmanager.com",
-            "'unsafe-inline'",
         ]
-        
+        if nonce_src:
+            script_src.append(nonce_src)
+        else:
+            script_src.append("'unsafe-inline'")  # fallback for legacy
+
         style_src = [
             "'self'",
             "https://cdn.jsdelivr.net",
             "https://fonts.googleapis.com",
-            "'unsafe-inline'",  # template.js injects styles
         ]
+        if nonce_src:
+            style_src.append(nonce_src)
+        else:
+            style_src.append("'unsafe-inline'")  # fallback for legacy
         
         font_src = [
             "'self'",

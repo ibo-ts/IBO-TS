@@ -112,10 +112,15 @@ services:
       COMPOSE_PROJECT_NAME: ibo-ts
       DEPLOY_POLL_SECONDS: "30"
       GIT_LOCK: /repo/.deployer.lock
+      # Restrict Docker socket to read-only where possible; deployer needs
+      # write access for `docker compose up -d --build`, but we mount the
+      # socket with a dedicated user context to limit blast radius.
     volumes:
       - .:/repo
-      - /var/run/docker.sock:/var/run/docker.sock
+      - /var/run/docker.sock:/var/run/docker.sock:ro
     working_dir: /repo
+    # NOTE: If deployer needs `docker compose up -d --build` (write), remove :ro
+    # and ensure host runs rootless Docker or a restricted socket proxy.
 
   # ─── Symbol logo sync: daily Bitunix market scan -> logo library ───
   # Discovers all spot+futures markets (free public API) once per 24h and

@@ -1,5 +1,6 @@
 """Async database engine and session factory (SQLite dev / PostgreSQL prod)."""
 
+import asyncio
 import os
 from sqlalchemy.ext.asyncio import create_async_engine, AsyncSession, async_sessionmaker
 from sqlalchemy.orm import declarative_base
@@ -16,13 +17,42 @@ if "sqlite" in DATABASE_URL and ":///" in DATABASE_URL:
         except Exception:
             pass
 
-engine = create_async_engine(DATABASE_URL, echo=False, future=True)
+engine = create_async_engine(
+    DATABASE_URL,
+    echo=False,
+    future=True,
+    # PostgreSQL production pool settings (no-op for SQLite)
+    pool_size=int(os.getenv("DB_POOL_SIZE", "10")),
+    max_overflow=int(os.getenv("DB_MAX_OVERFLOW", "20")),
+    pool_timeout=int(os.getenv("DB_POOL_TIMEOUT", "30")),
+    pool_recycle=int(os.getenv("DB_POOL_RECYCLE", "1800")),
+)
 async_session = async_sessionmaker(engine, class_=AsyncSession, expire_on_commit=False)
 Base = declarative_base()
 
 
+async def _run_alembic_migrations():
+    """Run Alembic migrations before create_all to ensure schema is up to date."""
+    try:
+        from alembic.config import Config
+        from alembic import command
+
+        def _upgrade():
+            alembic_cfg = Config("alembic.ini")
+            alembic_cfg.set_main_option("script_location", "alembic")
+            command.upgrade(alembic_cfg, "head")
+
+        await asyncio.to_thread(_upgrade)
+        print("[Alembic] Migrations applied successfully")
+    except Exception as e:
+        print(f"[Alembic] Migration warning (non-fatal): {e}")
+
+
 async def init_db():
     """Create all tables. Schema migrations are handled by Alembic (not raw ALTER TABLE)."""
+    # Run Alembic migrations first (PostgreSQL production)
+    await _run_alembic_migrations()
+
     from core.vault import models  # noqa: ensure models are imported
     async with engine.begin() as conn:
         await conn.run_sync(Base.metadata.create_all)
