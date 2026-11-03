@@ -7961,7 +7961,7 @@ function buildMobileNavDrawer() {
     if (!drawer) return;
 
     const menuItems = `
-        <!-- منوی اصلی -->
+        <!-- منوی اصلی (لایت + دارک مود) -->
         <nav class="mobile-nav">
             <div class="mobile-nav-header">
                 <span class="mobile-nav-brand">IBO-TS</span>
@@ -7970,7 +7970,7 @@ function buildMobileNavDrawer() {
                 <!-- Signals -->
                 <li>
                     <a href="/signals" class="nav-item nav-signals">
-                        <i class="bi bi-signal" style="color: #10B981;"></i>
+                        <i class="bi bi-signal nav-icon"></i>
                         <span class="nav-label">سیگنال‌ها</span>
                         <span class="signal-count-badge" id="signalCountBadge">0</span>
                     </a>
@@ -7978,41 +7978,41 @@ function buildMobileNavDrawer() {
                 <!-- Performance -->
                 <li>
                     <a href="/performance" class="nav-item">
-                        <i class="bi bi-trophy-fill"></i>
+                        <i class="bi bi-trophy-fill nav-icon"></i>
                         <span class="nav-label">کارنامه</span>
                     </a>
                 </li>
                 <!-- Settings -->
                 <li>
                     <a href="/settings" class="nav-item">
-                        <i class="bi bi-gear"></i>
+                        <i class="bi bi-gear nav-icon"></i>
                         <span class="nav-label">تنظیمات</span>
                     </a>
                 </li>
                 <!-- Profile -->
                 <li>
                     <a href="/profile" class="nav-item">
-                        <i class="bi bi-person-vcard"></i>
-                        <span class="nav-label">پrofایل</span>
+                        <i class="bi bi-person-vcard nav-icon"></i>
+                        <span class="nav-label">پروفایل</span>
                     </a>
                 </li>
                 <!-- Support -->
                 <li>
                     <a href="/support" class="nav-item">
-                        <i class="bi bi-headset"></i>
+                        <i class="bi bi-headset nav-icon"></i>
                         <span class="nav-label">پشتیبانی</span>
                     </a>
                 </li>
                 <!-- Pricing -->
                 <li>
                     <a href="/pricing" class="nav-item">
-                        <i class="bi bi-cash-coin"></i>
+                        <i class="bi bi-cash-coin nav-icon"></i>
                         <span class="nav-label">اشتراک</span>
                     </a>
                 </li>
             </ul>
             <div class="mobile-nav-footer">
-                <small>IBO-TS v2.3.2</small>
+                <small>IBO-TS v2.3.7</small>
             </div>
         </nav>
     `;

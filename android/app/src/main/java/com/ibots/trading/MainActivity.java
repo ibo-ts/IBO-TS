@@ -49,29 +49,29 @@ public class MainActivity extends Activity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-        // ── White chrome: status bar, navigation bar, cold-start background ──
+        // ── Dark chrome: status bar, navigation bar, cold-start background ──
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS);
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-            getWindow().setStatusBarColor(Color.WHITE);
-            getWindow().setNavigationBarColor(Color.WHITE);
+            getWindow().setStatusBarColor(Color.parseColor("#0F0F23"));
+            getWindow().setNavigationBarColor(Color.parseColor("#0F0F23"));
         }
-        // Light system icons (dark glyphs on white)
+        // Dark system icons (light glyphs on dark)
         int flags = getWindow().getDecorView().getSystemUiVisibility()
-                | View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR
-                | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
+                & ~View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR
+                & ~View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
         getWindow().getDecorView().setSystemUiVisibility(flags);
-        getWindow().setBackgroundDrawable(new ColorDrawable(Color.WHITE));
+        getWindow().setBackgroundDrawable(new ColorDrawable(Color.parseColor("#0F0F23")));
 
-        // ── Root layout (white — continuation of the app image) ──
+        // ── Root layout (dark — continuation of the app image) ──
         RelativeLayout root = new RelativeLayout(this);
-        root.setBackgroundColor(Color.WHITE);
+        root.setBackgroundColor(Color.parseColor("#0F0F23"));
         root.setLayoutParams(new RelativeLayout.LayoutParams(
                 RelativeLayout.LayoutParams.MATCH_PARENT,
                 RelativeLayout.LayoutParams.MATCH_PARENT));
 
         // ── Branded offline/error view (bundled asset template) ──
         offlineView = new RelativeLayout(this);
-        offlineView.setBackgroundColor(Color.WHITE);
+        offlineView.setBackgroundColor(Color.parseColor("#0F0F23"));
         offlineView.setVisibility(View.GONE);
         RelativeLayout.LayoutParams ovLp = new RelativeLayout.LayoutParams(
                 RelativeLayout.LayoutParams.MATCH_PARENT,
