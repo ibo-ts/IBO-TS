@@ -3,21 +3,18 @@
    Offline caching, background sync, and trading signal push notifications
    ========================================================================== */
 
-const CACHE_NAME = 'ibots-pwa-v2.7.0';
+const CACHE_NAME = 'ibots-pwa-v3.0.0';
 const STATIC_ASSETS = [
   '/',
   '/manifest.json',
   '/static/css/fonts.css',
-  '/static/css/style.css',
-  '/static/css/template.css',
   '/static/vendor/bootstrap-icons/bootstrap-icons.min.css',
   '/static/vendor/bootstrap-icons/fonts/bootstrap-icons.woff2',
   '/static/assets/fonts/Vazirmatn-Regular.woff2',
   '/static/assets/fonts/Vazirmatn-Bold.woff2',
+  '/static/assets/fonts/Amiri-Regular.woff2',
+  '/static/assets/fonts/Amiri-Bold.woff2',
   '/static/assets/fonts/JetBrainsMono-700.woff2',
-  '/static/js/app.js',
-  '/static/js/purchase.js',
-  '/static/js/template.js',
   '/static/assets/ibots_logo_transparent.png',
   '/static/assets/icons/icon-192.png',
   '/static/assets/icons/icon-512.png',
@@ -36,7 +33,7 @@ self.addEventListener('install', (event) => {
   );
 });
 
-// Activate: Clean up old cache versions and claim clients
+// Activate: Clean up old cache versions and claim clients immediately
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys().then((keys) => {
@@ -51,7 +48,7 @@ self.addEventListener('activate', (event) => {
   );
 });
 
-// Fetch: Network-first for dynamic API and websocket endpoints, cache-first for static assets
+// Fetch handler
 self.addEventListener('fetch', (event) => {
   const requestUrl = new URL(event.request.url);
 
@@ -72,7 +69,7 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Navigation requests: NETWORK FIRST — fallback to cache when offline
+  // Navigation requests: NETWORK FIRST — fallback to cache only when offline
   if (event.request.mode === 'navigate' || requestUrl.mode === 'navigate') {
     event.respondWith(
       fetch(event.request).then((networkResponse) => {
@@ -86,23 +83,32 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Stale-while-revalidate for static assets (with fallback to pathname without query params)
+  // Version-busted CSS and JS: Network First to guarantee latest developer styles
+  if (requestUrl.pathname.endsWith('.css') || requestUrl.pathname.endsWith('.js')) {
+    event.respondWith(
+      fetch(event.request).then((networkResponse) => {
+        if (networkResponse && networkResponse.status === 200) {
+          const clone = networkResponse.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
+        }
+        return networkResponse;
+      }).catch(() => caches.match(event.request))
+    );
+    return;
+  }
+
+  // Static fonts and images: Cache-first with network fallback
   event.respondWith(
     caches.match(event.request).then((cachedResponse) => {
-      const matchPromise = cachedResponse
-        ? Promise.resolve(cachedResponse)
-        : caches.match(requestUrl.pathname);
-
-      return matchPromise.then((matched) => {
-        const fetchPromise = fetch(event.request).then((networkResponse) => {
-          if (networkResponse && networkResponse.status === 200) {
-            const clone = networkResponse.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
-          }
-          return networkResponse;
-        }).catch(() => matched);
-
-        return matched || fetchPromise;
+      if (cachedResponse) {
+        return cachedResponse;
+      }
+      return fetch(event.request).then((networkResponse) => {
+        if (networkResponse && networkResponse.status === 200) {
+          const clone = networkResponse.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
+        }
+        return networkResponse;
       });
     })
   );
@@ -124,7 +130,7 @@ self.addEventListener('push', (event) => {
     }
   } catch (e) {
     if (event.data) {
-      data.body = event.data.text();
+      data = event.data.text();
     }
   }
 
