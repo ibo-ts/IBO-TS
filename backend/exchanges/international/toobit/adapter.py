@@ -23,11 +23,19 @@ class ToobitExchange(BaseExchange):
     spot_supported = True
     futures_supported = True
     auth_methods = ["api_key_secret"]
-    supports_testnet = False
+    supports_testnet = False  # Toobit does not offer a public testnet API
     default_base_url = "https://api.toobit.com"
     futures_base_url = "https://api.toobit.com"
+    testnet_spot_url = "https://api.toobit.com"  # Falls back to production
+    testnet_futures_url = "https://api.toobit.com"  # Falls back to production
     documentation_url = "https://toobit-docs.github.io/apidocs/"
     notes = "Toobit Global Crypto Exchange supporting Spot trading and USDT Perpetual Contracts."
+
+    def __init__(self, **kwargs):
+        super().__init__(**kwargs)
+        if self.testnet:
+            self.default_base_url = self.testnet_spot_url
+            self.futures_base_url = self.testnet_futures_url
 
     def format_symbol(self, unified_symbol: str, market_type: MarketType = MarketType.SPOT) -> str:
         return unified_symbol.replace("/", "").replace("-", "").upper()

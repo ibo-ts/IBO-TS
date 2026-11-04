@@ -23,11 +23,19 @@ class BingXExchange(BaseExchange):
     spot_supported = True
     futures_supported = True
     auth_methods = ["api_key_secret"]
-    supports_testnet = False
+    supports_testnet = False  # BingX does not offer a public testnet API
     default_base_url = "https://open-api.bingx.com"
     futures_base_url = "https://open-api.bingx.com"
+    testnet_spot_url = "https://open-api.bingx.com"  # Falls back to production
+    testnet_futures_url = "https://open-api.bingx.com"  # Falls back to production
     documentation_url = "https://bingx-api.github.io/docs/"
     notes = "BingX Open API supporting Spot, Copy Trading, and Perpetual Swap Futures."
+
+    def __init__(self, **kwargs):
+        super().__init__(**kwargs)
+        if self.testnet:
+            self.default_base_url = self.testnet_spot_url
+            self.futures_base_url = self.testnet_futures_url
 
     def format_symbol(self, unified_symbol: str, market_type: MarketType = MarketType.SPOT) -> str:
         # Standard format on BingX is BTC-USDT

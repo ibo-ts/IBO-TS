@@ -27,7 +27,9 @@ class BitunixExchange(BaseExchange):
     auth_methods = ["api_key_secret"]
     supports_testnet = False
     default_base_url = "https://openapi.bitunix.com"
-    futures_base_url = "https://openapi.bitunix.com"
+    futures_base_url = "https://fapi.bitunix.com"
+    testnet_spot_url = "https://openapi.bitunix.com"  # No testnet available — falls back to production
+    testnet_futures_url = "https://fapi.bitunix.com"  # No testnet available — falls back to production
     documentation_url = "https://openapi.bitunix.com/doc/"
     notes = "Bitunix Open API supporting High-speed Spot and USDT-M Perpetual Futures."
 

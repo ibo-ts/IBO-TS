@@ -21,10 +21,18 @@ class Bit24Exchange(BaseExchange):
     spot_supported = True
     futures_supported = False
     auth_methods = ["token", "api_key_secret"]
-    supports_testnet = False
+    supports_testnet = False  # Bit24 does not offer a public testnet API
     default_base_url = "https://api.bit24.cash"
     documentation_url = "https://bit24.cash/api-docs"
+    testnet_spot_url = "https://api.bit24.cash"  # Falls back to production
+    testnet_futures_url = "https://api.bit24.cash"  # Falls back to production
     notes = "Bit24 provides instantaneous crypto purchases, Spot trading, and cold wallet custody."
+
+    def __init__(self, **kwargs):
+        super().__init__(**kwargs)
+        if self.testnet:
+            self.default_base_url = self.testnet_spot_url
+            self.futures_base_url = self.testnet_futures_url
 
     def format_symbol(self, unified_symbol: str, market_type: MarketType = MarketType.SPOT) -> str:
         # e.g. BTC/IRT -> BTCIRT

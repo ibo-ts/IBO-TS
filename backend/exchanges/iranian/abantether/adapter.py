@@ -21,10 +21,18 @@ class AbanTetherExchange(BaseExchange):
     spot_supported = True
     futures_supported = False
     auth_methods = ["token", "api_key_secret"]
-    supports_testnet = False
+    supports_testnet = False  # AbanTether does not offer a public testnet API
     default_base_url = "https://api.abantether.com"
     documentation_url = "https://abantether.com/api-doc/"
+    testnet_spot_url = "https://api.abantether.com"  # Falls back to production
+    testnet_futures_url = "https://api.abantether.com"  # Falls back to production
     notes = "AbanTether is one of Iran's highest-volume Tether & crypto OTC/Spot trading platforms."
+
+    def __init__(self, **kwargs):
+        super().__init__(**kwargs)
+        if self.testnet:
+            self.default_base_url = self.testnet_spot_url
+            self.futures_base_url = self.testnet_futures_url
 
     def format_symbol(self, unified_symbol: str, market_type: MarketType = MarketType.SPOT) -> str:
         # e.g. BTC/IRT -> btc_irt or btc_usdt

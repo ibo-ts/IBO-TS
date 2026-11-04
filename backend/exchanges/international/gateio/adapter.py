@@ -25,11 +25,19 @@ class GateIOExchange(BaseExchange):
     spot_supported = True
     futures_supported = True
     auth_methods = ["api_key_secret"]
-    supports_testnet = False
+    supports_testnet = False  # Gate.io testnet available at fx-api-testnet.gateio.ws (not yet wired)
     default_base_url = "https://api.gateio.ws"
     futures_base_url = "https://api.gateio.ws"
+    testnet_spot_url = "https://api.gateio.ws"  # Falls back to production
+    testnet_futures_url = "https://api.gateio.ws"  # Falls back to production
     documentation_url = "https://www.gate.io/docs/developers/apiv4/en/"
     notes = "Gate.io V4 API supporting thousands of Spot crypto pairs and USDT-Margin Futures."
+
+    def __init__(self, **kwargs):
+        super().__init__(**kwargs)
+        if self.testnet:
+            self.default_base_url = self.testnet_spot_url
+            self.futures_base_url = self.testnet_futures_url
 
     def format_symbol(self, unified_symbol: str, market_type: MarketType = MarketType.SPOT) -> str:
         # Standard format on Gate.io is BTC_USDT

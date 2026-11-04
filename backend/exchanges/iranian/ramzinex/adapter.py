@@ -21,10 +21,15 @@ class RamzinexExchange(BaseExchange):
     spot_supported = True
     futures_supported = False
     auth_methods = ["token", "api_key_secret"]
-    supports_testnet = False
+    supports_testnet = False  # Ramzinex does not offer a public testnet API
     default_base_url = "https://publicapi.ramzinex.com"
     documentation_url = "https://api-doc.ramzinex.com/"
     notes = "Ramzinex Public and Private Trading API supporting Toman and USDT Spot pairs."
+
+    def __init__(self, **kwargs):
+        super().__init__(**kwargs)
+        if self.testnet:
+            self.default_base_url = "https://publicapi.ramzinex.com"
 
     def format_symbol(self, unified_symbol: str, market_type: MarketType = MarketType.SPOT) -> str:
         # e.g. BTC/IRT -> btctoman

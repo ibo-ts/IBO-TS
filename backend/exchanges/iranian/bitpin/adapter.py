@@ -21,8 +21,10 @@ class BitpinExchange(BaseExchange):
     spot_supported = True
     futures_supported = False
     auth_methods = ["token", "api_key_secret"]
-    supports_testnet = False
+    supports_testnet = False  # Bitpin does not offer a public testnet API
     default_base_url = "https://api.bitpin.ir"
+    testnet_spot_url = "https://api.bitpin.ir"  # Falls back to production
+    testnet_futures_url = "https://api.bitpin.ir"  # Falls back to production
     documentation_url = "https://docs.bitpin.ir/"
     notes = "Bitpin Modern Crypto Trading Platform API supporting Toman and Tether Spot order matching."
 

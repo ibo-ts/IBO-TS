@@ -24,11 +24,19 @@ class LBankExchange(BaseExchange):
     spot_supported = True
     futures_supported = True
     auth_methods = ["api_key_secret"]
-    supports_testnet = False
+    supports_testnet = False  # LBank does not offer a public testnet API
     default_base_url = "https://api.lbank.info"
     futures_base_url = "https://lbkperp.lbank.com"
+    testnet_spot_url = "https://api.lbank.info"  # Falls back to production
+    testnet_futures_url = "https://lbkperp.lbank.com"  # Falls back to production
     documentation_url = "https://www.lbank.com/en-US/docs/index.html"
     notes = "LBank V2 Open API with high liquidity Spot pairs and Perpetual Contract markets."
+
+    def __init__(self, **kwargs):
+        super().__init__(**kwargs)
+        if self.testnet:
+            self.default_base_url = self.testnet_spot_url
+            self.futures_base_url = self.testnet_futures_url
 
     def format_symbol(self, unified_symbol: str, market_type: MarketType = MarketType.SPOT) -> str:
         # Standard format on LBank is btc_usdt (lowercase)
