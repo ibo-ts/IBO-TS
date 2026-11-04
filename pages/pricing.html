@@ -164,11 +164,12 @@
     } catch (e) {
       console.warn('API plans unavailable, rendering fallback plans:', e);
       const fallbackPlans = [
-        { code: 'plan_1m', title_fa: 'اشتراک 1 ماهه استاندارد', is_popular: false, duration_days: 30, base_price_usdt: 15, base_price_toman: 975000, bot_addon_price_usdt: 10 },
-        { code: 'plan_3m', title_fa: 'اشتراک 3 ماهه حرفه‌ای (VIP)', is_popular: true, duration_days: 90, base_price_usdt: 39, base_price_toman: 2535000, discount_label: '15% تخفیف', bot_addon_price_usdt: 20 },
-        { code: 'plan_1y', title_fa: 'اشتراک 1 ساله نامحدود', is_popular: false, duration_days: 365, base_price_usdt: 120, base_price_toman: 7800000, discount_label: '35% تخفیف', bot_addon_price_usdt: 50 }
-      ];
-      grid.innerHTML = fallbackPlans.map(p => {
+        { code: '1w', title_fa: 'اشتراک هفتگی پایه (افتتاحیه)', is_popular: false, duration_days: 7, base_price_usdt: 10, base_price_toman: 2686250, bot_addon_price_usdt: 15 },
+        { code: '1m', title_fa: 'اشتراک ۱ ماهه طلایی VIP (افتتاحیه)', is_popular: true, duration_days: 30, base_price_usdt: 30, base_price_toman: 8058750, discount_label: 'افتتاحیه — محبوب‌ترین', bot_addon_price_usdt: 15 },
+        { code: '3m', title_fa: 'اشتراک ۳ ماهه کوانتوم (افتتاحیه)', is_popular: false, duration_days: 90, base_price_usdt: 75, base_price_toman: 20146875, discount_label: 'افتتاحیه — ۱۵% تخفیف', bot_addon_price_usdt: 15 },
+        { code: '6m', title_fa: 'اشتراک ۶ ماهه الماس دایموند (افتتاحیه)', is_popular: false, duration_days: 180, base_price_usdt: 120, base_price_toman: 32235000, discount_label: 'افتتاحیه — ۲۵% تخفیف', bot_addon_price_usdt: 15 },
+        { code: '1y', title_fa: 'اشتراک سالانه صندوق‌های سرمایه‌گذاری و ولث (افتتاحیه)', is_popular: false, duration_days: 365, base_price_usdt: 200, base_price_toman: 53725000, discount_label: 'افتتاحیه — ۴۰% تخفیف طلایی', bot_addon_price_usdt: 15 }
+      ];      grid.innerHTML = fallbackPlans.map(p => {
         const pop = p.is_popular ? ' popular' : '';
         const fb = p.is_popular ? '<span class="plan-badge">محبوب‌ترین</span>' : '';
         const disc = p.discount_label ? '<span class="state-chip st-pending" style="margin-inline-end:.4rem;">' + p.discount_label + '</span>' : '';
@@ -184,29 +185,6 @@
           '<button class="btn btn-emerald" style="width:100%; justify-content:center; cursor:pointer;" onclick="openBuyPopup && openBuyPopup(\'' + p.code + '\', false)">انتخاب و پرداخت</button>' +
         '</div>';
       }).join('');
-    }
-  }
-
-  async function loadWallets() {
-    const box = document.getElementById('walletsBox');
-    try {
-      const r = await fetch('/api/v1/subscriptions/plans');
-      const d = await r.json();
-      const w = (d || {}).deposit_wallets || {};
-      const items = Object.keys(w).map(function (k) {
-        return '<div style="display:flex; align-items:center; gap:.6rem; background:var(--canvas-subtle); border:1px solid var(--border-light); border-radius:12px; padding:.7rem .9rem;">' +
-          '<b style="font-size:.8rem; color:var(--brand-indigo); min-width:110px;">' + k.replace('USDT_', 'USDT - ') + '</b>' +
-          '<code style="flex:1; direction:ltr; font-size:.78rem; word-break:break-all;">' + w[k] + '</code>' +
-          '<button class="btn btn-sm btn-outline" style="padding:.3rem .7rem;" onclick="window.__copyAddr && window.__copyAddr(\'' + w[k] + '\', this)">کپی</button></div>';
-      }).join('');
-      box.innerHTML = items || '<div style="color:var(--text-muted);">آدرس‌های واریز در دسترس نیستند؛ با پشتیبانی تماس بگیرید.</div>';
-      window.__copyAddr = function (addr, btn) {
-        navigator.clipboard && navigator.clipboard.writeText(addr);
-        const old = btn.textContent; btn.textContent = 'کپی شد';
-        setTimeout(function () { btn.textContent = old; }, 1600);
-      };
-    } catch (e) {
-      box.innerHTML = '<div style="color:#E11D48;">خطا در دریافت آدرس‌ها؛ دوباره تلاش کنید.</div>';
     }
   }
 
@@ -248,71 +226,14 @@
     }
   }
 
-  async function submitVerify() {
-    const out = document.getElementById('vResult');
-    const btn = document.getElementById('vSubmit');
-    const tx = (document.getElementById('vTx').value || '').trim();
-    const plan = document.getElementById('vPlan').value;
-    const net = document.getElementById('vNetwork').value;
-    const bot = document.getElementById('vBot').value === 'true';
-    if (!token) { out.innerHTML = '<span style="color:var(--amber-gold); font-weight:700;">وارد حساب شوید سپس تراکنش را ثبت کنید.</span>'; return; }
-    if (!tx || !plan) { out.innerHTML = '<span style="color:var(--loss-rose); font-weight:700;">شبکه، پلن و TxHash را کامل وارد کنید.</span>'; return; }
-    btn.disabled = true; btn.style.opacity = .6;
-    out.innerHTML = 'در حال بررسی تراکنش در بلاک‌چین…';
-    try {
-      const r = await fetch('/api/v1/subscriptions/crypto-verify', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
-        body: JSON.stringify({ plan_code: plan, has_bot_addon: bot, network: net, tx_hash: tx })
-      });
-      const d = await r.json();
-      if (r.status === 402) {
-        out.innerHTML = '<span style="color:var(--loss-rose);">اشتراک فعال ندارید؛ پس از خرید دوباره امتحان کنید.</span>';
-      } else if (d && d.status === 'success') {
-        out.innerHTML = '<span style="color:var(--profit-emerald); font-weight:800;">✓ تراکنش تأیید شد و اشتراک فعال گردید.</span>';
-        document.getElementById('vTx').value = '';
-      } else {
-        out.innerHTML = '<span style="color:var(--amber-gold);">' + ((d && (d.message || d.detail)) || 'تراکنش قابل تأیید نبود؛ پس از چند تأییدِ شبکه دوباره ثبت کنید یا با پشتیبانی تماس بگیرید.') + '</span>';
-      }
-    } catch (e) {
-      out.innerHTML = '<span style="color:var(--loss-rose);">ارتباط با سرور برقرار نشد؛ دوباره تلاش کنید.</span>';
-    }
-    btn.disabled = false; btn.style.opacity = 1;
-    loadOrders();
-  }
 
-  async function refreshLiveRate() {
-    try {
-      const r = await fetch('/api/v1/market/usdt-rate');
-      const d = await r.json();
-      if (d && d.usdt_toman > 0) {
-        const changed = window.__iboUsdtRate !== d.usdt_toman;
-        window.__iboUsdtRate = d.usdt_toman;
-        if (changed && window.__iboPlansLoaded) loadPlans();
-      }
-    } catch (e) { /* keep last known rate */ }
-  }
-  window.__iboPlansLoaded = false;
-  const _loadPlans = loadPlans;
-  loadPlans = async function () {
-    await _loadPlans();
-    window.__iboPlansLoaded = true;
-  };
 
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', function () {
       loadPlans(); loadOrders();
-      document.getElementById('vSubmit').addEventListener('click', submitVerify);
-      if (!token) document.getElementById('verifyLoginGate').style.display = 'block';
-      setInterval(refreshLiveRate, 60000);
-      refreshLiveRate();
     });
   } else {
     loadPlans(); loadOrders();
-    document.getElementById('vSubmit').addEventListener('click', submitVerify);
-    if (!token) document.getElementById('verifyLoginGate').style.display = 'block';
-    setInterval(refreshLiveRate, 60000);
-    refreshLiveRate();
   }
 })();
 </script>
