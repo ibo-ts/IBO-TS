@@ -156,9 +156,13 @@ async def _calculate_order_quantity(
                 0.0
             )
 
-        # Minimum margin fallback if balance query returned 0 in sandbox/mock
+        # No fabricated fallback: if the balance is unavailable we must NOT
+        # place an order on uncertain state.
         if usdt_bal <= 0:
-            usdt_bal = 100.0  # safe reference base
+            logger.warning(
+                f"No USDT balance reported for {user_id}/{exchange_id}; skipping auto-order"
+            )
+            return 0.0
 
         allocated_margin = usdt_bal * (max(1, min(capital_pct, 100)) / 100.0)
         # International futures default leverage is typically 10x-20x
@@ -167,9 +171,11 @@ async def _calculate_order_quantity(
         qty = notional / max(entry_price, 0.000001)
         return round(qty, 4)
     except Exception as e:
-        logger.warning(f"Quantity calc fallback for {user_id}/{exchange_id}: {e}")
-        # Safe default minimum order
-        return round(20.0 / max(entry_price, 0.000001), 4)
+        logger.warning(
+            f"Quantity calculation failed for {user_id}/{exchange_id}: {e}; skipping auto-order"
+        )
+        # Never trade on uncertain state — skip this user/signal pair.
+        return 0.0
 
 
 async def _process_signal(
@@ -188,7 +194,16 @@ async def _process_signal(
     if not symbol or entry_price <= 0:
         return
 
-    side = OrderSide.BUY if direction_str in ("BUY", "LONG") else OrderSide.SELL
+    # Only trade explicitly recognized directions — never default to SELL.
+    if direction_str in ("BUY", "LONG"):
+        side = OrderSide.BUY
+    elif direction_str in ("SELL", "SHORT"):
+        side = OrderSide.SELL
+    else:
+        log(
+            f"signal {sig_key}: unrecognized direction '{direction_str}' for {symbol}; skipping"
+        )
+        return
 
     for trader in traders:
         user_id = trader["user_id"]

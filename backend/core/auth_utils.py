@@ -146,18 +146,24 @@ def send_verification_email(to_email: str, code: str, full_name: str = "") -> bo
     email_sent = send_system_email(to_email, subject, plain, html, from_address="auth@ibo-ts.com")
 
     # 2. Mirror real-time notification to Telegram Admin Messenger
-    safe_name = full_name.strip() if full_name else "کاربر گرامی"
-    status_str = "ارسال موفق" if email_sent else "در انتظار اتصال SMTP"
-    tg_alert = (
-        f"🔑 <b>کد تأیید ۶ رقمی ورود و ثبت‌نام صادر شد</b>\n\n"
-        f"👤 <b>کاربر:</b> {safe_name}\n"
-        f"📧 <b>ایمیل:</b> <code>{to_email}</code>\n"
-        f"🔢 <b>کد تأیید:</b> <code>{code}</code>\n"
-        f"⏳ <b>اعتبار:</b> ۱۵ دقیقه\n"
-        f"🌐 <b>وضعیت ایمیل:</b> {status_str}"
-    )
-    notify_admin_telegram(tg_alert)
-    return True
+    #    (wrapped so a Telegram failure can never mask the email result)
+    try:
+        safe_name = full_name.strip() if full_name else "کاربر گرامی"
+        status_str = "ارسال موفق" if email_sent else "در انتظار اتصال SMTP"
+        tg_alert = (
+            f"🔑 <b>کد تأیید ۶ رقمی ورود و ثبت‌نام صادر شد</b>\n\n"
+            f"👤 <b>کاربر:</b> {safe_name}\n"
+            f"📧 <b>ایمیل:</b> <code>{to_email}</code>\n"
+            f"🔢 <b>کد تأیید:</b> <code>{code}</code>\n"
+            f"⏳ <b>اعتبار:</b> ۱۵ دقیقه\n"
+            f"🌐 <b>وضعیت ایمیل:</b> {status_str}"
+        )
+        notify_admin_telegram(tg_alert)
+    except Exception:
+        pass
+
+    # Report the REAL email outcome so callers can surface the dev fallback code.
+    return email_sent
 
 
 def send_support_reply_email(to_email: str, subject: str, reply_text: str) -> bool:

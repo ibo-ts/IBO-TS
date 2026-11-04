@@ -91,6 +91,12 @@ async def lifespan(app: FastAPI):
             ping_task.cancel()
         tg_task.cancel()
         autotrade_task.cancel()
+        # Await the cancellations so no "Task was destroyed but it is pending"
+        # noise is emitted at shutdown and in-flight work unwinds cleanly.
+        import asyncio as _asyncio
+        pending = [t for t in (ping_task, tg_task, autotrade_task) if t]
+        if pending:
+            await _asyncio.gather(*pending, return_exceptions=True)
         await close_rate_limiter()
 
 
