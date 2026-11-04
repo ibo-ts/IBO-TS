@@ -8,6 +8,7 @@ Security:
 """
 from __future__ import annotations
 
+import asyncio
 import hashlib
 import hmac
 import json
@@ -471,7 +472,7 @@ async def _handle_admin_message(db: AsyncSession, msg: Dict[str, Any], text: str
           <hr style="border:none;border-top:1px solid #e2e8f0;margin:16px 0;">
           <p style="font-size:12px;color:#64748b;">تیم مدیریت و پشتیبانی IBO-TS · <a href="https://ibo-ts.com">ibo-ts.com</a></p>
         </div>"""
-        sent = send_system_email(target_email, subject, body, html_body, from_address="info@ibo-ts.com")
+        sent = await asyncio.to_thread(send_system_email, target_email, subject, body, html_body, from_address="info@ibo-ts.com")
         if sent:
             await _send(chat_id, f"✅ ایمیل رسمی با موفقیت به <code>{target_email}</code> ارسال گردید.", _admin_navbar_markup())
         else:
@@ -495,7 +496,7 @@ async def _handle_admin_message(db: AsyncSession, msg: Dict[str, Any], text: str
         await db.commit()
 
         from core.auth_utils import send_support_reply_email
-        send_support_reply_email(ticket.sender_email, ticket.subject, reply_body)
+        await asyncio.to_thread(send_support_reply_email, ticket.sender_email, ticket.subject, reply_body)
         await _send(
             chat_id,
             f"✅ پاسخ تیکت #{ticket_id} با موفقیت در سیستم ثبت و به ایمیل <code>{ticket.sender_email}</code> ارسال شد.",
@@ -527,12 +528,13 @@ async def _handle_admin_message(db: AsyncSession, msg: Dict[str, Any], text: str
 
     elif clean_text in ("📊 گزارش وضعیت سرور", "/stats"):
         from api.routes.auth_routes import User
-        user_cnt = (await db.execute(select(User))).scalars().all()
-        sub_cnt = (await db.execute(select(Subscription).where(Subscription.payment_status == 'active'))).scalars().all()
+        from sqlalchemy import func
+        user_cnt = (await db.execute(select(func.count()).select_from(User))).scalar() or 0
+        sub_cnt = (await db.execute(select(func.count()).select_from(Subscription).where(Subscription.payment_status == 'active'))).scalar() or 0
         stats_text = (
             "📊 <b>گزارش وضعیت لحظه‌ای سامانه IBO-TS</b>\n\n"
-            f"👥 <b>تعداد کل کاربران ثبت‌شده:</b> {len(user_cnt)}\n"
-            f"💎 <b>تعداد اشتراک‌های فعال:</b> {len(sub_cnt)}\n"
+            f"👥 <b>تعداد کل کاربران ثبت‌شده:</b> {user_cnt}\n"
+            f"💎 <b>تعداد اشتراک‌های فعال:</b> {sub_cnt}\n"
             f"🤖 <b>ربات سیگنال‌دهی تلگرام:</b> فعال\n"
             f"🛡 <b>دروازه امنیتی دی‌ان‌اس:</b> کلودفلر فعال\n"
             f"⏰ <b>زمان هماهنگ سرور UTC:</b> {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S')}"
