@@ -3418,6 +3418,87 @@ body.tpl-menu-open::after {
   flex-direction: column;
 }
 
+/* Wide mode for landscape / TV / desktop monitor */
+.mobile-nav.wide-mode {
+  width: 400px;
+  max-width: 100vw;
+  box-shadow: 4px 0 20px rgba(0, 0, 0, 0.12);
+}
+
+/* Ultra-wide mode for very wide screens (>= 2560px) */
+@media (min-width: 2560px) {
+  .mobile-nav.wide-mode {
+    width: 520px;
+  }
+}
+
+/* Large desktop monitors (>= 1920px) */
+@media (min-width: 1920px) {
+  .mobile-nav.wide-mode {
+    width: 480px;
+  }
+}
+
+/* Smooth expand animation for wide mode */
+.mobile-nav.wide-mode.expand-in {
+  animation: mobileNavExpand 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+@keyframes mobileNavExpand {
+  from {
+    width: 0;
+    opacity: 0;
+  }
+  to {
+    width: 320px;
+    opacity: 1;
+  }
+}
+
+/* Collapse state - hidden when not expanded (for mobile) */
+.mobile-nav.collapse {
+  width: 0 !important;
+  min-width: 0 !important;
+  opacity: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+/* Smooth expand animation for wide mode */
+.mobile-nav.wide-mode.expand-in {
+  animation: mobileNavExpand 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+@keyframes mobileNavExpand {
+  from {
+    width: 0;
+    opacity: 0;
+  }
+  to {
+    width: 400px;
+    opacity: 1;
+  }
+}
+
+/* Minimum width for wide mode (ensures content is readable on large screens) */
+@media (max-width: 1400px) {
+  .mobile-nav.wide-mode {
+    min-width: 400px;
+  }
+}
+
+@media (max-width: 1024px) {
+  .mobile-nav.wide-mode {
+    min-width: 360px;
+  }
+}
+
+@media (max-width: 768px) {
+  .mobile-nav.wide-mode {
+    min-width: 300px;
+  }
+}
+
 .mobile-nav-header {
   display: flex;
   align-items: center;
@@ -3427,6 +3508,34 @@ body.tpl-menu-open::after {
   border-bottom: 1px solid var(--tpl-border-medium);
   background: var(--tpl-glass-bg);
   backdrop-filter: blur(12px);
+}
+
+/* Expand button in drawer header (appears only in wide mode / desktop) */
+.mobile-nav-expand-btn {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  border: 1px solid var(--tpl-border-medium);
+  background: var(--tpl-bg-elevated);
+  color: var(--tpl-text-secondary);
+  cursor: pointer;
+  font-size: 1rem;
+  transition: all 0.2s ease;
+}
+
+.mobile-nav-expand-btn:hover {
+  background: var(--tpl-bg-tertiary);
+  color: var(--tpl-text-primary);
+}
+
+/* Show expand button only in wide mode */
+.mobile-nav.wide-mode .mobile-nav-expand-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .mobile-nav-brand {

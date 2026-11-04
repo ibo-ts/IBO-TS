@@ -7962,9 +7962,12 @@ function buildMobileNavDrawer() {
 
     const menuItems = `
         <!-- منوی اصلی (لایت + دارک مود) -->
-        <nav class="mobile-nav">
+        <nav class="mobile-nav" id="mobileNavDrawerContent">
             <div class="mobile-nav-header">
                 <span class="mobile-nav-brand">IBO-TS</span>
+                <button class="mobile-nav-expand-btn" id="mobileNavExpandBtn" title="وigasMenu Expand / Maximize" aria-label="وigasMenu expand">
+                    <i class="bi bi-arrows-expand nav-icon"></i>
+                </button>
             </div>
             <ul class="mobile-nav-list">
                 <!-- Signals -->
@@ -8018,6 +8021,19 @@ function buildMobileNavDrawer() {
     `;
 
     drawer.innerHTML = menuItems;
+    // Attach expand button click handler
+    const expandBtn = document.getElementById('mobileNavExpandBtn');
+    if (expandBtn) {
+        expandBtn.addEventListener('click', toggleMobileNavWide);
+    }
+    // Initialize with wide mode if on wide screen
+    if (isWideScreen()) {
+        const nav = document.getElementById('mobileNavDrawerContent');
+        if (nav) {
+            nav.classList.add('wide-mode');
+            nav.classList.add('expand-in');
+        }
+    }
 }
 
 // تابع به‌روزرسانی شمارش سیگنال‌ها در منو
@@ -8062,6 +8078,69 @@ function closeMobileNav() {
     if (drawer) drawer.classList.remove('open');
     if (backdrop) backdrop.classList.remove('open');
 }
+
+// === WIDE SCREEN SUPPORT ===
+// Check if screen width is wide enough for expanded menu
+function isWideScreen() {
+    const width = window.innerWidth;
+    // Wide screen = >= 1440px (desktop landscape, TV, large monitors)
+    return width >= 1440;
+}
+
+// Toggle mobile drawer between normal (320px) and wide (full + 320px)
+function toggleMobileNavWide() {
+    const nav = document.getElementById('mobileNavDrawerContent');
+    const expandBtn = document.getElementById('mobileNavExpandBtn');
+    if (!nav) return;
+
+    const isWide = nav.classList.contains('wide-mode');
+    const isExpanded = nav.classList.contains('expand-in');
+
+    if (isWide && isExpanded) {
+        // Already in wide mode - close it
+        nav.classList.remove('expand-in');
+        nav.classList.add('collapse');
+        if (expandBtn) expandBtn.innerHTML = '<i class="bi bi-arrows-expand nav-icon"></i>';
+    } else if (!isWide && !isExpanded) {
+        // Normal mode - switch to wide mode
+        nav.classList.remove('collapse');
+        nav.classList.add('wide-mode', 'expand-in');
+        if (expandBtn) expandBtn.innerHTML = '<i class="bi bi-compress nav-icon"></i>';
+    } else if (!isWide && isExpanded) {
+        // Wide mode but currently open - collapse to normal width (320px)
+        nav.classList.remove('expand-in');
+        nav.classList.add('collapse');
+        if (expandBtn) expandBtn.innerHTML = '<i class="bi bi-arrows-expand nav-icon"></i>';
+    } else {
+        // Short mode - expand to full available width
+        nav.classList.remove('collapse');
+        nav.classList.add('wide-mode', 'expand-in');
+        if (expandBtn) expandBtn.innerHTML = '<i class="bi bi-compress nav-icon"></i>';
+    }
+}
+
+// Initialize wide mode on window resize (partial)
+window.addEventListener('resize', function() {
+    const nav = document.getElementById('mobileNavDrawerContent');
+    const expandBtn = document.getElementById('mobileNavExpandBtn');
+    if (!nav || !expandBtn) return;
+
+    const isWide = isWideScreen();
+    const currentMode = nav.classList.contains('wide-mode');
+    const expanded = nav.classList.contains('expand-in');
+
+    if (isWide && !currentMode) {
+        // Switch to wide mode on window resize (if not already wide)
+        nav.classList.remove('collapse');
+        nav.classList.add('wide-mode', 'expand-in');
+        expandBtn.innerHTML = '<i class="bi bi-compress nav-icon"></i>';
+    } else if (!isWide && currentMode && expanded) {
+        // Switch back to normal mode if going from wide to portrait
+        nav.classList.remove('expand-in');
+        nav.classList.add('collapse');
+        expandBtn.innerHTML = '<i class="bi bi-arrows-expand nav-icon"></i>';
+    }
+});
 // ==================== PWA INSTALL PROMPT ====================
 
 
