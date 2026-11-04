@@ -7,7 +7,9 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.ServiceConnection;
 import android.os.Bundle;
+import android.os.Handler;
 import android.os.IBinder;
+import android.os.Looper;
 import android.os.RemoteException;
 
 import com.android.vending.billing.IInAppBillingService;
@@ -54,6 +56,7 @@ public class MyketBilling {
     private IInAppBillingService service;
     private boolean bound = false;
     private boolean ready = false;
+    private final Handler mainHandler = new Handler(Looper.getMainLooper());
 
     public MyketBilling(Activity activity, Emitter emitter) {
         this.activity = activity;
@@ -66,9 +69,30 @@ public class MyketBilling {
         intent.setPackage(MARKET_PACKAGE);
         try {
             bound = activity.bindService(intent, connection, Context.BIND_AUTO_CREATE);
+            if (!bound) emitFailure("market_unavailable:bind_rejected");
         } catch (Exception e) {
+            bound = false;
             emitFailure("market_unavailable:" + e.getMessage());
         }
+    }
+
+    /**
+     * Known IAB v3 quirk (mirrors myketstore/myket-billing-client IAB.java):
+     * RESPONSE_CODE can arrive as Integer, Long, or be missing entirely.
+     * A naive getInt() either crashes or reads 0/6 wrongly and rejects valid
+     * purchases. Handle all three shapes defensively.
+     */
+    private static int responseCodeFromBundle(Bundle b) {
+        Object o = b == null ? null : b.get("RESPONSE_CODE");
+        if (o == null) return 0;               // documented: null means OK
+        if (o instanceof Integer) return (Integer) o;
+        if (o instanceof Long) return (int) ((Long) o).longValue();
+        try { return Integer.parseInt(String.valueOf(o)); } catch (Exception e) { return 6; }
+    }
+
+    private static int responseCodeFromIntent(Intent i) {
+        if (i == null || i.getExtras() == null) return 0; // null extras: treat as OK (known issue)
+        return responseCodeFromBundle(i.getExtras());
     }
 
     private final ServiceConnection connection = new ServiceConnection() {
@@ -93,6 +117,9 @@ public class MyketBilling {
         public void onServiceDisconnected(ComponentName name) {
             service = null;
             ready = false;
+            // Myket market process was killed; rebind so the next purchase
+            // attempt doesn't hang on a dead binder.
+            mainHandler.postDelayed(this::connect, 1500);
         }
     };
 
@@ -115,7 +142,7 @@ public class MyketBilling {
                 Bundle query = new Bundle();
                 query.putStringArrayList("ITEM_ID_LIST", ids);
                 Bundle result = service.getSkuDetails(3, activity.getPackageName(), INAPP, query);
-                int code = result.getInt("RESPONSE_CODE", 6);
+                int code = responseCodeFromBundle(result);
                 ArrayList<String> details = result.getStringArrayList("DETAILS_LIST");
                 if (code == 0 && details != null && !details.isEmpty()) {
                     JSONObject item = new JSONObject(details.get(0));
@@ -150,7 +177,7 @@ public class MyketBilling {
             try {
                 Bundle result = service.getBuyIntent(3, activity.getPackageName(), sku, INAPP,
                         payload == null ? "" : payload);
-                int code = result.getInt("RESPONSE_CODE", 6);
+                int code = responseCodeFromBundle(result);
                 if (code != 0) {
                     emitPurchaseError(code, "buy_intent_failed");
                     return;
@@ -177,11 +204,24 @@ public class MyketBilling {
 
     public boolean handleActivityResult(int requestCode, int resultCode, Intent data) {
         if (requestCode != REQ_PURCHASE) return false;
-        int responseCode = data != null ? data.getIntExtra("RESPONSE_CODE", 6) : 1;
+        int responseCode = responseCodeFromIntent(data);
         String purchaseData = data != null ? data.getStringExtra("INAPP_PURCHASE_DATA") : null;
         String signature = data != null ? data.getStringExtra("INAPP_DATA_SIGNATURE") : null;
 
         if (resultCode != Activity.RESULT_OK || responseCode != 0 || purchaseData == null) {
+            // 7 = ITEM_ALREADY_OWNED: the token exists but the flow was interrupted
+            // (app killed mid-transaction). Surface it distinctly so the web layer
+            // can call syncPurchases() instead of telling the user "purchase failed".
+            if (responseCode == 7) {
+                try {
+                    JSONObject out = new JSONObject();
+                    out.put("ok", false);
+                    out.put("code", 7);
+                    out.put("reason", "item_already_owned_retry");
+                    emit("window.onMyketPurchaseResult(" + out + ");");
+                } catch (Exception ignored) { }
+                return true;
+            }
             emitPurchaseError(responseCode == 0 ? 1 : responseCode, "not_completed");
             return true;
         }
@@ -206,16 +246,22 @@ public class MyketBilling {
     public void syncPurchases() {
         boolean accepted = withService(() -> {
             try {
-                Bundle result = service.getPurchases(3, activity.getPackageName(), INAPP, null);
-                int code = result.getInt("RESPONSE_CODE", 6);
+                // Paginate: getPurchases returns up to a page per call and may
+                // include a CONTINUE_TOKEN — stop only when it is empty.
                 JSONArray arr = new JSONArray();
-                if (code == 0) {
+                String continueToken = null;
+                for (int page = 0; page < 5; page++) {
+                    Bundle result = service.getPurchases(3, activity.getPackageName(), INAPP, continueToken);
+                    int code = responseCodeFromBundle(result);
+                    if (code != 0) break;
                     ArrayList<String> dataList = result.getStringArrayList("INAPP_PURCHASE_DATA_LIST");
                     if (dataList != null) {
                         for (String raw : dataList) {
                             try { arr.put(new JSONObject(raw)); } catch (Exception ignored) { }
                         }
                     }
+                    continueToken = result.getString("INAPP_CONTINUATION_TOKEN");
+                    if (continueToken == null || continueToken.isEmpty()) break;
                 }
                 emit("window.onMyketPendingPurchases(" + arr + ");");
             } catch (RemoteException e) {
@@ -249,6 +295,7 @@ public class MyketBilling {
     }
 
     public void dispose() {
+        mainHandler.removeCallbacksAndMessages(null);
         try {
             if (bound) activity.unbindService(connection);
         } catch (Exception ignored) { }

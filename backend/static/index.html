@@ -2778,7 +2778,7 @@
 
 
 
-      crypto: ''
+      crypto: 'https://ibo-ts.com/pricing'
 
 
 
@@ -2920,7 +2920,7 @@ window.handleTelegramLoginManual = startTelegramLoginFlow;
 
 
 
-  <script src="/static/js/purchase.js?v=20261102a"></script>
+  <script src="/static/js/purchase.js?v=20261104myketonly"></script>
 
 
 
@@ -3008,7 +3008,22 @@ window.handleTelegramLoginManual = startTelegramLoginFlow;
 
 
 
-        navigator.serviceWorker.register('/sw.js').catch(err => {
+        navigator.serviceWorker.register('/sw.js').then(reg => {
+
+          // Auto-update: detect a new service worker on every load and activate
+          // it immediately, so users never get stuck on a stale cached build.
+          reg.addEventListener('updatefound', () => {
+            const sw = reg.installing;
+            if (!sw) return;
+            sw.addEventListener('statechange', () => {
+              if (sw.state === 'installed' && navigator.serviceWorker.controller) {
+                sw.postMessage({ type: 'SKIP_WAITING_FORCE' });
+              }
+            });
+          });
+          // One-shot: ask any waiting worker to take over right now.
+          if (reg.waiting) reg.waiting.postMessage({ type: 'SKIP_WAITING_FORCE' });
+        }).catch(err => {
 
 
 

@@ -43,6 +43,8 @@ public class MainActivity extends Activity {
     private static final String ERROR_URL  = "file:///android_asset/ibo_error.html";
 
     private boolean mirrorTried = false;
+    private boolean usingMirror = false;      // currently serving the landing mirror
+    private boolean returningToPrimary = false; // mid-attempt to switch back to primary
 
     @SuppressLint("SetJavaScriptEnabled")
     @Override
@@ -245,6 +247,12 @@ public class MainActivity extends Activity {
                 offlineView.setVisibility(View.GONE);
                 webView.setVisibility(View.VISIBLE);
             }
+            // Back on the primary host: clear mirror state so future failures
+            // can fall back again and onResume stops retrying.
+            if (url != null && url.startsWith("https://ibo-ts.com")) {
+                usingMirror = false;
+                returningToPrimary = false;
+            }
             // Re-deliver any purchased-but-unconfirmed Myket tokens to the web layer
             if (billing != null) billing.syncPurchases();
         }
@@ -255,11 +263,22 @@ public class MainActivity extends Activity {
             // Main-frame failure only
             if (!req.isForMainFrame()) return;
 
-            // Auto-fallback: if the primary host fails, silently retry the mirror
-            // (landing.ibo-ts.com). Only once, only for the primary host.
             String cur = req.getUrl() != null ? req.getUrl().toString() : "";
+
+            // Auto-fallback: if the primary host fails on a fresh attempt,
+            // silently retry the mirror (landing.ibo-ts.com). Only once.
             if (!mirrorTried && (cur.startsWith("https://ibo-ts.com") || cur.equals("about:blank"))) {
                 mirrorTried = true;
+                usingMirror = true;
+                returningToPrimary = false;
+                view.loadUrl(MIRROR_URL);
+                return;
+            }
+
+            // We tried to return to the primary host from the mirror and it failed:
+            // silently go back to the working mirror instead of showing an error.
+            if (usingMirror && returningToPrimary) {
+                returningToPrimary = false;
                 view.loadUrl(MIRROR_URL);
                 return;
             }
@@ -384,8 +403,15 @@ public class MainActivity extends Activity {
             runOnUiThread(() -> {
                 offlineView.setVisibility(View.GONE);
                 webView.setVisibility(View.VISIBLE);
-                String url = webView.getUrl();
-                webView.loadUrl(url != null ? url : TARGET_URL);
+                // Prefer the primary host on retry; if we were on the mirror,
+                // treat this as a return attempt (mirror stays the fallback).
+                if (usingMirror) {
+                    returningToPrimary = true;
+                    webView.loadUrl(TARGET_URL);
+                } else {
+                    String url = webView.getUrl();
+                    webView.loadUrl(url != null ? url : TARGET_URL);
+                }
             });
         }
     }
@@ -403,6 +429,13 @@ public class MainActivity extends Activity {
             }
             if (webView.canGoBack()) {
                 webView.goBack();
+                return true;
+            }
+            // Leaving the app while stranded on the mirror: try the primary host
+            // once more so the next open is on the real site.
+            if (usingMirror) {
+                returningToPrimary = true;
+                webView.loadUrl(TARGET_URL);
                 return true;
             }
         }
@@ -430,6 +463,14 @@ public class MainActivity extends Activity {
         super.onResume();
         webView.onResume();
         webView.resumeTimers();
+        // If we are currently on the mirror because the primary host was down,
+        // silently try the primary host again on every foreground return.
+        // If it is still down, onReceivedError sends us back to the mirror
+        // without ever showing an error page.
+        if (usingMirror && !returningToPrimary) {
+            returningToPrimary = true;
+            webView.loadUrl(TARGET_URL);
+        }
     }
 
     @Override

@@ -3,7 +3,7 @@
    Offline caching, background sync, and trading signal push notifications
    ========================================================================== */
 
-const CACHE_NAME = 'ibots-pwa-v3.2.0';
+const CACHE_NAME = 'ibots-pwa-v3.3.0';
 const STATIC_ASSETS = [
   '/',
   '/manifest.json',
@@ -49,6 +49,14 @@ self.addEventListener('activate', (event) => {
       );
     }).then(() => self.clients.claim())
   );
+});
+
+// Forced skip-waiting: page sends this when a new worker is waiting —
+// guarantees clients pick up the newest build without manual hard-refresh.
+self.addEventListener('message', (event) => {
+  if (event.data && event.data.type === 'SKIP_WAITING_FORCE') {
+    self.skipWaiting();
+  }
 });
 
 // Fetch handler

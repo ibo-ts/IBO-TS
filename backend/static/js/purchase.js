@@ -219,6 +219,14 @@
     S.method = m;
     if (m === 'crypto') { setStepCrypto(); return; }
     if (m === 'myket' && IN_MYKET_APP) { startMyketFlow(); return; }
+    // Inside the Myket APK the native IAB flow is the ONLY valid path.
+    if (m === 'myket' && !IN_MYKET_APP) {
+      toast('برای پرداخت با مایکت، اپ رسمی IBO-TS را از مایکت نصب کنید.', 'info');
+      const installUrl = (window.__IBO_APP_LINKS || {}).myket;
+      if (installUrl && /^https:\/\//.test(installUrl)) window.open(installUrl, '_blank');
+      setStep1();
+      return;
+    }
     // Store gateways on the website: only REAL product links; no fake destinations.
     const links = window.__IBO_APP_LINKS || {};
     const url = links[m];
