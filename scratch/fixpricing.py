@@ -1,0 +1,1 @@
+import pathlib; p=pathlib.Path(r'C:\Users\Administrator\Downloads\IBO-TS\backend\static\pricing.html'); s=p.read_text(encoding='utf-8'); s=s.replace('loadPlans(); loadWallets(); loadOrders();','loadPlans(); loadOrders();'); p.write_text(s,encoding='utf-8'); print('done')

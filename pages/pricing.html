@@ -79,47 +79,6 @@
   <div id="plansError" style="display:none; text-align:center; color:var(--tx-muted,#64748B); margin:1rem 0;"></div>
 </section>
 
-<section class="container myket-hide" style="max-width:860px; padding-top:2rem;">
-  <div style="background:var(--canvas-card); border:1.5px solid var(--border-light); border-radius:18px; padding:1.4rem;">
-    <h3 style="font-weight:900; margin-bottom:.5rem;"><i class="bi bi-wallet2"></i> آدرس‌های رسمی واریز USDT</h3>
-    <p style="color:var(--text-muted); font-size:.85rem; margin-bottom:.9rem;">فقط آدرس‌های رسمی زیر واریز پذیرفته می‌شود؛ ارسال با شبکه درست، الزامی است.</p>
-    <div id="walletsBox" style="display:grid; gap:.7rem;">
-      <div style="color:var(--text-muted); font-size:.85rem;">در حال دریافت آدرس‌ها…</div>
-    </div>
-  </div>
-</section>
-
-<section class="container myket-hide" style="max-width:860px; padding-top:1rem;">
-  <div style="background:var(--canvas-card); border:1.5px solid var(--border-light); border-radius:18px; padding:1.4rem;">
-    <h3 style="font-weight:900; margin-bottom:.6rem;"><i class="bi bi-clipboard2-check"></i> ثبت تراکنش پرداختی (TxHash)</h3>
-    <div id="verifyLoginGate" style="display:none; color:var(--amber-gold); font-weight:700; font-size:.9rem; margin-bottom:.8rem;">
-      برای ثبت تراکنش، ابتدا <a href="/#login" style="color:var(--brand-indigo);">وارد شوید یا ثبت‌نام کنید</a>.
-    </div>
-    <div style="display:grid; gap:.7rem; grid-template-columns:repeat(auto-fit,minmax(180px,1fr));">
-      <label style="font-size:.8rem; color:var(--text-muted);">شبکه
-        <select id="vNetwork" style="width:100%; margin-top:.3rem; padding:.55rem .75rem; border:1.5px solid var(--border-light); border-radius:10px; background:var(--canvas-subtle); color:var(--text-body);">
-          <option value="USDT_TRC20">USDT — TRC20 (ترون)</option>
-          <option value="USDT_BEP20">USDT — BEP20 (BNB Chain)</option>
-          <option value="USDT_TON">USDT — TON</option>
-        </select>
-      </label>
-      <label style="font-size:.8rem; color:var(--text-muted);">پلن
-        <select id="vPlan" style="width:100%; margin-top:.3rem; padding:.55rem .75rem; border:1.5px solid var(--border-light); border-radius:10px; background:var(--canvas-subtle); color:var(--text-body);"></select>
-      </label>
-      <label style="font-size:.8rem; color:var(--text-muted);">افزودن ربات معامله‌گر
-        <select id="vBot" style="width:100%; margin-top:.3rem; padding:.55rem .75rem; border:1.5px solid var(--border-light); border-radius:10px; background:var(--canvas-subtle); color:var(--text-body);">
-          <option value="false">خیر — فقط سیگنال‌ها</option>
-        </select>
-      </label>
-      <label style="font-size:.8rem; color:var(--text-muted);" class="span2">TxHash / TXID
-        <input id="vTx" placeholder="مثال: a1b2c3…f9 (هش تراکنش واریز)" style="width:100%; margin-top:.3rem; padding:.55rem .75rem; border:1.5px solid var(--border-light); border-radius:10px; direction:ltr; font-family:monospace; background:var(--canvas-subtle); color:var(--text-body);">
-      </label>
-    </div>
-    <button id="vSubmit" class="btn btn-primary" style="margin-top:1rem;"><i class="bi bi-shield-check"></i> بررسی و فعال‌سازی</button>
-    <div id="vResult" style="margin-top:.8rem; font-size:.88rem; line-height:1.9;"></div>
-  </div>
-</section>
-
 <section class="container myket-hide" style="max-width:960px; padding-top:1.5rem; padding-bottom:3rem;">
   <h2 class="section-title" style="text-align:center;">سفارش‌های من</h2>
   <p class="section-subtitle" style="text-align:center;">تاریخچه واقعی پرداخت‌ها از سرور: موفق، در انتظار بررسی، ناموفق یا منقضی.</p>
@@ -342,14 +301,14 @@
 
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', function () {
-      loadPlans(); loadWallets(); loadOrders();
+      loadPlans(); loadOrders();
       document.getElementById('vSubmit').addEventListener('click', submitVerify);
       if (!token) document.getElementById('verifyLoginGate').style.display = 'block';
       setInterval(refreshLiveRate, 60000);
       refreshLiveRate();
     });
   } else {
-    loadPlans(); loadWallets(); loadOrders();
+    loadPlans(); loadOrders();
     document.getElementById('vSubmit').addEventListener('click', submitVerify);
     if (!token) document.getElementById('verifyLoginGate').style.display = 'block';
     setInterval(refreshLiveRate, 60000);
