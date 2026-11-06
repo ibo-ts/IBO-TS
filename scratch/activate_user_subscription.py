@@ -1,3 +1,12 @@
+import os, sys
+from dotenv import load_dotenv
+
+# Load backend/.env
+env_path = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', 'backend', '.env'))
+load_dotenv(env_path)
+
+sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..', 'backend')))
+
 import asyncio
 from datetime import datetime, timezone, timedelta
 from sqlalchemy import select
@@ -80,7 +89,7 @@ async def main():
         
         await session.commit()
         print(f"SUCCESS: User {email} is active.")
-        print(f"Subscription active until: {expires.isoformat()} with bot_addon=True.")
+        print(f"Subscription active until: {expires.strftime('%Y-%m-%d %H:%M:%S UTC')} with bot_addon=True.")
 
 if __name__ == "__main__":
     asyncio.run(main())
