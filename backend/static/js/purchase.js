@@ -439,6 +439,10 @@
         try { IboApp.syncMyketPurchases(); } catch (e) {}
         return;
       }
+      if (res.code === 3) {
+        toast('برنامه مایکت روی گوشی در دسترس نیست یا لاگین نیستید. برنامه مایکت را باز و لاگین کنید.', 'error');
+        return;
+      }
       toast('خرید مایکت انجام نشد (کد ' + (res.code || '—') + ').', 'error');
       return;
     }
