@@ -1,6 +1,6 @@
 # IBO-TS VPS Provisioning Toolkit
 
-Reproducible provisioning for the production VPS (`104.237.250.113`) that runs
+Reproducible provisioning for the production VPS (`107.181.112.47`) that runs
 the full IBO-TS stack behind a Cloudflare Tunnel.
 
 ## Target architecture

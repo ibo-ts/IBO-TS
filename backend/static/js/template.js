@@ -16,8 +16,9 @@
   const V = '20261031k';
   const opts = Object.assign({ header: true, footer: true, dock: true }, window.__IBO_TPL || {});
 
-  // APK build flag (WebView UA "IBO-TS-App/…") — hides PWA-specific affordances via CSS
-  document.documentElement.classList.toggle('ibots-apk', /IBO-TS-App/i.test(navigator.userAgent || ''));
+  // APK build flag (WebView UA "IBO-TS-App/…" or window.IboApp or ?apk=1)
+  const isApkMode = /IBO-TS-App/i.test(navigator.userAgent || '') || Boolean(window.IboApp) || /[?&]apk=1/i.test(location.search);
+  document.documentElement.classList.toggle('ibots-apk', isApkMode);
 
   // Myket build: apply myket-hide/myket-only rules on EVERY page (not only index/pricing)
   try {
@@ -95,6 +96,10 @@
             '<button type="button" class="tpl-theme-toggle" aria-label="تغییر تم" aria-pressed="false" title="تغییر تم (روشن/تیره)">' +
               '<i class="bi bi-sun-fill" aria-hidden="true"></i>' +
             '</button>' +
+            '<a href="/signals" class="tpl-header-signals' + (isActive('/signals') ? ' tpl-active' : '') + '" aria-label="سیگنال‌های زنده معاملاتی" title="سیگنال‌ها">' +
+              '<i class="bi bi-broadcast-pin" aria-hidden="true"></i>' +
+              '<span>سیگنال‌ها</span>' +
+            '</a>' +
             '<div id="tplAuthContainer"></div>' +
           '</div>' +
         '</div>' +

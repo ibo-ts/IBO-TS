@@ -1221,6 +1221,98 @@ body.tpl-menu-open .tpl-burger-glyph i:nth-child(4) { transform: scale(0); opaci
 
 
 
+/* Header signals button (prominent on mobile / APK) */
+.tpl-header-signals {
+  display: none;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0 0.85rem;
+  height: 2.6rem;
+  border-radius: 13px;
+  border: 1.5px solid rgba(226, 232, 240, .95);
+  background: rgba(255, 255, 255, .82);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  color: var(--tpl-text-primary, #0F172A);
+  font-size: 0.82rem;
+  font-weight: 700;
+  font-family: 'Vazirmatn', var(--font-primary, sans-serif);
+  text-decoration: none;
+  white-space: nowrap;
+  box-shadow: 0 4px 14px -6px rgba(37, 99, 235, .25);
+  transition: all .2s cubic-bezier(0.34, 1.56, 0.64, 1);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.tpl-header-signals i {
+  color: #2563EB;
+  font-size: 1.1rem;
+  transition: transform .25s ease;
+}
+
+.tpl-header-signals:hover {
+  transform: translateY(-1px) scale(1.02);
+  background: rgba(255, 255, 255, .95);
+  box-shadow: 0 6px 18px -4px rgba(37, 99, 235, .35);
+}
+
+.tpl-header-signals:hover i {
+  transform: scale(1.15);
+}
+
+.tpl-header-signals.tpl-active {
+  background: rgba(37, 99, 235, .08) !important;
+  border-color: rgba(37, 99, 235, .35) !important;
+  color: #2563EB !important;
+}
+
+.tpl-header-signals.tpl-active i {
+  animation: tpl-heartbeat-glow 1.85s cubic-bezier(0.25, 1, 0.5, 1) infinite;
+}
+
+[data-theme="dark"] .tpl-header-signals {
+  background: rgba(21, 29, 48, .82);
+  border-color: rgba(255, 255, 255, .12);
+  color: #F8FAFC;
+  box-shadow: 0 4px 14px -6px rgba(56, 189, 248, .3);
+}
+
+[data-theme="dark"] .tpl-header-signals i {
+  color: #38BDF8;
+}
+
+[data-theme="dark"] .tpl-header-signals:hover {
+  background: rgba(28, 38, 61, .92);
+  border-color: rgba(56, 189, 248, .35);
+}
+
+[data-theme="dark"] .tpl-header-signals.tpl-active {
+  background: rgba(56, 189, 248, .12) !important;
+  border-color: rgba(56, 189, 248, .4) !important;
+  color: #38BDF8 !important;
+}
+
+@media (max-width: 1200px) {
+  .tpl-header-signals {
+    display: inline-flex;
+  }
+}
+
+.ibots-apk .tpl-header-signals {
+  display: inline-flex !important;
+}
+
+@media (max-width: 360px) {
+  .tpl-header-signals span {
+    display: none;
+  }
+  .tpl-header-signals {
+    padding: 0;
+    width: 2.6rem;
+    justify-content: center;
+  }
+}
+
 /* ─────────────── bottom dock (RGB glass, matched to header) ─────────────── */
 
 .tpl-dock-fixed {
