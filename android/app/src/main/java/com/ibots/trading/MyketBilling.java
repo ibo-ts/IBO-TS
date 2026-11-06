@@ -173,6 +173,9 @@ public class MyketBilling {
     }
 
     public void buy(String sku, String payload) {
+        if (!bound) {
+            connect();
+        }
         boolean accepted = withService(() -> {
             try {
                 Bundle result = service.getBuyIntent(3, activity.getPackageName(), sku, INAPP,
@@ -199,7 +202,40 @@ public class MyketBilling {
                 emitPurchaseError(6, "remote:" + e.getMessage());
             }
         });
-        if (!accepted) emitPurchaseError(3, "market_unavailable");
+        if (!accepted) {
+            // Give service a chance to bind asynchronously for first-time callers
+            mainHandler.postDelayed(() -> {
+                boolean retryAccepted = withService(() -> {
+                    try {
+                        Bundle result = service.getBuyIntent(3, activity.getPackageName(), sku, INAPP,
+                                payload == null ? "" : payload);
+                        int code = responseCodeFromBundle(result);
+                        if (code != 0) {
+                            emitPurchaseError(code, "buy_intent_failed");
+                            return;
+                        }
+                        PendingIntent pendingIntent = result.getParcelable("BUY_INTENT");
+                        if (pendingIntent == null) {
+                            emitPurchaseError(6, "missing_buy_intent");
+                            return;
+                        }
+                        activity.runOnUiThread(() -> {
+                            try {
+                                activity.startIntentSenderForResult(pendingIntent.getIntentSender(),
+                                        REQ_PURCHASE, new Intent(), 0, 0, 0);
+                            } catch (Exception e) {
+                                emitPurchaseError(6, "cannot_launch:" + e.getMessage());
+                            }
+                        });
+                    } catch (Exception e) {
+                        emitPurchaseError(6, "remote:" + e.getMessage());
+                    }
+                });
+                if (!retryAccepted) {
+                    emitPurchaseError(3, "market_unavailable");
+                }
+            }, 1000);
+        }
     }
 
     public boolean handleActivityResult(int requestCode, int resultCode, Intent data) {
