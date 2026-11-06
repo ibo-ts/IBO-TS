@@ -1036,6 +1036,27 @@
 
 /* desktop nav = dock-shaped pills (icon + label, same visual family) */
 
+/* ─────────────── header global reset: clean header on ALL screens (Mobile/Desktop/TV/Wide/APK) ─────────────── */
+.tpl-main-nav,
+.main-nav {
+  display: none !important;
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.tpl-header-signals,
+.tpl-header-auth {
+  display: none !important;
+}
+
+.tpl-burger {
+  display: inline-flex !important;
+}
+
 .tpl-main-nav {
 
   display: flex;
@@ -1209,7 +1230,28 @@ body.tpl-menu-open .tpl-burger-glyph i:nth-child(4) { transform: scale(0); opaci
 
 @media (max-width: 1200px) {
 
-  .tpl-main-nav { display: none !important; }
+  /* ─────────────── header global reset: clean header on ALL screens (Mobile/Desktop/TV/Wide/APK) ─────────────── */
+.tpl-main-nav,
+.main-nav {
+  display: none !important;
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.tpl-header-signals,
+.tpl-header-auth {
+  display: none !important;
+}
+
+.tpl-burger {
+  display: inline-flex !important;
+}
+
+.tpl-main-nav { display: none !important; }
 
   body {
 

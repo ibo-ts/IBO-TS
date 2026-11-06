@@ -63,13 +63,8 @@
     return p === cleanHref;
   }
 
-  /* ─────────────── header (desktop nav + mobile hamburger) ─────────────── */
+  /* ─────────────── header (clean header: logo + theme toggle + category menu) ─────────────── */
   function buildHeader() {
-    function navItem(href, icon, label) {
-      const act = (href.indexOf('#') === -1 && isActive(href)) ? ' tpl-active' : '';
-      return '<a href="' + href + '" class="nav-link' + act + '"><i class="bi ' + icon + '" aria-hidden="true"></i><span>' + label + '</span></a>';
-    }
-
     const h = el(
       '<header class="site-header tpl-header">' +
         '<div class="container header-container">' +
@@ -80,50 +75,17 @@
               '<span class="brand-sub">QUANTITATIVE TRADING PLATFORM</span>' +
             '</div>' +
           '</a>' +
-          '<nav class="main-nav tpl-main-nav" aria-label="ناوبری دسکتاپ">' +
-            navItem('/', 'bi-house-door-fill', 'خانه') +
-            navItem('/performance', 'bi-trophy-fill', 'کارنامه و عملکرد') +
-            navItem('/signals', 'bi-broadcast-pin', 'سیگنال‌ها') +
-            navItem('/pricing', 'bi-gem', 'پلن‌های اشتراک') +
-            navItem('/features', 'bi-grid-1x2-fill', 'امکانات') +
-            navItem('/faq', 'bi-patch-question-fill', 'سوالات متداول') +
-            navItem('/support', 'bi-headset', 'پشتیبانی') +
-          '</nav>' +
           '<div class="header-actions">' +
-            '<button type="button" class="tpl-burger" aria-label="منوی دسته‌بندی سامانه" aria-expanded="false" aria-controls="tplMenuSheet" title="منوی دسته‌بندی">' +
-              '<span class="tpl-burger-glyph" aria-hidden="true"><i></i><i></i><i></i><i></i></span>' +
-            '</button>' +
             '<button type="button" class="tpl-theme-toggle" aria-label="تغییر تم" aria-pressed="false" title="تغییر تم (روشن/تیره)">' +
               '<i class="bi bi-sun-fill" aria-hidden="true"></i>' +
             '</button>' +
-            '<a href="/signals" class="tpl-header-signals' + (isActive('/signals') ? ' tpl-active' : '') + '" aria-label="سیگنال‌های زنده معاملاتی" title="سیگنال‌ها">' +
-              '<i class="bi bi-broadcast-pin" aria-hidden="true"></i>' +
-              '<span>سیگنال‌ها</span>' +
-            '</a>' +
-            '<div id="tplAuthContainer"></div>' +
+            '<button type="button" class="tpl-burger" aria-label="منوی دسته‌بندی سامانه" aria-expanded="false" aria-controls="tplMenuSheet" title="منوی دسته‌بندی">' +
+              '<span class="tpl-burger-glyph" aria-hidden="true"><i></i><i></i><i></i><i></i></span>' +
+            '</button>' +
           '</div>' +
         '</div>' +
       '</header>');
     document.body.insertBefore(h, document.body.firstChild);
-
-    // Same auth-aware CTA as home: token in localStorage => profile+dashboard else ورود
-    const c = document.getElementById('tplAuthContainer');
-    const token = getToken();
-    if (token) {
-      c.innerHTML =
-        '<div class="tpl-header-auth">' +
-          '<a href="/profile" class="tpl-profile-chip" title="پروفایل کاربری" aria-label="پروفایل کاربری">' +
-            '<img alt="" hidden><span class="tpl-chip-initials">IB</span>' +
-          '</a>' +
-          '<a href="/settings" class="btn btn-outline btn-sm tpl-btn-flex" title="تنظیمات صرافی و ربات"><i class="bi bi-gear-fill"></i> <span class="tpl-btn-label">تنظیمات</span></a>' +
-          '<a href="/dashboard" class="btn btn-emerald btn-sm tpl-btn-flex"><i class="bi bi-speedometer2"></i> <span class="tpl-btn-label">داشبورد معاملاتی</span></a>' +
-          '<a href="#" onclick="if(window.handleLogout){handleLogout();return false;}" class="btn btn-outline btn-sm tpl-btn-flex" title="خروج از حساب" aria-label="خروج از حساب"><i class="bi bi-box-arrow-right"></i> <span class="tpl-btn-label">خروج</span></a>' +
-        '</div>';
-      loadProfileChip();
-    } else {
-      // Blue login button removed — menu + dock provide access; header kept clean
-      c.innerHTML = '<div class="tpl-header-auth" aria-label="دسترسی سریع"></div>';
-    }
 
     // Burger button opens/closes menu sheet
     const burger = h.querySelector('.tpl-burger');
