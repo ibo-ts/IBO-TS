@@ -21,15 +21,16 @@ class NobitexExchange(BaseExchange):
     spot_supported = True
     futures_supported = False  # Iranian exchanges operate strictly on Spot/Instant OTC
     auth_methods = ["token", "api_key_secret"]
-    supports_testnet = False  # Nobitex does not offer a public testnet API
+    supports_testnet = True  # Nobitex Testnet API (testnet.nobitex.ir / testnetapiv2.nobitex.ir)
     default_base_url = "https://api.nobitex.ir"
+    testnet_spot_url = "https://testnetapiv2.nobitex.ir"
     documentation_url = "https://apidocs.nobitex.ir/"
-    notes = "Nobitex is the largest cryptocurrency exchange in Iran. Supports RLS/IRT and USDT Spot pairs."
+    notes = "Nobitex is the largest cryptocurrency exchange in Iran. Supports RLS/IRT and USDT Spot pairs with official Testnet."
 
     def __init__(self, **kwargs):
         super().__init__(**kwargs)
         if self.testnet:
-            self.default_base_url = "https://api.nobitex.ir"
+            self.default_base_url = "https://testnetapiv2.nobitex.ir"
 
     def format_symbol(self, unified_symbol: str, market_type: MarketType = MarketType.SPOT) -> str:
         # e.g. BTC/IRT -> src: btc, dst: rls (Nobitex uses rls internally for Toman/Rial) or usdt

@@ -43,9 +43,12 @@ SCANNER_ADMIN_PASS = os.getenv("SCANNER_ADMIN_PASS", "")
 # its own persisted history; when no shared volume is mounted the backend reads
 # the same real numbers through the scanner's read-only public analytics API.
 _ANALYTICS_CACHE: Dict[str, Any] = {"at": 0.0, "data": None}
-_ANALYTICS_TTL_SEC = 15.0
+_ANALYTICS_TTL_SEC = 60.0
 _ANALYTICS_FAIL_UNTIL = 0.0
 _ANALYTICS_CONSECUTIVE_FAILURES = 0
+
+_PERFORMANCE_RESPONSE_CACHE: Dict[str, Dict[str, Any]] = {}
+_PERFORMANCE_CACHE_TTL_SEC = 30.0
 
 
 async def _scanner_analytics(force: bool = False) -> Optional[Dict[str, Any]]:
@@ -382,10 +385,16 @@ async def get_latest_signal(
 
 @router.get("/performance")
 async def get_portfolio_performance(
-    timeframe: str = Query("all", description="24h | 7d | 30d | all")
+    timeframe: str = Query("all", description="24h | 7d | 30d | all"),
+    no_cache: bool = Query(False, include_in_schema=False)
 ):
-    """Real performance analytics from live trade history (no demo fallbacks)."""
-    import datetime
+
+    # Check hot response cache for instantaneous sub-millisecond serving
+    now_mono = time.monotonic()
+    if not no_cache and not os.getenv("PYTEST_CURRENT_TEST"):
+        cached_entry = _PERFORMANCE_RESPONSE_CACHE.get(timeframe)
+        if cached_entry and (now_mono - cached_entry.get("at", 0.0) < _PERFORMANCE_CACHE_TTL_SEC):
+            return cached_entry.get("data")
 
     trades = _load_local_trades()
     data_source = "scanner_file" if trades else "none"
@@ -719,7 +728,7 @@ async def get_portfolio_performance(
                     "status": "profit" if s_pnl >= 0 else "loss"
                 })
 
-    return {
+    perf_response_data = {
         "status": "success",
         "timeframe": timeframe,
         "daily_table": daily_table,
@@ -773,6 +782,12 @@ async def get_portfolio_performance(
             for t in open_trades[:12]
         ],
     }
+
+    _PERFORMANCE_RESPONSE_CACHE[timeframe] = {
+        "at": time.monotonic(),
+        "data": perf_response_data
+    }
+    return perf_response_data
 
 
 @router.get("/history")

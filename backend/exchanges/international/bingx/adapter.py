@@ -23,13 +23,13 @@ class BingXExchange(BaseExchange):
     spot_supported = True
     futures_supported = True
     auth_methods = ["api_key_secret"]
-    supports_testnet = False  # BingX does not offer a public testnet API
+    supports_testnet = True  # BingX VST (Virtual Simulation Trading) Testnet
     default_base_url = "https://open-api.bingx.com"
     futures_base_url = "https://open-api.bingx.com"
-    testnet_spot_url = "https://open-api.bingx.com"  # Falls back to production
-    testnet_futures_url = "https://open-api.bingx.com"  # Falls back to production
+    testnet_spot_url = "https://open-api-vst.bingx.com"
+    testnet_futures_url = "https://open-api-vst.bingx.com"
     documentation_url = "https://bingx-api.github.io/docs/"
-    notes = "BingX Open API supporting Spot, Copy Trading, and Perpetual Swap Futures."
+    notes = "BingX Open API supporting Spot, Copy Trading, and Perpetual Swap Futures with VST Demo testnet."
 
     def __init__(self, **kwargs):
         super().__init__(**kwargs)

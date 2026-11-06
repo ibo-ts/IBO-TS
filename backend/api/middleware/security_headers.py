@@ -157,11 +157,17 @@ class SecurityHeadersMiddleware(BaseHTTPMiddleware):
         response.headers["Cross-Origin-Resource-Policy"] = "same-origin"
         response.headers["Cross-Origin-Embedder-Policy"] = "require-corp"
         
-        # Cache Control for API responses
         if request.url.path.startswith("/api/"):
-            response.headers["Cache-Control"] = "no-store, no-cache, must-revalidate, private"
-            response.headers["Pragma"] = "no-cache"
-            response.headers["Expires"] = "0"
+            if request.url.path == "/api/v1/signals/performance":
+                response.headers["Cache-Control"] = "public, max-age=15, stale-while-revalidate=30"
+                if "Pragma" in response.headers:
+                    del response.headers["Pragma"]
+                if "Expires" in response.headers:
+                    del response.headers["Expires"]
+            else:
+                response.headers["Cache-Control"] = "no-store, no-cache, must-revalidate, private"
+                response.headers["Pragma"] = "no-cache"
+                response.headers["Expires"] = "0"
         
         # Remove server header
         if "server" in response.headers:
