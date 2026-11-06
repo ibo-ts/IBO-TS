@@ -30,6 +30,7 @@ from core.email_templates import (
     render_payment_failed_email,
     render_expiration_warning_email
 )
+from core.direct_mailer import deliver_mail_directly
 
 BOT_TOKEN = os.getenv("TELEGRAM_BOT_TOKEN", "8796874455:AAHEjlrB6MQYwK1Lo3IfLuJ3XWbQHqeFKt8").strip()
 ADMIN_CHAT_ID = os.getenv("TELEGRAM_ADMIN_CHAT_ID", "8952731444").strip()
@@ -110,18 +111,28 @@ def send_system_email(
     html_text: str,
     from_address: Optional[str] = None
 ) -> bool:
-    """Dispatches transactional email via Brevo API, SMTP relay or local mail queue."""
-    # 1. Primary: Brevo API with custom domain sender
-    if os.getenv("BREVO_API_KEY"):
-        if send_via_brevo_api(to_email, subject, plain_text, html_text, from_email=from_address or "auth@ibo-ts.com"):
-            return True
+    """Dispatches transactional email directly via dedicated host engine or fallback SMTP."""
+    sender_addr = from_address or "auth@ibo-ts.com"
 
-    # 2. Secondary: SMTP relay
+    # 1. Primary: Autonomous Dedicated Direct Mailer (Port 25 from IP 107.181.112.47)
+    delivered, detail = deliver_mail_directly(
+        to_email=to_email,
+        subject=subject,
+        plain_text=plain_text,
+        html_text=html_text,
+        from_address=sender_addr,
+        from_name="IBO Trading System"
+    )
+    if delivered:
+        print(f"[AUTONOMOUS EMAIL SUCCESS] Dispatched to {to_email} via dedicated IP 107.181.112.47 ({detail})")
+        return True
+
+    # 2. Secondary: SMTP relay (if explicitly configured)
     smtp_host = os.getenv("SMTP_HOST", "").strip()
     smtp_port = int(os.getenv("SMTP_PORT", "587"))
     smtp_user = os.getenv("SMTP_USER", "").strip()
     smtp_pass = os.getenv("SMTP_PASS", "").strip()
-    smtp_from = from_address or os.getenv("SMTP_FROM", "").strip() or "support@ibo-ts.com"
+    smtp_from = sender_addr
 
     if smtp_host and smtp_user and smtp_pass:
         try:
@@ -144,13 +155,13 @@ def send_system_email(
                     srv.starttls()
                     srv.login(smtp_user, smtp_pass)
                     srv.sendmail(smtp_from, [to_email], msg.as_string())
-            print(f"[EMAIL SUCCESS] Dispatched to {to_email} via {smtp_from}")
+            print(f"[EMAIL SUCCESS] Dispatched to {to_email} via SMTP relay")
             return True
         except Exception as e:
             print(f"[SMTP DISPATCH ERROR] {e}")
 
     # Fallback log for development / simulated queue
-    print(f"[EMAIL DEV QUEUE] To: {to_email} | Subject: {subject} | Sender: {smtp_from}")
+    print(f"[EMAIL DEV QUEUE] To: {to_email} | Subject: {subject} | Sender: {smtp_from} | Reason: {detail}")
     return False
 
 
