@@ -216,7 +216,10 @@ async def _process_signal(
             )
 
             if not qty or qty <= 0:
-                log(f"skipped auto-order for {user_id} on {exchange_id}: quantity is {qty} (insufficient capital or invalid calculation)")
+                log(f"skipped auto-order for {user_id} on {exchange_id}: quantity is {qty} (insufficient capital or credentials)")
+                if sig_key not in executed_map:
+                    executed_map[sig_key] = []
+                executed_map[sig_key].append(user_id)
                 continue
 
             res = await CentralExecutionService.execute_user_order(
