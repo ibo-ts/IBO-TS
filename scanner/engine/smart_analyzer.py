@@ -236,18 +236,15 @@ class SmartAnalyzerEngine:
 
     @property
     def csv_history_file(self) -> str:
-        d = os.getenv("SCANNER_DATA_DIR", "").strip() or self.data_dir
-        return os.path.join(d, "live_trades.csv")
+        return os.path.join(self.data_dir, "live_trades.csv")
 
     @property
     def json_history_file(self) -> str:
-        d = os.getenv("SCANNER_DATA_DIR", "").strip() or self.data_dir
-        return os.path.join(d, "live_trades.json")
+        return os.path.join(self.data_dir, "live_trades.json")
 
     @property
     def signals_journal_file(self) -> str:
-        d = os.getenv("SCANNER_DATA_DIR", "").strip() or self.data_dir
-        return os.path.join(d, "detected_signals.json")
+        return os.path.join(self.data_dir, "detected_signals.json")
 
     def load_config(self) -> Dict[str, Any]:
         self._config_mtime = os.path.getmtime(self.config_path) if os.path.exists(self.config_path) else 0.0

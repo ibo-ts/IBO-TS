@@ -84,9 +84,14 @@ async def lifespan(app: FastAPI):
 
     from core.central.auto_trader import run_forever as autotrader_run_forever
     autotrade_task = asyncio.create_task(autotrader_run_forever())
+
+    from core.scanner_service import EmbeddedScannerService
+    scanner_service = EmbeddedScannerService.get_instance()
+    await scanner_service.start()
     try:
         yield
     finally:
+        await scanner_service.stop()
         if ping_task:
             ping_task.cancel()
         tg_task.cancel()

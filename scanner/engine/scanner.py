@@ -12,7 +12,10 @@ from datetime import datetime
 
 from config import REQUEST_DELAY_SECONDS, SIGNALS_FILE_PATH, LOG_FILE_PATH
 from models import Ticker, Candle, Signal, SignalDirection, MultiTimeframeSignal
-from api.bitunix_client import BitunixClient
+try:
+    from scanner.api.bitunix_client import BitunixClient
+except ImportError:
+    from api.bitunix_client import BitunixClient
 from engine.base_strategy import BaseStrategy
 from ui.terminal_ui import render_scan_status, render_signal_box, console
 

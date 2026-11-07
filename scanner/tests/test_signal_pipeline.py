@@ -49,8 +49,9 @@ def _engine(tmp_path, monkeypatch, direction=SignalDirection.BUY):
     config_path = tmp_path / "smart_analyzer_config.json"
     config_path.write_text(json.dumps(CONFIG), encoding="utf-8")
     monkeypatch.setenv("SMART_ANALYZER_CONFIG_FILE", str(config_path))
+    monkeypatch.setenv("SCANNER_DATA_DIR", str(tmp_path))
 
-    engine = SmartAnalyzerEngine()
+    engine = SmartAnalyzerEngine(data_dir=str(tmp_path))
     engine.config.update({
         "strictness_percent": 15,
         "required_grade_contains": "DIAMOND",

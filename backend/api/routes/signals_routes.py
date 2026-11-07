@@ -1261,3 +1261,14 @@ async def get_journal_article_html_page(date: str = Query(..., description="Repo
     return HTMLResponse(content=html_content)
 
 
+@router.get("/scanner/status")
+async def get_scanner_runtime_status():
+    """Returns real-time status of the integrated in-memory market scanner."""
+    from core.scanner_service import EmbeddedScannerService
+    scanner = EmbeddedScannerService.get_instance()
+    return {
+        "status": "ok",
+        "scanner": scanner.get_status()
+    }
+
+

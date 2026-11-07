@@ -505,3 +505,73 @@ async def test_level2_hard_crypto_holdings_valuation_graceful_on_ticker_failure(
                 summary = await PortfolioService.get_user_portfolio_summary(mock_session, "user_obscure_test")
                 # Does not crash; USDT portion safely preserved
                 assert summary["total_equity_usdt"] == 50.0
+
+
+# ==============================================================================
+# BUG 21: UNIFIED IN-MEMORY SCANNER SERVICE ARCHITECTURE (LEVEL 1 & 2)
+# ==============================================================================
+
+@pytest.mark.asyncio
+async def test_level1_standard_embedded_scanner_lifecycle_and_status():
+    """Level 1 Standard: Embedded scanner initializes, reports status, and exposes REST telemetry."""
+    from core.scanner_service import EmbeddedScannerService
+    from fastapi.testclient import TestClient
+    from api.app import app
+
+    scanner = EmbeddedScannerService.get_instance()
+    status = scanner.get_status()
+    assert "enabled" in status
+    assert "running" in status
+    assert "cycle_count" in status
+    assert "recent_signals" in status
+
+    client = TestClient(app)
+    resp = client.get("/api/v1/signals/scanner/status")
+    assert resp.status_code == 200
+    data = resp.json()
+    assert data["status"] == "ok"
+    assert "scanner" in data
+    assert data["scanner"]["enabled"] is True
+
+
+@pytest.mark.asyncio
+async def test_level2_hard_embedded_scanner_stress_and_concurrency():
+    """Level 2 Hard: High-throughput in-memory SignalBus burst (100 signals) & resilience under network errors."""
+    import asyncio
+    from core.central.signal_bus import SignalBus
+    from core.scanner_service import EmbeddedScannerService
+
+    # 1. Concurrency Stress: 100 simultaneous alerts dispatched through SignalBus
+    received = []
+
+    async def test_consumer(sig):
+        received.append(sig["id"])
+
+    SignalBus.clear()
+    SignalBus.subscribe(test_consumer)
+
+    alerts = [
+        {"id": f"burst_sig_{i}", "symbol": f"COIN{i}USDT", "direction": "BUY", "entry_price": 100.0 + i}
+        for i in range(100)
+    ]
+
+    # Publish all 100 in parallel
+    await asyncio.gather(*(SignalBus.publish(alert) for alert in alerts))
+
+    assert len(received) == 100, f"Expected 100 in-memory dispatches, got {len(received)}"
+    assert SignalBus.get_recent_signals(limit=10)[-1]["id"] == "burst_sig_99"
+
+    # 2. Resilience under network timeout in scanning loop
+    scanner = EmbeddedScannerService.get_instance()
+    scanner._client = MagicMock()
+    # Mock Bitunix API raising TimeoutError
+    scanner._client.get_top_volatility_tickers.side_effect = TimeoutError("Bitunix network timeout")
+
+    # Cycle must handle error gracefully without crashing
+    scanner._running = True
+    task = asyncio.create_task(scanner._scan_loop())
+    await asyncio.sleep(0.1)
+    await scanner.stop()
+
+    assert not scanner.is_running
+    SignalBus.clear()

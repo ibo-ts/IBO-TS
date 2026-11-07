@@ -29,7 +29,10 @@ try:
 except ImportError:
     HAS_SOUND = False
 
-from api.bitunix_client import BitunixClient
+try:
+    from scanner.api.bitunix_client import BitunixClient
+except ImportError:
+    from api.bitunix_client import BitunixClient
 from models import Candle, Ticker, SignalDirection
 from engine.smart_analyzer import (
     SmartAnalyzerEngine,
