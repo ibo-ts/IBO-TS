@@ -181,10 +181,11 @@ async def login_manual_email(req: LoginRequest, db: AsyncSession = Depends(get_d
     user = result.scalar_one_or_none()
 
     # Account lockout check
-    if user and user.locked_until and user.locked_until > get_utc_now():
+    if user and user.locked_until and ensure_aware(user.locked_until) > get_utc_now():
+        locked_time = ensure_aware(user.locked_until).strftime('%H:%M')
         raise HTTPException(
             status_code=403,
-            detail=f"حساب به دلیل تلاش‌های مکرر قفل شده است. تا {user.locked_until.strftime('%H:%M')} قابل ورود نیست.",
+            detail=f"حساب به دلیل تلاش‌های مکرر قفل شده است. تا {locked_time} قابل ورود نیست.",
         )
 
     if not user or not user.password_hash or not verify_password(user.password_hash, req.password):
@@ -444,3 +445,9 @@ async def delete_my_avatar(
     setattr(current_user, "avatar_url", None)
     await db.commit()
     return {"status": "success"}
+
+
+@router.post("/logout")
+async def logout():
+    """Client logout endpoint - clears auth token state."""
+    return {"status": "success", "message": "با موفقیت خارج شدید."}

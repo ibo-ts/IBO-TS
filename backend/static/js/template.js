@@ -227,7 +227,7 @@
             { href: '/settings', label: 'تنظیمات و صرافی‌ها', icon: 'bi-gear-fill' },
             { href: '/features', label: 'امکانات سامانه', icon: 'bi-grid-1x2-fill' },
             { href: '/dashboard', label: 'داشبورد معاملاتی', icon: 'bi-speedometer2' },
-            { href: '/orchestrator', label: 'ارکستراتور و شبکه هوشمند', icon: 'bi-cpu-fill' }
+            { href: '/features/trading-bot', label: 'ارکستراتور و ربات تریدر', icon: 'bi-cpu-fill' }
           ]) +
           menuGroup('اشتراک و اپلیکیشن', 'bi-gem', 'sub', [
             { href: '/pricing', label: 'پلن‌های اشتراک', icon: 'bi-gem' },
@@ -509,22 +509,36 @@
       pointer-events: auto;
     `;
 
-    toast.innerHTML = `
-      <i class="bi ${icons[type] || icons.info}" aria-hidden="true" style="font-size: 1.1rem; flex-shrink: 0; margin-top: 2px;"></i>
-      <span style="flex: 1;">${message}</span>
-      <button type="button" class="tpl-toast-close" aria-label="بستن" style="
-        background: none;
-        border: none;
-        color: inherit;
-        opacity: 0.6;
-        cursor: pointer;
-        padding: 4px;
-        font-size: 1rem;
-        line-height: 1;
-        flex-shrink: 0;
-        transition: opacity 0.2s;
-      ">&times;</button>
+    const iconEl = document.createElement('i');
+    iconEl.className = 'bi ' + (icons[type] || icons.info);
+    iconEl.setAttribute('aria-hidden', 'true');
+    iconEl.style.cssText = 'font-size: 1.1rem; flex-shrink: 0; margin-top: 2px;';
+
+    const msgSpan = document.createElement('span');
+    msgSpan.style.cssText = 'flex: 1;';
+    msgSpan.textContent = String(message || '');
+
+    const closeBtn = document.createElement('button');
+    closeBtn.type = 'button';
+    closeBtn.className = 'tpl-toast-close';
+    closeBtn.setAttribute('aria-label', 'بستن');
+    closeBtn.innerHTML = '&times;';
+    closeBtn.style.cssText = `
+      background: none;
+      border: none;
+      color: inherit;
+      opacity: 0.6;
+      cursor: pointer;
+      padding: 4px;
+      font-size: 1rem;
+      line-height: 1;
+      flex-shrink: 0;
+      transition: opacity 0.2s;
     `;
+
+    toast.appendChild(iconEl);
+    toast.appendChild(msgSpan);
+    toast.appendChild(closeBtn);
 
     // Add action button if provided
     if (action && action.label && typeof action.onClick === 'function') {

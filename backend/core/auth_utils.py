@@ -9,6 +9,7 @@ import secrets
 import json
 import base64
 import time
+import html as html_lib
 from typing import Optional, Dict, Any
 
 AUTH_SECRET = os.environ.get("AUTH_SECRET_KEY", "")
@@ -169,13 +170,14 @@ def send_verification_email(to_email: str, code: str, full_name: str = "") -> bo
 def send_support_reply_email(to_email: str, subject: str, reply_text: str) -> bool:
     from core.email_service import send_system_email
 
+    safe_reply = html_lib.escape(reply_text or "")
     full_subject = f"پاسخ پشتیبانی IBO-TS: {subject}"
     plain = f"کاربر گرامی IBO-TS،\n\nپاسخ کارشناسان پشتیبانی به پیام شما:\n\n{reply_text}\n\n---\nتیم پشتیبانی IBO-TS\nsupport@ibo-ts.com\nhttps://ibo-ts.com"
     html = f"""<div dir="rtl" style="font-family:Tahoma,sans-serif;line-height:1.8;color:#1e293b;padding:20px;">
     <h3 style="color:#4f46e5;">پاسخ پشتیبانی IBO-TS</h3>
     <p>کاربر گرامی، با سلام.</p>
     <div style="background:#f8fafc;border-right:4px solid #4f46e5;padding:15px;margin:15px 0;border-radius:4px;">
-        <p style="white-space:pre-wrap;margin:0;">{reply_text}</p>
+        <p style="white-space:pre-wrap;margin:0;">{safe_reply}</p>
     </div>
     <p style="font-size:12px;color:#64748b;">تیم پشتیبانی IBO-TS · <a href="https://ibo-ts.com">ibo-ts.com</a></p>
     </div>"""

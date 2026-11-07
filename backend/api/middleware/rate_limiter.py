@@ -84,22 +84,16 @@ RATE_LIMITS = {
 }
 
 
-def rate_limit(limit: str, key_func=None):
+def rate_limit(limit_string: str, key_func=None):
     """
-    Decorator for custom rate limits on specific endpoints.
+    Decorator for custom rate limits on specific endpoints using slowapi limiter.
     
     Usage:
         @rate_limit("10/minute")
-        async def my_endpoint():
+        async def my_endpoint(request: Request):
             ...
     """
-    def decorator(func):
-        @wraps(func)
-        async def wrapper(*args, **kwargs):
-            # The actual limiting is handled by slowapi middleware
-            return await func(*args, **kwargs)
-        return func
-    return decorator
+    return limiter.limit(limit_string, key_func=key_func)
 
 
 async def check_rate_limit(key: str, limit: str, window_seconds: int = 60) -> tuple[bool, dict]:
@@ -181,18 +175,22 @@ async def rate_limit_middleware(request, call_next):
 
 def rate_limit_exceeded_handler(request: Request, exc: RateLimitExceeded):
     """Custom handler for rate limit exceeded."""
+    retry_after = getattr(exc, "retry_after", 60)
+    detail = getattr(exc, "detail", str(exc))
+    limit_str = str(getattr(exc, "limit", detail))
     return JSONResponse(
         status_code=status.HTTP_429_TOO_MANY_REQUESTS,
         content={
             "error": "Rate limit exceeded",
-            "message": f"Too many requests. Limit: {exc.detail}",
-            "retry_after": exc.retry_after,
+            "message": "تعداد درخواست‌ها بیش از حد مجاز است. لطفاً کمی صبر کنید.",
+            "detail": detail,
+            "retry_after": retry_after,
         },
         headers={
-            "Retry-After": str(exc.retry_after),
-            "X-RateLimit-Limit": str(exc.limit),
+            "Retry-After": str(retry_after),
+            "X-RateLimit-Limit": limit_str,
             "X-RateLimit-Remaining": "0",
-            "X-RateLimit-Reset": str(exc.retry_after),
+            "X-RateLimit-Reset": str(retry_after),
         },
     )
 

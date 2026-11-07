@@ -304,12 +304,28 @@
             }
           }
 
-          // Fetch Balance
+          // Fetch Balance for connected exchange
           try {
+            let targetExchange = 'binance';
+            let targetLabel = 'Primary';
+            try {
+              const cRes = await fetch('/api/v1/vault/credentials', {
+                headers: { 'Authorization': 'Bearer ' + token }
+              });
+              if (cRes.ok) {
+                const cData = await cRes.json();
+                const credsList = cData.data || cData.credentials || [];
+                if (Array.isArray(credsList) && credsList.length > 0) {
+                  targetExchange = credsList[0].exchange_id;
+                  targetLabel = credsList[0].label || 'Primary';
+                }
+              }
+            } catch(ce) {}
+
             const bRes = await fetch('/api/v1/vault/balance', {
               method: 'POST',
               headers: { 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json' },
-              body: JSON.stringify({ exchange_id: 'binance', label: 'Primary' })
+              body: JSON.stringify({ exchange_id: targetExchange, label: targetLabel })
             });
             if (bRes.ok) {
               const bData = await bRes.json();

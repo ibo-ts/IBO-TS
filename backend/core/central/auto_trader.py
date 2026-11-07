@@ -229,6 +229,10 @@ async def _process_signal(
                 market_type=req_market_type,
             )
 
+            if not qty or qty <= 0:
+                log(f"skipped auto-order for {user_id} on {exchange_id}: quantity is {qty} (insufficient capital or invalid calculation)")
+                continue
+
             res = await CentralExecutionService.execute_user_order(
                 session=db,
                 user_id=user_id,

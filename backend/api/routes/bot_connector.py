@@ -1,8 +1,10 @@
 """Bot Connector and Webhook Relay Endpoints for External Trading Bots."""
 
+import os
 from fastapi import APIRouter, HTTPException, Body
 from pydantic import BaseModel, Field
 from typing import Optional, Dict, Any, Union
+from core.config import settings
 from core.models import (
     MarketType, OrderSide, OrderType, ApiResponse, OrderRequest,
     ExchangeCredentials, PositionSide
@@ -39,6 +41,13 @@ async def handle_bot_webhook(signal: BotSignalPayload = Body(...)):
     Receives JSON signals from TradingView alerts, custom Python/Node bots, or webhooks,
     translates them into standardized exchange requests, and executes them instantly.
     """
+    webhook_secret = os.getenv("BOT_WEBHOOK_SECRET") or settings.GATEWAY_SECRET_KEY
+    if webhook_secret and signal.secret_token != webhook_secret:
+        raise HTTPException(status_code=401, detail="Invalid secret token for webhook relay.")
+
+    if not signal.credentials:
+        raise HTTPException(status_code=400, detail="Exchange credentials are required to execute webhook trades.")
+
     try:
         ex = create_exchange_instance(
             exchange_id=signal.exchange,
@@ -51,26 +60,39 @@ async def handle_bot_webhook(signal: BotSignalPayload = Body(...)):
         elif action_lower in ["sell", "short"]:
             side = OrderSide.SELL
         elif action_lower in ["close", "exit"]:
-            side = OrderSide.SELL  # Can be adjusted based on active position
+            side = OrderSide.SELL  # Default fallback
             signal.reduce_only = True
         else:
             raise HTTPException(status_code=400, detail=f"Invalid action: {signal.action}. Must be buy, sell, or close.")
 
-        order_req = OrderRequest(
-            exchange=signal.exchange,
-            symbol=signal.symbol,
-            side=side,
-            order_type=signal.order_type,
-            quantity=signal.quantity,
-            price=signal.price,
-            market_type=signal.market_type,
-            leverage=signal.leverage,
-            stop_price=signal.stop_price,
-            reduce_only=signal.reduce_only,
-            credentials=signal.credentials
-        )
-
         async with ex:
+            if action_lower in ["close", "exit"] and signal.market_type == MarketType.FUTURES:
+                try:
+                    positions = await ex.fetch_positions(symbol=signal.symbol)
+                    for p in positions:
+                        if p.symbol == signal.symbol and abs(p.size) > 0:
+                            if p.side == PositionSide.SHORT or (p.side is None and p.size < 0):
+                                side = OrderSide.BUY
+                            else:
+                                side = OrderSide.SELL
+                            break
+                except Exception:
+                    pass
+
+            order_req = OrderRequest(
+                exchange=signal.exchange,
+                symbol=signal.symbol,
+                side=side,
+                order_type=signal.order_type,
+                quantity=signal.quantity,
+                price=signal.price,
+                market_type=signal.market_type,
+                leverage=signal.leverage,
+                stop_price=signal.stop_price,
+                reduce_only=signal.reduce_only,
+                credentials=signal.credentials
+            )
+
             if signal.market_type == MarketType.FUTURES and signal.leverage:
                 try:
                     await ex.set_leverage(signal.symbol, signal.leverage)

@@ -1,7 +1,10 @@
 """Central Command & Execution Dispatcher for executing trades on behalf of specific users."""
 
+import logging
 from typing import Dict, Any, Optional
 from sqlalchemy.ext.asyncio import AsyncSession
+
+logger = logging.getLogger(__name__)
 
 from core.models import (
     MarketType, OrderSide, OrderType, OrderRequest, OrderResponse, PositionSide
@@ -77,8 +80,30 @@ class CentralExecutionService:
         ex = create_exchange_instance(exchange_id, credentials=creds)
         async with ex:
             bal = await ex.fetch_balance(market_type=MarketType.SPOT)
-            free = (bal.balances or {}).get("free", {}) if hasattr(bal, "balances") else {}
-            for asset, amount in (free or {}).items():
+            free_assets: Dict[str, float] = {}
+            if hasattr(bal, "balances"):
+                if isinstance(bal.balances, list):
+                    for b in bal.balances:
+                        if hasattr(b, "asset") and hasattr(b, "free"):
+                            free_assets[str(b.asset)] = float(b.free or 0)
+                elif isinstance(bal.balances, dict):
+                    raw_free = bal.balances.get("free", bal.balances)
+                    if isinstance(raw_free, dict):
+                        for a, v in raw_free.items():
+                            try:
+                                free_assets[str(a)] = float(v or 0)
+                            except Exception:
+                                pass
+            elif isinstance(bal, dict):
+                raw_free = bal.get("free", bal)
+                if isinstance(raw_free, dict):
+                    for a, v in raw_free.items():
+                        try:
+                            free_assets[str(a)] = float(v or 0)
+                        except Exception:
+                            pass
+
+            for asset, amount in free_assets.items():
                 asset = (asset or "").upper()
                 try:
                     amt = float(amount or 0)
@@ -187,7 +212,10 @@ class CentralExecutionService:
                 return {"status": "no_open_position", "symbol": symbol, "exchange": exchange_id}
 
             close_size = abs(target.size) * (percent / 100.0)
-            close_side = OrderSide.SELL if target.side == PositionSide.LONG or target.size > 0 else OrderSide.BUY
+            if target.side == PositionSide.SHORT or (target.side is None and target.size < 0):
+                close_side = OrderSide.BUY
+            else:
+                close_side = OrderSide.SELL
 
             close_order = OrderRequest(
                 exchange=exchange_id,
@@ -227,15 +255,52 @@ class CentralExecutionService:
                 async with ex:
                     # 1. Cancel all spot orders
                     spot_cancelled = await ex.cancel_all_orders(market_type=MarketType.SPOT)
-                    # 2. Cancel all futures orders (if supported)
+                    # 2. Cancel all futures orders (if supported) and liquidate active positions
                     fut_cancelled = []
+                    closed_positions = []
                     if ex.futures_supported:
                         fut_cancelled = await ex.cancel_all_orders(market_type=MarketType.FUTURES)
+                        try:
+                            positions = await ex.fetch_positions()
+                            for p in positions:
+                                if abs(p.size) > 0:
+                                    p_side = OrderSide.BUY if (p.side == PositionSide.SHORT or (p.side is None and p.size < 0)) else OrderSide.SELL
+                                    close_req = OrderRequest(
+                                        exchange=ex_id,
+                                        symbol=p.symbol,
+                                        side=p_side,
+                                        order_type=OrderType.MARKET,
+                                        quantity=abs(p.size),
+                                        market_type=MarketType.FUTURES,
+                                        reduce_only=True
+                                    )
+                                    try:
+                                        c_res = await ex.create_order(close_req)
+                                        closed_positions.append({
+                                            "symbol": p.symbol,
+                                            "closed_size": abs(p.size),
+                                            "side": p_side.value,
+                                            "order_id": getattr(c_res, "order_id", None)
+                                        })
+                                    except Exception as close_err:
+                                        closed_positions.append({
+                                            "symbol": p.symbol,
+                                            "error": str(close_err),
+                                            "status": "failed"
+                                        })
+                        except Exception as pos_err:
+                            logger.warning(f"Failed to fetch positions for kill switch on {ex_id}: {pos_err}")
+                            closed_positions.append({
+                                "error": f"Failed to fetch positions: {pos_err}",
+                                "status": "failed"
+                            })
 
                     actions.append({
                         "exchange": ex_id,
                         "spot_orders_cancelled": len(spot_cancelled),
                         "futures_orders_cancelled": len(fut_cancelled),
+                        "positions_closed": len(closed_positions),
+                        "closed_positions_details": closed_positions,
                         "status": "success"
                     })
             except Exception as e:

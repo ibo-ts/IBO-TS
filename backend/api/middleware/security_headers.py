@@ -84,7 +84,9 @@ class SecurityHeadersMiddleware(BaseHTTPMiddleware):
         ]
         
         frame_src = [
-            "'none'",  # No framing allowed
+            "'self'",
+            "https://accounts.google.com",
+            "https://oauth.telegram.org",
         ]
         
         frame_ancestors = ["'none'"]
@@ -147,10 +149,10 @@ class SecurityHeadersMiddleware(BaseHTTPMiddleware):
         # XSS Protection (legacy but harmless)
         response.headers["X-XSS-Protection"] = "1; mode=block"
         
-        # Cross-Origin Policies
-        response.headers["Cross-Origin-Opener-Policy"] = "same-origin"
-        response.headers["Cross-Origin-Resource-Policy"] = "same-origin"
-        response.headers["Cross-Origin-Embedder-Policy"] = "require-corp"
+        # Cross-Origin Policies (allow OAuth popups and external embedded avatars)
+        response.headers["Cross-Origin-Opener-Policy"] = "same-origin-allow-popups"
+        response.headers["Cross-Origin-Resource-Policy"] = "cross-origin"
+        response.headers["Cross-Origin-Embedder-Policy"] = "unsafe-none"
         
         if request.url.path.startswith("/api/"):
             if request.url.path == "/api/v1/signals/performance":

@@ -38,9 +38,18 @@ from models import Candle, Ticker, Signal, SignalDirection
 from strategies.bollinger_tip_strategy import BollingerTipStrategy
 
 SMART_CONFIG_FILE = "smart_analyzer_config.json"
-SIGNALS_JOURNAL_FILE = "detected_signals.json"
-CSV_HISTORY_FILE = "live_trades.csv"
-JSON_HISTORY_FILE = "live_trades.json"
+
+# Anchor data storage path consistently across host and containers
+_scanner_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+_data_dir = os.getenv("SCANNER_DATA_DIR", "").strip() or _scanner_root
+try:
+    os.makedirs(_data_dir, exist_ok=True)
+except Exception:
+    pass
+
+SIGNALS_JOURNAL_FILE = os.path.join(_data_dir, "detected_signals.json")
+CSV_HISTORY_FILE = os.path.join(_data_dir, "live_trades.csv")
+JSON_HISTORY_FILE = os.path.join(_data_dir, "live_trades.json")
 
 
 def _resolve_config_path() -> str:
@@ -495,8 +504,13 @@ class SmartAnalyzerEngine:
 
         trades = self._read_history_rows()
 
+        cutoff_ts = cutoff_24h.timestamp()
         total_24h_trades = 0
         for t in trades:
+            raw_time = t.get("exit_time") or t.get("entry_time") or t.get("timestamp")
+            t_ts = self._parse_timestamp(raw_time)
+            if t_ts and t_ts < cutoff_ts:
+                continue
             tf = t.get("timeframe")
             if tf in tf_stats:
                 status = t.get("status", "")
@@ -711,7 +725,7 @@ class SmartAnalyzerEngine:
             enriched_item["live_price"] = live_price
             enriched_item["live_pnl_pct"] = live_pnl_pct
             enriched_item["status"] = status
-            enriched_trades.insert(0, enriched_item)
+            enriched_trades.append(enriched_item)
 
             # Build timeline datapoints for line chart
             if idx % max(1, len(trades) // 30) == 0 or idx == len(trades) - 1:
@@ -721,6 +735,9 @@ class SmartAnalyzerEngine:
                     "symbol": symbol,
                     "status": status
                 })
+
+        # Reverse once to retain newest-first ordering with O(N) complexity
+        enriched_trades.reverse()
 
         # Save to persistence if any open trade was closed by TP or SL hit
         if csv_dirty:

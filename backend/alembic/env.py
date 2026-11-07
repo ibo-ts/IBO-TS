@@ -29,10 +29,13 @@ target_metadata = Base.metadata
 # Use synchronous SQLite for Alembic migrations
 DATABASE_URL = os.getenv("DATABASE_URL", "sqlite+aiosqlite:///./data/vault.db")
 # Convert async URL to sync for Alembic
-if DATABASE_URL.startswith("sqlite+aiosqlite://"):
-    SYNC_DATABASE_URL = DATABASE_URL.replace("sqlite+aiosqlite://", "sqlite://")
-else:
-    SYNC_DATABASE_URL = DATABASE_URL
+SYNC_DATABASE_URL = DATABASE_URL
+if SYNC_DATABASE_URL.startswith("sqlite+aiosqlite://"):
+    SYNC_DATABASE_URL = SYNC_DATABASE_URL.replace("sqlite+aiosqlite://", "sqlite://")
+elif SYNC_DATABASE_URL.startswith("postgresql+asyncpg://"):
+    SYNC_DATABASE_URL = SYNC_DATABASE_URL.replace("postgresql+asyncpg://", "postgresql+psycopg2://")
+elif SYNC_DATABASE_URL.startswith("postgres://"):
+    SYNC_DATABASE_URL = SYNC_DATABASE_URL.replace("postgres://", "postgresql+psycopg2://")
 config.set_main_option("sqlalchemy.url", SYNC_DATABASE_URL)
 
 

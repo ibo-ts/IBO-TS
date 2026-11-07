@@ -39,8 +39,14 @@ from engine.smart_analyzer import (
 from engine.api_key_manager import api_auth_manager
 
 # Signals journal — appended here so the FastAPI backend can read it
-# (backend reads detected_signals.json from the shared scanner volume)
-SIGNALS_JOURNAL_PATH = os.path.join(os.getcwd(), "detected_signals.json")
+# (backend reads detected_signals.json from the shared scanner directory/volume)
+_scanner_root = os.path.dirname(os.path.abspath(__file__))
+_data_dir = os.getenv("SCANNER_DATA_DIR", "").strip() or _scanner_root
+try:
+    os.makedirs(_data_dir, exist_ok=True)
+except Exception:
+    pass
+SIGNALS_JOURNAL_PATH = os.path.join(_data_dir, "detected_signals.json")
 
 
 def append_signal_to_journal(alert: Dict[str, Any]):

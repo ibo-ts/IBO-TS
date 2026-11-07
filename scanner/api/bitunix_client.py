@@ -103,7 +103,9 @@ class BitunixClient:
             time.sleep(delay)
         left = self.cooldown_remaining()
         if left > 0:
-            time.sleep(min(left, 900))
+            if left > 5.0:
+                raise requests.exceptions.RequestException(f"Bitunix API in cooldown: {int(left)}s remaining")
+            time.sleep(left)
 
     def _register_block(self, status_code: int, response=None) -> None:
         """Escalating but capped cooldown: 60s → 120s → 240s → ... → max 15min."""

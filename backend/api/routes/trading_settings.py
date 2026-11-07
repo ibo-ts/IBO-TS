@@ -1,5 +1,6 @@
 """Trading settings and auto-bot execution control endpoints."""
 
+from typing import Optional, List, Dict, Any
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 from sqlalchemy import select
@@ -63,26 +64,31 @@ class SetCapitalPctRequest(BaseModel):
 
 @router.get("/settings")
 async def get_trading_settings(
+    exchange_id: Optional[str] = None,
     current_user: User = Depends(get_current_user),
     _sub = Depends(require_active_subscription),
     db: AsyncSession = Depends(get_db)
 ):
     """Retrieves the user's trading settings, capital allocation, and bot status."""
     stmt = select(UserTradingSettings).where(UserTradingSettings.user_id == current_user.id)
+    if exchange_id:
+        stmt = stmt.where(UserTradingSettings.exchange_id == exchange_id.lower().strip())
     result = await db.execute(stmt)
-    settings = result.scalar_one_or_none()
+    all_settings = result.scalars().all()
+    settings = all_settings[0] if all_settings else None
 
     if not settings:
         return {
             "status": "success",
             "settings": {
-                "exchange_id": "nobitex",
+                "exchange_id": exchange_id or "nobitex",
                 "bot_enabled": False,
                 "capital_allocation_pct": 1,
                 "market_type": "futures",
                 "auto_convert_to_usdt": True,
                 "default_note": "پیش‌فرض مدیریت سرمایه: ۱٪ از کل موجودی تتر برای هر پوزیشن اختصاص می‌یابد."
-            }
+            },
+            "all_settings": []
         }
 
     return {
@@ -93,7 +99,17 @@ async def get_trading_settings(
             "capital_allocation_pct": settings.capital_allocation_pct,
             "market_type": settings.market_type,
             "auto_convert_to_usdt": settings.auto_convert_to_usdt
-        }
+        },
+        "all_settings": [
+            {
+                "exchange_id": s.exchange_id,
+                "bot_enabled": s.bot_enabled,
+                "capital_allocation_pct": s.capital_allocation_pct,
+                "market_type": s.market_type,
+                "auto_convert_to_usdt": s.auto_convert_to_usdt
+            }
+            for s in all_settings
+        ]
     }
 
 

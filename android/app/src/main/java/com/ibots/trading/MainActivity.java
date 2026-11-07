@@ -367,31 +367,19 @@ public class MainActivity extends Activity {
 
         @Override
         public void onPageFinished(WebView v, String url) {
-            // OAuth returned to our site inside the popup: reload main page to process
-            // cookie/session, then close popup after a delay so cookies settle.
+            // OAuth returned to our site inside the popup: reload main page when auth succeeded,
+            // then close popup dialog safely without racing against active user logins.
             if (url != null && url.contains("ibo-ts.com")) {
-                runOnUiThread(() -> {
-            if (url.contains("auth=ok") || url.contains("/api/v1/auth/")) {
-                    runOnUiThread(() -> webView.loadUrl("https://ibo-ts.com/?auth=ok"));
-                    // Allow cookie/session to finalize before dismissing popup
-                    new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(() -> {
-                        if (popupDialog != null) popupDialog.dismiss();
-                    }, 2500);
-                } else {
-                    // For other OAuth pages (Telegram widget, Google selection), keep popup
-                    // open longer so user sees progress; reload main after a longer delay.
-                    new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(() -> {
-                        runOnUiThread(() -> webView.loadUrl("https://ibo-ts.com/?auth=ok"));
+                if (url.contains("auth=ok") || url.contains("token=") || url.contains("/api/v1/auth/google/callback")) {
+                    runOnUiThread(() -> {
+                        webView.loadUrl("https://ibo-ts.com/?auth=ok");
                         new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(() -> {
-                            if (popupDialog != null) popupDialog.dismiss();
-                        }, 1500);
-                    }, 1500);
+                            if (popupDialog != null && popupDialog.isShowing()) {
+                                popupDialog.dismiss();
+                            }
+                        }, 1200);
+                    });
                 }
-                    // Give cookie/session exchange 2s before dismissing popup
-                    new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(() -> {
-                        if (popupDialog != null) popupDialog.dismiss();
-                    }, 2000);
-                });
             }
         }
     }
@@ -432,11 +420,13 @@ public class MainActivity extends Activity {
                 return true;
             }
             // Leaving the app while stranded on the mirror: try the primary host
-            // once more so the next open is on the real site.
+            // once more so the next open is on the real site, but do not trap user forever.
             if (usingMirror) {
-                returningToPrimary = true;
-                webView.loadUrl(TARGET_URL);
-                return true;
+                if (!returningToPrimary) {
+                    returningToPrimary = true;
+                    webView.loadUrl(TARGET_URL);
+                    return true;
+                }
             }
         }
         return super.onKeyDown(keyCode, event);
