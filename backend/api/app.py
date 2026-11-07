@@ -8,7 +8,7 @@ import os
 import mimetypes
 from pathlib import Path
 from contextlib import asynccontextmanager
-from fastapi import FastAPI, Request
+from fastapi import FastAPI, Request, Query
 from fastapi.responses import JSONResponse, FileResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.middleware.cors import CORSMiddleware
@@ -276,6 +276,13 @@ def _register_static_pages():
 
 
 _register_static_pages()
+
+
+@app.get("/performance/journal-article", include_in_schema=False)
+async def get_journal_article_canonical(date: str = Query(..., description="Reporting date YYYY-MM-DD")):
+    from api.routes.signals_routes import get_journal_article_html_page
+    return await get_journal_article_html_page(date=date)
+
 
 class CachedStaticFiles(StaticFiles):
     """Static file handler that emits persistent caching headers for performance."""

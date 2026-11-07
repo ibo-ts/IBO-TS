@@ -183,7 +183,7 @@ async def get_vault_exchange_balance(
                         total_usdt += b.total
                     elif sym in ["IRT", "TOMAN"]:
                         total_usdt += b.total / usdt_irt_rate
-                    elif sym in ["RLS", "RIAL"]:
+                    elif sym in ["RLS", "RIAL", "IRR"]:
                         total_usdt += (b.total / 10.0) / usdt_irt_rate
                     else:
                         # Value crypto holdings in USDT using live ticker

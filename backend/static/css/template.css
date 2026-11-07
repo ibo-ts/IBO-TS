@@ -1036,10 +1036,11 @@
 
 /* desktop nav = dock-shaped pills (icon + label, same visual family) */
 
-/* ─────────────── header global reset: clean header on ALL screens (Mobile/Desktop/TV/Wide/APK) ─────────────── */
-.tpl-main-nav,
-.main-nav {
-  display: none !important;
+/* ─────────────── header layout: responsive desktop nav vs mobile drawer ─────────────── */
+@media (min-width: 1201px) {
+  .tpl-main-nav {
+    display: flex !important;
+  }
 }
 
 .header-actions {
@@ -1230,11 +1231,10 @@ body.tpl-menu-open .tpl-burger-glyph i:nth-child(4) { transform: scale(0); opaci
 
 @media (max-width: 1200px) {
 
-  /* ─────────────── header global reset: clean header on ALL screens (Mobile/Desktop/TV/Wide/APK) ─────────────── */
-.tpl-main-nav,
-.main-nav {
-  display: none !important;
-}
+  .tpl-main-nav,
+  .main-nav {
+    display: none !important;
+  }
 
 .header-actions {
   display: flex;

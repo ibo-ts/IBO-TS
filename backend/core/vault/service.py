@@ -168,6 +168,7 @@ class VaultService:
             api_key=api_key,
             secret_key=secret_key,
             passphrase=passphrase,
+            testnet=bool(cred.testnet),
             additional_headers=headers
         )
 

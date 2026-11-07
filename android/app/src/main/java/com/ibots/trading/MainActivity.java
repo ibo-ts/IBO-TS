@@ -169,6 +169,16 @@ public class MainActivity extends Activity {
         webView.addJavascriptInterface(new AppBridge(), "IboApp");
     }
 
+    // Check if the URI belongs to our verified app hosts (no substring match vulnerabilities)
+    private boolean isAppHost(Uri uri) {
+        if (uri == null || uri.getHost() == null) return false;
+        String host = uri.getHost().toLowerCase();
+        return host.equals("ibo-ts.com")
+                || host.equals("www.ibo-ts.com")
+                || host.equals("landing.ibo-ts.com")
+                || host.endsWith(".ibo-ts.com");
+    }
+
     // Auth providers must stay in-app so their cookies land in the same jar as the site.
     private boolean isAuthHost(Uri uri) {
         String host = uri.getHost();
@@ -222,7 +232,7 @@ public class MainActivity extends Activity {
             // Keep the site and OAuth providers inside the app: the login callback sets
             // an HttpOnly cookie in this WebView's cookie jar, then /session-resolve
             // exchanges it for the app JWT. Opening them externally would lose the cookie.
-            if (url.contains("ibo-ts.com") || isAuthHost(uri)) {
+            if (isAppHost(uri) || isAuthHost(uri)) {
                 return false;
             }
             // Non-web schemes (tg://, intent://, market://) → hand off to the OS

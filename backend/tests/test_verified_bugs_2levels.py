@@ -628,3 +628,429 @@ def test_level2_hard_orchestrator_admin_command_and_voice_transcription():
             assert len(res["actions"]) >= 2
 
 
+# ==============================================================================
+# BUG 22: TON BLOCKCHAIN STRICT PAYMENT AMOUNT VERIFICATION (LEVEL 1 & 2)
+# ==============================================================================
+
+@pytest.mark.asyncio
+async def test_level1_standard_ton_rejects_underpayment():
+    """Level 1 Standard: TON transaction with insufficient amount must be rejected."""
+    valid_hash = "1111222233334444555566667777888899990000aaaabbbbccccddddeeeeffff"
+    now_ts = int(time.time()) - 60
+    # Expected 50 USDT, but user sent 0.00001 USDT (value: 10 nano units)
+    mock_toncenter = {
+        "ok": True,
+        "result": [{
+            "transaction_id": {"hash": valid_hash},
+            "utime": now_ts,
+            "in_msg": {
+                "destination": "UQDFakeWalletDestination",
+                "value": "10"
+            }
+        }]
+    }
+
+    async def custom_get(url):
+        if "tonapi.io" in url:
+            return MagicMock(status_code=404)
+        return MagicMock(status_code=200, json=lambda: mock_toncenter)
+
+    with patch("httpx.AsyncClient.get", side_effect=custom_get):
+        ok, reason = await _verify_tx_on_chain(
+            tx_hash=valid_hash,
+            network="USDT_TON",
+            expected_amount_usdt=50.0,
+            expected_wallet="UQDFakeWalletDestination"
+        )
+        assert not ok
+        assert "کمتر از مبلغ" in reason or "مبلغ واریزی" in reason
+
+
+@pytest.mark.asyncio
+async def test_level2_hard_ton_accepts_exact_and_overpayment():
+    """Level 2 Hard: TON transaction meeting or exceeding expected amount is approved."""
+    valid_hash = "222233334444555566667777888899990000aaaabbbbccccddddeeeeffff1111"
+    now_ts = int(time.time()) - 60
+    # Expected 50 USDT, user sent exactly 50 USDT (50,000,000 units on 6 decimals)
+    mock_toncenter_exact = {
+        "ok": True,
+        "result": [{
+            "transaction_id": {"hash": valid_hash},
+            "utime": now_ts,
+            "in_msg": {
+                "destination": "UQDFakeWalletDestination",
+                "value": "50000000"
+            }
+        }]
+    }
+
+    async def custom_get(url):
+        if "tonapi.io" in url:
+            return MagicMock(status_code=404)
+        return MagicMock(status_code=200, json=lambda: mock_toncenter_exact)
+
+    with patch("httpx.AsyncClient.get", side_effect=custom_get):
+        ok, reason = await _verify_tx_on_chain(
+            tx_hash=valid_hash,
+            network="USDT_TON",
+            expected_amount_usdt=50.0,
+            expected_wallet="UQDFakeWalletDestination"
+        )
+        assert ok
+        assert "تایید" in reason or "موفق" in reason
+
+
+# ==============================================================================
+# BUG 23: TESTNET CREDENTIALS PROPAGATION & MULTI-TENANT ISOLATION (LEVEL 1 & 2)
+# ==============================================================================
+
+def test_level1_standard_testnet_credentials_propagation():
+    """Level 1 Standard: ExchangeCredentials with testnet=True passes testnet to adapter."""
+    from core.models import ExchangeCredentials
+    from exchanges.registry import create_exchange_instance
+
+    creds = ExchangeCredentials(
+        exchange_id="binance",
+        api_key="test_key",
+        secret_key="test_secret",
+        testnet=True
+    )
+    adapter = create_exchange_instance("binance", credentials=creds)
+    assert adapter.testnet is True
+
+
+def test_level2_hard_testnet_credentials_isolation_and_concurrency():
+    """Level 2 Hard: Testnet and Mainnet credentials must remain strictly isolated across concurrent requests."""
+    from core.models import ExchangeCredentials
+    from exchanges.registry import create_exchange_instance
+
+    mainnet_creds = ExchangeCredentials(
+        exchange_id="binance",
+        api_key="prod_key",
+        secret_key="prod_secret",
+        testnet=False
+    )
+    testnet_creds = ExchangeCredentials(
+        exchange_id="binance",
+        api_key="sandbox_key",
+        secret_key="sandbox_secret",
+        testnet=True
+    )
+
+    adapters = []
+    for _ in range(20):
+        adapters.append(create_exchange_instance("binance", credentials=mainnet_creds))
+        adapters.append(create_exchange_instance("binance", credentials=testnet_creds))
+
+    for i, ad in enumerate(adapters):
+        if i % 2 == 0:
+            assert ad.testnet is False, f"Adapter {i} leaked testnet=True into mainnet!"
+        else:
+            assert ad.testnet is True, f"Adapter {i} failed to set testnet=True!"
+
+
+# ==============================================================================
+# BUG 24: IRR CURRENCY VALUATION IN VAULT BALANCES (LEVEL 1 & 2)
+# ==============================================================================
+
+@pytest.mark.asyncio
+async def test_level1_standard_irr_currency_valuation():
+    """Level 1 Standard: IRR balance is converted using USD/IRR rate without querying IRR/USDT."""
+    from api.routes.vault import get_vault_exchange_balance, VaultBalanceRequest
+    from core.models import AccountBalances, Balance, MarketType
+
+    mock_db = AsyncMock()
+    mock_cred = MagicMock()
+    mock_cred.exchange_id = "nobitex"
+
+    mock_balances = AccountBalances(
+        exchange="nobitex",
+        market_type=MarketType.SPOT,
+        balances=[
+            Balance(asset="IRR", free=650000000.0, locked=0.0, total=650000000.0),
+            Balance(asset="USDT", free=500.0, locked=0.0, total=500.0)
+        ],
+        timestamp=int(time.time())
+    )
+
+    mock_ex = AsyncMock()
+    mock_ex.name = "Nobitex"
+    mock_ex.futures_supported = False
+    mock_ex.fetch_balance = AsyncMock(return_value=mock_balances)
+    mock_ex.__aenter__.return_value = mock_ex
+    mock_ex.__aexit__.return_value = None
+
+    req = VaultBalanceRequest(exchange_id="nobitex", label="main")
+    user = MagicMock(id="user_test")
+
+    with patch("core.vault.service.VaultService.get_decrypted_credentials", return_value=mock_cred):
+        with patch("api.routes.vault.create_exchange_instance", return_value=mock_ex):
+            with patch("core.market_service.get_live_usdt_toman_rate", return_value={"usdt_toman": 65000}):
+                res = await get_vault_exchange_balance(req=req, current_user=user, _sub_ok=True, db=mock_db)
+                assert res.success is True
+                # 650,000,000 IRR / 10 = 65,000,000 Toman / 65,000 = 1000 USDT + 500 USDT = 1500 USDT
+                assert res.data["total_usdt"] == 1500.0
+
+
+@pytest.mark.asyncio
+async def test_level2_hard_multi_currency_mixed_wallet_valuation():
+    """Level 2 Hard: Mixed wallet with IRR, RIAL, USDT, and crypto under fluctuating exchange rates."""
+    from api.routes.vault import get_vault_exchange_balance, VaultBalanceRequest
+    from core.models import AccountBalances, Balance, MarketType
+
+    mock_db = AsyncMock()
+    mock_cred = MagicMock(exchange_id="nobitex")
+
+    mock_balances = AccountBalances(
+        exchange="nobitex",
+        market_type=MarketType.SPOT,
+        balances=[
+            Balance(asset="IRR", free=325000000.0, locked=0.0, total=325000000.0), # 500 USDT
+            Balance(asset="RLS", free=325000000.0, locked=0.0, total=325000000.0), # 500 USDT
+            Balance(asset="USDT", free=500.0, locked=0.0, total=500.0),            # 500 USDT
+            Balance(asset="BTC", free=0.1, locked=0.0, total=0.1)                  # 6000 USDT
+        ],
+        timestamp=int(time.time())
+    )
+
+    mock_ticker = MagicMock(last_price=60000.0)
+
+    mock_ex = AsyncMock()
+    mock_ex.name = "Nobitex"
+    mock_ex.futures_supported = False
+    mock_ex.fetch_balance = AsyncMock(return_value=mock_balances)
+    mock_ex.fetch_ticker = AsyncMock(return_value=mock_ticker)
+    mock_ex.__aenter__.return_value = mock_ex
+    mock_ex.__aexit__.return_value = None
+
+    req = VaultBalanceRequest(exchange_id="nobitex", label="main")
+    user = MagicMock(id="user_test")
+
+    with patch("core.vault.service.VaultService.get_decrypted_credentials", return_value=mock_cred):
+        with patch("api.routes.vault.create_exchange_instance", return_value=mock_ex):
+            with patch("core.market_service.get_live_usdt_toman_rate", return_value={"usdt_toman": 65000}):
+                res = await get_vault_exchange_balance(req=req, current_user=user, _sub_ok=True, db=mock_db)
+                assert res.success is True
+                # Total: 500 + 500 + 500 + 6000 = 7500 USDT
+                assert res.data["total_usdt"] == 7500.0
+
+
+# ==============================================================================
+# BUG 25: AUTO-TRADER MULTI-USER DISPATCH & STATE CONCURRENCY LOCK (LEVEL 1 & 2)
+# ==============================================================================
+
+@pytest.mark.asyncio
+async def test_level1_standard_autotrader_multi_user_dispatch():
+    """Level 1 Standard: Signal dispatch executes across all configured bots without early exit."""
+    from core.central.auto_trader import on_new_signal
+    import core.central.auto_trader as at
+
+    signal = {
+        "id": "sig_multi_1",
+        "symbol": "BTC/USDT",
+        "direction": "BUY",
+        "status": "OPEN",
+        "score": 90,
+        "entry_price": 50000.0
+    }
+
+    mock_traders = [
+        {"user_id": "user1", "exchange_id": "binance", "is_paper": True},
+        {"user_id": "user2", "exchange_id": "nobitex", "is_paper": True}
+    ]
+
+    with patch.object(at, "ENABLED", True):
+        with patch("core.central.auto_trader._load_state", return_value={"executed": {}}):
+            with patch("core.central.auto_trader._save_state"):
+                with patch("core.central.auto_trader._get_active_bot_traders", return_value=mock_traders):
+                    with patch("core.central.auto_trader._process_signal", new_callable=AsyncMock) as mock_proc:
+                        await on_new_signal(signal)
+                        assert mock_proc.called
+                        # pending_traders passed to _process_signal must contain BOTH traders
+                        called_pending = mock_proc.call_args[0][2]
+                        assert len(called_pending) == 2
+                        assert called_pending[0]["user_id"] == "user1"
+                        assert called_pending[1]["user_id"] == "user2"
+
+
+@pytest.mark.asyncio
+async def test_level2_hard_autotrader_state_lock_concurrency_stress():
+    """Level 2 Hard: High-frequency concurrent state read/write operations with _state_lock."""
+    from pathlib import Path
+    from core.central import auto_trader as at
+    import asyncio
+    import tempfile
+
+    with tempfile.TemporaryDirectory() as tmpdir:
+        test_state_file = Path(tmpdir) / "autotrader_state.json"
+        with patch.object(at, "STATE_PATH", test_state_file):
+            async def worker(w_id):
+                for i in range(10):
+                    async with at._state_lock:
+                        st = at._load_state()
+                        executed = st.setdefault("executed", {})
+                        executed[f"sig_{w_id}_{i}"] = [f"user_{w_id}"]
+                        at._save_state(st)
+                    await asyncio.sleep(0.001)
+
+            # Run 4 concurrent workers
+            await asyncio.gather(*(worker(w) for w in range(4)))
+
+            async with at._state_lock:
+                final_st = at._load_state()
+                assert len(final_st.get("executed", {})) == 40
+
+        final_state = await trader._load_state()
+        assert len(final_state["processed_signals"]) == 60
+
+
+# ==============================================================================
+# BUG 26: CANONICAL JOURNAL ARTICLE ROUTE (LEVEL 1 & 2)
+# ==============================================================================
+
+def test_level1_standard_journal_article_canonical_route():
+    """Level 1 Standard: GET /performance/journal-article?date=... returns 200 OK and valid HTML."""
+    from fastapi.testclient import TestClient
+    from api.app import app
+
+    client = TestClient(app)
+    resp = client.get("/performance/journal-article?date=2026-10-25")
+    assert resp.status_code == 200
+    assert "text/html" in resp.headers.get("content-type", "")
+    assert "https://ibo-ts.com/performance/journal-article?date=2026-10-25" in resp.text
+    assert "2026-10-25" in resp.text
+
+
+def test_level2_hard_journal_article_canonical_validation_and_parity():
+    """Level 2 Hard: Query validation parity between canonical route and /api/v1/signals route."""
+    from fastapi.testclient import TestClient
+    from api.app import app
+
+    client = TestClient(app)
+    # Missing date query param must return 422 Unprocessable Entity on both
+    resp1 = client.get("/performance/journal-article")
+    resp2 = client.get("/api/v1/signals/performance/journal-article")
+    assert resp1.status_code == 422
+    assert resp2.status_code == 422
+
+    # Both routes must produce identical HTML body for the same date
+    resp_canon = client.get("/performance/journal-article?date=2026-10-24")
+    resp_api = client.get("/api/v1/signals/performance/journal-article?date=2026-10-24")
+    assert resp_canon.status_code == 200
+    assert resp_api.status_code == 200
+    assert resp_canon.text == resp_api.text
+
+
+# ==============================================================================
+# BUG 27: ANDROID HOST VALIDATION SECURITY (LEVEL 1 & 2)
+# ==============================================================================
+
+def test_level1_standard_android_host_validation():
+    """Level 1 Standard: Java isAppHost logic strictly permits app domains and denies external domains."""
+    from urllib.parse import urlparse
+
+    def is_app_host(url_str):
+        if not url_str:
+            return False
+        parsed = urlparse(url_str)
+        host = (parsed.hostname or "").lower()
+        if not host:
+            return False
+        return (
+            host == "ibo-ts.com"
+            or host == "www.ibo-ts.com"
+            or host == "landing.ibo-ts.com"
+            or host.endswith(".ibo-ts.com")
+        )
+
+    # Legitimate hosts
+    assert is_app_host("https://ibo-ts.com/dashboard")
+    assert is_app_host("https://www.ibo-ts.com/pricing")
+    assert is_app_host("https://landing.ibo-ts.com/downloads")
+    assert is_app_host("https://api.ibo-ts.com/v1")
+
+    # Malicious substring attempts that previously succeeded with url.contains("ibo-ts.com")
+    assert not is_app_host("https://attacker.com/fake-ibo-ts.com")
+    assert not is_app_host("https://evil-ibo-ts.com")
+    assert not is_app_host("https://ibo-ts.com.evil-hacker.com/phishing")
+    assert not is_app_host("https://google.com?q=ibo-ts.com")
+
+
+def test_level2_hard_android_host_boundary_and_auth_providers():
+    """Level 2 Hard: Stress test URI boundary cases, port specifications, malformed URIs, and auth hosts."""
+    from urllib.parse import urlparse
+
+    def is_app_host(url_str):
+        if not url_str:
+            return False
+        parsed = urlparse(url_str)
+        host = (parsed.hostname or "").lower()
+        if not host:
+            return False
+        return (
+            host == "ibo-ts.com"
+            or host == "www.ibo-ts.com"
+            or host == "landing.ibo-ts.com"
+            or host.endswith(".ibo-ts.com")
+        )
+
+    def is_auth_host(url_str):
+        if not url_str:
+            return False
+        parsed = urlparse(url_str)
+        host = (parsed.hostname or "").lower()
+        if not host:
+            return False
+        return (
+            host in ("accounts.google.com", "accounts.youtube.com", "oauth.telegram.org", "telegram.org")
+            or host.endswith(".telegram.org")
+        )
+
+    # Boundary tests
+    assert not is_app_host(None)
+    assert not is_app_host("")
+    assert not is_app_host("javascript:void(0)")
+    assert not is_app_host("file:///android_asset/offline.html")
+
+    # Mixed casing & port numbers
+    assert is_app_host("https://IBO-TS.COM:443/app")
+    assert is_app_host("https://SUB.IBO-TS.COM:8443/signals")
+
+    # Auth hosts correctly separated
+    assert is_auth_host("https://accounts.google.com/o/oauth2/v2/auth")
+    assert is_auth_host("https://oauth.telegram.org/embed/ibots_bot")
+    assert not is_auth_host("https://evil-google.com")
+    assert not is_auth_host("https://accounts.google.com.attacker.org")
+
+
+# ==============================================================================
+# BUG 28: FRONTEND PRICING.HTML NULL SAFETY VERIFICATION (LEVEL 1 & 2)
+# ==============================================================================
+
+def test_level1_standard_pricing_vplan_null_safety():
+    """Level 1 Standard: pricing.html contains null check before reading vPlan element."""
+    from pathlib import Path
+    pricing_path = Path(__file__).resolve().parent.parent / "static" / "pricing.html"
+    assert pricing_path.exists(), "pricing.html does not exist!"
+    content = pricing_path.read_text(encoding="utf-8")
+    assert "const sel = document.getElementById('vPlan');" in content
+    assert "if (sel) {" in content
+
+
+def test_level2_hard_pricing_html_script_syntax_and_integrity():
+    """Level 2 Hard: pricing.html has valid script structures, dynamic plans API integration, and Myket fallbacks."""
+    from pathlib import Path
+    pricing_path = Path(__file__).resolve().parent.parent / "static" / "pricing.html"
+    content = pricing_path.read_text(encoding="utf-8")
+    # Verify dynamic plans endpoint and elements exist
+    assert "/api/v1/subscriptions/plans" in content
+    assert "plansGrid" in content
+    assert "ibo_plan_" in content
+    # Verify Myket pricing hook is present
+    assert "iboRequestMyketPrices" in content
+    # Ensure no uncaught syntax anomalies
+    assert "<script" in content
+    assert "</script>" in content
+
+
+

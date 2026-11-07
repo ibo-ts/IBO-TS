@@ -50,6 +50,7 @@ class ExchangeCredentials(BaseModel):
     api_key: str = Field(..., description="Public API Key")
     secret_key: str = Field(..., description="Secret Key / Private Key")
     passphrase: Optional[str] = Field(None, description="Passphrase (Required by some exchanges like OKX/Kucoin/Bitunix sub)")
+    testnet: bool = Field(False, description="Whether credential targets testnet API")
     additional_headers: Optional[Dict[str, str]] = Field(default_factory=dict, description="Custom headers or tokens")
 
 

@@ -432,8 +432,19 @@ async def _verify_tx_on_chain(tx_hash: str, network: str, expected_wallet: str,
                         dest = in_msg.get("destination", "")
                         if dest and dest.lower() != expected_wallet.lower():
                             return False, "آدرس مقصد تراکنش با کیف پول سامانه مطابقت ندارد."
-                        
-                        return True, "تراکنش TON در کیف پول مقصد تایید شد."
+
+                        # Verify transaction amount (fail-closed against payment bypass)
+                        raw_val = in_msg.get("value") or in_msg.get("amount") or tx.get("value") or "0"
+                        try:
+                            val_float = float(raw_val)
+                            amt_jetton = val_float / 1e6  # USDT Jetton decimals on TON: 6
+                            amt_native = val_float / 1e9  # TON native decimals: 9
+                            if (amt_jetton + 1e-6 < expected_amount_usdt) and (amt_native + 1e-6 < expected_amount_usdt):
+                                return False, f"مبلغ واریزی تراکنش ({max(amt_jetton, amt_native):.2f}) کمتر از مبلغ پلن ({expected_amount_usdt:.2f} USDT) است."
+                        except (ValueError, TypeError):
+                            return False, "مقدار عددی تراکنش قابل استخراج و اعتبارسنجی نیست."
+
+                        return True, "تراکنش TON در کیف پول مقصد با تایید مبلغ انجام شد."
 
                 return False, "تراکنش TON در کیف پول مقصد با شرایط معتبر یافت نشد."
     except Exception as e:  # noqa: BLE001 - fail-closed on any API/parse error
@@ -498,6 +509,23 @@ async def verify_crypto_payment(
         db.add(new_sub)
         await db.commit()
         await db.refresh(new_sub)
+
+    # Dispatch confirmation invoice email asynchronously
+    try:
+        import asyncio
+        from core.email_service import dispatch_purchase_success_email
+        asyncio.create_task(asyncio.to_thread(
+            dispatch_purchase_success_email,
+            to_email=current_user.email,
+            full_name=current_user.full_name or "کاربر گرامی",
+            plan_title=new_sub.plan_title,
+            has_bot_addon=new_sub.has_bot_addon,
+            amount_paid=f"{new_sub.price_usdt} USDT",
+            expires_at_jalali=new_sub.expires_at.strftime("%Y-%m-%d %H:%M") if new_sub.expires_at else "",
+            order_id=str(new_sub.id or clean_hash[:12])
+        ))
+    except Exception:
+        pass
 
     return {
         "status": "success",
@@ -722,6 +750,23 @@ async def _process_store_purchase(
         )
         db.add(new_sub)
         await db.commit()
+
+        # Dispatch confirmation invoice email asynchronously
+        try:
+            import asyncio
+            from core.email_service import dispatch_purchase_success_email
+            asyncio.create_task(asyncio.to_thread(
+                dispatch_purchase_success_email,
+                to_email=current_user.email,
+                full_name=current_user.full_name or "کاربر گرامی",
+                plan_title=new_sub.plan_title,
+                has_bot_addon=new_sub.has_bot_addon,
+                amount_paid=f"{new_sub.price_toman:,} تومان",
+                expires_at_jalali=new_sub.expires_at.strftime("%Y-%m-%d %H:%M") if new_sub.expires_at else "",
+                order_id=str(new_sub.id or token_hash[:12])
+            ))
+        except Exception:
+            pass
 
     # Myket requires consuming the purchase so the same plan SKU can be bought
     # again after expiry. Server-side only; best-effort after activation commit.

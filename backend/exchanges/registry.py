@@ -69,6 +69,7 @@ def create_exchange_instance(
 ) -> BaseExchange:
     """Instantiates an exchange adapter with provided or optional credentials."""
     cls = get_exchange_class(exchange_id)
+    is_testnet = testnet or (getattr(credentials, "testnet", False) if credentials else False)
     api_key = credentials.api_key if credentials else ""
     secret_key = credentials.secret_key if credentials else ""
     passphrase = credentials.passphrase if credentials else ""
@@ -78,7 +79,7 @@ def create_exchange_instance(
         api_key=api_key,
         secret_key=secret_key,
         passphrase=passphrase,
-        testnet=testnet,
+        testnet=is_testnet,
         timeout=timeout,
         additional_headers=additional_headers
     )

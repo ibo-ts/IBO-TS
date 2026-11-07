@@ -42,11 +42,19 @@ from exchanges.registry import create_exchange_instance
 
 logger = logging.getLogger("ibo.autotrader")
 
+REPO_ROOT = Path(__file__).resolve().parent.parent.parent
+DEFAULT_DATA_DIR = REPO_ROOT / "data"
+DEFAULT_SCANNER_DIR = REPO_ROOT / "scanner_data" if (REPO_ROOT / "scanner_data").is_dir() else REPO_ROOT / "scanner"
+
 ENABLED = os.getenv("AUTOTRADE_ENABLED", "1").lower() in ("1", "true", "yes")
-SCANNER_DIR = Path(os.getenv("SCANNER_DATA_DIR") or "scanner")
+SCANNER_DIR = Path(os.getenv("SCANNER_DATA_DIR", "").strip() or str(DEFAULT_SCANNER_DIR))
 JOURNAL_PATH = SCANNER_DIR / "detected_signals.json"
-STATE_PATH = Path(os.getenv("AUTOTRADE_STATE_FILE", "/app/data/autotrade_state.json"))
+DATA_DIR = Path(os.getenv("DATA_DIR", "").strip() or str(DEFAULT_DATA_DIR))
+DATA_DIR.mkdir(parents=True, exist_ok=True)
+STATE_PATH = Path(os.getenv("AUTOTRADE_STATE_FILE", "").strip() or str(DATA_DIR / "autotrade_state.json"))
 POLL_SECONDS = max(3, int(os.getenv("AUTOTRADE_POLL_SECONDS", "6")))
+
+_state_lock = asyncio.Lock()
 
 IRANIAN_EXCHANGES = {
     "nobitex", "ramzinex", "bitpin", "abantether", "bit24",
@@ -283,38 +291,38 @@ async def _process_signal(
             await db.rollback()
 
 
-async def _tick(state: Dict[str, Any], first_run: bool = False) -> None:
+async def _tick(state: Optional[Dict[str, Any]] = None, first_run: bool = False) -> None:
     signals = _read_recent_signals(limit=15)
     if not signals:
         return
 
-    executed_map = state.setdefault("executed", {})
+    async with _state_lock:
+        state = _load_state()
+        executed_map = state.setdefault("executed", {})
 
-    # On very first run, seed existing signals as seen so old history is not traded
-    if first_run:
-        for s in signals:
-            executed_map.setdefault(_signal_key(s), ["_first_run_seed"])
-        _save_state(state)
-        log(f"first run: initialized {len(signals)} signals as history baseline")
-        return
-
-    async with async_session() as db:
-        traders = await _get_active_bot_traders(db)
-        if not traders:
+        # On very first run, seed existing signals as seen so old history is not traded
+        if first_run:
+            for s in signals:
+                executed_map.setdefault(_signal_key(s), ["_first_run_seed"])
+            _save_state(state)
+            log(f"first run: initialized {len(signals)} signals as history baseline")
             return
 
-        for sig in signals:
-            status = str(sig.get("status", "OPEN")).upper()
-            if status != "OPEN":
-                continue
-            await _process_signal(db, sig, traders, executed_map)
+        async with async_session() as db:
+            traders = await _get_active_bot_traders(db)
+            if traders:
+                for sig in signals:
+                    status = str(sig.get("status", "OPEN")).upper()
+                    if status != "OPEN":
+                        continue
+                    await _process_signal(db, sig, traders, executed_map)
 
-    # Prune state if too large (> 1000 keys)
-    if len(executed_map) > 1000:
-        keys_to_keep = list(executed_map.keys())[-500:]
-        state["executed"] = {k: executed_map[k] for k in keys_to_keep}
+        # Prune state if too large (> 1000 keys)
+        if len(executed_map) > 1000:
+            keys_to_keep = list(executed_map.keys())[-500:]
+            state["executed"] = {k: executed_map[k] for k in keys_to_keep}
 
-    _save_state(state)
+        _save_state(state)
 
 
 async def on_new_signal(sig: Dict[str, Any]) -> None:
@@ -325,17 +333,23 @@ async def on_new_signal(sig: Dict[str, Any]) -> None:
     if status != "OPEN":
         return
     try:
-        state = _load_state()
-        executed_map = state.setdefault("executed", {})
-        sig_k = _signal_key(sig)
-        if sig_k in executed_map and len(executed_map[sig_k]) > 0:
-            return
+        async with _state_lock:
+            state = _load_state()
+            executed_map = state.setdefault("executed", {})
+            sig_k = _signal_key(sig)
+            already_executed_set = set(executed_map.get(sig_k, []))
 
-        async with async_session() as db:
-            traders = await _get_active_bot_traders(db)
-            if traders:
-                await _process_signal(db, sig, traders, executed_map)
-        _save_state(state)
+            async with async_session() as db:
+                traders = await _get_active_bot_traders(db)
+                # Filter only traders who have not executed this signal yet
+                pending_traders = [
+                    t for t in traders
+                    if f"{t['user_id']}:{t['exchange_id']}" not in already_executed_set
+                    and t["user_id"] not in already_executed_set
+                ]
+                if pending_traders:
+                    await _process_signal(db, sig, pending_traders, executed_map)
+                    _save_state(state)
     except Exception as exc:
         log(f"instant signal dispatch error: {exc}")
 
@@ -350,13 +364,14 @@ async def run_forever() -> None:
     await SignalBus.start_background_writer()
     SignalBus.subscribe(on_new_signal)
 
-    state = _load_state()
-    first_run = not bool(state.get("executed"))
-    log(f"started · in-memory bus active · poll={POLL_SECONDS}s · active state entries={len(state.get('executed', {}))}")
+    async with _state_lock:
+        state = _load_state()
+        first_run = not bool(state.get("executed"))
+        log(f"started · in-memory bus active · poll={POLL_SECONDS}s · active state entries={len(state.get('executed', {}))}")
 
     while True:
         try:
-            await _tick(state, first_run)
+            await _tick(first_run=first_run)
             first_run = False
         except asyncio.CancelledError:
             log("stopped (task cancelled)")

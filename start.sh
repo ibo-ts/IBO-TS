@@ -18,6 +18,9 @@ else
     source "$ROOT_DIR/.venv/bin/activate"
     pip install -U pip wheel
     pip install -r backend/requirements.txt
+    if [ -f scanner/requirements.txt ]; then
+        pip install -r scanner/requirements.txt
+    fi
 fi
 
 mkdir -p "$ROOT_DIR/data" "$ROOT_DIR/logs" "$ROOT_DIR/scanner_data"

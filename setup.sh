@@ -45,6 +45,9 @@ fi
 source .venv/bin/activate
 pip install -U pip wheel
 pip install -r backend/requirements.txt
+if [ -f scanner/requirements.txt ]; then
+    pip install -r scanner/requirements.txt
+fi
 echo -e "${GREEN}✓ Python dependencies installed${NC}"
 
 # ── 4. Setup backend and scanner .env ─────────────────────────
@@ -76,20 +79,26 @@ fi
 # ── 5. Systemd services configuration ────────────────────────
 echo -e "\n${YELLOW}[5/6] Registering Systemd services...${NC}"
 CURRENT_DIR=$(pwd)
+SYSTEMD_ACTIVE=false
 if [ -d "/etc/systemd/system" ] && [ "$EUID" -eq 0 ]; then
     sed "s|/var/www/ibo-ts|$CURRENT_DIR|g" scripts/systemd/ibots-backend.service > /etc/systemd/system/ibots-backend.service
     sed "s|/var/www/ibo-ts|$CURRENT_DIR|g" scripts/systemd/ibots-scanner.service > /etc/systemd/system/ibots-scanner.service
     systemctl daemon-reload
     systemctl enable ibots-backend ibots-scanner
     systemctl restart ibots-backend ibots-scanner
+    SYSTEMD_ACTIVE=true
     echo -e "${GREEN}✓ Systemd services active and enabled on boot${NC}"
 else
     echo -e "${YELLOW}ℹ Non-root run: Use ./start.sh to launch services natively.${NC}"
 fi
 
 # ── 6. Start services ─────────────────────────────────────────
-echo -e "\n${YELLOW}[6/6] Launching services...${NC}"
-bash start.sh
+if [ "$SYSTEMD_ACTIVE" = false ]; then
+    echo -e "\n${YELLOW}[6/6] Launching services natively via start.sh...${NC}"
+    bash start.sh
+else
+    echo -e "\n${GREEN}[6/6] Services managed and active via systemd.${NC}"
+fi
 
 echo ""
 echo -e "${GREEN}════════════════════════════════════════════════════${NC}"

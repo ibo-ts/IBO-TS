@@ -27,19 +27,25 @@ from sqlalchemy import and_, select
 from core.vault.database import async_session
 from core.vault.models import Subscription, TelegramLink, get_utc_now
 
+REPO_ROOT = Path(__file__).resolve().parent.parent.parent
+DEFAULT_DATA_DIR = REPO_ROOT / "data"
+DEFAULT_SCANNER_DIR = REPO_ROOT / "scanner_data" if (REPO_ROOT / "scanner_data").is_dir() else REPO_ROOT / "scanner"
+
 BOT_TOKEN = os.getenv("TELEGRAM_BOT_TOKEN", "").strip()
 CHANNEL_ID = os.getenv("TELEGRAM_CHANNEL_ID", "").strip()
 ENABLED = os.getenv("TELEGRAM_ENABLED", "0").lower() in ("1", "true", "yes")
-SCANNER_DIR = Path(os.getenv("SCANNER_DATA_DIR") or "scanner")
+SCANNER_DIR = Path(os.getenv("SCANNER_DATA_DIR", "").strip() or str(DEFAULT_SCANNER_DIR))
 JOURNAL_PATH = SCANNER_DIR / "detected_signals.json"
-STATE_PATH = Path(os.getenv("TELEGRAM_STATE_FILE", "/app/data/telegram_state.json"))
+DATA_DIR = Path(os.getenv("DATA_DIR", "").strip() or str(DEFAULT_DATA_DIR))
+DATA_DIR.mkdir(parents=True, exist_ok=True)
+STATE_PATH = Path(os.getenv("TELEGRAM_STATE_FILE", "").strip() or str(DATA_DIR / "telegram_state.json"))
 POLL_SECONDS = max(5, int(os.getenv("TELEGRAM_POLL_SECONDS", "15")))
 SITE_URL = os.getenv("TELEGRAM_SITE_URL", "https://ibo-ts.com")
 API = f"https://api.telegram.org/bot{BOT_TOKEN}"
 MAX_SEEN = 500
 
 
-CHANNEL_FILE = Path("/app/data/telegram_channel.json")
+CHANNEL_FILE = Path(os.getenv("TELEGRAM_CHANNEL_FILE", "").strip() or str(DATA_DIR / "telegram_channel.json"))
 
 
 def channel_id() -> str:

@@ -148,8 +148,10 @@ window.__IBO_APP_LINKS = {
       const d = await r.json();
       if (!d || d.status !== 'success' || !Array.isArray(d.plans) || !d.plans.length) throw new Error('no plans');
       const sel = document.getElementById('vPlan');
-      sel.innerHTML = d.plans.map(p =>
-        '<option value="' + p.code + '">' + p.title_fa + '</option>').join('');
+      if (sel) {
+        sel.innerHTML = d.plans.map(p =>
+          '<option value="' + p.code + '">' + p.title_fa + '</option>').join('');
+      }
       grid.innerHTML = d.plans.map(p => {
         const pop = p.is_popular ? ' popular' : '';
         const fb = p.is_popular ? '<span class="plan-badge">محبوب‌ترین</span>' : '';

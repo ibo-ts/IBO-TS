@@ -63,8 +63,13 @@
     return p === cleanHref;
   }
 
-  /* ─────────────── header (clean header: logo + theme toggle + category menu) ─────────────── */
+  /* ─────────────── header (desktop nav + mobile hamburger) ─────────────── */
   function buildHeader() {
+    function navItem(href, icon, label) {
+      const act = (href.indexOf('#') === -1 && isActive(href)) ? ' tpl-active' : '';
+      return '<a href="' + href + '" class="nav-link' + act + '"><i class="bi ' + icon + '" aria-hidden="true"></i><span>' + label + '</span></a>';
+    }
+
     const h = el(
       '<header class="site-header tpl-header">' +
         '<div class="container header-container">' +
@@ -75,6 +80,15 @@
               '<span class="brand-sub">QUANTITATIVE TRADING PLATFORM</span>' +
             '</div>' +
           '</a>' +
+          '<nav class="main-nav tpl-main-nav" aria-label="ناوبری دسکتاپ">' +
+            navItem('/', 'bi-house-door-fill', 'خانه') +
+            navItem('/performance', 'bi-trophy-fill', 'کارنامه و عملکرد') +
+            navItem('/signals', 'bi-broadcast-pin', 'سیگنال‌ها') +
+            navItem('/pricing', 'bi-gem', 'پلن‌های اشتراک') +
+            navItem('/features', 'bi-grid-1x2-fill', 'امکانات') +
+            navItem('/faq', 'bi-patch-question-fill', 'سوالات متداول') +
+            navItem('/support', 'bi-headset', 'پشتیبانی') +
+          '</nav>' +
           '<div class="header-actions">' +
             '<button type="button" class="tpl-theme-toggle" aria-label="تغییر تم" aria-pressed="false" title="تغییر تم (روشن/تیره)">' +
               '<i class="bi bi-sun-fill" aria-hidden="true"></i>' +
