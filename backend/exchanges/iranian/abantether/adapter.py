@@ -36,10 +36,22 @@ class AbanTetherExchange(BaseExchange):
 
     def format_symbol(self, unified_symbol: str, market_type: MarketType = MarketType.SPOT) -> str:
         # e.g. BTC/IRT -> btc_irt or btc_usdt
-        return unified_symbol.replace("/", "_").replace("-", "_").lower()
+        s = unified_symbol.lower().strip()
+        if "/" in s or "-" in s:
+            return s.replace("/", "_").replace("-", "_")
+        for quote in ["usdt", "irt", "toman", "rls"]:
+            if s.endswith(quote) and len(s) > len(quote):
+                return f"{s[:-len(quote)]}_{quote}"
+        return s
 
     def parse_symbol(self, exchange_symbol: str, market_type: MarketType = MarketType.SPOT) -> str:
-        return exchange_symbol.replace("_", "/").upper()
+        s = exchange_symbol.upper().strip()
+        if "_" in s:
+            return s.replace("_", "/")
+        for quote in ["USDT", "IRT", "TOMAN", "RLS"]:
+            if s.endswith(quote) and len(s) > len(quote):
+                return f"{s[:-len(quote)]}/{quote}"
+        return s
 
     def _headers(self) -> Dict[str, str]:
         token = self.api_key or self.secret_key
@@ -61,8 +73,15 @@ class AbanTetherExchange(BaseExchange):
     async def fetch_ticker(self, symbol: str, market_type: MarketType = MarketType.SPOT) -> Ticker:
         self.validate_market_support(market_type)
         client = await self.get_client()
-        parts = symbol.replace("-", "/").split("/")
-        base = parts[0].upper() if len(parts) > 0 else "BTC"
+        clean = symbol.replace("-", "/").replace("_", "/")
+        if "/" in clean:
+            base = clean.split("/")[0].upper()
+        else:
+            base = clean.upper()
+            for quote in ["USDT", "IRT", "TOMAN", "RLS"]:
+                if base.endswith(quote) and len(base) > len(quote):
+                    base = base[:-len(quote)]
+                    break
 
         url = f"{self.default_base_url}/api/v1/otc/currencies/"
         resp = await client.get(url)
@@ -75,8 +94,11 @@ class AbanTetherExchange(BaseExchange):
                 target = item
                 break
 
-        if not target and isinstance(data, list) and len(data) > 0:
-            target = data[0]
+        if not target:
+            raise ExchangeError(
+                f"Symbol {symbol} (base: {base}) not found on {self.name}",
+                exchange=self.id
+            )
 
         buy_price = float(target.get("priceBuy", target.get("price", 0))) if target else 0.0
         sell_price = float(target.get("priceSell", target.get("price", 0))) if target else 0.0

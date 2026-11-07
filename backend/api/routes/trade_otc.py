@@ -11,11 +11,7 @@ from api.routes.auth_routes import get_current_user
 from api.routes.subscription_routes import require_active_subscription
 from exchanges.registry import create_exchange_instance
 
-router = APIRouter(prefix="/api/v1/trade/otc", tags=["OTC & Instant Swap Trading (Iranian Exchanges)"],
-    dependencies=[
-        Depends(get_current_user),
-        Depends(require_active_subscription),
-    ])
+router = APIRouter(prefix="/api/v1/trade/otc", tags=["OTC & Instant Swap Trading (Iranian Exchanges)"])
 
 
 @router.post("/quote", response_model=ApiResponse)
@@ -23,6 +19,7 @@ async def get_instant_quote(req: OTCQuoteRequest = Body(...)):
     """
     Fetches guaranteed instant price quote in Toman (IRT) or crypto.
     Critical for Iranian OTC exchanges (AbanTether, Bit24, Bitbarg, OKExchange, Rastin).
+    Publicly accessible for real-time price discovery without authentication.
     """
     try:
         ex = create_exchange_instance(
@@ -46,7 +43,14 @@ async def get_instant_quote(req: OTCQuoteRequest = Body(...)):
         raise HTTPException(status_code=500, detail=str(e))
 
 
-@router.post("/order", response_model=ApiResponse)
+@router.post(
+    "/order",
+    response_model=ApiResponse,
+    dependencies=[
+        Depends(get_current_user),
+        Depends(require_active_subscription),
+    ]
+)
 async def execute_instant_order(req: OTCOrderRequest = Body(...)):
     """
     Executes an instant OTC swap at the current market/quoted price.

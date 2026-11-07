@@ -307,7 +307,7 @@
 
           // Fetch Balance for connected exchange
           try {
-            let targetExchange = 'binance';
+            let targetExchange = null;
             let targetLabel = 'Primary';
             try {
               const cRes = await fetch('/api/v1/vault/credentials', {
@@ -323,17 +323,22 @@
               }
             } catch(ce) {}
 
-            const bRes = await fetch('/api/v1/vault/balance', {
-              method: 'POST',
-              headers: { 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json' },
-              body: JSON.stringify({ exchange_id: targetExchange, label: targetLabel })
-            });
-            if (bRes.ok) {
-              const bData = await bRes.json();
-              if (bData.success && bData.data && bData.data.total_usdt !== undefined) {
-                const balEl = document.getElementById('dashTotalBalance');
-                if (balEl) balEl.textContent = Number(bData.data.total_usdt).toFixed(2) + ' USDT';
+            if (targetExchange) {
+              const bRes = await fetch('/api/v1/vault/balance', {
+                method: 'POST',
+                headers: { 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json' },
+                body: JSON.stringify({ exchange_id: targetExchange, label: targetLabel })
+              });
+              if (bRes.ok) {
+                const bData = await bRes.json();
+                if (bData.success && bData.data && bData.data.total_usdt !== undefined) {
+                  const balEl = document.getElementById('dashTotalBalance');
+                  if (balEl) balEl.textContent = Number(bData.data.total_usdt).toFixed(2) + ' USDT';
+                }
               }
+            } else {
+              const balEl = document.getElementById('dashTotalBalance');
+              if (balEl) balEl.textContent = '— (صرافی متصل نیست)';
             }
           } catch(e) {}
 

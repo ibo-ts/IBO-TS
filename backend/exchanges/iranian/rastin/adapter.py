@@ -27,11 +27,23 @@ class RastinExchange(BaseExchange):
     notes = "Rastin cryptocurrency exchange platform supporting Spot trading for Toman and USDT."
 
     def format_symbol(self, unified_symbol: str, market_type: MarketType = MarketType.SPOT) -> str:
-        # e.g. BTC/IRT -> BTC-IRT
-        return unified_symbol.replace("/", "-").upper()
+        # e.g. BTC/IRT -> BTC-IRT, BTCUSDT -> BTC-USDT
+        s = unified_symbol.upper().strip()
+        if "/" in s or "_" in s:
+            return s.replace("/", "-").replace("_", "-")
+        for quote in ["USDT", "IRT", "TOMAN", "RLS"]:
+            if s.endswith(quote) and len(s) > len(quote):
+                return f"{s[:-len(quote)]}-{quote}"
+        return s
 
     def parse_symbol(self, exchange_symbol: str, market_type: MarketType = MarketType.SPOT) -> str:
-        return exchange_symbol.replace("-", "/").upper()
+        s = exchange_symbol.upper().strip()
+        if "-" in s:
+            return s.replace("-", "/")
+        for quote in ["USDT", "IRT", "TOMAN", "RLS"]:
+            if s.endswith(quote) and len(s) > len(quote):
+                return f"{s[:-len(quote)]}/{quote}"
+        return s
 
     def _headers(self) -> Dict[str, str]:
         token = self.api_key or self.secret_key
@@ -66,8 +78,11 @@ class RastinExchange(BaseExchange):
                 target = t
                 break
 
-        if not target and isinstance(data, list) and len(data) > 0:
-            target = data[0]
+        if not target:
+            raise ExchangeError(
+                f"Symbol {symbol} ({r_symbol}) not found on {self.name}",
+                exchange=self.id
+            )
 
         price = float(target.get("last_price", target.get("price", 0))) if target else 0.0
 

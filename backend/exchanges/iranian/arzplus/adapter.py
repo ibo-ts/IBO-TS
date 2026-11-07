@@ -27,11 +27,23 @@ class ArzPlusExchange(BaseExchange):
     notes = "ArzPlus cryptocurrency exchange platform supporting Spot trading for Toman and USDT."
 
     def format_symbol(self, unified_symbol: str, market_type: MarketType = MarketType.SPOT) -> str:
-        # e.g. BTC/IRT -> BTC_IRT
-        return unified_symbol.replace("/", "_").replace("-", "_").upper()
+        # e.g. BTC/IRT -> BTC_IRT, BTCUSDT -> BTC_USDT
+        s = unified_symbol.upper().strip()
+        if "/" in s or "-" in s:
+            return s.replace("/", "_").replace("-", "_")
+        for quote in ["USDT", "IRT", "TOMAN", "RLS"]:
+            if s.endswith(quote) and len(s) > len(quote):
+                return f"{s[:-len(quote)]}_{quote}"
+        return s
 
     def parse_symbol(self, exchange_symbol: str, market_type: MarketType = MarketType.SPOT) -> str:
-        return exchange_symbol.replace("_", "/").upper()
+        s = exchange_symbol.upper().strip()
+        if "_" in s:
+            return s.replace("_", "/")
+        for quote in ["USDT", "IRT", "TOMAN", "RLS"]:
+            if s.endswith(quote) and len(s) > len(quote):
+                return f"{s[:-len(quote)]}/{quote}"
+        return s
 
     def _headers(self) -> Dict[str, str]:
         token = self.api_key or self.secret_key
@@ -63,6 +75,12 @@ class ArzPlusExchange(BaseExchange):
         target = data.get("data", data)
         if isinstance(target, list) and len(target) > 0:
             target = target[0]
+
+        if not target or not isinstance(target, dict):
+            raise ExchangeError(
+                f"Symbol {symbol} ({ap_symbol}) not found on {self.name}",
+                exchange=self.id
+            )
 
         price = float(target.get("lastPrice", target.get("price", 0)))
 

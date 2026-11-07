@@ -185,6 +185,19 @@ async def get_vault_exchange_balance(
                         total_usdt += b.total / usdt_irt_rate
                     elif sym in ["RLS", "RIAL"]:
                         total_usdt += (b.total / 10.0) / usdt_irt_rate
+                    else:
+                        # Value crypto holdings in USDT using live ticker
+                        try:
+                            ticker = await ex.fetch_ticker(f"{sym}/USDT")
+                            if ticker and ticker.last_price:
+                                total_usdt += b.total * float(ticker.last_price)
+                        except Exception:
+                            try:
+                                ticker = await ex.fetch_ticker(f"{sym}/IRT")
+                                if ticker and ticker.last_price:
+                                    total_usdt += (b.total * float(ticker.last_price)) / usdt_irt_rate
+                            except Exception:
+                                pass
 
             return ApiResponse(
                 success=True,

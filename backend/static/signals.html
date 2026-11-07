@@ -1052,15 +1052,9 @@
 
 
 
-  const token = (function() {
-
-
-
+  function getToken() {
     try { return localStorage.getItem('ibots_token'); } catch (e) { return null; }
-
-
-
-  })();
+  }
 
 
 
@@ -1266,6 +1260,7 @@
       overlay.style.display = 'flex';
       const loginBtn = overlay.querySelector('a[href="/#login"]');
       const pricingBtn = overlay.querySelector('a[href="/pricing"]');
+      const token = getToken();
       if (token) {
         if (loginBtn) loginBtn.style.display = 'none';
         if (pricingBtn) {
@@ -1421,31 +1416,17 @@
 
   function fetchLiveSignals() {
 
-
+    const token = getToken();
 
     if (!token) {
 
-
-
       renderBlurredPreview();
-
-
 
       return;
 
-
-
     }
 
-
-
-
-
-
-
     fetch('/api/v1/signals/live?limit=30', {
-
-
 
       headers: { 'Authorization': 'Bearer ' + token }
 

@@ -27,9 +27,15 @@ class BitbargExchange(BaseExchange):
     notes = "Bitbarg is one of Iran's most popular instant crypto purchase and OTC swap services."
 
     def format_symbol(self, unified_symbol: str, market_type: MarketType = MarketType.SPOT) -> str:
-        # e.g. BTC/IRT -> BTC
-        parts = unified_symbol.replace("-", "/").split("/")
-        return parts[0].upper() if len(parts) > 0 else unified_symbol.upper()
+        # e.g. BTC/IRT -> BTC, BTCUSDT -> BTC
+        clean = unified_symbol.replace("-", "/").replace("_", "/")
+        if "/" in clean:
+            return clean.split("/")[0].upper()
+        s = clean.upper()
+        for quote in ["USDT", "IRT", "TOMAN", "RLS"]:
+            if s.endswith(quote) and len(s) > len(quote):
+                return s[:-len(quote)]
+        return s
 
     def parse_symbol(self, exchange_symbol: str, market_type: MarketType = MarketType.SPOT) -> str:
         s = exchange_symbol.upper()
@@ -70,8 +76,11 @@ class BitbargExchange(BaseExchange):
                 target = item
                 break
 
-        if not target and isinstance(data, dict) and "data" in data and len(data["data"]) > 0:
-            target = data["data"][0]
+        if not target:
+            raise ExchangeError(
+                f"Symbol {symbol} (coin: {coin}) not found on {self.name}",
+                exchange=self.id
+            )
 
         buy_price = float(target.get("buy_price", target.get("price", 0))) if target else 0.0
         sell_price = float(target.get("sell_price", target.get("price", 0))) if target else 0.0

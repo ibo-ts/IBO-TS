@@ -84,6 +84,23 @@ class PortfolioService:
                             elif b.asset.upper() in ["RLS", "RIAL"]:
                                 total_irt += b.total / 10.0
                                 total_usdt += (b.total / 10.0) / usdt_irt_rate
+                            else:
+                                # Value spot crypto holdings (BTC, ETH, etc.) in USDT & IRT
+                                try:
+                                    ticker = await ex.fetch_ticker(f"{b.asset.upper()}/USDT")
+                                    if ticker and ticker.last_price:
+                                        asset_val = b.total * float(ticker.last_price)
+                                        total_usdt += asset_val
+                                        total_irt += asset_val * usdt_irt_rate
+                                except Exception:
+                                    try:
+                                        ticker = await ex.fetch_ticker(f"{b.asset.upper()}/IRT")
+                                        if ticker and ticker.last_price:
+                                            asset_irt = b.total * float(ticker.last_price)
+                                            total_irt += asset_irt
+                                            total_usdt += asset_irt / usdt_irt_rate
+                                    except Exception:
+                                        pass
 
                     # 2. Fetch Futures Positions (if supported)
                     if ex.futures_supported:

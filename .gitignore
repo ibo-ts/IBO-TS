@@ -16,6 +16,8 @@ backend/data/
 scanner/data/
 scanner_data/
 *.db
+*.db-shm
+*.db-wal
 *.sqlite3
 detected_signals.json
 live_trades.json

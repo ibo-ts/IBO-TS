@@ -67,8 +67,15 @@ class Bit24Exchange(BaseExchange):
     async def fetch_ticker(self, symbol: str, market_type: MarketType = MarketType.SPOT) -> Ticker:
         self.validate_market_support(market_type)
         client = await self.get_client()
-        parts = symbol.replace("-", "/").split("/")
-        base = parts[0].upper() if len(parts) > 0 else "BTC"
+        clean = symbol.replace("-", "/").replace("_", "/")
+        if "/" in clean:
+            base = clean.split("/")[0].upper()
+        else:
+            base = clean.upper()
+            for quote in ["USDT", "IRT", "TOMAN", "RLS"]:
+                if base.endswith(quote) and len(base) > len(quote):
+                    base = base[:-len(quote)]
+                    break
 
         url = f"{self.default_base_url}/api/v1/market/prices"
         resp = await client.get(url)
@@ -81,8 +88,11 @@ class Bit24Exchange(BaseExchange):
                 target = item
                 break
 
-        if not target and isinstance(data, dict) and "data" in data and len(data["data"]) > 0:
-            target = data["data"][0]
+        if not target:
+            raise ExchangeError(
+                f"Symbol {symbol} (base: {base}) not found on {self.name}",
+                exchange=self.id
+            )
 
         price = float(target.get("price", target.get("buy_price", 0))) if target else 0.0
 

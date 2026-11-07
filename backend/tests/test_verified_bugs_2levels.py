@@ -261,3 +261,247 @@ async def test_level1_standard_ramzinex_raises_on_unknown_pair():
     with pytest.raises(ExchangeError) as exc_info:
         await adapter.fetch_ticker("NONEXISTENTCOIN/USDT")
     assert "not found" in str(exc_info.value).lower()
+
+
+# ==============================================================================
+# BUG 18: IRANIAN EXCHANGE ADAPTERS SYMBOL PARSING & RESULTS[0] FALLBACK REMOVAL
+# ==============================================================================
+
+def test_level1_standard_iranian_adapters_symbol_formatting():
+    """Level 1 Standard: Un-delimited pairs (BTCUSDT, BTCIRT) are properly formatted."""
+    from exchanges.iranian.bitpin.adapter import BitpinExchange
+    from exchanges.iranian.okexchange.adapter import OKExchange
+    from exchanges.iranian.rastin.adapter import RastinExchange
+    from exchanges.iranian.abantether.adapter import AbanTetherExchange
+    from exchanges.iranian.bit24.adapter import Bit24Exchange
+    from exchanges.iranian.bitbarg.adapter import BitbargExchange
+    from exchanges.iranian.arzplus.adapter import ArzPlusExchange
+
+    bp = BitpinExchange()
+    assert bp.format_symbol("BTCUSDT") == "BTC_USDT"
+    assert bp.format_symbol("BTCIRT") == "BTC_IRT"
+    assert bp.parse_symbol("BTC_USDT") == "BTC/USDT"
+
+    ok = OKExchange()
+    assert ok.format_symbol("BTCUSDT") == "BTC-USDT"
+    assert ok.format_symbol("BTCIRT") == "BTC-IRT"
+    assert ok.parse_symbol("BTC-USDT") == "BTC/USDT"
+
+    rastin = RastinExchange()
+    assert rastin.format_symbol("BTCUSDT") == "BTC-USDT"
+    assert rastin.format_symbol("BTCIRT") == "BTC-IRT"
+    assert rastin.parse_symbol("BTC-USDT") == "BTC/USDT"
+
+    aban = AbanTetherExchange()
+    assert aban.format_symbol("BTCUSDT") == "btc_usdt"
+    assert aban.format_symbol("BTCIRT") == "btc_irt"
+
+    b24 = Bit24Exchange()
+    assert b24.format_symbol("BTC/USDT") == "BTCUSDT"
+    assert b24.parse_symbol("BTCUSDT") == "BTC/USDT"
+
+    bb = BitbargExchange()
+    assert bb.format_symbol("BTCUSDT") == "BTC"
+    assert bb.format_symbol("BTC/IRT") == "BTC"
+
+    ap = ArzPlusExchange()
+    assert ap.format_symbol("BTCUSDT") == "BTC_USDT"
+    assert ap.format_symbol("BTCIRT") == "BTC_IRT"
+
+
+@pytest.mark.asyncio
+async def test_level2_hard_iranian_adapters_no_silent_fallback_on_unknown_pair():
+    """Level 2 Hard: All Iranian adapters must raise ExchangeError on unknown pair, NEVER data[0]."""
+    from exchanges.iranian.bitpin.adapter import BitpinExchange
+    from exchanges.iranian.okexchange.adapter import OKExchange
+    from exchanges.iranian.rastin.adapter import RastinExchange
+    from exchanges.iranian.abantether.adapter import AbanTetherExchange
+    from exchanges.iranian.bit24.adapter import Bit24Exchange
+    from exchanges.iranian.bitbarg.adapter import BitbargExchange
+    from exchanges.iranian.arzplus.adapter import ArzPlusExchange
+
+    # 1. Bitpin
+    bp = BitpinExchange()
+    client_mock = AsyncMock()
+    client_mock.get.return_value = MagicMock(status_code=200, json=lambda: {"results": [{"symbol": "BTC_IRT", "price": 7000000000}]})
+    bp.get_client = AsyncMock(return_value=client_mock)
+    with pytest.raises(ExchangeError) as exc:
+        await bp.fetch_ticker("SOL/USDT")
+    assert "not found" in str(exc.value).lower()
+
+    # 2. OKExchange
+    ok = OKExchange()
+    client_mock2 = AsyncMock()
+    client_mock2.get.return_value = MagicMock(status_code=200, json=lambda: [{"symbol": "BTC-IRT", "price": 7000000000}])
+    ok.get_client = AsyncMock(return_value=client_mock2)
+    with pytest.raises(ExchangeError) as exc:
+        await ok.fetch_ticker("SOL/USDT")
+    assert "not found" in str(exc.value).lower()
+
+    # 3. Rastin
+    rastin = RastinExchange()
+    client_mock3 = AsyncMock()
+    client_mock3.get.return_value = MagicMock(status_code=200, json=lambda: [{"symbol": "BTC-IRT", "price": 7000000000}])
+    rastin.get_client = AsyncMock(return_value=client_mock3)
+    with pytest.raises(ExchangeError) as exc:
+        await rastin.fetch_ticker("SOL/USDT")
+    assert "not found" in str(exc.value).lower()
+
+    # 4. AbanTether
+    aban = AbanTetherExchange()
+    client_mock4 = AsyncMock()
+    client_mock4.get.return_value = MagicMock(status_code=200, json=lambda: [{"symbol": "BTC", "priceBuy": 7000000000}])
+    aban.get_client = AsyncMock(return_value=client_mock4)
+    with pytest.raises(ExchangeError) as exc:
+        await aban.fetch_ticker("UNKNOWNCOIN/USDT")
+    assert "not found" in str(exc.value).lower()
+
+    # 5. Bit24
+    b24 = Bit24Exchange()
+    client_mock5 = AsyncMock()
+    client_mock5.get.return_value = MagicMock(status_code=200, json=lambda: {"data": [{"symbol": "BTC", "price": 7000000000}]})
+    b24.get_client = AsyncMock(return_value=client_mock5)
+    with pytest.raises(ExchangeError) as exc:
+        await b24.fetch_ticker("UNKNOWNCOIN/USDT")
+    assert "not found" in str(exc.value).lower()
+
+    # 6. Bitbarg
+    bb = BitbargExchange()
+    client_mock6 = AsyncMock()
+    client_mock6.get.return_value = MagicMock(status_code=200, json=lambda: {"data": [{"symbol": "BTC", "buy_price": 7000000000}]})
+    bb.get_client = AsyncMock(return_value=client_mock6)
+    with pytest.raises(ExchangeError) as exc:
+        await bb.fetch_ticker("UNKNOWNCOIN/USDT")
+    assert "not found" in str(exc.value).lower()
+
+    # 7. Arzplus
+    ap = ArzPlusExchange()
+    client_mock7 = AsyncMock()
+    client_mock7.get.return_value = MagicMock(status_code=200, json=lambda: {"data": []})
+    ap.get_client = AsyncMock(return_value=client_mock7)
+    with pytest.raises(ExchangeError) as exc:
+        await ap.fetch_ticker("UNKNOWNCOIN/USDT")
+    assert "not found" in str(exc.value).lower()
+
+
+# ==============================================================================
+# BUG 19: OTC QUOTE PUBLIC DISCOVERY & ORDER STRICT PROTECTION
+# ==============================================================================
+
+def test_level1_standard_otc_quote_public_access():
+    """Level 1 Standard: /api/v1/trade/otc/quote allows unauthenticated requests for price discovery."""
+    from fastapi.testclient import TestClient
+    from api.app import app
+
+    client = TestClient(app)
+    # Post without any Authorization header
+    resp = client.post(
+        "/api/v1/trade/otc/quote",
+        json={"exchange": "nobitex", "symbol": "USDT/IRT", "side": "buy", "amount": 100.0}
+    )
+    # Must NOT return 401 Unauthorized or 403 Forbidden!
+    assert resp.status_code not in [401, 403], f"Public quote blocked by auth: {resp.status_code}"
+
+
+def test_level2_hard_otc_order_strictly_requires_auth_and_subscription():
+    """Level 2 Hard: /api/v1/trade/otc/order rejects unauthenticated or un-subscribed calls with 401/403."""
+    from fastapi.testclient import TestClient
+    from api.app import app
+
+    client = TestClient(app)
+    # 1. No auth
+    resp = client.post(
+        "/api/v1/trade/otc/order",
+        json={"exchange": "nobitex", "symbol": "USDT/IRT", "side": "buy", "amount": 100.0}
+    )
+    assert resp.status_code in [401, 403]
+
+    # 2. Fake / expired token
+    resp2 = client.post(
+        "/api/v1/trade/otc/order",
+        json={"exchange": "nobitex", "symbol": "USDT/IRT", "side": "buy", "amount": 100.0},
+        headers={"Authorization": "Bearer invalid_expired_token"}
+    )
+    assert resp2.status_code in [401, 403]
+
+
+# ==============================================================================
+# BUG 20: CRYPTOCURRENCY VALUATION IN PORTFOLIO SERVICE & VAULT
+# ==============================================================================
+
+@pytest.mark.asyncio
+async def test_level1_standard_crypto_holdings_valued_in_usdt():
+    """Level 1 Standard: Spot crypto assets (BTC, ETH) are valued in total equity."""
+    from core.central.portfolio_service import PortfolioService
+    from core.models import Ticker
+
+    mock_session = AsyncMock()
+    mock_creds = [{"exchange_id": "binance", "label": "Primary", "testnet": False}]
+
+    mock_balances = AccountBalances(
+        exchange="binance",
+        market_type=MarketType.SPOT,
+        balances=[
+            Balance(asset="USDT", free=100.0, locked=0.0, total=100.0),
+            Balance(asset="BTC", free=0.5, locked=0.0, total=0.5),
+        ],
+        timestamp=int(time.time() * 1000)
+    )
+
+    btc_ticker = Ticker(
+        symbol="BTC/USDT",
+        exchange="binance",
+        market_type=MarketType.SPOT,
+        last_price=60000.0,
+        timestamp=int(time.time() * 1000)
+    )
+
+    with patch("core.vault.service.VaultService.list_user_credentials", return_value=mock_creds):
+        with patch("core.vault.service.VaultService.get_decrypted_credentials", return_value={"api_key": "k"}):
+            with patch("core.central.portfolio_service.create_exchange_instance") as mock_ex_factory:
+                mock_ex = AsyncMock()
+                mock_ex.fetch_balance = AsyncMock(return_value=mock_balances)
+                mock_ex.fetch_ticker = AsyncMock(return_value=btc_ticker)
+                mock_ex.futures_supported = False
+                mock_ex.__aenter__.return_value = mock_ex
+                mock_ex.__aexit__.return_value = None
+                mock_ex_factory.return_value = mock_ex
+
+                summary = await PortfolioService.get_user_portfolio_summary(mock_session, "user_crypto_test")
+                # 100 USDT + 0.5 BTC * 60,000 = 30,100 USDT
+                assert summary["total_equity_usdt"] == 30100.0
+
+
+@pytest.mark.asyncio
+async def test_level2_hard_crypto_holdings_valuation_graceful_on_ticker_failure():
+    """Level 2 Hard: Ticker failure on obscure asset gracefully falls back without crashing."""
+    from core.central.portfolio_service import PortfolioService
+
+    mock_session = AsyncMock()
+    mock_creds = [{"exchange_id": "binance", "label": "Primary", "testnet": False}]
+
+    mock_balances = AccountBalances(
+        exchange="binance",
+        market_type=MarketType.SPOT,
+        balances=[
+            Balance(asset="USDT", free=50.0, locked=0.0, total=50.0),
+            Balance(asset="OBSCURE", free=10.0, locked=0.0, total=10.0),
+        ],
+        timestamp=int(time.time() * 1000)
+    )
+
+    with patch("core.vault.service.VaultService.list_user_credentials", return_value=mock_creds):
+        with patch("core.vault.service.VaultService.get_decrypted_credentials", return_value={"api_key": "k"}):
+            with patch("core.central.portfolio_service.create_exchange_instance") as mock_ex_factory:
+                mock_ex = AsyncMock()
+                mock_ex.fetch_balance = AsyncMock(return_value=mock_balances)
+                # fetch_ticker throws network timeout or error
+                mock_ex.fetch_ticker = AsyncMock(side_effect=Exception("Timeout fetching ticker"))
+                mock_ex.futures_supported = False
+                mock_ex.__aenter__.return_value = mock_ex
+                mock_ex.__aexit__.return_value = None
+                mock_ex_factory.return_value = mock_ex
+
+                summary = await PortfolioService.get_user_portfolio_summary(mock_session, "user_obscure_test")
+                # Does not crash; USDT portion safely preserved
+                assert summary["total_equity_usdt"] == 50.0
