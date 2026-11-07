@@ -20,7 +20,8 @@ else
     pip install -r backend/requirements.txt
 fi
 
-mkdir -p "$ROOT_DIR/data" "$ROOT_DIR/logs"
+mkdir -p "$ROOT_DIR/data" "$ROOT_DIR/logs" "$ROOT_DIR/scanner_data"
+export SCANNER_DATA_DIR="$ROOT_DIR/scanner_data"
 
 echo "Starting IBO-TS Backend on port 3001..."
 cd "$ROOT_DIR/backend"

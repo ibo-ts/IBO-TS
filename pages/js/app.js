@@ -706,63 +706,35 @@ function fillProfileForm() {
 
 
 
-    if (u.avatar_url) {
+    img.hidden = false;
 
 
 
-      img.hidden = false;
+    img.onerror = function () {
 
 
 
-      img.onerror = function () {
+      img.src = '/static/assets/ibots_logo_transparent.png';
 
 
 
-        img.style.display = 'none';
+      img.style.display = 'block';
 
 
 
-        ini.style.display = '';
+      ini.style.display = 'none';
 
 
 
-        ini.textContent = profileInitials(nameVal);
+    };
 
 
 
-      };
+    img.onload = function () { img.style.display = 'block'; ini.style.display = 'none'; };
 
 
 
-      img.onload = function () { img.style.display = 'block'; ini.style.display = 'none'; };
-
-
-
-      img.src = u.avatar_url;
-
-
-
-    } else {
-
-
-
-      img.hidden = true;
-
-
-
-      img.style.display = 'none';
-
-
-
-      ini.style.display = '';
-
-
-
-      ini.textContent = profileInitials(nameVal);
-
-
-
-    }
+    img.src = u.avatar_url || '/static/assets/ibots_logo_transparent.png';
 
 
 
@@ -1240,6 +1212,15 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   initSplash();
 
+  // Build mobile navigation drawer (left sidebar) with signal badge
+  buildMobileNavDrawer();
+
+  // Initial signal count badge
+  await updateSignalBadge();
+
+  // Refresh signal badge every 10 seconds
+  setInterval(updateSignalBadge, 10000);
+
 
 
   initAOS();
@@ -1326,11 +1307,16 @@ document.addEventListener('DOMContentLoaded', async () => {
 
 
 
-  fetchPerformanceAnalytics('all');
-
-
-
-  fetchEngineStatus();
+  // Wait for all core parameters and APIs to complete before dismissing loader
+  Promise.allSettled([
+    fetchPerformanceAnalytics('all'),
+    fetchEngineStatus(),
+    fetchPricingPlans()
+  ]).then(() => {
+    try {
+      window.dispatchEvent(new CustomEvent('all-parameters-loaded'));
+    } catch(e) {}
+  });
 
 
 
@@ -2474,6 +2460,21 @@ async function initGoogleIdentity() {
 
 
 
+
+    if (!client_id) return;
+
+    if (!window.google || !window.google.accounts) {
+      await new Promise(function(resolve) {
+        const s = document.createElement('script');
+        s.src = 'https://accounts.google.com/gsi/client';
+        s.async = true;
+        s.defer = true;
+        const timer = setTimeout(function() { resolve(); }, 2500);
+        s.onload = function() { clearTimeout(timer); resolve(); };
+        s.onerror = function() { clearTimeout(timer); resolve(); };
+        document.head.appendChild(s);
+      });
+    }
 
     if (window.google && window.google.accounts && client_id) {
 
@@ -5130,6 +5131,30 @@ async function fetchPerformanceAnalytics(timeframe = 'all') {
 
 
 
+  // Instant Zero-Latency Render: Render from client-side storage cache immediately
+  try {
+    const localCachedStr = localStorage.getItem('ibots_perf_cache_' + timeframe);
+    if (localCachedStr) {
+      const localCached = JSON.parse(localCachedStr);
+      if (localCached && localCached.metrics) {
+        if ((localCached.metrics.best_trade_pct || 0) > 500 || (localCached.metrics.cumulative_pnl_pct || 0) > 5000) {
+          localStorage.removeItem('ibots_perf_cache_' + timeframe);
+        } else {
+          state.pnlData = localCached;
+          renderKPIValues(localCached.metrics);
+          if (localCached.donut_chart) renderDonutChart(localCached.donut_chart);
+          if (localCached.equity_curve) renderEquityChart(localCached.equity_curve);
+          if (localCached.histogram_chart) renderHistogramChart(localCached.histogram_chart);
+          if (localCached.drawdown_chart) renderDrawdownChart(localCached.drawdown_chart);
+        }
+      }
+    }
+  } catch (e) {
+    console.debug('Local performance cache read skipped:', e);
+  }
+
+
+
 
 
 
@@ -5159,6 +5184,14 @@ async function fetchPerformanceAnalytics(timeframe = 'all') {
 
 
       state.pnlData = data;
+
+
+
+      try {
+        localStorage.setItem('ibots_perf_cache_' + timeframe, JSON.stringify(data));
+      } catch (e) {
+        console.debug('Failed to write perf cache to localStorage:', e);
+      }
 
 
 
@@ -7958,94 +7991,193 @@ function createToastContainer() {
 
 
 
-function toggleMobileNav() {
+// ==================== MOBILE NAVIGATION DRAWER ====================
 
+function buildMobileNavDrawer() {
+    const drawer = document.getElementById('mobileNavDrawer');
+    if (!drawer) return;
 
+    const menuItems = `
+        <!-- منوی اصلی (لایت + دارک مود) -->
+        <nav class="mobile-nav" id="mobileNavDrawerContent">
+            <div class="mobile-nav-header">
+                <span class="mobile-nav-brand">IBO-TS</span>
+                <button class="mobile-nav-expand-btn" id="mobileNavExpandBtn" title="وigasMenu Expand / Maximize" aria-label="وigasMenu expand">
+                    <i class="bi bi-arrows-expand nav-icon"></i>
+                </button>
+            </div>
+            <ul class="mobile-nav-list">
+                <!-- Signals -->
+                <li>
+                    <a href="/signals" class="nav-item nav-signals">
+                        <i class="bi bi-signal nav-icon"></i>
+                        <span class="nav-label">سیگنال‌ها</span>
+                        <span class="signal-count-badge" id="signalCountBadge">0</span>
+                    </a>
+                </li>
+                <!-- Performance -->
+                <li>
+                    <a href="/performance" class="nav-item">
+                        <i class="bi bi-trophy-fill nav-icon"></i>
+                        <span class="nav-label">کارنامه</span>
+                    </a>
+                </li>
+                <!-- Settings -->
+                <li>
+                    <a href="/settings" class="nav-item">
+                        <i class="bi bi-gear nav-icon"></i>
+                        <span class="nav-label">تنظیمات</span>
+                    </a>
+                </li>
+                <!-- Profile -->
+                <li>
+                    <a href="/profile" class="nav-item">
+                        <i class="bi bi-person-vcard nav-icon"></i>
+                        <span class="nav-label">پروفایل</span>
+                    </a>
+                </li>
+                <!-- Support -->
+                <li>
+                    <a href="/support" class="nav-item">
+                        <i class="bi bi-headset nav-icon"></i>
+                        <span class="nav-label">پشتیبانی</span>
+                    </a>
+                </li>
+                <!-- Pricing -->
+                <li>
+                    <a href="/pricing" class="nav-item">
+                        <i class="bi bi-cash-coin nav-icon"></i>
+                        <span class="nav-label">اشتراک</span>
+                    </a>
+                </li>
+            </ul>
+            <div class="mobile-nav-footer">
+                <small>IBO-TS v2.3.7</small>
+            </div>
+        </nav>
+    `;
 
-  const drawer = document.getElementById('mobileNavDrawer');
-
-
-
-  const backdrop = document.getElementById('mobileDrawerBackdrop');
-
-
-
-  if (drawer && backdrop) {
-
-
-
-    const isOpen = drawer.classList.contains('open');
-
-
-
-    if (isOpen) {
-
-
-
-      drawer.classList.remove('open');
-
-
-
-      backdrop.classList.remove('open');
-
-
-
-    } else {
-
-
-
-      drawer.classList.add('open');
-
-
-
-      backdrop.classList.add('open');
-
-
-
+    drawer.innerHTML = menuItems;
+    // Attach expand button click handler
+    const expandBtn = document.getElementById('mobileNavExpandBtn');
+    if (expandBtn) {
+        expandBtn.addEventListener('click', toggleMobileNavWide);
     }
-
-
-
-  }
-
-
-
+    // Initialize with wide mode if on wide screen
+    if (isWideScreen()) {
+        const nav = document.getElementById('mobileNavDrawerContent');
+        if (nav) {
+            nav.classList.add('wide-mode');
+            nav.classList.add('expand-in');
+        }
+    }
 }
 
+// تابع به‌روزرسانی شمارش سیگنال‌ها در منو
+async function updateSignalBadge() {
+    try {
+        const token = localStorage.getItem('ibots_token');
+        if (!token) return;
 
+        const response = await fetch('/api/v1/signals/live?limit=1', {
+            headers: { 'Authorization': 'Bearer ' + token }
+        });
+        if (response.ok) {
+            const data = await response.json();
+            const badge = document.getElementById('signalCountBadge');
+            if (badge) {
+                badge.textContent = data.signals && data.signals.length > 0 ? data.signals.length : '0';
+            }
+        }
+    } catch (e) {
+        console.error('Failed to update signal badge:', e);
+    }
+}
 
-
-
-
+function toggleMobileNav() {
+    const drawer = document.getElementById('mobileNavDrawer');
+    const backdrop = document.getElementById('mobileDrawerBackdrop');
+    if (drawer && backdrop) {
+        const isOpen = drawer.classList.contains('open');
+        if (isOpen) {
+            drawer.classList.remove('open');
+            backdrop.classList.remove('open');
+        } else {
+            drawer.classList.add('open');
+            backdrop.classList.add('open');
+        }
+    }
+}
 
 function closeMobileNav() {
-
-
-
-  const drawer = document.getElementById('mobileNavDrawer');
-
-
-
-  const backdrop = document.getElementById('mobileDrawerBackdrop');
-
-
-
-  if (drawer) drawer.classList.remove('open');
-
-
-
-  if (backdrop) backdrop.classList.remove('open');
-
-
-
+    const drawer = document.getElementById('mobileNavDrawer');
+    const backdrop = document.getElementById('mobileDrawerBackdrop');
+    if (drawer) drawer.classList.remove('open');
+    if (backdrop) backdrop.classList.remove('open');
 }
 
+// === WIDE SCREEN SUPPORT ===
+// Check if screen width is wide enough for expanded menu
+function isWideScreen() {
+    const width = window.innerWidth;
+    // Wide screen = >= 1440px (desktop landscape, TV, large monitors)
+    return width >= 1440;
+}
 
+// Toggle mobile drawer between normal (320px) and wide (full + 320px)
+function toggleMobileNavWide() {
+    const nav = document.getElementById('mobileNavDrawerContent');
+    const expandBtn = document.getElementById('mobileNavExpandBtn');
+    if (!nav) return;
 
+    const isWide = nav.classList.contains('wide-mode');
+    const isExpanded = nav.classList.contains('expand-in');
 
+    if (isWide && isExpanded) {
+        // Already in wide mode - close it
+        nav.classList.remove('expand-in');
+        nav.classList.add('collapse');
+        if (expandBtn) expandBtn.innerHTML = '<i class="bi bi-arrows-expand nav-icon"></i>';
+    } else if (!isWide && !isExpanded) {
+        // Normal mode - switch to wide mode
+        nav.classList.remove('collapse');
+        nav.classList.add('wide-mode', 'expand-in');
+        if (expandBtn) expandBtn.innerHTML = '<i class="bi bi-compress nav-icon"></i>';
+    } else if (!isWide && isExpanded) {
+        // Wide mode but currently open - collapse to normal width (320px)
+        nav.classList.remove('expand-in');
+        nav.classList.add('collapse');
+        if (expandBtn) expandBtn.innerHTML = '<i class="bi bi-arrows-expand nav-icon"></i>';
+    } else {
+        // Short mode - expand to full available width
+        nav.classList.remove('collapse');
+        nav.classList.add('wide-mode', 'expand-in');
+        if (expandBtn) expandBtn.innerHTML = '<i class="bi bi-compress nav-icon"></i>';
+    }
+}
 
+// Initialize wide mode on window resize (partial)
+window.addEventListener('resize', function() {
+    const nav = document.getElementById('mobileNavDrawerContent');
+    const expandBtn = document.getElementById('mobileNavExpandBtn');
+    if (!nav || !expandBtn) return;
 
+    const isWide = isWideScreen();
+    const currentMode = nav.classList.contains('wide-mode');
+    const expanded = nav.classList.contains('expand-in');
 
+    if (isWide && !currentMode) {
+        // Switch to wide mode on window resize (if not already wide)
+        nav.classList.remove('collapse');
+        nav.classList.add('wide-mode', 'expand-in');
+        expandBtn.innerHTML = '<i class="bi bi-compress nav-icon"></i>';
+    } else if (!isWide && currentMode && expanded) {
+        // Switch back to normal mode if going from wide to portrait
+        nav.classList.remove('expand-in');
+        nav.classList.add('collapse');
+        expandBtn.innerHTML = '<i class="bi bi-arrows-expand nav-icon"></i>';
+    }
+});
 // ==================== PWA INSTALL PROMPT ====================
 
 

@@ -45,7 +45,9 @@ from engine.api_key_manager import api_auth_manager
 # Signals journal — appended here so the FastAPI backend can read it
 # (backend reads detected_signals.json from the shared scanner directory/volume)
 _scanner_root = os.path.dirname(os.path.abspath(__file__))
-_data_dir = os.getenv("SCANNER_DATA_DIR", "").strip() or _scanner_root
+_repo_root = os.path.dirname(_scanner_root) if os.path.basename(_scanner_root) == "scanner" else _scanner_root
+_default_scanner_data = os.path.join(_repo_root, "scanner_data")
+_data_dir = os.getenv("SCANNER_DATA_DIR", "").strip() or (_default_scanner_data if os.path.isdir(_default_scanner_data) else _scanner_root)
 try:
     os.makedirs(_data_dir, exist_ok=True)
 except Exception:

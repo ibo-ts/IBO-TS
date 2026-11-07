@@ -98,7 +98,7 @@ def test_anti_stacking_and_id_persistence(tmp_path, monkeypatch):
     assert analytics["tp_hits"] == 1
     assert ("BTCUSDT", "BUY") not in engine._open_trade_keys
 
-    restarted = SmartAnalyzerEngine()
+    restarted = SmartAnalyzerEngine(data_dir=str(tmp_path))
     assert restarted.alert_counter == 1
     assert ("BTCUSDT", "BUY") not in restarted._open_trade_keys
 

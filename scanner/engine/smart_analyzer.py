@@ -41,7 +41,9 @@ SMART_CONFIG_FILE = "smart_analyzer_config.json"
 
 # Anchor data storage path consistently across host and containers
 _scanner_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-_data_dir = os.getenv("SCANNER_DATA_DIR", "").strip() or _scanner_root
+_repo_root = os.path.dirname(_scanner_root) if os.path.basename(_scanner_root) == "scanner" else _scanner_root
+_default_scanner_data = os.path.join(_repo_root, "scanner_data")
+_data_dir = os.getenv("SCANNER_DATA_DIR", "").strip() or (_default_scanner_data if os.path.isdir(_default_scanner_data) else _scanner_root)
 try:
     os.makedirs(_data_dir, exist_ok=True)
 except Exception:
@@ -187,13 +189,15 @@ class SmartAnalyzerEngine:
     def __init__(self, data_dir: Optional[str] = None):
         self.config = dict(DEFAULT_SMART_CONFIG)
         self.config_path = _resolve_config_path()
-        cwd_conf = os.path.join(os.getcwd(), "smart_analyzer_config.json")
-        cwd_trades = os.path.join(os.getcwd(), "live_trades.csv")
-        self.data_dir = (
-            data_dir
-            or os.getenv("SCANNER_DATA_DIR", "").strip()
-            or (os.getcwd() if os.path.exists(cwd_conf) or os.path.exists(cwd_trades) else _scanner_root)
-        )
+        if os.getenv("PYTEST_CURRENT_TEST") and not data_dir and not os.getenv("SCANNER_DATA_DIR"):
+            import tempfile
+            self.data_dir = tempfile.mkdtemp(prefix="ibo_pytest_scanner_")
+        else:
+            self.data_dir = (
+                data_dir
+                or os.getenv("SCANNER_DATA_DIR", "").strip()
+                or _data_dir
+            )
         self.strategy = BollingerTipStrategy()
         self.alert_counter = 0
 

@@ -418,10 +418,28 @@ async def get_portfolio_performance(
     journal_rows = _load_journal_signals()
     existing_keys = {_signal_key(t) for t in trades}
     journal_only: List[Dict[str, Any]] = []
+    
+    # Calculate latest emission timestamp to avoid reviving stale historical signals as OPEN
+    max_journal_ts = 0.0
+    for s in journal_rows:
+        try:
+            ts_val = float(s.get("timestamp") or 0.0)
+            if ts_val > max_journal_ts:
+                max_journal_ts = ts_val
+        except (ValueError, TypeError):
+            pass
+
     for s in journal_rows:
         key = _signal_key(s)
         if key in existing_keys:
             continue
+        # If signal is older than 15 minutes from the latest journal emission, it is an expired trade, not OPEN
+        try:
+            s_ts = float(s.get("timestamp") or 0.0)
+            if max_journal_ts > 0 and s_ts > 0 and (max_journal_ts - s_ts) > 900:
+                continue
+        except (ValueError, TypeError):
+            pass
         existing_keys.add(key)
         journal_only.append({
             "id": s.get("id"),
@@ -586,6 +604,7 @@ async def get_portfolio_performance(
     win_rate = round(tp_hits / total * 100, 1) if total > 0 else 0.0
     total_trades = len(closed_trades)
     best_trade_pct = round(max(pnl_values), 2) if pnl_values else 0.0
+    worst_trade_pct = round(min(pnl_values), 2) if pnl_values else 0.0
     avg_trade_pct = round(sum(pnl_values) / len(pnl_values), 2) if pnl_values else 0.0
     profit_factor = round(gross_profit / gross_loss, 2) if gross_loss > 0 else (round(gross_profit, 2) if gross_profit > 0 else 0.0)
     open_pnl = 0.0
@@ -771,6 +790,7 @@ async def get_portfolio_performance(
             "sl_hits": sl_hits,
             "win_rate_pct": win_rate,
             "best_trade_pct": best_trade_pct,
+            "worst_trade_pct": worst_trade_pct,
             "avg_trade_pct": avg_trade_pct,
             "cumulative_pnl_pct": round(cum_pnl, 1),
             "profit_factor": profit_factor,

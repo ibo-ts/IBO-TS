@@ -89,6 +89,9 @@ class EmbeddedScannerService:
             return
 
         self._running = True
+        if os.getenv("PYTEST_CURRENT_TEST"):
+            return
+
         self._worker_task = asyncio.create_task(self._scan_loop())
         logger.info("🚀 Embedded In-Memory Scanner Service started successfully.")
 
@@ -113,10 +116,11 @@ class EmbeddedScannerService:
                 self._last_scan_time = time.time()
 
                 # Fetch top active USDT futures markets from Bitunix
-                tickers = await asyncio.to_thread(self._client.get_top_volatility_tickers, limit=25)
-                if not tickers:
+                all_tickers = await asyncio.to_thread(self._client.get_futures_tickers, True)
+                if not all_tickers:
                     await asyncio.sleep(5)
                     continue
+                tickers = all_tickers[:25]
 
                 for ticker in tickers:
                     if not self._running:
@@ -126,7 +130,7 @@ class EmbeddedScannerService:
                     tf_candles = {}
                     for tf in ["15m", "1h", "4h"]:
                         candles = await asyncio.to_thread(
-                            self._client.get_candles, ticker.symbol, tf, limit=50
+                            self._client.get_klines, ticker.symbol, tf, 50
                         )
                         if candles:
                             tf_candles[tf] = candles

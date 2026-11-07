@@ -9,6 +9,7 @@ import asyncio
 import collections
 import json
 import logging
+import os
 from pathlib import Path
 from typing import Dict, Any, List, Callable, Optional, Awaitable, Union
 
@@ -116,6 +117,8 @@ class SignalBus:
 
     @classmethod
     def _sync_persist(cls, signal: Dict[str, Any]) -> None:
+        if os.getenv("PYTEST_CURRENT_TEST"):
+            return  # Prevent test assertions from contaminating real journal file
         journal = cls.get_journal_path()
         try:
             with open(journal, "a", encoding="utf-8") as f:
