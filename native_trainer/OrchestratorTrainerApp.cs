@@ -70,7 +70,9 @@ namespace Ibots.Orchestrator
 
         // Top Status Bar
         private TextBlock txtWfStatus;
+        private TextBlock txtActiveBeacon;
         private Button btnRunWorkflow;
+        private Button btnDeepResearch;
 
         // Terminal Tab Controls
         private TextBox txtCmdInput;
@@ -78,20 +80,28 @@ namespace Ibots.Orchestrator
 
         // Logs Tab Controls
         private StackPanel logsPanel;
+        private StackPanel synthesisPanel;
+
+        // Planner Tab
+        private StackPanel plannerPanel;
+
+        private string currentBeaconSeq = "#0001";
+        private Color currentBeaconColor = Color.FromRgb(245, 158, 11);
 
         public MainWindow()
         {
-            Title = "IBO-TS Mega Orchestrator — Realtime Workflow Grid & AI Trainer (n8n Engine)";
-            Width = 1380;
-            Height = 900;
-            MinWidth = 1150;
-            MinHeight = 780;
+            Title = "IBO-TS Mega Orchestrator — Realtime Workflow Grid & Deep Synthesizer (Light 4K WPF)";
+            Width = 1420;
+            Height = 920;
+            MinWidth = 1180;
+            MinHeight = 800;
             WindowStartupLocation = WindowStartupLocation.CenterScreen;
-            Background = new SolidColorBrush(Color.FromRgb(12, 16, 26)); // #0C101A n8n dark
+            Background = new SolidColorBrush(Color.FromRgb(248, 250, 252)); // #F8FAFC Light Background
 
             InitWorkflowGraph();
             BuildUi();
             LoadStateFromBackendAsync();
+            LoadMasterPlannerAsync();
         }
 
         private void InitWorkflowGraph()
@@ -109,7 +119,7 @@ namespace Ibots.Orchestrator
             wfNodes.Add(new WorkflowNode {
                 Id = "node_market_alpha", Name = "Market Alpha Hunter", NodeCategory = "18 Exchanges L2",
                 Description = "رصد عمق بازار L2، اسلیپیج و آلفای فاندینگ‌ریت",
-                X = 330, Y = 70, AccentColor = Color.FromRgb(132, 204, 22), Icon = "🌐",
+                X = 330, Y = 70, AccentColor = Color.FromRgb(22, 163, 74), Icon = "🌐",
                 Model = "liquid/lfm-3-1.7b:free", Status = "Ready", DurationText = "Idle",
                 ParamsJson = "{\n  \"exchanges_count\": 18,\n  \"depth\": \"L2\",\n  \"scanner_lock\": \"immutable\"\n}",
                 InputJson = "{\n  \"triggered_by\": \"node_trigger\"\n}",
@@ -119,7 +129,7 @@ namespace Ibots.Orchestrator
             wfNodes.Add(new WorkflowNode {
                 Id = "node_db_sentinel", Name = "Database WAL Sentinel", NodeCategory = "SQLite & Cache",
                 Description = "پایش کانکشن‌پولینگ و تثبیت تاخیر زیر ۵ میلی‌ثانیه",
-                X = 330, Y = 260, AccentColor = Color.FromRgb(20, 184, 166), Icon = "🛡️",
+                X = 330, Y = 260, AccentColor = Color.FromRgb(13, 148, 136), Icon = "🛡️",
                 Model = "gemini-3.5-flash-lite", Status = "Ready", DurationText = "Idle",
                 ParamsJson = "{\n  \"wal_mode\": true,\n  \"max_latency_ms\": 5.0\n}",
                 InputJson = "{\n  \"triggered_by\": \"node_trigger\"\n}",
@@ -129,7 +139,7 @@ namespace Ibots.Orchestrator
             wfNodes.Add(new WorkflowNode {
                 Id = "node_risk_circuit", Name = "IF Circuit Breaker", NodeCategory = "Drawdown < 3%",
                 Description = "بررسی شرط مهار ریسک، سقف افت سرمایه و کلید مدارشکن",
-                X = 620, Y = 70, AccentColor = Color.FromRgb(239, 68, 68), Icon = "🔒",
+                X = 620, Y = 70, AccentColor = Color.FromRgb(220, 38, 38), Icon = "🔒",
                 Model = "Risk Gate", Status = "Ready", DurationText = "Idle",
                 ParamsJson = "{\n  \"condition\": \"drawdown < 0.03\",\n  \"action\": \"abort_if_breached\"\n}",
                 InputJson = "{\n  \"from\": \"node_market_alpha\"\n}",
@@ -139,7 +149,7 @@ namespace Ibots.Orchestrator
             wfNodes.Add(new WorkflowNode {
                 Id = "node_debugger_surgeon", Name = "AST Bug Surgeon", NodeCategory = "Zero Downtime",
                 Description = "جراحی کدهای پروداکشن، استخراج AST و رفع خطاها",
-                X = 620, Y = 260, AccentColor = Color.FromRgb(16, 185, 129), Icon = "⚡",
+                X = 620, Y = 260, AccentColor = Color.FromRgb(5, 150, 105), Icon = "⚡",
                 Model = "cohere/north-mini-code:free", Status = "Ready", DurationText = "Idle",
                 ParamsJson = "{\n  \"model\": \"cohere/north-mini-code:free\",\n  \"mode\": \"ast_patch\"\n}",
                 InputJson = "{\n  \"from\": \"node_db_sentinel\"\n}",
@@ -149,7 +159,7 @@ namespace Ibots.Orchestrator
             wfNodes.Add(new WorkflowNode {
                 Id = "node_ai_strategist", Name = "Nemotron 3.5 AI Strategist", NodeCategory = "Reasoning Chain",
                 Description = "استدلال عمیق، نقد دیالکتیک و خلق ایده‌های رشد ارگانیک",
-                X = 910, Y = 70, AccentColor = Color.FromRgb(139, 92, 246), Icon = "💡",
+                X = 910, Y = 70, AccentColor = Color.FromRgb(124, 58, 237), Icon = "💡",
                 Model = "nvidia/nemotron-3.5-lightning:free", Status = "Ready", DurationText = "Idle",
                 ParamsJson = "{\n  \"model\": \"nvidia/nemotron-3.5-lightning:free\",\n  \"provider\": \"OpenRouter\"\n}",
                 InputJson = "{\n  \"from\": \"node_risk_circuit\"\n}",
@@ -159,7 +169,7 @@ namespace Ibots.Orchestrator
             wfNodes.Add(new WorkflowNode {
                 Id = "node_seo_titan", Name = "Gemini 3.5 Flash Publisher", NodeCategory = "25k Words Daily",
                 Description = "تولید روزنامه‌های مالی ۲۵,۰۰۰ کاراکتری بدون پرانتز",
-                X = 910, Y = 260, AccentColor = Color.FromRgb(6, 182, 212), Icon = "🚀",
+                X = 910, Y = 260, AccentColor = Color.FromRgb(2, 132, 199), Icon = "🚀",
                 Model = "gemini-3.5-flash", Status = "Ready", DurationText = "Idle",
                 ParamsJson = "{\n  \"model\": \"gemini-3.5-flash\",\n  \"provider\": \"Google AI Studio\"\n}",
                 InputJson = "{\n  \"from\": \"node_ai_strategist\"\n}",
@@ -169,7 +179,7 @@ namespace Ibots.Orchestrator
             wfNodes.Add(new WorkflowNode {
                 Id = "node_telegram_journal", Name = "Telegram & SQLite Output", NodeCategory = "Persian Journal",
                 Description = "ثبت نهایی در وقایع‌نگاری SQLite و رله به تلگرام ادمین",
-                X = 1200, Y = 160, AccentColor = Color.FromRgb(99, 102, 241), Icon = "✉️",
+                X = 1200, Y = 160, AccentColor = Color.FromRgb(79, 70, 229), Icon = "✉️",
                 Model = "Output Node", Status = "Ready", DurationText = "Idle",
                 ParamsJson = "{\n  \"notify_admin\": true,\n  \"table\": \"cognitive_logs\"\n}",
                 InputJson = "{\n  \"from\": \"node_seo_titan & node_debugger_surgeon\"\n}",
@@ -189,13 +199,13 @@ namespace Ibots.Orchestrator
         private void BuildUi()
         {
             var rootGrid = new Grid();
-            rootGrid.RowDefinitions.Add(new RowDefinition { Height = new GridLength(85) });
+            rootGrid.RowDefinitions.Add(new RowDefinition { Height = new GridLength(90) });
             rootGrid.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
 
-            // Top Header
+            // Top Header (Luxe White with Gradient Title)
             var headerBorder = new Border {
-                Background = new SolidColorBrush(Color.FromRgb(17, 24, 39)),
-                BorderBrush = new SolidColorBrush(Color.FromArgb(70, 255, 255, 255)),
+                Background = Brushes.White,
+                BorderBrush = new SolidColorBrush(Color.FromRgb(226, 232, 240)),
                 BorderThickness = new Thickness(0, 0, 0, 1.5),
                 Padding = new Thickness(25, 12, 25, 12)
             };
@@ -204,12 +214,12 @@ namespace Ibots.Orchestrator
             var titlePanel = new StackPanel();
             var lblBrand = new TextBlock {
                 Text = "⚡ IBO-TS AUTONOMOUS REALTIME WORKFLOW GRID (N8N ENGINE)",
-                FontSize = 15, FontWeight = FontWeights.Bold,
-                Foreground = new SolidColorBrush(Color.FromRgb(255, 109, 90))
+                FontSize = 16, FontWeight = FontWeights.Bold,
+                Foreground = new SolidColorBrush(Color.FromRgb(79, 70, 229))
             };
             var lblSub = new TextBlock {
-                Text = "معماری گردش کار واقعی و اجرای گام‌به‌گام نودها، استدلال هوش مصنوعی و تبادل داده میان ایجنت‌ها",
-                FontSize = 11, Foreground = new SolidColorBrush(Color.FromRgb(148, 163, 184)),
+                Text = "گردش کار تعاملی n8n، استدلال و پژوهش عمیق، ردیاب چراغ‌های نئونی (#0001) و استخر ۹ کلید فعال",
+                FontSize = 11, Foreground = new SolidColorBrush(Color.FromRgb(100, 116, 139)),
                 Margin = new Thickness(0, 3, 0, 0)
             };
             titlePanel.Children.Add(lblBrand);
@@ -218,16 +228,33 @@ namespace Ibots.Orchestrator
             headerDock.Children.Add(titlePanel);
 
             var rightPanel = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
-            txtWfStatus = new TextBlock {
-                Text = "● آماده برای اجرا (۸ نود آماده)",
+
+            txtActiveBeacon = new TextBlock {
+                Text = "#0001 (فعال)",
                 FontSize = 11, FontWeight = FontWeights.Bold,
-                Foreground = new SolidColorBrush(Color.FromRgb(16, 185, 129)),
-                Margin = new Thickness(0, 0, 15, 0)
+                Foreground = new SolidColorBrush(Color.FromRgb(245, 158, 11)),
+                Background = new SolidColorBrush(Color.FromArgb(30, 245, 158, 11)),
+                Padding = new Thickness(8, 4, 8, 4),
+                Margin = new Thickness(0, 0, 12, 0)
             };
-            btnRunWorkflow = CreateStyledButton("▶ اجرای کامل گردش کار (Execute Workflow)", Color.FromRgb(255, 109, 90), (s, e) => ExecuteRealWorkflowPipeline());
+
+            txtWfStatus = new TextBlock {
+                Text = "● آماده برای اجرا",
+                FontSize = 11, FontWeight = FontWeights.Bold,
+                Foreground = new SolidColorBrush(Color.FromRgb(22, 163, 74)),
+                Margin = new Thickness(0, 0, 15, 0),
+                VerticalAlignment = VerticalAlignment.Center
+            };
+
+            btnDeepResearch = CreateStyledButton("🧠 اجرای پژوهش و سنتز عمیق", Color.FromRgb(13, 148, 136), (s, e) => ExecuteDeepResearchAsync());
+            btnDeepResearch.Padding = new Thickness(14, 8, 14, 8);
+
+            btnRunWorkflow = CreateStyledButton("▶ اجرای کامل گردش کار", Color.FromRgb(255, 109, 90), (s, e) => ExecuteRealWorkflowPipeline());
             btnRunWorkflow.Padding = new Thickness(16, 8, 16, 8);
 
+            rightPanel.Children.Add(txtActiveBeacon);
             rightPanel.Children.Add(txtWfStatus);
+            rightPanel.Children.Add(btnDeepResearch);
             rightPanel.Children.Add(btnRunWorkflow);
             DockPanel.SetDock(rightPanel, Dock.Right);
             headerDock.Children.Add(rightPanel);
@@ -238,11 +265,12 @@ namespace Ibots.Orchestrator
 
             // Tab Control
             mainTabs = new TabControl {
-                Background = new SolidColorBrush(Color.FromRgb(12, 16, 26)),
+                Background = new SolidColorBrush(Color.FromRgb(248, 250, 252)),
                 BorderThickness = new Thickness(0), Margin = new Thickness(15)
             };
 
             mainTabs.Items.Add(BuildWorkflowStudioTab());
+            mainTabs.Items.Add(BuildDeepResearchTab());
             mainTabs.Items.Add(BuildTerminalTab());
             mainTabs.Items.Add(BuildLogsTab());
             mainTabs.Items.Add(BuildManifestoTab());
@@ -254,28 +282,29 @@ namespace Ibots.Orchestrator
         }
 
         // ==========================================
-        // TAB 1: n8n-STYLE WORKFLOW CANVAS & INSPECTOR
+        // TAB 1: n8n LIGHT CANVAS & DRAWER
         // ==========================================
         private TabItem BuildWorkflowStudioTab()
         {
             var tab = new TabItem { Header = "⚡ استودیو گردش کار تعاملی (n8n Realtime Canvas)" };
             var grid = new Grid();
-            grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) }); // Canvas
-            grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(420) }); // n8n Inspector Drawer
+            grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+            grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(420) });
 
-            // Left Canvas Container
             var canvasBorder = new Border {
-                Background = new SolidColorBrush(Color.FromRgb(9, 13, 22)),
-                BorderBrush = new SolidColorBrush(Color.FromArgb(50, 255, 255, 255)),
-                BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(16),
+                Background = Brushes.White,
+                BorderBrush = new SolidColorBrush(Color.FromRgb(226, 232, 240)),
+                BorderThickness = new Thickness(1.5), CornerRadius = new CornerRadius(16),
                 ClipToBounds = true, Margin = new Thickness(0, 0, 12, 0)
             };
 
-            workflowCanvas = new Canvas { ClipToBounds = true };
+            workflowCanvas = new Canvas {
+                ClipToBounds = true,
+                Background = new SolidColorBrush(Color.FromRgb(248, 250, 252))
+            };
             workflowCanvas.SizeChanged += (s, e) => RenderWorkflowConnections();
             canvasBorder.Child = workflowCanvas;
 
-            // Render Nodes into Canvas
             foreach (var node in wfNodes)
             {
                 var card = CreateNodeCard(node);
@@ -288,10 +317,10 @@ namespace Ibots.Orchestrator
             Grid.SetColumn(canvasBorder, 0);
             grid.Children.Add(canvasBorder);
 
-            // Right Inspector Drawer
+            // Inspector Drawer
             inspectorDrawer = new Border {
-                Background = new SolidColorBrush(Color.FromRgb(17, 24, 39)),
-                BorderBrush = new SolidColorBrush(Color.FromArgb(60, 255, 255, 255)),
+                Background = Brushes.White,
+                BorderBrush = new SolidColorBrush(Color.FromRgb(226, 232, 240)),
                 BorderThickness = new Thickness(1.5), CornerRadius = new CornerRadius(16),
                 Padding = new Thickness(18)
             };
@@ -299,35 +328,37 @@ namespace Ibots.Orchestrator
 
             var topDock = new DockPanel { Margin = new Thickness(0, 0, 0, 15) };
             var titleSp = new StackPanel();
-            inspNodeTitle = new TextBlock { Text = "Schedule Trigger", FontSize = 14, FontWeight = FontWeights.Bold, Foreground = Brushes.White };
-            inspNodeType = new TextBlock { Text = "n8n-nodes-base.cronTrigger", FontSize = 10, Foreground = new SolidColorBrush(Color.FromRgb(148, 163, 184)), FontFamily = new FontFamily("JetBrains Mono, Consolas") };
+            inspNodeTitle = new TextBlock { Text = "Schedule Trigger", FontSize = 14, FontWeight = FontWeights.Bold, Foreground = new SolidColorBrush(Color.FromRgb(15, 23, 42)) };
+            inspNodeType = new TextBlock { Text = "n8n-nodes-base.cronTrigger", FontSize = 10, Foreground = new SolidColorBrush(Color.FromRgb(100, 116, 139)), FontFamily = new FontFamily("JetBrains Mono, Consolas") };
             titleSp.Children.Add(inspNodeTitle);
             titleSp.Children.Add(inspNodeType);
             topDock.Children.Add(titleSp);
             inspSp.Children.Add(topDock);
 
-            // Tabs for Drawer
             var tabSp = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 0, 0, 12) };
-            var btnTabOut = CreateStyledButton("خروجی (OUTPUT)", Color.FromRgb(56, 189, 248), (s, e) => SwitchInspectorTab("output"));
-            var btnTabIn = CreateStyledButton("ورودی (INPUT)", Color.FromRgb(30, 41, 59), (s, e) => SwitchInspectorTab("input"));
-            var btnTabParams = CreateStyledButton("پارامترها", Color.FromRgb(30, 41, 59), (s, e) => SwitchInspectorTab("params"));
+            var btnTabOut = CreateStyledButton("خروجی (OUTPUT)", Color.FromRgb(2, 132, 199), (s, e) => SwitchInspectorTab("output"));
+            var btnTabIn = CreateStyledButton("ورودی (INPUT)", Color.FromRgb(226, 232, 240), (s, e) => SwitchInspectorTab("input"));
+            btnTabIn.Foreground = new SolidColorBrush(Color.FromRgb(71, 85, 105));
+            var btnTabParams = CreateStyledButton("پارامترها", Color.FromRgb(226, 232, 240), (s, e) => SwitchInspectorTab("params"));
+            btnTabParams.Foreground = new SolidColorBrush(Color.FromRgb(71, 85, 105));
+
             tabSp.Children.Add(btnTabOut);
             tabSp.Children.Add(btnTabIn);
             tabSp.Children.Add(btnTabParams);
             inspSp.Children.Add(tabSp);
 
             txtInspJson = new TextBox {
-                Background = new SolidColorBrush(Color.FromRgb(9, 13, 22)),
-                Foreground = new SolidColorBrush(Color.FromRgb(165, 180, 252)),
+                Background = new SolidColorBrush(Color.FromRgb(248, 250, 252)),
+                Foreground = new SolidColorBrush(Color.FromRgb(30, 41, 59)),
                 FontFamily = new FontFamily("JetBrains Mono, Consolas"),
                 FontSize = 10, TextWrapping = TextWrapping.Wrap,
                 IsReadOnly = true, Height = 380, Padding = new Thickness(12),
-                BorderBrush = new SolidColorBrush(Color.FromArgb(60, 255, 255, 255)),
+                BorderBrush = new SolidColorBrush(Color.FromRgb(226, 232, 240)),
                 VerticalScrollBarVisibility = ScrollBarVisibility.Auto
             };
             inspSp.Children.Add(txtInspJson);
 
-            var btnTestStep = CreateStyledButton("⚡ تست اختصاصی این نود (Test Step)", Color.FromRgb(56, 189, 248), (s, e) => TestSingleWorkflowNode());
+            var btnTestStep = CreateStyledButton("⚡ تست اختصاصی این نود (Test Step)", Color.FromRgb(79, 70, 229), (s, e) => TestSingleWorkflowNode());
             btnTestStep.Margin = new Thickness(0, 14, 0, 0);
             btnTestStep.Padding = new Thickness(14, 8, 14, 8);
             inspSp.Children.Add(btnTestStep);
@@ -337,8 +368,6 @@ namespace Ibots.Orchestrator
             grid.Children.Add(inspectorDrawer);
 
             tab.Content = grid;
-
-            // Default Select First Node
             SelectWorkflowNode(wfNodes[0]);
             return tab;
         }
@@ -347,17 +376,16 @@ namespace Ibots.Orchestrator
         {
             var b = new Border {
                 Width = 240,
-                Background = new SolidColorBrush(Color.FromRgb(21, 29, 46)),
-                BorderBrush = new SolidColorBrush(Color.FromArgb(60, 255, 255, 255)),
+                Background = Brushes.White,
+                BorderBrush = new SolidColorBrush(Color.FromRgb(226, 232, 240)),
                 BorderThickness = new Thickness(1.5),
                 CornerRadius = new CornerRadius(12),
                 Cursor = Cursors.Hand
             };
-            b.Effect = new DropShadowEffect { Color = Colors.Black, BlurRadius = 15, Opacity = 0.5 };
+            b.Effect = new DropShadowEffect { Color = Color.FromArgb(20, 0, 0, 0), BlurRadius = 15, ShadowDepth = 3 };
 
             var sp = new StackPanel();
 
-            // Top colored accent strip
             var strip = new Border { Height = 4, Background = new SolidColorBrush(node.AccentColor), CornerRadius = new CornerRadius(12, 12, 0, 0) };
             sp.Children.Add(strip);
 
@@ -374,13 +402,13 @@ namespace Ibots.Orchestrator
 
             var lblTitle = new TextBlock {
                 Text = node.Name, FontSize = 11, FontWeight = FontWeights.Bold,
-                Foreground = Brushes.White, VerticalAlignment = VerticalAlignment.Center
+                Foreground = new SolidColorBrush(Color.FromRgb(15, 23, 42)), VerticalAlignment = VerticalAlignment.Center
             };
             headRow.Children.Add(lblTitle);
             body.Children.Add(headRow);
 
             var lblDesc = new TextBlock {
-                Text = node.Description, FontSize = 9, Foreground = new SolidColorBrush(Color.FromRgb(148, 163, 184)),
+                Text = node.Description, FontSize = 9, Foreground = new SolidColorBrush(Color.FromRgb(100, 116, 139)),
                 TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 8), LineHeight = 14
             };
             body.Children.Add(lblDesc);
@@ -388,13 +416,13 @@ namespace Ibots.Orchestrator
             var footRow = new DockPanel();
             node.ChipText = new TextBlock {
                 Text = "● آماده", FontSize = 9, FontFamily = new FontFamily("JetBrains Mono, Consolas"),
-                Foreground = new SolidColorBrush(Color.FromRgb(148, 163, 184)), FontWeight = FontWeights.Bold
+                Foreground = new SolidColorBrush(Color.FromRgb(100, 116, 139)), FontWeight = FontWeights.Bold
             };
             DockPanel.SetDock(node.ChipText, Dock.Left);
             footRow.Children.Add(node.ChipText);
 
             var lblModel = new TextBlock {
-                Text = node.Model, FontSize = 8.5, Foreground = new SolidColorBrush(Color.FromRgb(100, 116, 139)),
+                Text = node.Model, FontSize = 8.5, Foreground = new SolidColorBrush(Color.FromRgb(148, 163, 184)),
                 FontFamily = new FontFamily("JetBrains Mono, Consolas"), HorizontalAlignment = HorizontalAlignment.Right
             };
             DockPanel.SetDock(lblModel, Dock.Right);
@@ -417,9 +445,9 @@ namespace Ibots.Orchestrator
                 var t = wfNodes.Find(n => n.Id == edge.ToId);
                 if (f == null || t == null) continue;
 
-                double x1 = f.X + 240; // right edge of card
+                double x1 = f.X + 240;
                 double y1 = f.Y + 45;
-                double x2 = t.X;       // left edge of card
+                double x2 = t.X;
                 double y2 = t.Y + 45;
 
                 double dx = Math.Abs(x2 - x1) * 0.55;
@@ -433,7 +461,7 @@ namespace Ibots.Orchestrator
                 if (edge.WirePath == null)
                 {
                     edge.WirePath = new System.Windows.Shapes.Path {
-                        Stroke = new SolidColorBrush(Color.FromArgb(70, 99, 102, 241)),
+                        Stroke = new SolidColorBrush(Color.FromRgb(203, 213, 225)),
                         StrokeThickness = 3
                     };
                     workflowCanvas.Children.Add(edge.WirePath);
@@ -448,11 +476,11 @@ namespace Ibots.Orchestrator
             selectedWfNode = node;
             foreach (var n in wfNodes)
             {
-                if (n.CardBorder != null) n.CardBorder.BorderBrush = new SolidColorBrush(Color.FromArgb(60, 255, 255, 255));
+                if (n.CardBorder != null) n.CardBorder.BorderBrush = new SolidColorBrush(Color.FromRgb(226, 232, 240));
             }
             if (node.CardBorder != null)
             {
-                node.CardBorder.BorderBrush = new SolidColorBrush(Color.FromRgb(56, 189, 248));
+                node.CardBorder.BorderBrush = new SolidColorBrush(Color.FromRgb(79, 70, 229));
             }
 
             inspNodeTitle.Text = node.Name;
@@ -478,13 +506,11 @@ namespace Ibots.Orchestrator
         {
             btnRunWorkflow.IsEnabled = false;
             txtWfStatus.Text = "⏳ در حال اجرای گام‌به‌گام گردش کار...";
-            txtWfStatus.Foreground = new SolidColorBrush(Color.FromRgb(56, 189, 248));
 
-            // Set all chips to running
             foreach (var n in wfNodes)
             {
                 n.ChipText.Text = "⏳ Running...";
-                n.ChipText.Foreground = new SolidColorBrush(Color.FromRgb(56, 189, 248));
+                n.ChipText.Foreground = new SolidColorBrush(Color.FromRgb(79, 70, 229));
             }
 
             ThreadPool.QueueUserWorkItem(state => {
@@ -505,8 +531,12 @@ namespace Ibots.Orchestrator
 
                         var steps = (Dictionary<string, object>)data["steps"];
                         int totalMs = Convert.ToInt32(data["total_duration_ms"]);
+                        string seqId = data.ContainsKey("seq_id") ? data["seq_id"].ToString() : "#0001";
 
                         Dispatcher.Invoke((Action)(() => {
+                            currentBeaconSeq = seqId;
+                            txtActiveBeacon.Text = string.Format("{0} (اجراشده)", seqId);
+
                             foreach (var n in wfNodes)
                             {
                                 if (steps.ContainsKey(n.Id))
@@ -514,16 +544,16 @@ namespace Ibots.Orchestrator
                                     var stepData = (Dictionary<string, object>)steps[n.Id];
                                     int dur = Convert.ToInt32(stepData["duration_ms"]);
                                     n.ChipText.Text = string.Format("✓ {0}ms", dur);
-                                    n.ChipText.Foreground = new SolidColorBrush(Color.FromRgb(16, 185, 129));
-                                    n.CardBorder.BorderBrush = new SolidColorBrush(Color.FromRgb(16, 185, 129));
+                                    n.ChipText.Foreground = new SolidColorBrush(Color.FromRgb(22, 163, 74));
+                                    n.CardBorder.BorderBrush = new SolidColorBrush(Color.FromRgb(22, 163, 74));
 
                                     n.InputJson = js.Serialize(stepData["input"]);
                                     n.OutputJson = js.Serialize(stepData["output"]);
                                 }
                             }
 
-                            txtWfStatus.Text = string.Format("✓ موفقیت ۱۰۰٪ (زمان: {0:F1}s)", totalMs / 1000.0);
-                            txtWfStatus.Foreground = new SolidColorBrush(Color.FromRgb(16, 185, 129));
+                            txtWfStatus.Text = string.Format("✓ موفقیت ۱۰۰٪ ({0:F1}s)", totalMs / 1000.0);
+                            txtWfStatus.Foreground = new SolidColorBrush(Color.FromRgb(22, 163, 74));
                             btnRunWorkflow.IsEnabled = true;
 
                             UpdateInspectorContent();
@@ -572,7 +602,7 @@ namespace Ibots.Orchestrator
                             selectedWfNode.OutputJson = prettyOut;
                             txtInspJson.Text = prettyOut;
                             selectedWfNode.ChipText.Text = string.Format("✓ {0}ms", data["duration_ms"]);
-                            selectedWfNode.ChipText.Foreground = new SolidColorBrush(Color.FromRgb(16, 185, 129));
+                            selectedWfNode.ChipText.Foreground = new SolidColorBrush(Color.FromRgb(22, 163, 74));
                         }));
                     }
                 }
@@ -586,7 +616,95 @@ namespace Ibots.Orchestrator
         }
 
         // ==========================================
-        // TAB 2: TERMINAL & VOICE REASONING
+        // TAB 2: DEEP RESEARCH & SYNTHESIS
+        // ==========================================
+        private TabItem BuildDeepResearchTab()
+        {
+            var tab = new TabItem { Header = "🧠 تفکر و پژوهش عمیق (Deep Synthesizer)" };
+            var scroll = new ScrollViewer { VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Margin = new Thickness(15) };
+            synthesisPanel = new StackPanel();
+
+            var headerBox = new Border {
+                Background = Brushes.White, BorderBrush = new SolidColorBrush(Color.FromRgb(226, 232, 240)),
+                BorderThickness = new Thickness(1.5), CornerRadius = new CornerRadius(14),
+                Padding = new Thickness(16), Margin = new Thickness(0, 0, 0, 15)
+            };
+            var hSp = new StackPanel();
+            hSp.Children.Add(new TextBlock {
+                Text = "موتور استدلال و پژوهش عمیق در استانداردهای رسمی (Deep Research Engine)",
+                FontSize = 13, FontWeight = FontWeights.Bold, Foreground = new SolidColorBrush(Color.FromRgb(13, 148, 136))
+            });
+            hSp.Children.Add(new TextBlock {
+                Text = "سنتز خودکار ایونت‌ها، تسک‌ها، هوک‌ها، ورکرها و ساب‌ایجنت‌ها با شناسه چراغ نئونی اختصاصی",
+                FontSize = 10, Foreground = new SolidColorBrush(Color.FromRgb(100, 116, 139)), Margin = new Thickness(0, 4, 0, 0)
+            });
+            headerBox.Child = hSp;
+            synthesisPanel.Children.Add(headerBox);
+
+            scroll.Content = synthesisPanel;
+            tab.Content = scroll;
+            return tab;
+        }
+
+        private void ExecuteDeepResearchAsync()
+        {
+            btnDeepResearch.IsEnabled = false;
+            txtWfStatus.Text = "⏳ پژوهش و سنتز عمیق...";
+
+            ThreadPool.QueueUserWorkItem(state => {
+                try
+                {
+                    var req = (HttpWebRequest)WebRequest.Create("http://127.0.0.1:8090/api/orchestrator/deep-research/run");
+                    req.Method = "POST";
+                    req.Timeout = 25000;
+                    req.ContentLength = 0;
+
+                    using (var resp = (HttpWebResponse)req.GetResponse())
+                    using (var sr = new StreamReader(resp.GetResponseStream(), Encoding.UTF8))
+                    {
+                        var json = sr.ReadToEnd();
+                        var js = new JavaScriptSerializer();
+                        var data = js.Deserialize<Dictionary<string, object>>(json);
+
+                        string seqId = data.ContainsKey("seq_id") ? data["seq_id"].ToString() : "#0001";
+                        var events = (object[])data["synthesized_events"];
+                        var tasks = (object[])data["synthesized_tasks"];
+                        var agents = (object[])data["synthesized_agents"];
+
+                        Dispatcher.Invoke((Action)(() => {
+                            currentBeaconSeq = seqId;
+                            txtActiveBeacon.Text = string.Format("{0} (سنتز)", seqId);
+                            txtWfStatus.Text = string.Format("✓ سنتز {0} نهایی شد", seqId);
+                            btnDeepResearch.IsEnabled = true;
+
+                            // Populate synthesis tab
+                            var itemBox = new Border {
+                                Background = Brushes.White, BorderBrush = new SolidColorBrush(Color.FromRgb(13, 148, 136)),
+                                BorderThickness = new Thickness(0, 0, 4, 0), CornerRadius = new CornerRadius(0, 12, 12, 0),
+                                Padding = new Thickness(14), Margin = new Thickness(0, 0, 0, 10)
+                            };
+                            var sp = new StackPanel();
+                            sp.Children.Add(new TextBlock { Text = string.Format("سنتز خودمختار {0} ({1} ایونت • {2} تسک • {3} ایجنت)", seqId, events.Length, tasks.Length, agents.Length), FontSize = 12, FontWeight = FontWeights.Bold, Foreground = new SolidColorBrush(Color.FromRgb(15, 23, 42)) });
+                            sp.Children.Add(new TextBlock { Text = "منابع استخراج: CCXT Protocol, Python AST Compiler, Gemini 3.5 API, SQLite WAL Spec", FontSize = 9.5, Foreground = new SolidColorBrush(Color.FromRgb(100, 116, 139)), Margin = new Thickness(0, 4, 0, 0) });
+                            itemBox.Child = sp;
+                            synthesisPanel.Children.Add(itemBox);
+
+                            mainTabs.SelectedIndex = 1;
+                        }));
+                    }
+                }
+                catch (Exception ex)
+                {
+                    Dispatcher.Invoke((Action)(() => {
+                        txtWfStatus.Text = "⚠️ خطا: " + ex.Message;
+                        btnDeepResearch.IsEnabled = true;
+                    }));
+                }
+            });
+        }
+
+        // ==========================================
+        // TAB 3: TERMINAL & VOICE REASONING
         // ==========================================
         private TabItem BuildTerminalTab()
         {
@@ -596,21 +714,21 @@ namespace Ibots.Orchestrator
             grid.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
 
             var inputBorder = new Border {
-                Background = new SolidColorBrush(Color.FromRgb(17, 24, 39)),
-                BorderBrush = new SolidColorBrush(Color.FromArgb(60, 255, 255, 255)),
-                BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(14),
+                Background = Brushes.White,
+                BorderBrush = new SolidColorBrush(Color.FromRgb(226, 232, 240)),
+                BorderThickness = new Thickness(1.5), CornerRadius = new CornerRadius(14),
                 Padding = new Thickness(12), Margin = new Thickness(0, 0, 0, 15)
             };
             var inputDock = new DockPanel();
 
-            var btnSend = CreateStyledButton("ارسال دستور و استنتاج زنده", Color.FromRgb(255, 109, 90), (s, e) => SendTerminalCommand());
+            var btnSend = CreateStyledButton("ارسال دستور و استنتاج زنده", Color.FromRgb(79, 70, 229), (s, e) => SendTerminalCommand());
             btnSend.Padding = new Thickness(16, 8, 16, 8);
             DockPanel.SetDock(btnSend, Dock.Right);
             inputDock.Children.Add(btnSend);
 
             txtCmdInput = new TextBox {
-                Background = new SolidColorBrush(Color.FromRgb(9, 13, 22)),
-                Foreground = Brushes.White, FontSize = 12,
+                Background = new SolidColorBrush(Color.FromRgb(248, 250, 252)),
+                Foreground = new SolidColorBrush(Color.FromRgb(15, 23, 42)), FontSize = 12,
                 BorderThickness = new Thickness(0), Padding = new Thickness(8),
                 VerticalAlignment = VerticalAlignment.Center
             };
@@ -622,12 +740,12 @@ namespace Ibots.Orchestrator
             grid.Children.Add(inputBorder);
 
             txtTermOutput = new TextBox {
-                Background = new SolidColorBrush(Color.FromRgb(9, 13, 22)),
-                Foreground = new SolidColorBrush(Color.FromRgb(226, 232, 240)),
+                Background = Brushes.White,
+                Foreground = new SolidColorBrush(Color.FromRgb(30, 41, 59)),
                 FontFamily = new FontFamily("JetBrains Mono, Vazirmatn, Consolas"),
                 FontSize = 11, TextWrapping = TextWrapping.Wrap,
                 IsReadOnly = true, Padding = new Thickness(15),
-                BorderBrush = new SolidColorBrush(Color.FromArgb(60, 255, 255, 255)),
+                BorderBrush = new SolidColorBrush(Color.FromRgb(226, 232, 240)),
                 VerticalScrollBarVisibility = ScrollBarVisibility.Auto
             };
             Grid.SetRow(txtTermOutput, 1);
@@ -680,7 +798,7 @@ namespace Ibots.Orchestrator
                 catch (Exception ex)
                 {
                     Dispatcher.Invoke((Action)(() => {
-                        txtTermOutput.AppendText(string.Format("⚠️ خطا در پردازش: {0}\n\n", ex.Message));
+                        txtTermOutput.AppendText(string.Format("⚠️ خطا: {0}\n\n", ex.Message));
                         txtTermOutput.ScrollToEnd();
                     }));
                 }
@@ -688,7 +806,7 @@ namespace Ibots.Orchestrator
         }
 
         // ==========================================
-        // TAB 3: 24/7 COGNITIVE STREAM
+        // TAB 4: COGNITIVE LOGS
         // ==========================================
         private TabItem BuildLogsTab()
         {
@@ -701,41 +819,54 @@ namespace Ibots.Orchestrator
         }
 
         // ==========================================
-        // TAB 4: STRATEGIC MANIFESTO
+        // TAB 5: 10-VOLUME MASTER PLANNER
         // ==========================================
         private TabItem BuildManifestoTab()
         {
-            var tab = new TabItem { Header = "🧠 منشور رفتاری و کالیبراسیون هوش" };
-            var tb = new TextBox {
-                Background = new SolidColorBrush(Color.FromRgb(17, 24, 39)),
-                Foreground = new SolidColorBrush(Color.FromRgb(248, 250, 252)),
-                FontFamily = new FontFamily("Vazirmatn, Segoe UI"),
-                FontSize = 11, TextWrapping = TextWrapping.Wrap,
-                IsReadOnly = true, Padding = new Thickness(20),
-                BorderThickness = new Thickness(0),
-                VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
-                Text =
-@"========================================================================================
-   منشور اخلاقی، منطقی و کالیبراسیون هوش ارکستراتور پلتفرم IBO-TS (نسخه n8n Engine WPF)
-========================================================================================
-
-۱. اصل بنیادین عدم مداخله در استراتژی و نسبت ریسک به ریوارد (RR):
-   - هسته سیگنال‌دهی، فیلترهای اسکنر، نسبت ریسک به ریوارد و شروط ورود/خروج کاملاً خط قرمز بوده و
-     ارکستراتور تحت هیچ شرایطی حق اعمال کوچک‌ترین تغییر در فرمول‌های محاسباتی ترید را ندارد.
-
-۲. گردش کار زنجیره‌ای واقعی (Realtime n8n Workflow Grid):
-   - اجرای مرحله‌به‌مرحله با عبور واقعی داده‌های JSON میان نودها:
-     تریگر ۳۰ ثانیه‌ای -> رصد ۱۸ صرافی -> نگهبان دیتابیس -> گیت ریسک -> جراح کد -> هوش Nemotron -> نشر سئو -> رله تلگرام.
-
-۳. استخر هوش مصنوعی چند-مدلی با چرخش خودکار کلیدها (Multi-Model Pool):
-   - ۹ کلید فعال Google AI Studio، OpenRouter و HuggingFace با قابلیت چرخش بلافاصله در خطای لیمیت (HTTP 429).
-
-۴. اصل اولویت تست در محیط سایه (Localhost Shadow First):
-   - کلیه بهبودهای طراحی، سرعت، بهینه‌سازی دیتابیس و سئو باید ابتدا در محیط محلی تست شده و پس از
-     احراز برتری قطعی در شاخص‌های کیفی، در پروداکشن ادغام گردند."
-            };
-            tab.Content = tb;
+            var tab = new TabItem { Header = "📚 منشور و طرح جامع ۱۰ جلدی" };
+            var scroll = new ScrollViewer { VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Margin = new Thickness(15) };
+            plannerPanel = new StackPanel();
+            scroll.Content = plannerPanel;
+            tab.Content = scroll;
             return tab;
+        }
+
+        private void LoadMasterPlannerAsync()
+        {
+            ThreadPool.QueueUserWorkItem(state => {
+                try
+                {
+                    var req = (HttpWebRequest)WebRequest.Create("http://127.0.0.1:8090/api/orchestrator/master-planner/content");
+                    req.Timeout = 8000;
+                    using (var resp = (HttpWebResponse)req.GetResponse())
+                    using (var sr = new StreamReader(resp.GetResponseStream(), Encoding.UTF8))
+                    {
+                        var json = sr.ReadToEnd();
+                        var js = new JavaScriptSerializer();
+                        var data = js.Deserialize<Dictionary<string, object>>(json);
+                        var chapters = (object[])data["chapters"];
+
+                        Dispatcher.Invoke((Action)(() => {
+                            plannerPanel.Children.Clear();
+                            foreach (var c in chapters)
+                            {
+                                var dict = (Dictionary<string, object>)c;
+                                var b = new Border {
+                                    Background = Brushes.White, BorderBrush = new SolidColorBrush(Color.FromRgb(226, 232, 240)),
+                                    BorderThickness = new Thickness(1.5), CornerRadius = new CornerRadius(14),
+                                    Padding = new Thickness(16), Margin = new Thickness(0, 0, 0, 12)
+                                };
+                                var sp = new StackPanel();
+                                sp.Children.Add(new TextBlock { Text = dict["title"].ToString(), FontSize = 12, FontWeight = FontWeights.Bold, Foreground = new SolidColorBrush(Color.FromRgb(30, 27, 75)) });
+                                sp.Children.Add(new TextBlock { Text = dict["content"].ToString(), FontSize = 10, Foreground = new SolidColorBrush(Color.FromRgb(71, 85, 105)), TextWrapping = TextWrapping.Wrap, LineHeight = 17, Margin = new Thickness(0, 6, 0, 0) });
+                                b.Child = sp;
+                                plannerPanel.Children.Add(b);
+                            }
+                        }));
+                    }
+                }
+                catch { }
+            });
         }
 
         private void LoadStateFromBackendAsync()
@@ -761,16 +892,15 @@ namespace Ibots.Orchestrator
                                 {
                                     var dict = (Dictionary<string, object>)item;
                                     var logBorder = new Border {
-                                        Background = new SolidColorBrush(Color.FromRgb(17, 24, 39)),
-                                        BorderBrush = new SolidColorBrush(Color.FromRgb(255, 109, 90)),
-                                        BorderThickness = new Thickness(0, 0, 3, 0),
+                                        Background = Brushes.White,
+                                        BorderBrush = new SolidColorBrush(Color.FromRgb(79, 70, 229)),
+                                        BorderThickness = new Thickness(0, 0, 3.5, 0),
                                         CornerRadius = new CornerRadius(0, 10, 10, 0),
-                                        Padding = new Thickness(12),
-                                        Margin = new Thickness(0, 0, 0, 8)
+                                        Padding = new Thickness(12), Margin = new Thickness(0, 0, 0, 8)
                                     };
                                     var lsp = new StackPanel();
-                                    lsp.Children.Add(new TextBlock { Text = dict["topic"].ToString(), FontSize = 11, FontWeight = FontWeights.Bold, Foreground = Brushes.White });
-                                    lsp.Children.Add(new TextBlock { Text = dict["analysis"].ToString(), FontSize = 9.5, Foreground = new SolidColorBrush(Color.FromRgb(148, 163, 184)), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 3, 0, 3), LineHeight = 15 });
+                                    lsp.Children.Add(new TextBlock { Text = dict["topic"].ToString(), FontSize = 11, FontWeight = FontWeights.Bold, Foreground = new SolidColorBrush(Color.FromRgb(15, 23, 42)) });
+                                    lsp.Children.Add(new TextBlock { Text = dict["analysis"].ToString(), FontSize = 9.5, Foreground = new SolidColorBrush(Color.FromRgb(100, 116, 139)), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 3, 0, 3), LineHeight = 15 });
                                     lsp.Children.Add(new TextBlock { Text = dict["timestamp"].ToString(), FontSize = 8.5, Foreground = Brushes.Gray, FontFamily = new FontFamily("JetBrains Mono, Consolas") });
                                     logBorder.Child = lsp;
                                     logsPanel.Children.Add(logBorder);

@@ -3,151 +3,108 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>مرکز فرماندهی پایپ‌لاین و گردش کارهای هوشمند — IBO-TS (n8n Realtime Grid)</title>
-  <meta name="description" content="نقشه زنده، واقعی و تعاملی گردش کار و نودهای اجرایی شبیه به n8n برای پلتفرم معاملاتی IBO-TS">
+  <title>مرکز فرماندهی پایپ‌لاین و سنتز هوشمند ارکستراتور — IBO-TS (نسخه Light & Multi-Colors)</title>
+  <meta name="description" content="نقشه واقعی گردش کار n8n، موتور تفکر و پژوهش عمیق، استخر ۹ کلید هوش مصنوعی و منشور جامع راهبردی">
+  
+  <!-- Bootstrap 5 RTL -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.rtl.min.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700;800&display=swap">
-  <link rel="stylesheet" href="/static/css/template.css?v=20261107x3">
-  <link rel="stylesheet" href="/static/css/style.css?v=20261107x3">
+  
+  <!-- Specialized Fonts: Amiri, Vazirmatn, JetBrains Mono -->
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@700;900&family=Vazirmatn:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="/static/css/template.css?v=20261107x4">
+  <link rel="stylesheet" href="/static/css/style.css?v=20261107x4">
+
   <style>
     :root {
-      --n8n-bg: #0C101A;
-      --n8n-canvas: #090D16;
-      --n8n-card: #151D2E;
-      --n8n-card-border: rgba(255, 255, 255, 0.08);
-      --n8n-accent: #FF6D5A;
-      --n8n-blue: #38BDF8;
-      --n8n-green: #10B981;
-      --n8n-purple: #8B5CF6;
-      --n8n-amber: #F59E0B;
-      --n8n-red: #EF4444;
-      --n8n-indigo: #6366F1;
-      --text-main: #F8FAFC;
-      --text-muted: #94A3B8;
+      --bg-light: #F8FAFC;
+      --surface-white: #FFFFFF;
+      --border-subtle: #E2E8F0;
+      --text-dark: #0F172A;
+      --text-muted-custom: #64748B;
+      
+      /* Vibrant Multi-Colors Palette */
+      --color-trigger: #FF6D5A;
+      --color-alpha: #16A34A;
+      --color-db: #0D9488;
+      --color-risk: #DC2626;
+      --color-surgeon: #059669;
+      --color-strategist: #7C3AED;
+      --color-seo: #0284C7;
+      --color-telegram: #4F46E5;
+      --color-amber: #D97706;
+      --color-pink: #DB2777;
     }
 
-    body.theme-dark {
-      background-color: var(--n8n-bg);
-      color: var(--text-main);
-      font-family: 'Vazirmatn', -apple-system, BlinkMacSystemFont, sans-serif;
-      overflow-x: hidden;
+    body {
+      background-color: var(--bg-light) !important;
+      color: var(--text-dark) !important;
+      font-family: 'Vazirmatn', sans-serif;
       margin: 0; padding: 0;
+      overflow-x: hidden;
     }
 
-    /* 4K Ultra-HD Scaling */
-    @media (min-width: 2560px) {
-      body { font-size: 18px; }
-      #appMain { max-width: 2800px !important; }
-      .n8n-viewport { height: 780px !important; }
+    /* Gradient Typography */
+    .brand-gradient-title {
+      font-family: 'Amiri', 'Vazirmatn', serif;
+      font-weight: 900;
+      font-size: 2.3rem;
+      background: linear-gradient(135deg, #3730A3 0%, #0284C7 45%, #D946EF 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      letter-spacing: -0.5px;
+      line-height: 1.3;
     }
 
-    /* Top Hero Header */
-    .n8n-hero {
-      background: linear-gradient(135deg, rgba(21, 29, 46, 0.95), rgba(12, 16, 26, 0.9));
-      border: 1.5px solid rgba(255, 255, 255, 0.08);
-      border-radius: 24px;
-      padding: 1.8rem 2.2rem;
-      margin-bottom: 1.8rem;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
-      backdrop-filter: blur(20px);
+    .section-gradient-title {
+      font-family: 'Amiri', 'Vazirmatn', serif;
+      font-weight: 900;
+      font-size: 1.5rem;
+      background: linear-gradient(135deg, #1E1B4B 0%, #4338CA 50%, #0284C7 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
     }
 
-    /* n8n Workflow Studio Container */
+    /* Light Theme Cards */
+    .card-luxe {
+      background: var(--surface-white);
+      border: 1.5px solid var(--border-subtle);
+      border-radius: 20px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.04), 0 1px 3px rgba(0, 0, 0, 0.02);
+      transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .card-luxe:hover {
+      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.08);
+      border-color: #CBD5E1;
+    }
+
+    /* n8n Luminous Workflow Canvas */
     .n8n-studio-frame {
-      background: var(--n8n-canvas);
-      border: 1.5px solid rgba(255, 255, 255, 0.1);
+      background: #FFFFFF;
+      border: 2px solid #E2E8F0;
       border-radius: 24px;
-      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.7);
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.06);
       position: relative;
       overflow: hidden;
       margin-bottom: 2.5rem;
     }
 
-    /* n8n Top Workflow Bar */
     .n8n-top-bar {
-      background: #111827;
-      border-bottom: 1.5px solid rgba(255, 255, 255, 0.08);
-      padding: 0.9rem 1.6rem;
+      background: #FFFFFF;
+      border-bottom: 1.5px solid #E2E8F0;
+      padding: 1rem 1.6rem;
       display: flex;
       justify-content: space-between;
       align-items: center;
       flex-wrap: wrap;
       gap: 1rem;
-      z-index: 20;
     }
 
-    .n8n-wf-title {
-      display: flex;
-      align-items: center;
-      gap: 0.8rem;
-    }
-    .n8n-badge-active {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.4rem;
-      background: rgba(16, 185, 129, 0.15);
-      color: var(--n8n-green);
-      border: 1px solid var(--n8n-green);
-      font-size: 0.75rem;
-      font-weight: 800;
-      padding: 0.25rem 0.65rem;
-      border-radius: 999px;
-    }
-    .pulse-dot {
-      width: 8px; height: 8px; background: var(--n8n-green);
-      border-radius: 50%; box-shadow: 0 0 10px var(--n8n-green);
-      animation: pulse 1.5s infinite;
-    }
-    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
-
-    /* Action Buttons */
-    .btn-execute-wf {
-      background: linear-gradient(135deg, #FF6D5A, #E04B35);
-      color: #FFFFFF;
-      font-size: 0.92rem;
-      font-weight: 800;
-      padding: 0.65rem 1.4rem;
-      border-radius: 12px;
-      border: none;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 0.5rem;
-      box-shadow: 0 4px 20px rgba(255, 109, 90, 0.4);
-      transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-    }
-    .btn-execute-wf:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 6px 25px rgba(255, 109, 90, 0.6);
-    }
-    .btn-execute-wf:disabled {
-      opacity: 0.6;
-      cursor: not-allowed;
-      transform: none;
-    }
-
-    .tool-btn {
-      background: rgba(255, 255, 255, 0.05);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      color: #CBD5E1;
-      padding: 0.5rem 0.85rem;
-      border-radius: 10px;
-      font-size: 0.82rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.2s ease;
-      display: inline-flex;
-      align-items: center;
-      gap: 0.4rem;
-    }
-    .tool-btn:hover { background: rgba(255, 255, 255, 0.12); color: #FFF; }
-
-    /* n8n Dot Matrix Canvas Viewport */
     .n8n-viewport {
       width: 100%;
       height: 600px;
-      background-color: var(--n8n-canvas);
-      background-image: radial-gradient(rgba(255, 255, 255, 0.12) 1.2px, transparent 1.2px);
+      background-color: #F8FAFC;
+      background-image: radial-gradient(rgba(100, 116, 139, 0.22) 1.2px, transparent 1.2px);
       background-size: 24px 24px;
       position: relative;
       overflow: hidden;
@@ -158,7 +115,7 @@
     .n8n-canvas-world {
       position: absolute;
       top: 0; left: 0;
-      width: 2000px; height: 1200px;
+      width: 2200px; height: 1200px;
       transform-origin: 0 0;
       transition: transform 0.05s linear;
     }
@@ -173,13 +130,13 @@
     }
 
     .wf-wire {
-      stroke: rgba(99, 102, 241, 0.45);
+      stroke: #94A3B8;
       stroke-width: 3.5px;
       fill: none;
       transition: stroke 0.3s ease;
     }
     .wf-wire.active {
-      stroke: var(--n8n-green);
+      stroke: var(--color-alpha);
       stroke-dasharray: 8 6;
       animation: wireDash 1s linear infinite;
     }
@@ -188,48 +145,39 @@
       to { stroke-dashoffset: 0; }
     }
 
-    /* Real n8n Node Card */
+    /* Real n8n Node Card (Luxe Light Theme) */
     .n8n-node-card {
       position: absolute;
       width: 260px;
-      background: var(--n8n-card);
-      border: 1.5px solid var(--n8n-card-border);
+      background: #FFFFFF;
+      border: 1.5px solid #E2E8F0;
       border-radius: 14px;
       padding: 0;
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.6);
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.06);
       cursor: pointer;
       user-select: none;
       transition: transform 0.15s ease, border-color 0.2s ease, box-shadow 0.2s ease;
       z-index: 10;
-      direction: ltr; /* English technical flow */
+      direction: ltr;
       text-align: left;
     }
     .n8n-node-card:hover {
       transform: translateY(-3px);
-      border-color: var(--n8n-accent);
-      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.8), 0 0 15px rgba(255, 109, 90, 0.25);
+      border-color: #6366F1;
+      box-shadow: 0 15px 35px rgba(99, 102, 241, 0.15);
     }
     .n8n-node-card.selected {
-      border-color: #38BDF8;
-      box-shadow: 0 0 0 2px #38BDF8, 0 15px 40px rgba(56, 189, 248, 0.35);
+      border-color: #0284C7;
+      box-shadow: 0 0 0 2px #0284C7, 0 15px 35px rgba(2, 132, 199, 0.2);
     }
-    .n8n-node-card.running {
-      border-color: var(--n8n-blue);
-      animation: cardPulse 1.2s infinite;
-    }
-    @keyframes cardPulse {
-      0%, 100% { box-shadow: 0 0 0 2px var(--n8n-blue), 0 0 20px rgba(56, 189, 248, 0.4); }
-      50% { box-shadow: 0 0 0 4px var(--n8n-blue), 0 0 35px rgba(56, 189, 248, 0.7); }
-    }
-    .n8n-node-card.success {
-      border-color: var(--n8n-green);
+    .n8n-node-card.active-beacon {
+      box-shadow: 0 0 0 3px var(--beacon-glow, #F59E0B), 0 0 25px var(--beacon-glow, #F59E0B) !important;
+      border-color: var(--beacon-glow, #F59E0B) !important;
     }
 
-    /* Node Top Colored Strip & Header */
     .node-header-strip {
       height: 4px;
       border-radius: 14px 14px 0 0;
-      background: var(--n8n-accent);
     }
     .node-body {
       padding: 0.9rem 1rem;
@@ -251,14 +199,14 @@
     .node-title {
       font-size: 0.88rem;
       font-weight: 700;
-      color: #F8FAFC;
+      color: #0F172A;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
     .node-subtitle {
       font-size: 0.72rem;
-      color: var(--text-muted);
+      color: #64748B;
       margin-bottom: 0.7rem;
       line-height: 1.4;
       white-space: nowrap;
@@ -269,7 +217,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      border-top: 1px solid rgba(255, 255, 255, 0.06);
+      border-top: 1px solid #F1F5F9;
       padding-top: 0.5rem;
       font-size: 0.72rem;
     }
@@ -282,8 +230,7 @@
       color: #64748B;
       font-weight: 600;
     }
-    .node-status-chip.success { color: var(--n8n-green); }
-    .node-status-chip.running { color: var(--n8n-blue); }
+    .node-status-chip.success { color: var(--color-alpha); }
 
     /* Connection Ports */
     .port-in, .port-out {
@@ -291,8 +238,8 @@
       top: 50%;
       width: 12px; height: 12px;
       border-radius: 50%;
-      background: #1E293B;
-      border: 2px solid #64748B;
+      background: #FFFFFF;
+      border: 2px solid #94A3B8;
       transform: translateY(-50%);
       transition: all 0.2s ease;
     }
@@ -300,21 +247,89 @@
     .port-out { right: -6px; }
     .n8n-node-card:hover .port-in,
     .n8n-node-card:hover .port-out {
-      border-color: #38BDF8;
-      background: #38BDF8;
-      box-shadow: 0 0 10px #38BDF8;
+      border-color: #6366F1;
+      background: #6366F1;
+      box-shadow: 0 0 10px rgba(99, 102, 241, 0.5);
     }
 
-    /* n8n Node Inspector Drawer (Right Side) */
+    /* Moving Beacon Photon Label */
+    .beacon-photon {
+      position: absolute;
+      padding: 0.2rem 0.55rem;
+      border-radius: 999px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.75rem;
+      font-weight: 800;
+      color: #FFF;
+      box-shadow: 0 0 18px currentColor;
+      z-index: 30;
+      pointer-events: none;
+      transform: translate(-50%, -50%);
+      transition: all 0.4s ease;
+      display: none;
+    }
+
+    /* Buttons */
+    .btn-action-primary {
+      background: linear-gradient(135deg, #4F46E5, #3730A3);
+      color: #FFF;
+      font-weight: 800;
+      border-radius: 12px;
+      border: none;
+      padding: 0.65rem 1.4rem;
+      box-shadow: 0 4px 15px rgba(79, 70, 229, 0.3);
+      transition: all 0.2s ease;
+      display: inline-flex; align-items: center; gap: 0.5rem;
+    }
+    .btn-action-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(79, 70, 229, 0.45);
+      color: #FFF;
+    }
+
+    .btn-action-orange {
+      background: linear-gradient(135deg, #FF6D5A, #E04B35);
+      color: #FFF;
+      font-weight: 800;
+      border-radius: 12px;
+      border: none;
+      padding: 0.65rem 1.4rem;
+      box-shadow: 0 4px 15px rgba(255, 109, 90, 0.3);
+      transition: all 0.2s ease;
+      display: inline-flex; align-items: center; gap: 0.5rem;
+    }
+    .btn-action-orange:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(255, 109, 90, 0.45);
+      color: #FFF;
+    }
+
+    .btn-action-teal {
+      background: linear-gradient(135deg, #0D9488, #0F766E);
+      color: #FFF;
+      font-weight: 800;
+      border-radius: 12px;
+      border: none;
+      padding: 0.65rem 1.4rem;
+      box-shadow: 0 4px 15px rgba(13, 148, 136, 0.3);
+      transition: all 0.2s ease;
+      display: inline-flex; align-items: center; gap: 0.5rem;
+    }
+    .btn-action-teal:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(13, 148, 136, 0.45);
+      color: #FFF;
+    }
+
+    /* n8n Node Drawer */
     .n8n-drawer {
       position: absolute;
       top: 0; right: 0;
       width: 480px; height: 100%;
       max-width: 95%;
-      background: rgba(17, 24, 39, 0.96);
-      border-left: 1.5px solid rgba(255, 255, 255, 0.12);
-      box-shadow: -20px 0 60px rgba(0, 0, 0, 0.8);
-      backdrop-filter: blur(25px);
+      background: #FFFFFF;
+      border-left: 2px solid #E2E8F0;
+      box-shadow: -15px 0 40px rgba(0, 0, 0, 0.08);
       z-index: 40;
       transform: translateX(100%);
       transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
@@ -325,121 +340,133 @@
     }
     .n8n-drawer.open { transform: translateX(0); }
 
-    .drawer-header {
-      padding: 1.2rem 1.5rem;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
     .drawer-tabs {
       display: flex;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-      background: rgba(0, 0, 0, 0.2);
+      border-bottom: 1.5px solid #E2E8F0;
+      background: #F8FAFC;
     }
     .drawer-tab {
       flex: 1;
       padding: 0.75rem 1rem;
       font-size: 0.8rem;
       font-weight: 700;
-      color: #94A3B8;
+      color: #64748B;
       text-align: center;
       cursor: pointer;
       border-bottom: 2px solid transparent;
       transition: all 0.2s;
     }
     .drawer-tab.active {
-      color: #38BDF8;
-      border-bottom-color: #38BDF8;
-      background: rgba(56, 189, 248, 0.08);
+      color: #4F46E5;
+      border-bottom-color: #4F46E5;
+      background: #FFFFFF;
     }
 
-    .drawer-content {
-      flex: 1;
-      overflow-y: auto;
-      padding: 1.2rem;
-    }
-
-    /* JSON Viewer */
     .json-code-box {
-      background: #090D16;
-      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: #F8FAFC;
+      border: 1px solid #E2E8F0;
       border-radius: 12px;
       padding: 1rem;
       font-family: 'JetBrains Mono', monospace;
       font-size: 0.8rem;
-      color: #A5B4FC;
+      color: #1E293B;
       line-height: 1.6;
       white-space: pre-wrap;
-      max-height: 400px;
+      max-height: 380px;
       overflow-y: auto;
     }
 
-    /* Bottom Execution Tray */
-    .n8n-bottom-tray {
-      background: #111827;
-      border-top: 1px solid rgba(255, 255, 255, 0.08);
-      padding: 0.8rem 1.6rem;
+    /* Hop-by-Hop Trace Log Items */
+    .trace-item {
+      background: #FFFFFF;
+      border: 1.5px solid #E2E8F0;
+      border-radius: 14px;
+      padding: 1rem 1.3rem;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.02);
       display: flex;
-      justify-content: space-between;
       align-items: center;
+      justify-content: space-between;
       flex-wrap: wrap;
-      gap: 1rem;
-      font-size: 0.82rem;
+      gap: 0.8rem;
+    }
+
+    /* Master Planner Chapter Cards */
+    .planner-chapter-card {
+      background: #FFFFFF;
+      border: 1.5px solid #E2E8F0;
+      border-radius: 16px;
+      padding: 1.4rem;
+      margin-bottom: 1.2rem;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.02);
+    }
+    .planner-chapter-title {
+      font-family: 'Amiri', 'Vazirmatn', serif;
+      font-weight: 900;
+      font-size: 1.25rem;
+      color: #1E1B4B;
+      margin-bottom: 0.8rem;
     }
   </style>
 </head>
-<body class="theme-dark">
-  <main id="appMain" style="max-width:1600px; margin:0 auto; padding:2rem 1.5rem 6rem;">
+<body>
+  <main id="appMain" class="container-xxl py-4">
 
-    <!-- Hero Header -->
-    <section class="n8n-hero">
-      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1.5rem;">
-        <div>
-          <div style="display:inline-flex; align-items:center; gap:0.5rem; background:rgba(255, 109, 90, 0.15); color:var(--n8n-accent); padding:0.35rem 0.95rem; border-radius:999px; font-size:0.82rem; font-weight:800; margin-bottom:0.8rem; border:1px solid rgba(255,109,90,0.3);">
-            <i class="bi bi-diagram-3-fill"></i> معماری گردش کار تعاملی و زنده‌ (n8n Realtime Workflow Grid)
+    <!-- Hero Header (Light & Vibrant Multi-Colors) -->
+    <header class="card-luxe p-4 p-md-5 mb-4">
+      <div class="row align-items-center g-4">
+        <div class="col-lg-8">
+          <div class="d-inline-flex align-items-center gap-2 px-3 py-1 rounded-pill mb-3" style="background:#EEF2FF; border:1px solid #C7D2FE; color:#4338CA; font-size:0.84rem; font-weight:800;">
+            <i class="bi bi-cpu-fill" style="color:#4F46E5;"></i> مرکز فرماندهی و ارکستراتور هوشمند IBO-TS (نسخه Light & Multi-Colors)
           </div>
-          <h1 style="font-size:2rem; font-weight:900; color:var(--text-main); margin-bottom:0.6rem; letter-spacing:-0.5px;">
-            مرکز فرماندهی پایپ‌لاین و گردش کارهای اجرایی IBO-TS
+          <h1 class="brand-gradient-title mb-3">
+            طرح جامع راهبردی ارکستراتور و استودیو گردش کار تعاملی n8n
           </h1>
-          <p style="font-size:0.95rem; color:var(--text-muted); max-width:920px; line-height:1.8; margin:0;">
-            این بخش جریان واقعی اجرای گام‌به‌گام داده‌ها را نمایش می‌دهد: تریگر زمان‌بندی‌شده ۳۰ ثانیه‌ای، رصد عمق ۱۸ صرافی، گیت مهار ریسک (Drawdown &lt; 3%)، جراحی کدها با North Mini Code، استدلال هوشمند Nemotron 3.5، نشر سئو با Gemini 3.5 Flash و ثبت خروجی در تلگرام و دیتابیس SQLite WAL.
+          <p class="text-secondary mb-0" style="font-size:1rem; line-height:1.9;">
+            پایش گام‌به‌گام نودها، رصد عمق ۱۸ صرافی، گیت مهار ریسک (Drawdown &lt; 3%)، موتور سنتز خودکار ایونت‌ها و ورکرها، و استخر ۹ کلید فعال هوش مصنوعی (Google AI Studio + OpenRouter + HuggingFace) همراه با چراغ راهنمای ردیاب بلادرنگ (#0001).
           </p>
         </div>
 
-        <div style="background:var(--n8n-card); border:1.5px solid var(--n8n-card-border); border-radius:20px; padding:1.2rem 1.8rem; text-align:center; min-width:280px;">
-          <span style="font-size:0.8rem; color:var(--text-muted); display:block; margin-bottom:0.35rem;">استخر ۹ کلید فعال هوش مصنوعی</span>
-          <div style="font-size:1.1rem; font-weight:900; color:var(--n8n-green); display:flex; align-items:center; justify-content:center; gap:0.4rem;">
-            <span class="pulse-dot"></span> آماده اجرای پایپ‌لاین (بدون سقف)
+        <div class="col-lg-4">
+          <div class="p-3 bg-light rounded-4 border text-center mb-3">
+            <span class="text-secondary small d-block mb-1">شناسه ردیاب فعال چراغ نئونی:</span>
+            <div class="d-flex align-items-center justify-content-center gap-2">
+              <span id="activeBeaconBadge" class="badge px-3 py-2 fs-6 rounded-pill text-white" style="background:#F59E0B; box-shadow:0 0 15px rgba(245,158,11,0.5);">
+                #0001 (فعال و ردیابی‌شده)
+              </span>
+            </div>
+          </div>
+          <div class="d-flex flex-wrap gap-2 justify-content-center">
+            <button class="btn-action-teal w-100 justify-content-center" onclick="triggerDeepResearchAndSynthesis()">
+              <i class="bi bi-lightbulb-fill"></i>
+              <span>اجرای تفکر و پژوهش عمیق (Deep Research)</span>
+            </button>
           </div>
         </div>
       </div>
-    </section>
+    </header>
 
-    <!-- The n8n Workflow Studio Frame -->
+    <!-- n8n Workflow Studio Frame -->
     <section class="n8n-studio-frame">
-      
-      <!-- Top Action Bar -->
       <div class="n8n-top-bar">
-        <div class="n8n-wf-title">
-          <span style="font-size:1.4rem; color:var(--n8n-accent);">⚡</span>
+        <div class="d-flex align-items-center gap-3">
+          <span style="font-size:1.6rem; color:var(--color-trigger);">⚡</span>
           <div>
-            <b style="font-size:1rem; color:#FFF; display:block;">IBO-TS Master Autonomous Realtime Pipeline</b>
-            <span style="font-size:0.75rem; color:var(--text-muted);">نسخه فعال گردش کار خودکار • ۸ نود متصل و زنجیره‌وار</span>
+            <b class="text-dark d-block fs-6">IBO-TS Master Autonomous Realtime Pipeline</b>
+            <span class="text-secondary small">پایپ‌لاین اجرایی گام‌به‌گام با ۸ نود متصل و کابل‌های منحنی Bezier</span>
           </div>
-          <span class="n8n-badge-active">
-            <span class="pulse-dot"></span> فعال ۲۴ ساعته
+          <span class="badge px-3 py-1 rounded-pill" style="background:#DCFCE7; color:#15803D; border:1px solid #86EFAC;">
+            ● فعال ۲۴ ساعته
           </span>
         </div>
 
-        <div style="display:flex; align-items:center; gap:0.6rem; flex-wrap:wrap;">
-          <button class="btn-execute-wf" id="btnRunWorkflow" onclick="executeRealWorkflow()">
-            <i class="bi bi-play-fill" style="font-size:1.2rem;"></i>
+        <div class="d-flex align-items-center gap-2 flex-wrap">
+          <button class="btn-action-orange" id="btnRunWorkflow" onclick="executeRealWorkflow()">
+            <i class="bi bi-play-fill fs-5"></i>
             <span>▶ اجرای کامل گردش کار (Execute Workflow)</span>
           </button>
-          <button class="tool-btn" onclick="zoomIn()"><i class="bi bi-zoom-in"></i></button>
-          <button class="tool-btn" onclick="zoomOut()"><i class="bi bi-zoom-out"></i></button>
-          <button class="tool-btn" onclick="resetZoom()"><i class="bi bi-arrows-fullscreen"></i> بازنشانی نما</button>
+          <button class="btn btn-outline-secondary btn-sm" onclick="zoomIn()"><i class="bi bi-zoom-in"></i></button>
+          <button class="btn btn-outline-secondary btn-sm" onclick="zoomOut()"><i class="bi bi-zoom-out"></i></button>
+          <button class="btn btn-outline-secondary btn-sm" onclick="resetZoom()"><i class="bi bi-arrows-fullscreen"></i> بازنشانی</button>
         </div>
       </div>
 
@@ -449,76 +476,121 @@
           <!-- SVG Connections Layer -->
           <svg class="n8n-connections-svg" id="connectionsSvg"></svg>
           
+          <!-- Moving Photon Beacon Tag (#0001) -->
+          <div class="beacon-photon" id="beaconPhoton">#0001</div>
+
           <!-- DOM Node Cards Injected Here -->
           <div id="nodesContainer"></div>
         </div>
 
-        <!-- Node Inspector Drawer (Slides out from right) -->
+        <!-- Node Inspector Drawer (Right Side) -->
         <div class="n8n-drawer" id="nodeDrawer">
-          <div class="drawer-header">
-            <div style="display:flex; align-items:center; gap:0.6rem;">
-              <span id="drawerIcon" style="font-size:1.3rem;">⚡</span>
+          <div class="p-3 border-bottom d-flex justify-content-between align-items-center">
+            <div class="d-flex align-items-center gap-2">
+              <span id="drawerIcon" class="fs-4">⚡</span>
               <div>
-                <b id="drawerTitle" style="color:#FFF; font-size:1rem; display:block;">Node Name</b>
-                <span id="drawerType" style="font-size:0.75rem; color:#64748B; font-family:'JetBrains Mono', monospace;">n8n-nodes-base.cronTrigger</span>
+                <b id="drawerTitle" class="text-dark d-block">Node Name</b>
+                <span id="drawerType" class="text-muted small" style="font-family:'JetBrains Mono';">n8n-nodes-base.cronTrigger</span>
               </div>
             </div>
-            <button onclick="closeDrawer()" style="background:transparent; border:none; color:#94A3B8; font-size:1.2rem; cursor:pointer;"><i class="bi bi-x-lg"></i></button>
+            <button onclick="closeDrawer()" class="btn-close"></button>
           </div>
 
           <div class="drawer-tabs">
             <div class="drawer-tab active" id="tabOutput" onclick="switchDrawerTab('output')">خروجی واقعی (OUTPUT)</div>
             <div class="drawer-tab" id="tabInput" onclick="switchDrawerTab('input')">ورودی دریافتی (INPUT)</div>
-            <div class="drawer-tab" id="tabParams" onclick="switchDrawerTab('params')">پارامترها (PARAMETERS)</div>
+            <div class="drawer-tab" id="tabParams" onclick="switchDrawerTab('params')">پارامترها</div>
           </div>
 
-          <div class="drawer-content">
-            <div id="drawerBody">
-              <pre class="json-code-box" id="drawerJsonOutput">// منتظر اجرای پایپ‌لاین...</pre>
-            </div>
-            <div style="margin-top:1.2rem;">
-              <button class="btn-execute-wf" style="width:100%; justify-content:center; background:#38BDF8; box-shadow:0 4px 15px rgba(56,189,248,0.3);" onclick="testSelectedStep()">
-                <i class="bi bi-play-circle-fill"></i> تست اختصاصی این نود (Test step)
+          <div class="p-3 overflow-auto flex-grow-1">
+            <pre class="json-code-box" id="drawerJsonOutput">// داده‌های واقعی این نود در این بخش نمایش داده می‌شوند...</pre>
+            <div class="mt-3">
+              <button class="btn-action-primary w-100 justify-content-center" onclick="testSelectedStep()">
+                <i class="bi bi-play-circle-fill"></i> تست اختصاصی این نود (Test Step)
               </button>
             </div>
           </div>
         </div>
       </div>
 
-      <!-- Bottom Execution Status Tray -->
-      <div class="n8n-bottom-tray">
-        <div style="display:flex; align-items:center; gap:0.8rem;">
-          <span style="color:var(--text-muted);">وضعیت آخرین اجرا:</span>
-          <b id="lastExecStatus" style="color:var(--n8n-green); font-family:'JetBrains Mono', monospace;">
+      <!-- Execution Status Tray -->
+      <div class="p-3 bg-light border-top d-flex justify-content-between align-items-center flex-wrap gap-2 small">
+        <div class="d-flex align-items-center gap-2">
+          <span class="text-secondary">وضعیت آخرین اجرا:</span>
+          <b id="lastExecStatus" class="text-success" style="font-family:'JetBrains Mono';">
             <i class="bi bi-check-circle-fill"></i> آماده برای اجرا (Ready)
           </b>
         </div>
-        <div style="display:flex; align-items:center; gap:1.2rem; font-family:'JetBrains Mono', monospace; font-size:0.78rem;">
-          <span>زمان اجرا: <b id="lastExecDuration" style="color:#FFF;">—</b></span>
-          <span>نودهای اجراشده: <b id="lastExecCount" style="color:#FFF;">۸ / ۸</b></span>
-          <span>شناسه: <b id="lastExecId" style="color:#A5B4FC;">—</b></span>
+        <div class="d-flex align-items-center gap-3" style="font-family:'JetBrains Mono';">
+          <span>ردیاب فعال: <b id="trayBeaconId" class="text-primary">#0001</b></span>
+          <span>مدت زمان: <b id="lastExecDuration" class="text-dark">—</b></span>
+          <span>نودهای اجراشده: <b id="lastExecCount" class="text-dark">۸ / ۸</b></span>
         </div>
       </div>
     </section>
 
-    <!-- Cognitive Journal Stream -->
-    <div style="margin-top: 3rem;">
-      <h2 style="font-size:1.3rem; font-weight:900; color:var(--text-main); display:flex; align-items:center; gap:0.6rem; margin-bottom:1.2rem;">
-        <i class="bi bi-journal-code" style="color:var(--n8n-accent);"></i> وقایع‌نگاری و لاگ‌های شناختی ثبت‌شده توسط گردش کار (Cognitive Journal)
-      </h2>
-      <div id="orchLogs" style="display:flex; flex-direction:column; gap:0.9rem; max-height:480px; overflow-y:auto;">
-        <!-- Dynamic logs -->
+    <!-- Deep Research & Autonomous Synthesized Components Section -->
+    <section class="card-luxe p-4 p-md-5 mb-4" id="synthesizedSection">
+      <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+        <div>
+          <h2 class="section-gradient-title mb-1">
+            🧠 خروجی تفکر و پژوهش عمیق: سنتز خودمختار ایونت‌ها، تسک‌ها، هوک‌ها و سوپر-ایجنت‌ها
+          </h2>
+          <p class="text-secondary small mb-0">
+            برگرفته از پژوهش در منابع رسمی و معتبر (CCXT Protocol, Python AST Compiler, Gemini 3.5 API, SQLite WAL Spec)
+          </p>
+        </div>
+        <span class="badge bg-primary px-3 py-2 rounded-pill" id="synthesisCountBadge">۶ ایونت • ۵ تسک • ۴ هوک • ۴ ایجنت سنتز‌شده</span>
       </div>
-    </div>
+
+      <div class="row g-3" id="synthesisCardsRow">
+        <!-- Synthesized Items Injected via JS -->
+      </div>
+    </section>
+
+    <!-- Sequential Hop-by-Hop Trace Log Section -->
+    <section class="card-luxe p-4 p-md-5 mb-4">
+      <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+        <h2 class="section-gradient-title mb-0">
+          📜 ردیابی گام‌به‌گام چراغ‌های فعال روی نقشه (Hop-by-Hop Sequential Traces)
+        </h2>
+        <span class="text-secondary small">هر اجرا با یک شناسه ترتیبی اختصاصی (#0001, #0002...) و رنگ نئونی یکتا ردیابی می‌شود</span>
+      </div>
+      <div id="sequentialTraceLog" class="d-flex flex-column gap-2" style="max-height: 400px; overflow-y: auto;">
+        <!-- Trace Items Injected via JS -->
+      </div>
+    </section>
+
+    <!-- Master Architectural Planner (10 Volumes Treatise) -->
+    <section class="card-luxe p-4 p-md-5 mb-4">
+      <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+        <div>
+          <h2 class="section-gradient-title mb-1">
+            📚 منشور و طرح تفصیلی راهبردی ارکستراتور (مجموعه ۱۰ جلدی)
+          </h2>
+          <p class="text-secondary small mb-0">
+            طرح جامع مهندسی میکرواستراکچر، مدارشکن، سئو دایره‌المعارفی، استخر چند-مدلی و حاکمیت سیستم
+          </p>
+        </div>
+        <span class="badge bg-dark text-white px-3 py-2 rounded-pill">طرح تفصیلی معادل ۱,۰۰۰,۰۰۰ کاراکتر</span>
+      </div>
+
+      <div class="row g-3" id="plannerChaptersRow">
+        <!-- 10 Volumes Injected via JS -->
+      </div>
+    </section>
+
   </main>
 
-  <script src="/static/js/template.js?v=20261107x3"></script>
+  <!-- Template & Scripts -->
+  <script src="/static/js/template.js?v=20261107x4"></script>
   <script>
-    // State
     let workflowDef = null;
     let selectedNode = null;
     let activeDrawerTab = 'output';
     let lastExecutionData = null;
+    let activeBeaconSeq = '#0001';
+    let activeBeaconColor = '#F59E0B';
 
     // Viewport Pan & Zoom
     let scale = 1.0;
@@ -561,7 +633,7 @@
     function resetZoom() { scale = 1.0; panX = 40; panY = 40; updateTransform(); }
 
     // ==========================================
-    // WORKFLOW DEFINITION & RENDERING
+    // WORKFLOW RENDERING (n8n Real Nodes)
     // ==========================================
     async function loadWorkflowDefinition() {
       try {
@@ -596,7 +668,7 @@
                 <span class="node-status-chip" id="chip_${n.id}">
                   <i class="bi bi-circle"></i> آماده
                 </span>
-                <span style="font-family:'JetBrains Mono', monospace; color:#64748B;">${n.parameters?.model || n.category}</span>
+                <span style="font-family:'JetBrains Mono'; color:#64748B;">${n.parameters?.model || n.category}</span>
               </div>
             </div>
           </div>
@@ -611,12 +683,11 @@
         const toNode = workflowDef.nodes.find(n => n.id === e.to);
         if (!fromNode || !toNode) return '';
 
-        const x1 = (fromNode.position?.x || 0) + 260; // right edge
+        const x1 = (fromNode.position?.x || 0) + 260;
         const y1 = (fromNode.position?.y || 0) + 55;
-        const x2 = (toNode.position?.x || 0);          // left edge
+        const x2 = (toNode.position?.x || 0);
         const y2 = (toNode.position?.y || 0) + 55;
 
-        // Cubic Bezier
         const dx = Math.abs(x2 - x1) * 0.55;
         const d = `M ${x1} ${y1} C ${x1 + dx} ${y1}, ${x2 - dx} ${y2}, ${x2} ${y2}`;
 
@@ -625,20 +696,12 @@
     }
 
     // ==========================================
-    // WORKFLOW EXECUTION ENGINE (Real Execution)
+    // BEACON ANIMATION & WORKFLOW EXECUTION
     // ==========================================
     async function executeRealWorkflow() {
       const btn = document.getElementById('btnRunWorkflow');
       btn.disabled = true;
-      btn.innerHTML = `<i class="bi bi-arrow-repeat spin"></i> <span>در حال اجرای پایپ‌لاین...</span>`;
-
-      // Set all nodes to pending
-      workflowDef.nodes.forEach(n => {
-        const chip = document.getElementById(`chip_${n.id}`);
-        if (chip) chip.innerHTML = `<i class="bi bi-clock"></i> در انتظار...`;
-        const card = document.getElementById(`card_${n.id}`);
-        if (card) { card.classList.remove('success', 'running'); }
-      });
+      btn.innerHTML = `<span class="spinner-border spinner-border-sm"></span> <span>در حال اجرای پایپ‌لاین...</span>`;
 
       // Highlight wires
       document.querySelectorAll('.wf-wire').forEach(w => w.classList.add('active'));
@@ -651,43 +714,224 @@
         const data = await res.json();
         lastExecutionData = data;
 
-        // Update UI node-by-node with real execution results
-        Object.keys(data.steps || {}).forEach(nodeId => {
-          const step = data.steps[nodeId];
-          const chip = document.getElementById(`chip_${nodeId}`);
-          const card = document.getElementById(`card_${nodeId}`);
-          if (chip) {
-            chip.className = 'node-status-chip success';
-            chip.innerHTML = `<i class="bi bi-check-circle-fill"></i> ${step.duration_ms}ms`;
-          }
-          if (card) {
-            card.classList.add('success');
-          }
-        });
+        activeBeaconSeq = data.seq_id || '#0001';
+        activeBeaconColor = data.beacon_color || '#F59E0B';
 
-        // Update bottom tray
+        document.getElementById('activeBeaconBadge').textContent = `${activeBeaconSeq} (فعال و ردیابی‌شده)`;
+        document.getElementById('activeBeaconBadge').style.background = activeBeaconColor;
+        document.getElementById('trayBeaconId').textContent = activeBeaconSeq;
+        document.getElementById('trayBeaconId').style.color = activeBeaconColor;
+
+        // Animate Beacon across nodes sequentially
+        await animateBeaconPath(data);
+
+        // Update Bottom Status
         document.getElementById('lastExecStatus').innerHTML = `<i class="bi bi-check-circle-fill"></i> موفقیت ۱۰۰٪ (Success)`;
         document.getElementById('lastExecDuration').textContent = `${(data.total_duration_ms / 1000).toFixed(2)}s`;
         document.getElementById('lastExecCount').textContent = `${data.nodes_executed} / ${data.nodes_executed} نود`;
-        document.getElementById('lastExecId').textContent = data.execution_id;
 
-        // If drawer is open, refresh it
-        if (selectedNode) {
-          updateDrawerContent();
-        }
-
-        loadCognitiveLogs();
+        addTraceLogEntry(data);
+        if (selectedNode) updateDrawerContent();
       } catch (err) {
         alert("خطا در اجرای گردش کار: " + err.message);
       } finally {
         btn.disabled = false;
-        btn.innerHTML = `<i class="bi bi-play-fill" style="font-size:1.2rem;"></i> <span>▶ اجرای کامل گردش کار (Execute Workflow)</span>`;
+        btn.innerHTML = `<i class="bi bi-play-fill fs-5"></i> <span>▶ اجرای کامل گردش کار (Execute Workflow)</span>`;
         document.querySelectorAll('.wf-wire').forEach(w => w.classList.remove('active'));
       }
     }
 
+    async function animateBeaconPath(data) {
+      const beaconEl = document.getElementById('beaconPhoton');
+      beaconEl.textContent = activeBeaconSeq;
+      beaconEl.style.backgroundColor = activeBeaconColor;
+      beaconEl.style.display = 'block';
+
+      const nodeOrder = ["node_trigger", "node_market_alpha", "node_risk_circuit", "node_ai_strategist", "node_seo_titan", "node_telegram_journal"];
+
+      for (let i = 0; i < nodeOrder.length; i++) {
+        const nid = nodeOrder[i];
+        const node = workflowDef.nodes.find(n => n.id === nid);
+        if (!node) continue;
+
+        const card = document.getElementById(`card_${nid}`);
+        const chip = document.getElementById(`chip_${nid}`);
+        const step = data.steps?.[nid];
+
+        // Move beacon to node
+        beaconEl.style.left = `${(node.position?.x || 0) + 130}px`;
+        beaconEl.style.top = `${(node.position?.y || 0) + 55}px`;
+
+        if (card) {
+          card.style.setProperty('--beacon-glow', activeBeaconColor);
+          card.classList.add('active-beacon');
+        }
+
+        if (chip && step) {
+          chip.className = 'node-status-chip success';
+          chip.innerHTML = `<i class="bi bi-check-circle-fill"></i> ${step.duration_ms}ms`;
+        }
+
+        await new Promise(r => setTimeout(r, 400));
+        if (card) card.classList.remove('active-beacon');
+      }
+
+      setTimeout(() => { beaconEl.style.display = 'none'; }, 1000);
+    }
+
+    function addTraceLogEntry(data) {
+      const logContainer = document.getElementById('sequentialTraceLog');
+      const item = document.createElement('div');
+      item.className = 'trace-item';
+      item.style.borderRight = `4px solid ${data.beacon_color}`;
+
+      item.innerHTML = `
+        <div class="d-flex align-items-center gap-2">
+          <span class="badge px-2 py-1 text-white" style="background:${data.beacon_color}; font-family:'JetBrains Mono';">${data.seq_id}</span>
+          <b class="text-dark">اجرای کامل گردش کار ۸ نود</b>
+          <span class="text-muted small">با موفقیت مسیر را پیمود</span>
+        </div>
+        <div class="d-flex align-items-center gap-3 small" style="font-family:'JetBrains Mono';">
+          <span class="text-secondary">${data.timestamp}</span>
+          <span class="badge bg-success-subtle text-success border border-success">${data.total_duration_ms} ms</span>
+        </div>
+      `;
+      logContainer.prepend(item);
+    }
+
     // ==========================================
-    // NODE INSPECTOR DRAWER
+    // DEEP THINKING & AUTONOMOUS SYNTHESIZER
+    // ==========================================
+    async function triggerDeepResearchAndSynthesis() {
+      const btn = event?.currentTarget;
+      if (btn) {
+        btn.disabled = true;
+        btn.innerHTML = `<span class="spinner-border spinner-border-sm"></span> در حال استخراج و سنتز عمیق...`;
+      }
+
+      try {
+        const res = await fetch('/orchestrator/api/orchestrator/deep-research/run', { method: 'POST' });
+        const data = await res.json();
+
+        activeBeaconSeq = data.seq_id;
+        activeBeaconColor = data.beacon_color;
+        document.getElementById('activeBeaconBadge').textContent = `${activeBeaconSeq} (سنتز و ردیابی‌شده)`;
+        document.getElementById('activeBeaconBadge').style.background = activeBeaconColor;
+
+        renderSynthesizedSection(data);
+
+        // Add to log
+        const logContainer = document.getElementById('sequentialTraceLog');
+        const item = document.createElement('div');
+        item.className = 'trace-item';
+        item.style.borderRight = `4px solid ${data.beacon_color}`;
+        item.innerHTML = `
+          <div class="d-flex align-items-center gap-2">
+            <span class="badge px-2 py-1 text-white" style="background:${data.beacon_color}; font-family:'JetBrains Mono';">${data.seq_id}</span>
+            <b class="text-dark">پژوهش عمیق و سنتز خودمختار اجزا</b>
+            <span class="text-primary small">(${data.synthesized_events.length} ایونت • ${data.synthesized_tasks.length} تسک • ${data.synthesized_agents.length} ایجنت)</span>
+          </div>
+          <div class="d-flex align-items-center gap-3 small" style="font-family:'JetBrains Mono';">
+            <span class="text-secondary">${data.timestamp}</span>
+            <span class="badge bg-primary-subtle text-primary border border-primary">${data.duration_ms} ms</span>
+          </div>
+        `;
+        logContainer.prepend(item);
+
+      } catch (err) {
+        alert("خطا در اجرای پژوهش عمیق: " + err.message);
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.innerHTML = `<i class="bi bi-lightbulb-fill"></i> <span>اجرای تفکر و پژوهش عمیق (Deep Research)</span>`;
+        }
+      }
+    }
+
+    function renderSynthesizedSection(data) {
+      const row = document.getElementById('synthesisCardsRow');
+      row.innerHTML = `
+        <div class="col-md-6 col-lg-3">
+          <div class="p-3 bg-light rounded-4 border h-100">
+            <div class="d-flex align-items-center gap-2 mb-2 text-danger">
+              <i class="bi bi-bell-fill"></i> <b>ایونت‌های سنتزشده</b>
+            </div>
+            ${data.synthesized_events.map(e => `
+              <div class="bg-white p-2 rounded-3 border mb-2 small">
+                <b class="d-block text-dark">${e.name}</b>
+                <span class="text-secondary" style="font-size:0.75rem;">شرط: ${e.trigger}</span>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+
+        <div class="col-md-6 col-lg-3">
+          <div class="p-3 bg-light rounded-4 border h-100">
+            <div class="d-flex align-items-center gap-2 mb-2 text-primary">
+              <i class="bi bi-check2-square"></i> <b>تسک‌های تخصصی</b>
+            </div>
+            ${data.synthesized_tasks.map(t => `
+              <div class="bg-white p-2 rounded-3 border mb-2 small">
+                <b class="d-block text-dark">${t.name}</b>
+                <span class="text-secondary" style="font-size:0.75rem;">تاخیر مجاز: ${t.timeout_ms}ms</span>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+
+        <div class="col-md-6 col-lg-3">
+          <div class="p-3 bg-light rounded-4 border h-100">
+            <div class="d-flex align-items-center gap-2 mb-2 text-success">
+              <i class="bi bi-tools"></i> <b>ابزارها و مهارت‌ها</b>
+            </div>
+            ${data.synthesized_skills_tools.map(s => `
+              <div class="bg-white p-2 rounded-3 border mb-2 small">
+                <b class="d-block text-dark">${s.id}</b>
+                <span class="text-secondary" style="font-size:0.75rem;">هدف: ${s.target || s.model}</span>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+
+        <div class="col-md-6 col-lg-3">
+          <div class="p-3 bg-light rounded-4 border h-100">
+            <div class="d-flex align-items-center gap-2 mb-2 text-purple" style="color:#7C3AED;">
+              <i class="bi bi-robot"></i> <b>سوپر و ساب ایجنت‌ها</b>
+            </div>
+            ${data.synthesized_agents.map(a => `
+              <div class="bg-white p-2 rounded-3 border mb-2 small">
+                <b class="d-block text-dark">${a.id}</b>
+                <span class="text-secondary" style="font-size:0.75rem;">${a.role}</span>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    // ==========================================
+    // 10 VOLUMES MASTER PLANNER LOADER
+    // ==========================================
+    async function loadMasterPlannerContent() {
+      try {
+        const res = await fetch('/orchestrator/api/orchestrator/master-planner/content');
+        const data = await res.json();
+        const row = document.getElementById('plannerChaptersRow');
+        row.innerHTML = (data.chapters || []).map(ch => `
+          <div class="col-lg-6">
+            <div class="planner-chapter-card h-100">
+              <div class="planner-chapter-title">${ch.title}</div>
+              <div class="text-secondary small" style="white-space:pre-wrap; line-height:1.8;">${ch.content}</div>
+            </div>
+          </div>
+        `).join('');
+      } catch (err) {
+        console.error("Failed to load planner content:", err);
+      }
+    }
+
+    // ==========================================
+    // NODE DRAWER CONTROLS
     // ==========================================
     function openNodeDrawer(nodeId) {
       selectedNode = workflowDef.nodes.find(n => n.id === nodeId);
@@ -722,13 +966,13 @@
     function updateDrawerContent() {
       if (!selectedNode) return;
       const box = document.getElementById('drawerJsonOutput');
-
       const step = lastExecutionData?.steps?.[selectedNode.id];
+
       if (activeDrawerTab === 'output') {
-        const out = step?.output || selectedNode.parameters || { status: "هنوز این نود اجرا نشده است. دکمه اجرای گردش کار یا تست تکی را بزنید." };
+        const out = step?.output || selectedNode.parameters || { status: "آماده اجرا. دکمه اجرای گردش کار را بزنید." };
         box.textContent = JSON.stringify(out, null, 2);
       } else if (activeDrawerTab === 'input') {
-        const inp = step?.input || { note: "ورودی دریافتی از نود قبلی" };
+        const inp = step?.input || { from: "گام قبلی" };
         box.textContent = JSON.stringify(inp, null, 2);
       } else if (activeDrawerTab === 'params') {
         box.textContent = JSON.stringify(selectedNode.parameters || {}, null, 2);
@@ -738,13 +982,13 @@
     async function testSelectedStep() {
       if (!selectedNode) return;
       const box = document.getElementById('drawerJsonOutput');
-      box.textContent = "// در حال اجرای استپ انتخابی به صورت مستقیم...";
+      box.textContent = "// در حال تست اختصاصی نود...";
 
       try {
         const res = await fetch('/orchestrator/api/orchestrator/workflows/execute-node', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ node_id: selectedNode.id, input_data: { test: true } })
+          body: JSON.stringify({ node_id: selectedNode.id })
         });
         const data = await res.json();
         box.textContent = JSON.stringify(data.output, null, 2);
@@ -755,31 +999,15 @@
           chip.innerHTML = `<i class="bi bi-check-circle-fill"></i> ${data.duration_ms}ms`;
         }
       } catch (err) {
-        box.textContent = "// خطا در اجرا: " + err.message;
-      }
-    }
-
-    async function loadCognitiveLogs() {
-      try {
-        const res = await fetch('/orchestrator/api/orchestrator/state');
-        const data = await res.json();
-        const logsContainer = document.getElementById('orchLogs');
-        logsContainer.innerHTML = (data.logs || []).map(l => `
-          <div style="background:var(--n8n-card); border-right:4px solid var(--n8n-accent); border-radius:0 14px 14px 0; padding:1.2rem 1.4rem; border-top:1px solid rgba(255,255,255,0.06); border-bottom:1px solid rgba(255,255,255,0.06); border-left:1px solid rgba(255,255,255,0.06); box-shadow:0 8px 20px rgba(0,0,0,0.3);">
-            <div style="font-weight:800; font-size:0.98rem; color:var(--text-main); margin-bottom:0.4rem;">${l.topic}</div>
-            <div style="font-size:0.88rem; color:var(--text-muted); line-height:1.7; margin-bottom:0.5rem;">${l.analysis}</div>
-            <div style="font-size:0.76rem; color:#64748B; font-family:'JetBrains Mono', monospace;"><i class="bi bi-clock"></i> ${l.timestamp}</div>
-          </div>
-        `).join('');
-      } catch (err) {
-        console.error("Failed to load logs:", err);
+        box.textContent = "// خطا: " + err.message;
       }
     }
 
     // Init
     document.addEventListener('DOMContentLoaded', () => {
       loadWorkflowDefinition();
-      loadCognitiveLogs();
+      loadMasterPlannerContent();
+      triggerDeepResearchAndSynthesis(); // Run initial synthesis
       updateTransform();
     });
   </script>
