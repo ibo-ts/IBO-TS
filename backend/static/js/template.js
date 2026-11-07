@@ -226,7 +226,8 @@
             { href: '/performance', label: 'کارنامه و عملکرد', icon: 'bi-trophy-fill' },
             { href: '/settings', label: 'تنظیمات و صرافی‌ها', icon: 'bi-gear-fill' },
             { href: '/features', label: 'امکانات سامانه', icon: 'bi-grid-1x2-fill' },
-            { href: '/dashboard', label: 'داشبورد معاملاتی', icon: 'bi-speedometer2' }
+            { href: '/dashboard', label: 'داشبورد معاملاتی', icon: 'bi-speedometer2' },
+            { href: '/orchestrator', label: 'ارکستراتور و شبکه هوشمند', icon: 'bi-cpu-fill' }
           ]) +
           menuGroup('اشتراک و اپلیکیشن', 'bi-gem', 'sub', [
             { href: '/pricing', label: 'پلن‌های اشتراک', icon: 'bi-gem' },
