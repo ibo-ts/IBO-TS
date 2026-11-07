@@ -29,11 +29,23 @@ class BitpinExchange(BaseExchange):
     notes = "Bitpin Modern Crypto Trading Platform API supporting Toman and Tether Spot order matching."
 
     def format_symbol(self, unified_symbol: str, market_type: MarketType = MarketType.SPOT) -> str:
-        # e.g. BTC/IRT -> BTC_IRT
-        return unified_symbol.replace("/", "_").replace("-", "_").upper()
+        # e.g. BTC/IRT -> BTC_IRT, BTCUSDT -> BTC_USDT
+        s = unified_symbol.upper().strip()
+        if "/" in s or "-" in s:
+            return s.replace("/", "_").replace("-", "_")
+        for quote in ["USDT", "IRT", "TOMAN", "RLS"]:
+            if s.endswith(quote) and len(s) > len(quote):
+                return f"{s[:-len(quote)]}_{quote}"
+        return s
 
     def parse_symbol(self, exchange_symbol: str, market_type: MarketType = MarketType.SPOT) -> str:
-        return exchange_symbol.replace("_", "/").upper()
+        s = exchange_symbol.upper().strip()
+        if "_" in s:
+            return s.replace("_", "/")
+        for quote in ["USDT", "IRT", "TOMAN", "RLS"]:
+            if s.endswith(quote) and len(s) > len(quote):
+                return f"{s[:-len(quote)]}/{quote}"
+        return s
 
     def _headers(self) -> Dict[str, str]:
         token = self.api_key or self.secret_key
@@ -70,8 +82,11 @@ class BitpinExchange(BaseExchange):
                 target = t
                 break
 
-        if not target and isinstance(results, list) and len(results) > 0:
-            target = results[0]
+        if not target:
+            raise ExchangeError(
+                f"Symbol {symbol} ({bp_symbol}) not found on {self.name}",
+                exchange=self.id
+            )
 
         price = float(target.get("price", 0)) if target else 0.0
 
