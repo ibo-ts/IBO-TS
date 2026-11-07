@@ -324,7 +324,26 @@ async def serve_cms_dashboard():
 async def get_orchestrator_state():
     agents = orchestrator.get_all_agents()
     logs = orchestrator.get_recent_cognitive_logs(30)
-    return {"status": "ok", "agents": agents, "logs": logs}
+    from cms_orchestrator.llm_provider_pool import ai_pool
+    telemetry = ai_pool.get_telemetry()
+    return {"status": "ok", "agents": agents, "logs": logs, "ai_telemetry": telemetry}
+
+@app.get("/api/orchestrator/ai-pool")
+async def get_ai_pool_status():
+    from cms_orchestrator.llm_provider_pool import ai_pool, AGENT_MODEL_ROUTES
+    return {
+        "status": "ok",
+        "telemetry": ai_pool.get_telemetry(),
+        "routes": AGENT_MODEL_ROUTES
+    }
+
+@app.post("/api/orchestrator/run-agent-task")
+async def run_agent_task_endpoint(req: Request):
+    body = await req.json()
+    agent_id = body.get("agent_id", "agent_seo_aeo_titan")
+    task_prompt = body.get("prompt", "ارزیابی و تحلیل وضعیت سیستم")
+    result = orchestrator.run_live_task_for_agent(agent_id, task_prompt)
+    return result
 
 @app.post("/api/orchestrator/command")
 async def receive_admin_command(req: Request):

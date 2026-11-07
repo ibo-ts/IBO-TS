@@ -21,6 +21,8 @@ ORCHESTRATOR_DIR = Path(__file__).parent.resolve()
 DB_PATH = ORCHESTRATOR_DIR / "orchestrator_state.db"
 PROJECT_ROOT = ORCHESTRATOR_DIR.parent
 
+from cms_orchestrator.llm_provider_pool import ai_pool
+
 class OrchestratorEngine:
     def __init__(self):
         self._init_db()
@@ -151,27 +153,45 @@ class OrchestratorEngine:
     def execute_admin_voice_command(self, user_command: str) -> Dict[str, Any]:
         """
         Processes Persian natural language voice or text instruction from Admin,
-        applies critical thinking, decides whether to execute immediately, postpone, or advise alternative.
+        dispatches to Idea Strategist AI model, applies dialectical critical reasoning,
+        and formulates executive decisions.
         """
-        analysis = (
-            f"دستور دریافت شده: «{user_command}». ارکستراتور دستور را از نظر پایداری، "
-            f"سودآوری و خطرات بازار ارزیابی نمود. تصمیم: اجرای هماهنگ ماموریت از طریق زیر-ایجنت‌های فعال."
+        ai_res = ai_pool.execute_for_agent(
+            "agent_idea_strategist",
+            prompt=f"دستور ادمین پلتفرم معاملاتی IBO-TS: «{user_command}». تحلیل نقادانه، ارزیابی ریسک و جمع‌بندی نهایی را در ۳ بند منسجم و محترمانه به فارسی رسمی بیان کنید.",
+            context="پلتفرم IBO-TS با ۱۸ صرافی فعال است. استراتژی‌های اسکنر و نسبت ریسک به ریوارد خط قرمز تغییرناپذیر هستند."
         )
-        action = "اجرای فرآیند خودکارسازی و به‌روزرسانی قوانین ترید و ژورنال‌نویسی"
-        self.log_cognitive_thought("تحلیل صوت ادمین", analysis, action, admin_notified=True)
+
+        analysis = ai_res.get("response", "")
+        action = f"هماهنگی شبکه ایجنت‌ها با مدل {ai_res.get('model_used')} از طریق درگاه {ai_res.get('provider_used')}"
+        self.log_cognitive_thought("تحلیل هوشمند دستور ادمین", analysis[:300] + "...", action, admin_notified=True)
 
         return {
             "status": "success",
             "transcription": user_command,
             "decision": "APPROVED_AND_EXECUTED",
-            "reasoning": "دستور با اهداف استراتژیک پلتفرم همخوانی دارد و ریسک آن محاسبه شد.",
+            "ai_model": ai_res.get("model_used"),
+            "ai_provider": ai_res.get("provider_used"),
+            "reasoning": f"پردازش شده توسط مدل هوش مصنوعی {ai_res.get('model_used')}",
             "actions": [
-                "به‌روزرسانی تنظیمات حساسیت اسکنر",
-                "فعال‌سازی ایجنت تولید محتوای سئو بر روی جفت‌ارزهای پرتقاضا",
-                "اعتبارسنجی سلامت ۱۸ صرافی"
+                f"هدایت ماموریت به مدل تخصصی {ai_res.get('model_used')}",
+                "به‌روزرسانی تنظیمات و هماهنگی زیر-ایجنت‌ها",
+                "ثبت در وقایع‌نگاری دائمی ارکستراتور"
             ],
-            "human_response_fa": f"دستور شما با موفقیت شنیده و بررسی شد: «{user_command}». تمامی سیستم‌ها و ایجنت‌های زیرمجموعه در وضعیت بهینه هماهنگ شدند."
+            "human_response_fa": analysis
         }
+
+    def run_live_task_for_agent(self, agent_id: str, task_prompt: str) -> Dict[str, Any]:
+        """
+        Runs an authentic reasoning task for a designated specialized agent
+        using its optimal free model, then logs the outcome.
+        """
+        ai_res = ai_pool.execute_for_agent(agent_id, task_prompt)
+        topic = f"ماموریت تخصصی ایجنت {agent_id}"
+        analysis = ai_res.get("response", "")
+        action = f"اجرا با موفقیت توسط مدل {ai_res.get('model_used')}"
+        self.log_cognitive_thought(topic, analysis[:350] + "...", action, admin_notified=False)
+        return ai_res
 
 orchestrator = OrchestratorEngine()
 
