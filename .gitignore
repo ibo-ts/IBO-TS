@@ -96,4 +96,16 @@ tools/test_auth_flow.py
 tools/check_system_health.py
 TEXT_GUIDE.md
 
+# ── Local scratch, backups & crash dumps ────────────────────
+scratch/
+backups/
 bckupsrc/
+docker_legacy_backup/
+*.mdmp
+hs_err_pid*
+replay_pid*
+*.log
+!logs/.gitkeep
+engine_phase.json
+fix_crypto_lock.py
+

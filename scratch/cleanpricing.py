@@ -1,1 +1,0 @@
-import pathlib; p = pathlib.Path(r'C:\Users\Administrator\Downloads\IBO-TS\backend\static\pricing.html'); s = p.read_text(encoding='utf-8'); start = s.find('  async function loadWallets() {'); end = s.find('  function renderOrders(list) {'); print('start:', start, 'end:', end); s = s[:start] + s[end:]; p.write_text(s, encoding='utf-8'); print('done')

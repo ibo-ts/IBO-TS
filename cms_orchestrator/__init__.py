@@ -6,6 +6,8 @@ Provides continuous key rotation and model fallback cascade across:
 - Hugging Face Serverless Inference
 """
 from .llm_provider_pool import ai_pool, LLMProviderPool, AGENT_MODEL_ROUTES
+from .orchestrator_core import orchestrator, OrchestratorEngine
 
-__all__ = ["ai_pool", "LLMProviderPool", "AGENT_MODEL_ROUTES"]
+__all__ = ["ai_pool", "LLMProviderPool", "AGENT_MODEL_ROUTES", "orchestrator", "OrchestratorEngine"]
+
 

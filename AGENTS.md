@@ -83,18 +83,16 @@ python main.py
 
 ## Deployment
 
-**Production**: `docker compose up -d` (all services)
+**Production (Native Linux/VPS)**: `bash start.sh` or systemd services (`systemctl start ibots-backend ibots-scanner`)
 
-**Auto-deployer**: `deployer` service polls `origin/main` every 30s, rebuilds only changed services.
-
-**Cloudflare Tunnel** (optional): `docker compose --profile tunnel up -d` (requires `TUNNEL_TOKEN` in root `.env`)
+**Cloudflare Tunnel** (optional): `cloudflared tunnel run` (configured via systemd or tools/deploy/cf_tunnel.py)
 
 **SSL**: Put certs in `nginx/ssl/` (Let's Encrypt recommended). `nginx/nginx.conf` terminates TLS.
 
-**Volumes**:
-- `scanner_signals` — shared JSONL signal journal
-- `./data:/app/data` — SQLite DB persistence
-- `./backend/static:/app/static:ro` — static files
+**Data Directories**:
+- `scanner_data/` — scanner trades, signals, and SQLite journal
+- `data/` — SQLite DB persistence (`data/vault.db`)
+- `backend/static/` — static frontend files
 
 ## Critical Operational Notes
 
@@ -131,12 +129,11 @@ Config: `alembic/env.py` → `target_metadata = Base.metadata` (from `core.vault
 
 ## Testing Checklist Before Deploy
 
-- [ ] `cd backend && pytest -v` passes
-- [ ] `docker compose build --no-cache` succeeds
-- [ ] `docker compose up -d` → all services healthy
-- [ ] `curl https://ibo-ts.com/` returns 200
-- [ ] `curl https://ibo-ts.com/api/v1/auth/me` works with valid token
-- [ ] Scanner UI at `:5500` shows live signals
+- [ ] `pytest backend/tests scanner/tests -v` passes (all tests green)
+- [ ] `bash start.sh` (or `systemctl start ibots-backend ibots-scanner`) succeeds
+- [ ] `curl http://localhost:3001/` returns 200
+- [ ] `curl http://localhost:3001/api/v1/auth/me` works with valid token
+- [ ] Scanner UI at `:5500` or status endpoint shows active state
 - [ ] Android APK builds: `cd android && ./gradlew assembleRelease`
 - [ ] Cloudflare cache purged after static changes
 
@@ -144,27 +141,24 @@ Config: `alembic/env.py` → `target_metadata = Base.metadata` (from `core.vault
 
 ```
 ├── setup.sh                    # One-command Linux setup
-├── docker-compose.yml          # Full stack orchestration
-├── render.yaml                 # Render.com backend deploy
+├── start.sh                    # Native background service startup
+├── stop.sh                     # Graceful service shutdown
 ├── backend/
 │   ├── main.py                 # Entrypoint
 │   ├── api/app.py              # FastAPI app
 │   ├── api/routes/             # All API routes
-│   ├── core/                   # Core logic (auth, vault, exchanges)
-│   ├── static/                 # Frontend SPA (served by nginx)
-│   ├── requirements.txt
-│   └── Dockerfile
+│   ├── core/                   # Core logic (auth, vault, exchanges, scanner_service)
+│   ├── static/                 # Frontend SPA (served by nginx / FastAPI)
+│   └── requirements.txt
 ├── scanner/
-│   ├── app.py                  # Flask scanner entry
+│   ├── smart_server.py         # Scanner server entry
+│   ├── engine/                 # SmartAnalyzer, Confluence, Strategies
 │   ├── .env.example
-│   └── Dockerfile
+│   └── requirements.txt
 ├── nginx/
 │   ├── nginx.conf              # Reverse proxy + SSL termination
 │   └── ssl/                    # Put certs here
-├── tools/
-│   ├── deployer/               # Auto-deployer service
-│   ├── ops.Dockerfile          # backup/selftest images
-│   └── symbolsync.Dockerfile   # Daily symbol logo sync
+├── tools/                      # Ops, sync, diagnostic utilities
 ├── android/                    # Android WebView app
 └── pages/                      # GitHub Pages mirror (static export)
 ```
