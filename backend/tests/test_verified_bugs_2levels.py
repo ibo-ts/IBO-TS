@@ -31,6 +31,8 @@ from api.routes.subscription_routes import _verify_tx_on_chain
 async def test_level1_standard_otp_no_leak_on_smtp_failure():
     """Level 1 Standard: In production mode, SMTP failure must NEVER leak dev_otp."""
     mock_db = AsyncMock()
+    mock_db.add = MagicMock()
+    mock_db.add = MagicMock()
     with patch.dict(os.environ, {"APP_ENV": "production", "DEV_DEBUG_OTP": "false"}):
         with patch("api.routes.auth_routes.send_verification_email", return_value=False):
             msg, dev_code = await _issue_email_otp(mock_db, "user@ibo-ts.com", "Test User")
@@ -43,6 +45,8 @@ async def test_level1_standard_otp_no_leak_on_smtp_failure():
 async def test_level2_hard_otp_concurrency_and_security():
     """Level 2 Hard: Stress test rapid OTP generation, invalidation of older codes, and brute force."""
     mock_db = AsyncMock()
+    mock_db.add = MagicMock()
+    mock_db.add = MagicMock()
     with patch.dict(os.environ, {"APP_ENV": "production", "DEV_DEBUG_OTP": "false"}):
         with patch("api.routes.auth_routes.send_verification_email", return_value=False):
             results = [
@@ -149,6 +153,7 @@ def test_level2_hard_nobitex_extreme_symbol_parsing():
 async def test_level1_standard_auto_trader_iranian_toman():
     """Level 1 Standard: Iranian exchange with Toman balance calculates valid quantity."""
     mock_db = AsyncMock()
+    mock_db.add = MagicMock()
     mock_creds = {"api_key": "k", "secret_key": "s"}
     mock_balances = AccountBalances(
         exchange="nobitex",
@@ -182,6 +187,7 @@ async def test_level1_standard_auto_trader_iranian_toman():
 async def test_level2_hard_auto_trader_multi_exchange_and_no_permanent_lockout():
     """Level 2 Hard: Zero balance must NOT permanently lock out the user on future ticks."""
     mock_db = AsyncMock()
+    mock_db.add = MagicMock()
     executed_map = {}
     sig = {"id": "sig_999", "symbol": "BTCUSDT", "direction": "BUY", "entry_price": 95000.0, "timeframe": "15m"}
     sig_k = _signal_key(sig)
@@ -760,6 +766,7 @@ async def test_level1_standard_irr_currency_valuation():
     from core.models import AccountBalances, Balance, MarketType
 
     mock_db = AsyncMock()
+    mock_db.add = MagicMock()
     mock_cred = MagicMock()
     mock_cred.exchange_id = "nobitex"
 
@@ -799,6 +806,7 @@ async def test_level2_hard_multi_currency_mixed_wallet_valuation():
     from core.models import AccountBalances, Balance, MarketType
 
     mock_db = AsyncMock()
+    mock_db.add = MagicMock()
     mock_cred = MagicMock(exchange_id="nobitex")
 
     mock_balances = AccountBalances(

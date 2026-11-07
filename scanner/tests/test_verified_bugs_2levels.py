@@ -81,7 +81,7 @@ def test_level2_hard_scanner_engine_persistence_stress(tmp_path):
             "direction": "BUY",
             "status": "OPEN",
             "entry_price": 100.0,
-            "entry_time": datetime.datetime.utcnow().isoformat()
+            "entry_time": datetime.datetime.now(datetime.timezone.utc).isoformat()
         })
 
     rows = engine._read_history_rows()
