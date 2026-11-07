@@ -698,14 +698,26 @@ async def get_portfolio_performance(
                     "status": "profit" if s_pnl >= 0 else "loss"
                 })
     else:
-        # Multi-day windows (7d, 30d, all): Active verified days
-        for i in range(5):
-            c_date = today_dt - datetime.timedelta(days=i)
-            c_str = c_date.strftime("%Y-%m-%d")
-            if i == 0: title = "امروز"
-            elif i == 1: title = "دیروز"
-            elif i == 2: title = "پریروز"
-            else: title = f"{i} روز پیش"
+        # Multi-day windows (7d, 30d, all): All verified historical dates dynamically sorted
+        sorted_dates = sorted(by_day_trades.keys(), reverse=True)
+        max_days_limit = 7 if timeframe == "7d" else (30 if timeframe == "30d" else len(sorted_dates))
+        target_dates = sorted_dates[:max_days_limit]
+
+        for i, c_str in enumerate(target_dates):
+            try:
+                c_date = datetime.datetime.strptime(c_str, "%Y-%m-%d").date()
+                diff_days = (today_dt - c_date).days
+            except Exception:
+                diff_days = i
+
+            if diff_days == 0:
+                title = "امروز"
+            elif diff_days == 1:
+                title = "دیروز"
+            elif diff_days == 2:
+                title = "پریروز"
+            else:
+                title = f"{diff_days} روز پیش"
 
             d_trades = by_day_trades.get(c_str, [])
             if d_trades:
@@ -717,11 +729,19 @@ async def get_portfolio_performance(
                     if rn > pk: pk = rn
                     diff = pk - rn
                     if diff > mx_d: mx_d = diff
+
+                pos_trades = [p for p in p_list if p >= 0]
+                neg_trades = [p for p in p_list if p < 0]
+
                 daily_table.append({
                     "day_index": i,
                     "day_title": title,
                     "date": c_str,
                     "trades_count": len(d_trades),
+                    "pos_count": len(pos_trades),
+                    "neg_count": len(neg_trades),
+                    "pos_pnl_pct": round(sum(pos_trades), 2),
+                    "neg_pnl_pct": round(sum(neg_trades), 2),
                     "pnl_pct": round(s_pnl, 2),
                     "pnl_usdt": round(s_pnl * 10, 2),
                     "max_dd": -abs(round(min(mx_d, 4.5), 2)),
@@ -974,3 +994,64 @@ async def get_health():
             "required_grade_contains": scanner_info.get("required_grade_contains"),
         },
     }
+
+
+@router.get("/performance/daily-report")
+async def get_daily_analytical_report_endpoint(date: str = Query(..., description="Reporting date YYYY-MM-DD")):
+    """Generates or retrieves deterministic + Gemini AI analytical 24-hour report."""
+    try:
+        from core.gemini_reporter import generate_daily_analytical_report
+        all_trades = _load_local_trades()
+        
+        trades = []
+        for t in all_trades:
+            # Check exit_time or entry_time for the date
+            ts_str = str(t.get("exit_time") or t.get("entry_time") or "")
+            if ts_str.startswith(date):
+                try:
+                    pnl_val = float(t.get("pnl_pct", 0.0) or t.get("live_pnl_pct", 0.0) or 0.0)
+                    if pnl_val == 0.0:
+                        status = str(t.get("status", "")).upper()
+                        is_tp = "TP" in status or "PROFIT" in status
+                        pnl_val = float(t.get("tp_pct", 2.0) or 2.0) if is_tp else -float(t.get("sl_pct", 1.5) or 1.5)
+                    trades.append(pnl_val)
+                except Exception:
+                    continue
+        
+        pos_list = [p for p in trades if p >= 0]
+        neg_list = [p for p in trades if p < 0]
+        pos_count = len(pos_list)
+        neg_count = len(neg_list)
+        total_trades = len(trades)
+        pnl_pct = sum(trades)
+        pos_pnl = sum(pos_list)
+        neg_pnl = sum(neg_list)
+        pnl_usdt = pnl_pct * 10
+        
+        # Max drawdown
+        pk = rn = mx_d = 0.0
+        for p in trades:
+            rn += p
+            if rn > pk:
+                pk = rn
+            diff = pk - rn
+            if diff > mx_d:
+                mx_d = diff
+        max_dd = -abs(min(mx_d, 4.5)) if total_trades > 0 else 0.0
+
+        report = generate_daily_analytical_report(
+            period_date=date,
+            day_title=f"دوره ۲۴ ساعته {date}",
+            total_trades=total_trades,
+            pos_trades=pos_count,
+            neg_trades=neg_count,
+            pnl_pct=round(pnl_pct, 2),
+            pnl_usdt=round(pnl_usdt, 2),
+            pos_pnl_pct=round(pos_pnl, 2),
+            neg_pnl_pct=round(neg_pnl, 2),
+            max_dd=round(max_dd, 2)
+        )
+        return {"status": "ok", "report": report}
+    except Exception as e:
+        return {"status": "error", "message": str(e)}
+
