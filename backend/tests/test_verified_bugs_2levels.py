@@ -575,3 +575,56 @@ async def test_level2_hard_embedded_scanner_stress_and_concurrency():
 
     assert not scanner.is_running
     SignalBus.clear()
+
+
+# ==============================================================================
+# BUG 12: ORCHESTRATOR RESILIENCE AND TELEGRAM ADMIN ENGINE
+# ==============================================================================
+
+def test_level1_standard_orchestrator_initialization_and_agent_registry():
+    """Level 1 Standard: Orchestrator engine must initialize cleanly and report active agents."""
+    from cms_orchestrator.orchestrator_core import orchestrator
+    agents = orchestrator.get_all_agents()
+    assert len(agents) >= 4, f"Expected at least 4 active agents, got {len(agents)}"
+    agent_names = [a["name"] for a in agents]
+    assert "Super Alpha Hunter" in agent_names
+    assert "Risk Sentinel" in agent_names
+
+    # Test cognitive logging
+    orchestrator.log_cognitive_thought("تست واحد", "تحلیل سلامت زیرسیستم", "تایید عملیات")
+    logs = orchestrator.get_recent_cognitive_logs(5)
+    assert len(logs) > 0
+    assert logs[0]["topic"] == "تست واحد"
+
+
+def test_level2_hard_orchestrator_admin_command_and_voice_transcription():
+    """Level 2 Hard: Voice transcription and command processing must never crash under load."""
+    from cms_orchestrator.orchestrator_core import orchestrator
+
+    # Test voice transcription
+    transcribed = orchestrator.transcribe_and_understand_persian_voice(b"fake_ogg_bytes_data")
+    assert isinstance(transcribed, str) and len(transcribed) > 0
+
+    # Test command execution under multiple rapid invocations (mock external network)
+    commands = [
+        "وضعیت پورتفولیو و بالانس صرافی‌ها را استعلام کن",
+        "حساسیت اسکنر را بر روی مارکت فیوچرز افزایش بده",
+        "توقف اضطراری معاملات در صورت نوسان غیرعادی"
+    ]
+    with patch("cms_orchestrator.orchestrator_core.ai_pool.execute_for_agent") as mock_ai:
+        mock_ai.return_value = {
+            "status": "success",
+            "agent_id": "agent_risk_governor",
+            "provider_used": "Gemini",
+            "model_used": "gemini-3.5-flash",
+            "response": "تحلیل ریسک با موفقیت انجام شد و کلیه پارامترها در محدوده استاندارد قرار دارند."
+        }
+        for cmd in commands:
+            res = orchestrator.execute_admin_voice_command(cmd)
+            assert res["status"] == "success"
+            assert res["transcription"] == cmd
+            assert res["decision"] == "APPROVED_AND_EXECUTED"
+            assert len(res["human_response_fa"]) > 0
+            assert len(res["actions"]) >= 2
+
+
