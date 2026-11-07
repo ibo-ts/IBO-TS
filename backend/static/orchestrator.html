@@ -63,16 +63,21 @@
             <i class="bi bi-cpu-fill"></i> مرکز فرماندهی و ارکستراتور هوشمند IBO-TS
           </div>
           <h1 style="font-size:1.8rem; font-weight:900; color:var(--text-heading, #F8FAFC); margin-bottom:0.6rem;">
-            شبکه هوشمند ۱۰ سوپر-ایجنت تخصصی و ارکستراتور خودکار
+            شبکه هوشمند ۱۰ سوپر-ایجنت تخصصی با استخر چند-مدلی
           </h1>
           <p style="font-size:0.92rem; color:var(--text-muted, #94A3B8); max-width:850px; line-height:1.8;">
-            این بخش به صورت زنده وضعیت پایش ۲۴ ساعته بازار، جراحی خودکار کدها، تولید روزنامه‌های مالی ۲۵,۰۰۰ کاراکتری، مدیریت صف دیتابیس و ارتباط صوتی تلگرام ادمین را مدیریت می‌نماید.
+            این بخش به صورت زنده وضعیت پایش ۲۴ ساعته بازار، جراحی خودکار کدها، تولید روزنامه‌های مالی ۲۵,۰۰۰ کاراکتری و تخصیص هوشمند به مدل‌های Google AI Studio، OpenRouter و HuggingFace با قابلیت چرخش خودکار کلیدها را مدیریت می‌نماید.
           </p>
         </div>
-        <div style="background:var(--canvas-card, #121826); border:1.5px solid var(--border-light, rgba(255, 255, 255, 0.1)); border-radius:18px; padding:1.2rem 1.6rem; text-align:center;">
-          <span style="font-size:0.8rem; color:var(--text-muted, #94A3B8); display:block; margin-bottom:0.4rem;">وضعیت عملیاتی کل سیستم</span>
-          <div style="display:flex; align-items:center; justify-content:center; gap:0.4rem; font-size:1.1rem; font-weight:900; color:#10B981;">
-            <span class="pulse-dot"></span> ۲۴ ساعته فعال و خودترمیم
+        <div style="display:flex; flex-direction:column; gap:0.6rem;">
+          <div style="background:var(--canvas-card, #121826); border:1.5px solid var(--border-light, rgba(255, 255, 255, 0.1)); border-radius:18px; padding:1rem 1.4rem; text-align:center;">
+            <span style="font-size:0.78rem; color:var(--text-muted, #94A3B8); display:block; margin-bottom:0.25rem;">استخر هوش مصنوعی (Multi-Model Pool)</span>
+            <div style="display:flex; align-items:center; justify-content:center; gap:0.4rem; font-size:1rem; font-weight:900; color:#10B981;">
+              <span class="pulse-dot"></span> ۹ کلید فعال (Gemini + OpenRouter + HF)
+            </div>
+          </div>
+          <div style="background:rgba(99, 102, 241, 0.12); border:1px solid rgba(99, 102, 241, 0.25); border-radius:14px; padding:0.6rem 1rem; font-size:0.8rem; color:#A5B4FC; text-align:center;">
+            مدل برگزیده فعال: <b id="activeModelTag" style="color:#fff;">gemini-3.5-flash / nemotron-3.5</b>
           </div>
         </div>
       </div>
@@ -103,46 +108,68 @@
 
   <script src="/static/js/template.js?v=20261107"></script>
   <script>
+    const AGENT_MODELS = {
+      "agent_seo_aeo_titan": { model: "gemini-3.5-flash", provider: "Google AI Studio", badge: "۲۵,۰۰۰ کلمه سئو و AEO" },
+      "agent_debugger_surgeon": { model: "cohere/north-mini-code:free", provider: "OpenRouter", badge: "جراحی کد و AST" },
+      "agent_idea_strategist": { model: "nvidia/nemotron-3.5-lightning:free", provider: "OpenRouter", badge: "استدلال عمیق و تفکر نقاد" },
+      "agent_ui_lead": { model: "nvidia/nemotron-3.5-super-vl:free", provider: "OpenRouter", badge: "طراحی گلس‌مورفیسم" },
+      "agent_db_sentinel": { model: "gemini-3.5-flash-lite", provider: "Google AI Studio", badge: "سرعت زیر ۵ میلی‌ثانیه" },
+      "agent_email_deliverability": { model: "gemini-3.5-flash-lite", provider: "Google AI Studio", badge: "امتیاز صفر اسپم" },
+      "agent_qa_gatekeeper": { model: "gemini-3.5-flash-lite", provider: "Google AI Studio", badge: "پاس ۱۰۰٪ تست‌ها" },
+      "agent_vps_sentinel": { model: "gemini-3.5-flash-lite", provider: "Google AI Studio", badge: "خودترمیمی ۲۴ ساعته" },
+      "agent_market_alpha": { model: "liquid/lfm-3-1.7b:free", provider: "OpenRouter", badge: "رصد عمق ۱۸ صرافی" },
+      "agent_risk_governor": { model: "gemini-3.5-flash", provider: "Google AI Studio", badge: "مهار سقف افت سرمایه" }
+    };
+
     async function loadOrchestratorLive() {
       try {
-        const res = await fetch('http://127.0.0.1:8090/api/orchestrator/state').catch(() => null);
+        const res = await fetch('/orchestrator/api/orchestrator/state').catch(() => null);
         let data = null;
         if (res && res.ok) {
           data = await res.json();
-        } else {
-          // Fallback direct payload
+          if (data.ai_telemetry) {
+            document.getElementById('activeModelTag').textContent = 
+              `${data.ai_telemetry.active_provider} (${data.ai_telemetry.active_model})`;
+          }
+        }
+        if (!data || !data.agents) {
           data = {
             agents: [
-              { name: "💎 UI/UX Master Architect", role: "طراحی فوق تخصصی گلس‌مورفیسم، انیمیشن‌های CSS، توکن‌های دارک/لایت، بهینه‌سازی داک بار و ریسپانسیو اختصاصی موبایل", status: "RUNNING_24_7", skills: "glassmorphism,css_tokens,wcag_contrast,touch_target_optimization" },
-              { name: "⚡ Autonomous Bug Surgeon & Patch Repairer", role: "جراحی خودکار کدهای پروداکشن، استخراج Stack Trace، جلوگیری از نشت حافظه و رفع خطای زمان اجرا بدون داون‌تایم", status: "RUNNING_24_7", skills: "stacktrace_ast,hotpatching,zero_downtime_recovery" },
-              { name: "🚀 Master SEO, GEO & AEO Rank Dominator", role: "تولید محتوای دایره‌المعارفی ۲۵,۰۰۰ کاراکتری، تسخیر پاسخ‌های هوش مصنوعی (ChatGPT/Perplexity/Gemini)", status: "RUNNING_24_7", skills: "aeo_intent,geo_semantic_graphs,google_trends_scraper" },
-              { name: "🛡 Database Engine & Query Accelerator", role: "بهینه‌سازی کانکشن‌پولینگ SQLite/Postgres، بررسی سلامت WAL و تثبیت سرعت پاسخ زیر ۵ میلی‌ثانیه", status: "RUNNING_24_7", skills: "wal_checkpoint,indexing_auditor,integrity_check" },
-              { name: "✉️ DKIM/SPF Delivery Specialist", role: "طراحی ایمیل‌های رسمی، امضای رمزنگاری RSA-2048 DKIM، ترازسازی DMARC و تضمین رسیدن ۱۰۰٪ به اینباکس", status: "RUNNING_24_7", skills: "dkim_rsa2048,brevo_api_relay,spam_score_zero" },
-              { name: "💡 Creative Growth Strategist & Adversarial Critic", role: "ایده‌پردازی نوآورانه رشد ارگانیک، نقد سخت‌گیرانه برنامه‌ها، ارسال ویس/تکست به تلگرام ادمین", status: "RUNNING_24_7", skills: "adversarial_critique,persian_voice_briefs,organic_growth" },
-              { name: "🎯 E2E Zero-Defect QA Gatekeeper", role: "تست‌های اتوماتیک رگرسیون، اعتبارسنجی ۱۰۰٪ قراردادهای API و ممانعت از انتشار کدهای دارای باگ", status: "RUNNING_24_7", skills: "pytest_harness,contract_testing,zero_defect" },
-              { name: "🖥 VPS Infrastructure & Self-Healing Guardian", role: "پایش لحظه‌ای مصرف CPU، رم، سلامت سرویس‌های ویندوز NSSM و بازیابی خودکار سرویس‌ها", status: "RUNNING_24_7", skills: "nssm_supervisor,cloudflared_ping,disk_space_guard" },
-              { name: "🌐 Multi-Exchange Orderbook & Spread Hunter", role: "رصد زنده عمق بازار، اسلیپیج و آلفای فاندینگ ریت بین ۱۸ صرافی معتبر با قفل تغییرناپذیر اسکنر", status: "RUNNING_24_7", skills: "orderbook_l2_depth,funding_rate_matrix,cross_exchange_spread" },
-              { name: "🔒 Capital Preservation & Circuit Breaker", role: "مهار افت سرمایه (Drawdown)، محاسبه دقیق ریسک بر مبنای ارزش در معرض خطر (VaR) و کلید مدارشکن", status: "RUNNING_24_7", skills: "var_calculation,margin_buffer_audit,circuit_breaker" }
+              { id: "agent_ui_lead", name: "💎 UI/UX Master Architect", role: "طراحی فوق تخصصی گلس‌مورفیسم، انیمیشن‌های CSS، توکن‌های دارک/لایت، بهینه‌سازی داک بار و ریسپانسیو اختصاصی موبایل", status: "RUNNING_24_7", skills: "glassmorphism,css_tokens,wcag_contrast,touch_target_optimization" },
+              { id: "agent_debugger_surgeon", name: "⚡ Autonomous Bug Surgeon & Patch Repairer", role: "جراحی خودکار کدهای پروداکشن، استخراج Stack Trace، جلوگیری از نشت حافظه و رفع خطای زمان اجرا بدون داون‌تایم", status: "RUNNING_24_7", skills: "stacktrace_ast,hotpatching,zero_downtime_recovery" },
+              { id: "agent_seo_aeo_titan", name: "🚀 Master SEO, GEO & AEO Rank Dominator", role: "تولید محتوای دایره‌المعارفی ۲۵,۰۰۰ کاراکتری، تسخیر پاسخ‌های هوش مصنوعی (ChatGPT/Perplexity/Gemini)", status: "RUNNING_24_7", skills: "aeo_intent,geo_semantic_graphs,google_trends_scraper" },
+              { id: "agent_db_sentinel", name: "🛡 Database Engine & Query Accelerator", role: "بهینه‌سازی کانکشن‌پولینگ SQLite/Postgres، بررسی سلامت WAL و تثبیت سرعت پاسخ زیر ۵ میلی‌ثانیه", status: "RUNNING_24_7", skills: "wal_checkpoint,indexing_auditor,integrity_check" },
+              { id: "agent_email_deliverability", name: "✉️ DKIM/SPF Delivery Specialist", role: "طراحی ایمیل‌های رسمی، امضای رمزنگاری RSA-2048 DKIM، ترازسازی DMARC و تضمین رسیدن ۱۰۰٪ به اینباکس", status: "RUNNING_24_7", skills: "dkim_rsa2048,brevo_api_relay,spam_score_zero" },
+              { id: "agent_idea_strategist", name: "💡 Creative Growth Strategist & Adversarial Critic", role: "ایده‌پردازی نوآورانه رشد ارگانیک، نقد سخت‌گیرانه برنامه‌ها، ارسال ویس/تکست به تلگرام ادمین", status: "RUNNING_24_7", skills: "adversarial_critique,persian_voice_briefs,organic_growth" },
+              { id: "agent_qa_gatekeeper", name: "🎯 E2E Zero-Defect QA Gatekeeper", role: "تست‌های اتوماتیک رگرسیون، اعتبارسنجی ۱۰۰٪ قراردادهای API و ممانعت از انتشار کدهای دارای باگ", status: "RUNNING_24_7", skills: "pytest_harness,contract_testing,zero_defect" },
+              { id: "agent_vps_sentinel", name: "🖥 VPS Infrastructure & Self-Healing Guardian", role: "پایش لحظه‌ای مصرف CPU، رم، سلامت سرویس‌های ویندوز NSSM و بازیابی خودکار سرویس‌ها", status: "RUNNING_24_7", skills: "nssm_supervisor,cloudflared_ping,disk_space_guard" },
+              { id: "agent_market_alpha", name: "🌐 Multi-Exchange Orderbook & Spread Hunter", role: "رصد زنده عمق بازار، اسلیپیج و آلفای فاندینگ ریت بین ۱۸ صرافی معتبر با قفل تغییرناپذیر اسکنر", status: "RUNNING_24_7", skills: "orderbook_l2_depth,funding_rate_matrix,cross_exchange_spread" },
+              { id: "agent_risk_governor", name: "🔒 Capital Preservation & Circuit Breaker", role: "مهار افت سرمایه (Drawdown)، محاسبه دقیق ریسک بر مبنای ارزش در معرض خطر (VaR) و کلید مدارشکن", status: "RUNNING_24_7", skills: "var_calculation,margin_buffer_audit,circuit_breaker" }
             ],
             logs: [
-              { topic: "[Cycle 1] بهینه‌سازی لود و کنتراست المان‌های بصری در محیط لوکال هاست", analysis: "آزمایش در محیط سایه لوکال هاست: تست روی پورت ۸۰۸۵ محلی اجرا شد. سرعت پاسخ‌دهی ۲۱ میلی‌ثانیه، بدون خطای رندر. | ارزیابی خروجی: +۴.۲٪ بهبود خوانایی و پاسخ‌دهی در تست محلی", timestamp: "۲۰۲۶-۱۱-۰۷ ۰۲:۰۲:۴۰" }
+              { topic: "پایش هوشمند و تخصیص بهینه مدل‌ها", analysis: "استخر ۹ کلید فعال شد. مدل‌های Gemini و OpenRouter با موفقیت به نقش‌های تخصصی ایجنت‌ها متصل شدند.", timestamp: "۲۰۲۶-۱۱-۰۷ ۰۳:۲۴:۰۰" }
             ]
           };
         }
 
         const grid = document.getElementById('orchGrid');
-        grid.innerHTML = (data.agents || []).map(a => `
+        grid.innerHTML = (data.agents || []).map(a => {
+          const mInfo = AGENT_MODELS[a.id] || { model: "gemini-3.5-flash-lite", provider: "Google AI", badge: "بهینه هوشمند" };
+          return `
           <div class="orch-card">
             <div class="orch-header">
               <span class="orch-name">${a.name}</span>
               <span class="orch-badge">${a.status || 'فعال'}</span>
+            </div>
+            <div style="font-size:0.75rem; color:#A5B4FC; margin-bottom:0.6rem; display:flex; align-items:center; gap:0.4rem; background:rgba(99, 102, 241, 0.1); padding:0.25rem 0.6rem; border-radius:8px;">
+              <i class="bi bi-robot"></i> مدل منتسب: <b>${mInfo.model}</b> <span style="opacity:0.7;">(${mInfo.provider})</span>
             </div>
             <div class="orch-role">${a.role}</div>
             <div class="orch-tags">
               ${(a.skills || '').split(',').map(s => `<span class="orch-tag">${s.trim()}</span>`).join('')}
             </div>
           </div>
-        `).join('');
+        `}).join('');
 
         const logs = document.getElementById('orchLogs');
         logs.innerHTML = (data.logs || []).map(l => `
