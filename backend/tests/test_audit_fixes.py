@@ -190,3 +190,4 @@ async def test_signal_bus_in_memory_dispatch_and_ram_caching():
     assert any(s.get("id") == "bus_test_999" for s in recent)
     
     SignalBus.unsubscribe(subscriber)
+    SignalBus.clear()

@@ -24,6 +24,14 @@ class SignalBus:
     _journal_path: Optional[Path] = None
 
     @classmethod
+    def clear(cls) -> None:
+        """Reset in-memory state for testing and initialization."""
+        cls._recent_signals.clear()
+        cls._subscribers.clear()
+        cls._signal_queue = None
+        cls._writer_task = None
+
+    @classmethod
     def set_journal_path(cls, path: Union[str, Path]) -> None:
         cls._journal_path = Path(path)
         cls._journal_path.parent.mkdir(parents=True, exist_ok=True)

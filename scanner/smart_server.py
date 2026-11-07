@@ -50,7 +50,22 @@ SIGNALS_JOURNAL_PATH = os.path.join(_data_dir, "detected_signals.json")
 
 
 def append_signal_to_journal(alert: Dict[str, Any]):
-    """Appends one JSON line with the latest alert for backend consumption."""
+    """Appends one JSON line with the latest alert for backend consumption
+    and publishes directly to in-memory SignalBus."""
+    try:
+        from core.central.signal_bus import SignalBus
+        import asyncio
+        try:
+            loop = asyncio.get_event_loop()
+            if loop.is_running():
+                asyncio.create_task(SignalBus.publish(alert))
+            else:
+                loop.run_until_complete(SignalBus.publish(alert))
+        except Exception:
+            SignalBus._recent_signals.append(dict(alert))
+    except Exception:
+        pass
+
     try:
         with open(SIGNALS_JOURNAL_PATH, "a", encoding="utf-8") as f:
             f.write(json.dumps(alert, ensure_ascii=False) + "\n")

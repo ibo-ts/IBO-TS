@@ -139,20 +139,21 @@ def _load_local_trades() -> List[Dict[str, Any]]:
     return list(merged.values())
 
 
-def _load_journal_signals() -> List[Dict[str, Any]]:
-    """Read the scanner's append-only emitted-signal journal (memory-cached with fallback)."""
-    try:
-        from core.central.signal_bus import SignalBus
-        mem_signals = SignalBus.get_recent_signals(limit=200)
-        if mem_signals:
-            return mem_signals
-    except Exception:
-        pass
+_JOURNAL_CACHE: Dict[str, Any] = {"mtime": 0.0, "path": "", "data": []}
 
-    rows: List[Dict[str, Any]] = []
+
+def _load_journal_signals() -> List[Dict[str, Any]]:
+    """Read the scanner's append-only emitted-signal journal with mtime in-memory caching."""
+    global _JOURNAL_CACHE
     if not DETECTED_SIGNALS_PATH.exists():
-        return rows
+        return []
     try:
+        current_mtime = DETECTED_SIGNALS_PATH.stat().st_mtime
+        path_str = str(DETECTED_SIGNALS_PATH)
+        if _JOURNAL_CACHE["path"] == path_str and _JOURNAL_CACHE["mtime"] == current_mtime:
+            return list(_JOURNAL_CACHE["data"])
+
+        rows: List[Dict[str, Any]] = []
         with open(DETECTED_SIGNALS_PATH, "r", encoding="utf-8") as f:
             for line in f:
                 line = line.strip()
@@ -164,9 +165,13 @@ def _load_journal_signals() -> List[Dict[str, Any]]:
                     continue
                 if isinstance(row, dict):
                     rows.append(row)
+
+        _JOURNAL_CACHE["mtime"] = current_mtime
+        _JOURNAL_CACHE["path"] = path_str
+        _JOURNAL_CACHE["data"] = rows
+        return list(rows)
     except Exception:
-        pass
-    return rows
+        return []
 
 
 def _signal_key(row: Dict[str, Any]) -> str:
