@@ -7,3 +7,4 @@ payload = {"contents": [{"parts": [{"text": "Hello"}]}]}
 req = urllib.request.Request(url, data=json.dumps(payload).encode(), headers={"Content-Type": "application/json"})
 with urllib.request.urlopen(req) as resp:
     print(resp.read().decode())
+

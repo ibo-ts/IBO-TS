@@ -11,3 +11,4 @@ with urllib.request.urlopen(req, timeout=10) as resp:
     print(f"Available generateContent models ({len(models)}):")
     for m in models:
         print(" -", m)
+

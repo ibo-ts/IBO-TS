@@ -58,3 +58,4 @@ for idx, k in enumerate(gemini_keys):
             print(f"Google Gemini Key {idx+1} VALID! models_available={count}")
     except Exception as e:
         print(f"Key {idx+1} (AQ...) Google API response: {e}")
+

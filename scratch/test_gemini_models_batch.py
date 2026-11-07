@@ -22,3 +22,4 @@ for m in test_models:
         print(f"Model {m} failed: {e.code}")
     except Exception as e:
         print(f"Model {m} error: {e}")
+
