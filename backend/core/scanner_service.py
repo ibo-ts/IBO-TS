@@ -181,3 +181,4 @@ class EmbeddedScannerService:
             "recent_signals": self._recent_signals[:10],
             "data_dir": self.data_dir
         }
+
