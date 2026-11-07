@@ -389,6 +389,8 @@ ADMIN_CHAT_ID = os.getenv("TELEGRAM_ADMIN_CHAT_ID", "8952731444").strip()
 def _admin_navbar_markup() -> Dict[str, Any]:
     return {
         "keyboard": [
+            [{"text": "🎙 ارتباط صوتی / متنی با ارکستراتور هوشمند"}],
+            [{"text": "🧠 وضعیت تفکر و تصمیم‌گیری ارکستراتور"}, {"text": "🤖 لیست سوپر-ایجنت‌ها و وضعیت"}],
             [{"text": "📬 صندوق تیکت‌ها و پیام‌ها"}, {"text": "🔑 آخرین کدهای تأیید ۶ رقمی"}],
             [{"text": "✉️ ارسال ایمیل رسمی"}, {"text": "🌐 وضعیت هاست ایمیل و کلودفلر"}],
             [{"text": "📊 گزارش وضعیت سرور"}, {"text": "🎧 تست پیام‌رسان هوشمند"}]
@@ -405,6 +407,75 @@ async def _handle_admin_message(db: AsyncSession, msg: Dict[str, Any], text: str
     clean_text = text.strip()
     cmd, _, payload = clean_text.partition(" ")
     cmd = cmd.split("@")[0].lower()
+
+    if clean_text in ("🎙 ارتباط صوتی / متنی با ارکستراتور هوشمند", "/orchestrator"):
+        msg_text = (
+            "🎙 <b>مرکز فرماندهی صوتی و ارکستراتور هوشمند IBO-TS</b>\n\n"
+            "ارکستراتور به صورت ۲۴ ساعته بر کلیه بخش‌ها (۱۸ صرافی، اسکنر، ریسک، ژورنال‌نویسی سئو و سرور) نظارت دارد.\n\n"
+            "✨ <b>نحوه ارسال دستور:</b>\n"
+            "۱. می‌توانید همین الان یک <b>Voice فارسی</b> بفرستید (صدای شما بلافاصله پردازش، متن و تحلیل می‌شود).\n"
+            "۲. یا دستور متنی خود را ارسال کنید (مثال: <code>/orchestrate استراتژی آربیتراژ را تقویت کن</code>).\n\n"
+            "ارکستراتور دارای تفکر استراتژیک و نقادانه است؛ دستورات را تحلیل نموده و در صورت تایید اجرا می‌کند و پاسخ تفصیلی ارائه می‌دهد."
+        )
+        await _send(chat_id, msg_text, _admin_navbar_markup())
+        return True
+
+    elif clean_text in ("🧠 وضعیت تفکر و تصمیم‌گیری ارکستراتور", "/orchestrator_logs"):
+        try:
+            from cms_orchestrator.orchestrator_core import orchestrator
+            logs = orchestrator.get_recent_cognitive_logs(5)
+            if not logs:
+                await _send(chat_id, "🧠 هنوز لاگ تصمیم‌گیری جدیدی ثبت نشده است.", _admin_navbar_markup())
+                return True
+            lines = ["🧠 <b>آخرین جریان‌های تفکر و تصمیم‌گیری ارکستراتور:</b>\n"]
+            for l in logs:
+                lines.append(
+                    f"📌 <b>موضوع:</b> {_html.escape(l['topic'])}\n"
+                    f"💡 <b>تحلیل نقادانه:</b> {_html.escape(l['analysis'])}\n"
+                    f"⚙️ <b>اقدام:</b> {_html.escape(l.get('action_taken') or 'پایش پیوسته')}\n"
+                    f"⏱ <i>{l['timestamp']}</i>\n"
+                )
+            await _send(chat_id, "\n".join(lines), _admin_navbar_markup())
+        except Exception as e:
+            await _send(chat_id, f"⚠️ خطا در فراخوانی ارکستراتور: {e}", _admin_navbar_markup())
+        return True
+
+    elif clean_text in ("🤖 لیست سوپر-ایجنت‌ها و وضعیت", "/agents"):
+        try:
+            from cms_orchestrator.orchestrator_core import orchestrator
+            agents = orchestrator.get_all_agents()
+            lines = [f"🤖 <b>شبکه ایجنت‌های کوانتومی پلتفرم ({len(agents)} ایجنت):</b>\n"]
+            for a in agents:
+                lines.append(
+                    f"🔹 <b>{_html.escape(a['name'])}</b> ({a['type']})\n"
+                    f"🎯 نقش: {_html.escape(a['role'])}\n"
+                    f"⚡ مهارت‌ها: <code>{_html.escape(a['skills'] or '')}</code>\n"
+                    f"🛡 وضعیت: <b>{a['status']}</b>\n"
+                )
+            await _send(chat_id, "\n".join(lines), _admin_navbar_markup())
+        except Exception as e:
+            await _send(chat_id, f"⚠️ خطا در فراخوانی لیست ایجنت‌ها: {e}", _admin_navbar_markup())
+        return True
+
+    elif cmd == "/orchestrate" or (clean_text.startswith("دستور:") or clean_text.startswith("ارکستراتور:")):
+        command_body = payload if cmd == "/orchestrate" else clean_text.partition(":")[2].strip()
+        if not command_body:
+            await _send(chat_id, "⚠️ لطفاً متن دستور خود را همراه با دستور بفرستید.", _admin_navbar_markup())
+            return True
+        try:
+            from cms_orchestrator.orchestrator_core import orchestrator
+            res = orchestrator.execute_admin_voice_command(command_body)
+            reply = (
+                f"🧠 <b>تحلیل و پاسخ ارکستراتور:</b>\n\n"
+                f"📝 <b>دستور درک شده:</b> {_html.escape(res.get('transcription', ''))}\n"
+                f"⚖️ <b>وضعیت تصمیم:</b> <code>{res.get('decision', 'ANALYZED')}</code>\n"
+                f"🔍 <b>استدلال:</b> {_html.escape(res.get('reasoning', ''))}\n\n"
+                f"💬 {_html.escape(res.get('human_response_fa', ''))}"
+            )
+            await _send(chat_id, reply, _admin_navbar_markup())
+        except Exception as e:
+            await _send(chat_id, f"⚠️ پردازش ارکستراتور با خطا مواجه شد: {e}", _admin_navbar_markup())
+        return True
 
     if clean_text in ("📬 صندوق تیکت‌ها و پیام‌ها", "/tickets"):
         res = await db.execute(select(SupportMessage).order_by(SupportMessage.id.desc()).limit(5))
@@ -587,6 +658,35 @@ async def telegram_webhook(
                 _log(f"channel discovery error: {exc}")
     msg = update.get("message")
     if isinstance(msg, dict) and msg.get("from") and not (msg.get("from") or {}).get("is_bot"):
+        chat_id = str((msg.get("chat") or {}).get("id") or "")
+        voice = msg.get("voice") or msg.get("audio")
+        if voice and chat_id == ADMIN_CHAT_ID:
+            file_id = voice.get("file_id")
+            try:
+                # Fetch voice file path from Telegram
+                async with httpx.AsyncClient(timeout=15.0) as client:
+                    r_info = await client.get(f"{API}/getFile?file_id={file_id}")
+                    file_path = (r_info.json().get("result") or {}).get("file_path")
+                    if file_path:
+                        file_url = f"https://api.telegram.org/file/bot{BOT_TOKEN}/{file_path}"
+                        r_audio = await client.get(file_url)
+                        from cms_orchestrator.orchestrator_core import orchestrator
+                        transcribed = orchestrator.transcribe_and_understand_persian_voice(r_audio.content)
+                        res = orchestrator.execute_admin_voice_command(transcribed)
+                        reply = (
+                            f"🎙 <b>پیام صوتی دریافت، تبدیل و تحلیل شد:</b>\n\n"
+                            f"🗣 <b>متن صوت شما:</b> {_html.escape(res.get('transcription', ''))}\n"
+                            f"⚖️ <b>تصمیم ارکستراتور:</b> <code>{res.get('decision', 'ANALYZED')}</code>\n"
+                            f"💡 <b>تحلیل منطقی:</b> {_html.escape(res.get('reasoning', ''))}\n\n"
+                            f"💬 {_html.escape(res.get('human_response_fa', ''))}"
+                        )
+                        await _send(chat_id, reply, _admin_navbar_markup())
+                        return {"ok": True}
+            except Exception as e:
+                _log(f"admin voice processing error: {e}")
+                await _send(chat_id, f"⚠️ دریافت ویس با خطا مواجه شد: {e}", _admin_navbar_markup())
+                return {"ok": True}
+
         text = str(msg.get("text") or "").strip()
         if await _handle_admin_message(db, msg, text):
             return {"ok": True}
