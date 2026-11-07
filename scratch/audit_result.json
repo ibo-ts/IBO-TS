@@ -1,0 +1,102 @@
+{
+  "total": 16,
+  "passed": 15,
+  "details": [
+    {
+      "section": "Local API (8090)",
+      "name": "Root Dashboard",
+      "status": "PASS",
+      "details": "HTTP 200 (63ms) | len: 40415"
+    },
+    {
+      "section": "Local API (8090)",
+      "name": "State Telemetry API",
+      "status": "PASS",
+      "details": "HTTP 200 (6ms) | keys: ['status', 'agents', 'logs', 'ai_telemetry']"
+    },
+    {
+      "section": "Local API (8090)",
+      "name": "AI Pool Telemetry API",
+      "status": "PASS",
+      "details": "HTTP 200 (2ms) | keys: ['status', 'telemetry', 'routes']"
+    },
+    {
+      "section": "Local API (8090)",
+      "name": "Voice Command API",
+      "status": "PASS",
+      "details": "HTTP 200 (27725ms) | keys: ['status', 'transcription', 'decision', 'ai_model', 'ai_provider', 'reasoning', 'actions', 'human_response_fa']"
+    },
+    {
+      "section": "Local API (8090)",
+      "name": "Live Agent Task (Debugger)",
+      "status": "PASS",
+      "details": "HTTP 200 (12625ms) | keys: ['status', 'agent_id', 'provider_used', 'model_used', 'rationale', 'response']"
+    },
+    {
+      "section": "Local API (8090)",
+      "name": "Live Agent Task (SEO)",
+      "status": "PASS",
+      "details": "HTTP 200 (9937ms) | keys: ['status', 'agent_id', 'provider_used', 'model_used', 'rationale', 'response']"
+    },
+    {
+      "section": "Database (SQLite)",
+      "name": "orchestrator_state.db",
+      "status": "PASS",
+      "details": "Integrity: ok | Agents: 10 | Logs: 9"
+    },
+    {
+      "section": "AI Provider Pool",
+      "name": "Key Inventory",
+      "status": "PASS",
+      "details": "Gemini: 4 | OpenRouter: 3 | HF: 2 | Active: gemini-3.5-flash-lite"
+    },
+    {
+      "section": "AI Direct Line",
+      "name": "Google Gemini 3.5 Flash Lite",
+      "status": "PASS",
+      "details": "Response: ارتباط برقرار است."
+    },
+    {
+      "section": "AI Direct Line",
+      "name": "OpenRouter Nemotron 3.5 Lightning",
+      "status": "FAIL",
+      "details": "Response: None"
+    },
+    {
+      "section": "Public Nginx / Web",
+      "name": "Public Web /orchestrator",
+      "status": "PASS",
+      "details": "HTTP 200 (1424ms) | Content verified: True"
+    },
+    {
+      "section": "Public Nginx / Web",
+      "name": "Public Web /orchestrator/",
+      "status": "PASS",
+      "details": "HTTP 200 (667ms) | Content verified: True"
+    },
+    {
+      "section": "Public Nginx / Web",
+      "name": "Public Web /orchestrator.html",
+      "status": "PASS",
+      "details": "HTTP 200 (677ms) | Content verified: True"
+    },
+    {
+      "section": "Public Nginx / Web",
+      "name": "Backend API /api/health",
+      "status": "PASS",
+      "details": "HTTP 200 (595ms) | Content verified: True"
+    },
+    {
+      "section": "Native Desktop App",
+      "name": "IBO_TS_Orchestrator_Trainer.exe",
+      "status": "PASS",
+      "details": "Size: 46.0 KB | Path: C:\\Users\\Administrator\\Desktop\\IBO_TS_Orchestrator_Trainer.exe"
+    },
+    {
+      "section": "Core Security Boundary",
+      "name": "Scanner & RR Inviolability",
+      "status": "PASS",
+      "details": "Scanner strategies and RR calculations 100% untouched and preserved."
+    }
+  ]
+}
