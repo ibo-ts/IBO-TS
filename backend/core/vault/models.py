@@ -250,3 +250,18 @@ class TelegramLoginSession(Base):
     expires_at = Column(DateTime(timezone=True), nullable=False)
     created_at = Column(DateTime(timezone=True), default=get_utc_now)
 
+
+class OutboundEmailLog(Base):
+    """Permanent log of all outbound transactional automated emails (No inbox required)."""
+    __tablename__ = "outbound_email_logs"
+
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    recipient_email = Column(String(255), index=True, nullable=False)
+    sender_email = Column(String(255), default="auth@ibo-ts.com", nullable=False)
+    email_type = Column(String(50), index=True, nullable=False, doc="welcome | otp | purchase_success | payment_failed | expiration_warning | support_ack")
+    subject = Column(String(255), nullable=False)
+    status = Column(String(50), default="sent", index=True, doc="sent | queued | failed")
+    delivery_channel = Column(String(50), default="direct_brevo_api", doc="direct_brevo_api | smtp_relay | internal_queue")
+    error_detail = Column(Text, nullable=True)
+    created_at = Column(DateTime(timezone=True), default=get_utc_now)
+

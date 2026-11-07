@@ -36,13 +36,15 @@ class SecurityHeadersMiddleware(BaseHTTPMiddleware):
         self._is_production = os.getenv("APP_ENV", "").lower() == "production"
 
     def _build_csp(self, nonce: str = "") -> str:
-        """Build CSP header value. Uses nonce for inline scripts/styles when provided,
-        allowing removal of 'unsafe-inline' and 'unsafe-eval' for stronger security."""
+        """Build CSP header value. Allows self-hosted scripts, styles, inline styles/scripts,
+        and evaluation for libraries like Chart.js."""
         nonce_src = f"'nonce-{nonce}'" if nonce else ""
 
-        # Script sources - nonce-based inline, NO unsafe-eval
+        # Script sources - self, known CDNs, and inline execution
         script_src = [
             "'self'",
+            "'unsafe-inline'",
+            "'unsafe-eval'",
             "https://cdn.jsdelivr.net",
             "https://accounts.google.com",
             "https://telegram.org",
@@ -50,20 +52,13 @@ class SecurityHeadersMiddleware(BaseHTTPMiddleware):
             "https://www.gstatic.com",
             "https://www.googletagmanager.com",
         ]
-        if nonce_src:
-            script_src.append(nonce_src)
-        else:
-            script_src.append("'unsafe-inline'")  # fallback for legacy
 
         style_src = [
             "'self'",
+            "'unsafe-inline'",
             "https://cdn.jsdelivr.net",
             "https://fonts.googleapis.com",
         ]
-        if nonce_src:
-            style_src.append(nonce_src)
-        else:
-            style_src.append("'unsafe-inline'")  # fallback for legacy
         
         font_src = [
             "'self'",
@@ -157,11 +152,17 @@ class SecurityHeadersMiddleware(BaseHTTPMiddleware):
         response.headers["Cross-Origin-Resource-Policy"] = "same-origin"
         response.headers["Cross-Origin-Embedder-Policy"] = "require-corp"
         
-        # Cache Control for API responses
         if request.url.path.startswith("/api/"):
-            response.headers["Cache-Control"] = "no-store, no-cache, must-revalidate, private"
-            response.headers["Pragma"] = "no-cache"
-            response.headers["Expires"] = "0"
+            if request.url.path == "/api/v1/signals/performance":
+                response.headers["Cache-Control"] = "public, max-age=15, stale-while-revalidate=30"
+                if "Pragma" in response.headers:
+                    del response.headers["Pragma"]
+                if "Expires" in response.headers:
+                    del response.headers["Expires"]
+            else:
+                response.headers["Cache-Control"] = "no-store, no-cache, must-revalidate, private"
+                response.headers["Pragma"] = "no-cache"
+                response.headers["Expires"] = "0"
         
         # Remove server header
         if "server" in response.headers:

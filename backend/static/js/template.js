@@ -16,8 +16,9 @@
   const V = '20261031k';
   const opts = Object.assign({ header: true, footer: true, dock: true }, window.__IBO_TPL || {});
 
-  // APK build flag (WebView UA "IBO-TS-App/…") — hides PWA-specific affordances via CSS
-  document.documentElement.classList.toggle('ibots-apk', /IBO-TS-App/i.test(navigator.userAgent || ''));
+  // APK build flag (WebView UA "IBO-TS-App/…" or window.IboApp or ?apk=1)
+  const isApkMode = /IBO-TS-App/i.test(navigator.userAgent || '') || Boolean(window.IboApp) || /[?&]apk=1/i.test(location.search);
+  document.documentElement.classList.toggle('ibots-apk', isApkMode);
 
   // Myket build: apply myket-hide/myket-only rules on EVERY page (not only index/pricing)
   try {
@@ -62,13 +63,8 @@
     return p === cleanHref;
   }
 
-  /* ─────────────── header (desktop nav + mobile hamburger) ─────────────── */
+  /* ─────────────── header (clean header: logo + theme toggle + category menu) ─────────────── */
   function buildHeader() {
-    function navItem(href, icon, label) {
-      const act = (href.indexOf('#') === -1 && isActive(href)) ? ' tpl-active' : '';
-      return '<a href="' + href + '" class="nav-link' + act + '"><i class="bi ' + icon + '" aria-hidden="true"></i><span>' + label + '</span></a>';
-    }
-
     const h = el(
       '<header class="site-header tpl-header">' +
         '<div class="container header-container">' +
@@ -79,46 +75,17 @@
               '<span class="brand-sub">QUANTITATIVE TRADING PLATFORM</span>' +
             '</div>' +
           '</a>' +
-          '<nav class="main-nav tpl-main-nav" aria-label="ناوبری دسکتاپ">' +
-            navItem('/', 'bi-house-door-fill', 'خانه') +
-            navItem('/performance', 'bi-trophy-fill', 'کارنامه و عملکرد') +
-            navItem('/signals', 'bi-broadcast-pin', 'سیگنال‌ها') +
-            navItem('/pricing', 'bi-gem', 'پلن‌های اشتراک') +
-            navItem('/features', 'bi-grid-1x2-fill', 'امکانات') +
-            navItem('/faq', 'bi-patch-question-fill', 'سوالات متداول') +
-            navItem('/support', 'bi-headset', 'پشتیبانی') +
-          '</nav>' +
           '<div class="header-actions">' +
-            '<button type="button" class="tpl-burger" aria-label="منوی دسته‌بندی سامانه" aria-expanded="false" aria-controls="tplMenuSheet" title="منوی دسته‌بندی">' +
-              '<span class="tpl-burger-glyph" aria-hidden="true"><i></i><i></i><i></i><i></i></span>' +
-            '</button>' +
             '<button type="button" class="tpl-theme-toggle" aria-label="تغییر تم" aria-pressed="false" title="تغییر تم (روشن/تیره)">' +
               '<i class="bi bi-sun-fill" aria-hidden="true"></i>' +
             '</button>' +
-            '<div id="tplAuthContainer"></div>' +
+            '<button type="button" class="tpl-burger" aria-label="منوی دسته‌بندی سامانه" aria-expanded="false" aria-controls="tplMenuSheet" title="منوی دسته‌بندی">' +
+              '<span class="tpl-burger-glyph" aria-hidden="true"><i></i><i></i><i></i><i></i></span>' +
+            '</button>' +
           '</div>' +
         '</div>' +
       '</header>');
     document.body.insertBefore(h, document.body.firstChild);
-
-    // Same auth-aware CTA as home: token in localStorage => profile+dashboard else ورود
-    const c = document.getElementById('tplAuthContainer');
-    const token = getToken();
-    if (token) {
-      c.innerHTML =
-        '<div class="tpl-header-auth">' +
-          '<a href="/profile" class="tpl-profile-chip" title="پروفایل کاربری" aria-label="پروفایل کاربری">' +
-            '<img alt="" hidden><span class="tpl-chip-initials">IB</span>' +
-          '</a>' +
-          '<a href="/settings" class="btn btn-outline btn-sm tpl-btn-flex" title="تنظیمات صرافی و ربات"><i class="bi bi-gear-fill"></i> <span class="tpl-btn-label">تنظیمات</span></a>' +
-          '<a href="/dashboard" class="btn btn-emerald btn-sm tpl-btn-flex"><i class="bi bi-speedometer2"></i> <span class="tpl-btn-label">داشبورد معاملاتی</span></a>' +
-          '<a href="#" onclick="if(window.handleLogout){handleLogout();return false;}" class="btn btn-outline btn-sm tpl-btn-flex" title="خروج از حساب" aria-label="خروج از حساب"><i class="bi bi-box-arrow-right"></i> <span class="tpl-btn-label">خروج</span></a>' +
-        '</div>';
-      loadProfileChip();
-    } else {
-      // Blue login button removed — menu + dock provide access; header kept clean
-      c.innerHTML = '<div class="tpl-header-auth" aria-label="دسترسی سریع"></div>';
-    }
 
     // Burger button opens/closes menu sheet
     const burger = h.querySelector('.tpl-burger');
@@ -148,7 +115,8 @@
       function getTheme() {
         const saved = localStorage.getItem('ibo-theme');
         if (saved) return saved;
-        return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        // Strict system rule: Default theme is ALWAYS light unless user explicitly chose dark
+        return 'light';
       }
 
       function applyTheme(theme) {
@@ -706,56 +674,128 @@
   window.startOnboarding = initOnboarding;
 
   /* ─────────────── Unified Page Loader & Splash Overlay ─────────────── */
+  // 10 SEO/GEO/AEO optimized Persian trading slogans with rich trending language
+  const TRADING_SLOGANS = [
+    'داده‌های زنده و تحلیل دقیق بازار، بدون هیجان و خطای انسانی',
+    'معاملات هوشمند الگوریتمی با مدیریت ریسک پیوسته و حساب‌شده',
+    'سیگنال‌های معاملاتی تاییدشده با بالاترین انضباط و شفافیت',
+    'اجرای سریع سفارشات در صرافی‌های معتبر بین‌المللی و داخلی',
+    'ترید حرفه‌ای مبتنی بر آمار واقعی، کارنامه باز و سود پایدار',
+    'پایش ۲۴ ساعته بازار ارز دیجیتال با الگوریتم‌های پیشرفته کمی',
+    'امنیت حداکثری کلیدهای معاملاتی با معماری رمزنگاری والت',
+    'کاهش لغزش قیمت و ورود بهینه به پوزیشن‌های پرسود کریپتو',
+    'سودآوری پایدار در بازارهای صعودی و نزولی با سیستم هوشمند',
+    'جامع‌ترین اکوسیستم سیگنال و ربات دستیار تریدرهای ایرانی'
+  ];
+
+  let _pageLoaderDismissTimer = null;
+  let _sloganCycleInterval = null;
+  let _loaderDismissed = false;
+
   function initPageLoader() {
     let loader = document.getElementById('tpl-page-loader');
     if (!loader) {
       loader = document.createElement('div');
       loader.id = 'tpl-page-loader';
+      loader.setAttribute('role', 'status');
+      loader.setAttribute('aria-live', 'polite');
+
+      const randomIdx = Math.floor(Math.random() * TRADING_SLOGANS.length);
+      const initialSlogan = TRADING_SLOGANS[randomIdx];
+
       loader.innerHTML =
         '<div class="tpl-loader-content">' +
           '<div class="tpl-loader-brand">' +
-            '<img src="/static/assets/ibots_logo_transparent.png" alt="IBO-TS" class="tpl-loader-logo">' +
+            '<div class="tpl-loader-logo-wrap">' +
+              '<div class="tpl-loader-logo-halo"></div>' +
+              '<img src="/static/assets/ibots_logo_transparent.png" alt="IBO-TS Logo" class="tpl-loader-logo">' +
+            '</div>' +
             '<div class="tpl-loader-title">IBO-TS</div>' +
             '<div class="tpl-loader-sub">QUANTITATIVE TRADING PLATFORM</div>' +
+          '</div>' +
+          '<div class="tpl-loader-slogan-wrap">' +
+            '<div id="tplLoaderSlogan" class="tpl-loader-slogan">' + initialSlogan + '</div>' +
           '</div>' +
           '<div class="tpl-loader-track">' +
             '<div class="tpl-loader-beam"></div>' +
           '</div>' +
+          '<div class="tpl-loader-domain-pill">' +
+            '<span class="live-dot"></span>' +
+            '<span>ibo-ts.com</span>' +
+          '</div>' +
         '</div>';
       document.body.appendChild(loader);
+
+      // Cycle slogans if loading continues
+      let curIdx = randomIdx;
+      if (_sloganCycleInterval) clearInterval(_sloganCycleInterval);
+      _sloganCycleInterval = setInterval(function () {
+        const el = document.getElementById('tplLoaderSlogan');
+        if (!el || _loaderDismissed) {
+          if (_sloganCycleInterval) clearInterval(_sloganCycleInterval);
+          return;
+        }
+        curIdx = (curIdx + 1) % TRADING_SLOGANS.length;
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(4px)';
+        el.style.transition = 'all 0.25s ease';
+        setTimeout(function () {
+          el.textContent = TRADING_SLOGANS[curIdx];
+          el.style.opacity = '1';
+          el.style.transform = 'translateY(0)';
+        }, 260);
+      }, 2400);
     }
 
-    function dismiss() {
+    function dismiss(force) {
+      if (_loaderDismissed && !force) return;
+      _loaderDismissed = true;
+      if (_sloganCycleInterval) {
+        clearInterval(_sloganCycleInterval);
+        _sloganCycleInterval = null;
+      }
+      if (!loader) loader = document.getElementById('tpl-page-loader');
       if (!loader) return;
       loader.classList.add('tpl-loader-hidden');
       setTimeout(function () {
         if (loader && loader.parentNode) loader.remove();
-      }, 450);
+      }, 500);
     }
+
+    window.hideAppLoading = function () {
+      dismiss(true);
+    };
+
+    window.showAppLoading = function () {
+      _loaderDismissed = false;
+      let existing = document.getElementById('tpl-page-loader');
+      if (!existing) {
+        initPageLoader();
+      } else {
+        existing.classList.remove('tpl-loader-hidden');
+      }
+    };
+
+    const isSpecialAppPage = window.location.pathname === '/' || window.location.pathname === '/index.html' || window.location.pathname === '/performance' || window.location.pathname === '/signals';
+    const safetyTimeout = isSpecialAppPage ? 5000 : 1800;
+
+    window.addEventListener('all-parameters-loaded', function () {
+      setTimeout(function() { dismiss(true); }, 220);
+    });
 
     if (document.readyState === 'complete') {
-      setTimeout(dismiss, 160);
+      if (!isSpecialAppPage) setTimeout(dismiss, 400);
     } else {
       window.addEventListener('load', function () {
-        setTimeout(dismiss, 160);
+        if (!isSpecialAppPage) setTimeout(dismiss, 400);
       });
-      setTimeout(dismiss, 2400);
     }
+
+    if (_pageLoaderDismissTimer) clearTimeout(_pageLoaderDismissTimer);
+    _pageLoaderDismissTimer = setTimeout(function () {
+      dismiss(true);
+    }, safetyTimeout);
   }
-
-  window.showAppLoading = function () {
-    let loader = document.getElementById('tpl-page-loader');
-    if (!loader) {
-      initPageLoader();
-    } else {
-      loader.classList.remove('tpl-loader-hidden');
-    }
-  };
-
-  window.hideAppLoading = function () {
-    let loader = document.getElementById('tpl-page-loader');
-    if (loader) loader.classList.add('tpl-loader-hidden');
-  };
 
   /* ─────────────── Unified In-App Offline Banner ─────────────── */
   function initOfflineIndicator() {

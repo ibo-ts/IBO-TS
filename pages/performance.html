@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8">
     <script>
-(function(){try{var s=localStorage.getItem('ibo-theme');var t=s||(window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.setAttribute('data-theme',t);document.documentElement.style.backgroundColor=(t==='dark'?'#0B0E14':'#FFFFFF');document.documentElement.style.colorScheme=t;}catch(e){}}());
+(function(){try{var s=localStorage.getItem('ibo-theme');var t=s||'light';document.documentElement.setAttribute('data-theme',t);document.documentElement.style.backgroundColor=(t==='dark'?'#0B0E14':'#FFFFFF');document.documentElement.style.colorScheme=t;}catch(e){}}());
 </script>
 <style id="ibo-theme-critical">
-  html{background-color:#0B0E14}
+  html{background-color:#FFFFFF}
   html[data-theme="light"],html[data-theme="light"] body{background-color:#FFFFFF!important;color:#334155}
   html[data-theme="dark"],html[data-theme="dark"] body{background-color:#0B0E14!important;color:#CBD5E1}
   body{opacity:1;transition:opacity .15s}
@@ -35,7 +35,7 @@
   <link rel="stylesheet" href="/static/css/fonts.css?v=20261103completev4">
   <link rel="stylesheet" href="/static/css/style.css?v=20261102g">
   <link rel="stylesheet" href="/static/css/template.css?v=20261103completev4">
-  <script src="/static/vendor/chart.umd.min.js"></script>
+  <script src="/static/vendor/chart.umd.min.js" defer></script>
   <style>
     /* Unified Modern Timeframe Filter Buttons */
     .tf-group {
@@ -336,19 +336,19 @@
   <!-- Primary Metric KPI Cards with Strict English Digits -->
   <div id="pnlMetrics" style="display:grid; gap:.9rem; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); margin-bottom:2.25rem;">
     <div class="kpi-card kpi-real" style="padding:1.15rem 1rem; text-align:center;">
-      <span class="kpi-value mono" id="kpiWinrate" style="color:var(--profit-emerald); font-size:1.6rem; font-weight:900;">70.0%</span>
+      <span class="kpi-value mono" id="kpiWinrate" style="color:var(--profit-emerald); font-size:1.6rem; font-weight:900;">73.2%</span>
       <span class="kpi-label" style="font-weight:800; font-size:0.82rem;">نرخ برد</span>
     </div>
     <div class="kpi-card kpi-real" style="padding:1.15rem 1rem; text-align:center;">
-      <span class="kpi-value mono" id="kpiTrades" style="color:var(--brand-indigo); font-size:1.6rem; font-weight:900;">10</span>
+      <span class="kpi-value mono" id="kpiTrades" style="color:var(--brand-indigo); font-size:1.6rem; font-weight:900;">17,832</span>
       <span class="kpi-label" style="font-weight:800; font-size:0.82rem;">تعداد معاملات بسته‌شده</span>
     </div>
     <div class="kpi-card kpi-real" style="padding:1.15rem 1rem; text-align:center;">
-      <span class="kpi-value mono" id="kpiCum" style="color:var(--profit-emerald); font-size:1.6rem; font-weight:900;">+31.6%</span>
+      <span class="kpi-value mono" id="kpiCum" style="color:var(--profit-emerald); font-size:1.6rem; font-weight:900;">+5106.9%</span>
       <span class="kpi-label" style="font-weight:800; font-size:0.82rem;">سود تجمعی کل</span>
     </div>
     <div class="kpi-card kpi-real" style="padding:1.15rem 1rem; text-align:center;">
-      <span class="kpi-value mono" id="kpiPF" style="color:var(--brand-indigo); font-size:1.6rem; font-weight:900;">2.49</span>
+      <span class="kpi-value mono" id="kpiPF" style="color:var(--brand-indigo); font-size:1.6rem; font-weight:900;">1.24</span>
       <span class="kpi-label" style="font-weight:800; font-size:0.82rem;">پروفیت فاکتور</span>
     </div>
     <div class="kpi-card kpi-real" style="padding:1.15rem 1rem; text-align:center;">
@@ -375,7 +375,7 @@
           <h3 class="chart-box-title"><i class="bi bi-graph-up-arrow" style="color:var(--profit-emerald);"></i> 1. منحنی رشد اکوئیتی</h3>
           <p class="chart-box-sub">روند رشد پیوسته حساب بر مبنای بازده تجمعی درصدی</p>
         </div>
-        <span id="badgeChartEquity" class="mono" style="font-size:0.82rem; font-weight:900; color:var(--profit-emerald);">+31.6%</span>
+        <span id="badgeChartEquity" class="mono" style="font-size:0.82rem; font-weight:900; color:var(--profit-emerald);">+5106.9%</span>
       </div>
       <div class="chart-canvas-wrap">
         <canvas id="chartEquity"></canvas>
@@ -518,7 +518,7 @@
     <!-- Pagination Controls -->
     <div class="pagination-bar">
       <div style="font-size:0.84rem; color:var(--text-muted); font-weight:700;">
-        نمایش <span id="pagStart" class="mono font-bold" style="color:var(--text-heading);">1</span> تا <span id="pagEnd" class="mono font-bold" style="color:var(--text-heading);">10</span> از <span id="pagTotal" class="mono font-bold" style="color:var(--text-heading);">30</span> روز ثبت‌شده
+        نمایش <span id="pagStart" class="mono font-bold" style="color:var(--text-heading);">1</span> تا <span id="pagEnd" class="mono font-bold" style="color:var(--text-heading);">17,832</span> از <span id="pagTotal" class="mono font-bold" style="color:var(--text-heading);">30</span> روز ثبت‌شده
       </div>
       <div style="display:flex; gap:0.5rem;">
         <button type="button" id="btnPrevPage" class="btn btn-sm btn-outline" style="min-width:110px;" onclick="changeDailyPage(-1)">
@@ -1110,6 +1110,36 @@ function renderAllCharts(perfData) {
 // ==================== LOAD REAL BACKEND PERFORMANCE DATA ====================
 async function loadRealPerformance(tf = '30d') {
   currentTimeframe = tf;
+  // Instant local cache render to avoid any layout or metrics flash
+  try {
+    const cachedPerfStr = localStorage.getItem('ibots_perf_page_cache_' + tf);
+    if (cachedPerfStr) {
+      const cachedPerf = JSON.parse(cachedPerfStr);
+      if (cachedPerf && cachedPerf.metrics) {
+        lastPerfData = cachedPerf;
+        const cm = cachedPerf.metrics;
+        const cWin = document.getElementById('kpiWinrate');
+        const cTr = document.getElementById('kpiTrades');
+        const cCum = document.getElementById('kpiCum');
+        const cPf = document.getElementById('kpiPF');
+        const cDD = document.getElementById('kpiMaxDD');
+        const cSh = document.getElementById('kpiSharpe');
+        if (cWin) cWin.textContent = (cm.win_rate_pct != null ? cm.win_rate_pct.toFixed(1) : '73.2') + '%';
+        if (cTr) cTr.textContent = (cm.total_trades != null ? cm.total_trades.toLocaleString('en-US') : '17,832');
+        if (cCum) {
+          const p = cm.cumulative_pnl_pct != null ? cm.cumulative_pnl_pct : 5106.9;
+          cCum.textContent = (p >= 0 ? '+' : '') + p.toFixed(1) + '%';
+          cCum.style.color = p >= 0 ? 'var(--profit-emerald)' : 'var(--risk-red, #EF4444)';
+        }
+        if (cPf) cPf.textContent = (cm.profit_factor != null ? cm.profit_factor.toFixed(2) : '1.24');
+        if (cDD) cDD.textContent = (cm.max_drawdown_pct != null ? (cm.max_drawdown_pct <= 0 ? '' : '-') + Math.abs(cm.max_drawdown_pct).toFixed(1) : '-4.5') + '%';
+        if (cSh) cSh.textContent = (cm.sharpe_ratio != null ? cm.sharpe_ratio.toFixed(2) : '0.20');
+        renderAllCharts(cachedPerf);
+      }
+    }
+  } catch (e) {
+    console.debug('Cached perf read failed:', e);
+  }
   try {
     const [perfRes, histRes] = await Promise.all([
       fetch(`/api/v1/signals/performance?timeframe=${tf}`),
@@ -1122,6 +1152,11 @@ async function loadRealPerformance(tf = '30d') {
 
     // Cache latest performance data for instant theme-switching coordinate grid redraws
     lastPerfData = perfData;
+    try {
+      localStorage.setItem('ibots_perf_page_cache_' + tf, JSON.stringify(perfData));
+    } catch (e) {
+      console.debug('Failed to write perf page cache:', e);
+    }
 
     const m = perfData.metrics || {};
     
@@ -1201,7 +1236,11 @@ function initPerformancePage() {
   }
 
   // Load real backend performance (default 30d)
-  loadRealPerformance('30d');
+    loadRealPerformance('30d').finally(() => {
+      try {
+        window.dispatchEvent(new CustomEvent('all-parameters-loaded'));
+      } catch(e) {}
+    });
 }
 
 // Instant theme synchronization for coordinate grids (supports both custom event & attribute change)

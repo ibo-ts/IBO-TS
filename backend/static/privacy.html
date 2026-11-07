@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8">
     <script>
-(function(){try{var s=localStorage.getItem('ibo-theme');var t=s||(window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.setAttribute('data-theme',t);document.documentElement.style.backgroundColor=(t==='dark'?'#0B0E14':'#FFFFFF');document.documentElement.style.colorScheme=t;}catch(e){}}());
+(function(){try{var s=localStorage.getItem('ibo-theme');var t=s||'light';document.documentElement.setAttribute('data-theme',t);document.documentElement.style.backgroundColor=(t==='dark'?'#0B0E14':'#FFFFFF');document.documentElement.style.colorScheme=t;}catch(e){}}());
 </script>
 <style id="ibo-theme-critical">
-  html{background-color:#0B0E14}
+  html{background-color:#FFFFFF}
   html[data-theme="light"],html[data-theme="light"] body{background-color:#FFFFFF!important;color:#334155}
   html[data-theme="dark"],html[data-theme="dark"] body{background-color:#0B0E14!important;color:#CBD5E1}
   body{opacity:1;transition:opacity .15s}
@@ -39,7 +39,7 @@
   <link rel="preload" href="/static/vendor/bootstrap-icons/fonts/bootstrap-icons.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/static/css/fonts.css?v=20261103completev4">
   <link rel="stylesheet" href="/static/css/style.css?v=20261102g">
-  <link rel="stylesheet" href="/static/css/template.css?v=20261103completev4">
+  <link rel="stylesheet" href="/static/css/template.css?v=20261106cleanheader">
 </head>
 <body>
 <main id="appMain">
@@ -96,7 +96,7 @@
 </section>
 
 </main>
-<script src="/static/js/template.js?v=20261103completev4"></script>
+<script src="/static/js/template.js?v=20261106cleanheader"></script>
 
 </body>
 </html>

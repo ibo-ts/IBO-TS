@@ -203,39 +203,48 @@ public class MyketBilling {
             }
         });
         if (!accepted) {
-            // Give service a chance to bind asynchronously for first-time callers
-            mainHandler.postDelayed(() -> {
-                boolean retryAccepted = withService(() -> {
-                    try {
-                        Bundle result = service.getBuyIntent(3, activity.getPackageName(), sku, INAPP,
-                                payload == null ? "" : payload);
-                        int code = responseCodeFromBundle(result);
-                        if (code != 0) {
-                            emitPurchaseError(code, "buy_intent_failed");
-                            return;
-                        }
-                        PendingIntent pendingIntent = result.getParcelable("BUY_INTENT");
-                        if (pendingIntent == null) {
-                            emitPurchaseError(6, "missing_buy_intent");
-                            return;
-                        }
-                        activity.runOnUiThread(() -> {
-                            try {
-                                activity.startIntentSenderForResult(pendingIntent.getIntentSender(),
-                                        REQ_PURCHASE, new Intent(), 0, 0, 0);
-                            } catch (Exception e) {
-                                emitPurchaseError(6, "cannot_launch:" + e.getMessage());
-                            }
-                        });
-                    } catch (Exception e) {
-                        emitPurchaseError(6, "remote:" + e.getMessage());
+            // Give service a chance to bind asynchronously for first-time callers (multiple retries)
+            attemptBuyWithRetries(sku, payload, 1);
+        }
+    }
+
+    private void attemptBuyWithRetries(String sku, String payload, int attempt) {
+        mainHandler.postDelayed(() -> {
+            boolean retryAccepted = withService(() -> {
+                try {
+                    Bundle result = service.getBuyIntent(3, activity.getPackageName(), sku, INAPP,
+                            payload == null ? "" : payload);
+                    int code = responseCodeFromBundle(result);
+                    if (code != 0) {
+                        emitPurchaseError(code, "buy_intent_failed");
+                        return;
                     }
-                });
-                if (!retryAccepted) {
+                    PendingIntent pendingIntent = result.getParcelable("BUY_INTENT");
+                    if (pendingIntent == null) {
+                        emitPurchaseError(6, "missing_buy_intent");
+                        return;
+                    }
+                    activity.runOnUiThread(() -> {
+                        try {
+                            activity.startIntentSenderForResult(pendingIntent.getIntentSender(),
+                                    REQ_PURCHASE, new Intent(), 0, 0, 0);
+                        } catch (Exception e) {
+                            emitPurchaseError(6, "cannot_launch:" + e.getMessage());
+                        }
+                    });
+                } catch (Exception e) {
+                    emitPurchaseError(6, "remote:" + e.getMessage());
+                }
+            });
+            if (!retryAccepted) {
+                if (attempt < 3) {
+                    connect();
+                    attemptBuyWithRetries(sku, payload, attempt + 1);
+                } else {
                     emitPurchaseError(3, "market_unavailable");
                 }
-            }, 1000);
-        }
+            }
+        }, 1200);
     }
 
     public boolean handleActivityResult(int requestCode, int resultCode, Intent data) {

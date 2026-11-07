@@ -1307,11 +1307,16 @@ document.addEventListener('DOMContentLoaded', async () => {
 
 
 
-  fetchPerformanceAnalytics('all');
-
-
-
-  fetchEngineStatus();
+  // Wait for all core parameters and APIs to complete before dismissing loader
+  Promise.allSettled([
+    fetchPerformanceAnalytics('all'),
+    fetchEngineStatus(),
+    fetchPricingPlans()
+  ]).then(() => {
+    try {
+      window.dispatchEvent(new CustomEvent('all-parameters-loaded'));
+    } catch(e) {}
+  });
 
 
 
@@ -5126,6 +5131,26 @@ async function fetchPerformanceAnalytics(timeframe = 'all') {
 
 
 
+  // Instant Zero-Latency Render: Render from client-side storage cache immediately
+  try {
+    const localCachedStr = localStorage.getItem('ibots_perf_cache_' + timeframe);
+    if (localCachedStr) {
+      const localCached = JSON.parse(localCachedStr);
+      if (localCached && localCached.metrics) {
+        state.pnlData = localCached;
+        renderKPIValues(localCached.metrics);
+        if (localCached.donut_chart) renderDonutChart(localCached.donut_chart);
+        if (localCached.equity_curve) renderEquityChart(localCached.equity_curve);
+        if (localCached.histogram_chart) renderHistogramChart(localCached.histogram_chart);
+        if (localCached.drawdown_chart) renderDrawdownChart(localCached.drawdown_chart);
+      }
+    }
+  } catch (e) {
+    console.debug('Local performance cache read skipped:', e);
+  }
+
+
+
 
 
 
@@ -5155,6 +5180,14 @@ async function fetchPerformanceAnalytics(timeframe = 'all') {
 
 
       state.pnlData = data;
+
+
+
+      try {
+        localStorage.setItem('ibots_perf_cache_' + timeframe, JSON.stringify(data));
+      } catch (e) {
+        console.debug('Failed to write perf cache to localStorage:', e);
+      }
 
 
 
