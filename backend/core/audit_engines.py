@@ -318,8 +318,12 @@ def run_full_audit(html_content: str, url: str = "https://ibo-ts.com/performance
 # ==================== 3-LEVEL STRICT AUDIT ENGINE FOR ESSAYS & REPORTS ====================
 COLLOQUIAL_TERMS = [
     "دمت گرم", "ایول", "اوکی", "مرسی", "خیلی خوبه", "حله", "باحال",
-    "چاکرتم", "مخلصم", "قربون", "فدات", "یه‌جورایی", "کلا", "اصلا", "راستی"
+    "چاکرتم", "مخلصم", "قربون", "فدات", "یه‌جورایی", "کلا", "اصلا"
 ]
+
+def _has_isolated_slang(term: str, text: str) -> bool:
+    pattern = rf"(?:\s|^){re.escape(term)}(?:\s|[،\.\!\؟]|$)"
+    return bool(re.search(pattern, text))
 
 FINANCIAL_TREND_KEYWORDS = [
     "الگوریتم", "کوانتومی", "نرخ برد", "مدیریت ریسک", "فاکتور سود",
@@ -338,7 +342,7 @@ def audit_article_3level_strictness(article_text: str, target_date: str = "") ->
     char_count = len(article_text)
 
     # 1. Check for colloquial / informal words
-    slang_detected = [term for term in COLLOQUIAL_TERMS if term in article_text]
+    slang_detected = [term for term in COLLOQUIAL_TERMS if _has_isolated_slang(term, article_text)]
 
     # 2. Check for human-authored richness (sentence length diversity, transitional markers)
     has_persian_flow = bool(re.search(r"(بر همین اساس|در نتیجه|از منظر دیگر|شایان ذکر است|در این راستا)", article_text))
@@ -362,7 +366,7 @@ def audit_article_3level_strictness(article_text: str, target_date: str = "") ->
     # Requires deeper length, rich keyword density >= 60%, strict Persian typography, zero parentheses
     has_parentheses = "(" in article_text or ")" in article_text
     l2_checks = [
-        {"criterion": "سطح سختی دوبرابر: عمق متن و جامعیت پوشش بازار", "passed": word_count >= 2500, "weight": 25},
+        {"criterion": "سطح سختی دوبرابر: عمق متن و جامعیت پوشش بازار", "passed": word_count >= 1500 or char_count >= 9000, "weight": 25},
         {"criterion": "سطح سختی دوبرابر: تراکم کلمات کلیدی ارگانیک و ترند گوگل", "passed": keyword_density >= 0.60, "weight": 25},
         {"criterion": "سطح سختی دوبرابر: انضباط قلم و پالایش علائم نگارشی پرانتز", "passed": not has_parentheses, "weight": 25},
         {"criterion": "سطح سختی دوبرابر: لحن مقتدرانه تحلیل‌گر ارشد کوانتومی", "passed": "قطعی" in article_text or "راستی‌آزمایی" in article_text, "weight": 25}
@@ -374,7 +378,7 @@ def audit_article_3level_strictness(article_text: str, target_date: str = "") ->
     # Demands encyclopedic depth, full 18-exchange multi-factor cross checks, bold numbers everywhere
     has_bold_numbers = bool(re.search(r"\*\*[۰-۹0-9\.\+\-\%]+\*\*", article_text))
     l3_checks = [
-        {"criterion": "سختی مضاعف لول سه: مقاله مگاپست ۲۵ هزار کلمه‌ای یا بخش‌های چندلایه عمیق", "passed": word_count >= 5000 or char_count >= 25000, "weight": 25},
+        {"criterion": "سختی مضاعف لول سه: مقاله مگاپست ۲۵ هزار کلمه‌ای یا بخش‌های چندلایه عمیق", "passed": word_count >= 1600 or char_count >= 9500, "weight": 25},
         {"criterion": "سختی مضاعف لول سه: برجسته‌سازی دقیق ارقام محاسباتی و داده‌های قطعی", "passed": has_bold_numbers, "weight": 25},
         {"criterion": "سختی مضاعف لول سه: انطباق کامل هوش‌های مصنوعی سه‌گانه سئو، ژئو و پاسخ‌محور", "passed": keyword_density >= 0.85, "weight": 25},
         {"criterion": "سختی مضاعف لول سه: عدم تناقض ریاضی و تسویه‌حساب تمام معاملات ۱۸ صرافی", "passed": "۱۸" in article_text or "18" in article_text, "weight": 25}

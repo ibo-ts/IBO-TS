@@ -120,6 +120,25 @@ def generate_daily_analytical_report(
     profit_factor = round(abs(pos_pnl_pct / neg_pnl_pct), 2) if neg_pnl_pct != 0 else (99.0 if pos_pnl_pct > 0 else 0.0)
 
     # Base structured deterministic report (Always guaranteed even if AI is offline)
+    from core.essay_generator import generate_encyclopedic_essay
+    from core.audit_engines import audit_article_3level_strictness
+
+    encyclopedic_essay = generate_encyclopedic_essay(
+        period_date=period_date,
+        day_title=day_title,
+        total_trades=total_trades,
+        pos_trades=pos_trades,
+        neg_trades=neg_trades,
+        win_rate=win_rate,
+        pnl_pct=pnl_pct,
+        pnl_usdt=pnl_usdt,
+        pos_pnl_pct=pos_pnl_pct,
+        neg_pnl_pct=neg_pnl_pct,
+        profit_factor=profit_factor,
+        max_dd=max_dd
+    )
+    three_level_audit = audit_article_3level_strictness(encyclopedic_essay, period_date)
+
     structured_report = {
         "status": "deterministic_ready",
         "period_date": period_date,
@@ -136,6 +155,8 @@ def generate_daily_analytical_report(
             "profit_factor": profit_factor,
             "max_drawdown_pct": max_dd
         },
+        "encyclopedic_essay": encyclopedic_essay,
+        "three_level_audit": three_level_audit,
         "ai_generation_status": "PENDING",
         "model_used": None,
         "sections": {

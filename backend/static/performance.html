@@ -684,12 +684,23 @@
             <div id="secH" style="font-size:0.88rem; color:var(--text-body); line-height:1.75; font-weight:600;">در حال فراخوانی...</div>
           </div>
 
+          <!-- Comprehensive Persian Financial Story Section -->
+          <div style="background:var(--canvas-subtle, rgba(255,255,255,0.02)); border:1.5px solid var(--border-light); border-radius:14px; padding:1.25rem;">
+            <div style="font-weight:900; color:var(--brand-indigo); font-size:0.98rem; margin-bottom:0.75rem; border-bottom:1px solid var(--border-light); padding-bottom:0.5rem; display:flex; align-items:center; gap:0.4rem;">
+              <i class="bi bi-book-half"></i> روایت مستند و وقایع‌نگاری تحلیلی بازار ۲۴ ساعته
+            </div>
+            <div id="secEssay" style="font-size:0.86rem; color:var(--text-body); line-height:1.9; white-space:pre-line; max-height:350px; overflow-y:auto; padding-right:0.5rem;">در حال بارگذاری روایت تحلیلی جامع...</div>
+          </div>
+
         </div>
 
       </div>
 
       <!-- Modal Footer -->
-      <div style="padding:1rem 1.75rem; border-top:1.5px solid var(--border-light); display:flex; justify-content:flex-end; background:var(--canvas-subtle, rgba(255,255,255,0.02));">
+      <div style="padding:1rem 1.75rem; border-top:1.5px solid var(--border-light); display:flex; justify-content:space-between; align-items:center; background:var(--canvas-subtle, rgba(255,255,255,0.02));">
+        <a id="btnOpenStandaloneArticle" href="#" target="_blank" class="btn btn-outline" style="border-radius:10px; font-weight:800; padding:0.5rem 1.25rem; font-size:0.85rem; color:var(--brand-indigo); border-color:var(--brand-indigo); text-decoration:none;">
+          <i class="bi bi-newspaper"></i> مشاهده صفحه مستقل روزنامه‌ای و داستان‌گونه
+        </a>
         <button type="button" class="btn btn-primary" onclick="closeDailyReportModal()" style="border-radius:10px; font-weight:800; padding:0.5rem 1.5rem;">
           بستن گزارش
         </button>
@@ -830,9 +841,9 @@ function renderDailyTable() {
           ${statusBadge}
         </td>
         <td style="text-align:center;">
-          <button type="button" class="btn btn-sm btn-outline" style="border-radius:10px; font-size:0.78rem; padding:0.35rem 0.75rem; font-weight:700; color:var(--brand-indigo); border-color:var(--brand-indigo);" onclick="openDailyReportModal('${item.date || ''}', '${item.dayTitle}', ${item.pnlPct}, ${item.pnlUsdt}, ${item.tradesCount || 0}, ${item.posCount || 0}, ${item.negCount || 0}, ${item.posPnlPct || 0}, ${item.negPnlPct || 0}, ${item.maxDD || 0})">
+          <a class="btn btn-sm btn-outline" style="border-radius:10px; font-size:0.78rem; padding:0.35rem 0.75rem; font-weight:700; color:var(--brand-indigo); border-color:var(--brand-indigo); text-decoration:none; display:inline-flex; align-items:center; gap:0.25rem;" href="/api/v1/signals/performance/journal-article?date=${encodeURIComponent(item.date || '')}" target="_blank">
             برای مشاهده ادامه مطلب کلیک کنید <i class="bi bi-arrow-left-short"></i>
-          </button>
+          </a>
         </td>
       </tr>
     `;
@@ -865,6 +876,11 @@ async function openDailyReportModal(dateStr, dayTitle, pnlPct, pnlUsdt, tradesCo
   // Set header & basic values
   document.getElementById('modalReportTitle').textContent = `ژورنال و گزارش تحلیلی دوره ۲۴ ساعته (${dayTitle || dateStr})`;
   document.getElementById('modalReportSubtitle').textContent = `تاریخ دوره: ${dateStr || '--'} | انطباق الگوریتمی و استنتاج کوانتومی`;
+
+  const btnStandalone = document.getElementById('btnOpenStandaloneArticle');
+  if (btnStandalone) {
+    btnStandalone.href = `/api/v1/signals/performance/journal-article?date=${encodeURIComponent(dateStr)}`;
+  }
 
   const elPnlPct = document.getElementById('modalPnlPct');
   elPnlPct.textContent = (pnlPct >= 0 ? '+' : '') + Number(pnlPct).toFixed(2) + '%';
@@ -902,6 +918,10 @@ async function openDailyReportModal(dateStr, dayTitle, pnlPct, pnlUsdt, tradesCo
       document.getElementById('secF').textContent = sec.F_analytical_commentary || '--';
       document.getElementById('secG').textContent = sec.G_data_quality || '--';
       document.getElementById('secH').textContent = sec.H_final_summary || '--';
+
+      if (rep.encyclopedic_essay) {
+        document.getElementById('secEssay').textContent = rep.encyclopedic_essay;
+      }
 
       const st = rep.ai_generation_status;
       if (st === 'SUCCESS') {
