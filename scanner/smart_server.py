@@ -84,9 +84,16 @@ CPU_CORES = os.cpu_count() or 4
 # Balanced multi-threading (avoids 429/403 from exchange rate limits)
 ACTIVE_THREADS = min(16, CPU_CORES * 2)
 
+def _safe_print(*args, **kwargs):
+    try:
+        print(*args, **kwargs)
+    except (OSError, UnicodeEncodeError):
+        pass
+
 # Global instances
 analyzer_engine = SmartAnalyzerEngine()
 client = BitunixClient(request_delay=0.0, timeout=6, max_workers=ACTIVE_THREADS)
+_ticker_watchdog_pool = ThreadPoolExecutor(max_workers=2, thread_name_prefix="ticker_eval")
 
 # ─── Launch emission phases (settled product spec) ───────────────────────
 # Phase 1 = first 15 minutes after the FIRST start of the engine:
@@ -473,22 +480,19 @@ def background_scanner_loop():
 
             for idx, ticker in enumerate(tickers, start=1):
                 if client.api_blocked():
-                    print(f"[bitunix] API blocked mid-cycle (cycle {cur_cycle}) — aborting, will probe after cooldown", flush=True)
+                    _safe_print(f"[bitunix] API blocked mid-cycle (cycle {cur_cycle}) — aborting, will probe after cooldown", flush=True)
                     break
                 with state_lock:
                     if not scanner_state["is_running"]:
                         break
                 # Hard per-ticker deadline: a stalled fetch must never freeze the cycle.
-                pool = ThreadPoolExecutor(max_workers=1)
-                future = pool.submit(_process_single_ticker, ticker, idx)
+                future = _ticker_watchdog_pool.submit(_process_single_ticker, ticker, idx)
                 try:
-                    future.result(timeout=60)
+                    future.result(timeout=45)
                 except FutureTimeoutError:
-                    print(f"[watchdog] {ticker.symbol} stalled >60s — skipped", flush=True)
+                    _safe_print(f"[watchdog] {ticker.symbol} stalled >45s — skipped", flush=True)
                 except Exception as exc:
-                    print(f"[scan error] {ticker.symbol}: {exc}", flush=True)
-                finally:
-                    pool.shutdown(wait=False)
+                    _safe_print(f"[scan error] {ticker.symbol}: {exc}", flush=True)
                 time.sleep(0.005)
 
         except Exception as e:
