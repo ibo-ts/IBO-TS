@@ -92,3 +92,4 @@ def test_level2_hard_scanner_engine_persistence_stress(tmp_path):
     assert engine.reset_portfolio_history() is True
     assert len(engine._read_history_rows()) == 0
     assert engine._load_last_alert_id() == 0
+

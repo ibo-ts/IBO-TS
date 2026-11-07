@@ -23,3 +23,4 @@ fuser -k 3001/tcp 2>/dev/null || true
 fuser -k 5500/tcp 2>/dev/null || true
 
 echo "✓ All IBO-TS native services stopped."
+
