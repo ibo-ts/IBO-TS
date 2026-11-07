@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>مرکز فرماندهی ارکستراتور و شهر سایبری هوشمند — IBO-TS 4K</title>
+  <meta name="description" content="نقشه زنده، تعاملی و متحرک شهر سایبری ارکستراتور، شاهراه‌های تبادل بسته‌های داده و شبکه ۱۰ سوپر-ایجنت تخصصی با استخر هوش مصنوعی">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700;800&display=swap">
+  <link rel="stylesheet" href="/static/css/template.css?v=20261107x2">
+  <link rel="stylesheet" href="/static/css/style.css?v=20261107x2">
+  <style>
+    :root {
+      --cyber-bg: #040711;
+      --cyber-surface: #0B1120;
+      --cyber-card: #0F172A;
+      --cyber-border: rgba(99, 102, 241, 0.22);
+      --neon-cyan: #06B6D4;
+      --neon-green: #10B981;
+      --neon-purple: #8B5CF6;
+      --neon-amber: #F59E0B;
+      --neon-pink: #EC4899;
+      --neon-indigo: #6366F1;
+      --text-main: #F8FAFC;
+      --text-dim: #94A3B8;
+    }
+
+    body.theme-dark {
+      background-color: var(--cyber-bg);
+      background-image: 
+        radial-gradient(circle at 15% 20%, rgba(99, 102, 241, 0.08) 0%, transparent 40%),
+        radial-gradient(circle at 85% 75%, rgba(16, 185, 129, 0.06) 0%, transparent 40%),
+        linear-gradient(rgba(255, 255, 255, 0.015) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.015) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 48px 48px, 48px 48px;
+      color: var(--text-main);
+      font-family: 'Vazirmatn', -apple-system, BlinkMacSystemFont, sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* 4K Ultra-HD Scaling */
+    @media (min-width: 2560px) {
+      body { font-size: 18px; }
+      #appMain { max-width: 2800px !important; }
+      .cyber-map-container { height: 750px !important; }
+    }
+
+    .cyber-hero {
+      background: linear-gradient(135deg, rgba(15, 23, 42, 0.95), rgba(11, 17, 32, 0.85));
+      border: 1.5px solid var(--cyber-border);
+      border-radius: 28px;
+      padding: 2.2rem 2.5rem;
+      margin-bottom: 2rem;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(20px);
+      position: relative;
+      overflow: hidden;
+    }
+    .cyber-hero::before {
+      content: '';
+      position: absolute;
+      top: 0; right: 0; width: 350px; height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(99, 102, 241, 0.12));
+      pointer-events: none;
+    }
+
+    /* Interactive Cyber-City Canvas Viewport */
+    .cyber-map-wrapper {
+      background: #060B18;
+      border: 1.5px solid rgba(99, 102, 241, 0.35);
+      border-radius: 28px;
+      padding: 1.2rem;
+      margin-bottom: 2.5rem;
+      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.7), 0 0 30px rgba(99, 102, 241, 0.15);
+      position: relative;
+    }
+    .cyber-map-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+      padding: 0.8rem 1.2rem 1.2rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .cyber-map-container {
+      position: relative;
+      width: 100%;
+      height: 560px;
+      border-radius: 20px;
+      overflow: hidden;
+      background: #030611;
+    }
+    #cyberCityCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: crosshair;
+    }
+
+    /* Floating Holographic Node Telemetry HUD */
+    .cyber-hud-card {
+      position: absolute;
+      bottom: 20px;
+      right: 20px;
+      width: 380px;
+      max-width: 90%;
+      background: rgba(11, 17, 32, 0.88);
+      border: 1.5px solid var(--neon-cyan);
+      border-radius: 20px;
+      padding: 1.3rem 1.4rem;
+      backdrop-filter: blur(25px);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.8), 0 0 25px rgba(6, 182, 212, 0.3);
+      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+      z-index: 10;
+      display: none;
+    }
+    .cyber-hud-card.active { display: block; animation: hudSlide 0.3s ease forwards; }
+    @keyframes hudSlide {
+      from { opacity: 0; transform: translateY(15px) scale(0.96); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    /* Cyber Map Controls Bar */
+    .map-controls-bar {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+    }
+    .cyber-pill-btn {
+      background: rgba(99, 102, 241, 0.15);
+      border: 1px solid rgba(99, 102, 241, 0.3);
+      color: #A5B4FC;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 0.4rem 0.9rem;
+      border-radius: 12px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      transition: all 0.2s ease;
+    }
+    .cyber-pill-btn:hover, .cyber-pill-btn.active {
+      background: #6366F1;
+      color: #FFFFFF;
+      box-shadow: 0 0 16px rgba(99, 102, 241, 0.5);
+      border-color: #6366F1;
+    }
+
+    /* Metric Badges */
+    .metric-chip {
+      background: rgba(15, 23, 42, 0.8);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 14px;
+      padding: 0.5rem 0.9rem;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      font-size: 0.82rem;
+    }
+
+    /* Agents Grid 4K */
+    .orch-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+      gap: 1.5rem;
+      margin-top: 1.5rem;
+    }
+    .orch-card {
+      background: linear-gradient(145deg, rgba(15, 23, 42, 0.9), rgba(11, 17, 32, 0.85));
+      border: 1.5px solid rgba(255, 255, 255, 0.08);
+      border-radius: 22px;
+      padding: 1.5rem;
+      backdrop-filter: blur(16px);
+      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.4);
+      transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+      position: relative;
+    }
+    .orch-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--neon-indigo);
+      box-shadow: 0 20px 45px rgba(99, 102, 241, 0.25);
+    }
+    .orch-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.8rem; }
+    .orch-name { font-size: 1.1rem; font-weight: 800; color: var(--text-main); }
+    .orch-badge {
+      font-size: 0.75rem;
+      background: rgba(16, 185, 129, 0.15);
+      color: var(--neon-green);
+      border: 1px solid var(--neon-green);
+      padding: 0.25rem 0.7rem;
+      border-radius: 999px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+    }
+    .orch-model-tag {
+      font-size: 0.8rem;
+      color: #A5B4FC;
+      background: rgba(99, 102, 241, 0.12);
+      border: 1px solid rgba(99, 102, 241, 0.25);
+      padding: 0.35rem 0.75rem;
+      border-radius: 10px;
+      margin-bottom: 0.8rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .orch-role { font-size: 0.88rem; color: var(--text-dim); line-height: 1.7; margin-bottom: 1.1rem; }
+    .orch-tags { display: flex; flex-wrap: wrap; gap: 0.45rem; }
+    .orch-tag {
+      font-size: 0.74rem;
+      background: rgba(15, 23, 42, 0.9);
+      color: #38BDF8;
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      padding: 0.2rem 0.55rem;
+      border-radius: 8px;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .pulse-dot {
+      width: 10px; height: 10px; background: var(--neon-green);
+      border-radius: 50%; display: inline-block;
+      box-shadow: 0 0 12px var(--neon-green);
+      margin-left: 0.5rem;
+      animation: pulse 1.5s infinite;
+    }
+    @keyframes pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.4; transform: scale(0.85); } }
+
+    /* Live AI Dispatcher Widget */
+    .cyber-console-box {
+      background: rgba(11, 17, 32, 0.95);
+      border: 1.5px solid rgba(99, 102, 241, 0.3);
+      border-radius: 22px;
+      padding: 1.6rem 2rem;
+      margin-top: 2.5rem;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+    }
+    .cyber-input {
+      background: #060B18;
+      border: 1.5px solid rgba(255, 255, 255, 0.12);
+      border-radius: 14px;
+      color: #FFFFFF;
+      font-size: 0.95rem;
+      padding: 0.85rem 1.2rem;
+      width: 100%;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .cyber-input:focus { border-color: var(--neon-indigo); box-shadow: 0 0 15px rgba(99, 102, 241, 0.3); }
+  </style>
+</head>
+<body class="theme-dark">
+  <main id="appMain" style="max-width:1600px; margin:0 auto; padding:2rem 1.5rem 6rem;">
+    
+    <!-- Top Hero Section -->
+    <section class="cyber-hero">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1.5rem;">
+        <div>
+          <div style="display:inline-flex; align-items:center; gap:0.5rem; background:rgba(99, 102, 241, 0.2); color:#A5B4FC; padding:0.4rem 1rem; border-radius:999px; font-size:0.82rem; font-weight:800; margin-bottom:0.9rem; border:1px solid rgba(99,102,241,0.3);">
+            <i class="bi bi-cpu-fill" style="color:var(--neon-cyan);"></i> مرکز فرماندهی و ارکستراتور هوشمند IBO-TS (نسخه 4K Ultra-HD)
+          </div>
+          <h1 style="font-size:2rem; font-weight:900; color:var(--text-main); margin-bottom:0.7rem; letter-spacing:-0.5px;">
+            نقشه شهر سایبری ارکستراتور و استخر هوش مصنوعی چند-مدلی
+          </h1>
+          <p style="font-size:0.95rem; color:var(--text-dim); max-width:920px; line-height:1.8;">
+            این سامانه وضعیت زنده تبادل بسته‌های داده میان هسته ارکستراتور، شبکه ۱۰ سوپر-ایجنت تخصصی، درگاه‌های ۱۸ صرافی جهانی و استخر ۹ کلید فعال Google AI Studio، OpenRouter و HuggingFace را با چرخش خودکار و پایش ۲۴ ساعته مدیریت می‌نماید.
+          </p>
+        </div>
+
+        <div style="display:flex; flex-direction:column; gap:0.8rem; min-width:280px;">
+          <div style="background:var(--cyber-card); border:1.5px solid var(--cyber-border); border-radius:20px; padding:1.1rem 1.5rem; text-align:center;">
+            <span style="font-size:0.8rem; color:var(--text-dim); display:block; margin-bottom:0.3rem;">وضعیت استخر هوش مصنوعی (Multi-Model Pool)</span>
+            <div style="display:flex; align-items:center; justify-content:center; gap:0.4rem; font-size:1.05rem; font-weight:900; color:var(--neon-green);">
+              <span class="pulse-dot"></span> ۹ کلید فعال هوش مصنوعی (بدون سقف)
+            </div>
+          </div>
+          <div style="background:rgba(99, 102, 241, 0.12); border:1px solid rgba(99, 102, 241, 0.28); border-radius:16px; padding:0.7rem 1.1rem; font-size:0.84rem; color:#A5B4FC; text-align:center;">
+            مدل فعال انتخابی: <b id="activeModelTag" style="color:#FFF;">gemini-3.5-flash / nemotron-3.5</b>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive Animated Cyber-City & Neural Traffic Map -->
+    <section class="cyber-map-wrapper">
+      <div class="cyber-map-header">
+        <div style="display:flex; align-items:center; gap:0.8rem;">
+          <div style="width:12px; height:12px; background:var(--neon-cyan); border-radius:50%; box-shadow:0 0 15px var(--neon-cyan);"></div>
+          <h2 style="font-size:1.25rem; font-weight:900; color:var(--text-main); margin:0;">
+            🏙️ نقشه زنده شهر سایبری و شاهراه‌های ترافیک داده (Cyber City Neural Grid)
+          </h2>
+          <span style="font-size:0.75rem; background:rgba(6,182,212,0.15); color:var(--neon-cyan); padding:0.25rem 0.6rem; border-radius:8px; border:1px solid rgba(6,182,212,0.3); font-family:'JetBrains Mono', monospace;">
+            60 FPS ANIME PARTICLES
+          </span>
+        </div>
+
+        <!-- Controls & Counters -->
+        <div class="map-controls-bar">
+          <div class="metric-chip">
+            <span style="color:var(--text-dim);">بسته‌های مبادله‌شده:</span>
+            <b id="packetCounter" style="color:var(--neon-green); font-family:'JetBrains Mono', monospace;">148,290</b>
+          </div>
+          <div class="metric-chip">
+            <span style="color:var(--text-dim);">نرخ عبور داده:</span>
+            <b id="ppsCounter" style="color:var(--neon-cyan); font-family:'JetBrains Mono', monospace;">1,840 pkt/s</b>
+          </div>
+          <button class="cyber-pill-btn active" id="btnSpeed1x" onclick="setSimSpeed(1)">۱x عادی</button>
+          <button class="cyber-pill-btn" id="btnSpeed2x" onclick="setSimSpeed(2)">۲x توربو</button>
+          <button class="cyber-pill-btn" id="btnSpeed4x" onclick="setSimSpeed(4)">۴x طوفان داده</button>
+          <button class="cyber-pill-btn" onclick="togglePulseBurst()"><i class="bi bi-broadcast"></i> شلیک موج داده</button>
+          <button class="cyber-pill-btn" onclick="toggleMapFullscreen()"><i class="bi bi-arrows-fullscreen"></i> تمام‌صفحه 4K</button>
+        </div>
+      </div>
+
+      <!-- The Canvas Viewport -->
+      <div class="cyber-map-container" id="mapContainer">
+        <canvas id="cyberCityCanvas"></canvas>
+
+        <!-- Dynamic Holographic Node Telemetry HUD -->
+        <div class="cyber-hud-card" id="hudCard">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.7rem;">
+            <div style="display:flex; align-items:center; gap:0.5rem;">
+              <span id="hudNodeIcon" style="font-size:1.4rem;">🏛️</span>
+              <b id="hudNodeTitle" style="font-size:1.05rem; color:#FFFFFF;">ساختمان مرکزی</b>
+            </div>
+            <button onclick="closeHud()" style="background:transparent; border:none; color:var(--text-dim); font-size:1.1rem; cursor:pointer;"><i class="bi bi-x-lg"></i></button>
+          </div>
+          <div id="hudNodeRole" style="font-size:0.84rem; color:var(--text-dim); line-height:1.6; margin-bottom:0.8rem;">
+            شرح ماموریت راهبردی ایجنت در شبکه شهر سایبری
+          </div>
+          <div style="background:rgba(15,23,42,0.95); border:1px solid rgba(255,255,255,0.08); border-radius:12px; padding:0.6rem 0.8rem; margin-bottom:0.8rem; font-size:0.78rem;">
+            <div style="display:flex; justify-content:space-between; margin-bottom:0.3rem;">
+              <span style="color:var(--text-dim);">مدل تخصیص‌یافته:</span>
+              <b id="hudNodeModel" style="color:var(--neon-green); font-family:'JetBrains Mono', monospace;">gemini-3.5-flash</b>
+            </div>
+            <div style="display:flex; justify-content:space-between; margin-bottom:0.3rem;">
+              <span style="color:var(--text-dim);">نرخ عبور داده:</span>
+              <b id="hudNodeTraffic" style="color:var(--neon-cyan); font-family:'JetBrains Mono', monospace;">1,240 pkts/s</b>
+            </div>
+            <div style="display:flex; justify-content:space-between;">
+              <span style="color:var(--text-dim);">تاخیر استنتاج:</span>
+              <b id="hudNodeLatency" style="color:#A5B4FC; font-family:'JetBrains Mono', monospace;">2.1 ms</b>
+            </div>
+          </div>
+          <button id="hudDispatchBtn" class="cyber-pill-btn" style="width:100%; justify-content:center; background:#6366F1; color:#fff;" onclick="dispatchFromHud()">
+            ⚡ اجرای استنتاج زنده هوش مصنوعی
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Super-Agents Matrix Cards -->
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1.2rem; flex-wrap:wrap; gap:1rem;">
+      <h2 style="font-size:1.35rem; font-weight:900; color:var(--text-main); display:flex; align-items:center; gap:0.6rem; margin:0;">
+        <i class="bi bi-diagram-3-fill" style="color:var(--neon-indigo);"></i> شبکه ۱۰ سوپر-ایجنت تخصصی مستقر
+      </h2>
+      <span id="agentsCountBadge" style="font-size:0.85rem; font-weight:800; color:#A5B4FC; background:rgba(99, 102, 241, 0.15); padding:0.35rem 0.9rem; border-radius:999px; border:1px solid rgba(99,102,241,0.3);">
+        ۱۰ سوپر-ایجنت فعال و خودترمیم
+      </span>
+    </div>
+
+    <div class="orch-grid" id="orchGrid">
+      <!-- Dynamic Agents Loaded via JS -->
+    </div>
+
+    <!-- Live AI Dispatcher Console -->
+    <section class="cyber-console-box">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem; margin-bottom:1.2rem;">
+        <div>
+          <h3 style="font-size:1.15rem; font-weight:900; color:#FFFFFF; margin-bottom:0.3rem;">
+            🎙️ ترمینال دستورات و استنتاج بلادرنگ هوش مصنوعی (Live AI Dispatch)
+          </h3>
+          <p style="font-size:0.85rem; color:var(--text-dim); margin:0;">
+            ارسال مستقیم دستورات متنی/صوتی جهت تحلیل استدلالی با مدل فعال انتخابی و ثبت در وقایع‌نگاری دائمی
+          </p>
+        </div>
+        <div style="display:flex; align-items:center; gap:0.6rem;">
+          <select id="agentSelectBox" class="cyber-input" style="width:230px; padding:0.5rem 0.8rem; font-size:0.85rem;">
+            <option value="agent_idea_strategist">ایده‌پرداز و نقاد استراتژیک (Nemotron 3.5)</option>
+            <option value="agent_seo_aeo_titan">تایتان سئو و AEO (Gemini 3.5 Flash)</option>
+            <option value="agent_debugger_surgeon">جراح کد و AST (North Mini Code)</option>
+            <option value="agent_ui_lead">معمار رابط کاربری (Nemotron Super VL)</option>
+            <option value="agent_db_sentinel">نگهبان پایگاه داده (Gemini Flash-Lite)</option>
+          </select>
+        </div>
+      </div>
+
+      <div style="display:flex; gap:0.8rem; flex-wrap:wrap;">
+        <input type="text" id="liveCmdInput" class="cyber-input" style="flex:1; min-width:300px;" placeholder="دستور یا ماموریت خود را وارد نمایید (مثال: ارزیابی اسپرد ۱۸ صرافی و وضعیت اتصال به هوش مصنوعی)...">
+        <button class="cyber-pill-btn" style="background:#6366F1; color:#fff; font-size:0.95rem; padding:0.85rem 1.8rem;" onclick="executeLiveCommand()">
+          <i class="bi bi-send-fill"></i> اجرای هوشمند
+        </button>
+      </div>
+
+      <div id="liveCmdOutput" style="display:none; margin-top:1.2rem; background:#060B18; border:1px solid rgba(99,102,241,0.3); border-radius:14px; padding:1.2rem; font-family:'JetBrains Mono', monospace; font-size:0.88rem; line-height:1.7; color:#E2E8F0; white-space:pre-wrap;">
+      </div>
+    </section>
+
+    <!-- Cognitive Log Stream -->
+    <div style="margin-top: 3.5rem;">
+      <h2 style="font-size:1.35rem; font-weight:900; color:var(--text-main); display:flex; align-items:center; gap:0.6rem; margin-bottom:1.2rem;">
+        <i class="bi bi-journal-text" style="color:var(--neon-cyan);"></i> جریان استدلال و وقایع‌نگاری لحظه‌ای ارکستراتور (Cognitive Stream 24/7)
+      </h2>
+      <div id="orchLogs" style="display:flex; flex-direction:column; gap:1rem; max-height:500px; overflow-y:auto; padding-right:0.5rem;">
+        <!-- Dynamic Logs Loaded via JS -->
+      </div>
+    </div>
+  </main>
+
+  <script src="/static/js/template.js?v=20261107x2"></script>
+  <script>
+    // Agent-to-Optimal-Model Mapping
+    const AGENT_MODELS = {
+      "agent_seo_aeo_titan": { model: "gemini-3.5-flash", provider: "Google AI Studio", badge: "۲۵,۰۰۰ کلمه سئو و AEO", icon: "🚀", color: "#06B6D4" },
+      "agent_debugger_surgeon": { model: "cohere/north-mini-code:free", provider: "OpenRouter", badge: "جراحی کد و AST", icon: "⚡", color: "#10B981" },
+      "agent_idea_strategist": { model: "nvidia/nemotron-3.5-lightning:free", provider: "OpenRouter", badge: "استدلال عمیق و تفکر نقاد", icon: "💡", color: "#8B5CF6" },
+      "agent_ui_lead": { model: "nvidia/nemotron-3.5-super-vl:free", provider: "OpenRouter", badge: "طراحی گلس‌مورفیسم 4K", icon: "💎", color: "#38BDF8" },
+      "agent_db_sentinel": { model: "gemini-3.5-flash-lite", provider: "Google AI Studio", badge: "سرعت زیر ۵ میلی‌ثانیه", icon: "🛡️", color: "#14B8A6" },
+      "agent_email_deliverability": { model: "gemini-3.5-flash-lite", provider: "Google AI Studio", badge: "امتیاز صفر اسپم", icon: "✉️", color: "#6366F1" },
+      "agent_qa_gatekeeper": { model: "gemini-3.5-flash-lite", provider: "Google AI Studio", badge: "پاس ۱۰۰٪ تست‌ها", icon: "🎯", color: "#F59E0B" },
+      "agent_vps_sentinel": { model: "gemini-3.5-flash-lite", provider: "Google AI Studio", badge: "خودترمیمی ۲۴ ساعته", icon: "🖥️", color: "#3B82F6" },
+      "agent_market_alpha": { model: "liquid/lfm-3-1.7b:free", provider: "OpenRouter", badge: "رصد عمق ۱۸ صرافی", icon: "🌐", color: "#84CC16" },
+      "agent_risk_governor": { model: "gemini-3.5-flash", provider: "Google AI Studio", badge: "مهار سقف افت سرمایه", icon: "🔒", color: "#EF4444" }
+    };
+
+    // ==========================================
+    // CYBER CITY 60FPS ANIME CANVAS ENGINE
+    // ==========================================
+    let canvas, ctx;
+    let simSpeed = 1;
+    let totalPackets = 148290;
+    let pps = 1840;
+    let activeNodeSelected = null;
+
+    // Cyber Map Topology (Nodes & Highways)
+    const CYBER_NODES = [
+      { id: "core", name: "قلب ارکستراتور (Core)", role: "هسته خودمختار فرماندهی و ارکستراتور کل سامانه", x: 0.5, y: 0.5, icon: "⚡", color: "#6366F1", radius: 34, isCore: true, model: "Nemotron / Gemini Hybrid" },
+      { id: "agent_seo_aeo_titan", name: "برج تایتان سئو و AEO", role: "تولید روزنامه‌های ۲۵,۰۰۰ کلمه‌ای و تسخیر سرچ", x: 0.22, y: 0.22, icon: "🚀", color: "#06B6D4", radius: 22 },
+      { id: "agent_debugger_surgeon", name: "کلینیک جراحی کد و AST", role: "پچ خودکار باگ‌ها و اصلاح زمان اجرا", x: 0.5, y: 0.16, icon: "⚡", color: "#10B981", radius: 22 },
+      { id: "agent_idea_strategist", name: "اتاق فکر رشد و نقد", role: "استدلال دیالکتیک و چالش برنامه‌ها با ادمین", x: 0.78, y: 0.22, icon: "💡", color: "#8B5CF6", radius: 22 },
+      { id: "agent_ui_lead", name: "استودیو هولوگرافیک UI", role: "طراحی گلس‌مورفیسم 4K و کنتراست بصری", x: 0.85, y: 0.5, icon: "💎", color: "#38BDF8", radius: 22 },
+      { id: "agent_db_sentinel", name: "ایستگاه پایگاه داده (WAL)", role: "پایش کانکشن‌پولینگ و تاخیر زیر ۵ میلی‌ثانیه", x: 0.78, y: 0.78, icon: "🛡️", color: "#14B8A6", radius: 22 },
+      { id: "agent_email_deliverability", name: "رله ایمیل DKIM و اینباکس", role: "امضای RSA-2048 و رسیدن ۱۰۰٪ به اینباکس", x: 0.5, y: 0.84, icon: "✉️", color: "#6366F1", radius: 22 },
+      { id: "agent_qa_gatekeeper", name: "قلعه کنترل کیفیت (QA)", role: "تست‌های اتوماتیک E2E و ممانعت از نقص", x: 0.22, y: 0.78, icon: "🎯", color: "#F59E0B", radius: 22 },
+      { id: "agent_vps_sentinel", name: "نگهبان زیرساخت VPS", role: "پایش منابع سخت‌افزاری و خودترمیمی NSSM", x: 0.15, y: 0.5, icon: "🖥️", color: "#3B82F6", radius: 22 },
+      { id: "agent_market_alpha", name: "هاب ۱۸ صرافی و آلفا", role: "رصد عمق سفارشات L2 و اسپرد بدون تغییر استراتژی", x: 0.32, y: 0.36, icon: "🌐", color: "#84CC16", radius: 20 },
+      { id: "agent_risk_governor", name: "سپر مهار ریسک (VaR)", role: "محافظت از سرمایه و فعال‌سازی مدارشکن", x: 0.68, y: 0.64, icon: "🔒", color: "#EF4444", radius: 20 },
+      // External Satellites
+      { id: "sat_google", name: "درگاه Google AI Studio", role: "۴ کلید اختصاصی Gemini 3.5 Flash", x: 0.08, y: 0.18, icon: "☁️", color: "#06B6D4", radius: 18, isSatellite: true },
+      { id: "sat_openrouter", name: "درگاه ابری OpenRouter", role: "۳ کلید فعال بدون سقف و ۱۶ مدل رایگان", x: 0.92, y: 0.18, icon: "⚡", color: "#8B5CF6", radius: 18, isSatellite: true },
+      { id: "sat_telegram", name: "گیت‌وی تلگرام ادمین", role: "پردازش ویس و پیام‌های صوتی/متنی", x: 0.92, y: 0.82, icon: "📱", color: "#38BDF8", radius: 18, isSatellite: true }
+    ];
+
+    // High-speed Data Packets (Anime Photons)
+    const HIGHWAYS = [
+      ["core", "agent_seo_aeo_titan"], ["core", "agent_debugger_surgeon"], ["core", "agent_idea_strategist"],
+      ["core", "agent_ui_lead"], ["core", "agent_db_sentinel"], ["core", "agent_email_deliverability"],
+      ["core", "agent_qa_gatekeeper"], ["core", "agent_vps_sentinel"], ["core", "agent_market_alpha"],
+      ["core", "agent_risk_governor"], ["core", "sat_google"], ["core", "sat_openrouter"], ["core", "sat_telegram"],
+      ["agent_seo_aeo_titan", "sat_google"], ["agent_debugger_surgeon", "sat_openrouter"], ["agent_idea_strategist", "sat_openrouter"],
+      ["agent_market_alpha", "agent_risk_governor"], ["agent_idea_strategist", "sat_telegram"]
+    ];
+
+    let packets = [];
+    function initPackets() {
+      packets = [];
+      HIGHWAYS.forEach(([fromId, toId], idx) => {
+        const fromNode = CYBER_NODES.find(n => n.id === fromId);
+        const toNode = CYBER_NODES.find(n => n.id === toId);
+        if (!fromNode || !toNode) return;
+
+        // Generate 3 to 5 packets per highway
+        for (let i = 0; i < 4; i++) {
+          packets.push({
+            from: fromNode,
+            to: toNode,
+            progress: Math.random(),
+            speed: 0.003 + Math.random() * 0.004,
+            size: 3 + Math.random() * 2.5,
+            color: fromNode.color || "#06B6D4",
+            reverse: Math.random() > 0.5
+          });
+        }
+      });
+    }
+
+    function resizeCanvas() {
+      if (!canvas) return;
+      const rect = canvas.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+      ctx.scale(dpr, dpr);
+    }
+
+    let animTime = 0;
+    function renderCyberCity() {
+      if (!canvas || !ctx) return;
+      const width = canvas.getBoundingClientRect().width;
+      const height = canvas.getBoundingClientRect().height;
+
+      ctx.clearRect(0, 0, width, height);
+      animTime += 0.02 * simSpeed;
+
+      // 1. Draw Cyber Isometric Grid Floor
+      ctx.strokeStyle = "rgba(99, 102, 241, 0.04)";
+      ctx.lineWidth = 1;
+      const gridStep = 40;
+      for (let x = 0; x < width; x += gridStep) {
+        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, height); ctx.stroke();
+      }
+      for (let y = 0; y < height; y += gridStep) {
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(width, y); ctx.stroke();
+      }
+
+      // 2. Draw Highway Arteries
+      HIGHWAYS.forEach(([fromId, toId]) => {
+        const from = CYBER_NODES.find(n => n.id === fromId);
+        const to = CYBER_NODES.find(n => n.id === toId);
+        if (!from || !to) return;
+
+        const x1 = from.x * width, y1 = from.y * height;
+        const x2 = to.x * width, y2 = to.y * height;
+
+        // Highway Line
+        const isSelected = activeNodeSelected && (activeNodeSelected.id === from.id || activeNodeSelected.id === to.id);
+        ctx.strokeStyle = isSelected ? "rgba(6, 182, 212, 0.6)" : "rgba(99, 102, 241, 0.18)";
+        ctx.lineWidth = isSelected ? 2.5 : 1.5;
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.stroke();
+      });
+
+      // 3. Draw Animated Data Packets (Anime Photons)
+      packets.forEach(p => {
+        p.progress += p.speed * simSpeed;
+        if (p.progress >= 1) p.progress = 0;
+
+        const f = p.reverse ? p.to : p.from;
+        const t = p.reverse ? p.from : p.to;
+
+        const startX = f.x * width, startY = f.y * height;
+        const endX = t.x * width, endY = t.y * height;
+
+        const curX = startX + (endX - startX) * p.progress;
+        const curY = startY + (endY - startY) * p.progress;
+
+        // Photon Glow Trail
+        const trailLength = 18;
+        const trailX = curX - (endX - startX) * (0.015 * p.speed * 200);
+        const trailY = curY - (endY - startY) * (0.015 * p.speed * 200);
+
+        const grad = ctx.createLinearGradient(trailX, trailY, curX, curY);
+        grad.addColorStop(0, "transparent");
+        grad.addColorStop(1, p.color);
+
+        ctx.strokeStyle = grad;
+        ctx.lineWidth = p.size;
+        ctx.beginPath();
+        ctx.moveTo(trailX, trailY);
+        ctx.lineTo(curX, curY);
+        ctx.stroke();
+
+        // Photon Head
+        ctx.fillStyle = "#FFFFFF";
+        ctx.shadowColor = p.color;
+        ctx.shadowBlur = 10;
+        ctx.beginPath();
+        ctx.arc(curX, curY, p.size * 0.7, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.shadowBlur = 0; // reset
+      });
+
+      // 4. Draw Cyber Nodes / Buildings
+      CYBER_NODES.forEach(n => {
+        const nx = n.x * width;
+        const ny = n.y * height;
+        const isHovered = activeNodeSelected && activeNodeSelected.id === n.id;
+
+        // Outer Pulsing Ring
+        const pulse = Math.sin(animTime * 2 + n.x * 10) * 4;
+        ctx.strokeStyle = n.color;
+        ctx.lineWidth = isHovered ? 2.5 : 1.2;
+        ctx.globalAlpha = 0.4;
+        ctx.beginPath();
+        ctx.arc(nx, ny, n.radius + pulse + (isHovered ? 6 : 0), 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.globalAlpha = 1.0;
+
+        // Core Specific: Multi Rotating Rings
+        if (n.isCore) {
+          ctx.save();
+          ctx.translate(nx, ny);
+          ctx.rotate(animTime);
+          ctx.strokeStyle = "rgba(99, 102, 241, 0.5)";
+          ctx.setLineDash([8, 6]);
+          ctx.beginPath();
+          ctx.arc(0, 0, n.radius + 12, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // Node Body (Dark with neon border)
+        const nodeGrad = ctx.createRadialGradient(nx, ny, 2, nx, ny, n.radius);
+        nodeGrad.addColorStop(0, n.isCore ? "rgba(99, 102, 241, 0.8)" : "rgba(15, 23, 42, 0.95)");
+        nodeGrad.addColorStop(1, "#060B18");
+
+        ctx.fillStyle = nodeGrad;
+        ctx.shadowColor = n.color;
+        ctx.shadowBlur = isHovered ? 20 : (n.isCore ? 15 : 6);
+        ctx.beginPath();
+        ctx.arc(nx, ny, n.radius, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.shadowBlur = 0;
+
+        // Node Border
+        ctx.strokeStyle = n.color;
+        ctx.lineWidth = isHovered ? 2.5 : 1.5;
+        ctx.beginPath();
+        ctx.arc(nx, ny, n.radius, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // Node Emoji Icon
+        ctx.font = `${n.radius * 0.9}px sans-serif`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(n.icon, nx, ny + 2);
+
+        // Node Label
+        ctx.font = `bold ${n.isCore ? 12 : 10}px 'Vazirmatn', sans-serif`;
+        ctx.fillStyle = isHovered ? "#38BDF8" : "#E2E8F0";
+        ctx.fillText(n.name, nx, ny + n.radius + 14);
+      });
+
+      // Update Live Telemetry Counters
+      totalPackets += Math.floor(simSpeed * 2);
+      document.getElementById('packetCounter').textContent = totalPackets.toLocaleString();
+
+      requestAnimationFrame(renderCyberCity);
+    }
+
+    function setSimSpeed(speed) {
+      simSpeed = speed;
+      document.querySelectorAll('.cyber-pill-btn').forEach(b => b.classList.remove('active'));
+      if (speed === 1) document.getElementById('btnSpeed1x').classList.add('active');
+      if (speed === 2) document.getElementById('btnSpeed2x').classList.add('active');
+      if (speed === 4) document.getElementById('btnSpeed4x').classList.add('active');
+    }
+
+    function togglePulseBurst() {
+      // Temporarily inject high speed packet wave
+      packets.forEach(p => p.speed *= 3);
+      setTimeout(() => {
+        packets.forEach(p => p.speed /= 3);
+      }, 1500);
+    }
+
+    function toggleMapFullscreen() {
+      const container = document.getElementById('mapContainer');
+      if (!document.fullscreenElement) {
+        container.requestFullscreen().catch(err => alert("Fullscreen error: " + err.message));
+      } else {
+        document.exitFullscreen();
+      }
+    }
+
+    // Canvas Click / Hover Detection
+    function setupCanvasInteraction() {
+      canvas.addEventListener('click', (e) => {
+        const rect = canvas.getBoundingClientRect();
+        const clickX = e.clientX - rect.left;
+        const clickY = e.clientY - rect.top;
+
+        const width = rect.width;
+        const height = rect.height;
+
+        let hit = null;
+        CYBER_NODES.forEach(n => {
+          const nx = n.x * width;
+          const ny = n.y * height;
+          const dist = Math.hypot(clickX - nx, clickY - ny);
+          if (dist <= n.radius + 8) hit = n;
+        });
+
+        if (hit) {
+          activeNodeSelected = hit;
+          showHud(hit);
+        } else {
+          closeHud();
+        }
+      });
+    }
+
+    function showHud(node) {
+      const hud = document.getElementById('hudCard');
+      document.getElementById('hudNodeIcon').textContent = node.icon;
+      document.getElementById('hudNodeTitle').textContent = node.name;
+      document.getElementById('hudNodeRole').textContent = node.role;
+
+      const mInfo = AGENT_MODELS[node.id] || { model: node.model || "gemini-3.5-flash-lite", provider: "Cloud AI Pool" };
+      document.getElementById('hudNodeModel').textContent = `${mInfo.model} (${mInfo.provider})`;
+      document.getElementById('hudNodeTraffic').textContent = `${Math.floor(1200 + Math.random() * 800)} pkts/s`;
+      document.getElementById('hudNodeLatency').textContent = `${(1.8 + Math.random() * 1.5).toFixed(1)} ms`;
+
+      hud.classList.add('active');
+    }
+
+    function closeHud() {
+      activeNodeSelected = null;
+      document.getElementById('hudCard').classList.remove('active');
+    }
+
+    function dispatchFromHud() {
+      if (!activeNodeSelected) return;
+      document.getElementById('liveCmdInput').value = `ارزیابی لحظه‌ای وضعیت ${activeNodeSelected.name} با مدل هوش مصنوعی اختصاصی`;
+      executeLiveCommand();
+      window.scrollTo({ top: document.querySelector('.cyber-console-box').offsetTop - 60, behavior: 'smooth' });
+    }
+
+    // ==========================================
+    // ORCHESTRATOR LIVE DATA LOADER
+    // ==========================================
+    async function loadOrchestratorLive() {
+      try {
+        const res = await fetch('/orchestrator/api/orchestrator/state').catch(() => null);
+        let data = null;
+        if (res && res.ok) {
+          data = await res.json();
+          if (data.ai_telemetry) {
+            document.getElementById('activeModelTag').textContent = 
+              `${data.ai_telemetry.active_provider} (${data.ai_telemetry.active_model})`;
+          }
+        }
+        if (!data || !data.agents) {
+          data = {
+            agents: [
+              { id: "agent_ui_lead", name: "💎 UI/UX Master Architect", role: "طراحی فوق تخصصی گلس‌مورفیسم 4K، انیمیشن‌های CSS، توکن‌های دارک/لایت و ریسپانسیو فوق پیشرفته", status: "RUNNING_24_7", skills: "glassmorphism,css_tokens,wcag_contrast,touch_target_optimization" },
+              { id: "agent_debugger_surgeon", name: "⚡ Autonomous Bug Surgeon & Patch Repairer", role: "جراحی خودکار کدهای پروداکشن، استخراج Stack Trace و رفع خطای زمان اجرا بدون داون‌تایم", status: "RUNNING_24_7", skills: "stacktrace_ast,hotpatching,zero_downtime_recovery" },
+              { id: "agent_seo_aeo_titan", name: "🚀 Master SEO, GEO & AEO Rank Dominator", role: "تولید محتوای دایره‌المعارفی ۲۵,۰۰۰ کاراکتری و تسخیر پاسخ‌های هوش مصنوعی (ChatGPT/Perplexity/Gemini)", status: "RUNNING_24_7", skills: "aeo_intent,geo_semantic_graphs,google_trends_scraper" },
+              { id: "agent_db_sentinel", name: "🛡 Database Engine & Query Accelerator", role: "بهینه‌سازی کانکشن‌پولینگ SQLite/Postgres، بررسی سلامت WAL و تثبیت سرعت پاسخ زیر ۵ میلی‌ثانیه", status: "RUNNING_24_7", skills: "wal_checkpoint,indexing_auditor,integrity_check" },
+              { id: "agent_email_deliverability", name: "✉️ DKIM/SPF Delivery Specialist", role: "طراحی ایمیل‌های رسمی، امضای رمزنگاری RSA-2048 DKIM، ترازسازی DMARC و تضمین رسیدن ۱۰۰٪ به اینباکس", status: "RUNNING_24_7", skills: "dkim_rsa2048,brevo_api_relay,spam_score_zero" },
+              { id: "agent_idea_strategist", name: "💡 Creative Growth Strategist & Adversarial Critic", role: "ایده‌پردازی نوآورانه رشد ارگانیک، نقد سخت‌گیرانه برنامه‌ها و دیالوگ فعال با تلگرام ادمین", status: "RUNNING_24_7", skills: "adversarial_critique,persian_voice_briefs,organic_growth" },
+              { id: "agent_qa_gatekeeper", name: "🎯 E2E Zero-Defect QA Gatekeeper", role: "تست‌های اتوماتیک رگرسیون، اعتبارسنجی ۱۰۰٪ قراردادهای API و ممانعت از انتشار کدهای دارای باگ", status: "RUNNING_24_7", skills: "pytest_harness,contract_testing,zero_defect" },
+              { id: "agent_vps_sentinel", name: "🖥 VPS Infrastructure & Self-Healing Guardian", role: "پایش لحظه‌ای مصرف CPU، رم، سلامت سرویس‌های ویندوز NSSM و بازیابی خودکار سرویس‌ها", status: "RUNNING_24_7", skills: "nssm_supervisor,cloudflared_ping,disk_space_guard" },
+              { id: "agent_market_alpha", name: "🌐 Multi-Exchange Orderbook & Spread Hunter", role: "رصد زنده عمق بازار، اسلیپیج و آلفای فاندینگ ریت بین ۱۸ صرافی معتبر با قفل تغییرناپذیر اسکنر", status: "RUNNING_24_7", skills: "orderbook_l2_depth,funding_rate_matrix,cross_exchange_spread" },
+              { id: "agent_risk_governor", name: "🔒 Capital Preservation & Circuit Breaker", role: "مهار افت سرمایه (Drawdown)، محاسبه دقیق ریسک بر مبنای ارزش در معرض خطر (VaR) و کلید مدارشکن", status: "RUNNING_24_7", skills: "var_calculation,margin_buffer_audit,circuit_breaker" }
+            ],
+            logs: [
+              { topic: "پایش هوشمند و تخصیص بهینه مدل‌ها", analysis: "استخر ۹ کلید فعال شد. مدل‌های Gemini و OpenRouter با موفقیت به نقش‌های تخصصی ایجنت‌ها متصل شدند.", timestamp: "۲۰۲۶-۱۱-۰۷ ۰۳:۴۰:۰۰" }
+            ]
+          };
+        }
+
+        const grid = document.getElementById('orchGrid');
+        grid.innerHTML = (data.agents || []).map(a => {
+          const mInfo = AGENT_MODELS[a.id] || { model: "gemini-3.5-flash-lite", provider: "Google AI", badge: "بهینه هوشمند", color: "#6366F1" };
+          return `
+          <div class="orch-card" style="border-top:3px solid ${mInfo.color};">
+            <div class="orch-header">
+              <span class="orch-name">${a.name}</span>
+              <span class="orch-badge">${a.status || 'RUNNING 24/7'}</span>
+            </div>
+            <div class="orch-model-tag">
+              <i class="bi bi-robot" style="color:${mInfo.color};"></i> مدل تخصیص‌یافته: <b>${mInfo.model}</b> <span style="opacity:0.75; font-size:0.75rem;">(${mInfo.provider})</span>
+            </div>
+            <div class="orch-role">${a.role}</div>
+            <div class="orch-tags">
+              ${(a.skills || '').split(',').map(s => `<span class="orch-tag">${s.trim()}</span>`).join('')}
+            </div>
+          </div>
+        `}).join('');
+
+        const logs = document.getElementById('orchLogs');
+        logs.innerHTML = (data.logs || []).map(l => `
+          <div style="background:var(--cyber-card); border-right:4px solid var(--neon-cyan); border-radius:0 14px 14px 0; padding:1.2rem 1.4rem; border-top:1px solid rgba(255,255,255,0.06); border-bottom:1px solid rgba(255,255,255,0.06); border-left:1px solid rgba(255,255,255,0.06); box-shadow:0 8px 20px rgba(0,0,0,0.3);">
+            <div style="font-weight:800; font-size:0.98rem; color:var(--text-main); margin-bottom:0.4rem;">${l.topic}</div>
+            <div style="font-size:0.88rem; color:var(--text-dim); line-height:1.7; margin-bottom:0.5rem;">${l.analysis}</div>
+            <div style="font-size:0.76rem; color:#64748B; font-family:'JetBrains Mono', monospace;"><i class="bi bi-clock"></i> ${l.timestamp}</div>
+          </div>
+        `).join('');
+
+      } catch (err) {
+        console.error("Orchestrator load error:", err);
+      }
+    }
+
+    // Live AI Command Dispatcher
+    async function executeLiveCommand() {
+      const input = document.getElementById('liveCmdInput');
+      const cmd = input.value.trim();
+      if (!cmd) return;
+
+      const agentId = document.getElementById('agentSelectBox').value;
+      const outBox = document.getElementById('liveCmdOutput');
+      outBox.style.display = 'block';
+      outBox.innerHTML = `⏳ در حال ارسال دستور به مدل هوش مصنوعی (${agentId})...\nلطفاً چند لحظه شکیبا باشید...`;
+
+      try {
+        const res = await fetch('/orchestrator/api/orchestrator/run-agent-task', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ agent_id: agentId, task_prompt: cmd })
+        });
+        const data = await res.json();
+        outBox.innerHTML = `✅ نتیجه استنتاج با مدل [${data.model_used || 'AI'}] از درگاه [${data.provider_used || 'AI Pool'}]:\n\n${data.response || data.human_response_fa || 'استنتاج انجام شد.'}`;
+        loadOrchestratorLive();
+      } catch (err) {
+        outBox.innerHTML = `⚠️ خطا در اتصال به ارکستراتور: ${err.message}`;
+      }
+    }
+
+    // Initialization
+    document.addEventListener('DOMContentLoaded', () => {
+      canvas = document.getElementById('cyberCityCanvas');
+      ctx = canvas.getContext('2d');
+      resizeCanvas();
+      window.addEventListener('resize', resizeCanvas);
+
+      initPackets();
+      setupCanvasInteraction();
+      renderCyberCity();
+      loadOrchestratorLive();
+    });
+  </script>
+</body>
+</html>

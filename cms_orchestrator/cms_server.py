@@ -318,6 +318,9 @@ CMS_HTML_TEMPLATE = """
 
 @app.get("/", response_class=HTMLResponse)
 async def serve_cms_dashboard():
+    static_file = Path(__file__).parent.parent / "backend" / "static" / "orchestrator.html"
+    if static_file.exists():
+        return static_file.read_text(encoding="utf-8")
     return CMS_HTML_TEMPLATE
 
 @app.get("/api/orchestrator/state")
@@ -341,11 +344,12 @@ async def get_ai_pool_status():
 async def run_agent_task_endpoint(req: Request):
     body = await req.json()
     agent_id = body.get("agent_id", "agent_seo_aeo_titan")
-    task_prompt = body.get("prompt", "ارزیابی و تحلیل وضعیت سیستم")
+    task_prompt = body.get("task_prompt") or body.get("prompt") or "ارزیابی و تحلیل وضعیت سیستم"
     result = orchestrator.run_live_task_for_agent(agent_id, task_prompt)
     return result
 
 @app.post("/api/orchestrator/command")
+@app.post("/api/orchestrator/voice-command")
 async def receive_admin_command(req: Request):
     body = await req.json()
     cmd = body.get("command", "")
