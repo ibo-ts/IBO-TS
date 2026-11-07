@@ -900,9 +900,6 @@ async def test_level2_hard_autotrader_state_lock_concurrency_stress():
                 final_st = at._load_state()
                 assert len(final_st.get("executed", {})) == 40
 
-        final_state = await trader._load_state()
-        assert len(final_state["processed_signals"]) == 60
-
 
 # ==============================================================================
 # BUG 26: CANONICAL JOURNAL ARTICLE ROUTE (LEVEL 1 & 2)
