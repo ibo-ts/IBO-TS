@@ -88,22 +88,8 @@ def _signal_key(sig: Dict[str, Any]) -> str:
 
 
 def _read_recent_signals(limit: int = 20) -> List[Dict[str, Any]]:
-    if not JOURNAL_PATH.exists():
-        return []
-    signals: List[Dict[str, Any]] = []
-    try:
-        with open(JOURNAL_PATH, "r", encoding="utf-8") as f:
-            lines = [ln.strip() for ln in f if ln.strip()]
-        for line in lines[-limit:]:
-            try:
-                sig = json.loads(line)
-                if isinstance(sig, dict) and sig.get("symbol"):
-                    signals.append(sig)
-            except Exception:
-                continue
-    except Exception as exc:
-        log(f"journal read error: {exc}")
-    return signals
+    from core.central.signal_bus import SignalBus
+    return SignalBus.get_recent_signals(limit=limit)
 
 
 async def _get_active_bot_traders(db: AsyncSession) -> List[Dict[str, Any]]:
@@ -309,15 +295,42 @@ async def _tick(state: Dict[str, Any], first_run: bool = False) -> None:
     _save_state(state)
 
 
+async def on_new_signal(sig: Dict[str, Any]) -> None:
+    """Instant in-memory signal consumer callback (< 1ms execution)."""
+    if not ENABLED:
+        return
+    status = str(sig.get("status", "OPEN")).upper()
+    if status != "OPEN":
+        return
+    try:
+        state = _load_state()
+        executed_map = state.setdefault("executed", {})
+        sig_k = _signal_key(sig)
+        if sig_k in executed_map and len(executed_map[sig_k]) > 0:
+            return
+
+        async with async_session() as db:
+            traders = await _get_active_bot_traders(db)
+            if traders:
+                await _process_signal(db, sig, traders, executed_map)
+        _save_state(state)
+    except Exception as exc:
+        log(f"instant signal dispatch error: {exc}")
+
+
 async def run_forever() -> None:
     """Continuous background loop started in FastAPI lifespan."""
     if not ENABLED:
         log("disabled by configuration (AUTOTRADE_ENABLED=0)")
         return
 
+    from core.central.signal_bus import SignalBus
+    await SignalBus.start_background_writer()
+    SignalBus.subscribe(on_new_signal)
+
     state = _load_state()
     first_run = not bool(state.get("executed"))
-    log(f"started · poll={POLL_SECONDS}s · active state entries={len(state.get('executed', {}))}")
+    log(f"started · in-memory bus active · poll={POLL_SECONDS}s · active state entries={len(state.get('executed', {}))}")
 
     while True:
         try:

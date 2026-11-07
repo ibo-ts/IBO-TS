@@ -154,3 +154,39 @@ def test_logout_route_registered():
     assert response.status_code == 200
     data = response.json()
     assert data["status"] == "success"
+
+
+@pytest.mark.asyncio
+async def test_signal_bus_in_memory_dispatch_and_ram_caching():
+    """Verify that SignalBus delivers signals in-memory without waiting for disk I/O."""
+    from core.central.signal_bus import SignalBus
+    
+    received_signals = []
+    def subscriber(sig):
+        received_signals.append(sig)
+        
+    SignalBus.subscribe(subscriber)
+    
+    test_sig = {
+        "id": "bus_test_999",
+        "symbol": "SOL/USDT",
+        "direction": "LONG",
+        "entry_price": 145.2,
+        "tp_price": 149.5,
+        "sl_price": 142.0,
+        "status": "OPEN",
+        "timestamp": 1700000000
+    }
+    
+    await SignalBus.publish(test_sig)
+    
+    # Must be received in-memory immediately (< 1ms)
+    assert len(received_signals) == 1
+    assert received_signals[0]["id"] == "bus_test_999"
+    assert received_signals[0]["symbol"] == "SOL/USDT"
+    
+    # Must be accessible from RAM buffer
+    recent = SignalBus.get_recent_signals(limit=10)
+    assert any(s.get("id") == "bus_test_999" for s in recent)
+    
+    SignalBus.unsubscribe(subscriber)

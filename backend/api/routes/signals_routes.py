@@ -140,7 +140,15 @@ def _load_local_trades() -> List[Dict[str, Any]]:
 
 
 def _load_journal_signals() -> List[Dict[str, Any]]:
-    """Read the scanner's append-only emitted-signal journal."""
+    """Read the scanner's append-only emitted-signal journal (memory-cached with fallback)."""
+    try:
+        from core.central.signal_bus import SignalBus
+        mem_signals = SignalBus.get_recent_signals(limit=200)
+        if mem_signals:
+            return mem_signals
+    except Exception:
+        pass
+
     rows: List[Dict[str, Any]] = []
     if not DETECTED_SIGNALS_PATH.exists():
         return rows

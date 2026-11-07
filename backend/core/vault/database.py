@@ -4,6 +4,7 @@ import asyncio
 import os
 from sqlalchemy.ext.asyncio import create_async_engine, AsyncSession, async_sessionmaker
 from sqlalchemy.orm import declarative_base
+from sqlalchemy import event
 
 DATABASE_URL = os.getenv("DATABASE_URL", "sqlite+aiosqlite:///./data/vault.db")
 if DATABASE_URL.startswith("postgres://"):
@@ -31,6 +32,21 @@ engine = create_async_engine(
     pool_timeout=int(os.getenv("DB_POOL_TIMEOUT", "30")),
     pool_recycle=int(os.getenv("DB_POOL_RECYCLE", "1800")),
 )
+
+# High-performance WAL mode and memory pragmas for SQLite
+if "sqlite" in DATABASE_URL:
+    @event.listens_for(engine.sync_engine, "connect")
+    def _set_sqlite_pragma(dbapi_connection, connection_record):
+        try:
+            cursor = dbapi_connection.cursor()
+            cursor.execute("PRAGMA journal_mode = WAL;")
+            cursor.execute("PRAGMA synchronous = NORMAL;")
+            cursor.execute("PRAGMA cache_size = -64000;")
+            cursor.execute("PRAGMA temp_store = MEMORY;")
+            cursor.close()
+        except Exception:
+            pass
+
 async_session = async_sessionmaker(engine, class_=AsyncSession, expire_on_commit=False)
 Base = declarative_base()
 
