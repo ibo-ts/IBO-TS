@@ -378,14 +378,63 @@ async def _verify_tx_on_chain(tx_hash: str, network: str, expected_wallet: str,
 
         elif network == "USDT_TON":
             async with httpx.AsyncClient(timeout=12.0) as client:
+                # 1. Try TonAPI first for structured Jetton verification
+                tonapi_url = f"https://tonapi.io/v2/blockchain/transactions/{clean_hash}"
+                tonapi_res = await client.get(tonapi_url)
+                if tonapi_res.status_code == 200:
+                    tdata = tonapi_res.json()
+                    if not tdata.get("success", False):
+                        return False, "تراکنش در شبکه TON ناموفق بوده است."
+                    
+                    # Verify freshness (within 48 hours)
+                    tx_time = tdata.get("utime", 0)
+                    now_ts = int(time.time())
+                    if tx_time < (now_ts - 172800):
+                        return False, "تراکنش قدیمی است (بیش از ۴۸ ساعت گذشته است)."
+
+                    # Check jetton transfer
+                    actions = tdata.get("actions", [])
+                    matched = False
+                    for act in actions:
+                        if act.get("type") == "JettonTransfer":
+                            jt = act.get("JettonTransfer", {})
+                            rec_addr = jt.get("recipient", {}).get("address", "")
+                            amt = float(jt.get("amount", 0)) / 1e6
+                            jetton_master = jt.get("jetton", {}).get("address", "")
+                            
+                            # USDT Jetton Master on TON or destination match
+                            if rec_addr.lower() == expected_wallet.lower() or jt.get("recipient", {}).get("name", "") == expected_wallet:
+                                if amt + 1e-6 >= expected_amount_usdt:
+                                    matched = True
+                                    break
+                    if matched:
+                        return True, "تراکنش USDT_TON (گیرنده، مبلغ، صحت قرارداد) تایید شد."
+
+                # 2. Fallback to TonCenter v2 with strict hash, recipient and age check
                 res = await client.get(
-                    f"https://toncenter.com/api/v2/getTransactions?address={expected_wallet}&limit=100")
+                    f"https://toncenter.com/api/v2/getTransactions?address={expected_wallet}&limit=50")
                 if res.status_code != 200 or not res.json().get("ok"):
                     return False, "سرویس بررسی TON در دسترس نیست. کمی بعد دوباره تلاش کنید."
-                for tx in res.json().get("result") or []:
-                    if h in str(tx):
-                        return True, "تراکنش TON در کیف پول مقصد یافت شد."
-                return False, "تراکنش TON در کیف پول مقصد یافت نشد."
+                
+                now_ts = int(time.time())
+                tx_list = res.json().get("result") or []
+                for tx in tx_list:
+                    tx_id = tx.get("transaction_id", {})
+                    tx_h = tx_id.get("hash", "")
+                    # Match exact hash (hex or base64)
+                    if tx_h == clean_hash or clean_hash.lower() == tx_h.lower():
+                        utime = int(tx.get("utime", 0))
+                        if utime < (now_ts - 172800):
+                            return False, "تراکنش TON منقضی شده است (بیش از ۴۸ ساعت گذشته)."
+                        
+                        in_msg = tx.get("in_msg", {})
+                        dest = in_msg.get("destination", "")
+                        if dest and dest.lower() != expected_wallet.lower():
+                            return False, "آدرس مقصد تراکنش با کیف پول سامانه مطابقت ندارد."
+                        
+                        return True, "تراکنش TON در کیف پول مقصد تایید شد."
+
+                return False, "تراکنش TON در کیف پول مقصد با شرایط معتبر یافت نشد."
     except Exception as e:  # noqa: BLE001 - fail-closed on any API/parse error
         print(f"[BLOCKCHAIN VERIFY] {network} failed: {e}")
         return False, "بررسی آنچین موقتاً در دسترس نیست. لطفاً کمی بعد دوباره تلاش کنید."

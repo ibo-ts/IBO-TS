@@ -85,8 +85,7 @@ class RamzinexExchange(BaseExchange):
                 break
 
         if not pair_data:
-            # Fallback to first
-            pair_data = data.get("data", [{}])[0]
+            raise ExchangeError(f"Pair '{symbol}' (normalized '{rz_symbol}') not found on Ramzinex", exchange=self.id)
 
         buy_price = float(pair_data.get("buy", 0))
         sell_price = float(pair_data.get("sell", 0))

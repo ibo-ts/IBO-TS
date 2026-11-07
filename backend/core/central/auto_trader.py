@@ -142,11 +142,31 @@ async def _calculate_order_quantity(
                 0.0
             )
 
+        if usdt_bal <= 0 and exchange_id in IRANIAN_EXCHANGES:
+            toman_bal = next(
+                (b.free for b in balances.balances if b.asset.upper() in ("IRT", "TOMAN")),
+                0.0
+            )
+            if toman_bal <= 0:
+                rial_bal = next(
+                    (b.free for b in balances.balances if b.asset.upper() in ("RLS", "IRR", "RIAL")),
+                    0.0
+                )
+                toman_bal = rial_bal / 10.0
+            if toman_bal > 0:
+                try:
+                    from core.market_service import get_live_usdt_toman_rate
+                    rate_info = await get_live_usdt_toman_rate()
+                    rate = float(rate_info.get("usdt_toman", 65000)) or 65000.0
+                except Exception:
+                    rate = 65000.0
+                usdt_bal = toman_bal / rate
+
         # No fabricated fallback: if the balance is unavailable we must NOT
         # place an order on uncertain state.
         if usdt_bal <= 0:
             logger.warning(
-                f"No USDT balance reported for {user_id}/{exchange_id}; skipping auto-order"
+                f"No USDT or Toman balance reported for {user_id}/{exchange_id}; skipping auto-order"
             )
             return 0.0
 
@@ -171,7 +191,7 @@ async def _process_signal(
     executed_map: Dict[str, List[str]],
 ) -> None:
     sig_key = _signal_key(sig)
-    already_executed_users = set(executed_map.get(sig_key, []))
+    already_executed_entries = set(executed_map.get(sig_key, []))
 
     symbol = str(sig.get("symbol", "")).strip()
     direction_str = str(sig.get("direction", "")).upper()
@@ -193,10 +213,11 @@ async def _process_signal(
 
     for trader in traders:
         user_id = trader["user_id"]
-        if user_id in already_executed_users:
+        exchange_id = trader["exchange_id"]
+        exec_entry = f"{user_id}:{exchange_id}"
+        if exec_entry in already_executed_entries or user_id in already_executed_entries:
             continue
 
-        exchange_id = trader["exchange_id"]
         is_iranian = exchange_id in IRANIAN_EXCHANGES
 
         # Iranian exchanges operate strictly on SPOT BUY for automated signals
@@ -217,9 +238,6 @@ async def _process_signal(
 
             if not qty or qty <= 0:
                 log(f"skipped auto-order for {user_id} on {exchange_id}: quantity is {qty} (insufficient capital or credentials)")
-                if sig_key not in executed_map:
-                    executed_map[sig_key] = []
-                executed_map[sig_key].append(user_id)
                 continue
 
             res = await CentralExecutionService.execute_user_order(
@@ -254,10 +272,11 @@ async def _process_signal(
             db.add(audit)
             await db.commit()
 
-            # Mark executed
+            # Mark executed for this user+exchange pair
             if sig_key not in executed_map:
                 executed_map[sig_key] = []
-            executed_map[sig_key].append(user_id)
+            executed_map[sig_key].append(exec_entry)
+            already_executed_entries.add(exec_entry)
 
         except Exception as exc:
             log(f"auto-order failed for user {user_id} on {exchange_id}: {exc}")

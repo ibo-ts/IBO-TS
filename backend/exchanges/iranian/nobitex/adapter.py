@@ -33,22 +33,41 @@ class NobitexExchange(BaseExchange):
             self.default_base_url = "https://testnetapiv2.nobitex.ir"
 
     def format_symbol(self, unified_symbol: str, market_type: MarketType = MarketType.SPOT) -> str:
-        # e.g. BTC/IRT -> src: btc, dst: rls (Nobitex uses rls internally for Toman/Rial) or usdt
-        parts = unified_symbol.replace("-", "/").split("/")
+        s = str(unified_symbol or "").strip()
+        parts = s.replace("-", "/").split("/")
         if len(parts) == 2:
             src, dst = parts[0].lower(), parts[1].lower()
-            if dst in ["irt", "toman"]:
+            if dst in ["irt", "toman", "irr"]:
                 dst = "rls"
             return f"{src}-{dst}"
-        return unified_symbol.lower()
+
+        su = s.upper()
+        for quote, nobi_quote in [("USDT", "usdt"), ("IRT", "rls"), ("TOMAN", "rls"), ("RLS", "rls"), ("IRR", "rls")]:
+            if su.endswith(quote) and len(su) > len(quote):
+                src = su[:-len(quote)].lower()
+                return f"{src}-{nobi_quote}"
+
+        if "-" in s:
+            src, dst = s.lower().split("-", 1)
+            if dst in ["irt", "toman", "irr"]:
+                dst = "rls"
+            return f"{src}-{dst}"
+
+        return f"{s.lower()}-usdt"
 
     def parse_symbol(self, exchange_symbol: str, market_type: MarketType = MarketType.SPOT) -> str:
-        s = exchange_symbol.lower()
+        s = str(exchange_symbol or "").strip().lower()
         if "-" in s:
-            src, dst = s.split("-")
-            if dst == "rls":
+            src, dst = s.split("-", 1)
+            if dst in ("rls", "irr"):
                 dst = "IRT"
             return f"{src.upper()}/{dst.upper()}"
+        su = s.upper()
+        for quote in ["USDT", "RLS", "IRT"]:
+            if su.endswith(quote) and len(su) > len(quote):
+                src = su[:-len(quote)]
+                dst = "IRT" if quote in ("RLS", "IRT") else quote
+                return f"{src}/{dst}"
         return exchange_symbol.upper()
 
     def _headers(self) -> Dict[str, str]:

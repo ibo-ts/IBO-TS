@@ -639,9 +639,16 @@ async def telegram_webhook(
     x_telegram_bot_api_secret_token: Optional[str] = Header(None),
     db: AsyncSession = Depends(get_db),
 ) -> Dict[str, Any]:
-    if WEBHOOK_SECRET and not hmac.compare_digest(
-            (x_telegram_bot_api_secret_token or ""), WEBHOOK_SECRET):
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="forbidden")
+    active_secret = os.getenv("TELEGRAM_WEBHOOK_SECRET", "").strip() or WEBHOOK_SECRET
+    app_env = os.getenv("APP_ENV", "production").lower()
+    if active_secret:
+        if not hmac.compare_digest((x_telegram_bot_api_secret_token or ""), active_secret):
+            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="forbidden")
+    elif app_env in ("production", "prod"):
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="TELEGRAM_WEBHOOK_SECRET is mandatory in production environment"
+        )
     try:
         update = await request.json()
     except Exception:

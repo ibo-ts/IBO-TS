@@ -1,23 +1,18 @@
 # IBO-TS — Agent Quick Reference
 
 ## Project Overview
-Multi-exchange trading platform (FastAPI + Flask scanner + static SPA site + Android app). Deployed via Docker Compose with auto-deployer, Cloudflare Tunnel, and auto SSL.
+Multi-exchange trading platform (FastAPI + Flask scanner + static SPA site + Android app). Native standalone architecture (Docker-free) with systemd services or direct process management.
 
 ## Quick Commands
 
 | Task | Command |
 |------|---------|
 | **Full setup (Linux/VPS)** | `bash setup.sh` |
-| **Start all services** | `docker compose up -d` |
-| **Start with Cloudflare Tunnel** | `docker compose --profile tunnel up -d` (needs `TUNNEL_TOKEN` in root `.env`) |
-| **Stop all** | `docker compose down` |
-| **View logs** | `docker compose logs -f [service]` |
-| **Rebuild single service** | `docker compose up -d --build backend` |
-| **Run backup** | `docker compose run --rm backup` |
-| **Run selftest** | `docker compose run --rm selftest` |
-| **Run scanner only** | `docker compose up -d scanner` |
-| **Backend shell** | `docker compose exec backend bash` |
-| **Scanner shell** | `docker compose exec scanner bash` |
+| **Start all services** | `bash start.sh` (or `systemctl start ibots-backend ibots-scanner`) |
+| **Stop all services** | `bash stop.sh` (or `systemctl stop ibots-backend ibots-scanner`) |
+| **View logs** | `tail -f logs/backend.log` or `tail -f logs/scanner.log` |
+| **Run backend tests** | `pytest backend/tests -v` |
+| **Run scanner tests** | `pytest scanner/tests -v` |
 
 ## Backend (FastAPI) — `/backend`
 

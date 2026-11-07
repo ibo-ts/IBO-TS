@@ -98,9 +98,13 @@ async def _issue_email_otp(db: AsyncSession, email: str, full_name: str = "") ->
     db.add(otp)
     await db.commit()
     sent = await asyncio.to_thread(send_verification_email, email, code, full_name)
+    app_env = os.getenv("APP_ENV", "production").lower()
+    allow_dev_otp = (app_env not in ("production", "prod")) and (os.getenv("DEV_DEBUG_OTP", "false").lower() in ("true", "1"))
     if sent:
         return f"کد تایید به {email} ارسال شد.", None
-    return f"کد تایید تستی: {code} (تنظیمات سرور SMTP در فایل .env تعریف نشده است)", code
+    if allow_dev_otp:
+        return f"کد تایید تستی: {code} (تنظیمات سرور SMTP در فایل .env تعریف نشده است)", code
+    return f"کد تایید به {email} ارسال شد. لطفاً پوشه اینباکس یا اسپم را بررسی فرمایید.", None
 
 
 @router.post("/register", response_model=AuthResponse)

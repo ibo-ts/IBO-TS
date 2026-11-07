@@ -12,6 +12,7 @@ import json
 import logging
 import datetime
 import threading
+import secrets
 from functools import wraps
 from concurrent.futures import ThreadPoolExecutor, TimeoutError as FutureTimeoutError
 from typing import List, Dict, Optional, Any
@@ -633,7 +634,32 @@ def api_health():
         }), 200 if all_healthy else 503
 
 
+def require_scanner_admin(f):
+    @wraps(f)
+    def decorated(*args, **kwargs):
+        admin_key = os.getenv("SCANNER_ADMIN_KEY") or os.getenv("ADMIN_PASSWORD")
+        client_ip = request.remote_addr or ""
+        is_local = client_ip in ("127.0.0.1", "::1", "localhost")
+        
+        req_key = (
+            request.headers.get("X-Scanner-Admin-Key")
+            or request.headers.get("X-Admin-Secret")
+            or request.args.get("admin_key")
+        )
+        auth_header = request.headers.get("Authorization", "")
+        if auth_header.startswith("Bearer "):
+            req_key = req_key or auth_header.replace("Bearer ", "").strip()
+
+        if admin_key and req_key and secrets.compare_digest(req_key, admin_key):
+            return f(*args, **kwargs)
+        if not admin_key and is_local:
+            return f(*args, **kwargs)
+        return jsonify({"status": "error", "message": "دسترسی غیرمجاز: کلید احراز هویت ادمین الزامی است."}), 401
+    return decorated
+
+
 @app.route("/api/reload-config", methods=["POST", "GET"])
+@require_scanner_admin
 def api_reload_config():
     """Manually trigger hot-reload of scanner config from disk (no restart needed)."""
     reloaded = analyzer_engine.reload_config_if_changed()
@@ -650,6 +676,7 @@ def api_reload_config():
 
 
 @app.route("/api/scanner/control", methods=["POST"])
+@require_scanner_admin
 def control_scanner():
     global scan_thread
     data = request.get_json() or {}
@@ -683,6 +710,7 @@ def get_config():
 
 
 @app.route("/api/config/save_timeframes", methods=["POST"])
+@require_scanner_admin
 def save_timeframes():
     data = request.get_json() or {}
     tfs = data.get("selected_timeframes", [])
@@ -694,6 +722,7 @@ def save_timeframes():
 
 
 @app.route("/api/config/save_grades", methods=["POST"])
+@require_scanner_admin
 def save_grades():
     data = request.get_json() or {}
     success = analyzer_engine.save_category_grades(
@@ -709,6 +738,7 @@ def save_grades():
 
 
 @app.route("/api/config/save_smart_rules", methods=["POST"])
+@require_scanner_admin
 def save_smart_rules():
     data = request.get_json() or {}
     success = analyzer_engine.save_category_smart_rules(
@@ -774,6 +804,7 @@ def get_portfolio_analytics():
 
 
 @app.route("/api/portfolio/reset", methods=["POST"])
+@require_scanner_admin
 def reset_portfolio():
     success = analyzer_engine.reset_portfolio_history()
     with state_lock:
@@ -1282,6 +1313,7 @@ def api_keys_list():
 
 
 @app.route("/api/keys/create", methods=["POST"])
+@require_scanner_admin
 def api_keys_create():
     data = request.get_json() or {}
     name = data.get("name", "")
@@ -1294,6 +1326,7 @@ def api_keys_create():
 
 
 @app.route("/api/keys/revoke", methods=["POST"])
+@require_scanner_admin
 def api_keys_revoke():
     data = request.get_json() or {}
     key_id = data.get("key_id", "")
@@ -1305,6 +1338,7 @@ def api_keys_revoke():
 
 
 @app.route("/api/keys/toggle", methods=["POST"])
+@require_scanner_admin
 def api_keys_toggle():
     data = request.get_json() or {}
     key_id = data.get("key_id", "")
@@ -1317,6 +1351,7 @@ def api_keys_toggle():
 
 
 @app.route("/api/keys/regenerate_secret", methods=["POST"])
+@require_scanner_admin
 def api_keys_regenerate_secret():
     data = request.get_json() or {}
     key_id = data.get("key_id", "")

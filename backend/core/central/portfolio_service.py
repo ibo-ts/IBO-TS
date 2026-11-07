@@ -47,8 +47,13 @@ class PortfolioService:
         all_positions = []
         unrealized_pnl_total = 0.0
 
-        # Reference USDT/IRT rate estimate
-        usdt_irt_rate = 65000.0
+        # Reference USDT/IRT rate estimate from live orderbook
+        try:
+            from core.market_service import get_live_usdt_toman_rate
+            rate_info = await get_live_usdt_toman_rate()
+            usdt_irt_rate = float(rate_info.get("usdt_toman", 65000)) or 65000.0
+        except Exception:
+            usdt_irt_rate = 65000.0
 
         for cred in user_creds:
             ex_id = cred["exchange_id"]

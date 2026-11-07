@@ -109,18 +109,26 @@ class CentralExecutionService:
                     amt = float(amount or 0)
                 except Exception:
                     amt = 0.0
-                if asset == "USDT" or amt <= 0:
+                if asset in ("USDT", "USDC", "BUSD") or amt <= 0:
                     continue
                 # skip tiny dust (<0.5$ equivalent is unknowable without pricing; use 0.01 coin floor as prudence)
-                if amt < 0.01:
+                if asset not in ("IRT", "TOMAN", "RLS", "IRR") and amt < 0.01:
                     results["skipped"].append({"asset": asset, "amount": amt, "reason": "dust"})
                     continue
-                symbol = f"{asset}USDT"
+
+                # On Iranian exchanges, Toman/Rial converts to USDT via BUY on USDT/IRT (or USDT/RLS)
+                if asset in ("IRT", "TOMAN", "RLS", "IRR"):
+                    symbol = "USDT/IRT" if asset in ("IRT", "TOMAN") else "USDT/RLS"
+                    side = OrderSide.BUY
+                else:
+                    symbol = f"{asset}USDT"
+                    side = OrderSide.SELL
+
                 try:
                     order = await CentralExecutionService.execute_user_order(
                         session=session, user_id=user_id,
                         exchange_id=exchange_id, symbol=symbol,
-                        side=OrderSide.SELL, quantity=amt,
+                        side=side, quantity=amt,
                         order_type=OrderType.MARKET,
                         market_type=MarketType.SPOT,
                         label=label,

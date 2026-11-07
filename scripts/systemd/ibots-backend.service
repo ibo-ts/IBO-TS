@@ -1,0 +1,15 @@
+[Unit]
+Description=IBO-TS FastAPI Backend Service
+After=network.target
+
+[Service]
+Type=simple
+User=root
+WorkingDirectory=/var/www/ibo-ts/backend
+EnvironmentFile=/var/www/ibo-ts/backend/.env
+ExecStart=/var/www/ibo-ts/.venv/bin/python main.py
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

@@ -1,12 +1,11 @@
 #!/usr/bin/env bash
 # ==============================================================
-# IBO-TS — One-Command Linux/VPS Setup Script
+# IBO-TS — One-Command Native Linux/VPS Setup Script (No Docker)
 # Usage: bash setup.sh
 # ==============================================================
 set -e
 RED='\033[0;31m'; GREEN='\033[0;32m'; YELLOW='\033[1;33m'; BLUE='\033[0;34m'; NC='\033[0m'
 
-# Optional flag: --http skips SSL prompt (useful in Codespaces / non-interactive runs)
 FORCE_HTTP=false
 for arg in "$@"; do
     [[ "$arg" == "--http" ]] && FORCE_HTTP=true
@@ -20,37 +19,38 @@ echo "  ██║██╔══██╗██║   ██║         ██║
 echo "  ██║██████╔╝╚██████╔╝         ██║   ███████║"
 echo "  ╚═╝╚═════╝  ╚═════╝          ╚═╝   ╚══════╝"
 echo -e "${NC}"
-echo -e "${GREEN}  IBO-TS Platform — Automated Linux Setup${NC}"
-echo "  =============================================="
+echo -e "${GREEN}  IBO-TS Platform — Automated Native Linux Setup (Docker-Free)${NC}"
+echo "  ============================================================"
 
-# ── 1. Check Docker ──────────────────────────────────────────
-echo -e "\n${YELLOW}[1/6] Checking Docker...${NC}"
-if ! command -v docker &>/dev/null; then
-    echo "Docker not found. Installing..."
-    curl -fsSL https://get.docker.com | sh
-    sudo usermod -aG docker "$USER"
-    echo -e "${GREEN}✓ Docker installed${NC}"
+# ── 1. Check Python & System Tools ───────────────────────────
+echo -e "\n${YELLOW}[1/6] Checking Python & System Tools...${NC}"
+if ! command -v python3 &>/dev/null; then
+    echo "Python3 not found. Installing python3 and venv..."
+    sudo apt-get update -qq && sudo apt-get install -y python3 python3-pip python3-venv nginx curl git
 else
-    echo -e "${GREEN}✓ Docker already installed: $(docker --version)${NC}"
+    echo -e "${GREEN}✓ Python3 installed: $(python3 --version)${NC}"
 fi
 
-if ! command -v docker &>/dev/null || ! docker compose version &>/dev/null; then
-    echo "Installing docker-compose plugin..."
-    sudo apt-get update -qq && sudo apt-get install -y docker-compose-plugin
-fi
-echo -e "${GREEN}✓ Docker Compose: $(docker compose version)${NC}"
-
-# ── 2. Create data directories ───────────────────────────────
+# ── 2. Create data and log directories ────────────────────────
 echo -e "\n${YELLOW}[2/6] Creating directories...${NC}"
-mkdir -p data nginx/ssl backend/static/downloads scanner/data
+mkdir -p data logs nginx/ssl backend/static/downloads scanner/data
 touch data/.gitkeep
 echo -e "${GREEN}✓ Directories ready${NC}"
 
-# ── 3. Setup backend .env ────────────────────────────────────
-echo -e "\n${YELLOW}[3/6] Configuring backend environment...${NC}"
+# ── 3. Setup Python Virtual Environment ──────────────────────
+echo -e "\n${YELLOW}[3/6] Setting up Python virtual environment...${NC}"
+if [ ! -d ".venv" ]; then
+    python3 -m venv .venv
+fi
+source .venv/bin/activate
+pip install -U pip wheel
+pip install -r backend/requirements.txt
+echo -e "${GREEN}✓ Python dependencies installed${NC}"
+
+# ── 4. Setup backend and scanner .env ─────────────────────────
+echo -e "\n${YELLOW}[4/6] Configuring environments...${NC}"
 if [ ! -f backend/.env ]; then
     cp backend/.env.example backend/.env
-    # Auto-generate secrets
     SECRET_KEY=$(python3 -c "import secrets; print(secrets.token_hex(32))" 2>/dev/null || openssl rand -hex 32)
     VAULT_KEY=$(python3 -c "import secrets; print(secrets.token_hex(32))" 2>/dev/null || openssl rand -hex 32)
     
@@ -62,13 +62,10 @@ if [ ! -f backend/.env ]; then
         sed -i "s|VAULT_MASTER_KEY=CHANGE_ME.*|VAULT_MASTER_KEY=${VAULT_KEY}|" backend/.env
     fi
     echo -e "${GREEN}✓ backend/.env created with auto-generated secrets${NC}"
-    echo -e "${YELLOW}⚠  Edit backend/.env to set SMTP, GOOGLE_CLIENT_ID, and ADMIN_PASSWORD${NC}"
 else
     echo -e "${GREEN}✓ backend/.env already exists${NC}"
 fi
 
-# ── 4. Setup scanner .env ────────────────────────────────────
-echo -e "\n${YELLOW}[4/6] Configuring scanner environment...${NC}"
 if [ ! -f scanner/.env ]; then
     cp scanner/.env.example scanner/.env
     echo -e "${GREEN}✓ scanner/.env created${NC}"
@@ -76,59 +73,34 @@ else
     echo -e "${GREEN}✓ scanner/.env already exists${NC}"
 fi
 
-# ── 5. SSL certificate check ────────────────────────────────
-echo -e "\n${YELLOW}[5/6] Checking SSL certificates...${NC}"
-if [ ! -f nginx/ssl/ibo-ts.com.crt ]; then
-    echo -e "${YELLOW}SSL certs not found. Options:${NC}"
-    echo "  A) Use Let's Encrypt (recommended for production):"
-    echo "     sudo apt install certbot"
-    echo "     sudo certbot certonly --standalone -d ibo-ts.com -d www.ibo-ts.com"
-    echo "     sudo cp /etc/letsencrypt/live/ibo-ts.com/fullchain.pem nginx/ssl/ibo-ts.com.crt"
-    echo "     sudo cp /etc/letsencrypt/live/ibo-ts.com/privkey.pem nginx/ssl/ibo-ts.com.key"
-    echo ""
-    echo "  B) Generate self-signed cert for testing:"
-    if $FORCE_HTTP; then
-        gen_ssl="n"
-    else
-        read -p "  Generate self-signed cert now? [y/N]: " gen_ssl
-    fi
-    if [[ "$gen_ssl" =~ ^[Yy]$ ]]; then
-        openssl req -x509 -nodes -days 365 -newkey rsa:2048 \
-            -keyout nginx/ssl/ibo-ts.com.key \
-            -out nginx/ssl/ibo-ts.com.crt \
-            -subj "/C=IR/ST=Tehran/O=IBO-TS/CN=ibo-ts.com" 2>/dev/null
-        echo -e "${GREEN}✓ Self-signed SSL cert generated (for testing only)${NC}"
-    else
-        echo -e "${YELLOW}⚠  Skipping SSL. Nginx will start on HTTP only (port 80).${NC}"
-        # nginx/nginx.conf in this repo is already HTTP-only (TLS terminates at
-        # the Cloudflare edge) — nothing to rewrite here.
-    fi
+# ── 5. Systemd services configuration ────────────────────────
+echo -e "\n${YELLOW}[5/6] Registering Systemd services...${NC}"
+CURRENT_DIR=$(pwd)
+if [ -d "/etc/systemd/system" ] && [ "$EUID" -eq 0 ]; then
+    sed "s|/var/www/ibo-ts|$CURRENT_DIR|g" scripts/systemd/ibots-backend.service > /etc/systemd/system/ibots-backend.service
+    sed "s|/var/www/ibo-ts|$CURRENT_DIR|g" scripts/systemd/ibots-scanner.service > /etc/systemd/system/ibots-scanner.service
+    systemctl daemon-reload
+    systemctl enable ibots-backend ibots-scanner
+    systemctl restart ibots-backend ibots-scanner
+    echo -e "${GREEN}✓ Systemd services active and enabled on boot${NC}"
 else
-    echo -e "${GREEN}✓ SSL certificates found${NC}"
+    echo -e "${YELLOW}ℹ Non-root run: Use ./start.sh to launch services natively.${NC}"
 fi
 
-# ── 6. Build & Start ─────────────────────────────────────────
-echo -e "\n${YELLOW}[6/6] Building and starting services...${NC}"
-echo "This may take 2-5 minutes on first run..."
-docker compose build --no-cache
-docker compose up -d
+# ── 6. Start services ─────────────────────────────────────────
+echo -e "\n${YELLOW}[6/6] Launching services...${NC}"
+bash start.sh
 
 echo ""
 echo -e "${GREEN}════════════════════════════════════════════════════${NC}"
-echo -e "${GREEN}  ✅ IBO-TS Platform Started Successfully!${NC}"
+echo -e "${GREEN}  ✅ IBO-TS Native Platform Started Successfully!${NC}"
 echo -e "${GREEN}════════════════════════════════════════════════════${NC}"
 echo ""
-echo "  🌐  Website:       http://$(hostname -I | awk '{print $1}')"
-echo "  📖  API Docs:      http://$(hostname -I | awk '{print $1}'):3001/docs"
-echo "  🔍  Scanner UI:    http://$(hostname -I | awk '{print $1}'):5500"
+echo "  🌐  Website / API:  http://127.0.0.1:3001"
+echo "  📖  API Docs:      http://127.0.0.1:3001/docs"
+echo "  🔍  Scanner API:   http://127.0.0.1:5500"
 echo ""
-echo "  📋  View logs:     docker compose logs -f"
-echo "  🛑  Stop:          docker compose down"
-echo "  🔄  Restart:       docker compose restart"
-echo ""
-echo -e "${YELLOW}  ⚠  Next steps:${NC}"
-echo "  1. Edit backend/.env — set SMTP_*, ADMIN_PASSWORD, GOOGLE_CLIENT_ID"
-echo "  2. Set up SSL certs in nginx/ssl/ (use Let's Encrypt)"
-echo "  3. Update ALLOWED_ORIGINS in backend/.env to your domain"
-echo "  4. Revoke and regenerate any leaked secrets from the original ZIP"
+echo "  📋  View logs:     tail -f logs/backend.log"
+echo "  🛑  Stop:          bash stop.sh"
+echo "  🔄  Restart:       bash stop.sh && bash start.sh"
 echo ""

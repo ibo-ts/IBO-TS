@@ -184,11 +184,19 @@ class SmartAnalyzerEngine:
     Uses the user's untouched BollingerTipStrategy.
     """
 
-    def __init__(self):
+    def __init__(self, data_dir: Optional[str] = None):
         self.config = dict(DEFAULT_SMART_CONFIG)
         self.config_path = _resolve_config_path()
+        cwd_conf = os.path.join(os.getcwd(), "smart_analyzer_config.json")
+        cwd_trades = os.path.join(os.getcwd(), "live_trades.csv")
+        self.data_dir = (
+            data_dir
+            or os.getenv("SCANNER_DATA_DIR", "").strip()
+            or (os.getcwd() if os.path.exists(cwd_conf) or os.path.exists(cwd_trades) else _scanner_root)
+        )
         self.strategy = BollingerTipStrategy()
         self.alert_counter = 0
+
         # Serializes CSV/JSON history reads and read-modify-write updates between
         # the scanner thread, the portfolio monitor, and Flask API requests.
         self._history_lock = threading.RLock()
@@ -225,6 +233,21 @@ class SmartAnalyzerEngine:
         # rows by id, so restarting at id=1 would overwrite old history.
         self.alert_counter = self._load_last_alert_id()
         self._refresh_history_caches()
+
+    @property
+    def csv_history_file(self) -> str:
+        d = os.getenv("SCANNER_DATA_DIR", "").strip() or self.data_dir
+        return os.path.join(d, "live_trades.csv")
+
+    @property
+    def json_history_file(self) -> str:
+        d = os.getenv("SCANNER_DATA_DIR", "").strip() or self.data_dir
+        return os.path.join(d, "live_trades.json")
+
+    @property
+    def signals_journal_file(self) -> str:
+        d = os.getenv("SCANNER_DATA_DIR", "").strip() or self.data_dir
+        return os.path.join(d, "detected_signals.json")
 
     def load_config(self) -> Dict[str, Any]:
         self._config_mtime = os.path.getmtime(self.config_path) if os.path.exists(self.config_path) else 0.0
@@ -323,13 +346,13 @@ class SmartAnalyzerEngine:
     def _ensure_csv_history_synced(self):
         """Sync json trade records to CSV if CSV does not exist."""
         with self._history_lock:
-            if not os.path.exists(CSV_HISTORY_FILE) and os.path.exists(JSON_HISTORY_FILE):
+            if not os.path.exists(self.csv_history_file) and os.path.exists(self.json_history_file):
                 try:
-                    with open(JSON_HISTORY_FILE, "r", encoding="utf-8") as f:
+                    with open(self.json_history_file, "r", encoding="utf-8") as f:
                         trades = json.load(f)
                     if trades and isinstance(trades, list):
                         _atomic_write(
-                            CSV_HISTORY_FILE, "w", "utf-8", "",
+                            self.csv_history_file, "w", "utf-8", "",
                             lambda fh: self._write_csv_rows(fh, trades),
                         )
                 except Exception:
@@ -347,16 +370,16 @@ class SmartAnalyzerEngine:
         """Read the complete trade history (CSV is the append-only source)."""
         trades: List[Dict[str, Any]] = []
         with self._history_lock:
-            if os.path.exists(CSV_HISTORY_FILE):
+            if os.path.exists(self.csv_history_file):
                 try:
-                    with open(CSV_HISTORY_FILE, "r", encoding="utf-8-sig", newline="") as cf:
+                    with open(self.csv_history_file, "r", encoding="utf-8-sig", newline="") as cf:
                         for row in csv.DictReader(cf):
                             trades.append({str(k): v for k, v in row.items() if k is not None})
                 except Exception:
                     pass
-            elif os.path.exists(JSON_HISTORY_FILE):
+            elif os.path.exists(self.json_history_file):
                 try:
-                    with open(JSON_HISTORY_FILE, "r", encoding="utf-8") as jf:
+                    with open(self.json_history_file, "r", encoding="utf-8") as jf:
                         data = json.load(jf)
                     if isinstance(data, list):
                         for row in data:
@@ -412,16 +435,16 @@ class SmartAnalyzerEngine:
                 pass
 
         try:
-            if os.path.exists(CSV_HISTORY_FILE):
-                with open(CSV_HISTORY_FILE, "r", encoding="utf-8-sig", newline="") as cf:
+            if os.path.exists(self.csv_history_file):
+                with open(self.csv_history_file, "r", encoding="utf-8-sig", newline="") as cf:
                     for row in csv.DictReader(cf):
                         _consider(row)
         except Exception:
             pass
 
         try:
-            if os.path.exists(JSON_HISTORY_FILE):
-                with open(JSON_HISTORY_FILE, "r", encoding="utf-8") as jf:
+            if os.path.exists(self.json_history_file):
+                with open(self.json_history_file, "r", encoding="utf-8") as jf:
                     data = json.load(jf)
                 if isinstance(data, list):
                     for row in data:
@@ -431,8 +454,8 @@ class SmartAnalyzerEngine:
 
         # The append-only journal may contain rows not yet merged into CSV/JSON.
         try:
-            if os.path.exists(SIGNALS_JOURNAL_FILE):
-                with open(SIGNALS_JOURNAL_FILE, "r", encoding="utf-8") as jf:
+            if os.path.exists(self.signals_journal_file):
+                with open(self.signals_journal_file, "r", encoding="utf-8") as jf:
                     for line in jf:
                         line = line.strip()
                         if line:
@@ -459,7 +482,7 @@ class SmartAnalyzerEngine:
                 trades = self._read_history_rows()
                 trades.append(dict(trade_dict))
                 _atomic_write(
-                    CSV_HISTORY_FILE, "w", "utf-8", "",
+                    self.csv_history_file, "w", "utf-8", "",
                     lambda fh: self._write_csv_rows(fh, trades),
                 )
                 self._open_trade_keys.add(self._trade_key(trade_dict.get("symbol"), trade_dict.get("direction")))
@@ -472,11 +495,11 @@ class SmartAnalyzerEngine:
         with self._history_lock:
             try:
                 _atomic_write(
-                    CSV_HISTORY_FILE, "w", "utf-8", "",
+                    self.csv_history_file, "w", "utf-8", "",
                     lambda fh: self._write_csv_rows(fh, clean_list),
                 )
                 _atomic_write(
-                    JSON_HISTORY_FILE, "w", "utf-8", None,
+                    self.json_history_file, "w", "utf-8", None,
                     lambda fh: json.dump(clean_list, fh, indent=2, ensure_ascii=False),
                 )
                 self._refresh_history_caches(clean_list)
@@ -785,21 +808,21 @@ class SmartAnalyzerEngine:
         """Clear all historical trades and signals to reset charts and stats."""
         with self._history_lock:
             try:
-                if os.path.exists(CSV_HISTORY_FILE):
+                if os.path.exists(self.csv_history_file):
                     _atomic_write(
-                        CSV_HISTORY_FILE, "w", "utf-8", "",
+                        self.csv_history_file, "w", "utf-8", "",
                         lambda fh: self._write_csv_rows(fh, []),
                     )
-                if os.path.exists(JSON_HISTORY_FILE):
+                if os.path.exists(self.json_history_file):
                     _atomic_write(
-                        JSON_HISTORY_FILE, "w", "utf-8", None,
+                        self.json_history_file, "w", "utf-8", None,
                         lambda fh: json.dump([], fh),
                     )
                 # The journal is read by the backend as a data source. Leaving
                 # it intact makes every old signal reappear after a reset.
-                if os.path.exists(SIGNALS_JOURNAL_FILE):
+                if os.path.exists(self.signals_journal_file):
                     _atomic_write(
-                        SIGNALS_JOURNAL_FILE, "w", "utf-8", None,
+                        self.signals_journal_file, "w", "utf-8", None,
                         lambda fh: None,
                     )
                 self.triggered_alerts.clear()
