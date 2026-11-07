@@ -1231,8 +1231,23 @@ def _scanner_admin_basic_auth():
         pass  # admin console docs — never exempt (they live under /api/v1/)
     elif any(path.startswith(p) for p in _AUTH_EXEMPT_PREFIXES):
         return None
+
+    # Support API header token authentication for programmatic/admin operations
+    req_key = (
+        request.headers.get("X-Scanner-Admin-Key")
+        or request.headers.get("X-Admin-Secret")
+        or request.args.get("admin_key")
+    )
+    admin_key = os.getenv("SCANNER_ADMIN_KEY") or os.getenv("ADMIN_PASSWORD") or SCANNER_ADMIN_PASS
+    if req_key and admin_key and _hmac_lib.compare_digest(req_key, admin_key):
+        return None
+
     auth = request.headers.get("Authorization", "")
-    if auth.startswith("Basic "):
+    if auth.startswith("Bearer "):
+        bearer_key = auth[7:].strip()
+        if admin_key and _hmac_lib.compare_digest(bearer_key, admin_key):
+            return None
+    elif auth.startswith("Basic "):
         try:
             user, pwd = _b64.b64decode(auth[6:].strip()).decode("utf-8").split(":", 1)
         except Exception:
@@ -1240,8 +1255,11 @@ def _scanner_admin_basic_auth():
         if _hmac_lib.compare_digest(user, SCANNER_ADMIN_USER) and \
            _hmac_lib.compare_digest(pwd, SCANNER_ADMIN_PASS):
             return None
-    return Response("Authentication Required", 401,
-                    {"WWW-Authenticate": 'Basic realm="IBO-TS Scanner Admin"'})
+    return Response(
+        json.dumps({"status": "error", "message": "دسترسی غیرمجاز: احراز هویت الزامی است."}),
+        401,
+        {"Content-Type": "application/json", "WWW-Authenticate": 'Basic realm="IBO-TS Scanner Admin"'}
+    )
 
 
 @app.after_request
