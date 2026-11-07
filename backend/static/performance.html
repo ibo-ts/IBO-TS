@@ -770,6 +770,8 @@ function buildRollingDailyData(realTrades, metrics) {
   for (let i = 0; i < 5; i++) {
     const dayTitle = getDayTitle(i);
     const dateShamsi = getShamsiDateStr(i);
+    const dayDate = new Date(now.getTime() - i * 24 * 60 * 60 * 1000);
+    const dateStr = dayDate.toISOString().split('T')[0];
     const dayTrades = tradeGroupsByDay[i];
 
     if (dayTrades && dayTrades.length > 0) {
@@ -790,6 +792,7 @@ function buildRollingDailyData(realTrades, metrics) {
       dataset.push({
         dayIndex: i,
         dayTitle: dayTitle,
+        date: dateStr,
         dateShamsi: dateShamsi,
         pairs: pairs,
         wins: wins,

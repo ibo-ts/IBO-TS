@@ -436,7 +436,7 @@
       container.setAttribute('aria-atomic', 'true');
       container.style.cssText = `
         position: fixed;
-        bottom: 80px;
+        bottom: calc(105px + env(safe-area-inset-bottom, 0px));
         right: 16px;
         left: 16px;
         z-index: 9999;

@@ -116,17 +116,17 @@
     MODAL.id = 'iboBuyModal';
     MODAL.style.cssText = 'position:fixed;inset:0;z-index:2400;display:none;align-items:center;justify-content:center;padding:1rem;background:rgba(15,23,42,.65);';
     MODAL.innerHTML =
-      '<div style="background:#fff;border-radius:22px;max-width:560px;width:100%;max-height:92vh;overflow-y:auto;position:relative;box-shadow:0 30px 70px -20px rgba(0,0,0,.45);">' +
-        '<button id="pumClose" style="position:absolute;top:14px;inset-inline-start:14px;border:0;background:rgba(248,250,252,1);width:34px;height:34px;border-radius:10px;font-size:1.2rem;cursor:pointer;color:#64748B;">&times;</button>' +
+      '<div style="background:var(--card-bg, #fff);border:1px solid var(--border-color, #E2E8F0);border-radius:22px;max-width:560px;width:100%;max-height:92vh;overflow-y:auto;position:relative;box-shadow:0 30px 70px -20px rgba(0,0,0,.6);color:var(--text-heading, #0F172A);">' +
+        '<button id="pumClose" style="position:absolute;top:14px;inset-inline-start:14px;border:0;background:var(--canvas-subtle, rgba(248,250,252,1));width:34px;height:34px;border-radius:10px;font-size:1.2rem;cursor:pointer;color:var(--text-muted, #64748B);">&times;</button>' +
         '<div style="padding:1.5rem 1.4rem 1.5rem;">' +
           '<div style="display:flex;align-items:center;gap:.7rem;margin-bottom:.4rem;">' +
             '<img src="/static/assets/ibots_logo_transparent.png" style="height:40px;" alt="IBO-TS">' +
-            '<div><h3 id="pumPlanTitle" style="margin:0;font-size:1.05rem;font-weight:900;">—</h3>' +
-            '<div style="font-size:.74rem;color:#64748B;">فعال‌سازی اشتراک رسمی سامانه IBO-TS</div></div>' +
+            '<div><h3 id="pumPlanTitle" style="margin:0;font-size:1.05rem;font-weight:900;color:var(--text-heading, #0F172A);">—</h3>' +
+            '<div style="font-size:.74rem;color:var(--text-muted, #64748B);">فعال‌سازی اشتراک رسمی سامانه IBO-TS</div></div>' +
           '</div>' +
-          '<div style="background:#F8FAFC;border:1.5px solid #E2E8F0;border-radius:14px;padding:1rem;margin:0.9rem 0;text-align:center;">' +
-            '<div style="font-size:.74rem;color:#64748B;">مبلغ قابل پرداخت:</div>' +
-            '<div id="pumUsdt" class="mono" style="font-size:1.7rem;font-weight:900;color:#0F172A;">—</div>' +
+          '<div style="background:var(--canvas-subtle, #F8FAFC);border:1.5px solid var(--border-color, #E2E8F0);border-radius:14px;padding:1rem;margin:0.9rem 0;text-align:center;">' +
+            '<div style="font-size:.74rem;color:var(--text-muted, #64748B);">مبلغ قابل پرداخت:</div>' +
+            '<div id="pumUsdt" class="mono" style="font-size:1.7rem;font-weight:900;color:var(--text-heading, #0F172A);">—</div>' +
             '<div id="pumToman" style="font-size:.9rem;font-weight:800;color:#10B981;margin-top:2px;">—</div>' +
           '</div>' +
           '<div id="pumSlot"></div>' +

@@ -1259,6 +1259,5 @@ async def get_journal_article_html_page(date: str = Query(..., description="Repo
 </body>
 </html>"""
     return HTMLResponse(content=html_content)
-    return HTMLResponse(content=html_content)
 
 

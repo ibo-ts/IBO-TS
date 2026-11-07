@@ -257,8 +257,9 @@
         const uRes = await fetch('/api/v1/auth/me', { headers: { 'Authorization': 'Bearer ' + token } });
         if (uRes.ok) {
           const uData = await uRes.json();
+          const u = uData.user || uData;
           const emailEl = document.getElementById('dashUserEmailText');
-          if (emailEl) emailEl.textContent = (uData.email || 'کاربر گرامی');
+          if (emailEl) emailEl.textContent = (u.email || u.full_name || 'کاربر گرامی');
         }
 
         // Fetch Current Subscription
