@@ -532,7 +532,7 @@
     <!-- Pagination Controls -->
     <div class="pagination-bar">
       <div style="font-size:0.84rem; color:var(--text-muted); font-weight:700;">
-        نمایش <span id="pagStart" class="mono font-bold" style="color:var(--text-heading);">1</span> تا <span id="pagEnd" class="mono font-bold" style="color:var(--text-heading);">17,832</span> از <span id="pagTotal" class="mono font-bold" style="color:var(--text-heading);">30</span> روز ثبت‌شده
+        نمایش <span id="pagStart" class="mono font-bold" style="color:var(--text-heading);">1</span> تا <span id="pagEnd" class="mono font-bold" style="color:var(--text-heading);">15</span> از <span id="pagTotal" class="mono font-bold" style="color:var(--text-heading);">15</span> روز ثبت‌شده
       </div>
       <div style="display:flex; gap:0.5rem;">
         <button type="button" id="btnPrevPage" class="btn btn-sm btn-outline" style="min-width:110px;" onclick="changeDailyPage(-1)">
@@ -734,6 +734,24 @@ function getShamsiDateStr(daysAgo) {
   }
 }
 
+// Shamsi date formatter directly from calendar date string (YYYY-MM-DD)
+function formatShamsiDate(dateStr) {
+  if (!dateStr) return '';
+  try {
+    const raw = dateStr.split(' ')[0];
+    const parts = raw.split('-');
+    if (parts.length === 3) {
+      const d = new Date(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, parseInt(parts[2], 10));
+      return new Intl.DateTimeFormat('fa-IR-u-ca-persian', {
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric'
+      }).format(d);
+    }
+  } catch (e) {}
+  return dateStr;
+}
+
 function getDayTitle(daysAgo) {
   if (daysAgo === 0) return 'امروز';
   if (daysAgo === 1) return 'دیروز';
@@ -844,9 +862,14 @@ function renderDailyTable() {
           ${statusBadge}
         </td>
         <td style="text-align:center;">
-          <a class="btn btn-sm btn-outline" style="border-radius:10px; font-size:0.78rem; padding:0.35rem 0.75rem; font-weight:700; color:var(--brand-indigo); border-color:var(--brand-indigo); text-decoration:none; display:inline-flex; align-items:center; gap:0.25rem;" href="/api/v1/signals/performance/journal-article?date=${encodeURIComponent(item.date || '')}" target="_blank">
-            برای مشاهده ادامه مطلب کلیک کنید <i class="bi bi-arrow-left-short"></i>
-          </a>
+          <div style="display:inline-flex; gap:0.4rem; align-items:center; justify-content:center;">
+            <button type="button" class="btn btn-sm btn-outline" style="border-radius:10px; font-size:0.78rem; padding:0.35rem 0.65rem; font-weight:700; color:var(--brand-indigo); border-color:var(--brand-indigo);" onclick="openDailyReportModal('${item.date}', '${item.dayTitle}', ${item.pnlPct}, ${item.pnlUsdt}, ${item.tradesCount}, ${item.posCount}, ${item.negCount}, ${item.posPnlPct}, ${item.negPnlPct}, ${item.maxDD})">
+              خلاصه <i class="bi bi-eye"></i>
+            </button>
+            <a class="btn btn-sm btn-outline" style="border-radius:10px; font-size:0.78rem; padding:0.35rem 0.65rem; font-weight:700; color:var(--text-muted); border-color:var(--border-light); text-decoration:none;" href="/api/v1/signals/performance/journal-article?date=${encodeURIComponent(item.date || '')}" target="_blank" title="مشاهده ژورنال روزنامه‌ای">
+              ژورنال <i class="bi bi-newspaper"></i>
+            </a>
+          </div>
         </td>
       </tr>
     `;
@@ -855,7 +878,7 @@ function renderDailyTable() {
   const pStart = document.getElementById('pagStart');
   const pEnd = document.getElementById('pagEnd');
   const pTotal = document.getElementById('pagTotal');
-  if (pStart) pStart.textContent = start + 1;
+  if (pStart) pStart.textContent = fullDailyData.length > 0 ? start + 1 : 0;
   if (pEnd) pEnd.textContent = end;
   if (pTotal) pTotal.textContent = fullDailyData.length;
 
@@ -1454,7 +1477,7 @@ async function loadRealPerformance(tf = '30d') {
         dayIndex: item.day_index,
         dayTitle: item.day_title,
         date: item.date,
-        dateShamsi: item.day_title === '1 ساعت اخیر' ? item.date : getShamsiDateStr(item.day_index),
+        dateShamsi: item.day_title === '1 ساعت اخیر' ? item.date : formatShamsiDate(item.date),
         pnlPct: item.pnl_pct,
         pnlUsdt: item.pnl_usdt,
         tradesCount: item.trades_count || 0,

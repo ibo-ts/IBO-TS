@@ -5137,7 +5137,7 @@ async function fetchPerformanceAnalytics(timeframe = 'all') {
     if (localCachedStr) {
       const localCached = JSON.parse(localCachedStr);
       if (localCached && localCached.metrics) {
-        if ((localCached.metrics.best_trade_pct || 0) > 500 || (localCached.metrics.cumulative_pnl_pct || 0) > 5000) {
+        if ((localCached.metrics.best_trade_pct || 0) > 500 || (localCached.metrics.cumulative_pnl_pct || 0) > 50000) {
           localStorage.removeItem('ibots_perf_cache_' + timeframe);
         } else {
           state.pnlData = localCached;

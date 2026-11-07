@@ -34,8 +34,21 @@
   <link rel="preload" href="/static/vendor/bootstrap-icons/fonts/bootstrap-icons.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/static/css/fonts.css?v=20261103completev4">
   <link rel="stylesheet" href="/static/css/style.css?v=20261102g">
-  <link rel="stylesheet" href="/static/css/template.css?v=20261103completev4">
+  <link rel="stylesheet" href="/static/css/template.css?v=20261106cleanheader">
   <script src="/static/vendor/chart.umd.min.js" defer></script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FinancialProduct",
+    "name": "IBO-TS Quantitative Trading Performance",
+    "description": "IBO-TS کارنامه واقعی و تحلیلی معاملات الگوریتمی کوانتومی پلتفرم IBO-TS با نرخ برد و سود و زیان قطعی",
+    "provider": {
+      "@type": "Organization",
+      "name": "IBO-TS",
+      "url": "https://ibo-ts.com"
+    }
+  }
+  </script>
   <style>
     /* Unified Modern Timeframe Filter Buttons */
     .tf-group {
@@ -507,6 +520,7 @@
             <th style="text-align:left;">برآیند دلاری</th>
             <th style="text-align:left;">حداکثر افت</th>
             <th style="text-align:center;">وضعیت روز</th>
+            <th style="text-align:center;">گزارش تحلیلی</th>
           </tr>
         </thead>
         <tbody id="dailyTableBody">
@@ -518,14 +532,14 @@
     <!-- Pagination Controls -->
     <div class="pagination-bar">
       <div style="font-size:0.84rem; color:var(--text-muted); font-weight:700;">
-        نمایش <span id="pagStart" class="mono font-bold" style="color:var(--text-heading);">1</span> تا <span id="pagEnd" class="mono font-bold" style="color:var(--text-heading);">17,832</span> از <span id="pagTotal" class="mono font-bold" style="color:var(--text-heading);">30</span> روز ثبت‌شده
+        نمایش <span id="pagStart" class="mono font-bold" style="color:var(--text-heading);">1</span> تا <span id="pagEnd" class="mono font-bold" style="color:var(--text-heading);">15</span> از <span id="pagTotal" class="mono font-bold" style="color:var(--text-heading);">15</span> روز ثبت‌شده
       </div>
       <div style="display:flex; gap:0.5rem;">
         <button type="button" id="btnPrevPage" class="btn btn-sm btn-outline" style="min-width:110px;" onclick="changeDailyPage(-1)">
-          <i class="bi bi-chevron-right"></i> 10 روز جدیدتر
+          <i class="bi bi-chevron-right"></i> ۵۰ روز جدیدتر
         </button>
         <button type="button" id="btnNextPage" class="btn btn-sm btn-outline" style="min-width:110px;" onclick="changeDailyPage(1)">
-          10 روز قبل‌تر <i class="bi bi-chevron-left"></i>
+          ۵۰ روز قبل‌تر <i class="bi bi-chevron-left"></i>
         </button>
       </div>
     </div>
@@ -555,17 +569,154 @@
     </div>
   </div>
 
+  <!-- Professional 24-Hour AI Analytical Report Modal -->
+  <div id="dailyReportModal" class="modal-backdrop-custom" style="display:none; position:fixed; inset:0; background:rgba(15,23,42,0.75); backdrop-filter:blur(6px); z-index:99999; overflow-y:auto; padding:1.5rem 1rem;">
+    <div style="max-width:850px; margin:2rem auto; background:var(--canvas-card); border:1.5px solid var(--border-light); border-radius:24px; box-shadow:0 25px 50px -12px rgba(0,0,0,0.35); overflow:hidden; direction:rtl; text-align:right;">
+      <!-- Modal Header -->
+      <div style="display:flex; align-items:center; justify-content:space-between; padding:1.25rem 1.75rem; border-bottom:1.5px solid var(--border-light); background:var(--canvas-subtle, rgba(255,255,255,0.02));">
+        <div style="display:flex; align-items:center; gap:0.75rem;">
+          <div style="width:42px; height:42px; border-radius:12px; background:linear-gradient(135deg, var(--brand-indigo), #06B6D4); display:flex; align-items:center; justify-content:center; color:#fff; font-size:1.25rem;">
+            <i class="bi bi-robot"></i>
+          </div>
+          <div>
+            <h3 id="modalReportTitle" style="font-size:1.15rem; font-weight:900; margin:0; color:var(--text-heading);">ژورنال و گزارش تحلیلی دوره ۲۴ ساعته</h3>
+            <div id="modalReportSubtitle" style="font-size:0.8rem; color:var(--text-muted); font-weight:600; margin-top:2px;">هوش مصنوعی Gemini و راستی‌آزمایی محاسباتی قطعی</div>
+          </div>
+        </div>
+        <button type="button" onclick="closeDailyReportModal()" style="background:none; border:none; font-size:1.5rem; color:var(--text-muted); cursor:pointer; padding:0.25rem 0.5rem; border-radius:8px; line-height:1;">
+          &times;
+        </button>
+      </div>
 
+      <!-- Modal Body -->
+      <div style="padding:1.75rem; display:flex; flex-direction:column; gap:1.25rem;">
+        
+        <!-- Key Metrics Cards Row -->
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(130px, 1fr)); gap:0.75rem;">
+          <div style="background:var(--canvas-subtle, rgba(255,255,255,0.03)); border:1px solid var(--border-light); border-radius:14px; padding:0.75rem 1rem; text-align:center;">
+            <div style="font-size:0.75rem; color:var(--text-muted); font-weight:700;">برآیند خالص</div>
+            <div id="modalPnlPct" class="mono" style="font-size:1.15rem; font-weight:900; margin-top:3px;">--</div>
+          </div>
+          <div style="background:var(--canvas-subtle, rgba(255,255,255,0.03)); border:1px solid var(--border-light); border-radius:14px; padding:0.75rem 1rem; text-align:center;">
+            <div style="font-size:0.75rem; color:var(--text-muted); font-weight:700;">برآیند دلاری</div>
+            <div id="modalPnlUsdt" class="mono" style="font-size:1.15rem; font-weight:900; margin-top:3px;">--</div>
+          </div>
+          <div style="background:var(--canvas-subtle, rgba(255,255,255,0.03)); border:1px solid var(--border-light); border-radius:14px; padding:0.75rem 1rem; text-align:center;">
+            <div style="font-size:0.75rem; color:var(--text-muted); font-weight:700;">کل معاملات</div>
+            <div id="modalTradesCount" class="mono" style="font-size:1.15rem; font-weight:900; margin-top:3px; color:var(--text-heading);">--</div>
+          </div>
+          <div style="background:var(--canvas-subtle, rgba(255,255,255,0.03)); border:1px solid var(--border-light); border-radius:14px; padding:0.75rem 1rem; text-align:center;">
+            <div style="font-size:0.75rem; color:var(--text-muted); font-weight:700;">معاملات سودده</div>
+            <div id="modalPosCount" class="mono" style="font-size:1.15rem; font-weight:900; margin-top:3px; color:var(--profit-emerald);">--</div>
+          </div>
+          <div style="background:var(--canvas-subtle, rgba(255,255,255,0.03)); border:1px solid var(--border-light); border-radius:14px; padding:0.75rem 1rem; text-align:center;">
+            <div style="font-size:0.75rem; color:var(--text-muted); font-weight:700;">حداکثر افت (DD)</div>
+            <div id="modalMaxDD" class="mono" style="font-size:1.15rem; font-weight:900; margin-top:3px; color:var(--risk-red, #EF4444);">--</div>
+          </div>
+        </div>
+
+        <!-- AI Status Badge -->
+        <div style="display:flex; align-items:center; justify-content:space-between; padding:0.6rem 1rem; background:rgba(99,102,241,0.08); border:1px solid rgba(99,102,241,0.2); border-radius:12px; font-size:0.8rem; font-weight:700;">
+          <div style="display:flex; align-items:center; gap:0.5rem; color:var(--brand-indigo);">
+            <i class="bi bi-shield-check"></i>
+            <span>وضعیت تایید و پردازش گزارش:</span>
+            <span id="modalGenStatus" style="font-weight:900; color:var(--text-heading);">در حال بارگذاری...</span>
+          </div>
+          <div id="modalModelBadge" style="font-size:0.75rem; color:var(--text-muted); font-family:var(--font-mono);">Engine: Deterministic Ground Truth</div>
+        </div>
+
+        <!-- 8 Structured Analytical Sections (A to H) -->
+        <div id="modalSectionsContainer" style="display:flex; flex-direction:column; gap:1rem;">
+          
+          <div style="background:var(--canvas-subtle, rgba(255,255,255,0.02)); border:1px solid var(--border-light); border-radius:14px; padding:1.1rem;">
+            <div style="font-weight:900; color:var(--brand-indigo); font-size:0.92rem; margin-bottom:0.4rem; display:flex; align-items:center; gap:0.4rem;">
+              <i class="bi bi-card-heading"></i> بخش ۱: خلاصه مدیریتی دوره ۲۴ ساعته
+            </div>
+            <div id="secA" style="font-size:0.88rem; color:var(--text-body); line-height:1.75; font-weight:600;">در حال فراخوانی...</div>
+          </div>
+
+          <div style="background:var(--canvas-subtle, rgba(255,255,255,0.02)); border:1px solid var(--border-light); border-radius:14px; padding:1.1rem;">
+            <div style="font-weight:900; color:var(--brand-indigo); font-size:0.92rem; margin-bottom:0.4rem; display:flex; align-items:center; gap:0.4rem;">
+              <i class="bi bi-calculator"></i> بخش ۲: تفکیک و تحلیل عملکرد محاسباتی
+            </div>
+            <div id="secB" style="font-size:0.88rem; color:var(--text-body); line-height:1.75; font-weight:600;">در حال فراخوانی...</div>
+          </div>
+
+          <div style="background:var(--canvas-subtle, rgba(255,255,255,0.02)); border:1px solid var(--border-light); border-radius:14px; padding:1.1rem;">
+            <div style="font-weight:900; color:var(--brand-indigo); font-size:0.92rem; margin-bottom:0.4rem; display:flex; align-items:center; gap:0.4rem;">
+              <i class="bi bi-pie-chart"></i> بخش ۳: تحلیل معاملات مثبت و منفی
+            </div>
+            <div id="secC" style="font-size:0.88rem; color:var(--text-body); line-height:1.75; font-weight:600;">در حال فراخوانی...</div>
+          </div>
+
+          <div style="background:var(--canvas-subtle, rgba(255,255,255,0.02)); border:1px solid var(--border-light); border-radius:14px; padding:1.1rem;">
+            <div style="font-weight:900; color:var(--brand-indigo); font-size:0.92rem; margin-bottom:0.4rem; display:flex; align-items:center; gap:0.4rem;">
+              <i class="bi bi-journal-check"></i> بخش ۴: ژورنال تفصیلی معاملات و رفتار جریان نقدینگی
+            </div>
+            <div id="secD" style="font-size:0.88rem; color:var(--text-body); line-height:1.75; font-weight:600;">در حال فراخوانی...</div>
+          </div>
+
+          <div style="background:var(--canvas-subtle, rgba(255,255,255,0.02)); border:1px solid var(--border-light); border-radius:14px; padding:1.1rem;">
+            <div style="font-weight:900; color:var(--brand-indigo); font-size:0.92rem; margin-bottom:0.4rem; display:flex; align-items:center; gap:0.4rem;">
+              <i class="bi bi-clock-history"></i> بخش ۵: تاریخچه وضعیت روزانه و سقف افت سرمایه
+            </div>
+            <div id="secE" style="font-size:0.88rem; color:var(--text-body); line-height:1.75; font-weight:600;">در حال فراخوانی...</div>
+          </div>
+
+          <div style="background:var(--canvas-subtle, rgba(255,255,255,0.02)); border:1px solid var(--border-light); border-radius:14px; padding:1.1rem;">
+            <div style="font-weight:900; color:var(--brand-indigo); font-size:0.92rem; margin-bottom:0.4rem; display:flex; align-items:center; gap:0.4rem;">
+              <i class="bi bi-cpu"></i> بخش ۶: تفسیر تحلیلی الگوریتم کوانتومی
+            </div>
+            <div id="secF" style="font-size:0.88rem; color:var(--text-body); line-height:1.75; font-weight:600;">در حال فراخوانی...</div>
+          </div>
+
+          <div style="background:var(--canvas-subtle, rgba(255,255,255,0.02)); border:1px solid var(--border-light); border-radius:14px; padding:1.1rem;">
+            <div style="font-weight:900; color:var(--brand-indigo); font-size:0.92rem; margin-bottom:0.4rem; display:flex; align-items:center; gap:0.4rem;">
+              <i class="bi bi-check2-all"></i> بخش ۷: ارزیابی کیفیت و راستی‌آزمایی داده‌ها
+            </div>
+            <div id="secG" style="font-size:0.88rem; color:var(--text-body); line-height:1.75; font-weight:600;">در حال فراخوانی...</div>
+          </div>
+
+          <div style="background:var(--canvas-subtle, rgba(255,255,255,0.02)); border:1px solid var(--border-light); border-radius:14px; padding:1.1rem;">
+            <div style="font-weight:900; color:var(--brand-indigo); font-size:0.92rem; margin-bottom:0.4rem; display:flex; align-items:center; gap:0.4rem;">
+              <i class="bi bi-flag"></i> بخش ۸: جمع‌بندی نهایی دوره
+            </div>
+            <div id="secH" style="font-size:0.88rem; color:var(--text-body); line-height:1.75; font-weight:600;">در حال فراخوانی...</div>
+          </div>
+
+          <!-- Comprehensive Persian Financial Story Section -->
+          <div style="background:var(--canvas-subtle, rgba(255,255,255,0.02)); border:1.5px solid var(--border-light); border-radius:14px; padding:1.25rem;">
+            <div style="font-weight:900; color:var(--brand-indigo); font-size:0.98rem; margin-bottom:0.75rem; border-bottom:1px solid var(--border-light); padding-bottom:0.5rem; display:flex; align-items:center; gap:0.4rem;">
+              <i class="bi bi-book-half"></i> روایت مستند و وقایع‌نگاری تحلیلی بازار ۲۴ ساعته
+            </div>
+            <div id="secEssay" style="font-size:0.86rem; color:var(--text-body); line-height:1.9; white-space:pre-line; max-height:350px; overflow-y:auto; padding-right:0.5rem;">در حال بارگذاری روایت تحلیلی جامع...</div>
+          </div>
+
+        </div>
+
+      </div>
+
+      <!-- Modal Footer -->
+      <div style="padding:1rem 1.75rem; border-top:1.5px solid var(--border-light); display:flex; justify-content:space-between; align-items:center; background:var(--canvas-subtle, rgba(255,255,255,0.02));">
+        <a id="btnOpenStandaloneArticle" href="#" target="_blank" class="btn btn-outline" style="border-radius:10px; font-weight:800; padding:0.5rem 1.25rem; font-size:0.85rem; color:var(--brand-indigo); border-color:var(--brand-indigo); text-decoration:none;">
+          <i class="bi bi-newspaper"></i> مشاهده صفحه مستقل روزنامه‌ای و داستان‌گونه
+        </a>
+        <button type="button" class="btn btn-primary" onclick="closeDailyReportModal()" style="border-radius:10px; font-weight:800; padding:0.5rem 1.5rem;">
+          بستن گزارش
+        </button>
+      </div>
+    </div>
+  </div>
 </section>
 
 </main>
-<script src="/static/js/template.js?v=20261103completev4"></script>
+<script src="/static/js/template.js?v=20261106cleanheader"></script>
 <script>
 // ==================== IBO-TS REAL BACKEND QUANTITATIVE PERFORMANCE ENGINE ====================
 let chartInstances = {};
 let fullDailyData = [];
 let currentDailyPage = 0;
-const pageSize = 10;
+const pageSize = 50;
 let currentTimeframe = '30d';
 
 // Shamsi date formatter using standard Intl
@@ -581,6 +732,24 @@ function getShamsiDateStr(daysAgo) {
   } catch (e) {
     return d.toLocaleDateString('en-US');
   }
+}
+
+// Shamsi date formatter directly from calendar date string (YYYY-MM-DD)
+function formatShamsiDate(dateStr) {
+  if (!dateStr) return '';
+  try {
+    const raw = dateStr.split(' ')[0];
+    const parts = raw.split('-');
+    if (parts.length === 3) {
+      const d = new Date(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, parseInt(parts[2], 10));
+      return new Intl.DateTimeFormat('fa-IR-u-ca-persian', {
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric'
+      }).format(d);
+    }
+  } catch (e) {}
+  return dateStr;
 }
 
 function getDayTitle(daysAgo) {
@@ -619,6 +788,8 @@ function buildRollingDailyData(realTrades, metrics) {
   for (let i = 0; i < 5; i++) {
     const dayTitle = getDayTitle(i);
     const dateShamsi = getShamsiDateStr(i);
+    const dayDate = new Date(now.getTime() - i * 24 * 60 * 60 * 1000);
+    const dateStr = dayDate.toISOString().split('T')[0];
     const dayTrades = tradeGroupsByDay[i];
 
     if (dayTrades && dayTrades.length > 0) {
@@ -639,6 +810,7 @@ function buildRollingDailyData(realTrades, metrics) {
       dataset.push({
         dayIndex: i,
         dayTitle: dayTitle,
+        date: dateStr,
         dateShamsi: dateShamsi,
         pairs: pairs,
         wins: wins,
@@ -689,6 +861,16 @@ function renderDailyTable() {
         <td style="text-align:center;">
           ${statusBadge}
         </td>
+        <td style="text-align:center;">
+          <div style="display:inline-flex; gap:0.4rem; align-items:center; justify-content:center;">
+            <button type="button" class="btn btn-sm btn-outline" style="border-radius:10px; font-size:0.78rem; padding:0.35rem 0.65rem; font-weight:700; color:var(--brand-indigo); border-color:var(--brand-indigo);" onclick="openDailyReportModal('${item.date}', '${item.dayTitle}', ${item.pnlPct}, ${item.pnlUsdt}, ${item.tradesCount}, ${item.posCount}, ${item.negCount}, ${item.posPnlPct}, ${item.negPnlPct}, ${item.maxDD})">
+              خلاصه <i class="bi bi-eye"></i>
+            </button>
+            <a class="btn btn-sm btn-outline" style="border-radius:10px; font-size:0.78rem; padding:0.35rem 0.65rem; font-weight:700; color:var(--text-muted); border-color:var(--border-light); text-decoration:none;" href="/api/v1/signals/performance/journal-article?date=${encodeURIComponent(item.date || '')}" target="_blank" title="مشاهده ژورنال روزنامه‌ای">
+              ژورنال <i class="bi bi-newspaper"></i>
+            </a>
+          </div>
+        </td>
       </tr>
     `;
   }).join('');
@@ -696,7 +878,7 @@ function renderDailyTable() {
   const pStart = document.getElementById('pagStart');
   const pEnd = document.getElementById('pagEnd');
   const pTotal = document.getElementById('pagTotal');
-  if (pStart) pStart.textContent = start + 1;
+  if (pStart) pStart.textContent = fullDailyData.length > 0 ? start + 1 : 0;
   if (pEnd) pEnd.textContent = end;
   if (pTotal) pTotal.textContent = fullDailyData.length;
 
@@ -711,6 +893,96 @@ function changeDailyPage(dir) {
   currentDailyPage = Math.max(0, Math.min(maxPages - 1, currentDailyPage + dir));
   renderDailyTable();
 }
+
+// ==================== 24-HOUR REPORT MODAL LOGIC ====================
+async function openDailyReportModal(dateStr, dayTitle, pnlPct, pnlUsdt, tradesCount, posCount, negCount, posPnl, negPnl, maxDD) {
+  const modal = document.getElementById('dailyReportModal');
+  if (!modal) return;
+
+  // Set header & basic values
+  document.getElementById('modalReportTitle').textContent = `ژورنال و گزارش تحلیلی دوره ۲۴ ساعته (${dayTitle || dateStr})`;
+  document.getElementById('modalReportSubtitle').textContent = `تاریخ دوره: ${dateStr || '--'} | انطباق الگوریتمی و استنتاج کوانتومی`;
+
+  const btnStandalone = document.getElementById('btnOpenStandaloneArticle');
+  if (btnStandalone) {
+    btnStandalone.href = `/api/v1/signals/performance/journal-article?date=${encodeURIComponent(dateStr)}`;
+  }
+
+  const elPnlPct = document.getElementById('modalPnlPct');
+  elPnlPct.textContent = (pnlPct >= 0 ? '+' : '') + Number(pnlPct).toFixed(2) + '%';
+  elPnlPct.style.color = pnlPct >= 0 ? 'var(--profit-emerald)' : 'var(--risk-red, #EF4444)';
+
+  const elPnlUsdt = document.getElementById('modalPnlUsdt');
+  elPnlUsdt.textContent = (pnlUsdt >= 0 ? '+' : '') + Number(pnlUsdt).toFixed(2) + ' USDT';
+  elPnlUsdt.style.color = pnlUsdt >= 0 ? 'var(--profit-emerald)' : 'var(--risk-red, #EF4444)';
+
+  document.getElementById('modalTradesCount').textContent = Number(tradesCount).toLocaleString('en-US');
+  document.getElementById('modalPosCount').textContent = Number(posCount).toLocaleString('en-US');
+  document.getElementById('modalMaxDD').textContent = Number(maxDD).toFixed(2) + '%';
+
+  document.getElementById('modalGenStatus').textContent = 'در حال ارتباط با موتور گزارش‌گیری...';
+  document.getElementById('modalModelBadge').textContent = 'Engine: Querying...';
+
+  // Open modal
+  modal.style.display = 'block';
+  document.body.style.overflow = 'hidden';
+
+  // Fetch report from backend
+  try {
+    const res = await fetch(`/api/v1/signals/performance/daily-report?date=${encodeURIComponent(dateStr)}`);
+    if (!res.ok) throw new Error('Network error fetching daily report');
+    const data = await res.json();
+    if (data.status === 'ok' && data.report) {
+      const rep = data.report;
+      const sec = rep.sections || {};
+
+      document.getElementById('secA').textContent = sec.A_executive_summary || '--';
+      document.getElementById('secB').textContent = sec.B_numerical_performance || '--';
+      document.getElementById('secC').textContent = sec.C_positive_negative_results || '--';
+      document.getElementById('secD').textContent = sec.D_detailed_journal || '--';
+      document.getElementById('secE').textContent = sec.E_daily_status_history || '--';
+      document.getElementById('secF').textContent = sec.F_analytical_commentary || '--';
+      document.getElementById('secG').textContent = sec.G_data_quality || '--';
+      document.getElementById('secH').textContent = sec.H_final_summary || '--';
+
+      if (rep.encyclopedic_essay) {
+        document.getElementById('secEssay').textContent = rep.encyclopedic_essay;
+      }
+
+      const st = rep.ai_generation_status;
+      if (st === 'SUCCESS') {
+        document.getElementById('modalGenStatus').textContent = 'تولید هوش مصنوعی تایید شده (Gemini)';
+        document.getElementById('modalGenStatus').style.color = 'var(--profit-emerald)';
+        document.getElementById('modalModelBadge').textContent = `Model: ${rep.model_used || 'Gemini'}`;
+      } else {
+        document.getElementById('modalGenStatus').textContent = 'گزارش قطعی راستی‌آزمایی‌شده (Ground Truth)';
+        document.getElementById('modalGenStatus').style.color = 'var(--brand-indigo)';
+        document.getElementById('modalModelBadge').textContent = 'Engine: Deterministic Engine';
+      }
+    } else {
+      document.getElementById('modalGenStatus').textContent = 'پاسخ پیش‌فرض محاسباتی';
+    }
+  } catch (err) {
+    document.getElementById('modalGenStatus').textContent = 'خطا در ارتباط با سرور';
+    document.getElementById('modalModelBadge').textContent = 'Engine: Offline Fallback';
+  }
+}
+
+function closeDailyReportModal() {
+  const modal = document.getElementById('dailyReportModal');
+  if (modal) {
+    modal.style.display = 'none';
+    document.body.style.overflow = '';
+  }
+}
+
+// Close on backdrop click
+window.addEventListener('click', (e) => {
+  const modal = document.getElementById('dailyReportModal');
+  if (modal && e.target === modal) {
+    closeDailyReportModal();
+  }
+});
 
 // ==================== INITIALIZE 8 QUANTITATIVE CHARTS WITH REAL DATA ====================
 function formatChartTick(v, withPlus = false) {
@@ -1204,9 +1476,15 @@ async function loadRealPerformance(tf = '30d') {
       fullDailyData = perfData.daily_table.map((item, idx) => ({
         dayIndex: item.day_index,
         dayTitle: item.day_title,
-        dateShamsi: item.day_title === '1 ساعت اخیر' ? item.date : getShamsiDateStr(item.day_index),
+        date: item.date,
+        dateShamsi: item.day_title === '1 ساعت اخیر' ? item.date : formatShamsiDate(item.date),
         pnlPct: item.pnl_pct,
         pnlUsdt: item.pnl_usdt,
+        tradesCount: item.trades_count || 0,
+        posCount: item.pos_count || 0,
+        negCount: item.neg_count || 0,
+        posPnlPct: item.pos_pnl_pct || 0,
+        negPnlPct: item.neg_pnl_pct || 0,
         maxDD: item.max_dd,
         status: item.status
       }));
