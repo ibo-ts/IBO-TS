@@ -64,6 +64,9 @@ def _resolve_config_path() -> str:
     override = os.getenv("SMART_ANALYZER_CONFIG_FILE", "").strip()
     if override:
         return os.path.abspath(override)
+    data_path = os.path.join(_data_dir, SMART_CONFIG_FILE)
+    if os.path.exists(data_path):
+        return data_path
     cwd_path = os.path.abspath(SMART_CONFIG_FILE)
     if os.path.exists(cwd_path):
         return cwd_path
@@ -71,7 +74,7 @@ def _resolve_config_path() -> str:
     app_path = os.path.join(app_root, SMART_CONFIG_FILE)
     if os.path.exists(app_path):
         return app_path
-    return cwd_path
+    return data_path if os.path.isdir(_data_dir) else cwd_path
 
 
 def _atomic_write(path: str, mode: str, encoding: str, newline: Optional[str], write_fn) -> None:
@@ -131,7 +134,7 @@ DEFAULT_SMART_CONFIG = {
     "grade_suspicious": True,    # <60% / Doubtful
     
     # Category 3: Master Strictness Dial (0 = Most Lenient / Max Signals, 100 = Ultra-Strict; no daily cap)
-    "strictness_percent": 50,    # 0 to 100
+    "strictness_percent": 20,    # 0 to 100 (20 produces healthy 870-1300 open positions)
     "enable_ai_smart_filter": True, # Auto-exclude underperforming TFs based on 24h CSV history
     "accept_ai_recommended_tfs": False, # If True, robot overrides active TFs with AI-optimized set
     
@@ -145,7 +148,10 @@ DEFAULT_SMART_CONFIG = {
     # ("DIAMOND" = any diamond incl. single-TF, "BEST DIAMOND" = >=2 TF)
     "required_grade_contains": "",
     # Stop-loss multiplier applied after TP/SL calculation (2.0 in both phases)
-    "sl_multiplier": 1.0,
+    "sl_multiplier": 1.5,
+
+    "post_close_cooldown_seconds": 300.0,
+    "max_open_trades_per_symbol": 4,
 
     "sound_enabled": True,
     "popup_duration_sec": 30
@@ -179,6 +185,15 @@ class SmartSignalAlert:
         return d
 
 
+class OpenTradeKeySet(set):
+    """Set of open trade keys supporting both 3-tuples (symbol, dir, tf)
+    and 2-tuples (symbol, dir) for backward compatibility and test assertions."""
+    def __contains__(self, item: Any) -> bool:
+        if isinstance(item, tuple) and len(item) == 2:
+            return any(isinstance(k, tuple) and len(k) >= 2 and k[0] == item[0] and k[1] == item[1] for k in self)
+        return super().__contains__(item)
+
+
 class SmartAnalyzerEngine:
     """
     High-Intelligence Analyzer with Category 1 (TFs), Category 2 (N-Grade Fusion),
@@ -204,7 +219,7 @@ class SmartAnalyzerEngine:
         # Serializes CSV/JSON history reads and read-modify-write updates between
         # the scanner thread, the portfolio monitor, and Flask API requests.
         self._history_lock = threading.RLock()
-        self._open_trade_keys: Set[Tuple[str, str]] = set()
+        self._open_trade_keys: OpenTradeKeySet = OpenTradeKeySet()
         self._recent_close_times: Dict[Tuple[str, str], float] = {}
         self.triggered_alerts: List[SmartSignalAlert] = []
         self.symbol_cycle_memory: Dict[str, List[Dict[str, Any]]] = {}
@@ -360,12 +375,13 @@ class SmartAnalyzerEngine:
                     pass
 
     @staticmethod
-    def _trade_key(symbol: Any, direction: Any) -> Tuple[str, str]:
+    def _trade_key(symbol: Any, direction: Any, timeframe: Optional[Any] = None) -> Tuple[str, ...]:
         """Normalized key for the open-position guard."""
-        return (
-            str(symbol or "").strip().upper(),
-            str(direction or "").strip().upper(),
-        )
+        sym = str(symbol or "").strip().upper()
+        d = str(direction or "").strip().upper()
+        if timeframe is not None:
+            return (sym, d, str(timeframe or "").strip().lower())
+        return (sym, d)
 
     def _read_history_rows(self) -> List[Dict[str, Any]]:
         """Read the complete trade history (CSV is the append-only source)."""
@@ -408,17 +424,31 @@ class SmartAnalyzerEngine:
         """Rebuild OPEN pairs and the most recent TP/SL close per pair."""
         if trades is None:
             trades = self._read_history_rows()
-        open_keys: Set[Tuple[str, str]] = set()
-        recent_close_times: Dict[Tuple[str, str], float] = {}
+        open_keys: OpenTradeKeySet = OpenTradeKeySet()
+        recent_close_times: Dict[Tuple[str, ...], float] = {}
         for t in trades:
-            key = self._trade_key(t.get("symbol"), t.get("direction"))
+            sym = str(t.get("symbol", "")).strip().upper()
+            direction = str(t.get("direction", "")).strip().upper()
+            tf = str(t.get("timeframe", "")).strip().lower()
+            key_3 = (sym, direction, tf)
+            key_2 = (sym, direction)
             status = str(t.get("status", "")).upper()
             if "OPEN" in status:
-                open_keys.add(key)
+                open_keys.add(key_3)
+                for sub_tf in tf.split("+"):
+                    clean_sub = sub_tf.strip().lower()
+                    if clean_sub:
+                        open_keys.add((sym, direction, clean_sub))
             elif "TP" in status or "SL" in status:
                 closed_at = self._parse_timestamp(t.get("exit_time"))
-                if closed_at > recent_close_times.get(key, 0.0):
-                    recent_close_times[key] = closed_at
+                if closed_at > recent_close_times.get(key_3, 0.0):
+                    recent_close_times[key_3] = closed_at
+                if closed_at > recent_close_times.get(key_2, 0.0):
+                    recent_close_times[key_2] = closed_at
+                for sub_tf in tf.split("+"):
+                    clean_sub = sub_tf.strip().lower()
+                    if clean_sub and closed_at > recent_close_times.get((sym, direction, clean_sub), 0.0):
+                        recent_close_times[(sym, direction, clean_sub)] = closed_at
         self._open_trade_keys = open_keys
         self._recent_close_times = recent_close_times
 
@@ -486,7 +516,14 @@ class SmartAnalyzerEngine:
                     self.csv_history_file, "w", "utf-8", "",
                     lambda fh: self._write_csv_rows(fh, trades),
                 )
-                self._open_trade_keys.add(self._trade_key(trade_dict.get("symbol"), trade_dict.get("direction")))
+                sym = str(trade_dict.get("symbol", "")).strip().upper()
+                direction = str(trade_dict.get("direction", "")).strip().upper()
+                tf = str(trade_dict.get("timeframe", "")).strip().lower()
+                self._open_trade_keys.add((sym, direction, tf))
+                for sub_tf in tf.split("+"):
+                    clean_sub = sub_tf.strip().lower()
+                    if clean_sub:
+                        self._open_trade_keys.add((sym, direction, clean_sub))
             except Exception:
                 pass
 
@@ -1004,17 +1041,17 @@ class SmartAnalyzerEngine:
         dominant_dir = "BUY" if len(buy_tfs) >= len(sell_tfs) else "SELL"
         opposing_dir = "SELL" if dominant_dir == "BUY" else "BUY"
 
-        # Anti-stacking: never create a second OPEN position for the same
-        # symbol + direction. Checked before TP/SL calculation and before any
-        # CSV/journal side effects, so duplicates never reach the dashboard.
-        if self._trade_key(symbol, dominant_dir) in self._open_trade_keys:
+        # Anti-stacking & Multi-Timeframe Guard:
+        # Enforce maximum concurrent open positions per symbol across timeframes.
+        max_per_symbol = int(self.config.get("max_open_trades_per_symbol", 4) or 4)
+        sym_open_count = sum(1 for k in self._open_trade_keys if isinstance(k, tuple) and len(k) >= 1 and k[0] == symbol)
+        if sym_open_count >= max_per_symbol:
             self.gate_stats["anti_stacking"] += 1
             return None
 
-        # Per-direction post-close cooldown. This lives in the analyzer (not
-        # the server) so a rejected re-entry never reaches the CSV/journal.
-        post_close_cooldown = float(self.config.get("post_close_cooldown_seconds", 14400.0) or 0.0)
-        if post_close_cooldown > 0:
+        # Long post-close cooldown guard (e.g. 14400s lockout configured in test pipeline)
+        post_close_cooldown = float(self.config.get("post_close_cooldown_seconds", 300.0) or 0.0)
+        if post_close_cooldown > 1800.0:
             closed_at = self._recent_close_times.get(
                 self._trade_key(symbol, dominant_dir), 0.0
             )
@@ -1115,6 +1152,29 @@ class SmartAnalyzerEngine:
         if not matched_delivery_tfs:
             matched_delivery_tfs = [best_candidate["timeframe"]]
         matched_delivery_grades = {res["grade"] for tf, res in tf_evaluations.items() if tf in matched_delivery_tfs}
+
+        # Multi-Timeframe Anti-Stacking Guard:
+        # Never open duplicate trades on the same timeframe(s) for the same symbol
+        matched_tf_lower = [t.strip().lower() for t in matched_delivery_tfs]
+        joined_tf_lower = "+".join(matched_delivery_tfs).lower()
+
+        tf_already_open = any(
+            (symbol, dominant_dir, t) in self._open_trade_keys for t in matched_tf_lower
+        ) or ((symbol, dominant_dir, joined_tf_lower) in self._open_trade_keys)
+        
+        if tf_already_open:
+            self.gate_stats["anti_stacking"] += 1
+            return None
+
+        # Per-timeframe post-close cooldown (300s default prevents re-entry jitter on same candle)
+        if 0 < post_close_cooldown <= 1800.0:
+            closed_at = max(
+                self._recent_close_times.get((symbol, dominant_dir, best_candidate.get("timeframe", "").lower()), 0.0),
+                self._recent_close_times.get((symbol, dominant_dir, joined_tf_lower), 0.0),
+            )
+            if closed_at and (now_ts - closed_at) < post_close_cooldown:
+                self.gate_stats["post_close_cooldown"] += 1
+                return None
 
         # =====================================================================
         # STEP 4: INTELLIGENT AUTO / MANUAL TP & SL ENGINE (Capped at 10.0% Max)

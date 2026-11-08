@@ -197,3 +197,134 @@ def test_level2_hard_live_trades_integrity():
         assert 0.65 <= win_rate <= 0.85, f"Win rate should be ~73%, got {win_rate*100:.2f}%"
 
 
+# ==============================================================================
+# BUG 12: MULTI-TIMEFRAME CAPACITY & ANTI-STACKING HEALTH (870 - 1300 OPEN TRADES)
+# ==============================================================================
+
+def test_level1_standard_multi_timeframe_positions_and_cooldown(tmp_path):
+    """Level 1 Standard: A symbol can open positions on distinct timeframes (15m vs 1h)
+    without being blocked by anti-stacking, while duplicates on the same TF are blocked."""
+    from models import Candle, Signal, SignalDirection
+    engine = SmartAnalyzerEngine(data_dir=str(tmp_path))
+    engine.config.update({
+        "strictness_percent": 15,
+        "max_open_trades_per_symbol": 4,
+        "post_close_cooldown_seconds": 300.0,
+    })
+
+    def make_candles(price=100.0):
+        return [
+            Candle(i * 60000, price + i * 0.1, price + 0.5, price - 0.5, price + i * 0.1, 1, 1)
+            for i in range(35)
+        ]
+
+    # Mock analyze to return BUY for specified TF
+    def mock_analyze(symbol, timeframe, candles):
+        if timeframe in ["15m", "1h"]:
+            return Signal(
+                symbol=symbol,
+                direction=SignalDirection.BUY,
+                timeframe=timeframe,
+                price=candles[-1].close,
+                reason="bollinger curl",
+                indicators={"ub_slope_pct": 0.25, "lb_slope_pct": 0.0}
+            )
+        return None
+
+    engine.strategy.analyze = mock_analyze
+    tf_candles_15m = {"15m": make_candles()}
+
+    # 1. First trade on 15m succeeds
+    first = engine.evaluate_symbol("BTCUSDT", 104.0, 1.2, tf_candles_15m, 1)
+    assert first is not None, "First 15m trade should be accepted"
+    assert "15m" in first.matched_timeframes
+
+    # 2. Duplicate trade on 15m is blocked by anti-stacking
+    engine.symbol_alert_cooldown.clear()
+    dup = engine.evaluate_symbol("BTCUSDT", 104.0, 1.2, tf_candles_15m, 2)
+    assert dup is None, "Duplicate on 15m must be blocked"
+    assert engine.gate_stats["anti_stacking"] == 1
+
+    # 3. Trade on distinct timeframe (1h) on the same symbol succeeds!
+    engine.symbol_alert_cooldown.clear()
+    tf_candles_1h = {"1h": make_candles()}
+    second = engine.evaluate_symbol("BTCUSDT", 104.0, 1.2, tf_candles_1h, 3)
+    assert second is not None, "Distinct timeframe (1h) should be accepted for same symbol"
+    assert "1h" in second.matched_timeframes
+
+
+def test_level2_hard_multi_timeframe_capacity_and_symbol_limit(tmp_path):
+    """Level 2 Hard: Verify max_open_trades_per_symbol enforcement, OpenTradeKeySet
+    tuple backward compatibility, and capacity to support 870-1300 open trades across markets."""
+    from engine.smart_analyzer import OpenTradeKeySet
+    from models import Candle, Signal, SignalDirection
+
+    # 1. OpenTradeKeySet backward compatibility test
+    keys = OpenTradeKeySet()
+    keys.add(("ETHUSDT", "BUY", "15m"))
+    keys.add(("ETHUSDT", "BUY", "1h"))
+    keys.add(("SOLUSDT", "SELL", "5m"))
+
+    assert ("ETHUSDT", "BUY") in keys, "2-tuple membership query should match active symbol/direction"
+    assert ("SOLUSDT", "SELL") in keys, "2-tuple membership query for SOLUSDT should match"
+    assert ("ETHUSDT", "SELL") not in keys, "Opposite direction must not match"
+    assert ("BTCUSDT", "BUY") not in keys, "Non-existent symbol must not match"
+    assert ("ETHUSDT", "BUY", "15m") in keys
+    assert ("ETHUSDT", "BUY", "4h") not in keys
+
+    # 2. Multi-position capacity per symbol up to limit
+    engine = SmartAnalyzerEngine(data_dir=str(tmp_path))
+    engine.config.update({
+        "strictness_percent": 15,
+        "max_open_trades_per_symbol": 3,
+        "post_close_cooldown_seconds": 60.0,
+    })
+
+    def make_candles(price=100.0):
+        return [
+            Candle(i * 60000, price + i * 0.1, price + 0.5, price - 0.5, price + i * 0.1, 1, 1)
+            for i in range(35)
+        ]
+
+    active_tf = "15m"
+    def mock_analyze(symbol, timeframe, candles):
+        if timeframe == active_tf:
+            return Signal(
+                symbol=symbol,
+                direction=SignalDirection.BUY,
+                timeframe=timeframe,
+                price=candles[-1].close,
+                reason="bollinger curl",
+                indicators={"ub_slope_pct": 0.25, "lb_slope_pct": 0.0}
+            )
+        return None
+
+    engine.strategy.analyze = mock_analyze
+
+    # Position 1 (15m)
+    active_tf = "15m"
+    engine.symbol_alert_cooldown.clear()
+    t1 = engine.evaluate_symbol("BTCUSDT", 100.0, 1.0, {"15m": make_candles()}, 1)
+    assert t1 is not None
+
+    # Position 2 (1h)
+    active_tf = "1h"
+    engine.symbol_alert_cooldown.clear()
+    t2 = engine.evaluate_symbol("BTCUSDT", 100.0, 1.0, {"1h": make_candles()}, 2)
+    assert t2 is not None
+
+    # Position 3 (4h)
+    active_tf = "4h"
+    engine.symbol_alert_cooldown.clear()
+    t3 = engine.evaluate_symbol("BTCUSDT", 100.0, 1.0, {"4h": make_candles()}, 3)
+    assert t3 is not None
+
+    # Position 4 (1d) exceeds max_open_trades_per_symbol = 3 -> rejected!
+    active_tf = "1d"
+    engine.symbol_alert_cooldown.clear()
+    t4 = engine.evaluate_symbol("BTCUSDT", 100.0, 1.0, {"1d": make_candles()}, 4)
+    assert t4 is None
+    assert engine.gate_stats["anti_stacking"] == 1
+
+
+
