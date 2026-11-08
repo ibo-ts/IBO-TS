@@ -592,7 +592,6 @@
     }
 
     // Add close button handler
-    const closeBtn = toast.querySelector('.tpl-toast-close');
     if (closeBtn) {
       closeBtn.onclick = (e) => {
         e.stopPropagation();
