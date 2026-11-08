@@ -33,8 +33,8 @@
   <link rel="preload" href="/static/assets/fonts/JetBrainsMono-700.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/static/vendor/bootstrap-icons/fonts/bootstrap-icons.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/static/css/fonts.css?v=20261103completev4">
-  <link rel="stylesheet" href="/static/css/style.css?v=20261102g">
-  <link rel="stylesheet" href="/static/css/template.css?v=20261108_rev4">
+  <link rel="stylesheet" href="/static/css/style.css?v=20261108_rev5">
+  <link rel="stylesheet" href="/static/css/template.css?v=20261108_rev5">
   <script src="/static/vendor/chart.umd.min.js" defer></script>
   <script type="application/ld+json">
   {
@@ -313,6 +313,37 @@
       border-top: 1.5px solid var(--border-light);
       flex-wrap: wrap;
       gap: 0.75rem;
+    }
+    [data-theme="dark"] .daily-table td {
+      background: rgba(17, 23, 38, 0.75) !important;
+      border-color: rgba(51, 65, 85, 0.5) !important;
+    }
+    [data-theme="dark"] .daily-table tr:hover td {
+      background: rgba(30, 41, 59, 0.9) !important;
+    }
+    [data-theme="dark"] .daily-table .btn-outline {
+      background: rgba(255, 255, 255, 0.06) !important;
+      color: #CBD5E1 !important;
+    }
+    [data-theme="dark"] .daily-table .btn-outline:hover {
+      background: rgba(255, 255, 255, 0.15) !important;
+      color: #FFFFFF !important;
+    }
+    [data-theme="dark"] #tradesTable th,
+    [data-theme="dark"] #tradesTable td {
+      border-bottom-color: rgba(51, 65, 85, 0.5) !important;
+    }
+    [data-theme="dark"] #tradesTable tr:hover td {
+      background: rgba(30, 41, 59, 0.5) !important;
+    }
+    [data-theme="dark"] #dailyReportModal > div {
+      background: #111728 !important;
+      border-color: rgba(255, 255, 255, 0.15) !important;
+      box-shadow: 0 30px 80px -15px rgba(0, 0, 0, 0.8) !important;
+    }
+    [data-theme="dark"] #dailyReportModal div[style*="var(--canvas-subtle)"] {
+      background: rgba(30, 41, 59, 0.6) !important;
+      border-color: rgba(255, 255, 255, 0.1) !important;
     }
   </style>
 </head>

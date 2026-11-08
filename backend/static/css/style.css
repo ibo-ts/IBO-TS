@@ -5240,20 +5240,135 @@ button, a.btn, .btn, input[type="submit"], .google-signin-btn {
 
 }
 
+[data-theme="dark"] select option {
+  background: #151D30 !important;
+  color: #F8FAFC !important;
+}
+
 [data-theme="dark"] .btn-outline {
-
+  background: rgba(255, 255, 255, 0.05) !important;
   border-color: rgba(255,255,255,0.25) !important;
-
   color: #CBD5E1 !important;
-
 }
 
 [data-theme="dark"] .btn-outline:hover {
-
-  background: rgba(255,255,255,0.1) !important;
-
+  background: rgba(255,255,255,0.12) !important;
+  border-color: rgba(255,255,255,0.35) !important;
   color: #FFFFFF !important;
+}
 
+/* Universal Dark Mode Surface & Component Adaptations */
+[data-theme="dark"] .live-usdt-strip {
+  background: linear-gradient(90deg, #064E3B 0%, #0F172A 50%, #1E1B4B 100%) !important;
+  border-bottom: 1.5px solid #065F46 !important;
+  color: #E2E8F0 !important;
+}
+
+[data-theme="dark"] .timer-pill {
+  background: rgba(255, 255, 255, 0.08) !important;
+  border-color: rgba(255, 255, 255, 0.2) !important;
+  color: #CBD5E1 !important;
+}
+
+[data-theme="dark"] .kpi-stat-box {
+  background: #111726 !important;
+  border-color: #202A3E !important;
+  color: #CBD5E1 !important;
+}
+
+[data-theme="dark"] .kpi-stat-box:hover {
+  background: #1C2640 !important;
+  border-color: rgba(255, 255, 255, 0.25) !important;
+}
+
+[data-theme="dark"] .subscription-lock-screen {
+  background: linear-gradient(180deg, #151D30 0%, #0F172A 100%) !important;
+  border-color: #334155 !important;
+  color: #CBD5E1 !important;
+}
+
+[data-theme="dark"] .otp-digit {
+  background: #111726 !important;
+  color: #F8FAFC !important;
+  border-color: #2D3B55 !important;
+}
+
+[data-theme="dark"] .otp-digit:focus {
+  background: #1C2640 !important;
+  border-color: #6366F1 !important;
+  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.25) !important;
+  color: #FFFFFF !important;
+}
+
+[data-theme="dark"] .toast {
+  background: #151D30 !important;
+  color: #F8FAFC !important;
+  border-color: #2D3B55 !important;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.6) !important;
+}
+
+[data-theme="dark"] .section-download {
+  background: #0B0E14 !important;
+  border-top-color: #202A3E !important;
+}
+
+[data-theme="dark"] .pay-tab-btn {
+  color: #94A3B8 !important;
+}
+
+[data-theme="dark"] .pay-tab-btn:hover {
+  color: #F8FAFC !important;
+}
+
+[data-theme="dark"] .pay-tab-btn.active {
+  background: #1C2640 !important;
+  color: #818CF8 !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4) !important;
+}
+
+[data-theme="dark"] .mobile-nav-toggle-btn {
+  background: #151D30 !important;
+  border-color: #2D3B55 !important;
+  color: #F8FAFC !important;
+}
+
+[data-theme="dark"] .mobile-nav-drawer {
+  background: #111728 !important;
+  border-left: 1px solid rgba(255, 255, 255, 0.1) !important;
+  color: #CBD5E1 !important;
+  box-shadow: -8px 0 35px rgba(0, 0, 0, 0.6) !important;
+}
+
+[data-theme="dark"] .mobile-drawer-head {
+  border-bottom-color: rgba(255, 255, 255, 0.1) !important;
+}
+
+[data-theme="dark"] .mobile-drawer-close {
+  color: #94A3B8 !important;
+}
+
+[data-theme="dark"] .mobile-drawer-close:hover {
+  color: #F8FAFC !important;
+}
+
+[data-theme="dark"] .mobile-drawer-links a {
+  color: #E2E8F0 !important;
+}
+
+[data-theme="dark"] .mobile-drawer-links a:hover {
+  background: rgba(255, 255, 255, 0.06) !important;
+  color: #38BDF8 !important;
+}
+
+[data-theme="dark"] .st-expired {
+  background: rgba(255, 255, 255, 0.08) !important;
+  color: #94A3B8 !important;
+}
+
+[data-theme="dark"] .bot-addon-selector-card {
+  background: linear-gradient(135deg, rgba(79, 70, 229, 0.15) 0%, #151D30 100%) !important;
+  border-color: #2D3B55 !important;
+  box-shadow: 0 8px 24px -4px rgba(0, 0, 0, 0.5) !important;
 }
 
 /* Signals page dark mode */

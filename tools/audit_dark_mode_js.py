@@ -24,3 +24,4 @@ for js_file in sorted(JS_DIR.glob("*.js")):
             findings.append(f"{label}: {len(matches)}")
     if findings:
         print(f"[{js_file.name}] -> {', '.join(findings)}")
+

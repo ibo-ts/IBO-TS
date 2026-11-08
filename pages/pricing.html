@@ -33,8 +33,8 @@
   <link rel="preload" href="/static/assets/fonts/JetBrainsMono-700.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/static/vendor/bootstrap-icons/fonts/bootstrap-icons.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/static/css/fonts.css?v=20261103completev4">
-  <link rel="stylesheet" href="/static/css/style.css?v=20261102g">
-  <link rel="stylesheet" href="/static/css/template.css?v=20261108_rev4">
+  <link rel="stylesheet" href="/static/css/style.css?v=20261108_rev5">
+  <link rel="stylesheet" href="/static/css/template.css?v=20261108_rev5">
   <style>
     .plan-card { background:var(--canvas-card); border:1.5px solid var(--border-light); border-radius:18px; padding:1.4rem 1.2rem; text-align:center; position:relative; }
     .plan-card.popular { border-color: var(--brand-indigo); box-shadow:0 12px 28px -10px rgba(79,70,229,.28); }
@@ -46,7 +46,8 @@
     .state-chip { font-size:.72rem; font-weight:800; padding:.2rem .6rem; border-radius:999px; }
     .st-success { background:var(--profit-bg); color:var(--profit-emerald); }
     .st-pending { background:var(--amber-bg); color:var(--amber-gold); }
-    .st-expired { background:#F1F5F9; color:#64748B; }
+    .st-expired { background:var(--canvas-contrast, #F1F5F9); color:var(--text-muted, #64748B); }
+    [data-theme="dark"] .st-expired { background: rgba(255, 255, 255, 0.08) !important; color: #94A3B8 !important; }
     .st-failed, .st-canceled { background:var(--loss-bg); color:var(--loss-rose); }
   </style>
 </head>
@@ -108,7 +109,7 @@
 
 </main>
 <script src="/static/js/template.js?v=20261108_rev4"></script>
-<script src="/static/js/purchase.js?v=20261108_rev4"></script>
+<script src="/static/js/purchase.js?v=20261108_rev5"></script>
 <script>
 (function () {
   const token = (function () { try { return localStorage.getItem('ibots_token'); } catch (e) { return null; } })();

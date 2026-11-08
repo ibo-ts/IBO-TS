@@ -1866,31 +1866,24 @@ body {
 /* ─────────────── Modal & Purchase Dark Mode Overrides ─────────────── */
 
 #iboBuyModal {
-
-  backdrop-filter: blur(8px);
-
-  -webkit-backdrop-filter: blur(8px);
-
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
 }
 
 [data-theme="dark"] #iboBuyModal > div {
-
   background: #151D30 !important;
-
   color: #F8FAFC !important;
-
   border: 1.5px solid rgba(255, 255, 255, 0.15) !important;
-
+  box-shadow: 0 30px 80px -15px rgba(0, 0, 0, 0.8) !important;
 }
 
 [data-theme="dark"] #iboBuyModal div[style*="#F8FAFC"],
-
-[data-theme="dark"] #iboBuyModal div[style*="background:#F8FAFC"] {
-
+[data-theme="dark"] #iboBuyModal div[style*="background:#F8FAFC"],
+[data-theme="dark"] #iboBuyModal div[style*="var(--canvas-subtle)"],
+[data-theme="dark"] #iboBuyModal #pumNetDetail > div {
   background: rgba(30, 41, 59, 0.6) !important;
-
   border-color: rgba(255, 255, 255, 0.12) !important;
-
+  color: #CBD5E1 !important;
 }
 
 /* Myket APK build: strictly isolate payment UI (store policy compliant) */
@@ -1899,44 +1892,83 @@ body {
 .ibots-myket .myket-only { display: block; }
 .ibots-myket .usdt-only { display: none !important; }
 
+[data-theme="dark"] #iboBuyModal #pumPlanTitle,
 [data-theme="dark"] #iboBuyModal #pumUsdt {
-
   color: #FFFFFF !important;
-
 }
 
-[data-theme="dark"] #iboBuyModal .pum-method {
-
+[data-theme="dark"] #iboBuyModal .pum-method,
+[data-theme="dark"] #iboBuyModal .pum-net {
   background: rgba(30, 41, 59, 0.7) !important;
-
-  border-color: rgba(255, 255, 255, 0.12) !important;
-
+  border-color: rgba(255, 255, 255, 0.15) !important;
   color: #F8FAFC !important;
-
 }
 
-[data-theme="dark"] #iboBuyModal .pum-method b {
+[data-theme="dark"] #iboBuyModal .pum-method:hover,
+[data-theme="dark"] #iboBuyModal .pum-net:hover {
+  background: rgba(45, 60, 85, 0.85) !important;
+  border-color: #6366F1 !important;
+}
 
+[data-theme="dark"] #iboBuyModal .pum-method b,
+[data-theme="dark"] #iboBuyModal .pum-net b {
   color: #FFFFFF !important;
+}
 
+[data-theme="dark"] #iboBuyModal .pum-method small,
+[data-theme="dark"] #iboBuyModal .pum-net small {
+  color: #94A3B8 !important;
 }
 
 [data-theme="dark"] #iboBuyModal #pumClose {
-
   background: rgba(255, 255, 255, 0.1) !important;
-
   color: #F8FAFC !important;
+}
 
+[data-theme="dark"] #iboBuyModal #pumClose:hover {
+  background: rgba(255, 255, 255, 0.2) !important;
+}
+
+[data-theme="dark"] #iboBuyModal #pumAddonNo,
+[data-theme="dark"] #iboBuyModal #pumAddonYes {
+  background: rgba(30, 41, 59, 0.7) !important;
+  color: #CBD5E1 !important;
+  border-color: rgba(255, 255, 255, 0.15) !important;
+}
+
+[data-theme="dark"] #iboBuyModal #pumAddonNo[style*="gradient"],
+[data-theme="dark"] #iboBuyModal #pumAddonYes[style*="gradient"] {
+  background: linear-gradient(135deg, #4F46E5, #2563EB) !important;
+  color: #FFFFFF !important;
+  border-color: #4F46E5 !important;
+}
+
+[data-theme="dark"] #iboBuyModal #pumCopy {
+  background: rgba(45, 60, 85, 0.9) !important;
+  color: #F8FAFC !important;
+  border-color: rgba(255, 255, 255, 0.2) !important;
+}
+
+[data-theme="dark"] #iboBuyModal #pumCopy:hover {
+  background: rgba(79, 70, 229, 0.4) !important;
+  color: #FFFFFF !important;
+  border-color: #6366F1 !important;
+}
+
+[data-theme="dark"] #iboBuyModal #pumTx {
+  background: #0B0E14 !important;
+  color: #F8FAFC !important;
+  border-color: rgba(255, 255, 255, 0.2) !important;
+}
+
+[data-theme="dark"] #iboBuyModal #pumTx::placeholder {
+  color: #64748B !important;
 }
 
 [data-theme="dark"] #iboBuyModal button[style*="background:#fff"] {
-
   background: rgba(30, 41, 59, 0.7) !important;
-
   color: #F8FAFC !important;
-
   border-color: rgba(255, 255, 255, 0.15) !important;
-
 }
 
 
