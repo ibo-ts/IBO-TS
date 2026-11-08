@@ -114,29 +114,41 @@ def _load_local_trades() -> List[Dict[str, Any]]:
     The scanner appends every new alert to live_trades.csv and only rewrites
     live_trades.json when a trade closes, so the CSV is the complete source.
     JSON rows are overlaid by id to pick up final TP/SL status and pnl.
+    Reads from both SCANNER_DIR and fallback scanner directories to ensure
+    complete historical integrity.
     """
     merged: Dict[str, Dict[str, Any]] = {}
-    if LIVE_TRADES_CSV_PATH.exists():
-        try:
-            with open(LIVE_TRADES_CSV_PATH, "r", encoding="utf-8-sig", newline="") as cf:
-                for row in csv.DictReader(cf):
-                    clean = {str(k): v for k, v in row.items() if k is not None}
-                    key = str(clean.get("id") or f"{clean.get('symbol','')}|{clean.get('entry_time','')}")
-                    merged[key] = _prefer_final_status(merged.get(key), clean)
-        except Exception:
-            pass
-    if LIVE_TRADES_PATH.exists():
-        try:
-            with open(LIVE_TRADES_PATH, "r", encoding="utf-8") as jf:
-                data = json.load(jf)
-            if isinstance(data, list):
-                for row in data:
-                    if not isinstance(row, dict):
-                        continue
-                    key = str(row.get("id") or f"{row.get('symbol','')}|{row.get('entry_time','')}")
-                    merged[key] = _prefer_final_status(merged.get(key), row)
-        except Exception:
-            pass
+    csv_candidates = [LIVE_TRADES_CSV_PATH]
+    json_candidates = [LIVE_TRADES_PATH]
+    alt_dir = _REPO_ROOT / "scanner"
+    if alt_dir.is_dir() and alt_dir != SCANNER_DIR:
+        csv_candidates.append(alt_dir / "live_trades.csv")
+        json_candidates.append(alt_dir / "live_trades.json")
+
+    for cp in csv_candidates:
+        if cp.exists():
+            try:
+                with open(cp, "r", encoding="utf-8-sig", newline="") as cf:
+                    for row in csv.DictReader(cf):
+                        clean = {str(k): v for k, v in row.items() if k is not None}
+                        key = str(clean.get("id") or f"{clean.get('symbol','')}|{clean.get('entry_time','')}")
+                        merged[key] = _prefer_final_status(merged.get(key), clean)
+            except Exception:
+                pass
+
+    for jp in json_candidates:
+        if jp.exists():
+            try:
+                with open(jp, "r", encoding="utf-8") as jf:
+                    data = json.load(jf)
+                if isinstance(data, list):
+                    for row in data:
+                        if not isinstance(row, dict):
+                            continue
+                        key = str(row.get("id") or f"{row.get('symbol','')}|{row.get('entry_time','')}")
+                        merged[key] = _prefer_final_status(merged.get(key), row)
+            except Exception:
+                pass
     return list(merged.values())
 
 
