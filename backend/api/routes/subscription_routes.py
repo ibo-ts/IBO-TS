@@ -551,6 +551,9 @@ class StorePurchaseIntentRequest(BaseModel):
     plan_code: str
     store: str
     amount_toman: Optional[float] = None
+    has_bot_addon: bool = False
+    sku_id: Optional[str] = None
+    callback_url: Optional[str] = None
 
 
 class StoreVerifyTokenRequest(BaseModel):
@@ -566,12 +569,49 @@ async def store_purchase_intent(
     req: StorePurchaseIntentRequest,
     current_user: User = Depends(get_current_user),
 ):
-    """Creates an in-app purchase intent (returns redirect url if available)."""
+    """Creates an in-app or direct-web purchase intent (returns redirect url if available)."""
     store_key = req.store.lower().strip()
     if store_key not in ["bazaar", "myket", "iranapps"]:
         raise HTTPException(status_code=400, detail="نام مارکت نامعتبر است.")
-    # Cafe Bazaar / Myket purchases always start inside the Android app itself;
-    # the web UI just opens the store page and waits for the purchase token.
+
+    # Direct Web IAP for Myket (when MYKET_API_KEY is configured on server)
+    if store_key == "myket":
+        myket_key = os.getenv("MYKET_API_KEY", "").strip()
+        package_name = os.getenv("MYKET_PACKAGE_NAME", "com.ibots.trading").strip()
+        sku = (req.sku_id or f"ibo_plan_{req.plan_code.lower()}" + ("_bot" if req.has_bot_addon else "")).strip()
+
+        if myket_key:
+            try:
+                callback = req.callback_url or "https://ibo-ts.com/static/dashboard.html?payment=myket"
+                async with httpx.AsyncClient(timeout=10.0) as client:
+                    resp = await client.post(
+                        f"https://developer.myket.ir/api/partners/applications/{package_name}/purchases/iap/start",
+                        headers={
+                            "X-Access-Token": myket_key,
+                            "Content-Type": "application/json",
+                        },
+                        json={
+                            "skuId": sku,
+                            "callbackUrl": callback,
+                            "developerPayload": str(current_user.id),
+                        },
+                    )
+                    if resp.status_code == 200:
+                        data = resp.json()
+                        direct_url = data.get("url")
+                        if direct_url:
+                            return {
+                                "status": "success",
+                                "store": "myket",
+                                "plan_code": req.plan_code,
+                                "intent_url": direct_url,
+                                "is_direct_gateway": True,
+                                "message": "در حال هدایت به درگاه پرداخت رسمی مایکت...",
+                            }
+            except Exception as e:
+                logger.warning(f"Myket direct IAP start error: {e}")
+
+    # Fallback to store page for installation / manual flow
     store_urls = {
         "bazaar": "https://cafebazaar.ir/app/com.ibots.trading",
         "myket": "https://myket.ir/app/com.ibots.trading",
@@ -582,6 +622,7 @@ async def store_purchase_intent(
         "store": store_key,
         "plan_code": req.plan_code,
         "intent_url": store_urls.get(store_key),
+        "is_direct_gateway": False,
         "message": "پس از تکمیل خرید در اپلیکیشن، کد پیگیری/توکن خرید را در فرم تایید وارد کنید.",
     }
 

@@ -171,13 +171,20 @@
     S.method = null;
     storePrice = '';
     let methods;
-    // Only Myket payment method is offered (Bazaar & crypto removed).
-    methods =
-      '<div style="font-size:.78rem;color:#64748B;margin-bottom:.55rem;">' +
-      'خرید اشتراک فقط از طریق درگاه مایکت' +
-      '</div>' +
-      '<button class="pum-method" data-m="myket" style="display:flex;align-items:center;gap:.9rem;padding:1rem;border-radius:14px;border:1.5px solid #E2E8F0;background:#fff;cursor:pointer;text-align:start;">' +
-      LOGO.myket + '<span><b style="display:block;">' + METHOD_INFO.myket.title + '</b><small style="color:#64748B;">' + METHOD_INFO.myket.sub + '</small></span></button>';
+    if (IN_MYKET_APP) {
+      methods =
+        '<div style="font-size:.78rem;color:#64748B;margin-bottom:.55rem;">' +
+        'خرید اشتراک از طریق درگاه درون‌برنامه‌ای مایکت' +
+        '</div>' +
+        '<button class="pum-method" data-m="myket" style="display:flex;align-items:center;gap:.9rem;padding:1rem;border-radius:14px;border:1.5px solid #E2E8F0;background:#fff;cursor:pointer;text-align:start;">' +
+        LOGO.myket + '<span><b style="display:block;">' + METHOD_INFO.myket.title + '</b><small style="color:#64748B;">' + METHOD_INFO.myket.sub + '</small></span></button>';
+    } else {
+      methods =
+        '<button class="pum-method" data-m="crypto" style="display:flex;align-items:center;gap:.9rem;padding:1rem;border-radius:14px;border:1.5px solid #E2E8F0;background:#fff;cursor:pointer;text-align:start;">' +
+        LOGO.crypto + '<span><b style="display:block;">' + METHOD_INFO.crypto.title + '</b><small style="color:#64748B;">' + METHOD_INFO.crypto.sub + '</small></span></button>' +
+        '<button class="pum-method" data-m="myket" style="display:flex;align-items:center;gap:.9rem;padding:1rem;border-radius:14px;border:1.5px solid #E2E8F0;background:#fff;cursor:pointer;text-align:start;">' +
+        LOGO.myket + '<span><b style="display:block;">' + METHOD_INFO.myket.title + '</b><small style="color:#64748B;">درگاه پرداخت امن مایکت (کارت‌های عضو شتاب)</small></span></button>';
+    }
     document.getElementById('pumSlot').innerHTML = '' +
       addonPills() +
       '<div style="font-size:.8rem;font-weight:800;color:#0F172A;margin-bottom:.5rem;">روش پرداخت را انتخاب کنید:</div>' +
@@ -219,12 +226,9 @@
     S.method = m;
     if (m === 'crypto') { setStepCrypto(); return; }
     if (m === 'myket' && IN_MYKET_APP) { startMyketFlow(); return; }
-    // Inside the Myket APK the native IAB flow is the ONLY valid path.
+    // On Web / PWA: initiate direct Myket web payment intent
     if (m === 'myket' && !IN_MYKET_APP) {
-      toast('برای پرداخت با مایکت، اپ رسمی IBO-TS را از مایکت نصب کنید.', 'info');
-      const installUrl = (window.__IBO_APP_LINKS || {}).myket;
-      if (installUrl && /^https:\/\//.test(installUrl)) window.open(installUrl, '_blank');
-      setStep1();
+      startMyketWebDirectFlow();
       return;
     }
     // Store gateways on the website: only REAL product links; no fake destinations.
@@ -233,6 +237,44 @@
     if (url && /^https:\/\//.test(url)) { window.open(url, '_blank'); setStep1(); return; }
     const label = m === 'bazaar' ? 'کافه‌بازار' : 'مایکت';
     toast('پرداخت با درگاه ' + label + ' به‌زودی فعال می‌شود؛ در این لحظه از روش ارز دیجیتال استفاده کنید.', 'info');
+  }
+
+  async function startMyketWebDirectFlow() {
+    toast('در حال ایجاد اتصال به درگاه پرداخت مایکت...', 'info');
+    try {
+      const token = localStorage.getItem('ibots_token') || sessionStorage.getItem('ibots_token');
+      if (!token) {
+        toast('لطفاً ابتدا وارد حساب کاربری خود شوید.', 'error');
+        if (typeof openAuthModal === 'function') openAuthModal('login');
+        return;
+      }
+      const res = await fetch('/api/v1/subscriptions/store-purchase-intent', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer ' + token
+        },
+        body: JSON.stringify({
+          plan_code: S.plan.code,
+          store: 'myket',
+          has_bot_addon: S.addon,
+          sku_id: skuFor(S.plan.code, S.addon)
+        })
+      });
+      const d = await res.json();
+      if (d && d.intent_url) {
+        if (d.is_direct_gateway) {
+          window.location.href = d.intent_url;
+        } else {
+          window.open(d.intent_url, '_blank');
+          toast('صفحه مایکت باز شد؛ همچنین می‌توانید از روش پرداخت با ارز دیجیتال استفاده کنید.', 'info');
+        }
+      } else {
+        toast('خطا در دریافت پیوند درگاه مایکت.', 'error');
+      }
+    } catch (e) {
+      toast('خطا در برقراری ارتباط با سرور درگاه.', 'error');
+    }
   }
 
   async function startMyketFlow() {
