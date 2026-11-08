@@ -17,3 +17,4 @@ if t_match:
     print('TRADES TABLE HEADERS:', [re.sub(r'<[^>]+>', '', t).strip() for t in ths2])
 else:
     print('tradesTable not found')
+
