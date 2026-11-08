@@ -548,7 +548,6 @@
           <tr>
             <th>روز / تاریخ</th>
             <th style="text-align:left;">بازده 24 ساعته</th>
-            <th style="text-align:left;">حداکثر افت</th>
             <th style="text-align:center;">وضعیت روز</th>
             <th style="text-align:center;">گزارش تحلیلی</th>
           </tr>
@@ -880,9 +879,6 @@ function renderDailyTable() {
 
         <td style="text-align:left;">
           <span class="mono" style="color:${pnlColor}; font-size:1.05rem; font-weight:900 !important;">${pnlSign}${item.pnlPct.toFixed(2)}%</span>
-        </td>
-        <td style="text-align:left;">
-          <span class="mono" style="color:var(--loss-rose, #EF4444); font-weight:900 !important;">${item.maxDD.toFixed(2)}%</span>
         </td>
         <td style="text-align:center;">
           ${statusBadge}
