@@ -384,26 +384,46 @@ class SmartAnalyzerEngine:
         return (sym, d)
 
     def _read_history_rows(self) -> List[Dict[str, Any]]:
-        """Read the complete trade history (CSV is the append-only source)."""
+        """Read the complete trade history, unifying CSV and JSON to ensure zero data loss."""
         trades: List[Dict[str, Any]] = []
         with self._history_lock:
+            csv_trades: List[Dict[str, Any]] = []
+            json_trades: List[Dict[str, Any]] = []
             if os.path.exists(self.csv_history_file):
                 try:
                     with open(self.csv_history_file, "r", encoding="utf-8-sig", newline="") as cf:
                         for row in csv.DictReader(cf):
-                            trades.append({str(k): v for k, v in row.items() if k is not None})
+                            csv_trades.append({str(k): v for k, v in row.items() if k is not None})
                 except Exception:
                     pass
-            elif os.path.exists(self.json_history_file):
+            if os.path.exists(self.json_history_file):
                 try:
                     with open(self.json_history_file, "r", encoding="utf-8") as jf:
                         data = json.load(jf)
                     if isinstance(data, list):
                         for row in data:
                             if isinstance(row, dict):
-                                trades.append({str(k): v for k, v in row.items() if k is not None})
+                                json_trades.append({str(k): v for k, v in row.items() if k is not None})
                 except Exception:
                     pass
+
+            if not json_trades:
+                trades = csv_trades
+            elif not csv_trades:
+                trades = json_trades
+            elif len(csv_trades) == len(json_trades):
+                trades = csv_trades
+            else:
+                # Merge unique trades to preserve full history against partial flushes
+                seen_keys = set()
+                # Put the larger collection first
+                sources = (csv_trades, json_trades) if len(csv_trades) >= len(json_trades) else (json_trades, csv_trades)
+                for src in sources:
+                    for r in src:
+                        k = str(r.get("id") or f"{r.get('symbol')}|{r.get('entry_time')}")
+                        if k not in seen_keys:
+                            seen_keys.add(k)
+                            trades.append(r)
         return trades
 
     @staticmethod
