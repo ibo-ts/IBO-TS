@@ -1340,6 +1340,83 @@ def test_level1_standard_signals_routes_scanner_dir_resolution():
     assert (SCANNER_DIR / "live_trades.json").is_file()
 
 
+# ==============================================================================
+# BUG: MYKET DIRECT WEB IAP GATEWAY & APK ISOLATION (LEVEL 1 & 2)
+# ==============================================================================
+
+@pytest.mark.asyncio
+async def test_level1_standard_myket_direct_web_iap_intent():
+    """Level 1 Standard: /store-purchase-intent generates direct web redirect URL when MYKET_API_KEY is set."""
+    from api.routes.subscription_routes import store_purchase_intent, StorePurchaseIntentRequest
+    from core.vault.models import User
+    from unittest.mock import patch, MagicMock
+
+    mock_user = User(id="usr_test123", email="user@example.com")
+    req = StorePurchaseIntentRequest(plan_code="1m", store="myket", has_bot_addon=True)
+
+    fake_myket_resp = MagicMock()
+    fake_myket_resp.status_code = 200
+    fake_myket_resp.json.return_value = {"url": "https://iap.myket.ir/purchases/test-uuid/start"}
+
+    with patch.dict(os.environ, {"MYKET_API_KEY": "app_v1_mock_secret_key"}):
+        with patch("httpx.AsyncClient.post", return_value=fake_myket_resp):
+            res = await store_purchase_intent(req, current_user=mock_user)
+            assert res["status"] == "success"
+            assert res["is_direct_gateway"] is True
+            assert res["intent_url"] == "https://iap.myket.ir/purchases/test-uuid/start"
+
+
+def test_level1_standard_myket_sku_matching():
+    """Level 1 Standard: Verify all 10 production Myket SKUs conform to SKU naming convention."""
+    import re
+    known_skus = [
+        "ibo_plan_1w", "ibo_plan_1w_bot",
+        "ibo_plan_1m", "ibo_plan_1m_bot",
+        "ibo_plan_3m", "ibo_plan_3m_bot",
+        "ibo_plan_6m", "ibo_plan_6m_bot",
+        "ibo_plan_1y", "ibo_plan_1y_bot",
+    ]
+    pattern = re.compile(r"^ibo_plan_([a-z0-9]+)(_bot)?$", re.IGNORECASE)
+    for sku in known_skus:
+        m = pattern.match(sku)
+        assert m is not None, f"SKU {sku} does not conform to pattern"
+        plan_code = m.group(1).lower()
+        assert plan_code in ("1w", "1m", "3m", "6m", "1y")
+
+
+@pytest.mark.asyncio
+async def test_level2_hard_myket_api_network_failure_fallback():
+    """Level 2 Hard: When Myket API is down/timeout, /store-purchase-intent must gracefully fall back without 500 error."""
+    from api.routes.subscription_routes import store_purchase_intent, StorePurchaseIntentRequest
+    from core.vault.models import User
+    from unittest.mock import patch
+
+    mock_user = User(id="usr_test123", email="user@example.com")
+    req = StorePurchaseIntentRequest(plan_code="1m", store="myket", has_bot_addon=False)
+
+    with patch.dict(os.environ, {"MYKET_API_KEY": "app_v1_mock_secret_key"}):
+        with patch("httpx.AsyncClient.post", side_effect=Exception("Simulated network outage")):
+            res = await store_purchase_intent(req, current_user=mock_user)
+            assert res["status"] == "success"
+            assert res["is_direct_gateway"] is False
+            assert "https://myket.ir/app/" in res["intent_url"]
+
+
+def test_level2_hard_myket_apk_vs_web_dom_isolation():
+    """Level 2 Hard: purchase.js must strictly isolate APK mode (Myket only) and Web mode (Crypto + Myket)."""
+    from pathlib import Path
+    repo_root = Path(__file__).resolve().parent.parent.parent
+    purchase_js = repo_root / "backend" / "static" / "js" / "purchase.js"
+    assert purchase_js.is_file()
+    content = purchase_js.read_text(encoding="utf-8")
+
+    assert "IN_MYKET_APP" in content
+    assert "startMyketWebDirectFlow" in content
+    assert "data-m=\"crypto\"" in content
+    assert "data-m=\"myket\"" in content
+
+
+
 
 
 

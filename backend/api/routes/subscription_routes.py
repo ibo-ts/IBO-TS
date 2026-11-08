@@ -4,6 +4,9 @@
   - Performance endpoint: real data only (live_trades.json), no demo fallbacks
 """
 
+import os
+import logging
+import httpx
 import asyncio
 import datetime
 import time
@@ -19,6 +22,7 @@ from core.vault.models import User, Subscription, PricingPlan, get_utc_now, ensu
 from api.routes.auth_routes import get_current_user
 
 router = APIRouter(prefix="/api/v1/subscriptions", tags=["Subscriptions & Payments"])
+logger = logging.getLogger(__name__)
 
 _store_commit_lock = asyncio.Lock()
 
