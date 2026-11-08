@@ -104,18 +104,18 @@ CSV_FIELDNAMES = [
 ]
 
 ALL_AVAILABLE_TIMEFRAMES = [
-    {"code": "1m", "name": "1 Minute", "fa": "۱ دقیقه‌ای", "minutes": 1},
-    {"code": "3m", "name": "3 Minutes", "fa": "۳ دقیقه‌ای", "minutes": 3},
-    {"code": "5m", "name": "5 Minutes", "fa": "۵ دقیقه‌ای", "minutes": 5},
-    {"code": "15m", "name": "15 Minutes", "fa": "۱۵ دقیقه‌ای", "minutes": 15},
-    {"code": "30m", "name": "30 Minutes", "fa": "۳۰ دقیقه‌ای", "minutes": 30},
-    {"code": "1h", "name": "1 Hour", "fa": "۱ ساعته", "minutes": 60},
-    {"code": "2h", "name": "2 Hours", "fa": "۲ ساعته", "minutes": 120},
-    {"code": "4h", "name": "4 Hours", "fa": "۴ ساعته", "minutes": 240},
-    {"code": "6h", "name": "6 Hours", "fa": "۶ ساعته", "minutes": 360},
-    {"code": "8h", "name": "8 Hours", "fa": "۸ ساعته", "minutes": 480},
-    {"code": "12h", "name": "12 Hours", "fa": "۱۲ ساعته", "minutes": 720},
-    {"code": "1d", "name": "1 Day", "fa": "۱ روزه", "minutes": 1440},
+    {"code": "1m", "name": "1 Minute", "fa": "1 دقیقه‌ای", "minutes": 1},
+    {"code": "3m", "name": "3 Minutes", "fa": "3 دقیقه‌ای", "minutes": 3},
+    {"code": "5m", "name": "5 Minutes", "fa": "5 دقیقه‌ای", "minutes": 5},
+    {"code": "15m", "name": "15 Minutes", "fa": "15 دقیقه‌ای", "minutes": 15},
+    {"code": "30m", "name": "30 Minutes", "fa": "30 دقیقه‌ای", "minutes": 30},
+    {"code": "1h", "name": "1 Hour", "fa": "1 ساعته", "minutes": 60},
+    {"code": "2h", "name": "2 Hours", "fa": "2 ساعته", "minutes": 120},
+    {"code": "4h", "name": "4 Hours", "fa": "4 ساعته", "minutes": 240},
+    {"code": "6h", "name": "6 Hours", "fa": "6 ساعته", "minutes": 360},
+    {"code": "8h", "name": "8 Hours", "fa": "8 ساعته", "minutes": 480},
+    {"code": "12h", "name": "12 Hours", "fa": "12 ساعته", "minutes": 720},
+    {"code": "1d", "name": "1 Day", "fa": "1 روزه", "minutes": 1440},
 ]
 
 DEFAULT_SMART_CONFIG = {
@@ -577,11 +577,11 @@ class SmartAnalyzerEngine:
 
         if performing_tfs:
             top_names = ", ".join([f"{t[0]} (WR: {t[1]}%)" for t in performing_tfs[:3]])
-            advisor_msg = f"تحلیلگر هوشمند (محاسبه دوره‌ای ۵ دقیقه‌ای ۲۴ ساعت اخیر): بهترین عملکرد در تایم‌فریم‌های {top_names} ثبت شده است. سود کل: {round(total_pnl, 2)}٪"
+            advisor_msg = f"تحلیلگر هوشمند (محاسبه دوره‌ای 5 دقیقه‌ای 24 ساعت اخیر): بهترین عملکرد در تایم‌فریم‌های {top_names} ثبت شده است. سود کل: {round(total_pnl, 2)}%"
         elif total_24h_trades > 0:
-            advisor_msg = f"تحلیلگر هوشمند: تعداد {total_24h_trades} ترید در ۲۴ ساعت گذشته ثبت شد. برآیند سود/زیان کل: {round(total_pnl, 2)}٪"
+            advisor_msg = f"تحلیلگر هوشمند: تعداد {total_24h_trades} ترید در 24 ساعت گذشته ثبت شد. برآیند سود/زیان کل: {round(total_pnl, 2)}%"
         else:
-            advisor_msg = "سیستم آماده است. به محض اولین ثبت معاملات، بهینه‌سازی خودکار تارگت‌ها بر اساس برآیند سود ۲۴ ساعت گذشته اعمال می‌گردد."
+            advisor_msg = "سیستم آماده است. به محض اولین ثبت معاملات، بهینه‌سازی خودکار تارگت‌ها بر اساس برآیند سود 24 ساعت گذشته اعمال می‌گردد."
 
         report = {
             "total_24h_trades": total_24h_trades,

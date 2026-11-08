@@ -1230,28 +1230,39 @@ def test_level1_standard_dark_theme_card_background():
 
 
 def test_level2_hard_financial_numerals_consistency():
-    """Level 2 Hard: Verify zero Persian digits in settings, performance, pricing, and dashboard metrics."""
+    """Level 2 Hard: Verify zero Persian digits in all static UI files (recursively) and critical metrics."""
     import re
     from pathlib import Path
     static_dir = Path(__file__).resolve().parent.parent / "static"
     persian_digit_regex = re.compile(r"[۰-۹]")
 
+    # Deep recursive check across all HTML, JS, JSON files
+    violating_files = []
+    for file_path in static_dir.rglob("*"):
+        if file_path.suffix in (".html", ".js", ".json"):
+            try:
+                content = file_path.read_text(encoding="utf-8")
+                matches = persian_digit_regex.findall(content)
+                if matches:
+                    violating_files.append(f"{file_path.name} (found: {matches[:5]})")
+            except Exception:
+                pass
+
+    assert not violating_files, f"Persian digits found in static files: {violating_files}"
+
+    # Verify critical strings with standard English digits
     settings_html = (static_dir / "settings.html").read_text(encoding="utf-8")
     perf_html = (static_dir / "performance.html").read_text(encoding="utf-8")
     pricing_html = (static_dir / "pricing.html").read_text(encoding="utf-8")
+    manifest_json = (static_dir / "manifest.json").read_text(encoding="utf-8")
 
-    # In settings, performance, pricing, all Persian digits should be eliminated
-    assert not persian_digit_regex.search(settings_html), "Found Persian digits in settings.html!"
-    assert not persian_digit_regex.search(perf_html), "Found Persian digits in performance.html!"
-    assert not persian_digit_regex.search(pricing_html), "Found Persian digits in pricing.html!"
-
-    # Verify critical strings
     assert "15 تتر" in settings_html
     assert "18 صرافی" in perf_html
     assert "50 روز" in perf_html
     assert "1 ماهه" in pricing_html
     assert "3 ماهه" in pricing_html
     assert "6 ماهه" in pricing_html
+    assert "18 صرافی" in manifest_json
 
 
 # ==============================================================================

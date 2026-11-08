@@ -92,7 +92,7 @@ def bot_addon_dependency_builder():
                     "has_subscription": True,
                     "has_bot_addon": False,
                     "addon_price_usdt": 15,
-                    "message": "شما اشتراک سیگنال‌ها را دارید و می‌توانید سیگنال‌ها را از تمامی بسترها دریافت فرمایید (هزینه اشتراک پرداخت شده است). اما جهت اتصال API Key و Secret Key صرافی و اجرای ترید خودکار توسط ربات، نیاز به فعال‌سازی افزونه ربات به مبلغ ۱۵ تتر دارید."
+                    "message": "شما اشتراک سیگنال‌ها را دارید و می‌توانید سیگنال‌ها را از تمامی بسترها دریافت فرمایید (هزینه اشتراک پرداخت شده است). اما جهت اتصال API Key و Secret Key صرافی و اجرای ترید خودکار توسط ربات، نیاز به فعال‌سازی افزونه ربات به مبلغ 15 تتر دارید."
                 }
             )
         return active_sub
@@ -391,7 +391,7 @@ async def _verify_tx_on_chain(tx_hash: str, network: str, expected_wallet: str,
                     tx_time = tdata.get("utime", 0)
                     now_ts = int(time.time())
                     if tx_time < (now_ts - 172800):
-                        return False, "تراکنش قدیمی است (بیش از ۴۸ ساعت گذشته است)."
+                        return False, "تراکنش قدیمی است (بیش از 48 ساعت گذشته است)."
 
                     # Check jetton transfer
                     actions = tdata.get("actions", [])
@@ -426,7 +426,7 @@ async def _verify_tx_on_chain(tx_hash: str, network: str, expected_wallet: str,
                     if tx_h == clean_hash or clean_hash.lower() == tx_h.lower():
                         utime = int(tx.get("utime", 0))
                         if utime < (now_ts - 172800):
-                            return False, "تراکنش TON منقضی شده است (بیش از ۴۸ ساعت گذشته)."
+                            return False, "تراکنش TON منقضی شده است (بیش از 48 ساعت گذشته)."
                         
                         in_msg = tx.get("in_msg", {})
                         dest = in_msg.get("destination", "")

@@ -391,7 +391,7 @@ def _admin_navbar_markup() -> Dict[str, Any]:
         "keyboard": [
             [{"text": "🎙 ارتباط صوتی / متنی با ارکستراتور هوشمند"}],
             [{"text": "🧠 وضعیت تفکر و تصمیم‌گیری ارکستراتور"}, {"text": "🤖 لیست سوپر-ایجنت‌ها و وضعیت"}],
-            [{"text": "📬 صندوق تیکت‌ها و پیام‌ها"}, {"text": "🔑 آخرین کدهای تأیید ۶ رقمی"}],
+            [{"text": "📬 صندوق تیکت‌ها و پیام‌ها"}, {"text": "🔑 آخرین کدهای تأیید 6 رقمی"}],
             [{"text": "✉️ ارسال ایمیل رسمی"}, {"text": "🌐 وضعیت هاست ایمیل و کلودفلر"}],
             [{"text": "📊 گزارش وضعیت سرور"}, {"text": "🎧 تست پیام‌رسان هوشمند"}]
         ],
@@ -411,10 +411,10 @@ async def _handle_admin_message(db: AsyncSession, msg: Dict[str, Any], text: str
     if clean_text in ("🎙 ارتباط صوتی / متنی با ارکستراتور هوشمند", "/orchestrator"):
         msg_text = (
             "🎙 <b>مرکز فرماندهی صوتی و ارکستراتور هوشمند IBO-TS</b>\n\n"
-            "ارکستراتور به صورت ۲۴ ساعته بر کلیه بخش‌ها (۱۸ صرافی، اسکنر، ریسک، ژورنال‌نویسی سئو و سرور) نظارت دارد.\n\n"
+            "ارکستراتور به صورت 24 ساعته بر کلیه بخش‌ها (18 صرافی، اسکنر، ریسک، ژورنال‌نویسی سئو و سرور) نظارت دارد.\n\n"
             "✨ <b>نحوه ارسال دستور:</b>\n"
-            "۱. می‌توانید همین الان یک <b>Voice فارسی</b> بفرستید (صدای شما بلافاصله پردازش، متن و تحلیل می‌شود).\n"
-            "۲. یا دستور متنی خود را ارسال کنید (مثال: <code>/orchestrate استراتژی آربیتراژ را تقویت کن</code>).\n\n"
+            "1. می‌توانید همین الان یک <b>Voice فارسی</b> بفرستید (صدای شما بلافاصله پردازش، متن و تحلیل می‌شود).\n"
+            "2. یا دستور متنی خود را ارسال کنید (مثال: <code>/orchestrate استراتژی آربیتراژ را تقویت کن</code>).\n\n"
             "ارکستراتور دارای تفکر استراتژیک و نقادانه است؛ دستورات را تحلیل نموده و در صورت تایید اجرا می‌کند و پاسخ تفصیلی ارائه می‌دهد."
         )
         await _send(chat_id, msg_text, _admin_navbar_markup())
@@ -497,13 +497,13 @@ async def _handle_admin_message(db: AsyncSession, msg: Dict[str, Any], text: str
         await _send(chat_id, "\n".join(lines), _admin_navbar_markup())
         return True
 
-    elif clean_text in ("🔑 آخرین کدهای تأیید ۶ رقمی", "/otps"):
+    elif clean_text in ("🔑 آخرین کدهای تأیید 6 رقمی", "/otps"):
         res = await db.execute(select(EmailOtp).order_by(EmailOtp.id.desc()).limit(5))
         otps = res.scalars().all()
         if not otps:
             await _send(chat_id, "🔑 هیچ کد تأیید اخیری در پایگاه داده ثبت نشده است.", _admin_navbar_markup())
             return True
-        lines = ["🔑 <b>آخرین کدهای تأیید ۶ رقمی صادر شده:</b>\n"]
+        lines = ["🔑 <b>آخرین کدهای تأیید 6 رقمی صادر شده:</b>\n"]
         for o in otps:
             st = "تأییدشده" if o.is_verified else "در انتظار مصرف"
             lines.append(
@@ -592,7 +592,7 @@ async def _handle_admin_message(db: AsyncSession, msg: Dict[str, Any], text: str
             "<code>iran.coin0916@gmail.com</code>\n\n"
             "⚙️ <b>وضعیت ارسال خروجی SMTP:</b>\n"
             f"{'فعال و متصل' if smtp_configured else 'در انتظار درج پسورد اختصاصی جیمیل یا رله'}\n\n"
-            "📱 <b>پیام‌رسان متصل:</b> تلگرام ادمین با شناسه ۸۹۵۲۷۳۱۴۴۴ به صورت لحظه‌ای متصل است."
+            "📱 <b>پیام‌رسان متصل:</b> تلگرام ادمین با شناسه 8952731444 به صورت لحظه‌ای متصل است."
         )
         await _send(chat_id, status_text, _admin_navbar_markup())
         return True
@@ -617,7 +617,7 @@ async def _handle_admin_message(db: AsyncSession, msg: Dict[str, Any], text: str
         await _send(
             chat_id,
             "✅ <b>پیام‌رسان هوشمند مدیریت کاملاً آنلاین و فعال است.</b>\n"
-            "تمام کدهای ۶ رقمی و پیام‌های ارسالی کاربران به صورت آنی در این پنجره نمایش داده خواهند شد.",
+            "تمام کدهای 6 رقمی و پیام‌های ارسالی کاربران به صورت آنی در این پنجره نمایش داده خواهند شد.",
             _admin_navbar_markup()
         )
         return True
@@ -626,7 +626,7 @@ async def _handle_admin_message(db: AsyncSession, msg: Dict[str, Any], text: str
         await _send(
             chat_id,
             "🎛 <b>منوی مدیریت و پیام‌رسان هوشمند IBO-TS</b>\n\n"
-            "به پنل کنترل خوش آمدید. از دکمه‌های ناوبری زیر برای مدیریت تیکت‌ها، مشاهده کدهای ۶ رقمی و ارسال ایمیل استفاده فرمایید.",
+            "به پنل کنترل خوش آمدید. از دکمه‌های ناوبری زیر برای مدیریت تیکت‌ها، مشاهده کدهای 6 رقمی و ارسال ایمیل استفاده فرمایید.",
             _admin_navbar_markup()
         )
         return True

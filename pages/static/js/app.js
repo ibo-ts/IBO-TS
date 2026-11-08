@@ -7474,7 +7474,7 @@ async function updateDashboardMetrics() {
         if (d && d.signals && Array.isArray(d.signals)) {
           countEl.textContent = d.signals.length;
         } else {
-          countEl.textContent = '۰';
+          countEl.textContent = '0';
         }
       }
     }

@@ -111,7 +111,7 @@ async def _issue_email_otp(db: AsyncSession, email: str, full_name: str = "") ->
 async def register_manual_email(req: RegisterRequest, db: AsyncSession = Depends(get_db)):
     clean_email = req.email.lower().strip()
     if len(req.password) < 6:
-        raise HTTPException(status_code=400, detail="رمز عبور باید حداقل ۶ کاراکتر باشد.")
+        raise HTTPException(status_code=400, detail="رمز عبور باید حداقل 6 کاراکتر باشد.")
 
     result = await db.execute(select(User).where(User.email == clean_email))
     existing = result.scalar_one_or_none()
@@ -341,7 +341,7 @@ async def update_my_profile(
     first = (payload.first_name or "").strip()
     last = (payload.last_name or "").strip()
     if len(first) > 128 or len(last) > 128:
-        raise HTTPException(status_code=400, detail="نام باید حداکثر ۱۲۸ کاراکتر باشد")
+        raise HTTPException(status_code=400, detail="نام باید حداکثر 128 کاراکتر باشد")
 
     setattr(current_user, "first_name", first or None)
     setattr(current_user, "last_name", last or None)
@@ -361,9 +361,9 @@ async def change_my_password(
 ):
     new_pw = payload.new_password or ""
     if len(new_pw) < 8:
-        raise HTTPException(status_code=400, detail="رمز عبور جدید باید حداقل ۸ کاراکتر باشد")
+        raise HTTPException(status_code=400, detail="رمز عبور جدید باید حداقل 8 کاراکتر باشد")
     if len(new_pw) > 128:
-        raise HTTPException(status_code=400, detail="رمز عبور جدید باید حداکثر ۱۲۸ کاراکتر باشد")
+        raise HTTPException(status_code=400, detail="رمز عبور جدید باید حداکثر 128 کاراکتر باشد")
     if new_pw.strip() == (payload.current_password or "").strip() and payload.current_password:
         raise HTTPException(status_code=400, detail="رمز جدید نباید با رمز فعلی یکسان باشد")
 
@@ -401,7 +401,7 @@ async def upload_my_avatar(
     if not raw:
         raise HTTPException(status_code=400, detail="تصویر ارسالی خالی است")
     if len(raw) > _MAX_AVATAR_BYTES:
-        raise HTTPException(status_code=413, detail="حجم تصویر نباید بیشتر از ۲ مگابایت باشد")
+        raise HTTPException(status_code=413, detail="حجم تصویر نباید بیشتر از 2 مگابایت باشد")
 
     try:
         from PIL import Image

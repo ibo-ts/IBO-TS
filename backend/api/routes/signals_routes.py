@@ -1086,7 +1086,7 @@ async def get_daily_analytical_report_endpoint(date: str = Query(..., descriptio
 
         report = generate_daily_analytical_report(
             period_date=date,
-            day_title=f"دوره ۲۴ ساعته {date}",
+            day_title=f"دوره 24 ساعته {date}",
             total_trades=total_trades,
             pos_trades=pos_count,
             neg_trades=neg_count,
@@ -1141,7 +1141,7 @@ async def get_journal_article_html_page(date: str = Query(..., description="Repo
 
     report = generate_daily_analytical_report(
         period_date=date,
-        day_title=f"دوره ۲۴ ساعته {date}",
+        day_title=f"دوره 24 ساعته {date}",
         total_trades=total_trades,
         pos_trades=pos_count,
         neg_trades=neg_count,
@@ -1185,12 +1185,12 @@ async def get_journal_article_html_page(date: str = Query(..., description="Repo
   </style>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
   <title>روزنامه مالی IBO-TS — وقایع‌نگاری و کارنامه کوانتومی {date}</title>
-  <meta name="description" content="روایت مستند و مقاله دایره‌المعارفی ۲۴ ساعته بازار کریپتو در تاریخ {date} توسط پلتفرم معاملاتی IBO-TS با تحلیل عمیق جریان سفارشات ۱۸ صرافی.">
-  <meta name="keywords" content="ژورنال معاملاتی {date}, تحلیل کوانتومی IBO-TS, نرخ برد معاملات کریپتو, آربیتراژ ۱۸ صرافی, مهار افت سرمایه">
+  <meta name="description" content="روایت مستند و مقاله دایره‌المعارفی 24 ساعته بازار کریپتو در تاریخ {date} توسط پلتفرم معاملاتی IBO-TS با تحلیل عمیق جریان سفارشات 18 صرافی.">
+  <meta name="keywords" content="ژورنال معاملاتی {date}, تحلیل کوانتومی IBO-TS, نرخ برد معاملات کریپتو, آربیتراژ 18 صرافی, مهار افت سرمایه">
   <link rel="canonical" href="https://ibo-ts.com/performance/journal-article?date={date}">
   <meta property="og:type" content="article">
   <meta property="og:title" content="ژورنال روزنامه‌ای و وقایع‌نگاری تحلیلی دوره {date} — IBO-TS">
-  <meta property="og:description" content="تحلیل عمیق و داستان‌گونه بازار مالی دیجیتال با راستی‌آزمایی محاسباتی قطعی در ۱۸ صرافی همگام.">
+  <meta property="og:description" content="تحلیل عمیق و داستان‌گونه بازار مالی دیجیتال با راستی‌آزمایی محاسباتی قطعی در 18 صرافی همگام.">
   <meta property="og:url" content="https://ibo-ts.com/performance/journal-article?date={date}">
   <link rel="icon" type="image/png" href="/static/assets/icons/favicon.png">
   <link rel="stylesheet" href="/static/vendor/bootstrap-icons/bootstrap-icons.min.css">
@@ -1205,8 +1205,8 @@ async def get_journal_article_html_page(date: str = Query(..., description="Repo
   {{
     "@context": "https://schema.org",
     "@type": "NewsArticle",
-    "headline": "روزنامه تخصصی و ژورنال تحلیلی دوره ۲۴ ساعته {date} پلتفرم IBO-TS",
-    "description": "روایت تحلیلی و وقایع‌نگاری محاسباتی بازار کریپتوکارنسی در ۱۸ صرافی با انضباط ریاضی",
+    "headline": "روزنامه تخصصی و ژورنال تحلیلی دوره 24 ساعته {date} پلتفرم IBO-TS",
+    "description": "روایت تحلیلی و وقایع‌نگاری محاسباتی بازار کریپتوکارنسی در 18 صرافی با انضباط ریاضی",
     "datePublished": "{date}T00:00:00+00:00",
     "dateModified": "{date}T23:59:59+00:00",
     "author": {{
@@ -1234,7 +1234,7 @@ async def get_journal_article_html_page(date: str = Query(..., description="Repo
           روایت مستند بازار مالی و کارنامه محاسباتی کوانتومی دوره {date}
         </h1>
         <p style="font-size:0.95rem; color:var(--text-muted); line-height:1.8; margin-top:0.75rem;">
-          این ژورنال روزنامه‌ای روایتی مستند و داستان‌گونه از عملکرد ۲۴ ساعته پلتفرم IBO-TS در ۱۸ صرافی همگام با تسویه قطعی است.
+          این ژورنال روزنامه‌ای روایتی مستند و داستان‌گونه از عملکرد 24 ساعته پلتفرم IBO-TS در 18 صرافی همگام با تسویه قطعی است.
         </p>
         <p style="font-size:0.92rem; color:var(--text-muted); line-height:1.8;">
           تمامی محاسبات این صفحه بر اساس حقایق قطعی بازار و مدیریت مقتدرانه ریسک تدوین گردیده و فاقد هرگونه داده ساختگی است.
@@ -1242,7 +1242,7 @@ async def get_journal_article_html_page(date: str = Query(..., description="Repo
         <div style="display:flex; align-items:center; justify-content:center; gap:1.5rem; font-size:0.82rem; color:var(--text-muted); font-weight:700; margin-top:1.25rem; flex-wrap:wrap;">
           <span><i class="bi bi-calendar-event"></i> تاریخ دوره: {date}</span>
           <span><i class="bi bi-check2-circle"></i> وضعیت حساب‌رسی: تایید انطباق محاسباتی</span>
-          <span><i class="bi bi-cpu"></i> منبع داده: ژورنال قطعی ۱۸ صرافی</span>
+          <span><i class="bi bi-cpu"></i> منبع داده: ژورنال قطعی 18 صرافی</span>
         </div>
       </div>
 
@@ -1250,7 +1250,7 @@ async def get_journal_article_html_page(date: str = Query(..., description="Repo
       <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(140px, 1fr)); gap:0.85rem; margin-bottom:2.5rem; padding:1.25rem; background:var(--canvas-subtle); border:1.5px solid var(--border-light); border-radius:16px; text-align:center;">
         <div class="metric-card">
           <div style="font-size:0.75rem; color:var(--text-muted); font-weight:700;">برآیند کل پورتفولیو</div>
-          <div style="font-size:1.25rem; font-weight:900; color:{'var(--profit-emerald)' if pnl_pct >= 0 else 'var(--risk-red, #EF4444)'}; margin-top:4px;">{pnl_pct:+.2f}% ({pnl_pct:+.2f}٪)</div>
+          <div style="font-size:1.25rem; font-weight:900; color:{'var(--profit-emerald)' if pnl_pct >= 0 else 'var(--risk-red, #EF4444)'}; margin-top:4px;">{pnl_pct:+.2f}% ({pnl_pct:+.2f}%)</div>
         </div>
         <div class="metric-card">
           <div style="font-size:0.75rem; color:var(--text-muted); font-weight:700;">برآیند دلاری</div>
@@ -1258,7 +1258,7 @@ async def get_journal_article_html_page(date: str = Query(..., description="Repo
         </div>
         <div class="metric-card">
           <div style="font-size:0.75rem; color:var(--text-muted); font-weight:700;">نرخ برد قطعی</div>
-          <div style="font-size:1.25rem; font-weight:900; color:var(--text-heading); margin-top:4px;">{report['deterministic_metrics']['win_rate_pct']:.1f}% ({report['deterministic_metrics']['win_rate_pct']:.1f}٪)</div>
+          <div style="font-size:1.25rem; font-weight:900; color:var(--text-heading); margin-top:4px;">{report['deterministic_metrics']['win_rate_pct']:.1f}% ({report['deterministic_metrics']['win_rate_pct']:.1f}%)</div>
         </div>
         <div class="metric-card">
           <div style="font-size:0.75rem; color:var(--text-muted); font-weight:700;">کل سفارشات تسویه‌شده</div>
@@ -1266,7 +1266,7 @@ async def get_journal_article_html_page(date: str = Query(..., description="Repo
         </div>
         <div class="metric-card">
           <div style="font-size:0.75rem; color:var(--text-muted); font-weight:700;">سقف افت سرمایه</div>
-          <div style="font-size:1.25rem; font-weight:900; color:var(--risk-red, #EF4444); margin-top:4px;">{max_dd:.2f}% ({max_dd:.2f}٪)</div>
+          <div style="font-size:1.25rem; font-weight:900; color:var(--risk-red, #EF4444); margin-top:4px;">{max_dd:.2f}% ({max_dd:.2f}%)</div>
         </div>
       </div>
 

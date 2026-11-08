@@ -97,7 +97,7 @@ def main() -> int:
     }))
     show("setMyDescription", tg(token, "setMyDescription", {
         "description": (
-            "ربات رسمی IBO-TS — سیگنال‌های معاملاتی الگوریتمی ۱۸ صرافی.\n\n"
+            "ربات رسمی IBO-TS — سیگنال‌های معاملاتی الگوریتمی 18 صرافی.\n\n"
             "• سیگنال‌های زنده فقط برای مشترکین فعال ارسال می‌شود.\n"
             "• اتصال حساب از طریق مینی‌اپ (دکمه پایین) انجام می‌شود.\n"
             "• پشتیبانی: " + site
@@ -149,7 +149,7 @@ def main() -> int:
                                     {"chat_id": cid, "title": "IBO-TS | سیگنال‌های معاملاتی"}))
             show("setChatDescription", tg(token, "setChatDescription", {
                 "chat_id": cid,
-                "description": "کانال رسمی سیگنال‌های زنده IBO-TS — ۱۸ صرافی | " + site,
+                "description": "کانال رسمی سیگنال‌های زنده IBO-TS — 18 صرافی | " + site,
             }))
             if ICON.exists():
                 show("setChatPhoto", tg_file(token, "setChatPhoto", "photo", ICON,

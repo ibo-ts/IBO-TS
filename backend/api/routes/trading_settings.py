@@ -86,7 +86,7 @@ async def get_trading_settings(
                 "capital_allocation_pct": 1,
                 "market_type": "futures",
                 "auto_convert_to_usdt": True,
-                "default_note": "پیش‌فرض مدیریت سرمایه: ۱٪ از کل موجودی تتر برای هر پوزیشن اختصاص می‌یابد."
+                "default_note": "پیش‌فرض مدیریت سرمایه: 1% از کل موجودی تتر برای هر پوزیشن اختصاص می‌یابد."
             },
             "all_settings": []
         }
@@ -130,7 +130,7 @@ async def update_trading_settings(
                     "has_subscription": True,
                     "has_bot_addon": False,
                     "addon_price_usdt": 15,
-                    "message": "شما اشتراک سیگنال‌ها را دارید و می‌توانید سیگنال‌ها را از تمامی بسترها دریافت فرمایید (هزینه اشتراک پرداخت شده است). اما جهت اتصال API Key و Secret Key صرافی و اجرای ترید خودکار توسط ربات، نیاز به فعال‌سازی افزونه ربات به مبلغ ۱۵ تتر دارید."
+                    "message": "شما اشتراک سیگنال‌ها را دارید و می‌توانید سیگنال‌ها را از تمامی بسترها دریافت فرمایید (هزینه اشتراک پرداخت شده است). اما جهت اتصال API Key و Secret Key صرافی و اجرای ترید خودکار توسط ربات، نیاز به فعال‌سازی افزونه ربات به مبلغ 15 تتر دارید."
                 }
             )
 
@@ -194,7 +194,7 @@ async def toggle_bot_state(
                     "has_subscription": True,
                     "has_bot_addon": False,
                     "addon_price_usdt": 15,
-                    "message": "شما اشتراک سیگنال‌ها را دارید و می‌توانید سیگنال‌ها را از تمامی بسترها دریافت فرمایید (هزینه اشتراک پرداخت شده است). اما جهت اتصال API Key و Secret Key صرافی و اجرای ترید خودکار توسط ربات، نیاز به فعال‌سازی افزونه ربات به مبلغ ۱۵ تتر دارید."
+                    "message": "شما اشتراک سیگنال‌ها را دارید و می‌توانید سیگنال‌ها را از تمامی بسترها دریافت فرمایید (هزینه اشتراک پرداخت شده است). اما جهت اتصال API Key و Secret Key صرافی و اجرای ترید خودکار توسط ربات، نیاز به فعال‌سازی افزونه ربات به مبلغ 15 تتر دارید."
                 }
             )
 
@@ -265,7 +265,7 @@ async def set_capital_allocation(
     return {
         "status": "success",
         "capital_allocation_pct": req.capital_allocation_pct,
-        "message": f"سهم سرمایه برای هر معامله به {req.capital_allocation_pct}٪ کل موجودی تتر تغییر یافت."
+        "message": f"سهم سرمایه برای هر معامله به {req.capital_allocation_pct}% کل موجودی تتر تغییر یافت."
     }
 
 

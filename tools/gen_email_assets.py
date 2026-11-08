@@ -105,7 +105,7 @@ def build_ticker():
     f_sub = font("Vazirmatn-Regular.ttf", 17)
     f_name = font("Vazirmatn-Regular.ttf", 13)
 
-    title = "۱۸ صرافی معتبر در یک پلتفرم"
+    title = "18 صرافی معتبر در یک پلتفرم"
     sub = "اتصال امن API • اجرای خودکار • مدیریت هوشمند سرمایه"
 
     frames = []
@@ -173,7 +173,7 @@ def build_og():
 
     f_t = font("Vazirmatn-Black.ttf", 64)
     f_s = font("Vazirmatn-Regular.ttf", 30)
-    t = "IBO-TS | سیگنال و ربات هوشمند ۱۸ صرافی"
+    t = "IBO-TS | سیگنال و ربات هوشمند 18 صرافی"
     s = "اتصال امن به صرافی‌های معتبر، اجرای خودکار معاملات و مدیریت ریسک بدون احساسات"
     tw = d.textlength(rtl(t), font=f_t)
     d.text(((W - tw) / 2, 280), rtl(t), font=f_t, fill=(255, 255, 255))
