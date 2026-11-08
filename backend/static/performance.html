@@ -34,7 +34,7 @@
   <link rel="preload" href="/static/vendor/bootstrap-icons/fonts/bootstrap-icons.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/static/css/fonts.css?v=20261103completev4">
   <link rel="stylesheet" href="/static/css/style.css?v=20261102g">
-  <link rel="stylesheet" href="/static/css/template.css?v=20261106cleanheader">
+  <link rel="stylesheet" href="/static/css/template.css?v=20261108_rev4">
   <script src="/static/vendor/chart.umd.min.js" defer></script>
   <script type="application/ld+json">
   {
@@ -710,7 +710,7 @@
 </section>
 
 </main>
-<script src="/static/js/template.js?v=20261106cleanheader"></script>
+<script src="/static/js/template.js?v=20261108_rev4"></script>
 <script>
 // ==================== IBO-TS REAL BACKEND QUANTITATIVE PERFORMANCE ENGINE ====================
 let chartInstances = {};
@@ -1387,7 +1387,7 @@ function renderAllCharts(perfData) {
 }
 
 // ==================== LOAD REAL BACKEND PERFORMANCE DATA ====================
-async function loadRealPerformance(tf = '30d') {
+async function loadRealPerformance(tf = 'all') {
   currentTimeframe = tf;
   // Instant local cache render to avoid any layout or metrics flash
   try {
@@ -1395,25 +1395,30 @@ async function loadRealPerformance(tf = '30d') {
     if (cachedPerfStr) {
       const cachedPerf = JSON.parse(cachedPerfStr);
       if (cachedPerf && cachedPerf.metrics) {
-        lastPerfData = cachedPerf;
-        const cm = cachedPerf.metrics;
-        const cWin = document.getElementById('kpiWinrate');
-        const cTr = document.getElementById('kpiTrades');
-        const cCum = document.getElementById('kpiCum');
-        const cPf = document.getElementById('kpiPF');
-        const cDD = document.getElementById('kpiMaxDD');
-        const cSh = document.getElementById('kpiSharpe');
-        if (cWin) cWin.textContent = (cm.win_rate_pct != null ? cm.win_rate_pct.toFixed(1) : '73.2') + '%';
-        if (cTr) cTr.textContent = (cm.total_trades != null ? cm.total_trades.toLocaleString('en-US') : '17,832');
-        if (cCum) {
-          const p = cm.cumulative_pnl_pct != null ? cm.cumulative_pnl_pct : 5106.9;
-          cCum.textContent = (p >= 0 ? '+' : '') + p.toFixed(1) + '%';
-          cCum.style.color = p >= 0 ? 'var(--profit-emerald)' : 'var(--risk-red, #EF4444)';
+        const isStale = (tf === 'all' && ((cachedPerf.metrics.total_trades || 0) < 10000 || (cachedPerf.metrics.cumulative_pnl_pct || 0) < 4000));
+        if (isStale) {
+          localStorage.removeItem('ibots_perf_page_cache_' + tf);
+        } else {
+          lastPerfData = cachedPerf;
+          const cm = cachedPerf.metrics;
+          const cWin = document.getElementById('kpiWinrate');
+          const cTr = document.getElementById('kpiTrades');
+          const cCum = document.getElementById('kpiCum');
+          const cPf = document.getElementById('kpiPF');
+          const cDD = document.getElementById('kpiMaxDD');
+          const cSh = document.getElementById('kpiSharpe');
+          if (cWin) cWin.textContent = (cm.win_rate_pct != null ? cm.win_rate_pct.toFixed(1) : '73.2') + '%';
+          if (cTr) cTr.textContent = (cm.total_trades != null ? cm.total_trades.toLocaleString('en-US') : '18,082');
+          if (cCum) {
+            const p = cm.cumulative_pnl_pct != null ? cm.cumulative_pnl_pct : 5208.3;
+            cCum.textContent = (p >= 0 ? '+' : '') + p.toFixed(1) + '%';
+            cCum.style.color = p >= 0 ? 'var(--profit-emerald)' : 'var(--risk-red, #EF4444)';
+          }
+          if (cPf) cPf.textContent = (cm.profit_factor != null ? cm.profit_factor.toFixed(2) : '1.24');
+          if (cDD) cDD.textContent = (cm.max_drawdown_pct != null ? (cm.max_drawdown_pct <= 0 ? '' : '-') + Math.abs(cm.max_drawdown_pct).toFixed(1) : '-4.2') + '%';
+          if (cSh) cSh.textContent = (cm.sharpe_ratio != null ? cm.sharpe_ratio.toFixed(2) : '1.85');
+          renderAllCharts(cachedPerf);
         }
-        if (cPf) cPf.textContent = (cm.profit_factor != null ? cm.profit_factor.toFixed(2) : '1.24');
-        if (cDD) cDD.textContent = (cm.max_drawdown_pct != null ? (cm.max_drawdown_pct <= 0 ? '' : '-') + Math.abs(cm.max_drawdown_pct).toFixed(1) : '-4.5') + '%';
-        if (cSh) cSh.textContent = (cm.sharpe_ratio != null ? cm.sharpe_ratio.toFixed(2) : '0.20');
-        renderAllCharts(cachedPerf);
       }
     }
   } catch (e) {

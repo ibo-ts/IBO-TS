@@ -1210,7 +1210,7 @@ async def get_journal_article_html_page(date: str = Query(..., description="Repo
   <link rel="preload" href="/static/vendor/bootstrap-icons/fonts/bootstrap-icons.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/static/css/fonts.css?v=20261103completev4">
   <link rel="stylesheet" href="/static/css/style.css?v=20261102g">
-  <link rel="stylesheet" href="/static/css/template.css?v=20261106cleanheader">
+  <link rel="stylesheet" href="/static/css/template.css?v=20261108_rev4">
   <script type="application/ld+json">
   {{
     "@context": "https://schema.org",
@@ -1297,7 +1297,7 @@ async def get_journal_article_html_page(date: str = Query(..., description="Repo
     </div>
   </section>
 </main>
-<script src="/static/js/template.js?v=20261106cleanheader"></script>
+<script src="/static/js/template.js?v=20261108_rev4"></script>
 </body>
 </html>"""
     return HTMLResponse(content=html_content)

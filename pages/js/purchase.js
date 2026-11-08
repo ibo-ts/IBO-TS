@@ -46,16 +46,55 @@
   const fa = n => Number(n || 0).toLocaleString('en-US');
   const usdtF = n => '$' + (Math.round((Number(n) || 0) * 100) / 100);
 
-  /* ── native market detection (Myket APK) ──
-     Inside the Myket build ONLY Myket IAB may be offered (store policy).
-     The native bridge exposes IboApp.getMarket() → "myket". */
-  function nativeMarket() {
-    try { return (window.IboApp && window.IboApp.getMarket) ? (IboApp.getMarket() || '') : ''; }
-    catch (e) { return ''; }
+  /* ── dynamic environment & market detection (APK vs Web/PWA) ──
+     Inside the Myket APK build, ONLY Myket In-App Billing may be offered (store policy).
+     In Browser/PWA, BOTH Myket Direct Web Gateway AND Crypto (USDT) are available.
+     Detection is evaluated dynamically on EVERY interaction. */
+  function isMyketApp() {
+    try {
+      if (typeof window !== 'undefined') {
+        if (window.IboApp && typeof window.IboApp.getMarket === 'function') {
+          const m = window.IboApp.getMarket();
+          if (m === 'myket' || m === 'bazaar') return true;
+        }
+        if (window.IboApp && (typeof window.IboApp.startMyketPurchase === 'function' || typeof window.IboApp.getMyketProduct === 'function')) {
+          return true;
+        }
+        if (typeof window.IboApp !== 'undefined' && window.IboApp !== null) {
+          return true;
+        }
+      }
+      if (typeof navigator !== 'undefined' && navigator.userAgent && /IBO-TS-App/i.test(navigator.userAgent)) {
+        return true;
+      }
+      if (typeof document !== 'undefined' && document.documentElement) {
+        if (document.documentElement.classList.contains('ibots-myket') || document.documentElement.classList.contains('ibots-apk')) {
+          return true;
+        }
+      }
+      if (typeof location !== 'undefined' && /[?&](market=myket|apk=1)/i.test(location.search || '')) {
+        return true;
+      }
+    } catch (e) {}
+    return false;
   }
-  const MARKET = nativeMarket();
-  const IN_MYKET_APP = MARKET === 'myket';
-  if (IN_MYKET_APP) document.documentElement.classList.add('ibots-myket');
+  window.isMyketApp = isMyketApp;
+
+  // Backwards compatibility for external scripts and test suites
+  try {
+    Object.defineProperty(window, 'IN_MYKET_APP', {
+      get: function () { return isMyketApp(); },
+      configurable: true
+    });
+  } catch (e) {
+    window.IN_MYKET_APP = isMyketApp();
+  }
+  const IN_MYKET_APP = isMyketApp();
+
+  if (isMyketApp() && typeof document !== 'undefined') {
+    document.documentElement.classList.add('ibots-myket', 'ibots-apk');
+  }
+
   const skuFor = (planCode, addon) => 'ibo_plan_' + planCode + (addon ? '_bot' : '');
   const planFromSku = sku => {
     const m = /^ibo_plan_([a-z0-9]+)(_bot)?$/i.exec(sku || '');
@@ -116,17 +155,17 @@
     MODAL.id = 'iboBuyModal';
     MODAL.style.cssText = 'position:fixed;inset:0;z-index:2400;display:none;align-items:center;justify-content:center;padding:1rem;background:rgba(15,23,42,.65);';
     MODAL.innerHTML =
-      '<div style="background:#fff;border-radius:22px;max-width:560px;width:100%;max-height:92vh;overflow-y:auto;position:relative;box-shadow:0 30px 70px -20px rgba(0,0,0,.45);">' +
-        '<button id="pumClose" style="position:absolute;top:14px;inset-inline-start:14px;border:0;background:rgba(248,250,252,1);width:34px;height:34px;border-radius:10px;font-size:1.2rem;cursor:pointer;color:#64748B;">&times;</button>' +
+      '<div style="background:var(--card-bg, #fff);border:1px solid var(--border-color, #E2E8F0);border-radius:22px;max-width:560px;width:100%;max-height:92vh;overflow-y:auto;position:relative;box-shadow:0 30px 70px -20px rgba(0,0,0,.6);color:var(--text-heading, #0F172A);">' +
+        '<button id="pumClose" style="position:absolute;top:14px;inset-inline-start:14px;border:0;background:var(--canvas-subtle, rgba(248,250,252,1));width:34px;height:34px;border-radius:10px;font-size:1.2rem;cursor:pointer;color:var(--text-muted, #64748B);">&times;</button>' +
         '<div style="padding:1.5rem 1.4rem 1.5rem;">' +
           '<div style="display:flex;align-items:center;gap:.7rem;margin-bottom:.4rem;">' +
             '<img src="/static/assets/ibots_logo_transparent.png" style="height:40px;" alt="IBO-TS">' +
-            '<div><h3 id="pumPlanTitle" style="margin:0;font-size:1.05rem;font-weight:900;">—</h3>' +
-            '<div style="font-size:.74rem;color:#64748B;">فعال‌سازی اشتراک رسمی سامانه IBO-TS</div></div>' +
+            '<div><h3 id="pumPlanTitle" style="margin:0;font-size:1.05rem;font-weight:900;color:var(--text-heading, #0F172A);">—</h3>' +
+            '<div style="font-size:.74rem;color:var(--text-muted, #64748B);">فعال‌سازی اشتراک رسمی سامانه IBO-TS</div></div>' +
           '</div>' +
-          '<div style="background:#F8FAFC;border:1.5px solid #E2E8F0;border-radius:14px;padding:1rem;margin:0.9rem 0;text-align:center;">' +
-            '<div style="font-size:.74rem;color:#64748B;">مبلغ قابل پرداخت:</div>' +
-            '<div id="pumUsdt" class="mono" style="font-size:1.7rem;font-weight:900;color:#0F172A;">—</div>' +
+          '<div style="background:var(--canvas-subtle, #F8FAFC);border:1.5px solid var(--border-color, #E2E8F0);border-radius:14px;padding:1rem;margin:0.9rem 0;text-align:center;">' +
+            '<div style="font-size:.74rem;color:var(--text-muted, #64748B);">مبلغ قابل پرداخت:</div>' +
+            '<div id="pumUsdt" class="mono" style="font-size:1.7rem;font-weight:900;color:var(--text-heading, #0F172A);">—</div>' +
             '<div id="pumToman" style="font-size:.9rem;font-weight:800;color:#10B981;margin-top:2px;">—</div>' +
           '</div>' +
           '<div id="pumSlot"></div>' +
@@ -143,25 +182,26 @@
   function totalsRefresh() {
     const usd = document.getElementById('pumUsdt');
     const rial = document.getElementById('pumToman');
-    if (IN_MYKET_APP) {
-      usd.textContent = storePrice || '—';
-      rial.textContent = storePrice ? 'قیمت رسمی درگاه مایکت' : 'قیمت نهایی در پنجره پرداخت مایکت نمایش داده می‌شود';
+    if (!usd || !rial) return;
+    if (isMyketApp()) {
+      usd.textContent = storePrice || (S.plan ? fmtToman(S.plan.base_price_toman) : '—');
+      rial.textContent = storePrice ? 'قیمت رسمی درگاه مایکت' : 'پرداخت با کارت‌های عضو شتاب از طریق مایکت';
     } else {
       const u = usdtTotal();
       usd.textContent = usdtF(u);
       rial.textContent = '≈ ' + fmtToman(tomanOf(u));
     }
     const warn = document.getElementById('pumAddonNote');
-    if (warn) warn.textContent = S.addon ? (IN_MYKET_APP ? 'قیمت نسخه با ربات در درگاه مایکت نمایش داده می‌شود' : 'شامل افزونه ربات: +' + usdtF(S.plan.bot_addon_price_usdt)) : '';
+    if (warn) warn.textContent = S.addon ? (isMyketApp() ? 'شامل فعال‌سازی افزونه ربات معامله‌گر مایکت' : 'شامل افزونه ربات: +' + usdtF(S.plan.bot_addon_price_usdt)) : '';
   }
 
   function addonPills() {
     return '' +
       '<div style="margin:.4rem 0 1rem;">' +
-        '<div style="font-size:.8rem;font-weight:800;color:#0F172A;margin-bottom:.4rem;">افزودن ربات معامله‌گر خودکار؟</div>' +
+        '<div style="font-size:.8rem;font-weight:800;color:var(--text-heading, #0F172A);margin-bottom:.4rem;">افزودن ربات معامله‌گر خودکار؟</div>' +
         '<div style="display:flex;gap:.6rem;">' +
-          '<button id="pumAddonNo"  style="flex:1;padding:.7rem;border-radius:12px;border:1.5px solid #E2E8F0;background:#fff;font-weight:800;cursor:pointer;">خیر — فقط سیگنال</button>' +
-          '<button id="pumAddonYes" style="flex:1;padding:.7rem;border-radius:12px;border:1.5px solid #E2E8F0;background:#fff;font-weight:800;cursor:pointer;">' + (IN_MYKET_APP ? 'بله (با ربات معامله‌گر)' : 'بله (+$' + (S.plan.bot_addon_price_usdt || 0) + ')') + '</button>' +
+          '<button id="pumAddonNo"  style="flex:1;padding:.7rem;border-radius:12px;border:1.5px solid var(--border-color, #E2E8F0);background:var(--canvas-subtle, #fff);font-weight:800;cursor:pointer;">خیر — فقط سیگنال</button>' +
+          '<button id="pumAddonYes" style="flex:1;padding:.7rem;border-radius:12px;border:1.5px solid var(--border-color, #E2E8F0);background:var(--canvas-subtle, #fff);font-weight:800;cursor:pointer;">' + (isMyketApp() ? 'بله (با ربات معامله‌گر)' : 'بله (+$' + (S.plan.bot_addon_price_usdt || 0) + ')') + '</button>' +
         '</div>' +
         '<div id="pumAddonNote" style="font-size:.72rem;color:#4F46E5;margin-top:.45rem;font-weight:700;"></div>' +
       '</div>';
@@ -170,24 +210,39 @@
   function setStep1() {
     S.method = null;
     storePrice = '';
-    let methods;
-    if (IN_MYKET_APP) {
+    const inApk = isMyketApp();
+    if (inApk) {
+      document.documentElement.classList.add('ibots-myket', 'ibots-apk');
+    }
+    let methods = '';
+    if (inApk) {
+      // APK Mode: ONLY Myket In-App Billing is allowed by store policies
       methods =
-        '<div style="font-size:.78rem;color:#64748B;margin-bottom:.55rem;">' +
-        'خرید اشتراک از طریق درگاه درون‌برنامه‌ای مایکت' +
+        '<div style="background:rgba(79,70,229,.07);border:1px solid rgba(79,70,229,.2);border-radius:12px;padding:.75rem .9rem;font-size:.78rem;color:#4F46E5;margin-bottom:.8rem;line-height:1.6;">' +
+          '<i class="bi bi-shield-check" style="margin-inline-end:.4rem;"></i>' +
+          'پرداخت امن از طریق درگاه درون‌برنامه‌ای مایکت (کلیه کارت‌های عضو شتاب)' +
         '</div>' +
-        '<button class="pum-method" data-m="myket" style="display:flex;align-items:center;gap:.9rem;padding:1rem;border-radius:14px;border:1.5px solid #E2E8F0;background:#fff;cursor:pointer;text-align:start;">' +
-        LOGO.myket + '<span><b style="display:block;">' + METHOD_INFO.myket.title + '</b><small style="color:#64748B;">' + METHOD_INFO.myket.sub + '</small></span></button>';
+        '<button class="pum-method pum-method-apk" data-m="myket" style="display:flex;align-items:center;gap:.9rem;padding:1.1rem;border-radius:14px;border:2px solid #4F46E5;background:#F8FAFC;cursor:pointer;text-align:start;width:100%;transition:all .2s;">' +
+          LOGO.myket + '<span><b style="display:block;font-size:.95rem;color:#0F172A;">' + METHOD_INFO.myket.title + '</b><small style="color:#64748B;">پرداخت سریع درون‌برنامه‌ای و فعال‌سازی خودکار اشتراک</small></span>' +
+        '</button>';
     } else {
+      // Web / PWA Mode: Exactly 2 Payment Options (Direct Web Myket Gateway + Crypto)
       methods =
-        '<button class="pum-method" data-m="crypto" style="display:flex;align-items:center;gap:.9rem;padding:1rem;border-radius:14px;border:1.5px solid #E2E8F0;background:#fff;cursor:pointer;text-align:start;">' +
-        LOGO.crypto + '<span><b style="display:block;">' + METHOD_INFO.crypto.title + '</b><small style="color:#64748B;">' + METHOD_INFO.crypto.sub + '</small></span></button>' +
-        '<button class="pum-method" data-m="myket" style="display:flex;align-items:center;gap:.9rem;padding:1rem;border-radius:14px;border:1.5px solid #E2E8F0;background:#fff;cursor:pointer;text-align:start;">' +
-        LOGO.myket + '<span><b style="display:block;">' + METHOD_INFO.myket.title + '</b><small style="color:#64748B;">درگاه پرداخت امن مایکت (کارت‌های عضو شتاب)</small></span></button>';
+        '<div style="font-size:.78rem;color:#64748B;margin-bottom:.65rem;">' +
+          'انتخاب روش پرداخت اشتراک در وب‌سایت / PWA:' +
+        '</div>' +
+        '<div style="display:grid;gap:.75rem;">' +
+          '<button class="pum-method" data-m="myket" style="display:flex;align-items:center;gap:.9rem;padding:1rem;border-radius:14px;border:1.5px solid #E2E8F0;background:#fff;cursor:pointer;text-align:start;transition:all .2s;">' +
+            LOGO.myket + '<span><b style="display:block;font-size:.92rem;color:#0F172A;">درگاه مستقیم اینترنتی مایکت (کارت‌های شتاب)</b><small style="color:#64748B;">پرداخت آنلاین با کلیه کارت‌های عضو شتاب (بدون نیاز به نصب اپلیکیشن)</small></span>' +
+          '</button>' +
+          '<button class="pum-method" data-m="crypto" style="display:flex;align-items:center;gap:.9rem;padding:1rem;border-radius:14px;border:1.5px solid #E2E8F0;background:#fff;cursor:pointer;text-align:start;transition:all .2s;">' +
+            LOGO.crypto + '<span><b style="display:block;font-size:.92rem;color:#0F172A;">' + METHOD_INFO.crypto.title + '</b><small style="color:#64748B;">USDT بر بستر شبکه‌های TRC-20 / BEP-20 / TON با راستی‌آزمایی آنی بلاک‌چین</small></span>' +
+          '</button>' +
+        '</div>';
     }
     document.getElementById('pumSlot').innerHTML = '' +
       addonPills() +
-      '<div style="font-size:.8rem;font-weight:800;color:#0F172A;margin-bottom:.5rem;">روش پرداخت را انتخاب کنید:</div>' +
+      (inApk ? '' : '<div style="font-size:.8rem;font-weight:800;color:#0F172A;margin-bottom:.5rem;">روش پرداخت را انتخاب کنید:</div>') +
       '<div style="display:grid;gap:.7rem;">' + methods + '</div>';
 
     document.getElementById('pumSlot').querySelectorAll('.pum-method').forEach(function (b) {
@@ -197,7 +252,7 @@
     document.getElementById('pumAddonYes').onclick = function () { S.addon = true; markAddon(); totalsRefresh(); refreshStorePrice(); };
     markAddon();
     totalsRefresh();
-    if (IN_MYKET_APP) refreshStorePrice();
+    if (inApk) refreshStorePrice();
   }
 
   function refreshStorePrice() {
@@ -224,10 +279,21 @@
 
   function pickMethod(m) {
     S.method = m;
-    if (m === 'crypto') { setStepCrypto(); return; }
-    if (m === 'myket' && IN_MYKET_APP) { startMyketFlow(); return; }
+    const inApk = isMyketApp();
+    if (m === 'crypto') {
+      if (inApk) {
+        toast('در نسخه اپلیکیشن، پرداخت منحصراً از طریق درگاه درون‌برنامه‌ای مایکت انجام می‌شود.', 'info');
+        return;
+      }
+      setStepCrypto();
+      return;
+    }
+    if (m === 'myket' && inApk) {
+      startMyketFlow();
+      return;
+    }
     // On Web / PWA: initiate direct Myket web payment intent
-    if (m === 'myket' && !IN_MYKET_APP) {
+    if (m === 'myket' && !inApk) {
       startMyketWebDirectFlow();
       return;
     }
@@ -434,6 +500,9 @@
 
   /* API used by both pages' plan buttons */
   window.openBuyPopup = async function (code, botAddon) {
+    if (isMyketApp() && typeof document !== 'undefined') {
+      document.documentElement.classList.add('ibots-myket', 'ibots-apk');
+    }
     await ensureData();
     setPlanByCode(code);
     if (!S.plan) { toast('پلن موردنظر یافت نشد؛ دوباره تلاش کنید.', 'error'); return; }
@@ -466,7 +535,7 @@
   };
 
   window.iboRequestMyketPrices = async function () {
-    if (!IN_MYKET_APP) return;
+    if (!isMyketApp()) return;
     await ensureData();
     (S.plans || []).forEach(function (p) {
       try { IboApp.getMyketProduct(skuFor(p.code, false)); } catch (e) {}
@@ -479,6 +548,10 @@
       if (res.code === 1) return;                       // user canceled
       if (res.code === 7) {                              // already owned → recover it
         try { IboApp.syncMyketPurchases(); } catch (e) {}
+        return;
+      }
+      if (res.code === 3) {
+        toast('برنامه مایکت روی گوشی در دسترس نیست یا وارد حساب مایکت نشده‌اید. لطفاً اپلیکیشن مایکت را باز کرده و وارد شوید، سپس مجدداً تلاش کنید.', 'error');
         return;
       }
       toast('خرید مایکت انجام نشد (کد ' + (res.code || '—') + ').', 'error');

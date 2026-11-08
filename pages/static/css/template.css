@@ -1036,6 +1036,28 @@
 
 /* desktop nav = dock-shaped pills (icon + label, same visual family) */
 
+/* ─────────────── header layout: responsive desktop nav vs mobile drawer ─────────────── */
+@media (min-width: 1201px) {
+  .tpl-main-nav {
+    display: flex !important;
+  }
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.tpl-header-signals,
+.tpl-header-auth {
+  display: none !important;
+}
+
+.tpl-burger {
+  display: inline-flex !important;
+}
+
 .tpl-main-nav {
 
   display: flex;
@@ -1209,14 +1231,41 @@ body.tpl-menu-open .tpl-burger-glyph i:nth-child(4) { transform: scale(0); opaci
 
 @media (max-width: 1200px) {
 
-  .tpl-main-nav { display: none !important; }
-
-  body {
-
-    padding-bottom: calc(78px + env(safe-area-inset-bottom, 0px)) !important;
-
+  .tpl-main-nav,
+  .main-nav {
+    display: none !important;
   }
 
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.tpl-header-signals,
+.tpl-header-auth {
+  display: none !important;
+}
+
+.tpl-burger {
+  display: inline-flex !important;
+}
+
+.tpl-main-nav { display: none !important; }
+
+  body {
+    padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+}
+
+/* Ensure page content and footer are never obscured by the bottom floating dock on ALL screen sizes */
+body {
+  padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px)) !important;
+}
+
+.ibots-apk #dlApk,
+.ibots-apk .tpl-apkhide {
+  display: none !important;
 }
 
 
@@ -1843,6 +1892,12 @@ body.tpl-menu-open .tpl-burger-glyph i:nth-child(4) { transform: scale(0); opaci
   border-color: rgba(255, 255, 255, 0.12) !important;
 
 }
+
+/* Myket APK build: strictly isolate payment UI (store policy compliant) */
+.ibots-myket .myket-hide { display: none !important; }
+.myket-only { display: none; }
+.ibots-myket .myket-only { display: block; }
+.ibots-myket .usdt-only { display: none !important; }
 
 [data-theme="dark"] #iboBuyModal #pumUsdt {
 
@@ -3192,11 +3247,11 @@ body.tpl-menu-open::after {
   opacity: 1 !important;
   font-weight: 700 !important;
 }
-.tpl-dock-item.tpl-active:has(.tpl-icon-perf) b    { color: #D97706 !important; }
-.tpl-dock-item.tpl-active:has(.tpl-icon-dash) b    { color: #1D4ED8 !important; }
-.tpl-dock-item.tpl-active:has(.tpl-icon-home) b    { color: #DC2626 !important; }
-.tpl-dock-item.tpl-active:has(.tpl-icon-pricing) b { color: #059669 !important; }
-.tpl-dock-item.tpl-active:has(.tpl-icon-app) b     { color: #0891B2 !important; }
+.tpl-dock-item-perf.tpl-active b, .tpl-dock-item.tpl-active:has(.tpl-icon-perf) b    { color: #D97706 !important; }
+.tpl-dock-item-dash.tpl-active b, .tpl-dock-item.tpl-active:has(.tpl-icon-dash) b    { color: #1D4ED8 !important; }
+.tpl-dock-item-home.tpl-active b, .tpl-dock-item.tpl-active:has(.tpl-icon-home) b    { color: #DC2626 !important; }
+.tpl-dock-item-pricing.tpl-active b, .tpl-dock-item.tpl-active:has(.tpl-icon-pricing) b { color: #059669 !important; }
+.tpl-dock-item-app.tpl-active b, .tpl-dock-item.tpl-active:has(.tpl-icon-app) b     { color: #0891B2 !important; }
 
 /* ══════════════════════════════════════════════════════════════════════════
    2. DESKTOP NAVBAR (7 Distinct Vibrant Colors Side by Side)

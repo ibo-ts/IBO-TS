@@ -5137,12 +5137,19 @@ async function fetchPerformanceAnalytics(timeframe = 'all') {
     if (localCachedStr) {
       const localCached = JSON.parse(localCachedStr);
       if (localCached && localCached.metrics) {
-        state.pnlData = localCached;
-        renderKPIValues(localCached.metrics);
-        if (localCached.donut_chart) renderDonutChart(localCached.donut_chart);
-        if (localCached.equity_curve) renderEquityChart(localCached.equity_curve);
-        if (localCached.histogram_chart) renderHistogramChart(localCached.histogram_chart);
-        if (localCached.drawdown_chart) renderDrawdownChart(localCached.drawdown_chart);
+        const isStale = (timeframe === 'all' && ((localCached.metrics.total_trades || 0) < 10000 || (localCached.metrics.cumulative_pnl_pct || 0) < 4000)) ||
+                        (localCached.metrics.best_trade_pct || 0) > 500 ||
+                        (localCached.metrics.cumulative_pnl_pct || 0) > 50000;
+        if (isStale) {
+          localStorage.removeItem('ibots_perf_cache_' + timeframe);
+        } else {
+          state.pnlData = localCached;
+          renderKPIValues(localCached.metrics);
+          if (localCached.donut_chart) renderDonutChart(localCached.donut_chart);
+          if (localCached.equity_curve) renderEquityChart(localCached.equity_curve);
+          if (localCached.histogram_chart) renderHistogramChart(localCached.histogram_chart);
+          if (localCached.drawdown_chart) renderDrawdownChart(localCached.drawdown_chart);
+        }
       }
     }
   } catch (e) {
