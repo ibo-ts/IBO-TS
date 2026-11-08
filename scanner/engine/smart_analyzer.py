@@ -133,8 +133,8 @@ DEFAULT_SMART_CONFIG = {
     "grade_balanced": True,      # 60%+ Harmony
     "grade_suspicious": True,    # <60% / Doubtful
     
-    # Category 3: Master Strictness Dial (0 = Most Lenient / Max Signals, 100 = Ultra-Strict; no daily cap)
-    "strictness_percent": 20,    # 0 to 100 (20 produces healthy 870-1300 open positions)
+    # Category 3: Master Strictness Dial (0 = Most Lenient / Max Signals, 100 = Ultra-Strict; no daily cap and no artificial floor or ceiling for open positions)
+    "strictness_percent": 20,    # 0 to 100 (Unbounded open positions: opens all valid trades triggered by market conditions)
     "enable_ai_smart_filter": True, # Auto-exclude underperforming TFs based on 24h CSV history
     "accept_ai_recommended_tfs": False, # If True, robot overrides active TFs with AI-optimized set
     
@@ -1062,12 +1062,15 @@ class SmartAnalyzerEngine:
         opposing_dir = "SELL" if dominant_dir == "BUY" else "BUY"
 
         # Anti-stacking & Multi-Timeframe Guard:
-        # Enforce maximum concurrent open positions per symbol across timeframes.
-        max_per_symbol = int(self.config.get("max_open_trades_per_symbol", 4) or 4)
-        sym_open_count = sum(1 for k in self._open_trade_keys if isinstance(k, tuple) and len(k) >= 1 and k[0] == symbol)
-        if sym_open_count >= max_per_symbol:
-            self.gate_stats["anti_stacking"] += 1
-            return None
+        # Enforce maximum concurrent open positions per symbol across timeframes if configured (>0).
+        # When 0 or negative or unset, no per-symbol cap is applied (unlimited open positions).
+        max_per_symbol_raw = self.config.get("max_open_trades_per_symbol")
+        max_per_symbol = int(max_per_symbol_raw) if max_per_symbol_raw is not None else 4
+        if max_per_symbol > 0:
+            sym_open_count = sum(1 for k in self._open_trade_keys if isinstance(k, tuple) and len(k) >= 1 and k[0] == symbol)
+            if sym_open_count >= max_per_symbol:
+                self.gate_stats["anti_stacking"] += 1
+                return None
 
         # Long post-close cooldown guard (e.g. 14400s lockout configured in test pipeline)
         post_close_cooldown = float(self.config.get("post_close_cooldown_seconds", 300.0) or 0.0)
