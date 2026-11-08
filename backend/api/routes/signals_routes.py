@@ -527,19 +527,13 @@ async def get_portfolio_performance(
     filtered = []
     for t in trades:
         if cutoff:
-            # For closed trades, use exit_time; for open trades, use entry_time
-            # If neither is available, exclude from timeframe-filtered results
+            # Active OPEN positions belong to the live state of the trading desk (always preserved).
+            # For closed trades, filter strictly by exit/entry timestamp within the timeframe.
             status = str(t.get("status", "")).upper()
-            ts = None
-            if "OPEN" in status:
-                ts = _parse_ts(t.get("entry_time"))
-            else:
+            if "OPEN" not in status:
                 ts = _parse_ts(t.get("exit_time")) or _parse_ts(t.get("entry_time"))
-            if ts is None:
-                # No valid timestamp — cannot place in timeframe, skip for filtered views
-                continue
-            if ts < cutoff:
-                continue
+                if ts is None or ts < cutoff:
+                    continue
         filtered.append(t)
 
     # Never silently fall back to all-time data: a 24h filter with no trades
