@@ -36,7 +36,8 @@ SCANNER_DIR = Path(_scanner_dir_env) if _scanner_dir_env else (_default_scanner_
 LIVE_TRADES_PATH = SCANNER_DIR / "live_trades.json"
 LIVE_TRADES_CSV_PATH = SCANNER_DIR / "live_trades.csv"
 DETECTED_SIGNALS_PATH = SCANNER_DIR / "detected_signals.json"
-SCANNER_INTERNAL_URL = os.getenv("SCANNER_INTERNAL_URL", "http://scanner:5500").rstrip("/")
+_scanner_url_env = os.getenv("SCANNER_INTERNAL_URL", "").strip()
+SCANNER_INTERNAL_URL = _scanner_url_env.rstrip("/") if _scanner_url_env else ("http://127.0.0.1:5500" if os.name == "nt" else "http://scanner:5500")
 SCANNER_ADMIN_USER = os.getenv("SCANNER_ADMIN_USER", "admin")
 SCANNER_ADMIN_PASS = os.getenv("SCANNER_ADMIN_PASS", "")
 
@@ -64,7 +65,7 @@ async def _scanner_analytics(force: bool = False) -> Optional[Dict[str, Any]]:
         return cached
     try:
         auth = (SCANNER_ADMIN_USER, SCANNER_ADMIN_PASS) if SCANNER_ADMIN_PASS else None
-        async with httpx.AsyncClient(timeout=12.0, auth=auth) as client:
+        async with httpx.AsyncClient(timeout=2.0, auth=auth) as client:
             resp = await client.get(f"{SCANNER_INTERNAL_URL}/api/portfolio/analytics")
         if resp.status_code != 200:
             _ANALYTICS_CONSECUTIVE_FAILURES += 1
@@ -120,10 +121,12 @@ def _load_local_trades() -> List[Dict[str, Any]]:
     merged: Dict[str, Dict[str, Any]] = {}
     csv_candidates = [LIVE_TRADES_CSV_PATH]
     json_candidates = [LIVE_TRADES_PATH]
-    alt_dir = _REPO_ROOT / "scanner"
-    if alt_dir.is_dir() and alt_dir != SCANNER_DIR:
-        csv_candidates.append(alt_dir / "live_trades.csv")
-        json_candidates.append(alt_dir / "live_trades.json")
+    # In production, check alternative scanner directory if files were split; in tests, stay in monkeypatched dir
+    if LIVE_TRADES_PATH.parent == SCANNER_DIR:
+        alt_dir = _REPO_ROOT / "scanner"
+        if alt_dir.is_dir() and alt_dir != SCANNER_DIR:
+            csv_candidates.append(alt_dir / "live_trades.csv")
+            json_candidates.append(alt_dir / "live_trades.json")
 
     for cp in csv_candidates:
         if cp.exists():
