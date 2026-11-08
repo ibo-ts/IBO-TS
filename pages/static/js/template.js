@@ -16,16 +16,25 @@
   const V = '20261031k';
   const opts = Object.assign({ header: true, footer: true, dock: true }, window.__IBO_TPL || {});
 
-  // APK build flag (WebView UA "IBO-TS-App/…" or window.IboApp or ?apk=1)
-  const isApkMode = /IBO-TS-App/i.test(navigator.userAgent || '') || Boolean(window.IboApp) || /[?&]apk=1/i.test(location.search);
-  document.documentElement.classList.toggle('ibots-apk', isApkMode);
-
-  // Myket build: apply myket-hide/myket-only rules on EVERY page (not only index/pricing)
-  try {
-    if (window.IboApp && IboApp.getMarket && IboApp.getMarket() === 'myket') {
-      document.documentElement.classList.add('ibots-myket');
-    }
-  } catch (e) {}
+  // APK & Market detection (WebView UA "IBO-TS-App/…", window.IboApp, or ?apk=1 / ?market=myket)
+  function syncApkAndMarketFlags() {
+    try {
+      const isApk = /IBO-TS-App/i.test(navigator.userAgent || '') ||
+                    Boolean(window.IboApp) ||
+                    /[?&](apk=1|market=myket)/i.test(location.search || '');
+      if (isApk) {
+        document.documentElement.classList.add('ibots-apk', 'ibots-myket');
+      }
+      if (window.IboApp && typeof window.IboApp.getMarket === 'function' && window.IboApp.getMarket() === 'myket') {
+        document.documentElement.classList.add('ibots-myket');
+      }
+    } catch (e) {}
+  }
+  syncApkAndMarketFlags();
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', syncApkAndMarketFlags);
+  }
+  window.addEventListener('load', syncApkAndMarketFlags);
 
   function path() {
     let p = (location.pathname || '/').replace(/\.html$/, '');
@@ -90,40 +99,16 @@
             navItem('/support', 'bi-headset', 'پشتیبانی') +
           '</nav>' +
           '<div class="header-actions">' +
-            '<button type="button" class="tpl-burger" aria-label="منوی دسته‌بندی سامانه" aria-expanded="false" aria-controls="tplMenuSheet" title="منوی دسته‌بندی">' +
-              '<span class="tpl-burger-glyph" aria-hidden="true"><i></i><i></i><i></i><i></i></span>' +
-            '</button>' +
             '<button type="button" class="tpl-theme-toggle" aria-label="تغییر تم" aria-pressed="false" title="تغییر تم (روشن/تیره)">' +
               '<i class="bi bi-sun-fill" aria-hidden="true"></i>' +
             '</button>' +
-            '<a href="/signals" class="tpl-header-signals' + (isActive('/signals') ? ' tpl-active' : '') + '" aria-label="سیگنال‌های زنده معاملاتی" title="سیگنال‌ها">' +
-              '<i class="bi bi-broadcast-pin" aria-hidden="true"></i>' +
-              '<span>سیگنال‌ها</span>' +
-            '</a>' +
-            '<div id="tplAuthContainer"></div>' +
+            '<button type="button" class="tpl-burger" aria-label="منوی دسته‌بندی سامانه" aria-expanded="false" aria-controls="tplMenuSheet" title="منوی دسته‌بندی">' +
+              '<span class="tpl-burger-glyph" aria-hidden="true"><i></i><i></i><i></i><i></i></span>' +
+            '</button>' +
           '</div>' +
         '</div>' +
       '</header>');
     document.body.insertBefore(h, document.body.firstChild);
-
-    // Same auth-aware CTA as home: token in localStorage => profile+dashboard else ورود
-    const c = document.getElementById('tplAuthContainer');
-    const token = getToken();
-    if (token) {
-      c.innerHTML =
-        '<div class="tpl-header-auth">' +
-          '<a href="/profile" class="tpl-profile-chip" title="پروفایل کاربری" aria-label="پروفایل کاربری">' +
-            '<img alt="" hidden><span class="tpl-chip-initials">IB</span>' +
-          '</a>' +
-          '<a href="/settings" class="btn btn-outline btn-sm tpl-btn-flex" title="تنظیمات صرافی و ربات"><i class="bi bi-gear-fill"></i> <span class="tpl-btn-label">تنظیمات</span></a>' +
-          '<a href="/dashboard" class="btn btn-emerald btn-sm tpl-btn-flex"><i class="bi bi-speedometer2"></i> <span class="tpl-btn-label">داشبورد معاملاتی</span></a>' +
-          '<a href="#" onclick="if(window.handleLogout){handleLogout();return false;}" class="btn btn-outline btn-sm tpl-btn-flex" title="خروج از حساب" aria-label="خروج از حساب"><i class="bi bi-box-arrow-right"></i> <span class="tpl-btn-label">خروج</span></a>' +
-        '</div>';
-      loadProfileChip();
-    } else {
-      // Blue login button removed — menu + dock provide access; header kept clean
-      c.innerHTML = '<div class="tpl-header-auth" aria-label="دسترسی سریع"></div>';
-    }
 
     // Burger button opens/closes menu sheet
     const burger = h.querySelector('.tpl-burger');
@@ -264,7 +249,8 @@
             { href: '/performance', label: 'کارنامه و عملکرد', icon: 'bi-trophy-fill' },
             { href: '/settings', label: 'تنظیمات و صرافی‌ها', icon: 'bi-gear-fill' },
             { href: '/features', label: 'امکانات سامانه', icon: 'bi-grid-1x2-fill' },
-            { href: '/dashboard', label: 'داشبورد معاملاتی', icon: 'bi-speedometer2' }
+            { href: '/dashboard', label: 'داشبورد معاملاتی', icon: 'bi-speedometer2' },
+            { href: '/features/trading-bot', label: 'ارکستراتور و ربات تریدر', icon: 'bi-cpu-fill' }
           ]) +
           menuGroup('اشتراک و اپلیکیشن', 'bi-gem', 'sub', [
             { href: '/pricing', label: 'پلن‌های اشتراک', icon: 'bi-gem' },
@@ -364,9 +350,9 @@
     const item = function (n) {
       const a = document.createElement('a');
       if (!n) return a;
-      a.href = n.href || '#';
-      a.className = 'tpl-dock-item';
       const key = n.key || 'item';
+      a.href = n.href || '#';
+      a.className = 'tpl-dock-item tpl-dock-item-' + key;
       a.innerHTML = '<i class="bi ' + n.icon + ' tpl-dock-icon tpl-icon-' + key + '" aria-hidden="true"></i><b>' + n.label + '</b>';
       if (n.aria) a.setAttribute('aria-label', n.aria);
       return a;
@@ -473,7 +459,7 @@
       container.setAttribute('aria-atomic', 'true');
       container.style.cssText = `
         position: fixed;
-        bottom: 80px;
+        bottom: calc(105px + env(safe-area-inset-bottom, 0px));
         right: 16px;
         left: 16px;
         z-index: 9999;
@@ -546,22 +532,36 @@
       pointer-events: auto;
     `;
 
-    toast.innerHTML = `
-      <i class="bi ${icons[type] || icons.info}" aria-hidden="true" style="font-size: 1.1rem; flex-shrink: 0; margin-top: 2px;"></i>
-      <span style="flex: 1;">${message}</span>
-      <button type="button" class="tpl-toast-close" aria-label="بستن" style="
-        background: none;
-        border: none;
-        color: inherit;
-        opacity: 0.6;
-        cursor: pointer;
-        padding: 4px;
-        font-size: 1rem;
-        line-height: 1;
-        flex-shrink: 0;
-        transition: opacity 0.2s;
-      ">&times;</button>
+    const iconEl = document.createElement('i');
+    iconEl.className = 'bi ' + (icons[type] || icons.info);
+    iconEl.setAttribute('aria-hidden', 'true');
+    iconEl.style.cssText = 'font-size: 1.1rem; flex-shrink: 0; margin-top: 2px;';
+
+    const msgSpan = document.createElement('span');
+    msgSpan.style.cssText = 'flex: 1;';
+    msgSpan.textContent = String(message || '');
+
+    const closeBtn = document.createElement('button');
+    closeBtn.type = 'button';
+    closeBtn.className = 'tpl-toast-close';
+    closeBtn.setAttribute('aria-label', 'بستن');
+    closeBtn.innerHTML = '&times;';
+    closeBtn.style.cssText = `
+      background: none;
+      border: none;
+      color: inherit;
+      opacity: 0.6;
+      cursor: pointer;
+      padding: 4px;
+      font-size: 1rem;
+      line-height: 1;
+      flex-shrink: 0;
+      transition: opacity 0.2s;
     `;
+
+    toast.appendChild(iconEl);
+    toast.appendChild(msgSpan);
+    toast.appendChild(closeBtn);
 
     // Add action button if provided
     if (action && action.label && typeof action.onClick === 'function') {
@@ -592,7 +592,6 @@
     }
 
     // Add close button handler
-    const closeBtn = toast.querySelector('.tpl-toast-close');
     if (closeBtn) {
       closeBtn.onclick = (e) => {
         e.stopPropagation();
@@ -863,19 +862,21 @@
 
   /* ─────────────── boot ─────────────── */
   function boot() {
-    initPageLoader();
-    if (opts.header) buildHeader();
-    if (opts.footer) buildFooter();
-    if (opts.dock) buildDock();
-    if (typeof bindBurst === 'function') bindBurst();
-    initOfflineIndicator();
-    if ('serviceWorker' in navigator) { navigator.serviceWorker.register('/sw.js').catch(function(){}); }
-    if (opts.header) {
-      // Google OAuth redirect-flow fallback link (added by app.js on home)
-      const go = document.getElementById('googleOAuthStart');
-      if (go) { go.style.display = 'block'; }
-    }
-    document.body.classList.add('ready');
+    try { initPageLoader(); } catch (e) { console.error('TPL Loader error:', e); }
+    try { if (opts.header) buildHeader(); } catch (e) { console.error('TPL Header error:', e); }
+    try { if (opts.footer) buildFooter(); } catch (e) { console.error('TPL Footer error:', e); }
+    try { if (opts.dock) buildDock(); } catch (e) { console.error('TPL Dock error:', e); }
+    try { if (typeof bindBurst === 'function') bindBurst(); } catch (e) {}
+    try { initOfflineIndicator(); } catch (e) {}
+    try { if ('serviceWorker' in navigator) { navigator.serviceWorker.register('/sw.js').catch(function(){}); } } catch (e) {}
+    try {
+      if (opts.header) {
+        // Google OAuth redirect-flow fallback link (added by app.js on home)
+        const go = document.getElementById('googleOAuthStart');
+        if (go) { go.style.display = 'block'; }
+      }
+    } catch (e) {}
+    try { document.body.classList.add('ready'); } catch (e) {}
   }
 
   window.closeAuthModal = window.closeAuthModal || function () {
@@ -892,6 +893,23 @@
       }
     }
   };
+
+  // Universal Escape key dismissal for overlay modals across pages
+  window.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') {
+      if (typeof window.closeAuthModal === 'function') {
+        const am = document.getElementById('authModal');
+        if (am && (am.classList.contains('active') || (am.style.display && am.style.display !== 'none'))) {
+          window.closeAuthModal();
+        }
+      }
+      const activeModals = document.querySelectorAll('.modal-overlay.active, .addon-modal-backdrop.show, #iboBuyModal.active');
+      activeModals.forEach(function (m) {
+        m.classList.remove('active', 'show');
+        if (m.id === 'authModal') m.style.display = 'none';
+      });
+    }
+  });
 
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', boot);
