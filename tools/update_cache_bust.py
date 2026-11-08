@@ -37,3 +37,4 @@ if PAGES_DIR.exists():
 
 update_file(ROUTES_FILE)
 print("Finished cache-bust updates!")
+
