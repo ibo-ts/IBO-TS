@@ -503,7 +503,7 @@
           <i class="bi bi-calendar3-range" style="color:var(--brand-indigo);"></i> کارنامه جامع و تفکیک روزانه
         </h3>
         <p style="font-size:0.84rem; color:var(--text-muted); margin:0;">
-          تحلیل 24 ساعته سود، برآیند دلاری و کنترل دراودان روزانه.
+          تحلیل 24 ساعته سود و کنترل دراودان روزانه.
         </p>
       </div>
       <div style="display:flex; align-items:center; gap:0.5rem;">
@@ -517,7 +517,6 @@
           <tr>
             <th>روز / تاریخ</th>
             <th style="text-align:left;">بازده 24 ساعته</th>
-            <th style="text-align:left;">برآیند دلاری</th>
             <th style="text-align:left;">حداکثر افت</th>
             <th style="text-align:center;">وضعیت روز</th>
             <th style="text-align:center;">گزارش تحلیلی</th>
@@ -555,7 +554,6 @@
             <th style="text-align:right;padding:.6rem .75rem; border-bottom:1.5px solid var(--border-light);">نماد</th>
             <th style="padding:.6rem .75rem; text-align:right; border-bottom:1.5px solid var(--border-light);">نتیجه</th>
             <th style="text-align:left;padding:.6rem .75rem; border-bottom:1.5px solid var(--border-light);">بازده درصدی</th>
-            <th style="text-align:left;padding:.6rem .75rem; border-bottom:1.5px solid var(--border-light);">برآیند دلاری</th>
           </tr>
         </thead>
         <tbody>
@@ -851,9 +849,6 @@ function renderDailyTable() {
 
         <td style="text-align:left;">
           <span class="mono" style="color:${pnlColor}; font-size:1.05rem; font-weight:900 !important;">${pnlSign}${item.pnlPct.toFixed(2)}%</span>
-        </td>
-        <td style="text-align:left;">
-          <span class="mono" style="color:${pnlColor}; font-weight:900 !important;">${pnlSign}${item.pnlUsdt.toFixed(2)} USDT</span>
         </td>
         <td style="text-align:left;">
           <span class="mono" style="color:var(--loss-rose, #EF4444); font-weight:900 !important;">${item.maxDD.toFixed(2)}%</span>
