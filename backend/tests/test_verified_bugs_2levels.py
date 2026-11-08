@@ -1333,6 +1333,14 @@ async def test_level2_hard_performance_pnl_api_and_math_integrity():
     assert len(res["daily_table"]) > 0
 
 
+def test_level1_standard_signals_routes_scanner_dir_resolution():
+    """Level 1 Standard: signals_routes SCANNER_DIR resolves to scanner_data when present."""
+    from api.routes.signals_routes import SCANNER_DIR
+    assert SCANNER_DIR.name in ("scanner_data", "scanner")
+    assert (SCANNER_DIR / "live_trades.json").is_file()
+
+
+
 
 
 

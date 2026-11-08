@@ -31,7 +31,8 @@ _REPO_ROOT = _BACKEND_ROOT.parent if (_BACKEND_ROOT.parent / "scanner").is_dir()
 #  - Host/dev run: <repo>/scanner
 #  - Inside Docker: shared volume mounted at /app/scanner_data (set SCANNER_DATA_DIR)
 _scanner_dir_env = os.getenv("SCANNER_DATA_DIR", "").strip()
-SCANNER_DIR = Path(_scanner_dir_env) if _scanner_dir_env else _REPO_ROOT / "scanner"
+_default_scanner_data = _REPO_ROOT / "scanner_data"
+SCANNER_DIR = Path(_scanner_dir_env) if _scanner_dir_env else (_default_scanner_data if _default_scanner_data.is_dir() else _REPO_ROOT / "scanner")
 LIVE_TRADES_PATH = SCANNER_DIR / "live_trades.json"
 LIVE_TRADES_CSV_PATH = SCANNER_DIR / "live_trades.csv"
 DETECTED_SIGNALS_PATH = SCANNER_DIR / "detected_signals.json"

@@ -61,7 +61,8 @@ class EmbeddedScannerService:
             return
 
         self.enabled = os.getenv("EMBEDDED_SCANNER_ENABLED", "1").lower() in ("1", "true", "yes")
-        self.data_dir = os.getenv("SCANNER_DATA_DIR", "").strip() or str(SCANNER_DIR)
+        _default_scanner_data = REPO_ROOT / "scanner_data"
+        self.data_dir = os.getenv("SCANNER_DATA_DIR", "").strip() or (str(_default_scanner_data) if _default_scanner_data.is_dir() else str(SCANNER_DIR))
         Path(self.data_dir).mkdir(parents=True, exist_ok=True)
 
         if self.enabled:

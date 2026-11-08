@@ -774,7 +774,7 @@ function fillProfileForm() {
 
 
 
-  txt('profileSince', u.created_at ? new Date(u.created_at).toLocaleDateString('fa-IR') : '—');
+  txt('profileSince', u.created_at ? new Date(u.created_at).toLocaleDateString('en-US') : '—');
 
 
 
@@ -5599,7 +5599,7 @@ function renderDonutChart(donut) {
 
 
 
-  if (tpCountEl) tpCountEl.innerText = tpVal.toLocaleString('fa-IR');
+  if (tpCountEl) tpCountEl.innerText = tpVal.toLocaleString('en-US');
 
 
 
@@ -5611,7 +5611,7 @@ function renderDonutChart(donut) {
 
 
 
-  if (slCountEl) slCountEl.innerText = slVal.toLocaleString('fa-IR');
+  if (slCountEl) slCountEl.innerText = slVal.toLocaleString('en-US');
 
 
 
@@ -5623,7 +5623,7 @@ function renderDonutChart(donut) {
 
 
 
-  if (openCountEl) openCountEl.innerText = (data[2] || 0).toLocaleString('fa-IR');
+  if (openCountEl) openCountEl.innerText = (data[2] || 0).toLocaleString('en-US');
 
 
 
@@ -5787,7 +5787,7 @@ function renderDonutChart(donut) {
 
 
 
-              return ` ${ctx.label}: ${val.toLocaleString('fa-IR')} (${pct}%)`;
+              return ` ${ctx.label}: ${val.toLocaleString('en-US')} (${pct}%)`;
 
 
 

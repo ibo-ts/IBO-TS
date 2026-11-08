@@ -275,14 +275,22 @@ class BitunixClient:
             self.thread_pool.submit(self.get_klines, symbol, tf, limit): tf
             for tf in intervals
         }
-        for fut in as_completed(futures):
-            tf = futures[fut]
-            try:
-                candles = fut.result()
-                if candles and len(candles) >= 25:
-                    results[tf] = candles
-            except Exception:
-                pass
+        try:
+            for fut in as_completed(futures, timeout=15.0):
+                tf = futures[fut]
+                try:
+                    candles = fut.result()
+                    if candles and len(candles) >= 25:
+                        results[tf] = candles
+                except Exception:
+                    pass
+        except TimeoutError:
+            for fut in futures:
+                if not fut.done():
+                    fut.cancel()
+            logger.debug(f"Kline fetch timeout for {symbol}")
+        except Exception:
+            pass
         return results
 
     def get_batch_market_klines_concurrent(

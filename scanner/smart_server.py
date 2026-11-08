@@ -99,7 +99,7 @@ def _safe_print(*args, **kwargs):
 # Global instances
 analyzer_engine = SmartAnalyzerEngine()
 client = BitunixClient(request_delay=0.0, timeout=6, max_workers=ACTIVE_THREADS)
-_ticker_watchdog_pool = ThreadPoolExecutor(max_workers=2, thread_name_prefix="ticker_eval")
+_ticker_watchdog_pool = ThreadPoolExecutor(max_workers=max(8, ACTIVE_THREADS), thread_name_prefix="ticker_eval")
 
 # ─── Launch emission phases (settled product spec) ───────────────────────
 # Phase 1 = first 15 minutes after the FIRST start of the engine:
@@ -494,9 +494,13 @@ def background_scanner_loop():
                 # Hard per-ticker deadline: a stalled fetch must never freeze the cycle.
                 future = _ticker_watchdog_pool.submit(_process_single_ticker, ticker, idx)
                 try:
-                    future.result(timeout=45)
+                    future.result(timeout=25)
                 except FutureTimeoutError:
-                    _safe_print(f"[watchdog] {ticker.symbol} stalled >45s — skipped", flush=True)
+                    _safe_print(f"[watchdog] {ticker.symbol} stalled >25s — skipped", flush=True)
+                    try:
+                        future.cancel()
+                    except Exception:
+                        pass
                 except Exception as exc:
                     _safe_print(f"[scan error] {ticker.symbol}: {exc}", flush=True)
                 time.sleep(0.005)
