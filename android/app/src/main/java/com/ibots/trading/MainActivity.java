@@ -414,30 +414,35 @@ public class MainActivity extends Activity {
         }
     }
 
-    // ── Back button ──────────────────────────────────────────
+    // ── Back button & gesture navigation ───────────────────────
+    @Override
+    public void onBackPressed() {
+        if (offlineView.getVisibility() == View.VISIBLE) {
+            offlineView.setVisibility(View.GONE);
+            webView.setVisibility(View.VISIBLE);
+            String url = webView.getUrl();
+            webView.loadUrl(url != null ? url : TARGET_URL);
+            return;
+        }
+        if (webView.canGoBack()) {
+            webView.goBack();
+            return;
+        }
+        if (usingMirror) {
+            if (!returningToPrimary) {
+                returningToPrimary = true;
+                webView.loadUrl(TARGET_URL);
+                return;
+            }
+        }
+        super.onBackPressed();
+    }
+
     @Override
     public boolean onKeyDown(int keyCode, KeyEvent event) {
         if (keyCode == KeyEvent.KEYCODE_BACK) {
-            if (offlineView.getVisibility() == View.VISIBLE) {
-                offlineView.setVisibility(View.GONE);
-                webView.setVisibility(View.VISIBLE);
-                String url = webView.getUrl();
-                webView.loadUrl(url != null ? url : TARGET_URL);
-                return true;
-            }
-            if (webView.canGoBack()) {
-                webView.goBack();
-                return true;
-            }
-            // Leaving the app while stranded on the mirror: try the primary host
-            // once more so the next open is on the real site, but do not trap user forever.
-            if (usingMirror) {
-                if (!returningToPrimary) {
-                    returningToPrimary = true;
-                    webView.loadUrl(TARGET_URL);
-                    return true;
-                }
-            }
+            onBackPressed();
+            return true;
         }
         return super.onKeyDown(keyCode, event);
     }

@@ -132,7 +132,7 @@ self.addEventListener('push', (event) => {
     body: 'موقعیت ورود تاییدشده جدید در پلتفرم ثبت شد.',
     icon: '/static/assets/icons/icon-192.png',
     badge: '/static/assets/icons/favicon.png',
-    url: '/#signals'
+    url: '/signals'
   };
 
   try {
@@ -181,6 +181,9 @@ self.addEventListener('notificationclick', (event) => {
     clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clientList) => {
       for (const client of clientList) {
         if (client.url.includes(self.location.origin) && 'focus' in client) {
+          if ('navigate' in client && targetUrl) {
+            client.navigate(targetUrl);
+          }
           return client.focus();
         }
       }

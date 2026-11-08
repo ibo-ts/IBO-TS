@@ -330,7 +330,7 @@
       if (b && L.bazaar && /^https:\/\//.test(L.bazaar)) { b.href = L.bazaar; }
       if (m && L.myket && /^https:\/\//.test(L.myket)) { m.href = L.myket; }
       // نکته: در داخل APK خودِ اپ، دکمه دانلود APK مخفی می‌شود
-      if (/IBO-TS-App/i.test(navigator.userAgent || '')) {
+      if (/IBO-TS-App/i.test(navigator.userAgent || '') || Boolean(window.IboApp) || document.documentElement.classList.contains('ibots-apk')) {
         const apkBtn = document.getElementById('dlApk');
         if (apkBtn) apkBtn.style.display = 'none';
       }

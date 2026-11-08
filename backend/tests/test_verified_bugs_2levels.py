@@ -1058,4 +1058,270 @@ def test_level2_hard_pricing_html_script_syntax_and_integrity():
     assert "</script>" in content
 
 
+# ==============================================================================
+# BUG 29: PWA MANIFEST SHORTCUTS & SERVICE WORKER NAVIGATION (LEVEL 1 & 2)
+# ==============================================================================
+
+def test_level1_standard_pwa_manifest_and_sw_routing():
+    """Level 1 Standard: manifest shortcuts and sw.js notifications must use canonical paths, never hashes."""
+    import json
+    from pathlib import Path
+    static_dir = Path(__file__).resolve().parent.parent / "static"
+    manifest_path = static_dir / "manifest.json"
+    sw_path = static_dir / "sw.js"
+    assert manifest_path.exists()
+    assert sw_path.exists()
+
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    shortcuts = manifest.get("shortcuts", [])
+    assert len(shortcuts) >= 3, "Manifest should have shortcuts defined"
+    for s in shortcuts:
+        url = s.get("url", "")
+        assert not url.startswith("/#"), f"Shortcut URL {url} must not use broken fragment hashes!"
+        assert url.startswith("/"), f"Shortcut URL {url} should be a valid absolute path!"
+
+    sw_content = sw_path.read_text(encoding="utf-8")
+    assert "/#signals" not in sw_content, "sw.js contains obsolete hash URL /#signals"
+    assert "client.navigate(targetUrl)" in sw_content, "sw.js must support client.navigate for open tabs"
+
+
+def test_level2_hard_pwa_manifest_schema_and_sw_deep_validation():
+    """Level 2 Hard: Verify manifest JSON schema completeness and Service Worker push-event logic."""
+    import json
+    from pathlib import Path
+    static_dir = Path(__file__).resolve().parent.parent / "static"
+    manifest = json.loads((static_dir / "manifest.json").read_text(encoding="utf-8"))
+
+    # Required PWA manifest properties
+    assert manifest.get("name")
+    assert manifest.get("short_name")
+    assert manifest.get("start_url") == "/"
+    assert manifest.get("display") in ("standalone", "fullscreen", "minimal-ui")
+    assert manifest.get("theme_color")
+    assert manifest.get("background_color")
+    assert len(manifest.get("icons", [])) >= 2
+
+    # SW Push click logic check
+    sw_content = (static_dir / "sw.js").read_text(encoding="utf-8")
+    assert "self.addEventListener('notificationclick'" in sw_content
+    assert "clients.matchAll" in sw_content
+    assert "clients.openWindow" in sw_content
+
+
+# ==============================================================================
+# BUG 30: ANDROID WEBVIEW BACK GESTURE INTEGRITY (LEVEL 1 & 2)
+# ==============================================================================
+
+def test_level1_standard_android_back_gesture():
+    """Level 1 Standard: MainActivity.java must implement onBackPressed handling webView.goBack()."""
+    from pathlib import Path
+    main_activity = Path(__file__).resolve().parent.parent.parent / "android" / "app" / "src" / "main" / "java" / "com" / "ibots" / "trading" / "MainActivity.java"
+    assert main_activity.exists(), "MainActivity.java not found!"
+    java_code = main_activity.read_text(encoding="utf-8")
+    assert "public void onBackPressed()" in java_code
+    assert "webView.canGoBack()" in java_code
+    assert "webView.goBack()" in java_code
+
+
+def test_level2_hard_android_back_gesture_and_js_bridge_integrity():
+    """Level 2 Hard: Verify onBackPressed fallback to super, JS bridge interface annotations, and safe settings."""
+    from pathlib import Path
+    main_activity = Path(__file__).resolve().parent.parent.parent / "android" / "app" / "src" / "main" / "java" / "com" / "ibots" / "trading" / "MainActivity.java"
+    java_code = main_activity.read_text(encoding="utf-8")
+
+    # Verify fallback to super when canGoBack is false
+    assert "super.onBackPressed();" in java_code
+    # Verify JavascriptInterface methods and bridge classes exist
+    assert "@android.webkit.JavascriptInterface" in java_code
+    assert "class AppBridge" in java_code
+    assert "class ErrBridge" in java_code
+    # Verify setMixedContentMode is strictly secure
+    assert "MIXED_CONTENT_NEVER_ALLOW" in java_code
+
+
+# ==============================================================================
+# BUG 31: APK DIRECT DOWNLOAD & TELEGRAM VIP CHANNEL LINK (LEVEL 1 & 2)
+# ==============================================================================
+
+def test_level1_standard_apk_direct_download_hiding():
+    """Level 1 Standard: download.html checks both ibots-apk class and window.IboApp to hide direct APK button."""
+    from pathlib import Path
+    dl_path = Path(__file__).resolve().parent.parent / "static" / "download.html"
+    assert dl_path.exists()
+    content = dl_path.read_text(encoding="utf-8")
+    assert "document.documentElement.classList.contains('ibots-apk')" in content
+    assert "window.IboApp" in content
+    assert "apkBtn.style.display = 'none'" in content
+
+
+def test_level2_hard_telegram_vip_channel_fallback():
+    """Level 2 Hard: settings.html must provide graceful fallback to @IBOTradingSignalsBot for VIP link."""
+    from pathlib import Path
+    settings_path = Path(__file__).resolve().parent.parent / "static" / "settings.html"
+    content = settings_path.read_text(encoding="utf-8")
+    assert "https://t.me/IBOTradingSignalsBot" in content
+    assert "joinBtn.href = res.channel_invite_link || 'https://t.me/IBOTradingSignalsBot'" in content
+
+
+# ==============================================================================
+# BUG 32: DOCK CSS COMPATIBILITY & DESKTOP PADDING (LEVEL 1 & 2)
+# ==============================================================================
+
+def test_level1_standard_desktop_dock_padding():
+    """Level 1 Standard: template.css defines bottom padding of >= 88px to avoid dock overlap."""
+    from pathlib import Path
+    css_path = Path(__file__).resolve().parent.parent / "static" / "css" / "template.css"
+    content = css_path.read_text(encoding="utf-8")
+    assert "calc(88px + env(safe-area-inset-bottom, 0px))" in content
+
+
+def test_level2_hard_dock_css_has_fallbacks():
+    """Level 2 Hard: template.css dock active text selectors provide non-:has() fallback classes."""
+    from pathlib import Path
+    css_path = Path(__file__).resolve().parent.parent / "static" / "css" / "template.css"
+    content = css_path.read_text(encoding="utf-8")
+    assert ".tpl-dock-item-perf.tpl-active b" in content
+    assert ".tpl-dock-item-dash.tpl-active b" in content
+    assert ".tpl-dock-item-home.tpl-active b" in content
+    assert ".tpl-dock-item-pricing.tpl-active b" in content
+    assert ".tpl-dock-item-app.tpl-active b" in content
+
+
+# ==============================================================================
+# BUG 33: MODAL ACCESSIBILITY & ESCAPE KEY DISMISSAL (LEVEL 1 & 2)
+# ==============================================================================
+
+def test_level1_standard_modal_escape_dismissal():
+    """Level 1 Standard: Universal Escape key handler installed in template.js, performance.html, and settings.html."""
+    from pathlib import Path
+    static_dir = Path(__file__).resolve().parent.parent / "static"
+    tpl_js = (static_dir / "js" / "template.js").read_text(encoding="utf-8")
+    perf_html = (static_dir / "performance.html").read_text(encoding="utf-8")
+    settings_html = (static_dir / "settings.html").read_text(encoding="utf-8")
+
+    assert "e.key === 'Escape'" in tpl_js
+    assert "e.key === 'Escape'" in perf_html
+    assert "e.key === 'Escape'" in settings_html
+
+
+def test_level2_hard_performance_canonical_journal_link():
+    """Level 2 Hard: performance.html modal standalone button links to canonical route, not raw API."""
+    from pathlib import Path
+    perf_html = (Path(__file__).resolve().parent.parent / "static" / "performance.html").read_text(encoding="utf-8")
+    assert "btnStandalone.href = `/performance/journal-article?date=" in perf_html
+    assert "btnStandalone.href = `/api/v1/signals/performance/journal-article" not in perf_html
+
+
+# ==============================================================================
+# BUG 34: DARK THEME INTEGRITY & FINANCIAL NUMERALS (LEVEL 1 & 2)
+# ==============================================================================
+
+def test_level1_standard_dark_theme_card_background():
+    """Level 1 Standard: about/index.html and ai/index.html do not use hardcoded #fff card backgrounds."""
+    from pathlib import Path
+    static_dir = Path(__file__).resolve().parent.parent / "static"
+    about_html = (static_dir / "about" / "index.html").read_text(encoding="utf-8")
+    ai_html = (static_dir / "ai" / "index.html").read_text(encoding="utf-8")
+
+    assert 'style="background:#fff;' not in about_html
+    assert 'style="background:#fff;' not in ai_html
+    assert "var(--canvas-card)" in about_html
+    assert "var(--canvas-card)" in ai_html
+
+
+def test_level2_hard_financial_numerals_consistency():
+    """Level 2 Hard: Verify zero Persian digits in settings, performance, pricing, and dashboard metrics."""
+    import re
+    from pathlib import Path
+    static_dir = Path(__file__).resolve().parent.parent / "static"
+    persian_digit_regex = re.compile(r"[۰-۹]")
+
+    settings_html = (static_dir / "settings.html").read_text(encoding="utf-8")
+    perf_html = (static_dir / "performance.html").read_text(encoding="utf-8")
+    pricing_html = (static_dir / "pricing.html").read_text(encoding="utf-8")
+
+    # In settings, performance, pricing, all Persian digits should be eliminated
+    assert not persian_digit_regex.search(settings_html), "Found Persian digits in settings.html!"
+    assert not persian_digit_regex.search(perf_html), "Found Persian digits in performance.html!"
+    assert not persian_digit_regex.search(pricing_html), "Found Persian digits in pricing.html!"
+
+    # Verify critical strings
+    assert "15 تتر" in settings_html
+    assert "18 صرافی" in perf_html
+    assert "50 روز" in perf_html
+    assert "1 ماهه" in pricing_html
+    assert "3 ماهه" in pricing_html
+    assert "6 ماهه" in pricing_html
+
+
+# ==============================================================================
+# BUG 35: QUANTITATIVE PERFORMANCE & PNL BENCHMARK INTEGRITY (LEVEL 1 & 2)
+# ==============================================================================
+
+def test_level1_standard_performance_charts_and_kpis_intact():
+    """Level 1 Standard: performance.html contains all 8 charts and critical KPI metrics."""
+    from pathlib import Path
+    perf_path = Path(__file__).resolve().parent.parent / "static" / "performance.html"
+    assert perf_path.exists()
+    content = perf_path.read_text(encoding="utf-8")
+
+    # Verify all 8 quantitative charts are present
+    charts = [
+        "chartEquity",
+        "chartBarPnL",
+        "chartWinLoss",
+        "chartDrawdown",
+        "chartExchanges",
+        "chartRadar",
+        "chartMargin",
+        "chartDuration",
+    ]
+    for ch in charts:
+        assert ch in content, f"Chart canvas {ch} missing from performance.html!"
+
+    # Verify KPI container elements
+    kpis = ["kpiCum", "kpiWinrate", "kpiPF", "kpiTrades", "kpiMaxDD", "kpiSharpe"]
+    for k in kpis:
+        assert k in content, f"KPI metric {k} missing from performance.html!"
+
+    # Verify daily report and historical table elements
+    assert "dailyTableBody" in content
+    assert "dailyReportModal" in content
+
+
+@pytest.mark.asyncio
+async def test_level2_hard_performance_pnl_api_and_math_integrity():
+    """Level 2 Hard: get_portfolio_performance returns structurally valid metrics without NaN or corrupt PnL."""
+    from api.routes.signals_routes import get_portfolio_performance
+    res = await get_portfolio_performance(timeframe="all", no_cache=True)
+    assert isinstance(res, dict)
+    assert res.get("status") == "success"
+    assert "metrics" in res
+    assert "daily_table" in res
+
+    metrics = res["metrics"]
+    required_metric_keys = [
+        "total_trades",
+        "win_rate_pct",
+        "profit_factor",
+        "max_drawdown_pct",
+        "cumulative_pnl_pct",
+        "sharpe_ratio",
+    ]
+    for key in required_metric_keys:
+        assert key in metrics, f"Performance metrics missing essential key: {key}"
+
+    # Verify mathematical validity (no NaN or None for numerical metrics)
+    assert isinstance(metrics["cumulative_pnl_pct"], (int, float))
+    assert not (metrics["cumulative_pnl_pct"] != metrics["cumulative_pnl_pct"])  # not NaN
+    assert isinstance(metrics["win_rate_pct"], (int, float))
+    assert 0.0 <= metrics["win_rate_pct"] <= 100.0
+    assert isinstance(metrics["total_trades"], int)
+    assert metrics["total_trades"] > 0
+    assert isinstance(res["daily_table"], list)
+    assert len(res["daily_table"]) > 0
+
+
+
+
 

@@ -341,9 +341,9 @@
     const item = function (n) {
       const a = document.createElement('a');
       if (!n) return a;
-      a.href = n.href || '#';
-      a.className = 'tpl-dock-item';
       const key = n.key || 'item';
+      a.href = n.href || '#';
+      a.className = 'tpl-dock-item tpl-dock-item-' + key;
       a.innerHTML = '<i class="bi ' + n.icon + ' tpl-dock-icon tpl-icon-' + key + '" aria-hidden="true"></i><b>' + n.label + '</b>';
       if (n.aria) a.setAttribute('aria-label', n.aria);
       return a;
@@ -883,6 +883,23 @@
       }
     }
   };
+
+  // Universal Escape key dismissal for overlay modals across pages
+  window.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') {
+      if (typeof window.closeAuthModal === 'function') {
+        const am = document.getElementById('authModal');
+        if (am && (am.classList.contains('active') || (am.style.display && am.style.display !== 'none'))) {
+          window.closeAuthModal();
+        }
+      }
+      const activeModals = document.querySelectorAll('.modal-overlay.active, .addon-modal-backdrop.show, #iboBuyModal.active');
+      activeModals.forEach(function (m) {
+        m.classList.remove('active', 'show');
+        if (m.id === 'authModal') m.style.display = 'none';
+      });
+    }
+  });
 
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', boot);
