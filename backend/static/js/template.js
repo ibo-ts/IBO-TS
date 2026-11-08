@@ -862,19 +862,21 @@
 
   /* ─────────────── boot ─────────────── */
   function boot() {
-    initPageLoader();
-    if (opts.header) buildHeader();
-    if (opts.footer) buildFooter();
-    if (opts.dock) buildDock();
-    if (typeof bindBurst === 'function') bindBurst();
-    initOfflineIndicator();
-    if ('serviceWorker' in navigator) { navigator.serviceWorker.register('/sw.js').catch(function(){}); }
-    if (opts.header) {
-      // Google OAuth redirect-flow fallback link (added by app.js on home)
-      const go = document.getElementById('googleOAuthStart');
-      if (go) { go.style.display = 'block'; }
-    }
-    document.body.classList.add('ready');
+    try { initPageLoader(); } catch (e) { console.error('TPL Loader error:', e); }
+    try { if (opts.header) buildHeader(); } catch (e) { console.error('TPL Header error:', e); }
+    try { if (opts.footer) buildFooter(); } catch (e) { console.error('TPL Footer error:', e); }
+    try { if (opts.dock) buildDock(); } catch (e) { console.error('TPL Dock error:', e); }
+    try { if (typeof bindBurst === 'function') bindBurst(); } catch (e) {}
+    try { initOfflineIndicator(); } catch (e) {}
+    try { if ('serviceWorker' in navigator) { navigator.serviceWorker.register('/sw.js').catch(function(){}); } } catch (e) {}
+    try {
+      if (opts.header) {
+        // Google OAuth redirect-flow fallback link (added by app.js on home)
+        const go = document.getElementById('googleOAuthStart');
+        if (go) { go.style.display = 'block'; }
+      }
+    } catch (e) {}
+    try { document.body.classList.add('ready'); } catch (e) {}
   }
 
   window.closeAuthModal = window.closeAuthModal || function () {
