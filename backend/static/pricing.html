@@ -62,11 +62,10 @@
     </div>
     <h1 class="hero-heading" style="text-align:center;">اشتراک خود را <span class="hero-gradient-text">چند دقیقه‌ای</span> فعال کنید</h1>
     <p class="hero-description usdt-only" style="max-width:720px; margin:0 auto;">
-      پلن را انتخاب کنید، به آدرس رسمی USDT واریز کنید و TxHash را ثبت نمایید؛ سیستم تراکنش را
-      در بلاک‌چین بررسی می‌کند و اشتراک فوراً فعال می‌شود. تاریخچه سفارش‌هایتان همیشه در همین صفحه است.
+      پلن موردنظر را انتخاب کنید؛ امکان پرداخت مستقیم شتابی از طریق درگاه امن مایکت و همچنین پرداخت با تتر (USDT) روی شبکه‌های TRC20/BEP20/TON با راستی‌آزمایی آنی بلاک‌چین فراهم است. تاریخچه سفارش‌هایتان همیشه در همین صفحه است.
     </p>
     <p class="hero-description myket-only" style="max-width:720px; margin:0 auto;">
-      پلن را انتخاب کنید و پرداخت را به‌صورت امن از درگاه رسمی مایکت انجام دهید؛ اشتراک بلافاصله فعال می‌شود.
+      پلن را انتخاب کنید و پرداخت را به‌صورت امن از درگاه درون‌برنامه‌ای مایکت انجام دهید؛ اشتراک بلافاصله فعال می‌شود.
     </p>
   </div>
 </section>
@@ -114,8 +113,8 @@ window.__IBO_APP_LINKS = {
   myket: "https://myket.ir/app/com.ibots.trading"
 };
 </script>
-<script src="/static/js/template.js?v=20261106cleanheader"></script>
-<script src="/static/js/purchase.js?v=20261104myketonly"></script>
+<script src="/static/js/template.js?v=20261108paymentiso"></script>
+<script src="/static/js/purchase.js?v=20261108paymentiso"></script>
 <script>
 (function () {
   const token = (function () { try { return localStorage.getItem('ibots_token'); } catch (e) { return null; } })();
@@ -160,11 +159,12 @@ window.__IBO_APP_LINKS = {
         return '<div class="plan-card' + pop + '">' + fb +
           '<h3 style="font-weight:900; font-size:1.05rem; margin-bottom:.35rem;">' + p.title_fa + '</h3>' +
           '<div class="plan-price usdt-only">' + disc + money(p.base_price_usdt, 'usdt') + '<br><small>' + money(toman, 'toman') + '</small></div>' +
-          '<div class="myket-only" style="font-weight:900; color:var(--brand-indigo); margin:.45rem 0;"><span class="mk-price" data-sku="ibo_plan_' + p.code + '">در حال دریافت قیمت از مایکت…</span></div>' +
+          '<div class="myket-only" style="font-weight:900; color:var(--brand-indigo); margin:.45rem 0;"><span class="mk-price" data-sku="ibo_plan_' + p.code + '">' + money(p.base_price_toman, 'toman') + '</span></div>' +
           '<ul class="plan-features">' +
             '<li>دسترسی کامل به سیگنال‌های زنده</li>' +
             '<li>مدت ' + p.duration_days + ' روز اعتبار</li>' +
             (p.bot_addon_price_usdt > 0 ? '<li class="usdt-only">افزونه ربات معامله‌گر: ' + money(p.bot_addon_price_usdt, 'usdt') + '</li>' : '') +
+            '<li class="myket-only">امکان فعال‌سازی افزونه ربات معامله‌گر مایکت</li>' +
           '</ul>' +
           '<button class="btn btn-emerald" style="width:100%; justify-content:center; cursor:pointer;" onclick="openBuyPopup && openBuyPopup(\'' + p.code + '\', false)">انتخاب و پرداخت</button>' +
         '</div>';
@@ -187,10 +187,12 @@ window.__IBO_APP_LINKS = {
         return '<div class="plan-card' + pop + '" data-plan="' + p.code + '">' + fb +
           '<h3 style="font-weight:900; font-size:1.05rem; margin-bottom:.35rem;">' + p.title_fa + '</h3>' +
           '<div class="plan-price usdt-only">' + disc + money(p.base_price_usdt, 'usdt') + '<br><small>' + toman + '</small></div>' +
+          '<div class="myket-only" style="font-weight:900; color:var(--brand-indigo); margin:.45rem 0;"><span class="mk-price" data-sku="ibo_plan_' + p.code + '">' + toman + '</span></div>' +
           '<ul class="plan-features">' +
             '<li>دسترسی کامل به سیگنال‌های زنده و هشدارها</li>' +
             '<li>مدت ' + p.duration_days + ' روز اعتبار کامل سرویس</li>' +
             '<li class="usdt-only">افزونه ربات تریدر اختصاصی: ' + money(p.bot_addon_price_usdt, 'usdt') + '</li>' +
+            '<li class="myket-only">امکان فعال‌سازی افزونه ربات معامله‌گر مایکت</li>' +
           '</ul>' +
           '<button class="btn btn-emerald" style="width:100%; justify-content:center; cursor:pointer;" onclick="openBuyPopup && openBuyPopup(\'' + p.code + '\', false)">انتخاب و پرداخت</button>' +
         '</div>';

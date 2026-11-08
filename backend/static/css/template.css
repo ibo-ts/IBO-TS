@@ -1893,6 +1893,12 @@ body {
 
 }
 
+/* Myket APK build: strictly isolate payment UI (store policy compliant) */
+.ibots-myket .myket-hide { display: none !important; }
+.myket-only { display: none; }
+.ibots-myket .myket-only { display: block; }
+.ibots-myket .usdt-only { display: none !important; }
+
 [data-theme="dark"] #iboBuyModal #pumUsdt {
 
   color: #FFFFFF !important;

@@ -1403,17 +1403,38 @@ async def test_level2_hard_myket_api_network_failure_fallback():
 
 
 def test_level2_hard_myket_apk_vs_web_dom_isolation():
-    """Level 2 Hard: purchase.js must strictly isolate APK mode (Myket only) and Web mode (Crypto + Myket)."""
+    """Level 2 Hard: purchase.js and template.js must strictly isolate APK mode (Myket only) and Web mode (Crypto + Myket)."""
     from pathlib import Path
     repo_root = Path(__file__).resolve().parent.parent.parent
     purchase_js = repo_root / "backend" / "static" / "js" / "purchase.js"
+    template_js = repo_root / "backend" / "static" / "js" / "template.js"
+    pricing_html = repo_root / "backend" / "static" / "pricing.html"
     assert purchase_js.is_file()
-    content = purchase_js.read_text(encoding="utf-8")
+    assert template_js.is_file()
+    assert pricing_html.is_file()
 
-    assert "IN_MYKET_APP" in content
-    assert "startMyketWebDirectFlow" in content
-    assert "data-m=\"crypto\"" in content
-    assert "data-m=\"myket\"" in content
+    purchase_content = purchase_js.read_text(encoding="utf-8")
+    template_content = template_js.read_text(encoding="utf-8")
+    pricing_content = pricing_html.read_text(encoding="utf-8")
+
+    # 1. Dynamic environment detection
+    assert "isMyketApp" in purchase_content
+    assert "IBO-TS-App" in purchase_content
+    assert "startMyketPurchase" in purchase_content
+    assert "IN_MYKET_APP" in purchase_content
+
+    # 2. Web mode has both Direct Myket Web IAP and Crypto
+    assert "startMyketWebDirectFlow" in purchase_content
+    assert 'data-m="crypto"' in purchase_content
+    assert 'data-m="myket"' in purchase_content
+
+    # 3. APK mode isolation in template.js and pricing.html
+    assert "ibots-apk" in template_content
+    assert "ibots-myket" in template_content
+    assert "syncApkAndMarketFlags" in template_content
+    assert "myket-only" in pricing_content
+    assert "usdt-only" in pricing_content
+    assert "myket-hide" in pricing_content
 
 
 

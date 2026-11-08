@@ -16,16 +16,25 @@
   const V = '20261031k';
   const opts = Object.assign({ header: true, footer: true, dock: true }, window.__IBO_TPL || {});
 
-  // APK build flag (WebView UA "IBO-TS-App/…" or window.IboApp or ?apk=1)
-  const isApkMode = /IBO-TS-App/i.test(navigator.userAgent || '') || Boolean(window.IboApp) || /[?&]apk=1/i.test(location.search);
-  document.documentElement.classList.toggle('ibots-apk', isApkMode);
-
-  // Myket build: apply myket-hide/myket-only rules on EVERY page (not only index/pricing)
-  try {
-    if (window.IboApp && IboApp.getMarket && IboApp.getMarket() === 'myket') {
-      document.documentElement.classList.add('ibots-myket');
-    }
-  } catch (e) {}
+  // APK & Market detection (WebView UA "IBO-TS-App/…", window.IboApp, or ?apk=1 / ?market=myket)
+  function syncApkAndMarketFlags() {
+    try {
+      const isApk = /IBO-TS-App/i.test(navigator.userAgent || '') ||
+                    Boolean(window.IboApp) ||
+                    /[?&](apk=1|market=myket)/i.test(location.search || '');
+      if (isApk) {
+        document.documentElement.classList.add('ibots-apk', 'ibots-myket');
+      }
+      if (window.IboApp && typeof window.IboApp.getMarket === 'function' && window.IboApp.getMarket() === 'myket') {
+        document.documentElement.classList.add('ibots-myket');
+      }
+    } catch (e) {}
+  }
+  syncApkAndMarketFlags();
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', syncApkAndMarketFlags);
+  }
+  window.addEventListener('load', syncApkAndMarketFlags);
 
   function path() {
     let p = (location.pathname || '/').replace(/\.html$/, '');
