@@ -15,13 +15,20 @@
 
 
     <script>
-
-
-
+(function(){
+  try {
+    var ua = navigator.userAgent || '';
+    var isApk = /IBO-TS-App/i.test(ua) || 
+                Boolean(window.IboApp) || 
+                /[?&](apk=1|market=myket)/i.test(location.search || '') || 
+                document.cookie.indexOf('ibots_apk=1') !== -1 ||
+                document.documentElement.classList.contains('ibots-apk');
+    if (isApk) {
+      location.replace('/performance');
+    }
+  } catch(e) {}
+}());
 (function(){try{var s=localStorage.getItem('ibo-theme');var t=s||'light';document.documentElement.setAttribute('data-theme',t);document.documentElement.style.backgroundColor=(t==='dark'?'#0B0E14':'#FFFFFF');document.documentElement.style.colorScheme=t;}catch(e){}}());
-
-
-
 </script>
 
 
