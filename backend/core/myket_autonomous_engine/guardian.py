@@ -41,6 +41,7 @@ try:
     from tools.code_auditor import MyketCodeAuditor
     from tools.code_remediator import MyketCodeRemediator
     from tools.web_scraper import MyketScraper
+    from tools.ticket_manager import ticket_manager
     from config import get_mcp_state, save_mcp_state
 except Exception as exc:
     logger.warning(f"Myket MCP tools import warning: {exc}")
@@ -48,6 +49,7 @@ except Exception as exc:
     MyketCodeAuditor = None
     MyketCodeRemediator = None
     MyketScraper = None
+    ticket_manager = None
     get_mcp_state = lambda: {}
     save_mcp_state = lambda s: None
 
@@ -59,6 +61,7 @@ class MyketAutonomousGuardian:
         self.scraper = MyketScraper() if MyketScraper else None
         self.auditor = MyketCodeAuditor() if MyketCodeAuditor else None
         self.remediator = MyketCodeRemediator() if MyketCodeRemediator else None
+        self.ticket_manager = ticket_manager
 
     def get_tehran_now_str(self) -> str:
         return datetime.now(TEHRAN_TZ).strftime("%Y-%m-%d %H:%M:%S")
