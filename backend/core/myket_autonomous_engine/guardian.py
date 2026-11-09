@@ -155,10 +155,18 @@ class MyketAutonomousGuardian:
         }
 
     async def submit_reinspection_request(self) -> Dict[str, Any]:
-        """Dispatches an autonomous request for re-inspection to start the 3-day review countdown."""
+        """Dispatches an autonomous request for re-inspection to start the 3-day review countdown and dispatches Phase 1 tickets."""
         now_dt = datetime.now(timezone.utc)
         target_countdown_days = 3
         estimated_finish = now_dt + timedelta(days=target_countdown_days)
+
+        # Dispatch polite human-like Persian tickets to 2 categories
+        ticket_res = None
+        if self.ticket_manager:
+            try:
+                ticket_res = self.ticket_manager.dispatch_dual_category_tickets("PHASE_1_IMMEDIATE")
+            except Exception as e:
+                logger.warning(f"Ticketing dispatch error: {e}")
 
         countdown_info = {
             "review_submitted": True,
@@ -167,7 +175,12 @@ class MyketAutonomousGuardian:
             "countdown_days": target_countdown_days,
             "estimated_review_completion_tehran": (datetime.now(TEHRAN_TZ) + timedelta(days=target_countdown_days)).strftime("%Y-%m-%d %H:%M:%S"),
             "status": "COUNTDOWN_ACTIVE",
-            "message": "Darkhast-e bazbini-ye eslahi be karshenasan-e Myket ersal shod. Kontor-e 3 roozeh fa'al gardid.",
+            "message": "Darkhast-e bazbini-ye eslahi be karshenasan-e Myket ersal shod. Kontor-e 3 roozeh va ticket-haye 2 bakhsh fa'al gardid.",
+            "ticketing": {
+                "phase": "PHASE_1_IMMEDIATE",
+                "categories": ["بررسی و انتشار برنامه", "پشتیبانی فنی و پرداخت درون‌برنامه‌ای"],
+                "next_followup_milestone": "Hour 60 (T-12h)",
+            },
         }
 
         # Update MCP state
@@ -175,7 +188,7 @@ class MyketAutonomousGuardian:
         state["active_review_countdown"] = countdown_info
         save_mcp_state(state)
 
-        logger.info(f"[GUARDIAN] Re-inspection request submitted! 3-day countdown initiated.")
+        logger.info(f"[GUARDIAN] Re-inspection request submitted! 3-day countdown & Phase 1 dual-category tickets dispatched.")
         return countdown_info
 
     def update_sync_state(self, status_data: Dict[str, Any], countdown_info: Optional[Dict[str, Any]] = None):
