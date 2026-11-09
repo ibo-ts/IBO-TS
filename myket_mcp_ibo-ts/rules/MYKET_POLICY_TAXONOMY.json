@@ -1,0 +1,116 @@
+{
+  "platform": "Myket Developer Platform",
+  "target_package": "com.ibots.trading",
+  "version": "2.3.11",
+  "last_updated_tehran": "2026-11-09 09:31:28",
+  "categories": [
+    {
+      "category": "TECHNICAL_STANDARDS",
+      "title": "Aeen-nameh-ye Fanni va Sakhtar-e Android",
+      "rules": [
+        {
+          "id": "TECH_01",
+          "name": "TargetSDK 34+",
+          "severity": "BLOCKER",
+          "requirement": "Target SDK bayad 34 ya balatar bashad."
+        },
+        {
+          "id": "TECH_02",
+          "name": "MinSDK 24+",
+          "severity": "HIGH",
+          "requirement": "Poshtibani az Android 7.0 be bala baraye amniat-e crypto."
+        },
+        {
+          "id": "TECH_03",
+          "name": "Queries Element",
+          "severity": "BLOCKER",
+          "requirement": "E'lam-e package ir.mservices.market dar tag-e queries baraye Android 11+."
+        },
+        {
+          "id": "TECH_04",
+          "name": "Cleartext Disabled",
+          "severity": "CRITICAL",
+          "requirement": "usesCleartextTraffic=false baraye jelogiri az trafik-e HTTP na-amn."
+        }
+      ]
+    },
+    {
+      "category": "IN_APP_BILLING",
+      "title": "Ghavanin-e Pardakht-e Daron-Barnameh-i",
+      "rules": [
+        {
+          "id": "IAP_01",
+          "name": "Enhesar-e Dargah-e Myket",
+          "severity": "BLOCKER",
+          "requirement": "Foroosh-e eshterak-ha va khadamat-e digital faghat az tarigh-e AIDL Myket."
+        },
+        {
+          "id": "IAP_02",
+          "name": "Server Verification",
+          "severity": "CRITICAL",
+          "requirement": "Etebarsanji-ye token dar samaneh-ye server-to-server developer.myket.ir."
+        },
+        {
+          "id": "IAP_03",
+          "name": "RSA 1024-bit Signature",
+          "severity": "CRITICAL",
+          "requirement": "Tazrigh va barresi-ye emzaye SHA1withRSA ba kelid-e rasmi-ye Myket."
+        },
+        {
+          "id": "IAP_04",
+          "name": "Token Consume",
+          "severity": "HIGH",
+          "requirement": "Masraf-e token pas az fa'alsazi-ye plan baraye emkan-e kharid-e mojadad."
+        }
+      ]
+    },
+    {
+      "category": "LEGAL_FINANCIAL",
+      "title": "Zavabet-e Hoghoghi va Salb-e Mas'ooliat-e Maali",
+      "rules": [
+        {
+          "id": "FIN_01",
+          "name": "Hoshdar-e Risk dar Zaban-e Farsi",
+          "severity": "BLOCKER",
+          "requirement": "Vojood-e matn-e rasmi-ye salb-e mas'ooliat dar values-fa/strings.xml."
+        },
+        {
+          "id": "FIN_02",
+          "name": "Mamnoo'iat-e Sood-e Tazmini",
+          "severity": "BLOCKER",
+          "requirement": "Adam-e estefadeh az sho'ar-haye sodo-tazmini ya bedoon-e risk."
+        },
+        {
+          "id": "FIN_03",
+          "name": "Shaffafiat-e Gheymat",
+          "severity": "HIGH",
+          "requirement": "Namayesh-e daqiq-e hazineh-ye eshterak va moddat-e zamani ghabl az pardakht."
+        }
+      ]
+    },
+    {
+      "category": "SECURITY_PLAY_PROTECT",
+      "title": "Standard-haye Amniati va Seper-e Emeni (Play Protect)",
+      "rules": [
+        {
+          "id": "SEC_01",
+          "name": "Zero Dangerous Permissions",
+          "severity": "BLOCKER",
+          "requirement": "Hazf-e kamel-e dastresi-haye SMS, Contacts, Camera, va Location."
+        },
+        {
+          "id": "SEC_02",
+          "name": "ProGuard & Code Obfuscation",
+          "severity": "HIGH",
+          "requirement": "Fa'alsazi-ye minifyEnabled va shrinkResources dar build.gradle."
+        },
+        {
+          "id": "SEC_03",
+          "name": "V1/V2/V3 Multi-Signing",
+          "severity": "HIGH",
+          "requirement": "Emza ba har se schema baraye sazbegari-ye kamel ba dastgah-haye ghadimi va jadid."
+        }
+      ]
+    }
+  ]
+}

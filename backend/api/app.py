@@ -31,7 +31,7 @@ from api.routes import (
     trade_otc, bot_connector, vault, central, websocket_stream,
     auth_routes, trading_settings, subscription_routes,
     signals_routes, support_routes, admin_routes, push_routes,
-    market_routes, telegram_routes, ai_explainer
+    market_routes, telegram_routes, ai_explainer, admin_logs_routes
 )
 
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -95,6 +95,13 @@ async def lifespan(app: FastAPI):
         codespace_controller.start_keepalive_watchdog()
     except Exception as cs_err:
         print(f"[codespace watchdog error] {cs_err}", flush=True)
+
+    # Initialize Autonomous Myket Planner, Auto-Deploy & Continuous Monitoring Engine
+    try:
+        from core.myket_autonomous_engine.daemon import myket_daemon
+        myket_daemon.start_in_background()
+    except Exception as myket_err:
+        print(f"[myket autonomous daemon error] {myket_err}", flush=True)
 
     try:
         yield
@@ -172,6 +179,7 @@ app.include_router(websocket_stream.router)
 app.include_router(bot_connector.router)
 app.include_router(telegram_routes.router)
 app.include_router(ai_explainer.router)
+app.include_router(admin_logs_routes.router)
 
 
 @app.exception_handler(ExchangeError)
@@ -266,6 +274,7 @@ _STATIC_PAGES = {
     "/ai": "ai.html",
     "/dashboard": "dashboard.html",
     "/profile": "profile.html",
+    "/adminlogs": "adminlogs.html",
 }
 
 

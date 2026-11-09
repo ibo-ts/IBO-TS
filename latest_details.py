@@ -6,7 +6,7 @@
 Zaban: Finglish
 Timezone: +03:30 (Tehran Time)
 In file be tore dasti har vaght run beshe, akharin vaz'iat-e Myket, Codespace,
-Keepalive, va ta 3 adit-e akhir (Last 3 Edits) ro be surate console.table rangin neshun mide.
+Keepalive, va ta 50 adit-e akhir (Last 50 Edits) ro be surate console.table rangin neshun mide.
 ========================================================================================
 """
 
@@ -56,7 +56,7 @@ def utc_to_tehran_str(utc_iso: str) -> str:
         return dt.strftime("%Y-%m-%d %H:%M:%S")
 
 
-def get_git_recent_commits(limit: int = 3) -> list:
+def get_git_recent_commits(limit: int = 50) -> list:
     """Fetches last N git commits with details."""
     try:
         cmd = ["git", "log", f"-n{limit}", "--pretty=format:%H|%an|%ad|%s", "--date=iso-strict"]
@@ -223,14 +223,14 @@ def main():
     print(f"  • {C_BOLD}Bakhshnameh Listener:{C_RESET}       {C_GREEN}LISTENING (.codespace_runtime/directives/){C_RESET}")
     print(f"  • {C_BOLD}Akharin Heartbeat:{C_RESET}          {C_YELLOW}{utc_to_tehran_str(sync_data.get('last_heartbeat', ''))}{C_RESET}\n")
 
-    # 3. Last 3 Edits (Ta 3 Adite Akhir) Console Table
-    print_section_header("3. TA 3 ADIT-E AKHIR DAR PROZHEH (LAST 3 EDITIONS / REVISIONS)")
+    # 3. Last 50 Edits (Ta 50 Adite Akhir) Console Table
+    print_section_header("3. TA 50 ADIT-E AKHIR DAR PROZHEH (LAST 50 EDITIONS / REVISIONS)")
 
-    # Gather edits from sync_data or git
-    edits = sync_data.get("recent_edits", [])
-    if not edits:
-        # Fallback to git recent commits
-        git_commits = get_git_recent_commits(3)
+    # Gather edits from sync_data
+    edits = list(sync_data.get("recent_edits", []))
+    if len(edits) < 50:
+        needed = 50 - len(edits)
+        git_commits = get_git_recent_commits(needed)
         for gc in git_commits:
             edits.append({
                 "timestamp": gc["date"],
@@ -240,7 +240,7 @@ def main():
             })
 
     table_rows = []
-    for idx, edit in enumerate(edits[:3], 1):
+    for idx, edit in enumerate(edits[:50], 1):
         ts = edit.get("timestamp", "")
         # Format if ISO
         if "T" in ts:
@@ -248,7 +248,7 @@ def main():
         table_rows.append([
             f"#{idx:02d}",
             ts,
-            edit.get("module", "Core"),
+            edit.get("module", "Core")[:22],
             edit.get("summary", "No details")[:55],
             f"[{edit.get('status', 'OK')}]",
         ])

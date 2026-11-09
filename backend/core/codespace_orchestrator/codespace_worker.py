@@ -118,7 +118,7 @@ def main_worker_loop():
                     "summary": f"Ejraye Bakhshnameh: {', '.join(report.get('actions_taken', []))[:60]}...",
                     "status": "SUCCESS",
                 })
-                current["recent_edits"] = recent[:10]
+                current["recent_edits"] = recent[:50]
                 SYNC_FILE.write_text(json.dumps(current, indent=2, ensure_ascii=False), encoding="utf-8")
 
                 # Remove handled directive

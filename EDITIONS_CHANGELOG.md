@@ -1,0 +1,31 @@
+
+## Edition v2.3.10 (2026-11-09 09:31:28 +03:30 IRST)
+- **Status:** APPROVED & DEPLOYED
+- **Module:** AutonomousEngine
+- **Taghirat (FA):** Fa'alsazi-ye Autonomous Planner & Continuous Deploy Engine dar Backend
+- **Summary (EN):** Autonomous Myket Planner initialized with full-access auto-edit & deployment capabilities.
+- **TargetSDK:** 34 | MinSDK: 24 | In-App Billing: Verified
+
+
+## Edition v2.3.10 (2026-11-09 09:30:49 +03:30 IRST)
+- **Status:** APPROVED & DEPLOYED
+- **Module:** AutonomousEngine
+- **Taghirat (FA):** Fa'alsazi-ye Autonomous Planner & Continuous Deploy Engine dar Backend
+- **Summary (EN):** Autonomous Myket Planner initialized with full-access auto-edit & deployment capabilities.
+- **TargetSDK:** 34 | MinSDK: 24 | In-App Billing: Verified
+
+
+# IBO-TS EDITIONS & REVISIONS CHANGELOG (MYKET STORE)
+========================================================================================
+
+## Edition v2.3.11 (2026-11-09 09:16:30 +03:30 IRST)
+- **Status:** APPROVED & DEPLOY READY
+- **Compliance Score:** 100 / 100
+- **Module:** AutonomousEngine / Myket
+- **Taghirat (FA):** Fa'alsazi-ye Autonomous Planner, Auto-Deploy & Continuous Monitoring Engine dar Backend
+- **Summary (EN):** Autonomous Myket Planner initialized with full-access auto-edit, RSA public key verification, and deployment capabilities.
+- **Components:** AndroidManifest.xml, build.gradle, MyketBilling.java, values-fa/strings.xml, latest_details.py
+
+## Edition v2.3.10 (2026-11-08 13:21:42 +03:30 IRST)
+- **Status:** BASELINE DEPLOYED
+- **Summary:** Add Smart AI Analyzer, multi-timeframe confluence engine, and initial Android wrapper.
