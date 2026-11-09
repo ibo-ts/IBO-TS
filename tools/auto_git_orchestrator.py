@@ -55,6 +55,8 @@ IGNORE_PATTERNS = [
     r"codespace_sync\.json",
     r"ai_keys_status\.json",
     r"\.mcp_state\.json",
+    r"\.codespace_runtime[/\\]",
+    r"scratch[/\\]",
 ]
 
 
