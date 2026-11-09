@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">IBO-TS Trading</string>
-    <string name="app_description">سامانه سیگنال‌های معاملاتی IBO-TS</string>
+    <string name="app_description">IBO-TS Smart Trading &amp; Analytics Platform</string>
+    <string name="financial_risk_disclaimer">Trading in financial and crypto markets carries risk. This system is an analytical tool and does not guarantee profits. Investment responsibility rests with the user.</string>
 </resources>
