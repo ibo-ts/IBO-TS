@@ -12,3 +12,4 @@ def print_tickets_route():
 
 if __name__ == "__main__":
     print_tickets_route()
+

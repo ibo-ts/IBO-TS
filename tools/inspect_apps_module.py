@@ -17,3 +17,4 @@ def inspect_apps_module():
 
 if __name__ == "__main__":
     inspect_apps_module()
+

@@ -18,3 +18,4 @@ def scan_auth_details():
 
 if __name__ == "__main__":
     scan_auth_details()
+

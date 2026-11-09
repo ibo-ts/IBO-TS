@@ -23,3 +23,4 @@ def inspect_auth_module():
 
 if __name__ == "__main__":
     inspect_auth_module()
+

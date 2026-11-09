@@ -15,3 +15,4 @@ def scan_apps_code():
 
 if __name__ == "__main__":
     scan_apps_code()
+
