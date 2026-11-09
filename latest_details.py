@@ -24,6 +24,8 @@ BASE_DIR = Path(__file__).resolve().parent
 SYNC_FILE = BASE_DIR / "codespace_sync.json"
 MCP_STATE_FILE = BASE_DIR / "myket_mcp_ibo-ts" / ".mcp_state.json"
 VAULT_FILE = BASE_DIR / "myket_mcp_ibo-ts" / ".ai_key.vault"
+AI_KEYS_FILE = BASE_DIR / "ai_keys_status.json"
+KILO_CONFIG_FILE = BASE_DIR / ".kilo" / "config.json"
 
 # ANSI Color Codes
 C_RESET = "\033[0m"
@@ -100,6 +102,26 @@ def load_mcp_data() -> dict:
     return {}
 
 
+def load_ai_keys_data() -> dict:
+    """Loads AI keys health status."""
+    if AI_KEYS_FILE.exists():
+        try:
+            return json.loads(AI_KEYS_FILE.read_text(encoding="utf-8"))
+        except Exception:
+            pass
+    return {}
+
+
+def load_kilo_config() -> dict:
+    """Loads Kilo config."""
+    if KILO_CONFIG_FILE.exists():
+        try:
+            return json.loads(KILO_CONFIG_FILE.read_text(encoding="utf-8"))
+        except Exception:
+            pass
+    return {}
+
+
 def print_banner(now_tehran_str: str):
     print(f"\n{C_CYAN}{C_BOLD}╔" + "═" * 86 + "╗")
     print(f"║ {C_WHITE}{C_BOLD}IBO-TS MASTER SYSTEM — LATEST DETAILS & EDITIONS DASHBOARD{C_CYAN}{C_BOLD}             ║")
@@ -161,6 +183,16 @@ def render_table(rows: list, headers: list):
 
 
 def main():
+    if "--test" in sys.argv or "--test-keys" in sys.argv or "-t" in sys.argv:
+        print(f"\n{C_YELLOW}[DIAGNOSTICS] Dar hal-e test-e zendeh-ye tamami-ye API Key-ha... Lotfan sabr konid...{C_RESET}")
+        try:
+            import asyncio
+            from backend.core.ai_switcher.health_tester import health_tester
+            asyncio.run(health_tester.test_all_keys())
+            print(f"{C_GREEN}[+] Test takmil shod! Natayej zakhireh gardid.{C_RESET}\n")
+        except Exception as e:
+            print(f"{C_RED}[-] Khata dar test: {e}{C_RESET}\n")
+
     now_tehran_dt = datetime.now(TEHRAN_TZ)
     now_tehran_str = now_tehran_dt.strftime("%Y-%m-%d %H:%M:%S")
 
@@ -223,6 +255,83 @@ def main():
 
     headers = ["Rad", "Tarikh & Zaman (+03:30)", "Bakhsh / Module", "Sharh-e Taghirat / Virayesh (Details)", "Vazi'at"]
     render_table(table_rows, headers)
+    print()
+
+    # 4. AI Providers & Key Health Matrix (Kilo Auto-Switcher)
+    print_section_header("4. AI PROVIDERS & KEY HEALTH MATRIX (KILO AUTO-SWITCHER)")
+    ai_data = load_ai_keys_data()
+    providers = ai_data.get("providers", {})
+
+    ai_table_rows = []
+    p_idx = 1
+    for p_name, p_keys in providers.items():
+        total = len(p_keys)
+        active = sum(1 for k in p_keys if k.get("status") == "ACTIVE")
+        rl = sum(1 for k in p_keys if k.get("status") == "RATE_LIMITED")
+        burned = sum(1 for k in p_keys if k.get("status") == "BURNED")
+
+        if burned > 0 and active == 0:
+            status_str = "[SOKHTEH - JAYGOZIN LAZEM]"
+        elif active > 0:
+            status_str = f"[FA'AL ({active}/{total})]"
+        else:
+            status_str = "[OFFLINE]"
+
+        ai_table_rows.append([
+            f"#{p_idx:02d}",
+            p_name.upper(),
+            str(total),
+            str(active),
+            str(rl),
+            str(burned),
+            status_str,
+        ])
+        p_idx += 1
+
+    # Add Kilo Native
+    ai_table_rows.append([
+        f"#{p_idx:02d}",
+        "KILO NATIVE FREE",
+        "Built-in",
+        "ALL",
+        "0",
+        "0",
+        "[ALWAYS ACTIVE]",
+    ])
+
+    ai_headers = ["Rad", "Provider", "Kol-e Kelid-ha", "Fa'al (Active)", "Rate-Limited (Sabr)", "Sokhteh (Burned)", "Vazi'at"]
+    render_table(ai_table_rows, ai_headers)
+    print()
+
+    # 5. Burned Keys Alert Section
+    burned_alerts = ai_data.get("burned_keys_alert", [])
+    if burned_alerts:
+        print_section_header(f"{C_RED}5. HOSHDAR: KELIDHAYE SOKHTEH (BURNED KEYS - NIAZ BE JAYGOZIN){C_RESET}")
+        print(f"  {C_YELLOW}{C_BOLD}[!] Tavajjoh:{C_RESET} In kelid-ha dar test amalkard error da'emi (402 No Credits ya 401) dadeh-and va bayad ba kelid jadid jaygozin shavand:\n")
+
+        b_rows = []
+        for b_idx, b in enumerate(burned_alerts, 1):
+            b_rows.append([
+                f"#{b_idx:02d}",
+                b.get("provider", "").upper(),
+                b.get("key_masked", ""),
+                b.get("burn_reason", "")[:50],
+                "[JAYGOZIN KONID]",
+            ])
+        b_headers = ["Rad", "Provider", "Kelid (Masked)", "Ellat-e Sukhtan (Reason)", "Eghdam (Action)"]
+        render_table(b_rows, b_headers)
+        print()
+
+    # 6. Active Model & Auto-Switching Engine
+    kilo_cfg = load_kilo_config()
+    print_section_header("6. KILO CURRENT ACTIVE ENGINE & FREE AUTO-SWITCHING")
+    act_prov = kilo_cfg.get("active_provider", "gemini")
+    act_mod = kilo_cfg.get("active_model", "gemini-flash-lite-latest")
+
+    print(f"  • {C_BOLD}Active Provider:{C_RESET}          {C_GREEN}{act_prov.upper()}{C_RESET}")
+    print(f"  • {C_BOLD}Selected Free Model:{C_RESET}      {C_GREEN}{act_mod}{C_RESET}")
+    print(f"  • {C_BOLD}Auto-Switching Strategy:{C_RESET}  {C_CYAN}Dynamic Failover (Rate Limit 429 -> Auto-Wait & Switch; Error -> Next Key){C_RESET}")
+    print(f"  • {C_BOLD}Fallback Hierarchy:{C_RESET}       {C_WHITE}Gemini Flash Lite ➔ OpenRouter Nemotron ➔ Cohere Code ➔ Kilo Free Tier{C_RESET}")
 
     # Footer
     print(f"\n{C_DIM}* Baraye ejraye mojadad har vaght niaz dashtid: {C_BOLD}{C_WHITE}python latest_details.py{C_RESET}\n")
