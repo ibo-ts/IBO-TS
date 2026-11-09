@@ -1,5 +1,7 @@
+import os
 import re
 import json
+import hashlib
 import logging
 import httpx
 from typing import Dict, Any, List, Optional
