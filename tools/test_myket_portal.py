@@ -1,19 +1,17 @@
 import httpx
 import re
 
-def inspect_portal():
-    with httpx.Client(timeout=15.0, follow_redirects=True) as client:
-        r = client.get("https://developer.myket.ir/")
-        print("Final URL:", r.url)
-        print("Status:", r.status_code)
+def inspect_angular():
+    with httpx.Client(timeout=25.0) as client:
+        r = client.get("https://developer.myket.ir/main-TWENOEBD.js")
+        print("Script size:", len(r.text))
         
-        # Look for script URLs
-        scripts = re.findall(r'<script[^>]+src=["\']([^"\']+)["\']', r.text)
-        print("Scripts:", scripts[:5])
-        
-        # Check login or auth keywords
-        keywords = re.findall(r'(\b[\w\/\-\.]*(?:auth|login|signin|token|account|user)[\w\/\-\.]*\b)', r.text, re.IGNORECASE)
-        print("Auth keywords in index:", set(keywords[:10]))
+        # Find API routes
+        routes = set(re.findall(r'["\'`](/api/[^"\'`\s\?]+)', r.text))
+        print(f"Total API endpoints: {len(routes)}")
+        for ep in sorted(routes):
+            if any(k in ep.lower() for k in ["auth", "login", "notif", "ticket", "user", "bundle", "review", "bell"]):
+                print("  ", ep)
 
 if __name__ == "__main__":
-    inspect_portal()
+    inspect_angular()
