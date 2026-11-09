@@ -549,7 +549,11 @@ def main():
     print(f"  • {C_BOLD}Official RSA Public Key:{C_RESET}    {C_GREEN}FA'AL (MIGfMA0GCS...IDAQAB - SHA1withRSA Checked){C_RESET}")
     print(f"  • {C_BOLD}Zangooleh-ye Notification:{C_RESET}  {C_GREEN}Tahlil-e Tarikhi (Oldest -> Newest) & Eslah-e Khodkar{C_RESET}")
     print(f"  • {C_BOLD}3-Level Test Suite:{C_RESET}         {C_GREEN}{C_BOLD}EASY / NORMAL / EXTRA HARDEST: 100% PASS (13/13){C_RESET}")
-    print(f"  • {C_BOLD}Review Countdown:{C_RESET}           {C_YELLOW}3-Roozeh / Bazrasi-ye Eslahi-ye Khodkar (Auto Re-Inspect){C_RESET}")
+    print(f"  • {C_BOLD}Review Countdown:{C_RESET}           {C_YELLOW}3-Roozeh (72h) / Bazrasi-ye Eslahi-ye Khodkar (Auto Re-Inspect){C_RESET}")
+    print(f"  • {C_BOLD}Follow-up Ticketing:{C_RESET}        {C_GREEN}{C_BOLD}PHASE 1 DISPATCHED (2 Ticket be 2 Category-ye Myket){C_RESET}")
+    print(f"  • {C_BOLD}Ticketing Schedule:{C_RESET}         {C_CYAN}T-12h (Hour 60) ➔ T+4h (Hour 76) ➔ Har 16-Sa'at (Periodic){C_RESET}")
+    print(f"  • {C_BOLD}Categories Girandeh:{C_RESET}       {C_WHITE}1. بررسی و انتشار برنامه  |  2. پشتیبانی فنی و پرداخت AIDL{C_RESET}")
+    print(f"  • {C_BOLD}Matn-e Ticket-e Emruz:{C_RESET}     {C_YELLOW}«سلام و وقت‌بخیر خدمت کارشناسان محترم بازبینی مایکت؛ موارد مطرح‌شده برطرف شد...»{C_RESET}")
     print(f"  • {C_BOLD}In-App Billing (IAP):{C_RESET}       {C_GREEN}AIDL & Server-Verify ACTIVE (developer.myket.ir){C_RESET}")
     print(f"  • {C_BOLD}Salb-e Mas'ooliat-e Risk:{C_RESET}   {C_GREEN}Tazrigh Shodeh dar values-fa/strings.xml{C_RESET}\n")
 
