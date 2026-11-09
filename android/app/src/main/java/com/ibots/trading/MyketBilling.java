@@ -143,7 +143,7 @@ public class MyketBilling {
             ready = false;
             // Myket market process was killed; rebind so the next purchase
             // attempt doesn't hang on a dead binder.
-            mainHandler.postDelayed(this::connect, 1500);
+            mainHandler.postDelayed(MyketBilling.this::connect, 1500);
         }
     };
 
