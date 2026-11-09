@@ -47,3 +47,4 @@ if __name__ == "__main__":
     update_bundle_notes()
     print("\nStep 2: Committing release bundle to Myket for review...")
     commit_bundle()
+

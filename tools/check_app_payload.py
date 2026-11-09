@@ -14,3 +14,4 @@ data = r.json()
 print("Keys in app data:", list(data.keys()))
 for t in data.get('translationInfos', []):
     print("Lang:", t.get('language'), "| Title:", t.get('title'))
+
