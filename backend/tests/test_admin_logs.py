@@ -74,3 +74,4 @@ async def test_admin_logs_auth_success_and_live_fetch():
         assert rerun_res.status_code == 200
         rerun_data = rerun_res.json()
         assert rerun_data["status"] == "RUNNING"
+

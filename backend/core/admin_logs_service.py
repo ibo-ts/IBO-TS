@@ -140,3 +140,4 @@ def execute_latest_details(force: bool = False) -> Dict[str, Any]:
     _CACHE["timestamp"] = now
     _CACHE["data"] = result
     return result
+
