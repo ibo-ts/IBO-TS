@@ -33,6 +33,9 @@ logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(me
 logger = logging.getLogger("AutoGitOrchestrator")
 
 BASE_DIR = Path(__file__).resolve().parent.parent
+if str(BASE_DIR) not in sys.path:
+    sys.path.insert(0, str(BASE_DIR))
+
 SYNC_FILE = BASE_DIR / "backend" / "codespace_sync.json"
 ROOT_SYNC_FILE = BASE_DIR / "codespace_sync.json"
 
