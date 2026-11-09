@@ -304,8 +304,19 @@ _STATIC_PAGES = {
 
 def _register_static_pages():
     for path, fname in _STATIC_PAGES.items():
-        def _make(fname=fname):
-            async def handler():
+        def _make(target_path=path, fname=fname):
+            async def handler(request: Request):
+                ua = request.headers.get("user-agent", "")
+                qp = request.query_params
+                cookie_apk = request.cookies.get("ibots_apk") == "1"
+                is_apk = (
+                    "IBO-TS-App" in ua
+                    or qp.get("apk") == "1"
+                    or qp.get("market") == "myket"
+                    or cookie_apk
+                )
+                if is_apk and ("signals" in target_path):
+                    return RedirectResponse("/performance", status_code=302)
                 p = STATIC_DIR / fname
                 if p.exists():
                     return FileResponse(str(p), media_type="text/html; charset=utf-8")
