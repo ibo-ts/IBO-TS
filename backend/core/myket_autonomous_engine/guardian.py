@@ -224,6 +224,11 @@ class MyketAutonomousGuardian:
         # 3. If app is inactive or in review or rejected, ensure countdown and review are active
         if app_status != "ACTIVE":
             countdown_res = await self.submit_reinspection_request()
+            if self.ticket_manager:
+                try:
+                    self.ticket_manager.evaluate_and_run_ticketing_watchdog()
+                except Exception as e:
+                    logger.warning(f"Ticketing watchdog error: {e}")
 
         # 4. Audit compliance score post-fixes
         audit_res = self.auditor.audit_all() if self.auditor else {"compliance_score": 100}
