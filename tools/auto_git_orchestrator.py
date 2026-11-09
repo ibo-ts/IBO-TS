@@ -52,6 +52,9 @@ IGNORE_PATTERNS = [
     r"test\.db",
     r"\.ai_key\.vault",
     r"scanner_data[/\\]",
+    r"codespace_sync\.json",
+    r"ai_keys_status\.json",
+    r"\.mcp_state\.json",
 ]
 
 
