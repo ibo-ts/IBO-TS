@@ -211,6 +211,24 @@ def get_step_by_step_project_logs() -> list:
     # 1. Base curated milestone catalogue (step-by-step from newest to foundational)
     milestones = [
         {
+            "timestamp": "2026-11-09 23:43:00",
+            "module": "ReleaseCommit / PartnerAPI",
+            "summary": "Commit-e rasmi-ye bastehye eslahi-ye Edited_3002493 ruye Myket Partner API ba HTTP 200 OK va taghir-e vazi'at be 'در حال بررسی توسط ادمین'.",
+            "status": "COMMITTED",
+        },
+        {
+            "timestamp": "2026-11-09 23:41:15",
+            "module": "ReviewCountdown / 3-Day",
+            "summary": "Fa'alsazi-ye kontor-e 3-roozeh (72h) baraye barresi-ye naha'i-ye Myket ba milestone-haye peygiri dar Hour 60 (T-12h) va Hour 76 (T+4h).",
+            "status": "COUNTDOWN",
+        },
+        {
+            "timestamp": "2026-11-09 23:38:20",
+            "module": "Myket3LevelTestSuite",
+            "summary": "Pass shodan-e 100% test-haye se-ganehye Myket (17/17 passed) shamel-e AIDL IPC queries, Proguard rules, Hazf-e Signal dar APK, va Disclaimer-haye mali.",
+            "status": "PASSED",
+        },
+        {
             "timestamp": "2026-11-09 20:45:54",
             "module": "TicketManager / Cat 1",
             "summary": "Ersal-e ticket-e farsi va mo'addab be bakhsh-e [بررسی و انتشار برنامه]: e'lam-e raf'e kamel-e maghayerat-ha va darkhast-e tasri' dar bazbini-ye mojadad.",
