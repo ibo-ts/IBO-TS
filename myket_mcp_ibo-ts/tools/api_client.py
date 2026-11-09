@@ -154,6 +154,70 @@ class MyketAPIClient:
         except Exception as e:
             return {"valid": False, "method": "SHA1withRSA", "error": str(e)}
 
+    async def list_release_bundles(
+        self, status: Optional[str] = None, offset: int = 0, limit: int = 10, token: Optional[str] = None
+    ) -> Dict[str, Any]:
+        """Fetch release bundles for the app."""
+        url = f"{self.base_url}/partners/applications/{self.package_name}/release-bundle"
+        params = {"offset": offset, "limit": limit}
+        if status:
+            params["status"] = status
+        async with httpx.AsyncClient(timeout=15.0) as client:
+            try:
+                resp = await client.get(url, headers=self._headers(token), params=params)
+                return {
+                    "status_code": resp.status_code,
+                    "ok": resp.is_success,
+                    "data": resp.json() if resp.is_success else resp.text,
+                }
+            except Exception as e:
+                logger.error(f"Error querying release bundles: {e}")
+                return {"status_code": 500, "ok": False, "error": str(e)}
+
+    async def update_release_bundle(
+        self,
+        title: str,
+        staged_rollout_percent: int = 100,
+        translation_infos: Optional[List[Dict[str, str]]] = None,
+        token: Optional[str] = None,
+    ) -> Dict[str, Any]:
+        """Update metadata/descriptions for the active draft release bundle."""
+        url = f"{self.base_url}/partners/applications/{self.package_name}/release-bundle"
+        payload = {
+            "title": title,
+            "stagedRolloutPercent": staged_rollout_percent,
+            "translationInfos": translation_infos or [],
+        }
+        async with httpx.AsyncClient(timeout=15.0) as client:
+            try:
+                resp = await client.put(url, headers=self._headers(token), json=payload)
+                return {
+                    "status_code": resp.status_code,
+                    "ok": resp.is_success,
+                    "data": resp.json() if resp.is_success else resp.text,
+                }
+            except Exception as e:
+                logger.error(f"Error updating release bundle: {e}")
+                return {"status_code": 500, "ok": False, "error": str(e)}
+
+    async def commit_release_bundle(
+        self, is_manual_publish: bool = False, token: Optional[str] = None
+    ) -> Dict[str, Any]:
+        """Commit the draft release bundle and submit it for Myket review."""
+        url = f"{self.base_url}/partners/applications/{self.package_name}/release-bundle/commit"
+        payload = {"isManualPublish": is_manual_publish}
+        async with httpx.AsyncClient(timeout=20.0) as client:
+            try:
+                resp = await client.post(url, headers=self._headers(token), json=payload)
+                return {
+                    "status_code": resp.status_code,
+                    "ok": resp.is_success,
+                    "data": resp.json() if resp.is_success else resp.text,
+                }
+            except Exception as e:
+                logger.error(f"Error committing release bundle: {e}")
+                return {"status_code": 500, "ok": False, "error": str(e)}
+
     async def get_application_info(self, token: Optional[str] = None) -> Dict[str, Any]:
         """Retrieve application status, version codes, and release state from Myket."""
         url = f"{self.base_url}/partners/applications/{self.package_name}"
