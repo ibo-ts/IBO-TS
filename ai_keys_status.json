@@ -9,9 +9,9 @@
         "status": "ACTIVE",
         "burn_reason": null,
         "rate_limited_until": null,
-        "last_used": "2026-11-09T05:39:53.473716+00:00",
+        "last_used": "2026-11-09T14:56:30.939557+00:00",
         "last_tested": "2026-11-09T05:38:28.741168+00:00",
-        "total_calls": 7,
+        "total_calls": 12,
         "successful_calls": 1
       },
       {
