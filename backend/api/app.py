@@ -103,18 +103,42 @@ async def lifespan(app: FastAPI):
     except Exception as myket_err:
         print(f"[myket autonomous daemon error] {myket_err}", flush=True)
 
+    # Initialize Auto Git Source Control Watcher (Multi-tier AI commit & push)
+    git_watcher_task = None
+    try:
+        import sys as _sys
+        _project_root = BASE_DIR.parent
+        if str(_project_root) not in _sys.path:
+            _sys.path.insert(0, str(_project_root))
+        from tools.auto_git_orchestrator import auto_stage_commit_push
+
+        async def _auto_git_loop():
+            await asyncio.sleep(8)
+            while True:
+                try:
+                    await asyncio.to_thread(auto_stage_commit_push, False, True)
+                except Exception:
+                    pass
+                await asyncio.sleep(3.0)
+
+        git_watcher_task = asyncio.create_task(_auto_git_loop())
+    except Exception as git_err:
+        print(f"[auto git watcher init error] {git_err}", flush=True)
+
     try:
         yield
     finally:
         await scanner_service.stop()
         if ping_task:
             ping_task.cancel()
+        if git_watcher_task:
+            git_watcher_task.cancel()
         tg_task.cancel()
         autotrade_task.cancel()
         # Await the cancellations so no "Task was destroyed but it is pending"
         # noise is emitted at shutdown and in-flight work unwinds cleanly.
         import asyncio as _asyncio
-        pending = [t for t in (ping_task, tg_task, autotrade_task) if t]
+        pending = [t for t in (ping_task, git_watcher_task, tg_task, autotrade_task) if t]
         if pending:
             await _asyncio.gather(*pending, return_exceptions=True)
         await close_rate_limiter()
