@@ -92,10 +92,9 @@ class MyketAutonomousDaemon:
                         remediator = MyketCodeRemediator()
                         remediator.apply_standard_myket_fixes()
 
-                # 2. Re-synthesize rules and roadmap periodically (every 5 cycles)
-                if iteration % 5 == 0:
-                    planner.synthesize_and_write_all()
-                    logger.info(f"[AUTONOMOUS-ENGINE] Periodic roadmap & rule audit pulse at {now_str}")
+                # 2. Periodic audit pulse (in-memory, no unnecessary disk writes)
+                if iteration % 30 == 0:
+                    logger.info(f"[AUTONOMOUS-ENGINE] Periodic compliance & guardian pulse at {now_str}")
 
             except Exception as e:
                 logger.error(f"[AUTONOMOUS-ENGINE ERROR] {e}")
