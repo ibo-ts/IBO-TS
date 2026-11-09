@@ -36,11 +36,23 @@
   }
   window.addEventListener('load', syncApkAndMarketFlags);
 
-  function path() {
-    let p = (location.pathname || '/').replace(/\.html$/, '');
-    if (p.length > 1 && p.endsWith('/')) p = p.slice(0, -1);
-    return p || '/';
+  function isApkMode() {
+    try {
+      return /IBO-TS-App/i.test(navigator.userAgent || '') ||
+             Boolean(window.IboApp) ||
+             /[?&](apk=1|market=myket)/i.test(location.search || '') ||
+             document.documentElement.classList.contains('ibots-apk');
+    } catch (e) {
+      return false;
+    }
   }
+
+  // Auto-redirect if inside APK and on forbidden signals path (Myket store policy)
+  try {
+    if (isApkMode() && (path() === '/signals' || location.pathname.includes('/signals'))) {
+      location.replace('/performance');
+    }
+  } catch (e) {}
 
   function getToken() {
     try { return localStorage.getItem('ibots_token'); } catch (e) { return null; }
