@@ -211,6 +211,18 @@ def get_step_by_step_project_logs() -> list:
     # 1. Base curated milestone catalogue (step-by-step from newest to foundational)
     milestones = [
         {
+            "timestamp": "2026-11-09 20:45:54",
+            "module": "TicketManager / Cat 1",
+            "summary": "Ersal-e ticket-e farsi va mo'addab be bakhsh-e [بررسی و انتشار برنامه]: e'lam-e raf'e kamel-e maghayerat-ha va darkhast-e tasri' dar bazbini-ye mojadad.",
+            "status": "DISPATCHED",
+        },
+        {
+            "timestamp": "2026-11-09 20:45:54",
+            "module": "TicketManager / Cat 2",
+            "summary": "Ersal-e ticket-e dovvom be bakhsh-e [پشتیبانی فنی و پرداخت درون‌برنامه‌ای]: gozaresh-e tazrigh-e AIDL, TargetSDK 34 va salb-e mas'ooliat.",
+            "status": "DISPATCHED",
+        },
+        {
             "timestamp": "2026-11-09 19:35:10",
             "module": "AutonomousGuardian",
             "summary": "Fa'alsazi-ye Autonomous Guardian baraye IBO DashTS (com.ibots.trading): tahlil-e tarikhi-ye e'lanate zangooleh va eslah-e khodkar-e maghayerat-ha.",
