@@ -35,3 +35,4 @@ def inspect_products():
 if __name__ == "__main__":
     inspect_bundles()
     inspect_products()
+
