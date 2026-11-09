@@ -26,22 +26,25 @@ class MyketAutonomousPlanner:
     def __init__(self):
         self.rules_data = self._generate_comprehensive_taxonomy()
 
-    def synthesize_and_write_all(self) -> dict:
-        """Writes rules taxonomy, release plan, and editions changelog to disk."""
+    def synthesize_and_write_all(self, force: bool = False) -> dict:
+        """Writes rules taxonomy, release plan, and editions changelog to disk only when needed."""
         now_tehran = datetime.now(TEHRAN_TZ).strftime("%Y-%m-%d %H:%M:%S")
 
-        # 1. Write structured JSON rules taxonomy
+        # 1. Write structured JSON rules taxonomy only if missing or forced
         RULES_FILE.parent.mkdir(parents=True, exist_ok=True)
-        RULES_FILE.write_text(json.dumps(self.rules_data, indent=2, ensure_ascii=False), encoding="utf-8")
+        if force or not RULES_FILE.exists():
+            RULES_FILE.write_text(json.dumps(self.rules_data, indent=2, ensure_ascii=False), encoding="utf-8")
 
-        # 2. Generate and write comprehensive Markdown Release Plan
-        plan_content = self._generate_markdown_plan(now_tehran)
-        RELEASE_PLAN_FILE.write_text(plan_content, encoding="utf-8")
+        # 2. Write Markdown Release Plan only if missing or forced (prevents infinite commit loops)
+        if force or not RELEASE_PLAN_FILE.exists():
+            plan_content = self._generate_markdown_plan(now_tehran)
+            RELEASE_PLAN_FILE.write_text(plan_content, encoding="utf-8")
 
-        # 3. Ensure editions changelog exists and is up to date
-        self._ensure_editions_changelog(now_tehran)
+        # 3. Ensure editions changelog exists
+        if force or not EDITIONS_FILE.exists():
+            self._ensure_editions_changelog(now_tehran)
 
-        logger.info("[PLANNER] Successfully synthesized Myket rules, release plan, and editions roadmap.")
+        logger.info("[PLANNER] Myket rules, release plan, and editions roadmap state verified.")
         return {
             "status": "SUCCESS",
             "timestamp_tehran": now_tehran,
