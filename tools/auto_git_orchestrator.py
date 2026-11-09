@@ -406,26 +406,28 @@ def auto_stage_commit_push(sign: bool = False, push: bool = True) -> Dict[str, A
 def run_continuous_watcher(debounce_sec: float = 2.5):
     """Watches Source Control continuously and auto-commits whenever changes appear."""
     logger.info(f"Starting Auto Git Source Control Watcher (Debounce: {debounce_sec}s)...")
-    last_state = ""
+    last_file_signature = ""
 
     while True:
         try:
-            status_code, out, _ = run_git_command(["status", "--porcelain"])
-            current_state = out.strip()
+            change_info = detect_git_changes()
+            if change_info["has_changes"]:
+                current_sig = ",".join([f"{f['status']}:{f['path']}" for f in change_info["files"]])
+                if current_sig != last_file_signature:
+                    logger.info(f"Source Control change detected ({len(change_info['files'])} files)! Waiting debounce window...")
+                    time.sleep(debounce_sec)
 
-            if current_state and current_state != last_state:
-                logger.info("Source Control change detected! Waiting debounce window...")
-                time.sleep(debounce_sec)
-
-                # Re-verify after debounce
-                _, out_after, _ = run_git_command(["status", "--porcelain"])
-                if out_after.strip():
-                    logger.info("Executing Auto-Commit & Sync Pipeline...")
-                    result = auto_stage_commit_push(sign=False, push=True)
-                    logger.info(f"Result: {json.dumps(result, ensure_ascii=False)}")
-                    last_state = ""
+                    # Re-verify after debounce
+                    re_check = detect_git_changes()
+                    if re_check["has_changes"]:
+                        logger.info("Executing Auto-Commit & Sync Pipeline...")
+                        result = auto_stage_commit_push(sign=False, push=True)
+                        logger.info(f"Result: {json.dumps(result, ensure_ascii=False)}")
+                        last_file_signature = ""
+                    else:
+                        last_file_signature = ""
             else:
-                last_state = current_state
+                last_file_signature = ""
         except Exception as exc:
             logger.error(f"Watcher loop error: {exc}")
 
