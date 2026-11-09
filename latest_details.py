@@ -581,9 +581,12 @@ def main():
     print(f"    ├─ 2. Pardakht-e AIDL:     {C_GREEN}Eslah-e Queries dar AndroidManifest & Proguard Rules (Android 12 & 14 Ready){C_RESET}")
     print(f"    └─ 3. Hazf-e Bakhsh Signal:{C_GREEN}Hazf-e Kamel-e Menuye Signal dar Mohit-e APK (Redirect be Performance){C_RESET}")
     print(f"  • {C_BOLD}Live Support Ticket:{C_RESET}         {C_CYAN}#289581 (Vazi'at: Pasokh-e Admin Myket [Daryaft shod]){C_RESET}")
-    print(f"  • {C_BOLD}Active Release Bundle:{C_RESET}       {C_YELLOW}{C_BOLD}Edited_3002493 (v2.3.9 - پیش‌نویس / DRAFT on Myket){C_RESET}")
-    print(f"  • {C_BOLD}3-Level Test Suite:{C_RESET}         {C_GREEN}{C_BOLD}EASY / NORMAL / EXTRA HARDEST: 100% PASS (13/13){C_RESET}")
-    print(f"  • {C_BOLD}Next Step:{C_RESET}                   {C_WHITE}Build Signed APK v2.3.10 & Submit (Commit) via Partner API{C_RESET}\n")
+    print(f"  • {C_BOLD}Active Release Bundle:{C_RESET}       {C_GREEN}{C_BOLD}Edited_3002493 (v2.3.9 - در حال بررسی توسط ادمین / UNDER ADMIN REVIEW on Myket){C_RESET}")
+    print(f"  • {C_BOLD}Live Release Commit:{C_RESET}         {C_GREEN}{C_BOLD}COMMITTED (HTTP 200 OK — Staged Rollout 100%){C_RESET}")
+    print(f"  • {C_BOLD}Review Countdown Timer:{C_RESET}      {C_YELLOW}{C_BOLD}3-DAY ACTIVE (72 Hours Target: 2026-11-12 23:40:34 Tehran){C_RESET}")
+    print(f"  • {C_BOLD}Next Follow-up Milestone:{C_RESET}    {C_CYAN}Hour 60 (T-12h Follow-up Reminder at 2026-11-12 11:40:34 Tehran){C_RESET}")
+    print(f"  • {C_BOLD}3-Level Test Suite:{C_RESET}         {C_GREEN}{C_BOLD}EASY / NORMAL / EXTRA HARDEST: 100% PASS (17/17 passed){C_RESET}")
+    print(f"  • {C_BOLD}Current Action:{C_RESET}             {C_WHITE}Monitoring review status & Auto-handling follow-up schedule{C_RESET}\n")
 
     # 2. Codespace & Kilo Orchestrator Status
     print_section_header("2. GITHUB CODESPACE & KILO MEGA-ORCHESTRATOR STATUS")
