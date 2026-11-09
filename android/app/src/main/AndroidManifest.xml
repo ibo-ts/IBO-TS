@@ -18,7 +18,6 @@
         <package android:name="ir.mservices.market" />
         <intent>
             <action android:name="ir.mservices.market.InAppBillingService.BIND" />
-            <data android:mimeType="*/*" />
         </intent>
     </queries>
 
