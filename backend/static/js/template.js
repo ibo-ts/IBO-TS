@@ -256,14 +256,14 @@
         '</div>' +
         '<div class="tpl-menu-scroll">' +
           menuGroup('معاملات', 'bi-graph-up-arrow', 'trading', [
-            { href: '/', label: 'خانه', icon: 'bi-house-door-fill' },
-            { href: '/signals', label: 'سیگنال‌ها', icon: 'bi-broadcast-pin' },
+            { href: '/', label: 'خانه', icon: 'bi-house-door-fill' }
+          ].concat(isApkMode() ? [] : [{ href: '/signals', label: 'سیگنال‌ها', icon: 'bi-broadcast-pin' }]).concat([
             { href: '/performance', label: 'کارنامه و عملکرد', icon: 'bi-trophy-fill' },
             { href: '/settings', label: 'تنظیمات و صرافی‌ها', icon: 'bi-gear-fill' },
             { href: '/features', label: 'امکانات سامانه', icon: 'bi-grid-1x2-fill' },
             { href: '/dashboard', label: 'داشبورد معاملاتی', icon: 'bi-speedometer2' },
             { href: '/features/trading-bot', label: 'ارکستراتور و ربات تریدر', icon: 'bi-cpu-fill' }
-          ]) +
+          ])) +
           menuGroup('اشتراک و اپلیکیشن', 'bi-gem', 'sub', [
             { href: '/pricing', label: 'پلن‌های اشتراک', icon: 'bi-gem' },
             { href: '/download', label: 'دانلود اپلیکیشن اندروید', icon: 'bi-phone', cls: 'tpl-menu-apkhide' }
