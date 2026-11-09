@@ -9,3 +9,4 @@ chunks = re.findall(r'src="([^"]+\.js)"', text)
 print("Found chunks in HTML:", len(chunks))
 for c in chunks:
     print("Chunk:", c)
+

@@ -9,3 +9,4 @@ endpoints = set(re.findall(r'["\'`](/[^"\'`\s\?]+)["\'`]', text))
 for ep in sorted(endpoints):
     if any(k in ep.lower() for k in ["bundle", "apk", "upload", "version", "binary", "file", "release"]):
         print("Endpoint:", ep)
+
