@@ -366,29 +366,8 @@ def auto_stage_commit_push(sign: bool = False, push: bool = True) -> Dict[str, A
             else:
                 push_msg = f"Push error: {p_err2}"
 
-    # 5. Sync to codespace_sync.json so /adminlogs immediately displays it
-    now_utc = datetime.now(timezone.utc).isoformat()
+    # 5. Get local Tehran timestamp (do not pollute recent_edits with git commit loop records)
     now_tehran = datetime.now(TEHRAN_TZ).strftime("%Y-%m-%d %H:%M:%S")
-
-    sync_payload = {
-        "timestamp": now_utc,
-        "module": f"Git Commit ({commit_hash})",
-        "summary": commit_msg[:55],
-        "status": "PUSHED" if push_success else "COMMITTED",
-        "generator": generator_name,
-    }
-
-    for sf in [SYNC_FILE, ROOT_SYNC_FILE]:
-        if sf.exists():
-            try:
-                data = json.loads(sf.read_text(encoding="utf-8"))
-                recent = data.get("recent_edits", [])
-                recent.insert(0, sync_payload)
-                data["recent_edits"] = recent[:50]
-                data["last_heartbeat"] = now_utc
-                sf.write_text(json.dumps(data, indent=2, ensure_ascii=False), encoding="utf-8")
-            except Exception as e:
-                logger.warning(f"Could not update {sf}: {e}")
 
     return {
         "success": True,
