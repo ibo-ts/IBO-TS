@@ -21,13 +21,19 @@ from datetime import datetime
 
 logger = logging.getLogger("ibo.embedded_scanner")
 
-# Ensure repository root is on sys.path so scanner modules can be loaded seamlessly
+# Ensure repository root and scanner dir are at the top of sys.path so scanner modules can be loaded seamlessly
 REPO_ROOT = Path(__file__).resolve().parent.parent.parent
-if str(REPO_ROOT) not in sys.path:
-    sys.path.insert(0, str(REPO_ROOT))
 SCANNER_DIR = REPO_ROOT / "scanner"
-if str(SCANNER_DIR) not in sys.path:
-    sys.path.insert(0, str(SCANNER_DIR))
+if str(SCANNER_DIR) in sys.path:
+    sys.path.remove(str(SCANNER_DIR))
+sys.path.insert(0, str(SCANNER_DIR))
+
+if str(REPO_ROOT) not in sys.path:
+    sys.path.insert(1, str(REPO_ROOT))
+
+# Ensure scanner config is not shadowed by other config modules
+if "config" in sys.modules and not hasattr(sys.modules["config"], "REQUEST_DELAY_SECONDS"):
+    del sys.modules["config"]
 
 try:
     from engine.smart_analyzer import SmartAnalyzerEngine, SmartSignalAlert
@@ -56,13 +62,13 @@ class EmbeddedScannerService:
     _recent_signals: List[Dict[str, Any]] = []
 
     def __init__(self):
+        _default_scanner_data = REPO_ROOT / "scanner_data"
+        self.data_dir = os.getenv("SCANNER_DATA_DIR", "").strip() or (str(_default_scanner_data) if _default_scanner_data.is_dir() else str(SCANNER_DIR))
+        self.enabled = os.getenv("EMBEDDED_SCANNER_ENABLED", "1").lower() in ("1", "true", "yes")
+
         if not SCANNER_MODULES_AVAILABLE:
             self.enabled = False
             return
-
-        self.enabled = os.getenv("EMBEDDED_SCANNER_ENABLED", "1").lower() in ("1", "true", "yes")
-        _default_scanner_data = REPO_ROOT / "scanner_data"
-        self.data_dir = os.getenv("SCANNER_DATA_DIR", "").strip() or (str(_default_scanner_data) if _default_scanner_data.is_dir() else str(SCANNER_DIR))
         Path(self.data_dir).mkdir(parents=True, exist_ok=True)
 
         if self.enabled:

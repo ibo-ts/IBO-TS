@@ -36,7 +36,7 @@ TARGET_PACKAGE_NAME = "com.ibots.trading"
 # Import MCP tools
 try:
     if str(PROJECT_ROOT / "myket_mcp_ibo-ts") not in sys.path:
-        sys.path.insert(0, str(PROJECT_ROOT / "myket_mcp_ibo-ts"))
+        sys.path.append(str(PROJECT_ROOT / "myket_mcp_ibo-ts"))
     from tools.api_client import MyketAPIClient
     from tools.code_auditor import MyketCodeAuditor
     from tools.code_remediator import MyketCodeRemediator

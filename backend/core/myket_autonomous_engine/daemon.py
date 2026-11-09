@@ -24,7 +24,8 @@ PROJECT_ROOT = BASE_DIR.parent.parent.parent
 # Import auditor and remediator if available
 try:
     import sys
-    sys.path.insert(0, str(PROJECT_ROOT / "myket_mcp_ibo-ts"))
+    if str(PROJECT_ROOT / "myket_mcp_ibo-ts") not in sys.path:
+        sys.path.append(str(PROJECT_ROOT / "myket_mcp_ibo-ts"))
     from tools.code_auditor import MyketCodeAuditor
     from tools.code_remediator import MyketCodeRemediator
     from tools.web_scraper import MyketScraper
