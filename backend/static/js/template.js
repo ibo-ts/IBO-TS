@@ -104,7 +104,7 @@
           '<nav class="main-nav tpl-main-nav" aria-label="ناوبری دسکتاپ">' +
             navItem('/', 'bi-house-door-fill', 'خانه') +
             navItem('/performance', 'bi-trophy-fill', 'کارنامه و عملکرد') +
-            navItem('/signals', 'bi-broadcast-pin', 'سیگنال‌ها') +
+            (isApkMode() ? '' : navItem('/signals', 'bi-broadcast-pin', 'سیگنال‌ها')) +
             navItem('/pricing', 'bi-gem', 'پلن‌های اشتراک') +
             navItem('/features', 'bi-grid-1x2-fill', 'امکانات') +
             navItem('/faq', 'bi-patch-question-fill', 'سوالات متداول') +
