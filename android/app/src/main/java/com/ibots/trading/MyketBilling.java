@@ -41,9 +41,33 @@ public class MyketBilling {
 
     public static final int REQ_PURCHASE = 42101;
 
+    /**
+     * Official Myket In-App Billing RSA Public Key for com.ibots.trading.
+     * Used for local cryptographic signature validation (SHA1withRSA).
+     */
+    public static final String MYKET_RSA_PUBLIC_KEY =
+        "MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQDZso5W7X6vHD1eGFDQ+34j2ClXOAGUbhK2K7UIWCIBeavIoeyUzPgUgFdi6X7DVRqfZRn6zTNAN3FjVwalraSscfJi6Xqu/SwcrH64/PKHbJsf9DGbGuRQh6p13E2TYA4/4ySqyR8sJprfGvU8nrp4dVdigv+4R5xZJkb8SIZikwIDAQAB";
+
     private static final String MARKET_PACKAGE = "ir.mservices.market";
     private static final String BIND_ACTION = "ir.mservices.market.InAppBillingService.BIND";
     private static final String INAPP = "inapp";
+
+    public static boolean verifyPurchase(String signedData, String signature) {
+        if (signedData == null || signature == null || signature.isEmpty()) return false;
+        try {
+            byte[] decodedKey = android.util.Base64.decode(MYKET_RSA_PUBLIC_KEY, android.util.Base64.DEFAULT);
+            java.security.spec.X509EncodedKeySpec keySpec = new java.security.spec.X509EncodedKeySpec(decodedKey);
+            java.security.KeyFactory keyFactory = java.security.KeyFactory.getInstance("RSA");
+            java.security.PublicKey pubKey = keyFactory.generatePublic(keySpec);
+
+            java.security.Signature sig = java.security.Signature.getInstance("SHA1withRSA");
+            sig.initVerify(pubKey);
+            sig.update(signedData.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            return sig.verify(android.util.Base64.decode(signature, android.util.Base64.DEFAULT));
+        } catch (Exception ignored) {
+            return false;
+        }
+    }
 
     public interface Emitter { void emit(String js); }
 
@@ -272,6 +296,7 @@ public class MyketBilling {
         }
         try {
             JSONObject purchase = new JSONObject(purchaseData);
+            boolean localValid = verifyPurchase(purchaseData, signature);
             JSONObject out = new JSONObject();
             out.put("ok", true);
             out.put("productId", purchase.optString("productId", ""));
@@ -280,6 +305,7 @@ public class MyketBilling {
             out.put("developerPayload", purchase.optString("developerPayload", ""));
             out.put("purchaseTime", purchase.optLong("purchaseTime", 0L));
             out.put("signature", signature == null ? "" : signature);
+            out.put("localSignatureValid", localValid);
             emit("window.onMyketPurchaseResult(" + out + ");");
         } catch (Exception e) {
             emitPurchaseError(6, "parse_error");

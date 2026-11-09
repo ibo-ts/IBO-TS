@@ -1,0 +1,38 @@
+{
+  "platform": "deepgraph",
+  "version": "1.0.0",
+  "node_id": "mcp-node-myket-ibo-ts",
+  "node_name": "myket_mcp_ibo-ts",
+  "display_name": "IBO-TS Myket Platform & Compliance MCP",
+  "description": "Autonomous Myket developer platform compliance, reviewer notification auditor, code remediator, and IAP gateway manager for IBO-TS.",
+  "category": "app_store_publishing",
+  "repository": {
+    "recommended_name": "ibo-ts-myket-mcp",
+    "visibility": "private",
+    "topics": ["mcp", "myket", "android", "compliance", "ibo-ts", "deepgraph"]
+  },
+  "protocols_supported": ["mcp-stdio-v1", "mcp-http-sse-v1", "deepgraph-mesh-v1"],
+  "security": {
+    "auth_method": "bearer_token_or_vault",
+    "key_rotation": "auto_destroy_on_rerun"
+  },
+  "capabilities": {
+    "tools": [
+      "myket_audit_android",
+      "myket_auto_remediate",
+      "myket_notifications_fetch",
+      "myket_record_review_comment",
+      "myket_scrape_rules",
+      "myket_api_query",
+      "myket_full_lifecycle_review",
+      "deepgraph_sync_node"
+    ],
+    "subagents": [
+      "notification_watcher",
+      "compliance_officer",
+      "remediation_patcher",
+      "publishing_pipeline"
+    ]
+  }
+}
+

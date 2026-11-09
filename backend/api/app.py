@@ -88,6 +88,14 @@ async def lifespan(app: FastAPI):
     from core.scanner_service import EmbeddedScannerService
     scanner_service = EmbeddedScannerService.get_instance()
     await scanner_service.start()
+
+    # Initialize GitHub Codespace & Kilo Orchestrator Keepalive Watchdog
+    try:
+        from core.codespace_orchestrator.codespace_controller import codespace_controller
+        codespace_controller.start_keepalive_watchdog()
+    except Exception as cs_err:
+        print(f"[codespace watchdog error] {cs_err}", flush=True)
+
     try:
         yield
     finally:

@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">IBO-TS معاملاتی</string>
+    <string name="financial_risk_disclaimer">معاملات در بازارهای مالی و رمزارزها همواره با ریسک نوسانات همراه است. این سامانه ابزار تحلیلی هوشمند بوده و تضمین‌کننده سود قطعی نمی‌باشد. مسئولیت کامل سرمایه‌گذاری بر عهده کاربر است.</string>
 </resources>

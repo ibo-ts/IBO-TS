@@ -1,0 +1,14 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Local environment & secrets (Never commit live credentials)
+.env
+.ai_key.vault
+.mcp_state.json
+
+# IDE & OS files
+.DS_Store
+Thumbs.db
+
