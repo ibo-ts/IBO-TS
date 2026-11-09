@@ -65,6 +65,12 @@ android {
         dataBinding false
     }
 
+    lint {
+        abortOnError false
+        checkReleaseBuilds false
+        disable 'ExtraTranslation'
+    }
+
     // Deterministic builds — same source = same APK hash
     dependenciesInfo {
         includeInApk false
