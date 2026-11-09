@@ -13,7 +13,7 @@ OLD_PATTERNS = [
     r'app\.js\?v=[a-zA-Z0-9_\-]+',
 ]
 
-NEW_V = "20261108_rev4"
+NEW_V = "20261109_rev6"
 
 def update_file(p: Path):
     if not p.exists():
