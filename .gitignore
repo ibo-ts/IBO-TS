@@ -96,6 +96,14 @@ tools/test_auth_flow.py
 tools/check_system_health.py
 TEXT_GUIDE.md
 
+# ── Telemetry, heartbeat & runtime loop sync files ───────────
+codespace_sync.json
+backend/codespace_sync.json
+ai_keys_status.json
+.codespace_runtime/
+.ai_key.vault
+.mcp_state.json
+
 # ── Local scratch, backups & crash dumps ────────────────────
 scratch/
 backups/
