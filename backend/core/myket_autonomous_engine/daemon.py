@@ -60,7 +60,9 @@ class MyketAutonomousDaemon:
 
         # Step 1: Immediate execution on startup
         try:
+            from .guardian import guardian
             planner.synthesize_and_write_all()
+            asyncio.run(guardian.run_full_autonomous_cycle())
             auto_deployer.create_new_edition(
                 summary_fa="Fa'alsazi-ye Autonomous Planner & Continuous Deploy Engine dar Backend",
                 summary_en="Autonomous Myket Planner initialized with full-access auto-edit & deployment capabilities.",
@@ -77,6 +79,9 @@ class MyketAutonomousDaemon:
             now_str = datetime.now(timezone.utc).strftime("%H:%M:%S")
 
             try:
+                from .guardian import guardian
+                asyncio.run(guardian.run_full_autonomous_cycle())
+
                 # 1. Audit check
                 if MyketCodeAuditor:
                     auditor = MyketCodeAuditor()

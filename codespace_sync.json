@@ -103,5 +103,20 @@
       "summary": "Rahandazi-ye Keepalive, TMUX Daemon & Watchdog Auto-Reset",
       "status": "ONLINE"
     }
-  ]
+  ],
+  "myket_guardian": {
+    "target_app": "IBO DashTS",
+    "package_name": "com.ibots.trading",
+    "app_status": "IN_REVIEW",
+    "last_check_tehran": "2026-11-09 18:45:19",
+    "countdown": {
+      "review_submitted": true,
+      "submitted_at_utc": "2026-11-09T15:15:19.375710+00:00",
+      "submitted_at_tehran": "2026-11-09 18:45:19",
+      "countdown_days": 3,
+      "estimated_review_completion_tehran": "2026-11-12 18:45:19",
+      "status": "COUNTDOWN_ACTIVE",
+      "message": "Darkhast-e bazbini-ye eslahi be karshenasan-e Myket ersal shod. Kontor-e 3 roozeh fa'al gardid."
+    }
+  }
 }
