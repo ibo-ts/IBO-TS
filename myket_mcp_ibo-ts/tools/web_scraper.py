@@ -95,55 +95,83 @@ class MyketScraper:
 
         return scraped_data
 
+    async def authenticate_session(self, username: Optional[str] = None, password: Optional[str] = None) -> Optional[httpx.AsyncClient]:
+        """Performs official API authentication against developer.myket.ir and returns an authenticated client."""
+        user = (username or os.getenv("MYKET_USERNAME") or "").strip()
+        pwd = (password or os.getenv("MYKET_PASSWORD") or "").strip()
+        if not user or not pwd:
+            return None
+
+        secret = hashlib.sha1(pwd.encode("utf-8")).hexdigest()
+        client = httpx.AsyncClient(timeout=15.0)
+        try:
+            resp = await client.post(
+                "https://developer.myket.ir/api/dev-auth/sign-in",
+                json={
+                    "identifier": user,
+                    "pw": pwd,
+                    "secret": secret,
+                    "verificationCode": "",
+                    "retry": False,
+                },
+                headers={
+                    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
+                    "Accept": "application/json, text/plain, */*",
+                    "Content-Type": "application/json",
+                    "Origin": "https://developer.myket.ir",
+                    "Referer": "https://developer.myket.ir/fa/login",
+                },
+            )
+            if resp.status_code == 200:
+                logger.info(f"Authenticated successfully as {user} on Myket portal.")
+                return client
+            else:
+                logger.warning(f"Myket authentication failed with status {resp.status_code}: {resp.text}")
+                await client.aclose()
+                return None
+        except Exception as e:
+            logger.error(f"Error during Myket authentication: {e}")
+            await client.aclose()
+            return None
+
     async def fetch_header_notifications(
         self, session_cookie: Optional[str] = None
     ) -> List[Dict[str, Any]]:
         """Reads developer console notification bell items (expert remarks, review objections,
-
-        system announcements, app state updates).
+        system announcements, app state updates) from live Myket API.
         """
-        cookie = session_cookie or self.session_cookie
         notifications: List[Dict[str, Any]] = []
 
-        # If live cookie provided, attempt authenticated retrieval from developer portal
-        if cookie:
+        # Attempt live authenticated retrieval
+        client = await self.authenticate_session()
+        if client:
             try:
-                headers = {
-                    "Cookie": cookie,
-                    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
-                    "Accept": "application/json, text/plain, */*",
-                }
-                async with httpx.AsyncClient(timeout=12.0) as client:
-                    resp = await client.get(
-                        "https://developer.myket.ir/api/panel/notifications",
-                        headers=headers,
-                    )
-                    if resp.status_code == 200:
-                        raw_items = resp.json()
-                        for item in raw_items:
-                            notifications.append(self._parse_notification_item(item))
+                resp = await client.get("https://developer.myket.ir/api/messages?limit=20&offset=0")
+                if resp.status_code == 200:
+                    data = resp.json()
+                    comments = data.get("adminComments", [])
+                    for item in comments:
+                        raw = {
+                            "id": str(item.get("id")),
+                            "created_at": item.get("date") or datetime.now(timezone.utc).isoformat(),
+                            "title": item.get("appTitle") or "اعلان کارشناس مایکت",
+                            "body": item.get("comment", ""),
+                            "type": "EXPERT_REVIEW_COMMENT",
+                        }
+                        notifications.append(self._parse_notification_item(raw))
             except Exception as e:
-                logger.error(f"Live notification fetch error: {e}")
+                logger.error(f"Error fetching live messages: {e}")
+            finally:
+                await client.aclose()
 
-        # Read stored notifications from local state
+        # Read stored notifications from local state if live failed
         state = get_mcp_state()
         persisted = state.get("notifications_seen", [])
-        if not notifications and persisted:
+        if notifications:
+            state["notifications_seen"] = notifications[:50]
+            save_mcp_state(state)
+        elif persisted:
             notifications = persisted
-
-        # Default structure if none exists yet
-        if not notifications:
-            notifications = [
-                {
-                    "id": "notif_sync_init",
-                    "timestamp": datetime.now(timezone.utc).isoformat(),
-                    "title": "سیستم همگام‌سازی اعلان‌های مایکت آماده است",
-                    "body": "زنگوله اعلان‌های پنل توسعه‌دهنده مایکت به سرور MCP متصل شد. در انتظار بررسی و دریافت پیام‌های کارشناسان بازبینی...",
-                    "type": "SYSTEM_INFO",
-                    "severity": "INFO",
-                    "requires_remediation": False,
-                }
-            ]
 
         return notifications
 
