@@ -52,3 +52,4 @@ Before responding to any request involving external platforms:
 - [ ] Did the server respond with HTTP 200 OK?
 - [ ] Am I relying on local mock data? (If YES, tell the user clearly: "This is prepared locally, but not yet submitted to the live platform.")
 - [ ] Do I have authentic credentials for the target console/API? (If NO, stop and ask the user or provide the ready text for them to paste).
+

@@ -181,3 +181,12 @@ Config: `alembic/env.py` → `target_metadata = Base.metadata` (from `core.vault
 2. **LOCAL MOCK TRANSPARENCY**: If an action is simulated or recorded only in local files (`.mcp_state.json`, local tests, SQLite), it MUST be explicitly labeled as `[LOCAL DRAFT / NOT SENT TO EXTERNAL SERVICE]`.
 3. **KEY SEPARATION**: Cryptographic verification keys (e.g. RSA Public Key for IAP) must never be treated as portal login credentials or API session tokens. If credentials for an external portal are missing, report the block immediately.
 4. **ARTIFACT VERIFICATION**: Never claim an APK or software release exists unless it was compiled on disk with verified size and path.
+
+---
+
+# ZERO-HALLUCINATION & LIVE ACTION VERIFICATION PROTOCOL (STRICT INVARIANT)
+
+1. **NO FAKE EXTERNAL ACTIONS**: Never claim that an action was performed on an external service (e.g. Myket, Cafe Bazaar, Google Play, GitHub Releases, external partner APIs) unless an actual HTTP network request was executed and verified with an HTTP 200/201 response.
+2. **LOCAL MOCK TRANSPARENCY**: If an action is simulated or recorded only in local files (`.mcp_state.json`, local tests, SQLite), it MUST be explicitly labeled as `[LOCAL DRAFT / NOT SENT TO EXTERNAL SERVICE]`.
+3. **KEY SEPARATION**: Cryptographic verification keys (e.g. RSA Public Key for IAP) must never be treated as portal login credentials or API session tokens. If credentials for an external portal are missing, report the block immediately.
+4. **ARTIFACT VERIFICATION**: Never claim an APK or software release exists unless it was compiled on disk with verified size and path.
