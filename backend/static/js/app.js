@@ -5961,23 +5961,16 @@ function renderEquityChart(curve) {
 
 
 
-  const points = curve || [];
-
-
-
-  if (points.length < 2) return;
-
-
-
-
-
-
-
-  const labels = points.map(p => `معامله ${p.trade_index}`);
-
-
-
-  const dataValues = points.map(p => p.cumulative_equity);
+  const rawPoints = Array.isArray(curve) ? curve : [];
+  let labels = rawPoints.map(p => p.symbol ? String(p.symbol).replace('USDT', '') : `معامله ${p.trade_index}`);
+  let dataValues = rawPoints.map(p => Number(p.cumulative_equity || 0));
+  if (rawPoints.length === 1) {
+    labels = ['شروع', labels[0]];
+    dataValues = [0, dataValues[0]];
+  } else if (rawPoints.length === 0) {
+    labels = ['بدون معامله در بازه'];
+    dataValues = [0];
+  }
 
 
 
@@ -6409,15 +6402,13 @@ function renderHistogramChart(hist) {
 
 
 
-  const values = (hist && hist.values) ? hist.values : [];
-
-
-
-  const labels = (hist && hist.labels) ? hist.labels : values.map((_, i) => `T${i + 1}`);
-
-
-
-  const bgColors = values.map(v => v >= 0 ? '#10B981' : '#F43F5E');
+  let values = (hist && Array.isArray(hist.values) && hist.values.length) ? hist.values : [];
+  let labels = (hist && Array.isArray(hist.labels) && hist.labels.length) ? hist.labels : values.map((_, i) => `T${i + 1}`);
+  if (values.length === 0) {
+    labels = ['بدون معامله در بازه'];
+    values = [0];
+  }
+  const bgColors = values.map(v => v > 0 ? '#10B981' : (v < 0 ? '#F43F5E' : '#94A3B8'));
 
 
 
@@ -6793,11 +6784,15 @@ function renderDrawdownChart(dd) {
 
 
 
-  const values = (dd && dd.drawdown_pct) ? dd.drawdown_pct : [];
-
-
-
-  const labels = (dd && dd.labels) ? dd.labels : values.map((_, i) => `P${i + 1}`);
+  let values = (dd && Array.isArray(dd.drawdown_pct) && dd.drawdown_pct.length) ? dd.drawdown_pct : [];
+  let labels = (dd && Array.isArray(dd.labels) && dd.labels.length) ? dd.labels : values.map((_, i) => `P${i + 1}`);
+  if (values.length === 1) {
+    labels = ['شروع', labels[0]];
+    values = [0, values[0]];
+  } else if (values.length === 0) {
+    labels = ['بدون معامله در بازه'];
+    values = [0];
+  }
 
 
 
