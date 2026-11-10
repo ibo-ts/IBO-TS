@@ -503,7 +503,8 @@ def background_scanner_loop():
                         pass
                 except Exception as exc:
                     _safe_print(f"[scan error] {ticker.symbol}: {exc}", flush=True)
-                time.sleep(0.005)
+                time.sleep(0.025)
+            time.sleep(2.0)
 
         except Exception as e:
             consecutive_errors += 1
