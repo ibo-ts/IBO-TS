@@ -403,22 +403,43 @@ def _sanitize_signal(raw: Dict[str, Any]) -> Dict[str, Any]:
     else:
         grade = "⚠️ سطح مشکوک"
 
+    safe_max_leverage = max(1, min(20, int(math.floor(45.0 / max(sl_pct, 0.5)))))
+    p_win_est = min(0.86, max(0.45, confidence / 120.0 + (0.04 if confidence >= 80 else 0.0)))
+    ev_default = round((p_win_est * max(0.1, tp_pct - 0.1)) - ((1.0 - p_win_est) * (sl_pct + 0.1)), 2)
+
+    ev_pct = raw.get("ev_pct")
+    if ev_pct is None:
+        bg_txt = str(raw.get("background_summary") or "")
+        if "EV:" in bg_txt:
+            try:
+                ev_str = bg_txt.split("EV:", 1)[1].split("%", 1)[0].strip()
+                ev_pct = round(float(ev_str), 2)
+            except Exception:
+                ev_pct = ev_default
+        else:
+            ev_pct = ev_default
+
     return {
         "id": raw.get("id", abs(hash(symbol + str(raw.get("timestamp", "")))) % 100000),
         "symbol": symbol,
         "symbol_logo": _symbol_logo(symbol),
         "direction": direction,
         "timeframe": raw.get("timeframe", "15m"),
+        "matched_timeframes": raw.get("matched_timeframes") or [],
         "entry_price": entry_price,
         "live_price": float(raw.get("live_price") or entry_price),
         "tp_price": raw.get("tp_price") or tp_price,
         "sl_price": raw.get("sl_price") or sl_price,
         "tp_pct": tp_pct,
         "sl_pct": sl_pct,
+        "safe_max_leverage": safe_max_leverage,
+        "leverage": int(raw.get("leverage") or safe_max_leverage),
+        "ev_pct": round(float(ev_pct), 2),
         "live_pnl_pct": round(float(raw.get("live_pnl_pct") or 0.0), 2),
         "status": raw.get("status", "OPEN"),
         "grade": grade,
         "confidence_score": round(confidence, 1),
+        "background_summary": str(raw.get("background_summary") or ""),
         "verification_note": raw.get("verification_note") or "تأییدشده توسط IBO-TS",
         "entry_time": _journal_entry_time(raw),
     }

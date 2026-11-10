@@ -62,6 +62,98 @@ class RiskDashboardResponse(BaseModel):
     data_source: str = "portfolio"
     positions_evaluated: int = 0
     note: str = ""
+    safe_leverage_hint: int = 10
+
+
+class JevAuditRequest(BaseModel):
+    symbol: str = Field(..., min_length=2, max_length=24, description="Trading symbol (e.g., BTCUSDT)")
+    direction: str = Field(default="BUY", description="BUY or SELL")
+    entry_price: float = Field(default=0.0, ge=0.0)
+    tp_pct: float = Field(default=1.8, ge=0.1, le=20.0)
+    sl_pct: float = Field(default=1.8, ge=0.1, le=20.0)
+    timeframe: str = Field(default="15m")
+    confidence: float = Field(default=85.0, ge=0.0, le=100.0)
+    market_context: Optional[str] = Field(default=None)
+
+
+class JevAuditResponse(BaseModel):
+    symbol: str
+    direction: str
+    verdict: str
+    regime_fit: str
+    tp_sl_feasibility: float
+    tail_risk_prob: float
+    safe_max_leverage: int
+    expected_value_pct: float
+    summary_fa: str
+    data_source: str
+    model: str
+    is_live_ai: bool
+    generated_at: datetime
+
+
+_JEV_AUDIT_QUESTIONS = {
+    "regime_fit": {
+        "type": "choice",
+        "criteria": {
+            "aligned_trend": "Trend and macro align cleanly with low counter-momentum risk.",
+            "mean_reversion_ok": "Bounded bounce setup with clear support/resistance and tolerable volatility.",
+            "choppy_trap": "Choppy range or elevated wick-trap danger.",
+            "macro_crash_danger": "Counter-trend trade during correlated market sell-off.",
+        },
+    },
+    "tp_sl_feasibility": {
+        "type": "noul",
+        "instructions": "Estimate probability (0.0 to 1.0) that TP hits before SL given R:R, confidence, and context.",
+    },
+    "vet_action": {
+        "type": "choice",
+        "criteria": {
+            "APPROVE": "Positive expectancy trade with manageable tail risk.",
+            "TIGHTEN_TP": "Usable trade if take-profit is trimmed 15%.",
+            "REJECT": "Negative expectancy or elevated liquidation/stop-hunt danger.",
+        },
+    },
+    "tail_risk_prob": {
+        "type": "noul",
+        "instructions": "Estimate probability (0.0 to 1.0) of sudden stop-hunt or correlated market dump.",
+    },
+}
+
+
+def _safe_leverage_from_sl(sl_pct: float) -> int:
+    return max(1, min(20, int(45.0 // max(float(sl_pct or 1.8), 0.5))))
+
+
+def _baseline_expected_value(confidence: float, tp_pct: float, sl_pct: float) -> float:
+    p_win = min(0.86, max(0.42, (float(confidence) / 120.0) + (0.04 if confidence >= 80 else 0.0)))
+    return round((p_win * max(0.1, tp_pct - 0.1)) - ((1.0 - p_win) * (sl_pct + 0.1)), 3)
+
+
+async def _require_active_subscription(
+    db: AsyncSession,
+    user_id: str,
+    require_bot_addon: bool = False,
+) -> Subscription:
+    filters = [
+        Subscription.user_id == user_id,
+        Subscription.payment_status == "active",
+        Subscription.expires_at > get_utc_now(),
+    ]
+    if require_bot_addon:
+        filters.append(Subscription.has_bot_addon == True)
+    result = await db.execute(
+        select(Subscription).where(*filters).order_by(Subscription.expires_at.desc())
+    )
+    sub = result.scalars().first()
+    if not sub:
+        detail = (
+            "اشتراک فعال با افزونه ربات لازم است"
+            if require_bot_addon
+            else "اشتراک فعال لازم است برای استفاده از هوش مصنوعی"
+        )
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=detail)
+    return sub
 
 
 # LLM Integration (OpenAI compatible)
@@ -183,31 +275,16 @@ async def explain_signal(
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db)
 ):
-    """
-    Generate AI-powered explanation for a trading signal.
-    Requires active subscription.
-    """
-    # Check subscription
-    result = await db.execute(
-        select(Subscription).where(
-            Subscription.user_id == current_user.id,
-            Subscription.payment_status == "active",
-            Subscription.expires_at > get_utc_now()
-        ).order_by(Subscription.expires_at.desc())
-    )
-    subscription = result.scalars().first()
+    """Generate AI-powered explanation for a trading signal (requires active subscription)."""
+    await _require_active_subscription(db, current_user.id, require_bot_addon=False)
 
-    if not subscription:
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail="اشتراک فعال لازم است برای استفاده از توضیح‌دهی هوشمند"
-        )
-    
-    # Generate explanation
+    safe_lev = _safe_leverage_from_sl(request.sl_pct)
+    ev_est = _baseline_expected_value(request.confidence, request.tp_pct, request.sl_pct)
+
+    # Generate explanation via configured OpenAI / Jev / Gemini / OpenRouter AutoSwitcher
     system_prompt, prompt = build_explanation_prompt(request, "fa")
     explanation = await llm_client.generate_explanation(prompt, system_prompt)
-    
-    # Extract key factors from indicators
+
     key_factors = []
     if request.indicators:
         if request.indicators.get("rsi") is not None:
@@ -224,29 +301,26 @@ async def explain_signal(
             key_factors.append("حجم معاملات غیرعادی بالا")
         if request.indicators.get("breakout"):
             key_factors.append("شکست سطح کلیدی")
-    
+
     if not key_factors:
         key_factors = ["تحلیل تکنیکال ترکیبی", "بررسی رفتار قیمت", "بررسی حجم معاملات"]
-    
-    # Risk assessment
+
     risk_reward = request.tp_pct / request.sl_pct if request.sl_pct > 0 else 0
-    if risk_reward >= 3:
-        risk_assessment = "ریسک/بازدهی عالی (1:3 یا بالاتر)"
-    elif risk_reward >= 2:
-        risk_assessment = "ریسک/بازدهی خوب (1:2 تا 1:3)"
-    elif risk_reward >= 1.5:
-        risk_assessment = "ریسک/بازدهی قابل قبول (1:1.5 تا 1:2)"
+    if risk_reward >= 2:
+        rr_label = f"ریسک/بازدهی خوب (1:{risk_reward:.2f})"
+    elif risk_reward >= 1.2:
+        rr_label = f"ریسک/بازدهی متعادل (1:{risk_reward:.2f})"
     else:
-        risk_assessment = "ریسک/بازدهی پایین - مدیریت سرمایه سخت‌گیرانه لازم"
-    
-    # Confidence explanation
+        rr_label = f"ریسک/بازدهی پایین (1:{risk_reward:.2f}) - مدیریت سرمایه سخت‌گیرانه لازم"
+    risk_assessment = f"{rr_label} | اهرم ایمن ضدلیکوئید: حداکثر {safe_lev}x | EV تقریبی: {ev_est:+.2f}%"
+
     if request.confidence >= 80:
         confidence_explanation = "اطمینان بالا بر اساس هم‌سویی چند اندیکاتور و ساختار بازار"
     elif request.confidence >= 60:
         confidence_explanation = "اطمینان متوسط بر اساس سیگنال‌های جزئی"
     else:
         confidence_explanation = "اطمینان پایین - سیگنال آزمایشی، با احتیاط معامله کنید"
-    
+
     return SignalExplanationResponse(
         explanation=explanation,
         key_factors=key_factors,
@@ -256,31 +330,126 @@ async def explain_signal(
     )
 
 
+@router.get("/engine-health")
+async def get_ai_engine_health():
+    """Public read-only AI Auto-Switcher & Jev engine availability summary (no keys exposed)."""
+    try:
+        from core.ai_switcher import auto_switcher, key_vault
+        engine = auto_switcher.get_current_active_engine()
+        summary = key_vault.get_summary().get("by_provider", {})
+        or_info = summary.get("openrouter", {})
+        gm_info = summary.get("gemini", {})
+        return {
+            "status": "ok",
+            "active_engine": engine,
+            "is_jev_configured": int(or_info.get("total", 0)) > 0,
+            "providers": {
+                "openrouter": {
+                    "active_or_ready": int(or_info.get("active", 0)) + int(or_info.get("untested", 0)),
+                    "total": int(or_info.get("total", 0)),
+                },
+                "gemini": {
+                    "active_or_ready": int(gm_info.get("active", 0)) + int(gm_info.get("untested", 0)),
+                    "total": int(gm_info.get("total", 0)),
+                },
+            },
+        }
+    except Exception as exc:
+        return {"status": "degraded", "is_jev_configured": False, "error": type(exc).__name__}
+
+
+@router.post("/jev-audit", response_model=JevAuditResponse)
+async def run_jev_pretrade_audit(
+    request: JevAuditRequest,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """Run System-1 TypeSafe Jev pre-trade audit with deterministic math safeguards."""
+    await _require_active_subscription(db, current_user.id, require_bot_addon=False)
+
+    symbol = request.symbol.strip().upper()
+    direction = "SELL" if request.direction.strip().upper() in ("SELL", "SHORT") else "BUY"
+    safe_lev = _safe_leverage_from_sl(request.sl_pct)
+    ev_pct = _baseline_expected_value(request.confidence, request.tp_pct, request.sl_pct)
+
+    verdict = "APPROVE" if (ev_pct > 0 and request.confidence >= 70.0) else ("TIGHTEN_TP" if ev_pct > -0.2 else "REJECT")
+    regime_fit = "aligned_trend" if request.confidence >= 80.0 else "mean_reversion_ok"
+    feasibility = round(min(0.92, max(0.25, request.confidence / 125.0)), 3)
+    tail_risk = round(max(0.08, min(0.85, (request.sl_pct / 12.0) + (0.2 if ev_pct < 0 else 0.0))), 3)
+    data_source = "deterministic_math_only"
+    model_used = "deterministic-quant-v1"
+    is_live_ai = False
+
+    if not os.getenv("PYTEST_CURRENT_TEST"):
+        try:
+            from core.ai_switcher import auto_switcher
+            state = {
+                "symbol": symbol,
+                "direction": direction,
+                "entry_price": request.entry_price,
+                "timeframe": request.timeframe,
+                "tp_pct": request.tp_pct,
+                "sl_pct": request.sl_pct,
+                "risk_reward": round(request.tp_pct / max(request.sl_pct, 0.1), 2),
+                "confidence_score": request.confidence,
+                "expected_value_pct": ev_pct,
+                "safe_max_leverage": safe_lev,
+                "market_context": request.market_context or "web_pretrade_audit",
+            }
+            res = await auto_switcher.execute_jev_decision(
+                state=state,
+                questions=_JEV_AUDIT_QUESTIONS,
+                timeout=8.0,
+                allow_free_llm_fallback=True,
+            )
+            if res.get("ok") and res.get("is_live_ai") and isinstance(res.get("answers"), dict):
+                ans = res["answers"]
+                is_live_ai = True
+                model_used = str(res.get("model") or "typesafe/jev-1.14")
+                data_source = "jev_live" if res.get("is_jev_native") else "free_llm_fallback"
+                verdict = str((ans.get("vet_action") or {}).get("choice") or verdict).upper()
+                regime_fit = str((ans.get("regime_fit") or {}).get("choice") or regime_fit)
+                try:
+                    feasibility = round(float((ans.get("tp_sl_feasibility") or {}).get("noul", feasibility)), 3)
+                except Exception:
+                    pass
+                try:
+                    tail_risk = round(float((ans.get("tail_risk_prob") or {}).get("noul", tail_risk)), 3)
+                except Exception:
+                    pass
+        except Exception:
+            pass
+
+    verdict_fa = {"APPROVE": "تایید ورود", "TIGHTEN_TP": "تایید با کاهش تارگت", "REJECT": "رد به دلیل ریسک بالا"}.get(verdict, verdict)
+    summary_fa = (
+        f"ارزیابی {symbol} ({direction}): رای {verdict_fa} | شانس TP قبل از SL: {round(feasibility * 100, 1)}% | "
+        f"ریسک دم: {round(tail_risk * 100, 1)}% | EV ریاضی: {ev_pct:+.2f}% | سقف اهرم ایمن: {safe_lev}x"
+    )
+
+    return JevAuditResponse(
+        symbol=symbol,
+        direction=direction,
+        verdict=verdict,
+        regime_fit=regime_fit,
+        tp_sl_feasibility=feasibility,
+        tail_risk_prob=tail_risk,
+        safe_max_leverage=safe_lev,
+        expected_value_pct=ev_pct,
+        summary_fa=summary_fa,
+        data_source=data_source,
+        model=model_used,
+        is_live_ai=is_live_ai,
+        generated_at=datetime.now(timezone.utc),
+    )
+
+
 @router.get("/risk-dashboard", response_model=RiskDashboardResponse)
 async def get_risk_dashboard(
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db)
 ):
-    """
-    Predictive risk dashboard computed from the user's real connected
-    exchange balances and open positions. Requires an active subscription
-    with the bot addon.
-    """
-    result = await db.execute(
-        select(Subscription).where(
-            Subscription.user_id == current_user.id,
-            Subscription.payment_status == "active",
-            Subscription.expires_at > get_utc_now(),
-            Subscription.has_bot_addon == True
-        ).order_by(Subscription.expires_at.desc())
-    )
-    subscription = result.scalars().first()
-
-    if not subscription:
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail="اشتراک فعال با افزونه ربات لازم است"
-        )
+    """Predictive risk dashboard computed from real connected exchange balances and open positions."""
+    await _require_active_subscription(db, current_user.id, require_bot_addon=True)
 
     from core.central.portfolio_service import PortfolioService
 
