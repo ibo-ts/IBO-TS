@@ -33,6 +33,16 @@ BASE_DIR = Path(__file__).resolve().parent
 PROJECT_ROOT = BASE_DIR.parent.parent.parent
 KILO_CONFIG_FILE = PROJECT_ROOT / ".kilo" / "config.json"
 
+_SHARED_SSL_CTX: Optional[ssl.SSLContext] = None
+
+
+def _get_ssl_context() -> ssl.SSLContext:
+    """Cache Windows root certificate store once instead of reloading per request."""
+    global _SHARED_SSL_CTX
+    if _SHARED_SSL_CTX is None:
+        _SHARED_SSL_CTX = ssl.create_default_context()
+    return _SHARED_SSL_CTX
+
 
 def _parse_retry_after(resp: httpx.Response, default_seconds: int = 60) -> int:
     hdr = resp.headers.get("Retry-After") or resp.headers.get("retry-after")
@@ -164,7 +174,7 @@ class AIAutoSwitcher:
         errors: List[str] = []
 
         # 1. Native Jev System-1 Endpoint (/api/alpha/decisions) across rotating OpenRouter keys
-        async with httpx.AsyncClient(timeout=timeout) as client:
+        async with httpx.AsyncClient(timeout=timeout, verify=_get_ssl_context()) as client:
             for cand in jev_candidates:
                 m_id = cand["id"]
                 tried_keys: Set[str] = set()
@@ -318,7 +328,7 @@ class AIAutoSwitcher:
         ranked_models = get_ranked_free_models(preferred_provider=preferred_provider)
         errors: List[str] = []
 
-        async with httpx.AsyncClient(timeout=timeout) as client:
+        async with httpx.AsyncClient(timeout=timeout, verify=_get_ssl_context()) as client:
             for candidate in ranked_models:
                 provider = candidate["provider"]
                 model_id = candidate["id"]
@@ -408,7 +418,7 @@ class AIAutoSwitcher:
     ) -> Dict[str, Any]:
         """Dispatches call to specific provider protocol."""
         if client is None:
-            async with httpx.AsyncClient(timeout=timeout) as owned:
+            async with httpx.AsyncClient(timeout=timeout, verify=_get_ssl_context()) as owned:
                 return await self._call_provider(
                     provider, model_id, key, prompt, system_prompt, max_tokens, timeout=timeout, client=owned
                 )
