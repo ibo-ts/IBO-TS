@@ -684,8 +684,18 @@ async def get_portfolio_performance(
     gross_profit = gross_loss = 0.0
     peak = 0.0
     max_dd = 0.0
+    rel_max_dd = 0.0
     durations = []
     grades_count = {"A": 0, "B": 0, "C": 0, "S": 0}
+    tf_group_defs = [
+        ("1m-5m", {"1m", "3m", "5m"}),
+        ("15m-30m", {"15m", "30m"}),
+        ("1h-2h", {"1h", "2h"}),
+        ("4h-12h", {"4h", "6h", "8h", "12h"}),
+        ("1d", {"1d"}),
+        ("Multi-TF", set()),
+    ]
+    tf_group_stats = {lbl: {"total": 0, "wins": 0, "pnl": 0.0} for lbl, _ in tf_group_defs}
 
     for idx, t in enumerate(closed_trades, 1):
         try:
@@ -718,6 +728,17 @@ async def get_portfolio_performance(
         dd = peak - cum_pnl
         if dd > max_dd:
             max_dd = dd
+        eq_peak_base = 100.0 + peak
+        if eq_peak_base > 0:
+            rel_dd_cur = min(100.0, max(0.0, (dd / eq_peak_base) * 100.0))
+            if rel_dd_cur > rel_max_dd:
+                rel_max_dd = rel_dd_cur
+
+        tf_raw = str(t.get("timeframe") or "").strip().lower()
+        tf_bucket = "Multi-TF" if "+" in tf_raw else next((lbl for lbl, keys in tf_group_defs if tf_raw in keys), "Multi-TF")
+        tf_group_stats[tf_bucket]["total"] += 1
+        tf_group_stats[tf_bucket]["wins"] += 1 if is_tp else 0
+        tf_group_stats[tf_bucket]["pnl"] += pnl
 
         en = _parse_ts(t.get("entry_time"))
         ex = _parse_ts(t.get("exit_time")) or _parse_ts(t.get("closed_at")) or _parse_ts(t.get("time"))
