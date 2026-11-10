@@ -2121,9 +2121,9 @@ print("Latest Alert:", latest_resp.json())</pre>
                     const elOpenOnly = document.getElementById('pnlOpenOnlyVal');
                     const elLabel = document.getElementById('pnlCalcLabel');
                     if (elTotal) { const tv = Number(data.total_pnl_pct ?? ((data.cumulative_pnl_pct || 0) + (data.open_pnl_pct || 0))); elTotal.innerText = (tv >= 0 ? '+' : '') + tv.toFixed(2) + '%'; elTotal.style.color = tv >= 0 ? '#FEF08A' : '#FECACA'; }
-                    if (elOpen) { elOpen.innerText = '+' + (data.open_pnl_pct || 0).toFixed(2) + '%'; elOpen.style.color = '#0F766E'; }
-                    if (elClosed) elClosed.innerText = (data.cumulative_pnl_pct || 0).toFixed(2) + '%';
-                    if (elOpenOnly) elOpenOnly.innerText = (data.open_pnl_pct || 0).toFixed(2) + '%';
+                    if (elOpen) { const ov = Number(data.open_pnl_pct || 0); elOpen.innerText = (ov >= 0 ? '+' : '') + ov.toFixed(2) + '%'; elOpen.style.color = ov >= 0 ? '#D1FAE5' : '#FECACA'; }
+                    if (elClosed) { const cv = Number(data.cumulative_pnl_pct ?? data.closed_pnl_pct ?? 0); elClosed.innerText = 'بسته: ' + (cv >= 0 ? '+' : '') + cv.toFixed(2) + '%'; }
+                    if (elOpenOnly) { const ov2 = Number(data.open_pnl_pct || 0); elOpenOnly.innerText = 'باز: ' + (ov2 >= 0 ? '+' : '') + ov2.toFixed(2) + '%'; }
                     if (elLabel) elLabel.innerText = '= Σ موقعیت‌ها (TP + SL + OPEN)';
                 } catch (e) { console.warn('PnL glass error:', e); }
 
@@ -2683,7 +2683,7 @@ print("Latest Alert:", latest_resp.json())</pre>
                     const d = window._lastPortfolioData;
                     const total = (d.total_pnl_pct || d.cumulative_pnl_pct || 0);
                     el.innerText = (total >= 0 ? '+' : '') + total.toFixed(2) + '%';
-                    el.style.color = total >= 0 ? '#F59E0B' : '#EF4444';
+                    el.style.color = total >= 0 ? '#FEF08A' : '#FECACA';
                 }
             } catch (e) { /* silent */ }
         }, 600);
