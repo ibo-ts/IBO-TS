@@ -483,7 +483,7 @@ async def get_live_open_signals(
             "signals": [],
         }
 
-    local_trades = _load_local_trades()
+    local_trades = await asyncio.to_thread(_load_local_trades)
     local_by_key = {_signal_key(t): t for t in local_trades}
 
     snapshot = await _scanner_analytics()
@@ -493,7 +493,7 @@ async def get_live_open_signals(
             continue
         live_by_key[str(row.get("id") or f"{row.get('symbol','')}|{row.get('entry_time','')}")] = row
 
-    raw_signals = _load_journal_signals()
+    raw_signals = await asyncio.to_thread(_load_journal_signals)
     if not raw_signals:
         raw_signals = [t for t in local_trades if "OPEN" in str(t.get("status", "")).upper()]
     if not raw_signals:
