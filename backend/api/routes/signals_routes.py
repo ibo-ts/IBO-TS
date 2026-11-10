@@ -779,85 +779,7 @@ async def get_portfolio_performance(
         except Exception:
             pass
 
-    # Sharpe ratio calculation from real trade returns
-    if len(pnl_values) > 1:
-        mean_p = sum(pnl_values) / len(pnl_values)
-        var_p = sum((x - mean_p) ** 2 for x in pnl_values) / len(pnl_values)
-        std_p = var_p ** 0.5
-        sharpe = round((mean_p / std_p) * 2.5, 2) if std_p > 0 else 0.0
-    else:
-        sharpe = 0.0
-
-    # Trade duration distribution (5 buckets: <1h, 1-4h, 4-12h, 12-24h, >24h)
-    dur_buckets = [0, 0, 0, 0, 0]
-    for d in durations:
-        if d < 1: dur_buckets[0] += 1
-        elif d < 4: dur_buckets[1] += 1
-        elif d < 12: dur_buckets[2] += 1
-        elif d < 24: dur_buckets[3] += 1
-        else: dur_buckets[4] += 1
-    avg_duration_h = round(sum(durations) / len(durations), 1) if durations else 0.0
-
-    # Quantitative Risk Radar scores (honest, zero-safe)
-    if total_trades > 0:
-        wr_score = min(98, max(20, int(win_rate * 1.15)))
-        pf_score = min(98, max(20, int(profit_factor * 55)))
-        rel_dd_ratio = (max_dd / max(100.0, peak)) * 100.0 if max_dd > 0 else 0.0
-        dd_score = min(98, max(15, int(100 - min(rel_dd_ratio, 85.0))))
-        stability_score = min(98, max(20, int(92 - (100 - win_rate) * 0.7)))
-        sharpe_score = min(98, max(15, int(max(0.0, sharpe) * 45)))
-        recovery_score = min(98, max(15, int(95 - min(rel_dd_ratio, 80.0))))
-        composite_score = int((wr_score + pf_score + dd_score + stability_score + sharpe_score + recovery_score) / 6)
-    else:
-        wr_score = pf_score = dd_score = stability_score = sharpe_score = recovery_score = composite_score = 0
-
-    # Margin allocation distribution across grade tiers (S, A, B, C)
-    tot_grades = sum(grades_count.values())
-    if tot_grades > 0:
-        margin_distribution = [
-            round(grades_count.get("A", 0) / tot_grades * 100),
-            round(grades_count.get("B", 0) / tot_grades * 100),
-            round(grades_count.get("C", 0) / tot_grades * 100),
-            round(grades_count.get("S", 0) / tot_grades * 100),
-        ]
-    else:
-        margin_distribution = [0, 0, 0, 0]
-
-    # Sample equity curve while preserving chronological peaks & troughs (up to ~42 pts)
-    if len(equity_curve) > 42:
-        buckets = 20
-        bucket_size = len(equity_curve) / float(buckets)
-        picked_indices = set()
-        picked_indices.add(0)
-        picked_indices.add(len(equity_curve) - 1)
-        for b in range(buckets):
-            lo = int(b * bucket_size)
-            hi = min(len(equity_curve), int((b + 1) * bucket_size))
-            if hi <= lo:
-                continue
-            seg = range(lo, hi)
-            min_i = min(seg, key=lambda idx_: equity_curve[idx_]["cumulative_equity"])
-            max_i = max(seg, key=lambda idx_: equity_curve[idx_]["cumulative_equity"])
-            picked_indices.add(min_i)
-            picked_indices.add(max_i)
-        sampled_curve = [equity_curve[i] for i in sorted(picked_indices)]
-    else:
-        sampled_curve = equity_curve
-
-    # Recent trades histogram reflects the latest actual closed trades in this window
-    recent_hist_pts = equity_curve[-30:] if len(equity_curve) > 30 else equity_curve
-    histogram_chart = {
-        "labels": [str(p.get("symbol") or f"T{p.get('trade_index')}").replace("USDT", "") for p in recent_hist_pts],
-        "values": [p.get("pnl", 0.0) for p in recent_hist_pts],
-    }
-
-    chart_labels = [str(p.get("symbol") or f"T{p.get('trade_index')}").replace("USDT", "") for p in sampled_curve]
-    drawdown_chart = {
-        "labels": chart_labels,
-        "drawdown_pct": [p.get("drawdown_pct", 0.0) for p in sampled_curve],
-    }
-
-    # Timeframe-aware daily performance table (exact match to filtered trades)
+    # Timeframe-aware daily performance table (computed before Sharpe so multi-day windows use annualized daily returns)
     from collections import defaultdict
     by_day_trades = defaultdict(list)
     for t in closed_trades:
@@ -947,6 +869,101 @@ async def get_portfolio_performance(
                     "status": "profit" if s_pnl >= 0 else "loss"
                 })
 
+    # Sharpe ratio calculation: annualized daily returns for >=3 calendar days, else per-trade ratio
+    if timeframe != "1h" and len(daily_table) >= 3:
+        daily_rets = [float(d.get("pnl_pct") or 0.0) for d in daily_table]
+        mean_d = sum(daily_rets) / len(daily_rets)
+        var_d = sum((x - mean_d) ** 2 for x in daily_rets) / len(daily_rets)
+        std_d = var_d ** 0.5
+        sharpe = round((mean_d / std_d) * math.sqrt(365), 2) if std_d > 0 else 0.0
+    elif len(pnl_values) > 1:
+        mean_p = sum(pnl_values) / len(pnl_values)
+        var_p = sum((x - mean_p) ** 2 for x in pnl_values) / len(pnl_values)
+        std_p = var_p ** 0.5
+        sharpe = round((mean_p / std_p) * 2.5, 2) if std_p > 0 else 0.0
+    else:
+        sharpe = 0.0
+
+    # Trade duration distribution (5 buckets: <1h, 1-4h, 4-12h, 12-24h, >24h)
+    dur_buckets = [0, 0, 0, 0, 0]
+    for d in durations:
+        if d < 1: dur_buckets[0] += 1
+        elif d < 4: dur_buckets[1] += 1
+        elif d < 12: dur_buckets[2] += 1
+        elif d < 24: dur_buckets[3] += 1
+        else: dur_buckets[4] += 1
+    avg_duration_h = round(sum(durations) / len(durations), 1) if durations else 0.0
+
+    # Quantitative Risk Radar scores (honest, zero-safe)
+    if total_trades > 0:
+        wr_score = min(98, max(20, int(win_rate * 1.15)))
+        pf_score = min(98, max(20, int(profit_factor * 55)))
+        rel_dd_ratio = rel_max_dd if max_dd > 0 else 0.0
+        dd_score = min(98, max(15, int(100 - min(rel_dd_ratio, 85.0))))
+        stability_score = min(98, max(20, int(92 - (100 - win_rate) * 0.7)))
+        sharpe_score = min(98, max(15, int(min(1.0, max(0.0, sharpe) / 3.0) * 90)))
+        recovery_score = min(98, max(15, int(95 - min(rel_dd_ratio, 80.0))))
+        composite_score = int((wr_score + pf_score + dd_score + stability_score + sharpe_score + recovery_score) / 6)
+    else:
+        wr_score = pf_score = dd_score = stability_score = sharpe_score = recovery_score = composite_score = 0
+
+    # Margin allocation distribution across grade tiers (A, B, C, S)
+    tot_grades = sum(grades_count.values())
+    if tot_grades > 0:
+        margin_distribution = [
+            round(grades_count.get("A", 0) / tot_grades * 100),
+            round(grades_count.get("B", 0) / tot_grades * 100),
+            round(grades_count.get("C", 0) / tot_grades * 100),
+            round(grades_count.get("S", 0) / tot_grades * 100),
+        ]
+    else:
+        margin_distribution = [0, 0, 0, 0]
+
+    timeframe_breakdown = {
+        "labels": [lbl for lbl, _ in tf_group_defs],
+        "win_rates": [
+            round(tf_group_stats[lbl]["wins"] / tf_group_stats[lbl]["total"] * 100, 1)
+            if tf_group_stats[lbl]["total"] > 0 else 0.0
+            for lbl, _ in tf_group_defs
+        ],
+        "pnls": [round(tf_group_stats[lbl]["pnl"], 2) for lbl, _ in tf_group_defs],
+        "counts": [tf_group_stats[lbl]["total"] for lbl, _ in tf_group_defs],
+    }
+
+    # Sample equity curve while preserving chronological peaks & troughs (up to ~42 pts)
+    if len(equity_curve) > 42:
+        buckets = 20
+        bucket_size = len(equity_curve) / float(buckets)
+        picked_indices = set()
+        picked_indices.add(0)
+        picked_indices.add(len(equity_curve) - 1)
+        for b in range(buckets):
+            lo = int(b * bucket_size)
+            hi = min(len(equity_curve), int((b + 1) * bucket_size))
+            if hi <= lo:
+                continue
+            seg = range(lo, hi)
+            min_i = min(seg, key=lambda idx_: equity_curve[idx_]["cumulative_equity"])
+            max_i = max(seg, key=lambda idx_: equity_curve[idx_]["cumulative_equity"])
+            picked_indices.add(min_i)
+            picked_indices.add(max_i)
+        sampled_curve = [equity_curve[i] for i in sorted(picked_indices)]
+    else:
+        sampled_curve = equity_curve
+
+    # Recent trades histogram reflects the latest actual closed trades in this window
+    recent_hist_pts = equity_curve[-30:] if len(equity_curve) > 30 else equity_curve
+    histogram_chart = {
+        "labels": [str(p.get("symbol") or f"T{p.get('trade_index')}").replace("USDT", "") for p in recent_hist_pts],
+        "values": [p.get("pnl", 0.0) for p in recent_hist_pts],
+    }
+
+    chart_labels = [str(p.get("symbol") or f"T{p.get('trade_index')}").replace("USDT", "") for p in sampled_curve]
+    drawdown_chart = {
+        "labels": chart_labels,
+        "drawdown_pct": [p.get("drawdown_pct", 0.0) for p in sampled_curve],
+    }
+
     perf_response_data = {
         "status": "success",
         "timeframe": timeframe,
@@ -962,6 +979,7 @@ async def get_portfolio_performance(
             "cumulative_pnl_pct": round(cum_pnl, 1),
             "profit_factor": profit_factor,
             "max_drawdown_pct": -abs(round(max_dd, 1)) if total_trades > 0 else 0.0,
+            "max_drawdown_rel_pct": -abs(round(rel_max_dd, 1)) if total_trades > 0 else 0.0,
             "sharpe_ratio": sharpe,
             "open_signals": len(open_trades),
         },
@@ -970,6 +988,7 @@ async def get_portfolio_performance(
         "avg_duration_h": avg_duration_h,
         "duration_counts": dur_buckets,
         "margin_distribution": margin_distribution,
+        "timeframe_breakdown": timeframe_breakdown,
         "donut_chart": {
             "labels": ["معاملات سودده", "معاملات حد ضرر", "سیگنال‌های باز"],
             "data": [tp_hits, sl_hits, len(open_trades)],
@@ -1018,7 +1037,7 @@ async def get_signals_history(
     authorization: Optional[str] = Header(None),
     db: Optional[AsyncSession] = Depends(get_db)
 ):
-    trades = _load_local_trades()
+    trades = await asyncio.to_thread(_load_local_trades)
 
     # Determine if request is from an active subscriber
     # If direct test call (db is Depends instance or None): default is_sub = True
