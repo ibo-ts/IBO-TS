@@ -141,24 +141,24 @@ DEFAULT_SMART_CONFIG = {
     "grade_suspicious": True,    # <60% / Doubtful
     
     # Category 3: Master Strictness Dial (0 = Most Lenient / Max Signals, 100 = Ultra-Strict; no daily cap and no artificial floor or ceiling for open positions)
-    "strictness_percent": 20,    # 0 to 100 (Unbounded open positions: opens all valid trades triggered by market conditions)
+    "strictness_percent": 1,     # 0 to 100 (Restored v2.3.5 optimal calibration)
     "enable_ai_smart_filter": True, # Auto-exclude underperforming TFs based on 24h CSV history
     "accept_ai_recommended_tfs": False, # If True, robot overrides active TFs with AI-optimized set
     
     # Target Settings (TP/SL capped at 10% max)
     "auto_targets": True,        # Intelligent dynamic TP/SL governed by TF, strictness & 24h PnL
-    "tp_pct": 1.5,
-    "sl_pct": 1.5,
+    "tp_pct": 0.75,
+    "sl_pct": 10.0,
 
     # Launch emission phases (applied by smart_server each scan cycle):
     # main grade must CONTAIN this substring or the candidate is rejected
     # ("DIAMOND" = any diamond incl. single-TF, "BEST DIAMOND" = >=2 TF)
     "required_grade_contains": "",
-    # Stop-loss multiplier applied after TP/SL calculation (2.0 in both phases)
-    "sl_multiplier": 1.5,
+    # Stop-loss multiplier applied after TP/SL calculation (2.0 in v2.3.5)
+    "sl_multiplier": 2.0,
 
-    "post_close_cooldown_seconds": 300.0,
-    "max_open_trades_per_symbol": 4,
+    "post_close_cooldown_seconds": 14400.0,
+    "max_open_trades_per_symbol": 1,
 
     "sound_enabled": True,
     "popup_duration_sec": 30
@@ -392,6 +392,11 @@ class SmartAnalyzerEngine:
 
     def _read_history_rows(self) -> List[Dict[str, Any]]:
         """Read the complete trade history, unifying CSV and JSON to ensure zero data loss."""
+        def _is_valid_row(r: Dict[str, Any]) -> bool:
+            sym = str(r.get("symbol") or "").replace("\x00", "").strip()
+            st = str(r.get("status") or "").replace("\x00", "").strip()
+            return bool(sym and st)
+
         trades: List[Dict[str, Any]] = []
         with self._history_lock:
             csv_trades: List[Dict[str, Any]] = []
@@ -399,8 +404,11 @@ class SmartAnalyzerEngine:
             if os.path.exists(self.csv_history_file):
                 try:
                     with open(self.csv_history_file, "r", encoding="utf-8-sig", newline="") as cf:
-                        for row in csv.DictReader(cf):
-                            csv_trades.append({str(k): v for k, v in row.items() if k is not None})
+                        sanitized = (line.replace("\x00", "") for line in cf)
+                        for row in csv.DictReader(sanitized):
+                            cleaned = {str(k): v for k, v in row.items() if k is not None}
+                            if _is_valid_row(cleaned):
+                                csv_trades.append(cleaned)
                 except Exception:
                     pass
             if os.path.exists(self.json_history_file):
@@ -410,7 +418,9 @@ class SmartAnalyzerEngine:
                     if isinstance(data, list):
                         for row in data:
                             if isinstance(row, dict):
-                                json_trades.append({str(k): v for k, v in row.items() if k is not None})
+                                cleaned = {str(k): v for k, v in row.items() if k is not None}
+                                if _is_valid_row(cleaned):
+                                    json_trades.append(cleaned)
                 except Exception:
                     pass
 
