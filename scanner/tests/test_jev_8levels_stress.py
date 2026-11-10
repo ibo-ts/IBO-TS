@@ -24,15 +24,17 @@ from engine.jev_vetter import JevSignalVetter  # noqa: E402
 
 def _make_candles(base_price: float = 100.0, count: int = 35, upper_wick: float = 0.0, vol: float = 100.0):
     out = []
+    step = base_price * 0.001
+    wick_pad = base_price * 0.0035
     for i in range(count):
-        p = base_price + i * 0.1
-        hi = p + 0.35 + (upper_wick if i == count - 1 else 0.0)
-        lo = p - 0.35
-        v = vol * 0.05 if (upper_wick == 0 and vol < 1.0 and i == count - 1) else vol
+        p = base_price + i * step
+        hi = p + wick_pad + (upper_wick if i == count - 1 else 0.0)
+        lo = p - wick_pad
+        v = vol
         out.append(
             Candle(
                 timestamp=i * 60000,
-                open=p - 0.05,
+                open=p - (step * 0.5),
                 high=hi,
                 low=lo,
                 close=p,
@@ -291,12 +293,15 @@ def test_level6_32x_adversarial_prices_dead_vol_and_corrupt_csv(tmp_path):
     })
     _attach_grade_mock(engine, SignalDirection.BUY, ub_slope=0.25)
 
-    # Dead volume series (median > 0, variance > 0, final bar near zero) -> 16 blocks
+    # Dead volume series (median > 0 with real variance in history, final bar near zero) -> 16 blocks
     dead_vol_candles = _make_candles(base_price=0.00001234, count=35, vol=1000.0)
-    dead_vol_candles[0] = Candle(0, 0.000012, 0.000013, 0.000011, 0.000012, 500.0, 1.0)
-    dead_vol_candles[-1] = Candle(34 * 60000, 0.000015, 0.000016, 0.000014, 0.000015, 5.0, 1.0)
+    for k in range(15, 34):
+        c = dead_vol_candles[k]
+        dead_vol_candles[k] = Candle(c.timestamp, c.open, c.high, c.low, c.close, 900.0 + (k % 3) * 100.0, c.quote_volume)
+    last_c = dead_vol_candles[-1]
+    dead_vol_candles[-1] = Candle(last_c.timestamp, last_c.open, last_c.high, last_c.low, last_c.close, 5.0, last_c.quote_volume)
     for idx in range(16):
-        assert engine.evaluate_symbol(f"DEAD{idx}USDT", 0.000015, 1.0, {"15m": dead_vol_candles}, idx) is None
+        assert engine.evaluate_symbol(f"DEAD{idx}USDT", 0.00001275, 1.0, {"15m": dead_vol_candles}, idx) is None
 
     # Valid tiny meme prices must NOT collapse tp_price/sl_price to entry_price -> 16 passes
     valid_meme = _make_candles(base_price=0.00001234, count=35, vol=1000.0)

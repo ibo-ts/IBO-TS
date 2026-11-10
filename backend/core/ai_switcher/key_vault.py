@@ -152,6 +152,7 @@ class AIKeyVault:
         with self._lock:
             try:
                 VAULT_STORAGE_FILE.write_text(json.dumps(payload, indent=2, ensure_ascii=False), encoding="utf-8")
+                self._last_flush_ts = time.time()
             except Exception as e:
                 logger.error(f"Error saving {VAULT_STORAGE_FILE}: {e}")
 
@@ -235,7 +236,8 @@ class AIKeyVault:
             )
             selected["last_used"] = now.isoformat()
             selected["total_calls"] = int(selected.get("total_calls", 0) or 0) + 1
-            self._save()
+            if dirty or (time.time() - getattr(self, "_last_flush_ts", 0.0)) >= 5.0:
+                self._save()
             return selected["key"]
 
     def mark_rate_limited(self, provider: str, key: str, cooldown_seconds: int = 60):
