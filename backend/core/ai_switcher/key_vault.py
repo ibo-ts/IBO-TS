@@ -7,6 +7,7 @@ and isolates burned / expired keys for immediate operator replacement.
 
 import os
 import json
+import time
 import logging
 import threading
 from pathlib import Path
@@ -92,6 +93,7 @@ def _collect_external_keys() -> Dict[str, List[str]]:
 class AIKeyVault:
     def __init__(self):
         self._lock = threading.RLock()
+        self._last_flush_ts: float = 0.0
         self.data: Dict[str, Any] = self._load_or_initialize()
 
     @staticmethod
