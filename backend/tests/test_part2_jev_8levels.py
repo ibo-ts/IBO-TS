@@ -72,12 +72,28 @@ def test_level2_2x_sanitize_signal_safe_leverage_and_ev():
 # ------------------------------------------------------------------------------
 # LEVEL 3 (4x): Auth Boundaries & 4 Parameter Regimes on /api/v1/ai/jev-audit
 # ------------------------------------------------------------------------------
-def test_level3_4x_jev_audit_auth_and_profiles(auth_headers):
+@pytest.mark.asyncio
+async def test_level3_4x_jev_audit_auth_and_profiles(auth_headers):
+    from core.vault.database import async_session
+    from core.vault.models import User
+
     # 1. Unauthenticated -> 401
     assert client.post("/api/v1/ai/jev-audit", json={"symbol": "BTCUSDT"}).status_code == 401
 
-    # 2. Authenticated without active subscription -> 403
-    unsub_tok = create_access_token({"sub": "usr_unsub_part2_test", "email": "unsub@ibo-ts.test"})
+    # 2. Seeded real user without active subscription -> 403
+    async with async_session() as s:
+        u = await s.get(User, "usr_unsub_part2_test")
+        if not u:
+            s.add(User(
+                id="usr_unsub_part2_test",
+                email="unsub_part2@ibo-ts.test",
+                auth_provider="email_manual",
+                full_name="Unsub Part2",
+                is_active=True,
+            ))
+            await s.commit()
+
+    unsub_tok = create_access_token({"sub": "usr_unsub_part2_test", "email": "unsub_part2@ibo-ts.test"})
     unsub_hdr = {"Authorization": f"Bearer {unsub_tok}"}
     assert client.post("/api/v1/ai/jev-audit", json={"symbol": "BTCUSDT"}, headers=unsub_hdr).status_code == 403
 
