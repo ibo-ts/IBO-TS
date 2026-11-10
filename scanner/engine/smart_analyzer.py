@@ -1405,6 +1405,28 @@ class SmartAnalyzerEngine:
             self.gate_stats["macro_1d"] += 1
             return None
 
+        # Portfolio-wide risk cap & 24h drawdown circuit breaker
+        risk_block = self._check_portfolio_and_circuit_breaker(dominant_dir, now_ts)
+        if risk_block:
+            self.gate_stats[risk_block] += 1
+            return None
+
+        # BTC macro shock guard: block counter-trend altcoin chasing unless top-decile DIAMOND
+        if bool(self.config.get("enable_btc_macro_filter", True)) and not symbol.upper().startswith("BTC"):
+            btc_age = now_ts - float(self._btc_macro_state.get("updated_at", 0.0) or 0.0)
+            btc_trend = str(self._btc_macro_state.get("trend", "NEUTRAL")).upper()
+            btc_chg = float(self._btc_macro_state.get("chg_24h", 0.0) or 0.0)
+            shock_pct = float(self.config.get("btc_macro_shock_pct", 3.5) or 3.5)
+            btc_score = float(self._btc_macro_state.get("score", 0.0) or 0.0)
+            if (
+                btc_age <= 3600.0
+                and btc_trend == opposing_dir
+                and (abs(btc_chg) >= shock_pct or btc_score >= 72.0)
+                and composite_score < 92.0
+            ):
+                self.gate_stats["btc_macro"] += 1
+                return None
+
         # Matched confirmed delivery timeframes
         matched_delivery_tfs = [
             c["timeframe"] for c in delivery_candidates
@@ -1440,22 +1462,17 @@ class SmartAnalyzerEngine:
         # =====================================================================
         # STEP 4: INTELLIGENT AUTO / MANUAL TP & SL ENGINE (Capped at 10.0% Max)
         # =====================================================================
+        tf_weights = {
+            "1m": 1, "3m": 2, "5m": 3, "15m": 4, "30m": 5,
+            "1h": 6, "2h": 7, "4h": 8, "6h": 9, "8h": 10, "12h": 12, "1d": 15
+        }
+        primary_tf = max(matched_delivery_tfs, key=lambda t: tf_weights.get(t, 1), default="15m")
+        advisor = self.get_24h_ai_advisor_report()
+        advisor_pnl = float(advisor.get("total_pnl", 0.0) or 0.0)
         auto_targets_enabled = bool(self.config.get("auto_targets", True))
 
         if auto_targets_enabled:
-            # Dynamic calculation governed by timeframe, strictness, and 24h PnL
-            advisor = self.get_24h_ai_advisor_report()
-            advisor_pnl = float(advisor.get("total_pnl", 0.0) or 0.0)
-            
-            # Identify highest confirmed timeframe in matched_delivery_tfs
-            tf_weights = {
-                "1m": 1, "3m": 2, "5m": 3, "15m": 4, "30m": 5,
-                "1h": 6, "2h": 7, "4h": 8, "6h": 9, "8h": 10, "12h": 12, "1d": 15
-            }
-            primary_tf = max(matched_delivery_tfs, key=lambda t: tf_weights.get(t, 1), default="15m")
-            
             if primary_tf in ["1m", "3m"]:
-                # Micro scalp: tp: 0.5% - 0.7%, sl: 1.0% - 1.5%
                 calc_tp = 0.5 + (0.2 * (strictness / 100.0))
                 calc_sl = 1.0 + (0.5 * (strictness / 100.0))
             elif primary_tf in ["5m", "15m"]:
@@ -1468,20 +1485,17 @@ class SmartAnalyzerEngine:
                 calc_tp = 4.0 + (2.0 * (strictness / 100.0))
                 calc_sl = 3.5 + (2.0 * (strictness / 100.0))
             else:  # 1d high timeframe
-                # Daily TF: tp up to 7.0% - 7.5%, sl up to 10.0%
                 calc_tp = 5.0 + (2.5 * (strictness / 100.0))
                 calc_sl = 6.0 + (4.0 * (strictness / 100.0))
 
-            # Performance adjustment based on 24h PnL health
             if advisor_pnl > 10.0:
-                calc_tp = min(10.0, calc_tp * 1.1)  # Expand profit target when market is trending smoothly
+                calc_tp = min(10.0, calc_tp * 1.1)
             elif advisor_pnl < -5.0:
-                calc_sl = max(0.5, calc_sl * 0.85)  # Tighten stop-loss if recent market volatility triggered stops
+                calc_sl = max(0.5, calc_sl * 0.85)
 
             tp_pct = round(min(10.0, max(0.4, calc_tp)), 2)
             sl_pct = round(min(10.0, max(0.5, calc_sl)), 2)
         else:
-            # Manual Mode: Strictly user defined, clamped to max 10.0%
             tp_pct = round(min(10.0, max(0.2, float(self.config.get("tp_pct", 1.5)))), 2)
             sl_pct = round(min(10.0, max(0.2, float(self.config.get("sl_pct", 1.5)))), 2)
 
@@ -1489,24 +1503,7 @@ class SmartAnalyzerEngine:
         # mode before prices are derived (TP is never touched).
         sl_mult = float(self.config.get("sl_multiplier", 1.0) or 1.0)
         if sl_mult != 1.0:
-            # Re-clamp AFTER the multiplier: phase configs (×2) must never push
-            # the published SL beyond the product's 10% cap.
             sl_pct = round(min(10.0, max(0.1, sl_pct * sl_mult)), 2)
-
-        def _px(x: float) -> float:
-            # Magnitude-aware rounding: round(x, 6) zeroes out sub-1e-4 prices
-            # (meme coins), inflating them by tens of percent.
-            a = abs(x)
-            if a >= 1e-4:
-                return round(x, 6)
-            return round(x, max(6, 4 - int(math.floor(math.log10(a)))))
-
-        if dominant_dir == "BUY":
-            tp_price = _px(current_price * (1.0 + (tp_pct / 100.0)))
-            sl_price = _px(current_price * (1.0 - (sl_pct / 100.0)))
-        else:
-            tp_price = _px(current_price * (1.0 - (tp_pct / 100.0)))
-            sl_price = _px(current_price * (1.0 + (sl_pct / 100.0)))
 
         # Overall grade label
         if "💎 DIAMOND (100%)" in matched_delivery_grades and len(matched_delivery_tfs) >= 2:
@@ -1525,14 +1522,11 @@ class SmartAnalyzerEngine:
             main_grade = "⚠️ SUSPICIOUS (<60%)"
             avg_score = 45.0
 
-        # Launch phase gate: reject anything whose main grade does not
-        # contain the required substring (checked BEFORE any side effects:
-        # no cooldown arming, no counters, no journal writes on rejection).
+        # Launch phase gate + UI grade checkbox enforcement (BEFORE side effects)
         def _grade_level(grade_str: str) -> int:
             clean = str(grade_str or "").strip().upper()
             if not clean:
                 return 0
-            # "BEST DIAMOND", "DIAMOND" and the full emoji label all mean top tier.
             if "DIAMOND" in clean:
                 return 4
             if "EXCELLENT" in clean:
@@ -1550,9 +1544,85 @@ class SmartAnalyzerEngine:
             self.gate_stats["grade"] += 1
             return None
 
+        if not self._is_grade_allowed(main_grade):
+            self.gate_stats["grade_toggle"] += 1
+            return None
+
+        # =====================================================================
+        # STEP 5: MICROSTRUCTURE, EXPECTED VALUE (EV) & JEV SYSTEM-1 VETTING
+        # =====================================================================
+        micro = self._compute_microstructure_metrics(
+            tf_candles.get(primary_tf) or tf_candles.get(best_candidate.get("timeframe", "")),
+            current_price,
+            dominant_dir,
+        )
+        if bool(self.config.get("enable_microstructure_gate", True)):
+            if micro["wick_trap"] or micro["vol_ratio"] < 0.2:
+                self.gate_stats["microstructure"] += 1
+                return None
+
+        tf_hist = advisor.get("timeframe_breakdown", {}).get(primary_tf, {})
+        tf_win_rate = float(tf_hist.get("win_rate", 0.0) or 0.0) if int(tf_hist.get("total", 0) or 0) >= 8 else None
+        ev_pct = self._estimate_expected_value_pct(main_grade, composite_score, tp_pct, sl_pct, tf_win_rate)
+        min_ev = float(self.config.get("min_expected_value_pct", 0.0) or 0.0)
+        if bool(self.config.get("enable_ev_gate", True)) and ev_pct < min_ev:
+            self.gate_stats["ev_gate"] += 1
+            return None
+
+        jev_note = ""
+        if bool(self.config.get("enable_jev_vetting", True)):
+            open_buy = sum(1 for k in self._open_trade_keys if isinstance(k, tuple) and len(k) >= 2 and k[1] == "BUY")
+            open_sell = sum(1 for k in self._open_trade_keys if isinstance(k, tuple) and len(k) >= 2 and k[1] == "SELL")
+            jev_state = {
+                "symbol": symbol,
+                "direction": dominant_dir,
+                "primary_tf": primary_tf,
+                "matched_tfs": matched_delivery_tfs,
+                "grade": main_grade,
+                "composite_score": composite_score,
+                "purity_index": purity_index,
+                "ev_pct": ev_pct,
+                "tp_pct": tp_pct,
+                "sl_pct": sl_pct,
+                "risk_reward": round(tp_pct / max(sl_pct, 0.1), 2),
+                "atr_pct": micro["atr_pct"],
+                "vol_ratio": micro["vol_ratio"],
+                "pct_change_24h": round(float(pct_change_24h or 0.0), 2),
+                "btc_macro_trend": self._btc_macro_state.get("trend", "NEUTRAL"),
+                "btc_chg_24h": round(float(self._btc_macro_state.get("chg_24h", 0.0) or 0.0), 2),
+                "portfolio_24h_pnl": advisor_pnl,
+                "open_buy_count": open_buy,
+                "open_sell_count": open_sell,
+            }
+            jev_verdict = self.jev_vetter.vet_signal(jev_state, self.config)
+            if not jev_verdict.get("approve", True):
+                self.gate_stats["jev_veto"] += 1
+                return None
+            tp_scale = float(jev_verdict.get("tp_scale", 1.0) or 1.0)
+            if tp_scale != 1.0:
+                tp_pct = round(max(0.4, min(10.0, tp_pct * tp_scale)), 2)
+            if jev_verdict.get("is_live_ai"):
+                jev_note = f" | AI={jev_verdict.get('model')} ({jev_verdict.get('decision')})"
+
+        def _px(x: float) -> float:
+            a = abs(x)
+            if a >= 1e-4:
+                return round(x, 6)
+            return round(x, max(6, 4 - int(math.floor(math.log10(a)))))
+
+        if dominant_dir == "BUY":
+            tp_price = _px(current_price * (1.0 + (tp_pct / 100.0)))
+            sl_price = _px(current_price * (1.0 - (sl_pct / 100.0)))
+        else:
+            tp_price = _px(current_price * (1.0 - (tp_pct / 100.0)))
+            sl_price = _px(current_price * (1.0 + (sl_pct / 100.0)))
+
         # Background vetting summary note
         micro_tag = "1m/3m Safe & Aligned" if not micro_counter_trap else "Micro Neutral"
-        bg_summary = f"Full Spectrum Vetted: {micro_tag} | Purity Index: {purity_index}% | Zero Traps"
+        bg_summary = (
+            f"Full Spectrum Vetted: {micro_tag} | Purity: {purity_index}% | "
+            f"EV: {ev_pct:+.2f}% | ATR: {micro['atr_pct']:.2f}%{jev_note}"
+        )
 
         reason_str = (
             f"Direction: {dominant_dir} | "
