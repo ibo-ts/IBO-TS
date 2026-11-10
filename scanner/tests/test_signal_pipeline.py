@@ -130,3 +130,20 @@ def test_reset_clears_journal_and_history(tmp_path, monkeypatch):
     assert journal.read_text(encoding="utf-8") == ""
     assert engine.alert_counter == 0
     assert engine.get_portfolio_analytics()["total_signals"] == 0
+
+
+def test_read_history_rows_ignores_nul_and_corrupt_csv_lines(tmp_path, monkeypatch):
+    engine, _ = _engine(tmp_path, monkeypatch)
+    corrupt_csv = (
+        "id,symbol,direction,timeframe,entry_price,tp_price,sl_price,tp_pct,sl_pct,grade,status,pnl_pct,entry_time,exit_time,exit_price,reason\n"
+        "1,BTCUSDT,BUY,15m,100,101,95,1.0,5.0,DIAMOND,TP_HIT,1.0,2026-11-08T10:00:00,2026-11-08T11:00:00,101,ok\n"
+        "ectrum Vetted: 1m/3m Safe & Aligned,,,,,,,,,,,,,,,\n"
+        "\x00\x00\x00\x00\n"
+        "2,ETHUSDT,SELL,1h,200,198,210,1.0,5.0,DIAMOND,OPEN,0.0,2026-11-08T12:00:00,,,ok\n"
+    )
+    with open(engine.csv_history_file, "wb") as fh:
+        fh.write(corrupt_csv.encode("utf-8"))
+
+    rows = engine._read_history_rows()
+    assert len(rows) == 2
+    assert {r["symbol"] for r in rows} == {"BTCUSDT", "ETHUSDT"}
