@@ -1103,8 +1103,12 @@ class SmartAnalyzerEngine:
         if not candles or len(candles) < 15 or current_price <= 0:
             return {"atr_pct": 0.0, "vol_ratio": 1.0, "wick_trap": False}
 
-        atr_arr = calculate_atr(candles, period=14)
-        atr_val = float(atr_arr[-1]) if len(atr_arr) and not math.isnan(atr_arr[-1]) else 0.0
+        import numpy as np
+        highs = np.array([float(c.high) for c in candles], dtype=float)
+        lows = np.array([float(c.low) for c in candles], dtype=float)
+        closes = np.array([float(c.close) for c in candles], dtype=float)
+        atr_arr = calculate_atr(highs, lows, closes, period=14)
+        atr_val = float(atr_arr[-1]) if len(atr_arr) and not math.isnan(float(atr_arr[-1])) else 0.0
         atr_pct = round((atr_val / max(current_price, 1e-9)) * 100.0, 3)
 
         vols = [float(c.base_volume or 0.0) for c in candles[-20:]]
