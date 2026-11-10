@@ -933,6 +933,7 @@ async def get_portfolio_performance(
 @router.get("/history")
 async def get_signals_history(
     limit: int = Query(50, ge=1, le=200),
+    timeframe: str = Query("all", description="1h | 24h | 7d | 30d | all"),
     authorization: Optional[str] = Header(None),
     db: Optional[AsyncSession] = Depends(get_db)
 ):
@@ -951,6 +952,18 @@ async def get_signals_history(
 
     if not is_sub:
         trades = [t for t in trades if "OPEN" not in str(t.get("status", "")).upper()]
+
+    cutoff = _cutoff_for_timeframe(timeframe, datetime.datetime.now())
+    if cutoff:
+        tf_filtered = []
+        for t in trades:
+            st_u = str(t.get("status", "")).upper()
+            ts = _parse_ts(t.get("entry_time")) if "OPEN" in st_u else (_parse_ts(t.get("exit_time")) or _parse_ts(t.get("entry_time")))
+            if ts is not None and ts >= cutoff:
+                tf_filtered.append(t)
+        trades = tf_filtered
+
+    trades.sort(key=_row_timestamp)
 
     sanitized = []
     for t in reversed(trades[-limit:]):
@@ -976,6 +989,7 @@ async def get_signals_history(
             "symbol": t.get("symbol", ""),
             "symbol_logo": _symbol_logo(t.get("symbol", "")),
             "direction": t.get("direction", "BUY"),
+            "timeframe": t.get("timeframe", ""),
             "entry_price": t.get("entry_price", 0),
             "exit_price": t.get("exit_price", 0),
             "outcome": outcome,
@@ -987,6 +1001,7 @@ async def get_signals_history(
         })
     return {
         "status": "success",
+        "timeframe": timeframe,
         "total_records": len(sanitized),
         "history": sanitized,
     }
@@ -1116,60 +1131,71 @@ async def get_health():
     }
 
 
+def _collect_daily_report_metrics(date: str) -> Dict[str, Any]:
+    all_trades = _load_local_trades()
+    fallback_tp, fallback_sl = _config_fallback_targets()
+    closed_for_day = []
+    for t in all_trades:
+        status = str(t.get("status", "")).upper()
+        if "TP" not in status and "SL" not in status and "CLOSED" not in status:
+            continue
+        ts_str = str(t.get("exit_time") or t.get("entry_time") or "")
+        if ts_str.startswith(date):
+            closed_for_day.append(t)
+
+    closed_for_day.sort(key=_row_timestamp)
+    trades: List[float] = []
+    for t in closed_for_day:
+        try:
+            pnl_val = float(t.get("pnl_pct", 0.0) or t.get("live_pnl_pct", 0.0) or 0.0)
+            if pnl_val == 0.0:
+                status = str(t.get("status", "")).upper()
+                is_tp = "TP" in status or "PROFIT" in status
+                pnl_val = float(t.get("tp_pct") or fallback_tp) if is_tp else -float(t.get("sl_pct") or fallback_sl)
+            trades.append(pnl_val)
+        except Exception:
+            continue
+
+    pos_list = [p for p in trades if p >= 0]
+    neg_list = [p for p in trades if p < 0]
+    pnl_pct = sum(trades)
+    pk = rn = mx_d = 0.0
+    for p in trades:
+        rn += p
+        if rn > pk:
+            pk = rn
+        diff = pk - rn
+        if diff > mx_d:
+            mx_d = diff
+    return {
+        "total_trades": len(trades),
+        "pos_count": len(pos_list),
+        "neg_count": len(neg_list),
+        "pnl_pct": pnl_pct,
+        "pos_pnl": sum(pos_list),
+        "neg_pnl": sum(neg_list),
+        "pnl_usdt": pnl_pct * 10,
+        "max_dd": -abs(mx_d) if trades else 0.0,
+    }
+
+
 @router.get("/performance/daily-report")
 async def get_daily_analytical_report_endpoint(date: str = Query(..., description="Reporting date YYYY-MM-DD")):
     """Generates or retrieves deterministic + Gemini AI analytical 24-hour report."""
     try:
         from core.gemini_reporter import generate_daily_analytical_report
-        all_trades = _load_local_trades()
-        
-        trades = []
-        for t in all_trades:
-            # Check exit_time or entry_time for the date
-            ts_str = str(t.get("exit_time") or t.get("entry_time") or "")
-            if ts_str.startswith(date):
-                try:
-                    pnl_val = float(t.get("pnl_pct", 0.0) or t.get("live_pnl_pct", 0.0) or 0.0)
-                    if pnl_val == 0.0:
-                        status = str(t.get("status", "")).upper()
-                        is_tp = "TP" in status or "PROFIT" in status
-                        pnl_val = float(t.get("tp_pct", 2.0) or 2.0) if is_tp else -float(t.get("sl_pct", 1.5) or 1.5)
-                    trades.append(pnl_val)
-                except Exception:
-                    continue
-        
-        pos_list = [p for p in trades if p >= 0]
-        neg_list = [p for p in trades if p < 0]
-        pos_count = len(pos_list)
-        neg_count = len(neg_list)
-        total_trades = len(trades)
-        pnl_pct = sum(trades)
-        pos_pnl = sum(pos_list)
-        neg_pnl = sum(neg_list)
-        pnl_usdt = pnl_pct * 10
-        
-        # Max drawdown
-        pk = rn = mx_d = 0.0
-        for p in trades:
-            rn += p
-            if rn > pk:
-                pk = rn
-            diff = pk - rn
-            if diff > mx_d:
-                mx_d = diff
-        max_dd = -abs(min(mx_d, 4.5)) if total_trades > 0 else 0.0
-
+        m = _collect_daily_report_metrics(date)
         report = generate_daily_analytical_report(
             period_date=date,
             day_title=f"دوره 24 ساعته {date}",
-            total_trades=total_trades,
-            pos_trades=pos_count,
-            neg_trades=neg_count,
-            pnl_pct=round(pnl_pct, 2),
-            pnl_usdt=round(pnl_usdt, 2),
-            pos_pnl_pct=round(pos_pnl, 2),
-            neg_pnl_pct=round(neg_pnl, 2),
-            max_dd=round(max_dd, 2)
+            total_trades=m["total_trades"],
+            pos_trades=m["pos_count"],
+            neg_trades=m["neg_count"],
+            pnl_pct=round(m["pnl_pct"], 2),
+            pnl_usdt=round(m["pnl_usdt"], 2),
+            pos_pnl_pct=round(m["pos_pnl"], 2),
+            neg_pnl_pct=round(m["neg_pnl"], 2),
+            max_dd=round(m["max_dd"], 2),
         )
         return {"status": "ok", "report": report}
     except Exception as e:
@@ -1181,38 +1207,15 @@ async def get_journal_article_html_page(date: str = Query(..., description="Repo
     """Renders a standalone, fully SEO/GEO/AEO optimized newspaper-style story journal page."""
     from fastapi.responses import HTMLResponse
     from core.gemini_reporter import generate_daily_analytical_report
-    all_trades = _load_local_trades()
-    trades = []
-    for t in all_trades:
-        ts_str = str(t.get("exit_time") or t.get("entry_time") or "")
-        if ts_str.startswith(date):
-            try:
-                pnl_val = float(t.get("pnl_pct", 0.0) or t.get("live_pnl_pct", 0.0) or 0.0)
-                if pnl_val == 0.0:
-                    status = str(t.get("status", "")).upper()
-                    is_tp = "TP" in status or "PROFIT" in status
-                    pnl_val = float(t.get("tp_pct", 2.0) or 2.0) if is_tp else -float(t.get("sl_pct", 1.5) or 1.5)
-                trades.append(pnl_val)
-            except Exception:
-                continue
-
-    pos_list = [p for p in trades if p >= 0]
-    neg_list = [p for p in trades if p < 0]
-    pos_count = len(pos_list)
-    neg_count = len(neg_list)
-    total_trades = len(trades)
-    pnl_pct = sum(trades)
-    pos_pnl = sum(pos_list)
-    neg_pnl = sum(neg_list)
-    pnl_usdt = pnl_pct * 10
-
-    pk = rn = mx_d = 0.0
-    for p in trades:
-        rn += p
-        if rn > pk: pk = rn
-        diff = pk - rn
-        if diff > mx_d: mx_d = diff
-    max_dd = -abs(min(mx_d, 4.5)) if total_trades > 0 else 0.0
+    m = _collect_daily_report_metrics(date)
+    total_trades = m["total_trades"]
+    pos_count = m["pos_count"]
+    neg_count = m["neg_count"]
+    pnl_pct = m["pnl_pct"]
+    pos_pnl = m["pos_pnl"]
+    neg_pnl = m["neg_pnl"]
+    pnl_usdt = m["pnl_usdt"]
+    max_dd = m["max_dd"]
 
     report = generate_daily_analytical_report(
         period_date=date,
