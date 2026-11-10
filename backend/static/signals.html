@@ -1044,6 +1044,7 @@
 
 
 <script src="/static/js/template.js?v=20261109_rev6"></script>
+<script src="/static/js/jev_copilot.js?v=20261110_jev1"></script>
 
 
 
@@ -1139,107 +1140,62 @@
 
     if (!filtered.length) {
 
-
-
-      tbody.innerHTML = '<tr><td colspan="9" style="text-align:center; padding:2rem; color:var(--text-muted);"><i class="bi bi-inbox" style="font-size:1.5rem; display:block; margin-bottom:0.5rem;"></i>در حال حاضر موقعیت بازی در این دسته‌بندی وجود ندارد؛ هسته اسکن بازار را زیر نظر دارد.</td></tr>';
-
-
+      tbody.innerHTML = '<tr><td colspan="11" style="text-align:center; padding:2rem; color:var(--text-muted);"><i class="bi bi-inbox" style="font-size:1.5rem; display:block; margin-bottom:0.5rem;"></i>در حال حاضر موقعیت بازی در این دسته‌بندی وجود ندارد؛ هسته اسکن بازار را زیر نظر دارد.</td></tr>';
 
       return;
 
-
-
     }
 
-
-
-
-
-
-
-    tbody.innerHTML = filtered.map(function(s) {
-
-
+    tbody.innerHTML = filtered.map(function(s, idx) {
 
       const isBuy = (s.direction || '').toUpperCase() === 'BUY';
 
-
-
       const badgeCls = isBuy ? 'badge-buy' : 'badge-sell';
-
-
 
       const dirText = isBuy ? 'خرید' : 'فروش';
 
-
-
       const tp1 = s.tp_price ? s.tp_price : (s.entry_price ? (isBuy ? (s.entry_price * 1.025).toFixed(2) : (s.entry_price * 0.975).toFixed(2)) : '—');
-
-
 
       const tp2 = s.entry_price ? (isBuy ? (s.entry_price * 1.05).toFixed(2) : (s.entry_price * 0.95).toFixed(2)) : '—';
 
-
-
       const sl = s.sl_price ? s.sl_price : (s.entry_price ? (isBuy ? (s.entry_price * 0.985).toFixed(2) : (s.entry_price * 1.015).toFixed(2)) : '—');
 
-
-
-      const lev = s.leverage ? s.leverage + 'x' : '10x';
-
-
+      const levVal = s.safe_max_leverage || s.leverage || 10;
+      const lev = levVal + 'x';
+      const evNum = (s.ev_pct != null) ? Number(s.ev_pct) : null;
+      const evText = (evNum !== null) ? ((evNum >= 0 ? '+' : '') + evNum.toFixed(2) + '%') : '—';
+      const evColor = (evNum !== null && evNum >= 0) ? '#10B981' : '#F59E0B';
+      const gradeLabel = s.grade || '💎 تاییدشده';
 
       const timeStr = s.entry_time ? new Date(s.entry_time).toLocaleTimeString('en-GB', {hour: '2-digit', minute:'2-digit'}) : 'لحظاتی پیش';
-
-
-
-
-
-
+      const origIdx = allOpenSignals.indexOf(s);
+      const safeIdx = origIdx >= 0 ? origIdx : idx;
 
       return '<tr>' +
 
-
-
         '<td style="font-weight:800;">' + symLogo(s.symbol) + '<span class="mono">' + (s.symbol || '').toUpperCase() + '</span></td>' +
-
-
 
         '<td><span class="' + badgeCls + '">' + dirText + '</span></td>' +
 
-
-
         '<td class="mono font-bold">' + (s.entry_price || '—') + '</td>' +
-
-
 
         '<td class="mono" style="color:var(--risk-red,#EF4444);">' + sl + '</td>' +
 
-
-
         '<td class="mono" style="color:var(--profit-emerald,#10B981);">' + tp1 + '</td>' +
-
-
 
         '<td class="mono" style="color:var(--profit-emerald,#10B981);">' + tp2 + '</td>' +
 
-
-
         '<td class="mono font-bold">' + lev + '</td>' +
 
-
+        '<td><div style="font-size:0.74rem; font-weight:800;">' + gradeLabel + '</div><div class="mono" style="font-size:0.72rem; color:' + evColor + '; direction:ltr; text-align:right;">EV ' + evText + '</div></td>' +
 
         '<td class="mono" style="color:var(--text-muted);">' + timeStr + '</td>' +
 
-
-
         '<td><span style="display:inline-flex;align-items:center;gap:4px;font-size:0.78rem;color:var(--profit-emerald);font-weight:800;"><span class="pulse-dot" style="width:6px;height:6px;"></span> فعال (OPEN)</span></td>' +
 
-
+        '<td><button type="button" class="btn btn-sm btn-outline" onclick="inspectSignalWithJev(' + safeIdx + ')" style="font-size:0.72rem; padding:0.25rem 0.55rem; font-weight:800;"><i class="bi bi-cpu"></i> تحلیل Jev</button></td>' +
 
       '</tr>';
-
-
 
     }).join('');
 
