@@ -1048,8 +1048,146 @@ class SmartAnalyzerEngine:
         return (now_ts - float(getattr(self, "last_global_alert_time", 0.0) or 0.0)) >= gap
 
     def get_gate_stats(self) -> Dict[str, Any]:
-        """Counters + closest rejected candidate (observability, no signal data)."""
-        return {"counters": dict(self.gate_stats), "closest": dict(self.gate_closest)}
+        """Counters + closest rejected candidate + Jev stats (observability)."""
+        return {
+            "counters": dict(self.gate_stats),
+            "closest": dict(self.gate_closest),
+            "btc_macro": dict(self._btc_macro_state),
+            "jev": dict(self.jev_vetter.stats),
+        }
+
+    def update_market_regime(
+        self,
+        btc_price: float = 0.0,
+        btc_chg_24h: float = 0.0,
+        btc_trend: Optional[str] = None,
+        btc_score: float = 0.0,
+    ) -> None:
+        """Update cached BTC macro snapshot used to guard correlated altcoin entries."""
+        trend = (btc_trend or "NEUTRAL").upper()
+        if trend == "NEUTRAL":
+            shock_pct = float(self.config.get("btc_macro_shock_pct", 3.5) or 3.5)
+            if btc_chg_24h <= -shock_pct:
+                trend = "SELL"
+            elif btc_chg_24h >= shock_pct:
+                trend = "BUY"
+        self._btc_macro_state = {
+            "price": float(btc_price or 0.0),
+            "chg_24h": float(btc_chg_24h or 0.0),
+            "trend": trend,
+            "score": float(btc_score or 0.0),
+            "updated_at": time.time(),
+        }
+
+    def _is_grade_allowed(self, main_grade: str) -> bool:
+        """Enforce UI/config grade_* boolean toggles uniformly."""
+        upper = str(main_grade or "").upper()
+        grade_flag_map = (
+            ("DIAMOND", "grade_diamond"),
+            ("EXCELLENT", "grade_excellent"),
+            ("BALANCED", "grade_balanced"),
+            ("SUSPICIOUS", "grade_suspicious"),
+        )
+        for token, cfg_key in grade_flag_map:
+            if token in upper:
+                return bool(self.config.get(cfg_key, True))
+        return True
+
+    @staticmethod
+    def _compute_microstructure_metrics(
+        candles: Optional[List[Candle]],
+        current_price: float,
+        direction: str,
+    ) -> Dict[str, Any]:
+        """Compute deterministic ATR%, volume ratio, and asymmetric opposing wick exhaustion."""
+        if not candles or len(candles) < 15 or current_price <= 0:
+            return {"atr_pct": 0.0, "vol_ratio": 1.0, "wick_trap": False}
+
+        atr_arr = calculate_atr(candles, period=14)
+        atr_val = float(atr_arr[-1]) if len(atr_arr) and not math.isnan(atr_arr[-1]) else 0.0
+        atr_pct = round((atr_val / max(current_price, 1e-9)) * 100.0, 3)
+
+        vols = [float(c.base_volume or 0.0) for c in candles[-20:]]
+        vol_ratio = 1.0
+        if len(vols) >= 6:
+            prev_vols = sorted(vols[:-1])
+            median_vol = prev_vols[len(prev_vols) // 2]
+            vol_spread = max(prev_vols) - min(prev_vols)
+            if median_vol > 0 and vol_spread > 1e-9:
+                vol_ratio = round(vols[-1] / median_vol, 3)
+
+        last = candles[-1]
+        body = abs(float(last.close) - float(last.open))
+        upper_wick = max(0.0, float(last.high) - max(float(last.open), float(last.close)))
+        lower_wick = max(0.0, min(float(last.open), float(last.close)) - float(last.low))
+        wick_trap = False
+        # Require strong asymmetry (>2x opposite wick) so symmetric neutral candles pass
+        if body > 1e-9:
+            if direction == "BUY" and upper_wick > (2.8 * body) and upper_wick > (2.0 * max(lower_wick, 1e-9)):
+                wick_trap = True
+            elif direction == "SELL" and lower_wick > (2.8 * body) and lower_wick > (2.0 * max(upper_wick, 1e-9)):
+                wick_trap = True
+
+        return {"atr_pct": atr_pct, "vol_ratio": vol_ratio, "wick_trap": wick_trap}
+
+    @staticmethod
+    def _estimate_expected_value_pct(
+        main_grade: str,
+        composite_score: float,
+        tp_pct: float,
+        sl_pct: float,
+        tf_win_rate: Optional[float] = None,
+    ) -> float:
+        """Compute deterministic Expected Value (pct) accounting for round-trip fees."""
+        grade_upper = str(main_grade or "").upper()
+        if "DIAMOND" in grade_upper:
+            base_prob = 0.78
+        elif "EXCELLENT" in grade_upper:
+            base_prob = 0.68
+        elif "BALANCED" in grade_upper:
+            base_prob = 0.52
+        else:
+            base_prob = 0.42
+
+        score_adj = max(-0.08, min(0.08, (float(composite_score) - 70.0) / 375.0))
+        p_win = max(0.25, min(0.90, base_prob + score_adj))
+        if tf_win_rate is not None and 0.0 < tf_win_rate <= 100.0:
+            p_win = (p_win * 0.75) + ((tf_win_rate / 100.0) * 0.25)
+
+        fee_pct = 0.10
+        net_tp = max(0.05, float(tp_pct) - fee_pct)
+        net_sl = max(0.10, float(sl_pct) + fee_pct)
+        return round((p_win * net_tp) - ((1.0 - p_win) * net_sl), 3)
+
+    def _check_portfolio_and_circuit_breaker(self, dominant_dir: str, now_ts: float) -> Optional[str]:
+        """Enforce global concurrent position caps and 24h drawdown circuit breaker."""
+        max_total = int(self.config.get("max_concurrent_open_positions", 0) or 0)
+        if max_total > 0 and len(self._open_trade_keys) >= max_total:
+            return "portfolio_risk"
+
+        max_same_dir = int(self.config.get("max_same_direction_open", 0) or 0)
+        if max_same_dir > 0:
+            dir_open = sum(
+                1 for k in self._open_trade_keys
+                if isinstance(k, tuple) and len(k) >= 2 and k[1] == dominant_dir
+            )
+            if dir_open >= max_same_dir:
+                return "portfolio_risk"
+
+        if bool(self.config.get("enable_drawdown_circuit_breaker", True)):
+            if self._circuit_breaker_until and now_ts < self._circuit_breaker_until:
+                return "circuit_breaker"
+            advisor = self.get_24h_ai_advisor_report()
+            total_24h = float(advisor.get("total_pnl", 0.0) or 0.0)
+            consec_sl = int(advisor.get("consecutive_sl_recent", 0) or 0)
+            max_dd = float(self.config.get("max_24h_drawdown_pct", -15.0) or -15.0)
+            max_sl = int(self.config.get("max_consecutive_sl", 6) or 6)
+            if total_24h <= max_dd or (max_sl > 0 and consec_sl >= max_sl):
+                cooldown_s = float(self.config.get("circuit_breaker_cooldown_seconds", 1800.0) or 1800.0)
+                self._circuit_breaker_until = now_ts + cooldown_s
+                return "circuit_breaker"
+
+        return None
 
     def evaluate_symbol(
         self,
