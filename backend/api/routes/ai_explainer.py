@@ -73,35 +73,50 @@ class LLMClient:
         self.enabled = bool(self.api_key)
 
     async def generate_explanation(self, prompt: str, system_prompt: str) -> str:
-        if not self.enabled:
-            return self._fallback_explanation()
-        
-        try:
-            import httpx
-            async with httpx.AsyncClient(timeout=30.0) as client:
-                response = await client.post(
-                    f"{self.base_url}/chat/completions",
-                    headers={
-                        "Authorization": f"Bearer {self.api_key}",
-                        "Content-Type": "application/json"
-                    },
-                    json={
-                        "model": self.model,
-                        "messages": [
-                            {"role": "system", "content": system_prompt},
-                            {"role": "user", "content": prompt}
-                        ],
-                        "temperature": 0.7,
-                        "max_tokens": 500,
-                    },
-                    timeout=30.0
+        # 1. Explicit OpenAI key override if configured
+        if self.enabled:
+            try:
+                import httpx
+                async with httpx.AsyncClient(timeout=30.0) as client:
+                    response = await client.post(
+                        f"{self.base_url}/chat/completions",
+                        headers={
+                            "Authorization": f"Bearer {self.api_key}",
+                            "Content-Type": "application/json"
+                        },
+                        json={
+                            "model": self.model,
+                            "messages": [
+                                {"role": "system", "content": system_prompt},
+                                {"role": "user", "content": prompt}
+                            ],
+                            "temperature": 0.7,
+                            "max_tokens": 500,
+                        },
+                        timeout=30.0
+                    )
+                    response.raise_for_status()
+                    data = response.json()
+                    return data["choices"][0]["message"]["content"].strip()
+            except Exception as e:
+                print(f"[AI Explainer] OpenAI error: {e}")
+
+        # 2. Automatic Jev / Gemini / OpenRouter Free Auto-Switcher (outside fast unit tests)
+        if not os.getenv("PYTEST_CURRENT_TEST"):
+            try:
+                from core.ai_switcher import auto_switcher
+                res = await auto_switcher.execute_completion(
+                    prompt=prompt,
+                    system_prompt=system_prompt,
+                    max_tokens=500,
+                    timeout=15.0,
                 )
-                response.raise_for_status()
-                data = response.json()
-                return data["choices"][0]["message"]["content"].strip()
-        except Exception as e:
-            print(f"[AI Explainer] LLM error: {e}")
-            return self._fallback_explanation()
+                if res.get("ok") and res.get("is_live_ai") and res.get("text"):
+                    return str(res["text"]).strip()
+            except Exception as e:
+                print(f"[AI Explainer] AutoSwitcher fallback error: {e}")
+
+        return self._fallback_explanation()
 
     def _fallback_explanation(self) -> str:
         return (

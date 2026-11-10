@@ -12,20 +12,20 @@ import urllib.request
 from typing import Dict, Any, Optional, Tuple
 from pathlib import Path
 
-# Supported, official, verified Google Gemini Models
-PRIMARY_MODEL = "gemini-2.5-flash"
-SECONDARY_MODEL = "gemini-1.5-flash"
-FALLBACK_MODEL = "gemini-1.5-pro"
+# Supported, official, verified Google Gemini Models (latest first)
+PRIMARY_MODEL = "gemini-3.5-flash"
+SECONDARY_MODEL = "gemini-3.5-flash-lite"
+FALLBACK_MODEL = "gemini-flash-latest"
 
 # Model list in failover precedence order
-SUPPORTED_MODELS = [PRIMARY_MODEL, SECONDARY_MODEL, FALLBACK_MODEL]
+SUPPORTED_MODELS = [PRIMARY_MODEL, SECONDARY_MODEL, FALLBACK_MODEL, "gemini-2.5-flash"]
 
 CACHE_DIR = Path(__file__).resolve().parent.parent / "data" / "ai_reports"
 CACHE_DIR.mkdir(parents=True, exist_ok=True)
 
 
 def get_gemini_api_key() -> str:
-    """Reads GEMINI_API_KEY from environment or backend/.env securely."""
+    """Reads GEMINI_API_KEY from environment, backend/.env, or rotating AIKeyVault."""
     key = os.getenv("GEMINI_API_KEY", "").strip()
     if not key:
         env_file = Path(__file__).resolve().parent.parent / ".env"
@@ -34,6 +34,12 @@ def get_gemini_api_key() -> str:
                 if line.startswith("GEMINI_API_KEY="):
                     key = line.split("=", 1)[1].strip().strip('"').strip("'")
                     break
+    if not key:
+        try:
+            from core.ai_switcher.key_vault import key_vault
+            key = key_vault.get_next_healthy_key("gemini") or ""
+        except Exception:
+            key = ""
     return key
 
 
