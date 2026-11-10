@@ -50,7 +50,7 @@ _ANALYTICS_FAIL_UNTIL = 0.0
 _ANALYTICS_CONSECUTIVE_FAILURES = 0
 
 _PERFORMANCE_RESPONSE_CACHE: Dict[str, Dict[str, Any]] = {}
-_PERFORMANCE_CACHE_TTL_SEC = 30.0
+_PERFORMANCE_CACHE_TTL_SEC = 45.0
 
 
 async def _scanner_analytics(force: bool = False) -> Optional[Dict[str, Any]]:
@@ -65,7 +65,7 @@ async def _scanner_analytics(force: bool = False) -> Optional[Dict[str, Any]]:
         return cached
     try:
         auth = (SCANNER_ADMIN_USER, SCANNER_ADMIN_PASS) if SCANNER_ADMIN_PASS else None
-        async with httpx.AsyncClient(timeout=2.0, auth=auth) as client:
+        async with httpx.AsyncClient(timeout=0.8, auth=auth) as client:
             resp = await client.get(f"{SCANNER_INTERNAL_URL}/api/portfolio/analytics")
         if resp.status_code != 200:
             _ANALYTICS_CONSECUTIVE_FAILURES += 1
