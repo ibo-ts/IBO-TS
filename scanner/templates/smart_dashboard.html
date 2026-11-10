@@ -1793,7 +1793,10 @@ print("Latest Alert:", latest_resp.json())</pre>
                 if (data.active_threads) {
                     const threadEl = document.getElementById("telemetryThreads");
                     if (threadEl) {
-                        threadEl.innerText = `${data.active_threads} Threads Active (${data.cpu_cores || 4} Cores)`;
+                        const gs = data.gate_stats || {};
+                        const btcT = (gs.btc_macro && gs.btc_macro.trend) ? gs.btc_macro.trend : "NEUTRAL";
+                        const jevR = (gs.jev && gs.jev.rejected != null) ? gs.jev.rejected : ((gs.counters && gs.counters.jev_veto) || 0);
+                        threadEl.innerText = `${data.active_threads} Threads Active | BTC: ${btcT} | Jev Veto: ${jevR}`;
                     }
                 }
 
