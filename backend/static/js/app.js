@@ -5743,37 +5743,15 @@ function renderDonutChart(donut) {
 
 
 function formatChartTick(v, withPlus = false) {
-
-
-
   if (v == null || isNaN(v)) return '0%';
-
-
-
   const num = Number(v);
-
-
-
   const rounded = Math.round(num * 1000) / 1000;
-
-
-
   const sign = rounded > 0 && withPlus ? '+' : (rounded < 0 ? '-' : '');
-
-
-
   const absVal = Math.abs(rounded);
-
-
-
-  const strVal = absVal.toFixed(3).replace(/\.?0+$/, '');
-
-
-
+  const strVal = absVal >= 100
+    ? Math.round(absVal).toLocaleString('en-US')
+    : absVal.toFixed(2).replace(/\.?0+$/, '');
   return `\u200E${sign}${strVal}%`;
-
-
-
 }
 
 
@@ -6159,7 +6137,7 @@ function renderEquityChart(curve) {
 
 
 
-          border: { color: themeCfg.borderColor },
+          border: { color: themeCfg.borderColor, dash: [3, 3] },
 
 
 
@@ -6172,6 +6150,18 @@ function renderEquityChart(curve) {
 
 
             color: themeCfg.textColor,
+
+
+
+            maxRotation: 0,
+
+
+
+            minRotation: 0,
+
+
+
+            autoSkipPadding: 14,
 
 
 
@@ -6945,7 +6935,7 @@ function renderDrawdownChart(dd) {
 
 
 
-          border: { color: themeCfg.borderColor },
+          border: { color: themeCfg.borderColor, dash: [3, 3] },
 
 
 
@@ -6958,6 +6948,18 @@ function renderDrawdownChart(dd) {
 
 
             color: themeCfg.textColor,
+
+
+
+            maxRotation: 0,
+
+
+
+            minRotation: 0,
+
+
+
+            autoSkipPadding: 14,
 
 
 
