@@ -85,7 +85,11 @@ def _normalize_fallback_answers(
         if isinstance(val, dict) and qtype in val:
             val = val[qtype]
         if qtype == "choice":
-            choices = [str(c) for c in (qspec.get("choices") or [])]
+            criteria = qspec.get("criteria")
+            if isinstance(criteria, dict) and criteria:
+                choices = [str(c) for c in criteria.keys()]
+            else:
+                choices = [str(c) for c in (qspec.get("choices") or [])]
             chosen = str(val) if val is not None and str(val) in choices else (choices[0] if choices else "")
             answers[qid] = {"type": "choice", "choice": chosen}
         elif qtype == "score":
@@ -371,6 +375,10 @@ class AIAutoSwitcher:
 
                         code = result.get("status_code")
                         if code == 429:
+                            err_low = str(result.get("error", "")).lower()
+                            if "temporarily rate-limited upstream" in err_low:
+                                errors.append(f"{provider}/{model_id}: 429 upstream busy")
+                                break  # switch model immediately without cooling down the key
                             retry_s = int(result.get("retry_after", 60))
                             self.vault.mark_rate_limited(provider, key, cooldown_seconds=retry_s)
                             errors.append(f"{provider}/{model_id}: 429")

@@ -32,24 +32,34 @@ def _get_auto_switcher():
 DEFAULT_JEV_QUESTIONS: Dict[str, Dict[str, Any]] = {
     "regime_fit": {
         "type": "choice",
-        "question": (
-            "Does market structure and macro alignment support this directional "
-            "entry rather than a choppy trap or correlated crash?"
-        ),
-        "choices": ["aligned_trend", "mean_reversion_ok", "choppy_trap", "macro_crash_danger"],
+        "criteria": {
+            "aligned_trend": "Trend, higher timeframes, and BTC macro align cleanly with low counter-momentum risk.",
+            "mean_reversion_ok": "Bounded mean-reversion bounce with clear support/resistance and tolerable volatility.",
+            "choppy_trap": "Choppy range, conflicting timeframes, or breakout/wick trap risk.",
+            "macro_crash_danger": "Counter-trend entry during correlated market sell-off or acute crash shock.",
+        },
     },
     "tp_sl_feasibility": {
         "type": "noul",
-        "question": "Probability (0.0 to 1.0) that take-profit hits before stop-loss.",
+        "instructions": (
+            "Estimate probability (0.0 to 1.0) that take-profit (tp_pct) triggers before stop-loss "
+            "(sl_pct) given composite_score, purity_index, atr_pct, vol_ratio, and btc_macro_trend."
+        ),
     },
     "vet_action": {
         "type": "choice",
-        "question": "System-1 gating action for this trade signal.",
-        "choices": ["APPROVE", "TIGHTEN_TP", "REJECT"],
+        "criteria": {
+            "APPROVE": "Strong positive expectancy setup aligned with regime and low tail risk.",
+            "TIGHTEN_TP": "Acceptable setup with moderate noise; trim take-profit target by ~15%.",
+            "REJECT": "Negative expectancy, crowded exposure, or elevated stop-hunt / crash danger.",
+        },
     },
     "tail_risk_prob": {
         "type": "noul",
-        "question": "Probability (0.0 to 1.0) of sudden adverse stop-hunt or correlated dump.",
+        "instructions": (
+            "Estimate probability (0.0 to 1.0) of sudden adverse liquidation wick or correlated "
+            "stop-out in this symbol and market regime."
+        ),
     },
 }
 
@@ -131,7 +141,7 @@ class JevSignalVetter:
                 return dict(cached[1])
             self.stats["calls"] += 1
 
-        timeout = float(cfg.get("jev_timeout_seconds", 4.5) or 4.5)
+        timeout = float(cfg.get("jev_timeout_seconds", 10.0) or 10.0)
         try:
             res = self._invoke_backend(state, DEFAULT_JEV_QUESTIONS, timeout)
         except Exception as exc:
