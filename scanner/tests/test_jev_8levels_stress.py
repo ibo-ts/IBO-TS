@@ -253,6 +253,28 @@ def test_level4_8x_circuit_breaker_and_multi_tf_advisor(tmp_path):
     assert engine.evaluate_symbol("BTCUSDT", 104.0, 1.0, {"15m": _make_candles()}, 1) is None
     assert engine.gate_stats["circuit_breaker"] == 1
 
+    # Verify Glass Card analytics breakdown (closed + open == total)
+    engine.append_trade_to_csv({
+        "id": 99,
+        "symbol": "OPENXUSDT",
+        "direction": "BUY",
+        "timeframe": "15m",
+        "entry_price": 100.0,
+        "tp_price": 110.0,
+        "sl_price": 90.0,
+        "tp_pct": 10.0,
+        "sl_pct": 10.0,
+        "grade": "💎 DIAMOND (100%)",
+        "status": "OPEN",
+        "pnl_pct": 0.0,
+        "entry_time": now.isoformat(),
+    })
+    analytics = engine.get_portfolio_analytics(current_prices={"OPENXUSDT": 103.5})
+    assert analytics["closed_pnl_pct"] == pytest.approx(-16.0, abs=0.1)
+    assert analytics["cumulative_pnl_pct"] == analytics["closed_pnl_pct"]
+    assert analytics["open_pnl_pct"] == pytest.approx(3.5, abs=0.1)
+    assert analytics["total_pnl_pct"] == pytest.approx(analytics["closed_pnl_pct"] + analytics["open_pnl_pct"], abs=0.1)
+
 
 # ------------------------------------------------------------------------------
 # LEVEL 5 (16x): Correlated Exposure Cap Across 16 Simultaneous Symbols
