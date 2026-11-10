@@ -138,8 +138,10 @@ async def _calculate_order_quantity(
     entry_price: float,
     capital_pct: int,
     market_type: MarketType,
+    sl_pct: Optional[float] = None,
+    leverage: Optional[int] = None,
 ) -> float:
-    """Calculates order quantity based on user's available USDT and allocation pct."""
+    """Calculates order quantity based on available USDT and equity-risk budget."""
     try:
         creds = await VaultService.get_decrypted_credentials(db, user_id, exchange_id)
         ex = create_exchange_instance(exchange_id, credentials=creds)
@@ -179,9 +181,22 @@ async def _calculate_order_quantity(
             return 0.0
 
         allocated_margin = usdt_bal * (max(1, min(capital_pct, 100)) / 100.0)
-        # International futures default leverage is typically 10x-20x
-        leverage = 10 if market_type == MarketType.FUTURES else 1
-        notional = allocated_margin * leverage
+        if market_type != MarketType.FUTURES:
+            eff_lev = 1
+        elif leverage and int(leverage) >= 1:
+            eff_lev = int(leverage)
+        elif sl_pct and float(sl_pct) > 0:
+            eff_lev = max(1, min(20, int(45.0 // max(float(sl_pct), 0.5))))
+        else:
+            eff_lev = 10
+
+        notional = allocated_margin * eff_lev
+        if sl_pct and float(sl_pct) > 0:
+            max_risk_pct = float(os.getenv("AUTOTRADE_MAX_RISK_PCT", "5.0") or 5.0)
+            risk_budget_usdt = usdt_bal * (max(0.5, min(max_risk_pct, 25.0)) / 100.0)
+            risk_bounded_notional = risk_budget_usdt / (max(float(sl_pct), 0.25) / 100.0)
+            notional = min(notional, risk_bounded_notional)
+
         qty = notional / max(entry_price, 0.000001)
         return round(qty, 4)
     except Exception as e:
@@ -204,9 +219,18 @@ async def _process_signal(
     symbol = str(sig.get("symbol", "")).strip()
     direction_str = str(sig.get("direction", "")).upper()
     entry_price = float(sig.get("entry_price") or sig.get("price") or 0.0)
+    raw_sl = sig.get("sl_pct")
+    sl_pct_val = float(raw_sl) if raw_sl not in (None, "", 0, 0.0) else None
+    grade_str = str(sig.get("grade", "") or "").upper()
 
     if not symbol or entry_price <= 0:
         return
+
+    # Skip explicitly weak/noisy signal grades unless explicitly unlocked
+    if grade_str and not os.getenv("AUTOTRADE_ALLOW_ALL_GRADES", ""):
+        if "SUSPICIOUS" in grade_str or "BALANCED" in grade_str:
+            log(f"signal {sig_key}: skipped non-elite grade '{sig.get('grade')}' for {symbol}")
+            return
 
     # Only trade explicitly recognized directions — never default to SELL.
     if direction_str in ("BUY", "LONG"):
@@ -233,6 +257,11 @@ async def _process_signal(
             continue
 
         req_market_type = MarketType.SPOT if is_iranian else MarketType(trader["market_type"])
+        safe_lev = (
+            max(1, min(20, int(45.0 // max(sl_pct_val, 0.5))))
+            if (req_market_type == MarketType.FUTURES and sl_pct_val)
+            else None
+        )
 
         try:
             qty = await _calculate_order_quantity(
@@ -242,6 +271,8 @@ async def _process_signal(
                 entry_price=entry_price,
                 capital_pct=trader["capital_allocation_pct"],
                 market_type=req_market_type,
+                sl_pct=sl_pct_val,
+                leverage=safe_lev,
             )
 
             if not qty or qty <= 0:
@@ -258,6 +289,8 @@ async def _process_signal(
                 order_type=OrderType.MARKET,
                 price=entry_price,
                 market_type=req_market_type,
+                leverage=safe_lev,
+                sl_pct=sl_pct_val,
             )
 
             log(f"executed order for {user_id} on {exchange_id}: {side.value.upper()} {qty} {symbol}")
