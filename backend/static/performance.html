@@ -1187,13 +1187,13 @@ function renderAllCharts(perfData) {
         },
         scales: {
           x: {
-            grid: { display: true, drawOnChartArea: true, color: gridColor, borderDash: [3, 3], tickColor: gridColor },
-            border: { color: borderColor },
+            grid: { display: true, drawOnChartArea: true, color: gridColor, tickColor: gridColor },
+            border: { color: borderColor, dash: [3, 3] },
             ticks: { maxRotation: 45, minRotation: 0, autoSkip: true, maxTicksLimit: 12, color: textColor }
           },
           y: {
-            grid: { display: true, drawOnChartArea: true, color: gridColor, borderDash: [3, 3], tickColor: gridColor },
-            border: { color: borderColor },
+            grid: { display: true, drawOnChartArea: true, color: gridColor, tickColor: gridColor },
+            border: { color: borderColor, dash: [3, 3] },
             ticks: { callback: v => formatChartTick(v, true), color: textColor }
           }
         }
@@ -1237,13 +1237,13 @@ function renderAllCharts(perfData) {
         },
         scales: {
           x: {
-            grid: { display: true, drawOnChartArea: true, color: gridColor, borderDash: [3, 3], tickColor: gridColor },
-            border: { color: borderColor },
+            grid: { display: true, drawOnChartArea: true, color: gridColor, tickColor: gridColor },
+            border: { color: borderColor, dash: [3, 3] },
             ticks: { maxRotation: 45, autoSkip: true, maxTicksLimit: 15, color: textColor }
           },
           y: {
-            grid: { display: true, drawOnChartArea: true, color: gridColor, borderDash: [3, 3], tickColor: gridColor },
-            border: { color: borderColor },
+            grid: { display: true, drawOnChartArea: true, color: gridColor, tickColor: gridColor },
+            border: { color: borderColor, dash: [3, 3] },
             ticks: { callback: v => formatChartTick(v, true), color: textColor }
           }
         }
@@ -1325,13 +1325,13 @@ function renderAllCharts(perfData) {
         },
         scales: {
           x: {
-            grid: { display: true, drawOnChartArea: true, color: gridColor, borderDash: [3, 3], tickColor: gridColor },
-            border: { color: borderColor },
+            grid: { display: true, drawOnChartArea: true, color: gridColor, tickColor: gridColor },
+            border: { color: borderColor, dash: [3, 3] },
             ticks: { maxRotation: 45, autoSkip: true, maxTicksLimit: 12, color: textColor }
           },
           y: {
-            grid: { display: true, drawOnChartArea: true, color: gridColor, borderDash: [3, 3], tickColor: gridColor },
-            border: { color: borderColor },
+            grid: { display: true, drawOnChartArea: true, color: gridColor, tickColor: gridColor },
+            border: { color: borderColor, dash: [3, 3] },
             ticks: { callback: v => formatChartTick(v, false), color: textColor }
           }
         }
