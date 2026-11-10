@@ -226,6 +226,8 @@ class SmartAnalyzerEngine:
         # Serializes CSV/JSON history reads and read-modify-write updates between
         # the scanner thread, the portfolio monitor, and Flask API requests.
         self._history_lock = threading.RLock()
+        self._history_cache_sig: Optional[Tuple[Tuple[int, int], Tuple[int, int]]] = None
+        self._history_cache_rows: Optional[List[Dict[str, Any]]] = None
         self._open_trade_keys: OpenTradeKeySet = OpenTradeKeySet()
         self._recent_close_times: Dict[Tuple[str, str], float] = {}
         self.triggered_alerts: List[SmartSignalAlert] = []
@@ -390,6 +392,17 @@ class SmartAnalyzerEngine:
             return (sym, d, str(timeframe or "").strip().lower())
         return (sym, d)
 
+    def _history_stat_sig(self) -> Tuple[Tuple[int, int], Tuple[int, int]]:
+        """Return (mtime_ns, size) signature for CSV and JSON trade files."""
+        def _stat_pair(path: str) -> Tuple[int, int]:
+            try:
+                st = os.stat(path)
+                return (st.st_mtime_ns, st.st_size)
+            except OSError:
+                return (0, 0)
+
+        return (_stat_pair(self.csv_history_file), _stat_pair(self.json_history_file))
+
     def _read_history_rows(self) -> List[Dict[str, Any]]:
         """Read the complete trade history, unifying CSV and JSON to ensure zero data loss."""
         def _is_valid_row(r: Dict[str, Any]) -> bool:
@@ -399,6 +412,10 @@ class SmartAnalyzerEngine:
 
         trades: List[Dict[str, Any]] = []
         with self._history_lock:
+            sig = self._history_stat_sig()
+            if self._history_cache_rows is not None and self._history_cache_sig == sig:
+                return [dict(r) for r in self._history_cache_rows]
+
             csv_trades: List[Dict[str, Any]] = []
             json_trades: List[Dict[str, Any]] = []
             if os.path.exists(self.csv_history_file):
