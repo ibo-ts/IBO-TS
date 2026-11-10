@@ -102,6 +102,29 @@ class EmbeddedScannerService:
         self._worker_task = asyncio.create_task(self._scan_loop())
         logger.info("🚀 Embedded In-Memory Scanner Service started successfully.")
 
+    async def _standalone_scanner_active(self) -> bool:
+        """Return True if the dedicated standalone scanner service is alive.
+
+        Running both the standalone scanner (full 12-TF spectrum) and the
+        embedded scanner (subset TFs) against the same scanner_data files causes
+        file-lock corruption, duplicate signals, and ID collisions.
+        """
+        if os.getenv("PYTEST_CURRENT_TEST"):
+            return False
+        scanner_url = (
+            os.getenv("SCANNER_INTERNAL_URL", "").strip().rstrip("/")
+            or ("http://127.0.0.1:5500" if os.name == "nt" else "http://scanner:5500")
+        )
+        try:
+            import httpx
+            async with httpx.AsyncClient(timeout=1.5) as client:
+                resp = await client.get(f"{scanner_url}/api/status")
+                if resp.status_code == 200 and resp.json().get("is_running"):
+                    return True
+        except Exception:
+            pass
+        return False
+
     async def stop(self) -> None:
         """Stops the embedded scanning loop."""
         self._running = False
@@ -119,6 +142,10 @@ class EmbeddedScannerService:
 
         while self._running:
             try:
+                if await self._standalone_scanner_active():
+                    await asyncio.sleep(15)
+                    continue
+
                 self._cycle_count += 1
                 self._last_scan_time = time.time()
 
