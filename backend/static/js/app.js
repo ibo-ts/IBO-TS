@@ -5541,55 +5541,29 @@ function renderDonutChart(donut) {
 
 
 
-  const data = (donut && Array.isArray(donut.data))
-
-
-
+  const rawData = (donut && Array.isArray(donut.data))
     ? donut.data.map(v => Number(v) || 0)
+    : [0, 0, 0];
 
-
-
-    : [0, 0];
-
-
-
-  let labels = (donut && Array.isArray(donut.labels) && donut.labels.length === data.length)
-
-
-
+  let labels = (donut && Array.isArray(donut.labels) && donut.labels.length === rawData.length)
     ? donut.labels
-
-
-
     : ['معاملات سودده', 'معاملات حد ضرر', 'سیگنال‌های باز'];
-
-
 
   labels = labels.map(l => typeof l === 'string' ? l.replace(/\s*\([^)]*\)/g, '').trim() : l);
 
-
-
-  const colors = (donut && Array.isArray(donut.colors) && donut.colors.length === data.length)
-
-
-
+  let colors = (donut && Array.isArray(donut.colors) && donut.colors.length === rawData.length)
     ? donut.colors
-
-
-
     : ['#10B981', '#F43F5E', '#3B82F6'];
 
-
-
-  const tpVal = data[0] || 0;
-
-
-
-  const slVal = data[1] || 0;
-
-
-
-  const total = data.reduce((a, b) => a + b, 0);
+  const tpVal = rawData[0] || 0;
+  const slVal = rawData[1] || 0;
+  const openVal = rawData[2] || 0;
+  const total = rawData.reduce((a, b) => a + b, 0);
+  const data = total > 0 ? rawData : [1];
+  if (total === 0) {
+    labels = ['بدون معامله در بازه'];
+    colors = ['rgba(148, 163, 184, 0.28)'];
+  }
 
 
 
