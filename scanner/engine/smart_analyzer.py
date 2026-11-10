@@ -664,23 +664,44 @@ class SmartAnalyzerEngine:
 
         cutoff_ts = cutoff_24h.timestamp()
         total_24h_trades = 0
+        total_pnl = 0.0
+        closed_sequence: List[Tuple[float, bool]] = []
         for t in trades:
             raw_time = t.get("exit_time") or t.get("entry_time") or t.get("timestamp")
             t_ts = self._parse_timestamp(raw_time)
             if t_ts and t_ts < cutoff_ts:
                 continue
-            tf = t.get("timeframe")
-            if tf in tf_stats:
-                status = t.get("status", "")
-                pnl = float(t.get("pnl_pct", 0.0) or 0.0)
-                tf_stats[tf]["total"] += 1
+            status = str(t.get("status", "")).upper()
+            pnl = float(t.get("pnl_pct", 0.0) or 0.0)
+            is_tp = "TP" in status or pnl > 0
+            is_sl = "SL" in status or pnl < 0
+            if is_tp:
+                total_pnl += abs(pnl)
+                closed_sequence.append((t_ts or 0.0, False))
+            elif is_sl:
+                total_pnl -= abs(pnl)
+                closed_sequence.append((t_ts or 0.0, True))
+
+            raw_tf = str(t.get("timeframe", "") or "")
+            tf_parts = [p.strip() for p in raw_tf.replace(",", "+").split("+") if p.strip() in tf_stats]
+            if tf_parts:
                 total_24h_trades += 1
-                if "TP" in status or pnl > 0:
+            for tf in tf_parts:
+                tf_stats[tf]["total"] += 1
+                if is_tp:
                     tf_stats[tf]["wins"] += 1
                     tf_stats[tf]["pnl"] += abs(pnl)
-                elif "SL" in status or pnl < 0:
+                elif is_sl:
                     tf_stats[tf]["losses"] += 1
                     tf_stats[tf]["pnl"] -= abs(pnl)
+
+        closed_sequence.sort(key=lambda item: item[0])
+        consecutive_sl_recent = 0
+        for _, is_loss in reversed(closed_sequence):
+            if is_loss:
+                consecutive_sl_recent += 1
+            else:
+                break
 
         performing_tfs = []
         underperforming_tfs = []
@@ -705,8 +726,7 @@ class SmartAnalyzerEngine:
 
         worst_tfs = [t[0] for t in underperforming_tfs]
 
-        # Calculate global 24h PnL summary
-        total_pnl = sum(s["pnl"] for s in tf_stats.values())
+        # Global 24h PnL summary (counted once per trade, not duplicated per TF)
         avg_pnl = round(total_pnl / max(1, total_24h_trades), 2) if total_24h_trades > 0 else 0.0
 
         if performing_tfs:
@@ -721,6 +741,7 @@ class SmartAnalyzerEngine:
             "total_24h_trades": total_24h_trades,
             "total_pnl": round(total_pnl, 2),
             "avg_pnl": avg_pnl,
+            "consecutive_sl_recent": consecutive_sl_recent,
             "recommended_timeframes": recommended_tfs,
             "underperforming_timeframes": worst_tfs,
             "advisor_message": advisor_msg,
