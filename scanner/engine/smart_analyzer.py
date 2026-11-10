@@ -36,6 +36,8 @@ logger = logging.getLogger(__name__)
 
 from models import Candle, Ticker, Signal, SignalDirection
 from strategies.bollinger_tip_strategy import BollingerTipStrategy
+from .indicators import calculate_atr
+from .jev_vetter import JevSignalVetter
 
 SMART_CONFIG_FILE = "smart_analyzer_config.json"
 
@@ -160,6 +162,23 @@ DEFAULT_SMART_CONFIG = {
     "post_close_cooldown_seconds": 14400.0,
     "max_open_trades_per_symbol": 1,
 
+    # Institutional Quantitative & Jev System-1 Safeguards
+    "max_concurrent_open_positions": 0,       # 0 = unrestricted (set e.g. 40 in live config)
+    "max_same_direction_open": 0,             # 0 = unrestricted (set e.g. 25 in live config)
+    "enable_btc_macro_filter": True,
+    "btc_macro_shock_pct": 3.5,               # Counter-trend alt signals gated when BTC 24h shock exceeds +/-3.5%
+    "enable_microstructure_gate": True,       # Rejects asymmetric extreme wick traps / dead-volume anomalies
+    "enable_ev_gate": True,                   # Rejects mathematically negative Expected Value setups
+    "min_expected_value_pct": 0.0,
+    "enable_drawdown_circuit_breaker": True,
+    "max_24h_drawdown_pct": -15.0,
+    "max_consecutive_sl": 6,
+    "circuit_breaker_cooldown_seconds": 1800.0,
+    "enable_jev_vetting": True,
+    "jev_fail_open": True,                    # Deterministic gates stay active if Jev/cloud is unreachable
+    "jev_tail_risk_max": 0.72,
+    "jev_min_feasibility": 0.42,
+
     "sound_enabled": True,
     "popup_duration_sec": 30
 }
@@ -221,7 +240,18 @@ class SmartAnalyzerEngine:
                 or _data_dir
             )
         self.strategy = BollingerTipStrategy()
+        self.jev_vetter = JevSignalVetter()
         self.alert_counter = 0
+
+        # Macro & circuit-breaker runtime state
+        self._btc_macro_state: Dict[str, Any] = {
+            "price": 0.0,
+            "chg_24h": 0.0,
+            "trend": "NEUTRAL",
+            "score": 0.0,
+            "updated_at": 0.0,
+        }
+        self._circuit_breaker_until: float = 0.0
 
         # Serializes CSV/JSON history reads and read-modify-write updates between
         # the scanner thread, the portfolio monitor, and Flask API requests.
@@ -248,7 +278,14 @@ class SmartAnalyzerEngine:
             "macro_1h": 0,
             "macro_4h": 0,
             "macro_1d": 0,
+            "btc_macro": 0,
+            "microstructure": 0,
             "grade": 0,
+            "grade_toggle": 0,
+            "ev_gate": 0,
+            "portfolio_risk": 0,
+            "circuit_breaker": 0,
+            "jev_veto": 0,
             "anti_stacking": 0,
             "post_close_cooldown": 0,
             "emitted": 0,
