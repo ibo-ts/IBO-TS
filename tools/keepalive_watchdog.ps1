@@ -180,3 +180,4 @@ $heartbeat = [ordered]@{
 
 $heartbeat | ConvertTo-Json -Depth 4 | Set-Content -Path $HeartFile -Encoding UTF8
 exit 0
+
