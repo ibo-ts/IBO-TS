@@ -254,25 +254,26 @@ def test_level7_64x_audit_and_explain_permutations(auth_headers):
 @pytest.mark.asyncio
 async def test_level8_128x_concurrent_fastapi_endpoints(auth_headers):
     transport = httpx.ASGITransport(app=app)
-    async with httpx.AsyncClient(transport=transport, base_url="http://test") as ac:
-        tasks = []
-        for i in range(128):
-            mod = i % 4
-            if mod == 0:
-                tasks.append(ac.get("/api/v1/ai/engine-health"))
-            elif mod == 1:
-                tasks.append(
-                    ac.post(
-                        "/api/v1/ai/jev-audit",
-                        json={"symbol": f"COIN{i}USDT", "direction": "BUY", "tp_pct": 2.2, "sl_pct": 1.8, "confidence": 88.0},
-                        headers=auth_headers,
+    with patch("api.routes.signals_routes._scanner_analytics", return_value={"trades": []}):
+        async with httpx.AsyncClient(transport=transport, base_url="http://test") as ac:
+            tasks = []
+            for i in range(128):
+                mod = i % 4
+                if mod == 0:
+                    tasks.append(ac.get("/api/v1/ai/engine-health"))
+                elif mod == 1:
+                    tasks.append(
+                        ac.post(
+                            "/api/v1/ai/jev-audit",
+                            json={"symbol": f"COIN{i}USDT", "direction": "BUY", "tp_pct": 2.2, "sl_pct": 1.8, "confidence": 88.0},
+                            headers=auth_headers,
+                        )
                     )
-                )
-            elif mod == 2:
-                tasks.append(ac.get("/api/v1/signals/live?limit=5", headers=auth_headers))
-            else:
-                tasks.append(ac.get("/api/v1/signals/performance?timeframe=all"))
+                elif mod == 2:
+                    tasks.append(ac.get("/api/v1/signals/live?limit=5", headers=auth_headers))
+                else:
+                    tasks.append(ac.get("/api/v1/signals/performance?timeframe=all"))
 
-        responses = await asyncio.gather(*tasks)
-        assert len(responses) == 128
-        assert all(r.status_code == 200 for r in responses)
+            responses = await asyncio.gather(*tasks)
+            assert len(responses) == 128
+            assert all(r.status_code == 200 for r in responses)
