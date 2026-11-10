@@ -100,6 +100,9 @@ TEXT_GUIDE.md
 codespace_sync.json
 backend/codespace_sync.json
 ai_keys_status.json
+ai_models_cache.json
+ai_keys_override.txt
+xxx.txt
 .codespace_runtime/
 .ai_key.vault
 .mcp_state.json
