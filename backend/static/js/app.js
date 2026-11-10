@@ -6547,6 +6547,18 @@ function renderHistogramChart(hist) {
 
 
 
+            maxRotation: 0,
+
+
+
+            minRotation: 0,
+
+
+
+            autoSkipPadding: 10,
+
+
+
             maxTicksLimit: 8
 
 
@@ -6692,6 +6704,11 @@ function renderDrawdownChart(dd) {
 
 
     if (chartInstances.drawdown.options && chartInstances.drawdown.options.scales) {
+      if (chartInstances.drawdown.options.scales.y) {
+        delete chartInstances.drawdown.options.scales.y.min;
+        chartInstances.drawdown.options.scales.y.suggestedMin = -5;
+        chartInstances.drawdown.options.scales.y.max = 0;
+      }
 
 
 
