@@ -378,29 +378,30 @@
   </div>
 
   <!-- Primary Metric KPI Cards with Strict English Digits -->
-  <div id="pnlMetrics" style="display:grid; gap:.9rem; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); margin-bottom:2.25rem;">
+  <div id="pnlMetrics" style="display:grid; gap:.9rem; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); margin-bottom:2.25rem; transition:opacity .15s;">
     <div class="kpi-card kpi-real" style="padding:1.15rem 1rem; text-align:center;">
-      <span class="kpi-value mono" id="kpiWinrate" style="color:var(--profit-emerald); font-size:1.6rem; font-weight:900;">—</span>
+      <span class="kpi-value mono" id="kpiWinrate" dir="ltr" style="unicode-bidi:isolate; color:var(--profit-emerald); font-size:1.6rem; font-weight:900;">—</span>
       <span class="kpi-label" style="font-weight:800; font-size:0.82rem;">نرخ برد</span>
     </div>
     <div class="kpi-card kpi-real" style="padding:1.15rem 1rem; text-align:center;">
-      <span class="kpi-value mono" id="kpiTrades" style="color:var(--brand-indigo); font-size:1.6rem; font-weight:900;">—</span>
+      <span class="kpi-value mono" id="kpiTrades" dir="ltr" style="unicode-bidi:isolate; color:var(--brand-indigo); font-size:1.6rem; font-weight:900;">—</span>
       <span class="kpi-label" style="font-weight:800; font-size:0.82rem;">تعداد معاملات بسته‌شده</span>
     </div>
     <div class="kpi-card kpi-real" style="padding:1.15rem 1rem; text-align:center;">
-      <span class="kpi-value mono" id="kpiCum" style="color:var(--profit-emerald); font-size:1.6rem; font-weight:900;">—</span>
+      <span class="kpi-value mono" id="kpiCum" dir="ltr" style="unicode-bidi:isolate; color:var(--profit-emerald); font-size:1.6rem; font-weight:900;">—</span>
       <span class="kpi-label" style="font-weight:800; font-size:0.82rem;">سود تجمعی کل</span>
     </div>
     <div class="kpi-card kpi-real" style="padding:1.15rem 1rem; text-align:center;">
-      <span class="kpi-value mono" id="kpiPF" style="color:var(--brand-indigo); font-size:1.6rem; font-weight:900;">—</span>
+      <span class="kpi-value mono" id="kpiPF" dir="ltr" style="unicode-bidi:isolate; color:var(--brand-indigo); font-size:1.6rem; font-weight:900;">—</span>
       <span class="kpi-label" style="font-weight:800; font-size:0.82rem;">پروفیت فاکتور</span>
     </div>
     <div class="kpi-card kpi-real" style="padding:1.15rem 1rem; text-align:center;">
-      <span class="kpi-value mono" id="kpiMaxDD" style="color:var(--loss-rose); font-size:1.6rem; font-weight:900;">—</span>
-      <span class="kpi-label" style="font-weight:800; font-size:0.82rem;">حداکثر افت سرمایه</span>
+      <span class="kpi-value mono" id="kpiMaxDD" dir="ltr" style="unicode-bidi:isolate; color:var(--loss-rose); font-size:1.6rem; font-weight:900;">—</span>
+      <span class="kpi-label" style="font-weight:800; font-size:0.82rem;">حداکثر افت تجمعی</span>
+      <span id="kpiMaxDDRel" class="mono" style="display:block; font-size:0.72rem; color:var(--text-muted); margin-top:0.2rem;"></span>
     </div>
     <div class="kpi-card kpi-real" style="padding:1.15rem 1rem; text-align:center;">
-      <span class="kpi-value mono" id="kpiSharpe" style="color:var(--amber-gold); font-size:1.6rem; font-weight:900;">—</span>
+      <span class="kpi-value mono" id="kpiSharpe" dir="ltr" style="unicode-bidi:isolate; color:var(--amber-gold); font-size:1.6rem; font-weight:900;">—</span>
       <span class="kpi-label" style="font-weight:800; font-size:0.82rem;">شاخص شارپ</span>
     </div>
   </div>
@@ -445,10 +446,10 @@
     <div class="chart-box-card">
       <div class="chart-box-head">
         <div>
-          <h3 class="chart-box-title"><i class="bi bi-pie-chart" style="color:var(--amber-gold);"></i> 3. توزیع تارگت‌ها و استاپ‌ها</h3>
-          <p class="chart-box-sub">سهم تارگت‌های مرحله‌ای 1، 2، 3 در برابر حد ضرر</p>
+          <h3 class="chart-box-title"><i class="bi bi-pie-chart" style="color:var(--amber-gold);"></i> 3. توزیع سودده، حد ضرر و باز</h3>
+          <p class="chart-box-sub">سهم واقعی معاملات سودده (TP)، حد ضرر (SL) و در جریان</p>
         </div>
-        <span id="badgeChartWinLoss" class="mono" style="font-size:0.82rem; font-weight:900; color:var(--profit-emerald);">—</span>
+        <span id="badgeChartWinLoss" dir="ltr" class="mono" style="unicode-bidi:isolate; font-size:0.82rem; font-weight:900; color:var(--profit-emerald);">—</span>
       </div>
       <div class="chart-canvas-wrap">
         <canvas id="chartWinLoss"></canvas>
@@ -460,23 +461,23 @@
       <div class="chart-box-head">
         <div>
           <h3 class="chart-box-title"><i class="bi bi-shield-shaded" style="color:var(--loss-rose);"></i> 4. عمق افت سرمایه</h3>
-          <p class="chart-box-sub">پایش دراودان و کنترل سقف ریسک جهت حفظ بقای حساب</p>
+          <p class="chart-box-sub">پایش دراودان تجمعی و کنترل سقف ریسک جهت حفظ بقای حساب</p>
         </div>
-        <span id="badgeChartDrawdown" class="mono" style="font-size:0.82rem; font-weight:900; color:var(--loss-rose);">—</span>
+        <span id="badgeChartDrawdown" dir="ltr" class="mono" style="unicode-bidi:isolate; font-size:0.82rem; font-weight:900; color:var(--loss-rose);">—</span>
       </div>
       <div class="chart-canvas-wrap">
         <canvas id="chartDrawdown"></canvas>
       </div>
     </div>
 
-    <!-- Chart 5: Exchange Distribution -->
+    <!-- Chart 5: Timeframe Group Breakdown (reuses chartExchanges canvas) -->
     <div class="chart-box-card">
       <div class="chart-box-head">
         <div>
-          <h3 class="chart-box-title"><i class="bi bi-bank2" style="color:#8B5CF6;"></i> 5. بازدهی بر اساس صرافی‌ها</h3>
-          <p class="chart-box-sub">پراکندگی سود در صرافی‌های بین‌المللی و داخلی متصل</p>
+          <h3 class="chart-box-title"><i class="bi bi-layers-half" style="color:#8B5CF6;"></i> 5. عملکرد بر اساس گروه‌های تایم‌فریمی</h3>
+          <p class="chart-box-sub">نرخ برد واقعی به تفکیک بازه‌های اسکالپ، میان‌مدت و چندتایم‌فریمی</p>
         </div>
-        <span id="badgeChartExchanges" class="mono" style="font-size:0.82rem; font-weight:900; color:#8B5CF6;">18 Exchanges</span>
+        <span id="badgeChartExchanges" dir="ltr" class="mono" style="unicode-bidi:isolate; font-size:0.82rem; font-weight:900; color:#8B5CF6;">6 Timeframes</span>
       </div>
       <div class="chart-canvas-wrap">
         <canvas id="chartExchanges"></canvas>
@@ -490,21 +491,21 @@
           <h3 class="chart-box-title"><i class="bi bi-radar" style="color:#06B6D4;"></i> 6. رادار چندوجهی ریسک و پایداری</h3>
           <p class="chart-box-sub">تعادل ابعاد 6 گانه: ثبات، سود، ریسک/پاداش و بهبودی</p>
         </div>
-        <span id="badgeChartRadar" class="mono" style="font-size:0.82rem; font-weight:900; color:#06B6D4;">—</span>
+        <span id="badgeChartRadar" dir="ltr" class="mono" style="unicode-bidi:isolate; font-size:0.82rem; font-weight:900; color:#06B6D4;">—</span>
       </div>
       <div class="chart-canvas-wrap">
         <canvas id="chartRadar"></canvas>
       </div>
     </div>
 
-    <!-- Chart 7: Volume & Margin Allocation -->
+    <!-- Chart 7: Signal Quality / Grade Distribution -->
     <div class="chart-box-card">
       <div class="chart-box-head">
         <div>
-          <h3 class="chart-box-title"><i class="bi bi-wallet-fill" style="color:#EC4899;"></i> 7. حجم و مارجین درگیر</h3>
-          <p class="chart-box-sub">حجم سرمایه درگیر در هر معامله جهت انضباط مدیریت سرمایه</p>
+          <h3 class="chart-box-title"><i class="bi bi-award-fill" style="color:#EC4899;"></i> 7. توزیع کیفیت و گرید سیگنال‌ها</h3>
+          <p class="chart-box-sub">سهم گریدهای الماس (S)، عالی (A)، متوازن (B) و مشکوک (C)</p>
         </div>
-        <span id="badgeChartMargin" class="mono" style="font-size:0.82rem; font-weight:900; color:#EC4899;">Risk: 1-3%</span>
+        <span id="badgeChartMargin" dir="ltr" class="mono" style="unicode-bidi:isolate; font-size:0.82rem; font-weight:900; color:#EC4899;">S / A / B / C</span>
       </div>
       <div class="chart-canvas-wrap">
         <canvas id="chartMargin"></canvas>
@@ -999,12 +1000,34 @@ function formatChartTick(v, withPlus = false) {
   const rounded = Math.round(num * 1000) / 1000;
   const sign = rounded > 0 && withPlus ? '+' : (rounded < 0 ? '-' : '');
   const absVal = Math.abs(rounded);
-  const strVal = absVal.toFixed(3).replace(/\.?0+$/, '');
+  const strVal = absVal >= 100
+    ? Math.round(absVal).toLocaleString('en-US')
+    : absVal.toFixed(2).replace(/\.?0+$/, '');
   return `\u200E${sign}${strVal}%`;
 }
 
 let lastPerfData = null;
 let perfRequestSeq = 0;
+let perfAbortController = null;
+
+function mapDailyTableItems(dailyList) {
+  if (!Array.isArray(dailyList) || dailyList.length === 0) return [];
+  return dailyList.map((item) => ({
+    dayIndex: item.day_index,
+    dayTitle: item.day_title,
+    date: item.date,
+    dateShamsi: item.day_title === '1 ساعت اخیر' ? item.date : formatShamsiDate(item.date),
+    pnlPct: item.pnl_pct,
+    pnlUsdt: item.pnl_usdt,
+    tradesCount: item.trades_count || 0,
+    posCount: item.pos_count || 0,
+    negCount: item.neg_count || 0,
+    posPnlPct: item.pos_pnl_pct || 0,
+    negPnlPct: item.neg_pnl_pct || 0,
+    maxDD: item.max_dd,
+    status: item.status
+  }));
+}
 
 function applyPerfMetricsUI(perfData) {
   const m = (perfData && perfData.metrics) ? perfData.metrics : {};
@@ -1013,6 +1036,7 @@ function applyPerfMetricsUI(perfData) {
   const elCum = document.getElementById('kpiCum');
   const elPF = document.getElementById('kpiPF');
   const elMaxDD = document.getElementById('kpiMaxDD');
+  const elMaxDDRel = document.getElementById('kpiMaxDDRel');
   const elSharpe = document.getElementById('kpiSharpe');
 
   if (elWinrate) {
@@ -1035,8 +1059,13 @@ function applyPerfMetricsUI(perfData) {
   }
   if (elMaxDD) {
     const maxDD = m.max_drawdown_pct != null ? Number(m.max_drawdown_pct) : 0.0;
-    elMaxDD.textContent = (maxDD === 0 ? '0.0' : (maxDD < 0 ? '' : '-') + Math.abs(maxDD).toFixed(1)) + '%';
+    elMaxDD.textContent = (maxDD === 0 ? '0.0' : '-' + Math.abs(maxDD).toFixed(1)) + '%';
     elMaxDD.style.fontWeight = '900';
+  }
+  if (elMaxDDRel) {
+    const maxDD = m.max_drawdown_pct != null ? Math.abs(Number(m.max_drawdown_pct)) : 0.0;
+    const relDD = m.max_drawdown_rel_pct != null ? Math.abs(Number(m.max_drawdown_rel_pct)) : null;
+    elMaxDDRel.textContent = (relDD != null && maxDD > 100) ? `(-${relDD.toFixed(1)}% سرمایه)` : '';
   }
   if (elSharpe) {
     elSharpe.textContent = m.sharpe_ratio != null ? Number(m.sharpe_ratio).toFixed(2) : '0.00';
