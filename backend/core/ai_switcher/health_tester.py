@@ -60,7 +60,7 @@ class AIHealthTester:
             for item in keys:
                 key = item["key"]
                 masked = item["key_masked"]
-                url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-lite-latest:generateContent?key={key}"
+                url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key={key}"
                 try:
                     resp = await client.post(url, json={"contents": [{"parts": [{"text": "Ping"}]}]})
                     if resp.status_code == 200:
@@ -103,6 +103,10 @@ class AIHealthTester:
                     elif resp.status_code == 429:
                         self.vault.mark_rate_limited("openrouter", key, cooldown_seconds=60)
                         results.append({"key": masked, "status": "RATE_LIMITED", "code": 429, "provider": "openrouter"})
+                    elif resp.status_code == 402:
+                        reason = f"402 credits exhausted: {resp.text[:80]}"
+                        self.vault.mark_credits_exhausted("openrouter", key, reason=reason)
+                        results.append({"key": masked, "status": "CREDITS_EXHAUSTED", "code": 402, "provider": "openrouter"})
                     else:
                         reason = f"HTTP {resp.status_code}: {resp.text[:100]}"
                         self.vault.mark_burned("openrouter", key, reason)

@@ -1,20 +1,29 @@
 """
-Autonomous AI Free Models & Multi-Provider Switcher
-==================================================
-Dynamically selects and switches between the latest free models across
-Gemini, OpenRouter, HuggingFace, and Kilo Native engines.
-Auto-recovers from 429 rate limits and routes around burned / dead keys.
+Autonomous AI Free Models & Jev Multi-Provider Switcher
+=======================================================
+Dynamically selects and rotates across OpenRouter Jev System-1
+(/api/alpha/decisions), OpenRouter :free models, and latest Google Gemini free
+models. Distinguishes 402 credit depletion from 401/403 key revocation and 429
+rate limits so free tiers keep running without interruption.
 """
 
+import os
+import re
 import time
 import json
+import asyncio
 import logging
+import threading
 import httpx
 from pathlib import Path
-from typing import Dict, Any, List, Optional
+from typing import Dict, Any, List, Optional, Set
 from datetime import datetime, timezone
 
-from .model_registry import get_ranked_free_models
+from .model_registry import (
+    get_ranked_free_models,
+    get_jev_decision_models,
+    refresh_live_catalog,
+)
 from .key_vault import key_vault
 
 logger = logging.getLogger("AutoSwitcher")
@@ -24,46 +33,275 @@ PROJECT_ROOT = BASE_DIR.parent.parent.parent
 KILO_CONFIG_FILE = PROJECT_ROOT / ".kilo" / "config.json"
 
 
+def _parse_retry_after(resp: httpx.Response, default_seconds: int = 60) -> int:
+    hdr = resp.headers.get("Retry-After") or resp.headers.get("retry-after")
+    if hdr and hdr.isdigit():
+        return max(5, min(3600, int(hdr)))
+    return default_seconds
+
+
+def _extract_json_object(raw_text: str) -> Optional[Dict[str, Any]]:
+    """Extract first valid JSON object from an LLM text response."""
+    txt = (raw_text or "").strip()
+    if not txt:
+        return None
+    if txt.startswith("```"):
+        txt = re.sub(r"^```(?:json)?\s*|\s*```$", "", txt, flags=re.IGNORECASE | re.DOTALL).strip()
+    try:
+        obj = json.loads(txt)
+        return obj if isinstance(obj, dict) else None
+    except Exception:
+        pass
+    m = re.search(r"\{.*\}", txt, flags=re.DOTALL)
+    if m:
+        try:
+            obj = json.loads(m.group(0))
+            return obj if isinstance(obj, dict) else None
+        except Exception:
+            return None
+    return None
+
+
+def _normalize_fallback_answers(
+    parsed: Dict[str, Any],
+    questions: Dict[str, Any],
+) -> Dict[str, Dict[str, Any]]:
+    """Convert structured LLM JSON output into TypeSafe Jev typed answers format."""
+    answers: Dict[str, Dict[str, Any]] = {}
+    for qid, qspec in questions.items():
+        qtype = str(qspec.get("type", "noul")).lower()
+        val = parsed.get(qid)
+        if isinstance(val, dict) and qtype in val:
+            val = val[qtype]
+        if qtype == "choice":
+            choices = [str(c) for c in (qspec.get("choices") or [])]
+            chosen = str(val) if val is not None and str(val) in choices else (choices[0] if choices else "")
+            answers[qid] = {"type": "choice", "choice": chosen}
+        elif qtype == "score":
+            try:
+                num = float(val)
+            except Exception:
+                num = 0.5
+            answers[qid] = {"type": "score", "score": round(max(0.0, min(1.0, num)), 4)}
+        else:
+            try:
+                num = float(val)
+            except Exception:
+                num = 0.5
+            answers[qid] = {"type": "noul", "noul": round(max(0.0, min(1.0, num)), 4)}
+    return answers
+
+
 class AIAutoSwitcher:
-    """Intelligent dynamic router for free AI models and providers."""
+    """Intelligent dynamic router for Jev System-1 and free LLM models."""
 
     def __init__(self):
         self.vault = key_vault
         self.active_provider: str = "gemini"
-        self.active_model: str = "gemini-flash-lite-latest"
+        self.active_model: str = "gemini-3.5-flash-lite"
+        self.active_jev_model: str = "typesafe/jev-1.14"
+        self._catalog_refresh_attempted: bool = False
         self._sync_kilo_config()
 
     def get_current_active_engine(self) -> Dict[str, str]:
         return {
             "provider": self.active_provider,
             "model": self.active_model,
+            "jev_model": self.active_jev_model,
             "status": "ONLINE",
         }
 
     def _sync_kilo_config(self):
-        """Generates / updates the Kilo CLI config with the best active free model and key."""
-        KILO_CONFIG_FILE.parent.mkdir(parents=True, exist_ok=True)
-        active_key = self.vault.get_next_healthy_key(self.active_provider)
+        """Synchronizes lightweight routing metadata without hardcoding provider fallbacks."""
+        try:
+            KILO_CONFIG_FILE.parent.mkdir(parents=True, exist_ok=True)
+            kilo_cfg = {
+                "version": "3.0",
+                "active_provider": self.active_provider,
+                "active_model": self.active_model,
+                "active_jev_model": self.active_jev_model,
+                "auto_switch_enabled": True,
+                "free_tier_priority": True,
+                "fallback_chain": [
+                    {"provider": "openrouter", "model": "typesafe/jev-1.14"},
+                    {"provider": "openrouter", "model": "nvidia/nemotron-3.5-lightning:free"},
+                    {"provider": "gemini", "model": "gemini-3.5-flash-lite"},
+                    {"provider": "gemini", "model": "gemini-3.5-flash"},
+                    {"provider": "gemini", "model": "gemini-flash-lite-latest"},
+                ],
+                "last_synced": datetime.now(timezone.utc).isoformat(),
+            }
+            KILO_CONFIG_FILE.write_text(json.dumps(kilo_cfg, indent=2), encoding="utf-8")
+        except Exception:
+            pass
 
-        kilo_cfg = {
-            "version": "2.0",
-            "active_provider": self.active_provider,
-            "active_model": self.active_model,
-            "auto_switch_enabled": True,
-            "free_tier_priority": True,
-            "auth": {
-                "provider": self.active_provider,
-                "api_key": active_key or "",
-            },
-            "fallback_chain": [
-                {"provider": "gemini", "model": "gemini-flash-lite-latest"},
-                {"provider": "openrouter", "model": "nvidia/nemotron-3.5-lightning:free"},
-                {"provider": "openrouter", "model": "cohere/north-mini-code:free"},
-                {"provider": "kilo", "model": "kilo/free-tier"},
-            ],
-            "last_synced": datetime.now(timezone.utc).isoformat(),
+    async def ensure_fresh_catalog(self, force: bool = False) -> None:
+        if self._catalog_refresh_attempted and not force:
+            return
+        self._catalog_refresh_attempted = True
+        try:
+            gkey = self.vault.get_next_healthy_key("gemini")
+            await refresh_live_catalog(gemini_key=gkey, force=force)
+        except Exception as exc:
+            logger.debug(f"Live model discovery skipped: {exc}")
+
+    async def execute_jev_decision(
+        self,
+        state: Dict[str, Any],
+        questions: Dict[str, Any],
+        model_id: Optional[str] = None,
+        timeout: float = 5.5,
+        allow_free_llm_fallback: bool = True,
+    ) -> Dict[str, Any]:
+        """Run TypeSafe Jev System-1 decision query, rotating keys & falling back cleanly."""
+        start_time = time.time()
+        jev_candidates = (
+            [{"id": model_id, "provider": "openrouter"}]
+            if model_id
+            else get_jev_decision_models()
+        )
+        errors: List[str] = []
+
+        # 1. Native Jev System-1 Endpoint (/api/alpha/decisions) across rotating OpenRouter keys
+        for cand in jev_candidates:
+            m_id = cand["id"]
+            tried_keys: Set[str] = set()
+            max_keys = max(1, len(self.vault.get_all_keys_by_provider("openrouter")))
+
+            for _ in range(max_keys):
+                key = self.vault.get_next_healthy_key(
+                    "openrouter", exclude_keys=tried_keys, require_paid_credits=True
+                )
+                if not key:
+                    break
+                tried_keys.add(key)
+
+                try:
+                    async with httpx.AsyncClient(timeout=timeout) as client:
+                        resp = await client.post(
+                            "https://openrouter.ai/api/alpha/decisions",
+                            headers={
+                                "Authorization": f"Bearer {key}",
+                                "Content-Type": "application/json",
+                            },
+                            json={"model": m_id, "state": state, "questions": questions},
+                        )
+                    if resp.status_code == 200:
+                        payload = resp.json()
+                        answers = payload.get("answers")
+                        if isinstance(answers, dict) and answers:
+                            self.vault.mark_healthy("openrouter", key)
+                            self.active_jev_model = str(payload.get("model") or m_id)
+                            self._sync_kilo_config()
+                            return {
+                                "ok": True,
+                                "is_live_ai": True,
+                                "is_jev_native": True,
+                                "provider": "openrouter_jev",
+                                "model": self.active_jev_model,
+                                "answers": answers,
+                                "usage": payload.get("usage", {}),
+                                "latency_ms": int((time.time() - start_time) * 1000),
+                            }
+                        errors.append(f"jev empty answers from {m_id}")
+                    elif resp.status_code == 402:
+                        self.vault.mark_credits_exhausted(
+                            "openrouter", key, reason=f"Jev 402: {resp.text[:80]}"
+                        )
+                        errors.append(f"402 on {key[:10]}")
+                    elif resp.status_code == 429:
+                        self.vault.mark_rate_limited(
+                            "openrouter", key, cooldown_seconds=_parse_retry_after(resp)
+                        )
+                        errors.append(f"429 on {key[:10]}")
+                    elif resp.status_code in (401, 403):
+                        self.vault.mark_burned(
+                            "openrouter", key, reason=f"HTTP {resp.status_code}: {resp.text[:80]}"
+                        )
+                        errors.append(f"{resp.status_code} burned {key[:10]}")
+                    elif resp.status_code == 400 and "not a valid model" in resp.text.lower():
+                        errors.append(f"invalid model {m_id}")
+                        break
+                    else:
+                        errors.append(f"HTTP {resp.status_code}: {resp.text[:80]}")
+                except Exception as exc:
+                    errors.append(f"jev net err: {str(exc)[:80]}")
+
+        # 2. Automatic Fallback to Free Structured LLMs (OpenRouter :free & Gemini Free)
+        if allow_free_llm_fallback:
+            sys_prompt = (
+                "You are a quantitative System-1 trading signal auditor. "
+                "Respond ONLY with a single compact JSON object matching the question IDs."
+            )
+            prompt = json.dumps({"state": state, "questions": questions}, ensure_ascii=False)
+            fb = await self.execute_completion(
+                prompt=prompt,
+                system_prompt=sys_prompt,
+                preferred_provider="gemini",
+                max_tokens=280,
+                timeout=timeout,
+            )
+            if fb.get("ok") and fb.get("is_live_ai"):
+                parsed = _extract_json_object(fb.get("text", ""))
+                if parsed:
+                    answers = _normalize_fallback_answers(parsed, questions)
+                    return {
+                        "ok": True,
+                        "is_live_ai": True,
+                        "is_jev_native": False,
+                        "provider": fb["provider"],
+                        "model": fb["model"],
+                        "answers": answers,
+                        "latency_ms": int((time.time() - start_time) * 1000),
+                    }
+                errors.append(f"unparseable JSON from fallback {fb.get('model')}")
+
+        return {
+            "ok": False,
+            "is_live_ai": False,
+            "is_jev_native": False,
+            "provider": "none",
+            "model": "none",
+            "answers": {},
+            "errors": errors,
+            "latency_ms": int((time.time() - start_time) * 1000),
         }
-        KILO_CONFIG_FILE.write_text(json.dumps(kilo_cfg, indent=2), encoding="utf-8")
+
+    def execute_jev_decision_sync(
+        self,
+        state: Dict[str, Any],
+        questions: Dict[str, Any],
+        timeout: float = 5.0,
+        allow_free_llm_fallback: bool = True,
+    ) -> Dict[str, Any]:
+        """Thread-safe synchronous wrapper for background scanner worker threads."""
+        try:
+            asyncio.get_running_loop()
+            box: Dict[str, Any] = {}
+
+            def _runner():
+                box["res"] = asyncio.run(
+                    self.execute_jev_decision(
+                        state=state,
+                        questions=questions,
+                        timeout=timeout,
+                        allow_free_llm_fallback=allow_free_llm_fallback,
+                    )
+                )
+
+            t = threading.Thread(target=_runner, daemon=True)
+            t.start()
+            t.join(timeout=timeout + 2.0)
+            return box.get("res") or {"ok": False, "is_live_ai": False, "answers": {}, "errors": ["sync timeout"]}
+        except RuntimeError:
+            return asyncio.run(
+                self.execute_jev_decision(
+                    state=state,
+                    questions=questions,
+                    timeout=timeout,
+                    allow_free_llm_fallback=allow_free_llm_fallback,
+                )
+            )
 
     async def execute_completion(
         self,
@@ -71,62 +309,87 @@ class AIAutoSwitcher:
         system_prompt: str = "",
         preferred_provider: Optional[str] = None,
         max_tokens: int = 1000,
+        timeout: float = 15.0,
     ) -> Dict[str, Any]:
-        """Executes prompt with dynamic auto-switching across free models and healthy keys."""
-        ranked_models = get_ranked_free_models(preferred_provider=preferred_provider)
+        """Execute completion rotating across all healthy keys per provider & auto-discovered free models."""
         start_time = time.time()
+        await self.ensure_fresh_catalog()
+        ranked_models = get_ranked_free_models(preferred_provider=preferred_provider)
+        errors: List[str] = []
 
         for candidate in ranked_models:
             provider = candidate["provider"]
             model_id = candidate["id"]
-
-            key = self.vault.get_next_healthy_key(provider)
-            # If provider requires key and none is healthy, skip candidate
-            if provider != "kilo" and not key:
+            if provider == "kilo":
                 continue
 
-            try:
-                result = await self._call_provider(provider, model_id, key, prompt, system_prompt, max_tokens)
-                if result.get("ok"):
-                    self.active_provider = provider
-                    self.active_model = model_id
-                    self._sync_kilo_config()
-                    latency_ms = int((time.time() - start_time) * 1000)
-                    return {
-                        "ok": True,
-                        "text": result.get("text"),
-                        "provider": provider,
-                        "model": model_id,
-                        "latency_ms": latency_ms,
-                    }
+            total_keys = len(self.vault.get_all_keys_by_provider(provider))
+            if total_keys == 0:
+                continue
 
-                # Check if rate-limited (429)
-                if result.get("status_code") == 429:
-                    logger.warning(f"Rate limit on {provider} ({candidate['id']}). Switching key/model...")
-                    if key:
-                        self.vault.mark_rate_limited(provider, key, cooldown_seconds=60)
-                    continue
+            tried_keys: Set[str] = set()
+            require_paid = bool(candidate.get("requires_paid_credits", False))
+            for _ in range(total_keys):
+                key = self.vault.get_next_healthy_key(
+                    provider, exclude_keys=tried_keys, require_paid_credits=require_paid
+                )
+                if not key:
+                    break
+                tried_keys.add(key)
 
-                # Check if burned / permanent auth error
-                if result.get("status_code") in (401, 402, 403):
-                    reason = f"HTTP {result.get('status_code')}: {result.get('error', '')[:100]}"
-                    logger.critical(f"Key burned on {provider}! Reason: {reason}. Switching provider...")
-                    if key:
+                try:
+                    result = await self._call_provider(
+                        provider, model_id, key, prompt, system_prompt, max_tokens, timeout=timeout
+                    )
+                    if result.get("ok"):
+                        self.vault.mark_healthy(provider, key)
+                        self.active_provider = provider
+                        self.active_model = model_id
+                        self._sync_kilo_config()
+                        return {
+                            "ok": True,
+                            "is_live_ai": True,
+                            "is_fallback": False,
+                            "text": result.get("text"),
+                            "provider": provider,
+                            "model": model_id,
+                            "latency_ms": int((time.time() - start_time) * 1000),
+                        }
+
+                    code = result.get("status_code")
+                    if code == 429:
+                        retry_s = int(result.get("retry_after", 60))
+                        self.vault.mark_rate_limited(provider, key, cooldown_seconds=retry_s)
+                        errors.append(f"{provider}/{model_id}: 429")
+                        continue
+                    if code == 402:
+                        self.vault.mark_credits_exhausted(
+                            provider, key, reason=f"402 on {model_id}: {result.get('error', '')[:80]}"
+                        )
+                        errors.append(f"{provider}/{model_id}: 402")
+                        continue
+                    if code in (401, 403):
+                        reason = f"HTTP {code}: {result.get('error', '')[:100]}"
                         self.vault.mark_burned(provider, key, reason)
+                        errors.append(f"{provider}/{model_id}: {code}")
+                        continue
+                    if code == 404:
+                        errors.append(f"{provider}/{model_id}: 404 model unavailable")
+                        break
+                    errors.append(f"{provider}/{model_id}: HTTP {code}")
+                except Exception as exc:
+                    errors.append(f"{provider}/{model_id}: {str(exc)[:80]}")
                     continue
 
-            except Exception as e:
-                logger.error(f"Error invoking {provider}/{model_id}: {e}")
-                continue
-
-        # If all cloud providers fail, return Kilo Native free fallback
         return {
-            "ok": True,
-            "text": "Fallback: Kilo Native Free Orchestrator responded.",
-            "provider": "kilo",
-            "model": "kilo/free-tier",
+            "ok": False,
+            "is_live_ai": False,
+            "is_fallback": True,
+            "text": "",
+            "provider": "none",
+            "model": "none",
             "latency_ms": int((time.time() - start_time) * 1000),
-            "note": "Executed via Kilo resilient fallback.",
+            "errors": errors,
         }
 
     async def _call_provider(
@@ -137,18 +400,31 @@ class AIAutoSwitcher:
         prompt: str,
         system_prompt: str,
         max_tokens: int,
+        timeout: float = 15.0,
     ) -> Dict[str, Any]:
         """Dispatches call to specific provider protocol."""
-        async with httpx.AsyncClient(timeout=15.0) as client:
+        async with httpx.AsyncClient(timeout=timeout) as client:
             if provider == "gemini":
                 url = f"https://generativelanguage.googleapis.com/v1beta/models/{model_id}:generateContent?key={key}"
                 full_text = f"{system_prompt}\n\n{prompt}".strip() if system_prompt else prompt
-                resp = await client.post(url, json={"contents": [{"parts": [{"text": full_text}]}]})
+                resp = await client.post(
+                    url,
+                    json={
+                        "contents": [{"parts": [{"text": full_text}]}],
+                        "generationConfig": {"maxOutputTokens": max_tokens, "temperature": 0.2},
+                    },
+                )
                 if resp.status_code == 200:
                     candidates = resp.json().get("candidates", [])
-                    txt = candidates[0].get("content", {}).get("parts", [{}])[0].get("text", "") if candidates else ""
-                    return {"ok": True, "text": txt, "status_code": 200}
-                return {"ok": False, "status_code": resp.status_code, "error": resp.text}
+                    parts = candidates[0].get("content", {}).get("parts", []) if candidates else []
+                    txt = "".join(str(p.get("text", "")) for p in parts).strip()
+                    return {"ok": bool(txt), "text": txt, "status_code": 200}
+                return {
+                    "ok": False,
+                    "status_code": resp.status_code,
+                    "retry_after": _parse_retry_after(resp),
+                    "error": resp.text,
+                }
 
             elif provider == "openrouter":
                 url = "https://openrouter.ai/api/v1/chat/completions"
@@ -157,12 +433,21 @@ class AIAutoSwitcher:
                 if system_prompt:
                     messages.append({"role": "system", "content": system_prompt})
                 messages.append({"role": "user", "content": prompt})
-                resp = await client.post(url, headers=headers, json={"model": model_id, "messages": messages, "max_tokens": max_tokens})
+                resp = await client.post(
+                    url,
+                    headers=headers,
+                    json={"model": model_id, "messages": messages, "max_tokens": max_tokens},
+                )
                 if resp.status_code == 200:
                     choices = resp.json().get("choices", [])
                     txt = choices[0].get("message", {}).get("content", "") if choices else ""
-                    return {"ok": True, "text": txt, "status_code": 200}
-                return {"ok": False, "status_code": resp.status_code, "error": resp.text}
+                    return {"ok": bool(txt), "text": txt, "status_code": 200}
+                return {
+                    "ok": False,
+                    "status_code": resp.status_code,
+                    "retry_after": _parse_retry_after(resp),
+                    "error": resp.text,
+                }
 
             elif provider == "huggingface":
                 url = "https://router.huggingface.co/v1/chat/completions"
@@ -171,19 +456,20 @@ class AIAutoSwitcher:
                 if system_prompt:
                     messages.append({"role": "system", "content": system_prompt})
                 messages.append({"role": "user", "content": prompt})
-                resp = await client.post(url, headers=headers, json={"model": model_id, "messages": messages, "max_tokens": max_tokens})
+                resp = await client.post(
+                    url,
+                    headers=headers,
+                    json={"model": model_id, "messages": messages, "max_tokens": max_tokens},
+                )
                 if resp.status_code == 200:
                     choices = resp.json().get("choices", [])
                     txt = choices[0].get("message", {}).get("content", "") if choices else ""
                     return {"ok": True, "text": txt, "status_code": 200}
                 return {"ok": False, "status_code": resp.status_code, "error": resp.text}
 
-            elif provider == "kilo":
-                # Kilo native tier
-                return {"ok": True, "text": f"Kilo Native Free Engine processed: {prompt[:30]}...", "status_code": 200}
-
             return {"ok": False, "status_code": 400, "error": f"Unknown provider: {provider}"}
 
 
 auto_switcher = AIAutoSwitcher()
+
 
