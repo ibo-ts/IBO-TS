@@ -132,8 +132,9 @@ def _config_fallback_targets() -> tuple[float, float]:
     return 0.75, 10.0
 
 
-def _cutoff_for_timeframe(timeframe: str, now_ts: datetime.datetime) -> Optional[datetime.datetime]:
-    tf = (timeframe or "all").strip().lower()
+def _cutoff_for_timeframe(timeframe: Any, now_ts: datetime.datetime) -> Optional[datetime.datetime]:
+    raw_tf = timeframe if isinstance(timeframe, str) else getattr(timeframe, "default", "all")
+    tf = str(raw_tf or "all").strip().lower()
     if tf == "1h":
         return now_ts - datetime.timedelta(hours=1)
     if tf == "24h":
