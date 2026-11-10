@@ -1,0 +1,182 @@
+# ==============================================================================
+# IBO-TS 24/7 Unattended Keepalive Watchdog (Windows VPS / Service Health)
+# Runs under NT AUTHORITY\SYSTEM via Scheduled Task (Boot + every 2 minutes),
+# completely independent of user logon, RDP sessions, or Antigravity IDE.
+# ==============================================================================
+$ErrorActionPreference = "SilentlyContinue"
+
+$RepoRoot   = "C:\Users\Administrator\Downloads\IBO-TS"
+$LogDir     = "$RepoRoot\logs"
+$WatchLog   = "$LogDir\watchdog.log"
+$HeartFile  = "$LogDir\watchdog_heartbeat.json"
+$NginxDir   = "C:\Users\Administrator\AppData\Local\Microsoft\WinGet\Packages\nginxinc.nginx_Microsoft.Winget.Source_8wekyb3d8bbwe\nginx-1.31.8"
+$NginxExe   = "$NginxDir\nginx.exe"
+$NginxCfg   = "$RepoRoot\nginx\nginx-windows.conf"
+
+if (!(Test-Path $LogDir)) {
+    New-Item -ItemType Directory -Path $LogDir -Force | Out-Null
+}
+
+# Locate NSSM dynamically (fallback to WinGet link)
+$NssmExe = "C:\Users\Administrator\AppData\Local\Microsoft\WinGet\Links\nssm.exe"
+if (!(Test-Path $NssmExe)) {
+    $cmd = Get-Command nssm.exe -ErrorAction SilentlyContinue
+    if ($cmd) { $NssmExe = $cmd.Source }
+}
+
+function Write-WatchLog {
+    param([string]$Level, [string]$Message)
+    $ts = (Get-Date).ToString("yyyy-MM-dd HH:mm:ss")
+    Add-Content -Path $WatchLog -Value "$ts [$Level] $Message" -Encoding UTF8
+    # Rotate watchdog.log cleanly if it exceeds 2 MB
+    if (Test-Path $WatchLog) {
+        $item = Get-Item $WatchLog -ErrorAction SilentlyContinue
+        if ($item -and $item.Length -gt 2097152) {
+            $tail = Get-Content $WatchLog -Tail 500 -Encoding UTF8
+            Set-Content -Path $WatchLog -Value $tail -Encoding UTF8
+        }
+    }
+}
+
+function Test-HttpHealth {
+    param([string]$Url, [int]$TimeoutSec = 8)
+    try {
+        $resp = Invoke-WebRequest -Uri $Url -UseBasicParsing -TimeoutSec $TimeoutSec -ErrorAction Stop
+        return ($resp.StatusCode -ge 200 -and $resp.StatusCode -lt 400)
+    } catch {
+        return $false
+    }
+}
+
+function Restart-IboService {
+    param([string]$ServiceName, [string]$Reason)
+    Write-WatchLog -Level "WARN" -Message "Restarting $ServiceName ($Reason)..."
+    if (Test-Path $NssmExe) {
+        & $NssmExe restart $ServiceName | Out-Null
+    } else {
+        Restart-Service -Name $ServiceName -Force -ErrorAction SilentlyContinue
+    }
+    Start-Sleep -Seconds 3
+    $s = Get-Service -Name $ServiceName -ErrorAction SilentlyContinue
+    if ($s -and $s.Status -eq "Running") {
+        Write-WatchLog -Level "INFO" -Message "$ServiceName recovered (Status=Running)."
+    } else {
+        Write-WatchLog -Level "ERROR" -Message "$ServiceName status after restart: $($s.Status)"
+    }
+}
+
+$actions = @()
+
+# 0. Prevent IIS w3svc from ever stealing port 80
+$w3 = Get-Service -Name "w3svc" -ErrorAction SilentlyContinue
+if ($w3 -and $w3.Status -ne "Stopped") {
+    Stop-Service -Name "w3svc" -Force -ErrorAction SilentlyContinue
+    Set-Service -Name "w3svc" -StartupType Disabled -ErrorAction SilentlyContinue
+    Write-WatchLog -Level "WARN" -Message "Stopped and disabled conflicting IIS w3svc."
+    $actions += "stopped_w3svc"
+}
+
+# 1. Ensure all 5 core IBO-TS services are Running
+$coreServices = @(
+    "IBO-TS-Backend",
+    "IBO-TS-Scanner",
+    "IBO-TS-Nginx",
+    "IBO-TS-Cloudflared",
+    "IBO-TS-AutoGit"
+)
+
+foreach ($svcName in $coreServices) {
+    $svc = Get-Service -Name $svcName -ErrorAction SilentlyContinue
+    if (!$svc) {
+        Write-WatchLog -Level "ERROR" -Message "Service $svcName not found!"
+        continue
+    }
+    if ($svc.StartType -ne "Automatic") {
+        Set-Service -Name $svcName -StartupType Automatic -ErrorAction SilentlyContinue
+        Write-WatchLog -Level "INFO" -Message "Restored StartupType=Automatic for $svcName."
+    }
+    if ($svc.Status -ne "Running") {
+        Write-WatchLog -Level "WARN" -Message "Service $svcName was $($svc.Status); starting..."
+        if (Test-Path $NssmExe) {
+            & $NssmExe start $svcName | Out-Null
+        } else {
+            Start-Service -Name $svcName -ErrorAction SilentlyContinue
+        }
+        Start-Sleep -Seconds 3
+        $actions += "started:$svcName"
+    }
+}
+
+# 2. Verify Cloudflared child process is alive
+$cfdProc = Get-Process -Name "cloudflared" -ErrorAction SilentlyContinue
+if (!$cfdProc) {
+    Restart-IboService -ServiceName "IBO-TS-Cloudflared" -Reason "cloudflared.exe process missing"
+    $actions += "restarted:IBO-TS-Cloudflared"
+}
+
+# 3. Deep HTTP Keepalive Probe: Backend (:3001)
+$backendOk = Test-HttpHealth -Url "http://127.0.0.1:3001/api/v1/ai/engine-health" -TimeoutSec 8
+if (!$backendOk) {
+    Start-Sleep -Seconds 6
+    $backendOk = Test-HttpHealth -Url "http://127.0.0.1:3001/api/v1/ai/engine-health" -TimeoutSec 8
+    if (!$backendOk) {
+        Restart-IboService -ServiceName "IBO-TS-Backend" -Reason "HTTP /api/v1/ai/engine-health failed twice"
+        $actions += "restarted:IBO-TS-Backend"
+        Start-Sleep -Seconds 4
+        $backendOk = Test-HttpHealth -Url "http://127.0.0.1:3001/" -TimeoutSec 8
+    }
+}
+
+# 4. Deep HTTP Keepalive Probe: Scanner (:5500)
+$scannerOk = Test-HttpHealth -Url "http://127.0.0.1:5500/api/status" -TimeoutSec 8
+if (!$scannerOk) {
+    Start-Sleep -Seconds 6
+    $scannerOk = Test-HttpHealth -Url "http://127.0.0.1:5500/api/status" -TimeoutSec 8
+    if (!$scannerOk) {
+        Restart-IboService -ServiceName "IBO-TS-Scanner" -Reason "HTTP /api/status failed twice"
+        $actions += "restarted:IBO-TS-Scanner"
+        Start-Sleep -Seconds 3
+        $scannerOk = Test-HttpHealth -Url "http://127.0.0.1:5500/api/status" -TimeoutSec 8
+    }
+}
+
+# 5. Deep HTTP Keepalive Probe: Nginx (:80) (only restart if Backend is healthy)
+$nginxOk = Test-HttpHealth -Url "http://127.0.0.1:80/api/v1/ai/engine-health" -TimeoutSec 8
+if (!$nginxOk -and $backendOk) {
+    Start-Sleep -Seconds 5
+    $nginxOk = Test-HttpHealth -Url "http://127.0.0.1:80/api/v1/ai/engine-health" -TimeoutSec 8
+    if (!$nginxOk) {
+        if ((Test-Path $NginxExe) -and (Test-Path $NginxCfg)) {
+            & $NginxExe -p $NginxDir -t -c $NginxCfg 2>&1 | Out-Null
+            if ($LASTEXITCODE -eq 0) {
+                Restart-IboService -ServiceName "IBO-TS-Nginx" -Reason "HTTP :80 probe failed twice with valid config"
+                $actions += "restarted:IBO-TS-Nginx"
+                Start-Sleep -Seconds 2
+                $nginxOk = Test-HttpHealth -Url "http://127.0.0.1:80/api/v1/ai/engine-health" -TimeoutSec 8
+            } else {
+                Write-WatchLog -Level "ERROR" -Message "Nginx probe failed and nginx -t reported syntax error; skipping restart."
+            }
+        }
+    }
+}
+
+# 6. Write compact heartbeat JSON (single-file overwrite, zero disk growth)
+$serviceStates = @{}
+foreach ($svcName in $coreServices) {
+    $s = Get-Service -Name $svcName -ErrorAction SilentlyContinue
+    $serviceStates[$svcName] = if ($s) { "$($s.Status)" } else { "Missing" }
+}
+
+$heartbeat = [ordered]@{
+    timestamp_utc  = (Get-Date).ToUniversalTime().ToString("o")
+    timestamp_local = (Get-Date).ToString("yyyy-MM-dd HH:mm:ss")
+    backend_http   = $backendOk
+    scanner_http   = $scannerOk
+    nginx_http     = $nginxOk
+    cloudflared_up = [bool](Get-Process -Name "cloudflared" -ErrorAction SilentlyContinue)
+    services       = $serviceStates
+    actions_taken  = $actions
+}
+
+$heartbeat | ConvertTo-Json -Depth 4 | Set-Content -Path $HeartFile -Encoding UTF8
+exit 0
