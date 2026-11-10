@@ -5131,25 +5131,23 @@ async function fetchPerformanceAnalytics(timeframe = 'all') {
 
 
 
-  // Instant Zero-Latency Render: Render from client-side storage cache immediately
+  // Instant Zero-Latency Render: Render from client-side storage cache only if fresh
   try {
     const localCachedStr = localStorage.getItem('ibots_perf_cache_' + timeframe);
     if (localCachedStr) {
-      const localCached = JSON.parse(localCachedStr);
-      if (localCached && localCached.metrics) {
-        const isStale = (timeframe === 'all' && ((localCached.metrics.total_trades || 0) < 10000 || (localCached.metrics.cumulative_pnl_pct || 0) < 4000)) ||
-                        (localCached.metrics.best_trade_pct || 0) > 500 ||
-                        (localCached.metrics.cumulative_pnl_pct || 0) > 50000;
-        if (isStale) {
-          localStorage.removeItem('ibots_perf_cache_' + timeframe);
-        } else {
-          state.pnlData = localCached;
-          renderKPIValues(localCached.metrics);
-          if (localCached.donut_chart) renderDonutChart(localCached.donut_chart);
-          if (localCached.equity_curve) renderEquityChart(localCached.equity_curve);
-          if (localCached.histogram_chart) renderHistogramChart(localCached.histogram_chart);
-          if (localCached.drawdown_chart) renderDrawdownChart(localCached.drawdown_chart);
-        }
+      const parsed = JSON.parse(localCachedStr);
+      const localCached = (parsed && parsed.data) ? parsed.data : parsed;
+      const savedAt = (parsed && parsed.savedAt) ? Number(parsed.savedAt) : 0;
+      const maxAgeMs = (timeframe === '1h' || timeframe === '24h') ? 45000 : 120000;
+      if (!savedAt || (Date.now() - savedAt) > maxAgeMs || !localCached || !localCached.metrics) {
+        localStorage.removeItem('ibots_perf_cache_' + timeframe);
+      } else {
+        state.pnlData = localCached;
+        renderKPIValues(localCached.metrics);
+        if (localCached.donut_chart) renderDonutChart(localCached.donut_chart);
+        if (localCached.equity_curve) renderEquityChart(localCached.equity_curve);
+        if (localCached.histogram_chart) renderHistogramChart(localCached.histogram_chart);
+        if (localCached.drawdown_chart) renderDrawdownChart(localCached.drawdown_chart);
       }
     }
   } catch (e) {
@@ -5166,7 +5164,7 @@ async function fetchPerformanceAnalytics(timeframe = 'all') {
 
 
 
-    const res = await fetch(`/api/v1/signals/performance?timeframe=${timeframe}`);
+    const res = await fetch(`/api/v1/signals/performance?timeframe=${encodeURIComponent(timeframe)}`);
 
 
 
@@ -5191,7 +5189,7 @@ async function fetchPerformanceAnalytics(timeframe = 'all') {
 
 
       try {
-        localStorage.setItem('ibots_perf_cache_' + timeframe, JSON.stringify(data));
+        localStorage.setItem('ibots_perf_cache_' + timeframe, JSON.stringify({ savedAt: Date.now(), data: data }));
       } catch (e) {
         console.debug('Failed to write perf cache to localStorage:', e);
       }
@@ -5206,99 +5204,10 @@ async function fetchPerformanceAnalytics(timeframe = 'all') {
 
 
 
-      if ((data.metrics && data.metrics.total_trades === 0) && data.open_positions && data.open_positions.length > 0) {
-
-
-
-        // Real live open signals visible for guests — no fake data
-
-
-
-        const openTr = data.open_positions;
-
-
-
-        const buyCount = openTr.filter(t => t.direction === 'BUY').length;
-
-
-
-        const sellCount = openTr.filter(t => t.direction === 'SELL').length;
-
-
-
-        renderDonutChart({ data:[buyCount, sellCount], labels:["BUY (فعال)","SELL (فعال)"], colors:["#10B981","#F43F5E"], win_rate: 0 });
-
-
-
-        // Cumulative floating equity from open trades
-
-
-
-        let cum = 0;
-
-
-
-        const equityLive = openTr.map((t, i) => { cum += (t.live_pnl_pct || 0); return { trade_index: i+1, symbol: t.symbol, pnl: t.live_pnl_pct || 0, cumulative_equity: Math.round(cum * 10) / 10 }; });
-
-
-
-        
-
-
-
-        renderEquityChart(equityLive);
-
-
-
-        const liveHist = {
-
-
-
-          values: openTr.map(t => (t.live_pnl_pct || 0)),
-
-
-
-          labels: openTr.map(t => t.symbol.replace("USDT","").replace("USDC",""))
-
-
-
-        };
-
-
-
-        renderHistogramChart(liveHist);
-
-
-
-        // Drawdown empty state: show 0 line to indicate no historical peak yet
-
-
-
-        renderDrawdownChart({ labels:["در حال جمع‌آوری داده"], drawdown_pct:[0] });
-
-
-
-      } else {
-
-
-
-        renderDonutChart(data.donut_chart);
-
-
-
-        renderEquityChart(data.equity_curve);
-
-
-
-        renderHistogramChart(data.histogram_chart);
-
-
-
-        renderDrawdownChart(data.drawdown_chart);
-
-
-
-      }
+      renderDonutChart(data.donut_chart);
+      renderEquityChart(data.equity_curve);
+      renderHistogramChart(data.histogram_chart);
+      renderDrawdownChart(data.drawdown_chart);
 
 
 
@@ -5342,7 +5251,7 @@ function renderKPIValues(m) {
 
 
 
-  const valWin = m.total_trades > 0 ? `${m.win_rate_pct}%` : 'در حال ثبت';
+  const valWin = m.total_trades > 0 ? `${m.win_rate_pct}%` : 'بدون معامله';
 
 
 
@@ -5362,7 +5271,11 @@ function renderKPIValues(m) {
 
 
 
-  if (elTotal) elTotal.innerText = m.total_trades.toLocaleString('en-US');
+  const totalNum = m.total_trades != null ? Number(m.total_trades) : 0;
+
+
+
+  if (elTotal) elTotal.innerText = totalNum.toLocaleString('en-US');
 
 
 
@@ -5378,15 +5291,25 @@ function renderKPIValues(m) {
 
 
 
-  const valPnL = `${m.cumulative_pnl_pct >= 0 ? '+' : ''}${m.cumulative_pnl_pct}%`;
+  const cumVal = m.cumulative_pnl_pct != null ? Number(m.cumulative_pnl_pct) : 0;
 
 
 
-  if (elCum) elCum.innerText = valPnL;
+  const valPnL = `${cumVal >= 0 ? '+' : ''}${cumVal}%`;
 
 
 
-  if (tPnL) tPnL.innerText = valPnL;
+  if (elCum) {
+    elCum.innerText = valPnL;
+    elCum.style.color = cumVal >= 0 ? '#047857' : 'var(--risk-red, #EF4444)';
+  }
+
+
+
+  if (tPnL) {
+    tPnL.innerText = valPnL;
+    tPnL.style.color = cumVal >= 0 ? '#047857' : 'var(--risk-red, #EF4444)';
+  }
 
 
 
@@ -5406,15 +5329,19 @@ function renderKPIValues(m) {
 
 
 
-  if (elPf) elPf.innerText = m.profit_factor;
+  const pfStr = m.profit_factor != null ? String(m.profit_factor) : '0.00';
 
 
 
-  if (tPf) tPf.innerText = m.profit_factor;
+  if (elPf) elPf.innerText = pfStr;
 
 
 
-  if (hPf) hPf.innerText = m.profit_factor != null ? m.profit_factor : '2.49';
+  if (tPf) tPf.innerText = pfStr;
+
+
+
+  if (hPf) hPf.innerText = pfStr;
 
 
 
@@ -5430,11 +5357,7 @@ function renderKPIValues(m) {
 
 
 
-    const totalClosed = (m.total_trades != null ? m.total_trades : (m.closed_trades != null ? m.closed_trades : 9242));
-
-
-
-    hClosed.innerText = Number(totalClosed).toLocaleString('en-US');
+    hClosed.innerText = totalNum.toLocaleString('en-US');
 
 
 
@@ -5462,7 +5385,7 @@ function renderKPIValues(m) {
 
 
 
-    hTotalPnl.style.color = (m.cumulative_pnl_pct >= 0 ? 'var(--profit-emerald, #10B981)' : 'var(--risk-red, #EF4444)');
+    hTotalPnl.style.color = (cumVal >= 0 ? 'var(--profit-emerald, #10B981)' : 'var(--risk-red, #EF4444)');
 
 
 
@@ -5487,6 +5410,17 @@ function renderKPIValues(m) {
 
 
   if (elAvg) elAvg.innerText = m.avg_trade_pct != null ? `${m.avg_trade_pct >= 0 ? '+' : ''}${m.avg_trade_pct}%` : '—';
+
+
+
+  const sWin = document.getElementById('summaryWinRate');
+  const sCum = document.getElementById('summaryCumPnl');
+  const sPf = document.getElementById('summaryProfitFactor');
+  const sTot = document.getElementById('summaryTotalTrades');
+  if (sWin) sWin.innerText = m.total_trades > 0 ? `${m.win_rate_pct}%` : '0%';
+  if (sCum) sCum.innerText = valPnL;
+  if (sPf) sPf.innerText = pfStr;
+  if (sTot) sTot.innerText = totalNum.toLocaleString('en-US');
 
 
 
@@ -5518,55 +5452,29 @@ function renderDonutChart(donut) {
 
 
 
-  const data = (donut && Array.isArray(donut.data))
-
-
-
+  const rawData = (donut && Array.isArray(donut.data))
     ? donut.data.map(v => Number(v) || 0)
+    : [0, 0, 0];
 
-
-
-    : [0, 0];
-
-
-
-  let labels = (donut && Array.isArray(donut.labels) && donut.labels.length === data.length)
-
-
-
+  let labels = (donut && Array.isArray(donut.labels) && donut.labels.length === rawData.length)
     ? donut.labels
-
-
-
     : ['معاملات سودده', 'معاملات حد ضرر', 'سیگنال‌های باز'];
-
-
 
   labels = labels.map(l => typeof l === 'string' ? l.replace(/\s*\([^)]*\)/g, '').trim() : l);
 
-
-
-  const colors = (donut && Array.isArray(donut.colors) && donut.colors.length === data.length)
-
-
-
+  let colors = (donut && Array.isArray(donut.colors) && donut.colors.length === rawData.length)
     ? donut.colors
-
-
-
     : ['#10B981', '#F43F5E', '#3B82F6'];
 
-
-
-  const tpVal = data[0] || 0;
-
-
-
-  const slVal = data[1] || 0;
-
-
-
-  const total = data.reduce((a, b) => a + b, 0);
+  const tpVal = rawData[0] || 0;
+  const slVal = rawData[1] || 0;
+  const openVal = rawData[2] || 0;
+  const total = rawData.reduce((a, b) => a + b, 0);
+  const data = total > 0 ? rawData : [1];
+  if (total === 0) {
+    labels = ['بدون معامله در بازه'];
+    colors = ['rgba(148, 163, 184, 0.28)'];
+  }
 
 
 
@@ -5630,7 +5538,7 @@ function renderDonutChart(donut) {
 
 
 
-  if (openCountEl) openCountEl.innerText = (data[2] || 0).toLocaleString('en-US');
+  if (openCountEl) openCountEl.innerText = openVal.toLocaleString('en-US');
 
 
 
@@ -5938,23 +5846,16 @@ function renderEquityChart(curve) {
 
 
 
-  const points = curve || [];
-
-
-
-  if (points.length < 2) return;
-
-
-
-
-
-
-
-  const labels = points.map(p => `معامله ${p.trade_index}`);
-
-
-
-  const dataValues = points.map(p => p.cumulative_equity);
+  const rawPoints = Array.isArray(curve) ? curve : [];
+  let labels = rawPoints.map(p => p.symbol ? String(p.symbol).replace('USDT', '') : `معامله ${p.trade_index}`);
+  let dataValues = rawPoints.map(p => Number(p.cumulative_equity || 0));
+  if (rawPoints.length === 1) {
+    labels = ['شروع', labels[0]];
+    dataValues = [0, dataValues[0]];
+  } else if (rawPoints.length === 0) {
+    labels = ['بدون معامله در بازه'];
+    dataValues = [0];
+  }
 
 
 
@@ -6386,15 +6287,13 @@ function renderHistogramChart(hist) {
 
 
 
-  const values = (hist && hist.values) ? hist.values : [];
-
-
-
-  const labels = (hist && hist.labels) ? hist.labels : values.map((_, i) => `T${i + 1}`);
-
-
-
-  const bgColors = values.map(v => v >= 0 ? '#10B981' : '#F43F5E');
+  let values = (hist && Array.isArray(hist.values) && hist.values.length) ? hist.values : [];
+  let labels = (hist && Array.isArray(hist.labels) && hist.labels.length) ? hist.labels : values.map((_, i) => `T${i + 1}`);
+  if (values.length === 0) {
+    labels = ['بدون معامله در بازه'];
+    values = [0];
+  }
+  const bgColors = values.map(v => v > 0 ? '#10B981' : (v < 0 ? '#F43F5E' : '#94A3B8'));
 
 
 
@@ -6770,11 +6669,15 @@ function renderDrawdownChart(dd) {
 
 
 
-  const values = (dd && dd.drawdown_pct) ? dd.drawdown_pct : [];
-
-
-
-  const labels = (dd && dd.labels) ? dd.labels : values.map((_, i) => `P${i + 1}`);
+  let values = (dd && Array.isArray(dd.drawdown_pct) && dd.drawdown_pct.length) ? dd.drawdown_pct : [];
+  let labels = (dd && Array.isArray(dd.labels) && dd.labels.length) ? dd.labels : values.map((_, i) => `P${i + 1}`);
+  if (values.length === 1) {
+    labels = ['شروع', labels[0]];
+    values = [0, values[0]];
+  } else if (values.length === 0) {
+    labels = ['بدون معامله در بازه'];
+    values = [0];
+  }
 
 
 

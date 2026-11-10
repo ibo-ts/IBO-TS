@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8">
   <script>
-    (function(){try{var s=localStorage.getItem('ibo-theme');var t=s||(window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.setAttribute('data-theme',t);document.documentElement.style.backgroundColor=(t==='dark'?'#0B0E14':'#FFFFFF');document.documentElement.style.colorScheme=t;}catch(e){}}());
+    (function(){try{var s=localStorage.getItem('ibo-theme');var t=s||'light';document.documentElement.setAttribute('data-theme',t);document.documentElement.style.backgroundColor=(t==='dark'?'#0B0E14':'#FFFFFF');document.documentElement.style.colorScheme=t;}catch(e){}}());
   </script>
   <style id="ibo-theme-critical">
-    html{background-color:#0B0E14}
+    html{background-color:#FFFFFF}
     html[data-theme="light"],html[data-theme="light"] body{background-color:#FFFFFF!important;color:#334155}
     html[data-theme="dark"],html[data-theme="dark"] body{background-color:#0B0E14!important;color:#CBD5E1}
     body{opacity:1;transition:opacity .15s}
@@ -241,7 +241,7 @@
   </main>
 
   <script src="/static/js/template.js?v=20261109_rev6"></script>
-  <script src="/static/js/app.js?v=20261109_rev6"></script>
+  <script src="/static/js/app.js?v=20261109_rev7"></script>
   <script>
     document.addEventListener('DOMContentLoaded', async function() {
       const token = localStorage.getItem('ibots_token');
@@ -257,8 +257,9 @@
         const uRes = await fetch('/api/v1/auth/me', { headers: { 'Authorization': 'Bearer ' + token } });
         if (uRes.ok) {
           const uData = await uRes.json();
+          const u = uData.user || uData;
           const emailEl = document.getElementById('dashUserEmailText');
-          if (emailEl) emailEl.textContent = (uData.email || 'کاربر گرامی');
+          if (emailEl) emailEl.textContent = (u.email || u.full_name || 'کاربر گرامی');
         }
 
         // Fetch Current Subscription
@@ -304,19 +305,40 @@
             }
           }
 
-          // Fetch Balance
+          // Fetch Balance for connected exchange
           try {
-            const bRes = await fetch('/api/v1/vault/balance', {
-              method: 'POST',
-              headers: { 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json' },
-              body: JSON.stringify({ exchange_id: 'binance', label: 'Primary' })
-            });
-            if (bRes.ok) {
-              const bData = await bRes.json();
-              if (bData.success && bData.data && bData.data.total_usdt !== undefined) {
-                const balEl = document.getElementById('dashTotalBalance');
-                if (balEl) balEl.textContent = Number(bData.data.total_usdt).toFixed(2) + ' USDT';
+            let targetExchange = null;
+            let targetLabel = 'Primary';
+            try {
+              const cRes = await fetch('/api/v1/vault/credentials', {
+                headers: { 'Authorization': 'Bearer ' + token }
+              });
+              if (cRes.ok) {
+                const cData = await cRes.json();
+                const credsList = cData.data || cData.credentials || [];
+                if (Array.isArray(credsList) && credsList.length > 0) {
+                  targetExchange = credsList[0].exchange_id;
+                  targetLabel = credsList[0].label || 'Primary';
+                }
               }
+            } catch(ce) {}
+
+            if (targetExchange) {
+              const bRes = await fetch('/api/v1/vault/balance', {
+                method: 'POST',
+                headers: { 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json' },
+                body: JSON.stringify({ exchange_id: targetExchange, label: targetLabel })
+              });
+              if (bRes.ok) {
+                const bData = await bRes.json();
+                if (bData.success && bData.data && bData.data.total_usdt !== undefined) {
+                  const balEl = document.getElementById('dashTotalBalance');
+                  if (balEl) balEl.textContent = Number(bData.data.total_usdt).toFixed(2) + ' USDT';
+                }
+              }
+            } else {
+              const balEl = document.getElementById('dashTotalBalance');
+              if (balEl) balEl.textContent = '— (صرافی متصل نیست)';
             }
           } catch(e) {}
 
@@ -327,11 +349,10 @@
               const sigData = await sigRes.json();
               const countEl = document.getElementById('dashActiveSignalsCount');
               if (countEl) {
-                if (sigData.signals && Array.isArray(sigData.signals)) {
-                  countEl.textContent = sigData.signals.length;
-                } else {
-                  countEl.textContent = '0';
-                }
+                const openCount = (sigData.total_open_signals != null)
+                  ? Number(sigData.total_open_signals)
+                  : (Array.isArray(sigData.signals) ? sigData.signals.length : 0);
+                countEl.textContent = openCount.toLocaleString('en-US');
               }
             }
           } catch(e) {}
@@ -344,10 +365,10 @@
               const wrEl = document.getElementById('dashWinRateValue');
               const trEl = document.getElementById('dashWinRateTradesCount');
               if (pData && pData.metrics) {
-                const wr = pData.metrics.win_rate;
-                const total = pData.metrics.total_trades || 0;
+                const wr = pData.metrics.win_rate_pct ?? pData.metrics.win_rate;
+                const total = Number(pData.metrics.total_trades || 0);
                 if (wrEl) wrEl.textContent = (wr !== undefined && wr !== null) ? Number(wr).toFixed(1) + '%' : '—';
-                if (trEl) trEl.textContent = 'بر مبنای ' + total + ' معامله واقعی';
+                if (trEl) trEl.textContent = 'بر مبنای ' + total.toLocaleString('en-US') + ' معامله واقعی';
               }
             }
           } catch(e) {}
