@@ -3,7 +3,7 @@
    Offline caching, background sync, and trading signal push notifications
    ========================================================================== */
 
-const CACHE_NAME = 'ibots-pwa-v3.3.0';
+const CACHE_NAME = 'ibots-pwa-v3.4.0';
 const STATIC_ASSETS = [
   '/',
   '/manifest.json',
@@ -11,6 +11,7 @@ const STATIC_ASSETS = [
   '/404.html',
   '/500.html',
   '/static/css/fonts.css',
+  '/static/js/jev_copilot.js?v=20261110_jev1',
   '/static/vendor/bootstrap-icons/bootstrap-icons.min.css',
   '/static/vendor/bootstrap-icons/fonts/bootstrap-icons.woff2',
   '/static/assets/fonts/Vazirmatn-Regular.woff2',
@@ -152,6 +153,13 @@ self.addEventListener('push', (event) => {
     }
     b = b.replace(/[^A-Z0-9]/g, '').toLowerCase();
     if (b) data.icon = '/static/assets/symbols/' + b + '.png';
+  }
+
+  if (data.ev_pct !== undefined || data.safe_max_leverage !== undefined) {
+    const extras = [];
+    if (data.ev_pct !== undefined) extras.push('EV ' + Number(data.ev_pct).toFixed(2) + '%');
+    if (data.safe_max_leverage !== undefined) extras.push('SafeMax ' + Number(data.safe_max_leverage) + 'x');
+    if (extras.length) data.body = String(data.body || '') + ' (' + extras.join(' | ') + ')';
   }
 
   const options = {
