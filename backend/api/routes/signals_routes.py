@@ -171,12 +171,20 @@ def _parse_ts(value: Any) -> Optional[datetime.datetime]:
         return None
 
 
+_LOCAL_TRADES_LOCK = threading.RLock()
+
+
 def _load_local_trades() -> List[Dict[str, Any]]:
     """Merge the scanner's append-only CSV journal with its closed-trade JSON.
 
-    Uses file-stat caching (path + mtime_ns + size) so repeated queries across
-    timeframes are sub-millisecond while immediately reflecting any new write.
+    Uses file-stat caching (path + mtime_ns + size) serialized via RLock so
+    concurrent cache misses never cause a parsing stampede on the event loop.
     """
+    with _LOCAL_TRADES_LOCK:
+        return _load_local_trades_locked()
+
+
+def _load_local_trades_locked() -> List[Dict[str, Any]]:
     csv_candidates = [LIVE_TRADES_CSV_PATH]
     json_candidates = [LIVE_TRADES_PATH]
     # Only fall back to legacy repo/scanner directory if primary SCANNER_DIR has no trade files at all

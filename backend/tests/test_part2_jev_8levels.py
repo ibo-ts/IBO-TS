@@ -93,7 +93,7 @@ async def test_level3_4x_jev_audit_auth_and_profiles(auth_headers):
             ))
             await s.commit()
 
-    unsub_tok = create_access_token({"sub": "usr_unsub_part2_test", "email": "unsub_part2@ibo-ts.test"})
+    unsub_tok = create_access_token("usr_unsub_part2_test", "unsub_part2@ibo-ts.test")
     unsub_hdr = {"Authorization": f"Bearer {unsub_tok}"}
     assert client.post("/api/v1/ai/jev-audit", json={"symbol": "BTCUSDT"}, headers=unsub_hdr).status_code == 403
 
@@ -254,7 +254,13 @@ def test_level7_64x_audit_and_explain_permutations(auth_headers):
 @pytest.mark.asyncio
 async def test_level8_128x_concurrent_fastapi_endpoints(auth_headers):
     transport = httpx.ASGITransport(app=app)
-    with patch("api.routes.signals_routes._scanner_analytics", return_value={"trades": []}):
+    sample_trades = [
+        {"id": 1, "symbol": "BTCUSDT", "direction": "BUY", "timeframe": "15m", "entry_price": 70000.0, "tp_pct": 2.0, "sl_pct": 2.0, "status": "OPEN", "pnl_pct": 0.0, "entry_time": "2026-11-10T10:00:00"},
+        {"id": 2, "symbol": "ETHUSDT", "direction": "SELL", "timeframe": "1h", "entry_price": 3000.0, "tp_pct": 2.0, "sl_pct": 1.5, "status": "TP_HIT", "pnl_pct": 2.0, "entry_time": "2026-11-10T09:00:00", "exit_time": "2026-11-10T10:00:00", "exit_price": 2940.0},
+    ]
+    with patch("api.routes.signals_routes._scanner_analytics", return_value={"trades": []}), \
+         patch("api.routes.signals_routes._load_local_trades", return_value=sample_trades), \
+         patch("api.routes.signals_routes._load_journal_signals", return_value=sample_trades[:1]):
         async with httpx.AsyncClient(transport=transport, base_url="http://test") as ac:
             tasks = []
             for i in range(128):
