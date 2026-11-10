@@ -25,8 +25,8 @@
     "sl_pct": 10.0,
     "required_grade_contains": "",
     "sl_multiplier": 2.0,
-    "post_close_cooldown_seconds": 300.0,
-    "max_open_trades_per_symbol": 4,
+    "post_close_cooldown_seconds": 14400.0,
+    "max_open_trades_per_symbol": 1,
     "sound_enabled": true,
     "popup_duration_sec": 30
 }
