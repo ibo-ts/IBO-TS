@@ -9,6 +9,7 @@ import android.graphics.drawable.ColorDrawable;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.view.HapticFeedbackConstants;
 import android.view.KeyEvent;
 import android.view.View;
 import android.view.WindowManager;
@@ -161,7 +162,7 @@ public class MainActivity extends Activity {
             "Mozilla/5.0 (Linux; Android 12; IBO-TS) " +
             "AppleWebKit/537.36 (KHTML, like Gecko) " +
             "Chrome/120.0.0.0 Mobile Safari/537.36 " +
-            "IBO-TS-App/2.3"
+            "IBO-TS-App/2.4"
         );
 
         webView.setWebViewClient(new IboWebViewClient());
