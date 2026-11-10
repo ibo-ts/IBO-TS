@@ -220,6 +220,23 @@ public class MainActivity extends Activity {
         public void syncMyketPurchases() {
             if (billing != null) billing.syncPurchases();
         }
+
+        @android.webkit.JavascriptInterface
+        public void triggerHaptic(String kind) {
+            runOnUiThread(() -> {
+                if (webView != null) {
+                    int flag = "warning".equalsIgnoreCase(kind)
+                            ? HapticFeedbackConstants.LONG_PRESS
+                            : HapticFeedbackConstants.KEYBOARD_TAP;
+                    webView.performHapticFeedback(flag);
+                }
+            });
+        }
+
+        @android.webkit.JavascriptInterface
+        public String getAppCapabilities() {
+            return "{\"platform\":\"android\",\"market\":\"myket\",\"jev_copilot\":true,\"bridge_version\":2}";
+        }
     }
 
     // ── WebViewClient ────────────────────────────────────────
