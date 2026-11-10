@@ -9,6 +9,7 @@ rate limits so free tiers keep running without interruption.
 
 import os
 import re
+import ssl
 import time
 import json
 import asyncio
