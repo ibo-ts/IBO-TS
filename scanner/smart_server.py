@@ -354,7 +354,7 @@ def portfolio_monitor_loop():
                 time.sleep(30)
                 consecutive_errors = 0
                 continue
-        time.sleep(2.0)
+        time.sleep(4.0)
 
 
 # Start portfolio monitor loop immediately
