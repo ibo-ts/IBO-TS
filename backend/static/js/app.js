@@ -5131,25 +5131,23 @@ async function fetchPerformanceAnalytics(timeframe = 'all') {
 
 
 
-  // Instant Zero-Latency Render: Render from client-side storage cache immediately
+  // Instant Zero-Latency Render: Render from client-side storage cache only if fresh
   try {
     const localCachedStr = localStorage.getItem('ibots_perf_cache_' + timeframe);
     if (localCachedStr) {
-      const localCached = JSON.parse(localCachedStr);
-      if (localCached && localCached.metrics) {
-        const isStale = (timeframe === 'all' && ((localCached.metrics.total_trades || 0) < 10000 || (localCached.metrics.cumulative_pnl_pct || 0) < 4000)) ||
-                        (localCached.metrics.best_trade_pct || 0) > 500 ||
-                        (localCached.metrics.cumulative_pnl_pct || 0) > 50000;
-        if (isStale) {
-          localStorage.removeItem('ibots_perf_cache_' + timeframe);
-        } else {
-          state.pnlData = localCached;
-          renderKPIValues(localCached.metrics);
-          if (localCached.donut_chart) renderDonutChart(localCached.donut_chart);
-          if (localCached.equity_curve) renderEquityChart(localCached.equity_curve);
-          if (localCached.histogram_chart) renderHistogramChart(localCached.histogram_chart);
-          if (localCached.drawdown_chart) renderDrawdownChart(localCached.drawdown_chart);
-        }
+      const parsed = JSON.parse(localCachedStr);
+      const localCached = (parsed && parsed.data) ? parsed.data : parsed;
+      const savedAt = (parsed && parsed.savedAt) ? Number(parsed.savedAt) : 0;
+      const maxAgeMs = (timeframe === '1h' || timeframe === '24h') ? 45000 : 120000;
+      if (!savedAt || (Date.now() - savedAt) > maxAgeMs || !localCached || !localCached.metrics) {
+        localStorage.removeItem('ibots_perf_cache_' + timeframe);
+      } else {
+        state.pnlData = localCached;
+        renderKPIValues(localCached.metrics);
+        if (localCached.donut_chart) renderDonutChart(localCached.donut_chart);
+        if (localCached.equity_curve) renderEquityChart(localCached.equity_curve);
+        if (localCached.histogram_chart) renderHistogramChart(localCached.histogram_chart);
+        if (localCached.drawdown_chart) renderDrawdownChart(localCached.drawdown_chart);
       }
     }
   } catch (e) {
@@ -5166,7 +5164,7 @@ async function fetchPerformanceAnalytics(timeframe = 'all') {
 
 
 
-    const res = await fetch(`/api/v1/signals/performance?timeframe=${timeframe}`);
+    const res = await fetch(`/api/v1/signals/performance?timeframe=${encodeURIComponent(timeframe)}`);
 
 
 
@@ -5191,7 +5189,7 @@ async function fetchPerformanceAnalytics(timeframe = 'all') {
 
 
       try {
-        localStorage.setItem('ibots_perf_cache_' + timeframe, JSON.stringify(data));
+        localStorage.setItem('ibots_perf_cache_' + timeframe, JSON.stringify({ savedAt: Date.now(), data: data }));
       } catch (e) {
         console.debug('Failed to write perf cache to localStorage:', e);
       }
@@ -5342,7 +5340,7 @@ function renderKPIValues(m) {
 
 
 
-  const valWin = m.total_trades > 0 ? `${m.win_rate_pct}%` : 'در حال ثبت';
+  const valWin = m.total_trades > 0 ? `${m.win_rate_pct}%` : 'بدون معامله';
 
 
 
@@ -5362,7 +5360,11 @@ function renderKPIValues(m) {
 
 
 
-  if (elTotal) elTotal.innerText = m.total_trades.toLocaleString('en-US');
+  const totalNum = m.total_trades != null ? Number(m.total_trades) : 0;
+
+
+
+  if (elTotal) elTotal.innerText = totalNum.toLocaleString('en-US');
 
 
 
@@ -5378,15 +5380,25 @@ function renderKPIValues(m) {
 
 
 
-  const valPnL = `${m.cumulative_pnl_pct >= 0 ? '+' : ''}${m.cumulative_pnl_pct}%`;
+  const cumVal = m.cumulative_pnl_pct != null ? Number(m.cumulative_pnl_pct) : 0;
 
 
 
-  if (elCum) elCum.innerText = valPnL;
+  const valPnL = `${cumVal >= 0 ? '+' : ''}${cumVal}%`;
 
 
 
-  if (tPnL) tPnL.innerText = valPnL;
+  if (elCum) {
+    elCum.innerText = valPnL;
+    elCum.style.color = cumVal >= 0 ? '#047857' : 'var(--risk-red, #EF4444)';
+  }
+
+
+
+  if (tPnL) {
+    tPnL.innerText = valPnL;
+    tPnL.style.color = cumVal >= 0 ? '#047857' : 'var(--risk-red, #EF4444)';
+  }
 
 
 
@@ -5406,15 +5418,19 @@ function renderKPIValues(m) {
 
 
 
-  if (elPf) elPf.innerText = m.profit_factor;
+  const pfStr = m.profit_factor != null ? String(m.profit_factor) : '0.00';
 
 
 
-  if (tPf) tPf.innerText = m.profit_factor;
+  if (elPf) elPf.innerText = pfStr;
 
 
 
-  if (hPf) hPf.innerText = m.profit_factor != null ? m.profit_factor : '2.49';
+  if (tPf) tPf.innerText = pfStr;
+
+
+
+  if (hPf) hPf.innerText = pfStr;
 
 
 
@@ -5430,11 +5446,7 @@ function renderKPIValues(m) {
 
 
 
-    const totalClosed = (m.total_trades != null ? m.total_trades : (m.closed_trades != null ? m.closed_trades : 9242));
-
-
-
-    hClosed.innerText = Number(totalClosed).toLocaleString('en-US');
+    hClosed.innerText = totalNum.toLocaleString('en-US');
 
 
 
@@ -5462,7 +5474,7 @@ function renderKPIValues(m) {
 
 
 
-    hTotalPnl.style.color = (m.cumulative_pnl_pct >= 0 ? 'var(--profit-emerald, #10B981)' : 'var(--risk-red, #EF4444)');
+    hTotalPnl.style.color = (cumVal >= 0 ? 'var(--profit-emerald, #10B981)' : 'var(--risk-red, #EF4444)');
 
 
 
@@ -5487,6 +5499,17 @@ function renderKPIValues(m) {
 
 
   if (elAvg) elAvg.innerText = m.avg_trade_pct != null ? `${m.avg_trade_pct >= 0 ? '+' : ''}${m.avg_trade_pct}%` : '—';
+
+
+
+  const sWin = document.getElementById('summaryWinRate');
+  const sCum = document.getElementById('summaryCumPnl');
+  const sPf = document.getElementById('summaryProfitFactor');
+  const sTot = document.getElementById('summaryTotalTrades');
+  if (sWin) sWin.innerText = m.total_trades > 0 ? `${m.win_rate_pct}%` : '0%';
+  if (sCum) sCum.innerText = valPnL;
+  if (sPf) sPf.innerText = pfStr;
+  if (sTot) sTot.innerText = totalNum.toLocaleString('en-US');
 
 
 
