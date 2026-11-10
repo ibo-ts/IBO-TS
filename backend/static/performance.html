@@ -1122,17 +1122,21 @@ function renderAllCharts(perfData) {
   }
   if (badgeDD) {
     const dd = metrics.max_drawdown_pct != null ? Number(metrics.max_drawdown_pct) : 0.0;
-    badgeDD.textContent = (dd === 0 ? '0.0' : (dd < 0 ? '' : '-') + Math.abs(dd).toFixed(1)) + '% Max';
+    badgeDD.textContent = (dd === 0 ? '0.0' : '-' + Math.abs(dd).toFixed(1)) + '% Max';
   }
   if (badgeEx) {
-    badgeEx.textContent = '18 Exchanges';
+    const tfBr = perfData.timeframe_breakdown || {};
+    const activeCount = Array.isArray(tfBr.counts) ? tfBr.counts.filter(c => Number(c) > 0).length : 0;
+    badgeEx.textContent = activeCount > 0 ? `${activeCount} TF Groups` : '0 Trades';
   }
   if (badgeRad) {
     const cScore = perfData.composite_score != null ? perfData.composite_score : 0;
     badgeRad.textContent = 'Score: ' + cScore + '/100';
   }
   if (badgeMar) {
-    badgeMar.textContent = 'Risk: 1-3%';
+    const md = Array.isArray(perfData.margin_distribution) ? perfData.margin_distribution : [];
+    const saPct = md.length >= 4 ? (Number(md[0] || 0) + Number(md[3] || 0)) : 0;
+    badgeMar.textContent = totalTrades > 0 ? `S+A: ${saPct}%` : 'S / A / B / C';
   }
   if (badgeDur) {
     const avgDur = perfData.avg_duration_h != null ? Number(perfData.avg_duration_h) : 0.0;
@@ -1335,37 +1339,54 @@ function renderAllCharts(perfData) {
     });
   }
 
-  // 5. Exchange Breakdown Bar (uniform strategy win rate across mirrored execution venues; 0 when no trades)
+  // 5. Real Timeframe-Group Breakdown Bar (reuses #chartExchanges canvas)
   const ctxEx = document.getElementById('chartExchanges');
   if (ctxEx) {
-    const wr = totalTrades > 0 && metrics.win_rate_pct != null ? Number(metrics.win_rate_pct) : 0;
-    const exData = [wr, wr, wr, wr, wr, wr];
+    const tfBr = perfData.timeframe_breakdown || {};
+    const exLabels = Array.isArray(tfBr.labels) && tfBr.labels.length ? tfBr.labels : ['1m-5m', '15m-30m', '1h-2h', '4h-12h', '1d', 'Multi-TF'];
+    const exData = Array.isArray(tfBr.win_rates) && tfBr.win_rates.length === exLabels.length
+      ? tfBr.win_rates.map(v => Number(v) || 0)
+      : exLabels.map(() => 0);
+    const exCounts = Array.isArray(tfBr.counts) ? tfBr.counts : [];
+    const exPnls = Array.isArray(tfBr.pnls) ? tfBr.pnls : [];
     chartInstances['chartExchanges'] = new Chart(ctxEx, {
       type: 'bar',
       data: {
-        labels: ['Binance', 'Bybit', 'KuCoin', 'OKX', 'Nobitex', 'Wallex'],
+        labels: exLabels,
         datasets: [{
           label: 'نرخ برد',
           data: exData,
-          backgroundColor: ['#F3BA2F', '#0F172A', '#24AE8F', '#2D60FF', '#10B981', '#7C3AED'],
+          backgroundColor: ['#F59E0B', '#3B82F6', '#06B6D4', '#8B5CF6', '#10B981', '#EC4899'],
           borderRadius: 6
         }]
       },
       options: {
         responsive: true,
         maintainAspectRatio: false,
-        plugins: { legend: { display: false } },
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            callbacks: {
+              label: ctx => {
+                const i = ctx.dataIndex;
+                const cnt = exCounts[i] != null ? ` | ${Number(exCounts[i]).toLocaleString('en-US')} ترید` : '';
+                const pnl = exPnls[i] != null ? ` | ${Number(exPnls[i]) >= 0 ? '+' : ''}${Number(exPnls[i]).toFixed(1)}%` : '';
+                return ` WR: ${Number(ctx.parsed.y || 0).toFixed(1)}%${cnt}${pnl}`;
+              }
+            }
+          }
+        },
         scales: {
           x: {
-            grid: { display: true, drawOnChartArea: true, color: gridColor, borderDash: [3, 3], tickColor: gridColor },
-            border: { color: borderColor },
-            ticks: { color: textColor }
+            grid: { display: true, drawOnChartArea: true, color: gridColor, tickColor: gridColor },
+            border: { color: borderColor, dash: [3, 3] },
+            ticks: { maxRotation: 0, minRotation: 0, autoSkip: false, font: { size: 10, weight: '800' }, color: textColor }
           },
           y: {
             min: 0,
             max: 100,
-            grid: { display: true, drawOnChartArea: true, color: gridColor, borderDash: [3, 3], tickColor: gridColor },
-            border: { color: borderColor },
+            grid: { display: true, drawOnChartArea: true, color: gridColor, tickColor: gridColor },
+            border: { color: borderColor, dash: [3, 3] },
             ticks: { callback: v => formatChartTick(v, false), color: textColor }
           }
         }
@@ -1446,7 +1467,7 @@ function renderAllCharts(perfData) {
     chartInstances['chartDuration'] = new Chart(ctxDur, {
       type: 'bar',
       data: {
-        labels: ['زیر 1 ساعت', '1 تا 4 ساعت', '4 تا 12 ساعت', '12 تا 24 ساعت', 'بیش از 24 ساعت'],
+        labels: ['< 1h', '1-4h', '4-12h', '12-24h', '> 24h'],
         datasets: [{
           label: 'تعداد ترید',
           data: durData,
@@ -1460,13 +1481,13 @@ function renderAllCharts(perfData) {
         plugins: { legend: { display: false } },
         scales: {
           x: {
-            grid: { display: true, drawOnChartArea: true, color: gridColor, borderDash: [3, 3], tickColor: gridColor },
-            border: { color: borderColor },
-            ticks: { color: textColor }
+            grid: { display: true, drawOnChartArea: true, color: gridColor, tickColor: gridColor },
+            border: { color: borderColor, dash: [3, 3] },
+            ticks: { maxRotation: 0, minRotation: 0, autoSkip: false, font: { size: 10, weight: '800' }, color: textColor }
           },
           y: {
-            grid: { display: true, drawOnChartArea: true, color: gridColor, borderDash: [3, 3], tickColor: gridColor },
-            border: { color: borderColor },
+            grid: { display: true, drawOnChartArea: true, color: gridColor, tickColor: gridColor },
+            border: { color: borderColor, dash: [3, 3] },
             ticks: { precision: 0, color: textColor }
           }
         }
@@ -1479,8 +1500,15 @@ function renderAllCharts(perfData) {
 async function loadRealPerformance(tf = '30d') {
   currentTimeframe = tf;
   const reqId = ++perfRequestSeq;
+  if (perfAbortController) {
+    try { perfAbortController.abort(); } catch (e) {}
+  }
+  perfAbortController = new AbortController();
+  const signal = perfAbortController.signal;
+  const kpiWrap = document.getElementById('pnlMetrics');
+  let renderedCached = false;
 
-  // Render from short-lived local cache only if fresh (< 90s)
+  // Render from short-lived local cache only if fresh
   try {
     const cachedPerfStr = localStorage.getItem('ibots_perf_page_cache_' + tf);
     if (cachedPerfStr) {
@@ -1494,16 +1522,24 @@ async function loadRealPerformance(tf = '30d') {
         lastPerfData = cachedPerf;
         applyPerfMetricsUI(cachedPerf);
         renderAllCharts(cachedPerf);
+        fullDailyData = mapDailyTableItems(cachedPerf.daily_table);
+        currentDailyPage = 0;
+        renderDailyTable();
+        renderedCached = true;
       }
     }
   } catch (e) {
     console.debug('Cached perf read failed:', e);
   }
 
+  if (!renderedCached && kpiWrap) {
+    kpiWrap.style.opacity = '0.55';
+  }
+
   try {
     const [perfRes, histRes] = await Promise.all([
-      fetch(`/api/v1/signals/performance?timeframe=${encodeURIComponent(tf)}`),
-      fetch(`/api/v1/signals/history?limit=100&timeframe=${encodeURIComponent(tf)}`)
+      fetch(`/api/v1/signals/performance?timeframe=${encodeURIComponent(tf)}`, { signal }),
+      fetch(`/api/v1/signals/history?limit=100&timeframe=${encodeURIComponent(tf)}`, { signal })
     ]);
 
     if (!perfRes.ok) throw new Error('Performance API call failed');
@@ -1524,31 +1560,18 @@ async function loadRealPerformance(tf = '30d') {
     renderAllCharts(perfData);
 
     // Populate daily table strictly from verified backend data (clear if empty for timeframe)
-    if (perfData.daily_table && Array.isArray(perfData.daily_table) && perfData.daily_table.length > 0) {
-      fullDailyData = perfData.daily_table.map((item) => ({
-        dayIndex: item.day_index,
-        dayTitle: item.day_title,
-        date: item.date,
-        dateShamsi: item.day_title === '1 ساعت اخیر' ? item.date : formatShamsiDate(item.date),
-        pnlPct: item.pnl_pct,
-        pnlUsdt: item.pnl_usdt,
-        tradesCount: item.trades_count || 0,
-        posCount: item.pos_count || 0,
-        negCount: item.neg_count || 0,
-        posPnlPct: item.pos_pnl_pct || 0,
-        negPnlPct: item.neg_pnl_pct || 0,
-        maxDD: item.max_dd,
-        status: item.status
-      }));
-    } else {
-      fullDailyData = [];
-    }
+    fullDailyData = mapDailyTableItems(perfData.daily_table);
     currentDailyPage = 0;
     renderDailyTable();
     renderClosedTradesTable(histData.history || []);
 
   } catch (err) {
+    if (err && err.name === 'AbortError') return;
     console.error('Error fetching real performance:', err);
+  } finally {
+    if (reqId === perfRequestSeq && kpiWrap) {
+      kpiWrap.style.opacity = '1';
+    }
   }
 }
 
