@@ -1,6 +1,7 @@
 """Central Command & Execution Dispatcher for executing trades on behalf of specific users."""
 
 import logging
+import math
 from typing import Dict, Any, Optional
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -42,12 +43,15 @@ class CentralExecutionService:
     async def resolve_entry_leverage(
         exchange_instance,
         symbol: str,
-        requested: Optional[int] = None
+        requested: Optional[int] = None,
+        sl_pct: Optional[float] = None,
+        max_margin_loss_pct: float = 45.0,
+        hard_cap: int = 20,
     ) -> Optional[int]:
-        """Entry policy for FUTURES orders:
-           leverage = HALF of the exchange's max allowed leverage for that exact market
-           (200x max => 100x, 75x max => 37x). An explicit requested value is clamped
-           to the allowed max and then cut in half, so auto-trades never outrun the policy."""
+        """Liquidation-safe FUTURES leverage policy:
+           Never picks leverage where a normal SL triggers liquidation first.
+           When sl_pct is known, bounds leverage <= floor(max_margin_loss_pct / sl_pct)
+           (e.g. SL=3% -> <=15x, SL=5% -> <=9x), clamped to exchange max & hard_cap."""
         allowed_max = None
         getter = getattr(exchange_instance, "fetch_max_leverage", None)
         if callable(getter):
@@ -55,15 +59,24 @@ class CentralExecutionService:
                 allowed_max = await getter(symbol)
             except Exception:
                 allowed_max = None
+
+        safe_from_sl = int(hard_cap)
+        if sl_pct is not None and float(sl_pct) > 0:
+            safe_from_sl = max(1, int(math.floor(float(max_margin_loss_pct) / max(float(sl_pct), 0.5))))
+
         if requested is None:
             if allowed_max and int(allowed_max) > 1:
-                return max(1, int(allowed_max) // 2)
-            return 10  # conservative default while allowed max is unknown
+                base = min(max(1, int(allowed_max) // 4), int(hard_cap))
+            else:
+                base = min(10, int(hard_cap))
+            return max(1, min(base, safe_from_sl))
+
         lev = max(1, int(requested))
         if allowed_max and int(allowed_max) >= 1:
             lev = min(lev, int(allowed_max))
-            lev = max(1, lev // 2)
-        return lev
+        if sl_pct is not None and float(sl_pct) > 0:
+            lev = min(lev, safe_from_sl)
+        return max(1, lev)
 
     @staticmethod
     async def prepare_iranian_spot_account(
@@ -155,21 +168,24 @@ class CentralExecutionService:
         price: Optional[float] = None,
         market_type: MarketType = MarketType.SPOT,
         leverage: Optional[int] = None,
+        sl_pct: Optional[float] = None,
         label: str = "Primary"
     ) -> OrderResponse:
         """Executes a trade order for a specific user using their securely stored vault credentials."""
         # ── Real execution routing policy ──────────────────────────────────
         # • Iranian exchanges  → SPOT only (spot pairs; SELLs happen only for
         #   closing/USDT-conversion, auto-signals execute as BUY only).
-        # • International      → FUTURES with entry leverage = half of that
-        #   market's allowed max (200x→100x, 75x→37x).
+        # • International      → FUTURES with liquidation-safe leverage capped
+        #   by stop-loss distance and exchange max limit.
         market_type = CentralExecutionService.resolve_execution_market(exchange_id, market_type)
         # Retrieve and decrypt credentials transparently
         creds = await VaultService.get_decrypted_credentials(session, user_id, exchange_id, label)
         ex = create_exchange_instance(exchange_id, credentials=creds)
 
         if market_type == MarketType.FUTURES and ex.futures_supported:
-            leverage = await CentralExecutionService.resolve_entry_leverage(ex, symbol, leverage)
+            leverage = await CentralExecutionService.resolve_entry_leverage(
+                ex, symbol, requested=leverage, sl_pct=sl_pct
+            )
         else:
             leverage = None  # spot orders carry no leverage
 
