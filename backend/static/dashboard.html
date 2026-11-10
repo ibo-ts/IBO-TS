@@ -349,11 +349,10 @@
               const sigData = await sigRes.json();
               const countEl = document.getElementById('dashActiveSignalsCount');
               if (countEl) {
-                if (sigData.signals && Array.isArray(sigData.signals)) {
-                  countEl.textContent = sigData.signals.length;
-                } else {
-                  countEl.textContent = '0';
-                }
+                const openCount = (sigData.total_open_signals != null)
+                  ? Number(sigData.total_open_signals)
+                  : (Array.isArray(sigData.signals) ? sigData.signals.length : 0);
+                countEl.textContent = openCount.toLocaleString('en-US');
               }
             }
           } catch(e) {}
@@ -366,10 +365,10 @@
               const wrEl = document.getElementById('dashWinRateValue');
               const trEl = document.getElementById('dashWinRateTradesCount');
               if (pData && pData.metrics) {
-                const wr = pData.metrics.win_rate;
-                const total = pData.metrics.total_trades || 0;
+                const wr = pData.metrics.win_rate_pct ?? pData.metrics.win_rate;
+                const total = Number(pData.metrics.total_trades || 0);
                 if (wrEl) wrEl.textContent = (wr !== undefined && wr !== null) ? Number(wr).toFixed(1) + '%' : '—';
-                if (trEl) trEl.textContent = 'بر مبنای ' + total + ' معامله واقعی';
+                if (trEl) trEl.textContent = 'بر مبنای ' + total.toLocaleString('en-US') + ' معامله واقعی';
               }
             }
           } catch(e) {}
