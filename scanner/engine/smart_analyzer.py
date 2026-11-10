@@ -458,6 +458,8 @@ class SmartAnalyzerEngine:
                         if k not in seen_keys:
                             seen_keys.add(k)
                             trades.append(r)
+            self._history_cache_rows = [dict(r) for r in trades]
+            self._history_cache_sig = self._history_stat_sig()
         return trades
 
     @staticmethod
@@ -570,6 +572,8 @@ class SmartAnalyzerEngine:
                     self.csv_history_file, "w", "utf-8", "",
                     lambda fh: self._write_csv_rows(fh, trades),
                 )
+                self._history_cache_rows = [dict(r) for r in trades]
+                self._history_cache_sig = self._history_stat_sig()
                 sym = str(trade_dict.get("symbol", "")).strip().upper()
                 direction = str(trade_dict.get("direction", "")).strip().upper()
                 tf = str(trade_dict.get("timeframe", "")).strip().lower()
@@ -594,6 +598,8 @@ class SmartAnalyzerEngine:
                     self.json_history_file, "w", "utf-8", None,
                     lambda fh: json.dump(clean_list, fh, indent=2, ensure_ascii=False),
                 )
+                self._history_cache_rows = [dict(r) for r in clean_list]
+                self._history_cache_sig = self._history_stat_sig()
                 self._refresh_history_caches(clean_list)
             except Exception:
                 pass
@@ -923,6 +929,8 @@ class SmartAnalyzerEngine:
                 self.symbol_alert_cooldown.clear()
                 self._open_trade_keys.clear()
                 self._recent_close_times.clear()
+                self._history_cache_rows = []
+                self._history_cache_sig = self._history_stat_sig()
                 if hasattr(self, "_cached_advisor_report"):
                     delattr(self, "_cached_advisor_report")
                 return True
