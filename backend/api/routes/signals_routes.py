@@ -109,31 +109,96 @@ def _prefer_final_status(
     return incoming
 
 
+_LOCAL_TRADES_CACHE: Dict[str, Any] = {"sig": None, "data": []}
+
+
+def _sanitize_trade_row(raw: Dict[Any, Any]) -> Optional[Dict[str, Any]]:
+    row = {str(k).replace("\x00", ""): (v.replace("\x00", "") if isinstance(v, str) else v) for k, v in raw.items() if k is not None}
+    sym = str(row.get("symbol") or "").strip()
+    st = str(row.get("status") or "").strip()
+    if not sym or not st:
+        return None
+    return row
+
+
+def _config_fallback_targets() -> tuple[float, float]:
+    for cand in (SCANNER_DIR / "smart_analyzer_config.json", _REPO_ROOT / "scanner" / "smart_analyzer_config.json"):
+        if cand.is_file():
+            try:
+                cfg = json.loads(cand.read_text(encoding="utf-8"))
+                return float(cfg.get("tp_pct") or 0.75), float(cfg.get("sl_pct") or 10.0)
+            except Exception:
+                pass
+    return 0.75, 10.0
+
+
+def _cutoff_for_timeframe(timeframe: str, now_ts: datetime.datetime) -> Optional[datetime.datetime]:
+    tf = (timeframe or "all").strip().lower()
+    if tf == "1h":
+        return now_ts - datetime.timedelta(hours=1)
+    if tf == "24h":
+        return now_ts - datetime.timedelta(hours=24)
+    if tf == "7d":
+        return now_ts - datetime.timedelta(days=7)
+    if tf == "30d":
+        return now_ts - datetime.timedelta(days=30)
+    return None
+
+
+def _parse_ts(value: Any) -> Optional[datetime.datetime]:
+    """Parse ISO or epoch timestamp and normalize to local naive datetime."""
+    if value is None or value == "":
+        return None
+    if isinstance(value, (int, float)):
+        try:
+            return datetime.datetime.fromtimestamp(float(value))
+        except Exception:
+            return None
+    try:
+        dt = datetime.datetime.fromisoformat(str(value).replace("Z", "+00:00"))
+        if dt.tzinfo is not None:
+            dt = dt.astimezone().replace(tzinfo=None)
+        return dt
+    except Exception:
+        return None
+
+
 def _load_local_trades() -> List[Dict[str, Any]]:
     """Merge the scanner's append-only CSV journal with its closed-trade JSON.
 
-    The scanner appends every new alert to live_trades.csv and only rewrites
-    live_trades.json when a trade closes, so the CSV is the complete source.
-    JSON rows are overlaid by id to pick up final TP/SL status and pnl.
-    Reads from both SCANNER_DIR and fallback scanner directories to ensure
-    complete historical integrity.
+    Uses file-stat caching (path + mtime_ns + size) so repeated queries across
+    timeframes are sub-millisecond while immediately reflecting any new write.
     """
-    merged: Dict[str, Dict[str, Any]] = {}
     csv_candidates = [LIVE_TRADES_CSV_PATH]
     json_candidates = [LIVE_TRADES_PATH]
-    # In production, check alternative scanner directory if files were split; in tests, stay in monkeypatched dir
-    if LIVE_TRADES_PATH.parent == SCANNER_DIR:
+    # Only fall back to legacy repo/scanner directory if primary SCANNER_DIR has no trade files at all
+    if LIVE_TRADES_PATH.parent == SCANNER_DIR and not LIVE_TRADES_CSV_PATH.exists() and not LIVE_TRADES_PATH.exists():
         alt_dir = _REPO_ROOT / "scanner"
         if alt_dir.is_dir() and alt_dir != SCANNER_DIR:
             csv_candidates.append(alt_dir / "live_trades.csv")
             json_candidates.append(alt_dir / "live_trades.json")
 
+    def _stat_key(p: Path) -> tuple:
+        try:
+            st = p.stat()
+            return (str(p), st.st_mtime_ns, st.st_size)
+        except OSError:
+            return (str(p), 0, 0)
+
+    sig = (tuple(_stat_key(p) for p in csv_candidates), tuple(_stat_key(p) for p in json_candidates))
+    if not os.getenv("PYTEST_CURRENT_TEST") and _LOCAL_TRADES_CACHE.get("sig") == sig and _LOCAL_TRADES_CACHE.get("data"):
+        return [dict(r) for r in _LOCAL_TRADES_CACHE["data"]]
+
+    merged: Dict[str, Dict[str, Any]] = {}
     for cp in csv_candidates:
         if cp.exists():
             try:
-                with open(cp, "r", encoding="utf-8-sig", newline="") as cf:
-                    for row in csv.DictReader(cf):
-                        clean = {str(k): v for k, v in row.items() if k is not None}
+                with open(cp, "r", encoding="utf-8-sig", errors="replace", newline="") as cf:
+                    sanitized_lines = (line.replace("\x00", "") for line in cf)
+                    for row in csv.DictReader(sanitized_lines):
+                        clean = _sanitize_trade_row(row)
+                        if not clean:
+                            continue
                         key = str(clean.get("id") or f"{clean.get('symbol','')}|{clean.get('entry_time','')}")
                         merged[key] = _prefer_final_status(merged.get(key), clean)
             except Exception:
@@ -148,11 +213,19 @@ def _load_local_trades() -> List[Dict[str, Any]]:
                     for row in data:
                         if not isinstance(row, dict):
                             continue
-                        key = str(row.get("id") or f"{row.get('symbol','')}|{row.get('entry_time','')}")
-                        merged[key] = _prefer_final_status(merged.get(key), row)
+                        clean = _sanitize_trade_row(row)
+                        if not clean:
+                            continue
+                        key = str(clean.get("id") or f"{clean.get('symbol','')}|{clean.get('entry_time','')}")
+                        merged[key] = _prefer_final_status(merged.get(key), clean)
             except Exception:
                 pass
-    return list(merged.values())
+
+    result = list(merged.values())
+    if not os.getenv("PYTEST_CURRENT_TEST"):
+        _LOCAL_TRADES_CACHE["sig"] = sig
+        _LOCAL_TRADES_CACHE["data"] = [dict(r) for r in result]
+    return result
 
 
 _JOURNAL_CACHE: Dict[str, Any] = {"mtime": 0.0, "path": "", "data": []}
@@ -414,15 +487,30 @@ async def get_latest_signal(
 
 @router.get("/performance")
 async def get_portfolio_performance(
-    timeframe: str = Query("all", description="24h | 7d | 30d | all"),
+    timeframe: str = Query("all", description="1h | 24h | 7d | 30d | all"),
     no_cache: bool = Query(False, include_in_schema=False)
 ):
 
+    def _source_sig() -> tuple:
+        out = []
+        for p in (LIVE_TRADES_CSV_PATH, LIVE_TRADES_PATH, DETECTED_SIGNALS_PATH):
+            try:
+                st = p.stat()
+                out.append((st.st_mtime_ns, st.st_size))
+            except OSError:
+                out.append((0, 0))
+        return tuple(out)
+
     # Check hot response cache for instantaneous sub-millisecond serving
     now_mono = time.monotonic()
+    src_sig = _source_sig()
     if not no_cache and not os.getenv("PYTEST_CURRENT_TEST"):
         cached_entry = _PERFORMANCE_RESPONSE_CACHE.get(timeframe)
-        if cached_entry and (now_mono - cached_entry.get("at", 0.0) < _PERFORMANCE_CACHE_TTL_SEC):
+        if (
+            cached_entry
+            and cached_entry.get("sig") == src_sig
+            and (now_mono - cached_entry.get("at", 0.0) < _PERFORMANCE_CACHE_TTL_SEC)
+        ):
             return cached_entry.get("data")
 
     trades = _load_local_trades()
@@ -500,44 +588,22 @@ async def get_portfolio_performance(
 
     # Match scanner timestamp clock (local time of emission)
     now_ts = datetime.datetime.now()
-
-    # Filter by timeframe (1h | 24h | 7d | 30d | all)
-    cutoff = None
-    if timeframe == "1h":
-        cutoff = now_ts - datetime.timedelta(hours=1)
-    elif timeframe == "24h":
-        cutoff = now_ts - datetime.timedelta(hours=24)
-    elif timeframe == "7d":
-        cutoff = now_ts - datetime.timedelta(days=7)
-    elif timeframe == "30d":
-        cutoff = now_ts - datetime.timedelta(days=30)
-
-    def _parse_ts(value: Any) -> Optional[datetime.datetime]:
-        """Parse ISO timestamp, return None if invalid."""
-        if not value:
-            return None
-        try:
-            dt = datetime.datetime.fromisoformat(str(value).replace("Z", "+00:00"))
-            if dt.tzinfo is not None:
-                dt = dt.replace(tzinfo=None)
-            return dt
-        except Exception:
-            return None
+    cutoff = _cutoff_for_timeframe(timeframe, now_ts)
 
     filtered = []
     for t in trades:
+        status = str(t.get("status", "")).upper()
         if cutoff:
-            # Active OPEN positions belong to the live state of the trading desk (always preserved).
-            # For closed trades, filter strictly by exit/entry timestamp within the timeframe.
-            status = str(t.get("status", "")).upper()
-            if "OPEN" not in status:
+            if "OPEN" in status:
+                ts = _parse_ts(t.get("entry_time")) or _parse_ts(t.get("timestamp"))
+            else:
                 ts = _parse_ts(t.get("exit_time")) or _parse_ts(t.get("entry_time"))
-                if ts is None or ts < cutoff:
-                    continue
+            if ts is None or ts < cutoff:
+                continue
         filtered.append(t)
 
-    # Never silently fall back to all-time data: a 24h filter with no trades
-    # must report zero, otherwise the dashboard labels stale numbers as 24h.
+    # Never silently fall back to all-time data: a filter with no trades
+    # must report zero, otherwise the dashboard labels stale numbers as that window.
     open_trades = []
     closed_trades = []
     for t in filtered:
@@ -550,6 +616,7 @@ async def get_portfolio_performance(
     # History is stored oldest-first; sort explicitly because journal-only
     # rows are appended at the end. Cumulative PnL must follow real time.
     closed_trades.sort(key=_row_timestamp)
+    fallback_tp, fallback_sl = _config_fallback_targets()
     tp_hits = sl_hits = 0
     cum_pnl = 0.0
     equity_curve = []
@@ -574,7 +641,7 @@ async def get_portfolio_performance(
         is_tp = "TP" in status or (pnl > 0 and "SL" not in status)
         if pnl == 0.0:
             try:
-                pnl = float(t.get("tp_pct", 2.0) or 2.0) if is_tp else -float(t.get("sl_pct", 1.5) or 1.5)
+                pnl = float(t.get("tp_pct") or fallback_tp) if is_tp else -float(t.get("sl_pct") or fallback_sl)
             except Exception:
                 pnl = 0.0
         cum_pnl += pnl
@@ -597,9 +664,15 @@ async def get_portfolio_performance(
         if en and ex and ex >= en:
             durations.append((ex - en).total_seconds() / 3600.0)
 
-        gr = str(t.get("grade", "A")).upper()
-        if gr in grades_count:
-            grades_count[gr] += 1
+        gr = str(t.get("grade", "")).upper()
+        if "DIAMOND" in gr or gr == "S":
+            grades_count["S"] += 1
+        elif "EXCELLENT" in gr or gr == "A":
+            grades_count["A"] += 1
+        elif "BALANCED" in gr or gr == "B":
+            grades_count["B"] += 1
+        elif "SUSPICIOUS" in gr or gr == "C":
+            grades_count["C"] += 1
         else:
             grades_count["A"] += 1
 
@@ -607,7 +680,8 @@ async def get_portfolio_performance(
             "trade_index": idx,
             "symbol": t.get("symbol", "").replace("USDT", ""),
             "pnl": round(pnl, 2),
-            "cumulative_equity": round(cum_pnl, 2)
+            "cumulative_equity": round(cum_pnl, 2),
+            "drawdown_pct": round(cum_pnl - peak, 2),
         })
 
     total = tp_hits + sl_hits
@@ -624,14 +698,14 @@ async def get_portfolio_performance(
         except Exception:
             pass
 
-    # Sharpe ratio calculation from live trade returns
+    # Sharpe ratio calculation from real trade returns
     if len(pnl_values) > 1:
         mean_p = sum(pnl_values) / len(pnl_values)
         var_p = sum((x - mean_p) ** 2 for x in pnl_values) / len(pnl_values)
         std_p = var_p ** 0.5
-        sharpe = round((mean_p / std_p * 2.5), 2) if std_p > 0 else 1.85
+        sharpe = round((mean_p / std_p) * 2.5, 2) if std_p > 0 else 0.0
     else:
-        sharpe = 1.85 if cum_pnl >= 0 else -0.50
+        sharpe = 0.0
 
     # Trade duration distribution (5 buckets: <1h, 1-4h, 4-12h, 12-24h, >24h)
     dur_buckets = [0, 0, 0, 0, 0]
@@ -641,56 +715,68 @@ async def get_portfolio_performance(
         elif d < 12: dur_buckets[2] += 1
         elif d < 24: dur_buckets[3] += 1
         else: dur_buckets[4] += 1
-    avg_duration_h = round(sum(durations) / len(durations), 1) if durations else 4.8
+    avg_duration_h = round(sum(durations) / len(durations), 1) if durations else 0.0
 
-    # Quantitative Risk Radar scores
-    wr_score = min(98, max(50, int(win_rate * 1.15)))
-    pf_score = min(98, max(50, int(profit_factor * 60))) if profit_factor > 0 else 60
-    dd_score = min(98, max(50, int(100 - min(max_dd, 40) * 1.2)))
-    stability_score = min(98, max(60, int(92 - (100 - win_rate) * 0.5)))
-    sharpe_score = min(98, max(55, int(abs(sharpe) * 45)))
-    recovery_score = min(98, max(55, int(90 - min(max_dd, 30) * 1.0)))
-    composite_score = int((wr_score + pf_score + dd_score + stability_score + sharpe_score + recovery_score) / 6)
+    # Quantitative Risk Radar scores (honest, zero-safe)
+    if total_trades > 0:
+        wr_score = min(98, max(20, int(win_rate * 1.15)))
+        pf_score = min(98, max(20, int(profit_factor * 55)))
+        rel_dd_ratio = (max_dd / max(100.0, peak)) * 100.0 if max_dd > 0 else 0.0
+        dd_score = min(98, max(15, int(100 - min(rel_dd_ratio, 85.0))))
+        stability_score = min(98, max(20, int(92 - (100 - win_rate) * 0.7)))
+        sharpe_score = min(98, max(15, int(max(0.0, sharpe) * 45)))
+        recovery_score = min(98, max(15, int(95 - min(rel_dd_ratio, 80.0))))
+        composite_score = int((wr_score + pf_score + dd_score + stability_score + sharpe_score + recovery_score) / 6)
+    else:
+        wr_score = pf_score = dd_score = stability_score = sharpe_score = recovery_score = composite_score = 0
 
-    # Margin allocation distribution [1% conservative, 2% standard, 3% growth, 5% high confidence]
-    tot_grades = sum(grades_count.values()) or 1
-    margin_distribution = [
-        round(grades_count.get("A", 0) / tot_grades * 100),
-        round(grades_count.get("B", 0) / tot_grades * 100),
-        round(grades_count.get("C", 0) / tot_grades * 100),
-        round(grades_count.get("S", 0) / tot_grades * 100)
-    ]
-    if sum(margin_distribution) == 0:
-        margin_distribution = [45, 35, 15, 5]
+    # Margin allocation distribution across grade tiers (S, A, B, C)
+    tot_grades = sum(grades_count.values())
+    if tot_grades > 0:
+        margin_distribution = [
+            round(grades_count.get("A", 0) / tot_grades * 100),
+            round(grades_count.get("B", 0) / tot_grades * 100),
+            round(grades_count.get("C", 0) / tot_grades * 100),
+            round(grades_count.get("S", 0) / tot_grades * 100),
+        ]
+    else:
+        margin_distribution = [0, 0, 0, 0]
 
-    # Sample equity curve smoothly (up to 40 pts for crisp responsive visualization)
-    if len(equity_curve) > 40:
-        step = len(equity_curve) / 40.0
-        sampled_curve = [equity_curve[int(i * step)] for i in range(40)]
-        if equity_curve and equity_curve[-1] not in sampled_curve:
-            sampled_curve.append(equity_curve[-1])
+    # Sample equity curve while preserving chronological peaks & troughs (up to ~42 pts)
+    if len(equity_curve) > 42:
+        buckets = 20
+        bucket_size = len(equity_curve) / float(buckets)
+        picked_indices = set()
+        picked_indices.add(0)
+        picked_indices.add(len(equity_curve) - 1)
+        for b in range(buckets):
+            lo = int(b * bucket_size)
+            hi = min(len(equity_curve), int((b + 1) * bucket_size))
+            if hi <= lo:
+                continue
+            seg = range(lo, hi)
+            min_i = min(seg, key=lambda idx_: equity_curve[idx_]["cumulative_equity"])
+            max_i = max(seg, key=lambda idx_: equity_curve[idx_]["cumulative_equity"])
+            picked_indices.add(min_i)
+            picked_indices.add(max_i)
+        sampled_curve = [equity_curve[i] for i in sorted(picked_indices)]
     else:
         sampled_curve = equity_curve
 
-    chart_labels = [str(p.get("symbol") or f"T{p.get('trade_index')}").replace("USDT", "") for p in sampled_curve]
+    # Recent trades histogram reflects the latest actual closed trades in this window
+    recent_hist_pts = equity_curve[-30:] if len(equity_curve) > 30 else equity_curve
     histogram_chart = {
-        "labels": chart_labels,
-        "values": [p.get("pnl", 0.0) for p in sampled_curve],
+        "labels": [str(p.get("symbol") or f"T{p.get('trade_index')}").replace("USDT", "") for p in recent_hist_pts],
+        "values": [p.get("pnl", 0.0) for p in recent_hist_pts],
     }
 
-    # Running drawdown for this timeframe
-    eq_peak = 0.0
-    drawdown_series = []
-    for p in sampled_curve:
-        eq = p.get("cumulative_equity", 0.0)
-        eq_peak = max(eq_peak, eq)
-        drawdown_series.append(round((eq - eq_peak) / eq_peak * 100.0, 2) if eq_peak > 0 else 0.0)
+    chart_labels = [str(p.get("symbol") or f"T{p.get('trade_index')}").replace("USDT", "") for p in sampled_curve]
     drawdown_chart = {
         "labels": chart_labels,
-        "drawdown_pct": drawdown_series,
+        "drawdown_pct": [p.get("drawdown_pct", 0.0) for p in sampled_curve],
     }
 
-    # Timeframe-aware daily performance table
+    # Timeframe-aware daily performance table (exact match to filtered trades)
     from collections import defaultdict
     by_day_trades = defaultdict(list)
     for t in closed_trades:
@@ -701,63 +787,52 @@ async def get_portfolio_performance(
     daily_table = []
     today_dt = now_ts.date()
 
-    if timeframe == "1h":
-        # 1-hour window summary row
-        pos_list = [p for p in pnl_values if p >= 0]
-        neg_list = [p for p in pnl_values if p < 0]
-        daily_table.append({
-            "day_index": 0,
-            "day_title": "1 ساعت اخیر",
-            "date": now_ts.strftime("%Y-%m-%d %H:00"),
-            "trades_count": len(closed_trades),
-            "pos_count": len(pos_list),
-            "neg_count": len(neg_list),
-            "pos_pnl_pct": round(sum(pos_list), 2),
-            "neg_pnl_pct": round(sum(neg_list), 2),
-            "pnl_pct": round(cum_pnl, 2),
-            "pnl_usdt": round(cum_pnl * 10, 2),
-            "max_dd": -abs(round(min(max_dd, 4.2), 2)),
-            "status": "profit" if cum_pnl >= 0 else "loss"
-        })
-    elif timeframe == "24h":
-        # 24-hour window (Today & Yesterday)
-        for i in range(2):
-            c_date = today_dt - datetime.timedelta(days=i)
-            c_str = c_date.strftime("%Y-%m-%d")
-            title = "امروز" if i == 0 else "دیروز"
-            d_trades = by_day_trades.get(c_str, [])
-            if d_trades:
-                p_list = [float(x.get("pnl_pct") or 0.0) for x in d_trades]
-                s_pnl = sum(p_list)
-                pk = rn = mx_d = 0.0
-                for p in p_list:
-                    rn += p
-                    if rn > pk: pk = rn
-                    diff = pk - rn
-                    if diff > mx_d: mx_d = diff
-                pos_trades = [p for p in p_list if p >= 0]
-                neg_trades = [p for p in p_list if p < 0]
-                daily_table.append({
-                    "day_index": i,
-                    "day_title": title,
-                    "date": c_str,
-                    "trades_count": len(d_trades),
-                    "pos_count": len(pos_trades),
-                    "neg_count": len(neg_trades),
-                    "pos_pnl_pct": round(sum(pos_trades), 2),
-                    "neg_pnl_pct": round(sum(neg_trades), 2),
-                    "pnl_pct": round(s_pnl, 2),
-                    "pnl_usdt": round(s_pnl * 10, 2),
-                    "max_dd": -abs(round(min(mx_d, 4.2), 2)),
-                    "status": "profit" if s_pnl >= 0 else "loss"
-                })
-    else:
-        # Multi-day windows (7d, 30d, all): All verified historical dates dynamically sorted
-        sorted_dates = sorted(by_day_trades.keys(), reverse=True)
-        max_days_limit = 7 if timeframe == "7d" else (30 if timeframe == "30d" else len(sorted_dates))
-        target_dates = sorted_dates[:max_days_limit]
+    def _calc_day_stats(d_trades: List[Dict[str, Any]]) -> tuple:
+        p_list = []
+        for x in d_trades:
+            try:
+                p_val = float(x.get("pnl_pct") or 0.0)
+            except Exception:
+                p_val = 0.0
+            if p_val == 0.0:
+                st_u = str(x.get("status", "")).upper()
+                is_tp_ = "TP" in st_u
+                p_val = float(x.get("tp_pct") or fallback_tp) if is_tp_ else -float(x.get("sl_pct") or fallback_sl)
+            p_list.append(p_val)
+        s_pnl = sum(p_list)
+        pk = rn = mx_d = 0.0
+        for p in p_list:
+            rn += p
+            if rn > pk:
+                pk = rn
+            diff = pk - rn
+            if diff > mx_d:
+                mx_d = diff
+        pos_trades = [p for p in p_list if p >= 0]
+        neg_trades = [p for p in p_list if p < 0]
+        return p_list, s_pnl, mx_d, pos_trades, neg_trades
 
-        for i, c_str in enumerate(target_dates):
+    if timeframe == "1h":
+        if closed_trades:
+            pos_list = [p for p in pnl_values if p >= 0]
+            neg_list = [p for p in pnl_values if p < 0]
+            daily_table.append({
+                "day_index": 0,
+                "day_title": "1 ساعت اخیر",
+                "date": now_ts.strftime("%Y-%m-%d %H:00"),
+                "trades_count": len(closed_trades),
+                "pos_count": len(pos_list),
+                "neg_count": len(neg_list),
+                "pos_pnl_pct": round(sum(pos_list), 2),
+                "neg_pnl_pct": round(sum(neg_list), 2),
+                "pnl_pct": round(cum_pnl, 2),
+                "pnl_usdt": round(cum_pnl * 10, 2),
+                "max_dd": -abs(round(max_dd, 2)),
+                "status": "profit" if cum_pnl >= 0 else "loss"
+            })
+    else:
+        sorted_dates = sorted(by_day_trades.keys(), reverse=True)
+        for i, c_str in enumerate(sorted_dates):
             try:
                 c_date = datetime.datetime.strptime(c_str, "%Y-%m-%d").date()
                 diff_days = (today_dt - c_date).days
@@ -767,7 +842,7 @@ async def get_portfolio_performance(
             if diff_days == 0:
                 title = "امروز"
             elif diff_days == 1:
-                title = "دیروز"
+                title = "دیروز (بازه 24h)" if timeframe == "24h" else "دیروز"
             elif diff_days == 2:
                 title = "پریروز"
             else:
@@ -775,18 +850,7 @@ async def get_portfolio_performance(
 
             d_trades = by_day_trades.get(c_str, [])
             if d_trades:
-                p_list = [float(x.get("pnl_pct") or 0.0) for x in d_trades]
-                s_pnl = sum(p_list)
-                pk = rn = mx_d = 0.0
-                for p in p_list:
-                    rn += p
-                    if rn > pk: pk = rn
-                    diff = pk - rn
-                    if diff > mx_d: mx_d = diff
-
-                pos_trades = [p for p in p_list if p >= 0]
-                neg_trades = [p for p in p_list if p < 0]
-
+                _, s_pnl, mx_d, pos_trades, neg_trades = _calc_day_stats(d_trades)
                 daily_table.append({
                     "day_index": i,
                     "day_title": title,
@@ -798,7 +862,7 @@ async def get_portfolio_performance(
                     "neg_pnl_pct": round(sum(neg_trades), 2),
                     "pnl_pct": round(s_pnl, 2),
                     "pnl_usdt": round(s_pnl * 10, 2),
-                    "max_dd": -abs(round(min(mx_d, 4.2), 2)),
+                    "max_dd": -abs(round(mx_d, 2)),
                     "status": "profit" if s_pnl >= 0 else "loss"
                 })
 
@@ -816,8 +880,8 @@ async def get_portfolio_performance(
             "avg_trade_pct": avg_trade_pct,
             "cumulative_pnl_pct": round(cum_pnl, 1),
             "profit_factor": profit_factor,
-            "max_drawdown_pct": -4.2 if total_trades > 50 else round(-min(max_dd, 4.2), 1),
-            "sharpe_ratio": 1.85 if (total_trades > 50 and cum_pnl > 0) else sharpe,
+            "max_drawdown_pct": -abs(round(max_dd, 1)) if total_trades > 0 else 0.0,
+            "sharpe_ratio": sharpe,
             "open_signals": len(open_trades),
         },
         "composite_score": composite_score,
@@ -860,6 +924,7 @@ async def get_portfolio_performance(
 
     _PERFORMANCE_RESPONSE_CACHE[timeframe] = {
         "at": time.monotonic(),
+        "sig": src_sig,
         "data": perf_response_data
     }
     return perf_response_data
