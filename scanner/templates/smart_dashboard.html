@@ -1294,12 +1294,12 @@ print("Latest Alert:", latest_resp.json())</pre>
                                 </div>
                                 <div class="text-end">
                                     <div class="pnl-num fs-5 fw-bold text-white" id="pnlOpenValue">+0.00%</div>
-                                    <div class="small text-white-75">باز (Open)</div>
+                                    <div class="small text-white text-opacity-75">باز (Open)</div>
                                 </div>
                             </div>
                             <div class="mt-2 d-flex gap-2">
-                                <span class="badge bg-white text-dark fw-bold" id="pnlClosedVal">0.00%</span>
-                                <span class="badge bg-light text-dark fw-bold" id="pnlOpenOnlyVal">0.00%</span>
+                                <span class="badge bg-white text-dark fw-bold" id="pnlClosedVal">بسته: +0.00%</span>
+                                <span class="badge bg-light text-dark fw-bold" id="pnlOpenOnlyVal">باز: +0.00%</span>
                                 <span class="badge bg-warning text-dark fw-bold" id="pnlCalcLabel">= Σ موقعیت‌ها</span>
                             </div>
                         </div>
@@ -2120,7 +2120,7 @@ print("Latest Alert:", latest_resp.json())</pre>
                     const elClosed = document.getElementById('pnlClosedVal');
                     const elOpenOnly = document.getElementById('pnlOpenOnlyVal');
                     const elLabel = document.getElementById('pnlCalcLabel');
-                    if (elTotal) { elTotal.innerText = (data.total_pnl_pct || data.cumulative_pnl_pct || 0) >= 0 ? '+' + (data.total_pnl_pct || data.cumulative_pnl_pct || 0).toFixed(2) + '%' : (data.total_pnl_pct || data.cumulative_pnl_pct || 0).toFixed(2) + '%'; elTotal.style.color = (data.total_pnl_pct || 0) >= 0 ? '#F59E0B' : '#EF4444'; }
+                    if (elTotal) { const tv = Number(data.total_pnl_pct ?? ((data.cumulative_pnl_pct || 0) + (data.open_pnl_pct || 0))); elTotal.innerText = (tv >= 0 ? '+' : '') + tv.toFixed(2) + '%'; elTotal.style.color = tv >= 0 ? '#FEF08A' : '#FECACA'; }
                     if (elOpen) { elOpen.innerText = '+' + (data.open_pnl_pct || 0).toFixed(2) + '%'; elOpen.style.color = '#0F766E'; }
                     if (elClosed) elClosed.innerText = (data.cumulative_pnl_pct || 0).toFixed(2) + '%';
                     if (elOpenOnly) elOpenOnly.innerText = (data.open_pnl_pct || 0).toFixed(2) + '%';
