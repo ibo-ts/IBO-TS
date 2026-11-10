@@ -1636,6 +1636,17 @@
 
 
 
+  window.inspectSignalWithJev = function(idx) {
+    const s = allOpenSignals[idx];
+    if (s && window.IboJevCopilot) {
+      window.IboJevCopilot.openSignalModal(s);
+    }
+  };
+
+  if (window.IboJevCopilot) {
+    window.IboJevCopilot.renderHealthBar('signalsJevHealthBar');
+  }
+
   fetchLiveSignals();
 
 
