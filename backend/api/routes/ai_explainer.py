@@ -528,6 +528,38 @@ async def get_risk_dashboard(
     if not recommendations:
         recommendations.append("وضعیت ریسک در محدوده قابل قبول است")
 
+    safe_lev_hint = max(1, min(20, int(round(20.0 - (risk_score * 0.16)))))
+    note_txt = "Parametric VaR assumes 3% daily volatility; Sharpe/Sortino need return history and are not computed."
+
+    if not os.getenv("PYTEST_CURRENT_TEST") and risk_score >= 30.0:
+        try:
+            from core.ai_switcher import auto_switcher
+            jev_risk = await auto_switcher.execute_jev_decision(
+                state={
+                    "positions_count": len(positions),
+                    "equity_usdt": round(equity, 2),
+                    "notional_usdt": round(notional, 2),
+                    "current_drawdown_pct": round(current_drawdown, 2),
+                    "liquidation_risk": round(liquidation_risk, 1),
+                    "concentration_risk": round(concentration_risk, 1),
+                    "risk_score": round(risk_score, 1),
+                },
+                questions={
+                    "vet_action": _JEV_AUDIT_QUESTIONS["vet_action"],
+                    "tail_risk_prob": _JEV_AUDIT_QUESTIONS["tail_risk_prob"],
+                },
+                timeout=6.0,
+                allow_free_llm_fallback=True,
+            )
+            if jev_risk.get("ok") and jev_risk.get("is_live_ai"):
+                ans = jev_risk.get("answers") or {}
+                t_prob = float((ans.get("tail_risk_prob") or {}).get("noul", 0.3))
+                recommendations.append(
+                    f"پایش Jev ({jev_risk.get('model')}): احتمال ریسک دم پرتفوی {round(t_prob * 100, 1)}% — اهرم پیشنهادی حداکثر {safe_lev_hint}x"
+                )
+        except Exception:
+            pass
+
     return RiskDashboardResponse(
         portfolio_var_95=round(var95, 2),
         portfolio_var_99=round(var99, 2),
@@ -543,5 +575,6 @@ async def get_risk_dashboard(
         generated_at=datetime.now(timezone.utc),
         data_source="portfolio",
         positions_evaluated=len(positions),
-        note="Parametric VaR assumes 3% daily volatility; Sharpe/Sortino need return history and are not computed.",
+        note=note_txt,
+        safe_leverage_hint=safe_lev_hint,
     )
