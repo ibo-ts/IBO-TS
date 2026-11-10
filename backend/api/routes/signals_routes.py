@@ -1328,7 +1328,7 @@ async def get_journal_article_html_page(date: str = Query(..., description="Repo
       <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(140px, 1fr)); gap:0.85rem; margin-bottom:2.5rem; padding:1.25rem; background:var(--canvas-subtle); border:1.5px solid var(--border-light); border-radius:16px; text-align:center;">
         <div class="metric-card">
           <div style="font-size:0.75rem; color:var(--text-muted); font-weight:700;">برآیند کل پورتفولیو</div>
-          <div style="font-size:1.25rem; font-weight:900; color:{'var(--profit-emerald)' if pnl_pct >= 0 else 'var(--risk-red, #EF4444)'}; margin-top:4px;">{pnl_pct:+.2f}% ({pnl_pct:+.2f}%)</div>
+          <div style="font-size:1.25rem; font-weight:900; color:{'var(--profit-emerald)' if pnl_pct >= 0 else 'var(--risk-red, #EF4444)'}; margin-top:4px;">{pnl_pct:+.2f}%</div>
         </div>
         <div class="metric-card">
           <div style="font-size:0.75rem; color:var(--text-muted); font-weight:700;">برآیند دلاری</div>
@@ -1336,7 +1336,7 @@ async def get_journal_article_html_page(date: str = Query(..., description="Repo
         </div>
         <div class="metric-card">
           <div style="font-size:0.75rem; color:var(--text-muted); font-weight:700;">نرخ برد قطعی</div>
-          <div style="font-size:1.25rem; font-weight:900; color:var(--text-heading); margin-top:4px;">{report['deterministic_metrics']['win_rate_pct']:.1f}% ({report['deterministic_metrics']['win_rate_pct']:.1f}%)</div>
+          <div style="font-size:1.25rem; font-weight:900; color:var(--text-heading); margin-top:4px;">{report['deterministic_metrics']['win_rate_pct']:.1f}%</div>
         </div>
         <div class="metric-card">
           <div style="font-size:0.75rem; color:var(--text-muted); font-weight:700;">کل سفارشات تسویه‌شده</div>
@@ -1344,7 +1344,7 @@ async def get_journal_article_html_page(date: str = Query(..., description="Repo
         </div>
         <div class="metric-card">
           <div style="font-size:0.75rem; color:var(--text-muted); font-weight:700;">سقف افت سرمایه</div>
-          <div style="font-size:1.25rem; font-weight:900; color:var(--risk-red, #EF4444); margin-top:4px;">{max_dd:.2f}% ({max_dd:.2f}%)</div>
+          <div style="font-size:1.25rem; font-weight:900; color:var(--risk-red, #EF4444); margin-top:4px;">{max_dd:.2f}%</div>
         </div>
       </div>
 
