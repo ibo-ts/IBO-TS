@@ -938,6 +938,8 @@ class SmartAnalyzerEngine:
 
         gross_profit = sum(float(tr.get("live_pnl_pct", 0) or 0) for tr in winner_trades_list)
         gross_loss = abs(sum(float(tr.get("live_pnl_pct", 0) or 0) for tr in loser_trades_list))
+        open_pnl_total = round(sum(float(tr.get("live_pnl_pct", 0) or 0) for tr in open_trades_list), 2)
+        closed_pnl_total = round(gross_profit - gross_loss, 2)
         profit_factor = round(gross_profit / max(0.01, gross_loss), 2) if gross_loss > 0 else (round(gross_profit, 2) if gross_profit > 0 else 1.0)
 
         return {
@@ -949,6 +951,9 @@ class SmartAnalyzerEngine:
             "win_rate_pct": win_rate,
             "loss_rate_pct": loss_rate,
             "total_pnl_pct": round(total_pnl, 2),
+            "cumulative_pnl_pct": closed_pnl_total,
+            "closed_pnl_pct": closed_pnl_total,
+            "open_pnl_pct": open_pnl_total,
             "avg_pnl_pct": avg_pnl,
             "profit_factor": profit_factor,
             "best_trade_pct": round(best_trade, 2),
