@@ -1,0 +1,221 @@
+"""
+TypeSafe Jev System-1 Semantic Signal Vetter & Auto-Switcher Bridge
+====================================================================
+Calls TypeSafe Jev (/api/alpha/decisions -> typesafe/jev-1.14) via
+AIAutoSwitcher, falling back automatically to free OpenRouter/Gemini models
+when daily credits or rate limits exhaust. Never fabricates cloud approval
+when offline and bounds calls with an in-memory TTL cache so scanning stays fast.
+"""
+
+from __future__ import annotations
+
+import os
+import sys
+import time
+import threading
+import logging
+from typing import Any, Callable, Dict, Optional, Tuple
+
+logger = logging.getLogger("JevSignalVetter")
+
+_BACKEND_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "backend"))
+
+
+def _get_auto_switcher():
+    """Import backend's AIAutoSwitcher safely even when scanner runs standalone."""
+    if _BACKEND_DIR not in sys.path:
+        sys.path.insert(0, _BACKEND_DIR)
+    from core.ai_switcher.auto_switcher import auto_switcher  # type: ignore
+    return auto_switcher
+
+
+DEFAULT_JEV_QUESTIONS: Dict[str, Dict[str, Any]] = {
+    "regime_fit": {
+        "type": "choice",
+        "question": (
+            "Does market structure and macro alignment support this directional "
+            "entry rather than a choppy trap or correlated crash?"
+        ),
+        "choices": ["aligned_trend", "mean_reversion_ok", "choppy_trap", "macro_crash_danger"],
+    },
+    "tp_sl_feasibility": {
+        "type": "noul",
+        "question": "Probability (0.0 to 1.0) that take-profit hits before stop-loss.",
+    },
+    "vet_action": {
+        "type": "choice",
+        "question": "System-1 gating action for this trade signal.",
+        "choices": ["APPROVE", "TIGHTEN_TP", "REJECT"],
+    },
+    "tail_risk_prob": {
+        "type": "noul",
+        "question": "Probability (0.0 to 1.0) of sudden adverse stop-hunt or correlated dump.",
+    },
+}
+
+
+class JevSignalVetter:
+    """Thread-safe semantic & tail-risk vetting gate powered by Jev + AutoSwitcher."""
+
+    def __init__(
+        self,
+        cache_ttl_seconds: float = 90.0,
+        decision_fn: Optional[Callable[[Dict[str, Any], Dict[str, Any]], Dict[str, Any]]] = None,
+    ):
+        self.cache_ttl_seconds = float(cache_ttl_seconds)
+        self._decision_fn = decision_fn
+        self._lock = threading.RLock()
+        self._cache: Dict[Tuple[str, str, str, int], Tuple[float, Dict[str, Any]]] = {}
+        self.stats: Dict[str, Any] = {
+            "calls": 0,
+            "cache_hits": 0,
+            "approved": 0,
+            "tightened": 0,
+            "rejected": 0,
+            "unavailable": 0,
+            "last_provider": None,
+            "last_model": None,
+            "last_is_jev_native": False,
+        }
+
+    @staticmethod
+    def _extract_value(answers: Dict[str, Any], key: str, qtype: str, default: Any) -> Any:
+        entry = answers.get(key)
+        if not isinstance(entry, dict):
+            return default
+        if qtype == "choice":
+            return str(entry.get("choice", default) or default)
+        try:
+            raw = entry.get("noul", entry.get("score", default))
+            return float(raw) if raw is not None else default
+        except Exception:
+            return default
+
+    def _invoke_backend(self, state: Dict[str, Any], questions: Dict[str, Any], timeout: float) -> Dict[str, Any]:
+        if self._decision_fn is not None:
+            return self._decision_fn(state, questions)
+        switcher = _get_auto_switcher()
+        return switcher.execute_jev_decision_sync(
+            state=state,
+            questions=questions,
+            timeout=timeout,
+            allow_free_llm_fallback=True,
+        )
+
+    def vet_signal(self, state: Dict[str, Any], config: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+        """Evaluate a candidate signal via Jev System-1 decisions with caching and safe fallback."""
+        cfg = config or {}
+        if os.getenv("PYTEST_CURRENT_TEST") and not bool(cfg.get("enable_jev_in_tests", False)) and self._decision_fn is None:
+            return {
+                "decision": "SKIPPED_TEST",
+                "approve": True,
+                "tp_scale": 1.0,
+                "provider": "none",
+                "model": "none",
+                "is_live_ai": False,
+                "is_jev_native": False,
+                "reason": "Jev live network check bypassed in unit test",
+            }
+
+        symbol = str(state.get("symbol", ""))
+        direction = str(state.get("direction", ""))
+        primary_tf = str(state.get("primary_tf", ""))
+        score_bucket = int(round(float(state.get("composite_score", 0.0) or 0.0), -1))
+        cache_key = (symbol, direction, primary_tf, score_bucket)
+
+        now = time.time()
+        with self._lock:
+            cached = self._cache.get(cache_key)
+            if cached and (now - cached[0]) < self.cache_ttl_seconds:
+                self.stats["cache_hits"] += 1
+                return dict(cached[1])
+            self.stats["calls"] += 1
+
+        timeout = float(cfg.get("jev_timeout_seconds", 4.5) or 4.5)
+        try:
+            res = self._invoke_backend(state, DEFAULT_JEV_QUESTIONS, timeout)
+        except Exception as exc:
+            res = {"ok": False, "is_live_ai": False, "answers": {}, "errors": [str(exc)]}
+
+        if not res or not res.get("ok") or not isinstance(res.get("answers"), dict):
+            fail_open = bool(cfg.get("jev_fail_open", True))
+            with self._lock:
+                self.stats["unavailable"] += 1
+            return {
+                "decision": "UNAVAILABLE",
+                "approve": fail_open,
+                "tp_scale": 1.0,
+                "provider": "none",
+                "model": "none",
+                "is_live_ai": False,
+                "is_jev_native": False,
+                "reason": "Jev/Cloud AI unavailable; deterministic math policy applied",
+            }
+
+        answers = res["answers"]
+        regime_fit = self._extract_value(answers, "regime_fit", "choice", "mean_reversion_ok")
+        vet_action = self._extract_value(answers, "vet_action", "choice", "APPROVE").upper()
+        feasibility = self._extract_value(answers, "tp_sl_feasibility", "noul", 0.6)
+        tail_risk = self._extract_value(answers, "tail_risk_prob", "noul", 0.3)
+
+        tail_max = float(cfg.get("jev_tail_risk_max", 0.72) or 0.72)
+        min_feas = float(cfg.get("jev_min_feasibility", 0.42) or 0.42)
+
+        reject_reasons = []
+        if vet_action == "REJECT":
+            reject_reasons.append("vet_action=REJECT")
+        if regime_fit in ("macro_crash_danger", "choppy_trap"):
+            reject_reasons.append(f"regime={regime_fit}")
+        if tail_risk >= tail_max:
+            reject_reasons.append(f"tail_risk={tail_risk:.2f}>={tail_max:.2f}")
+        if feasibility < min_feas:
+            reject_reasons.append(f"feasibility={feasibility:.2f}<{min_feas:.2f}")
+
+        if reject_reasons:
+            decision = "REJECT"
+            approve = False
+            tp_scale = 1.0
+        elif vet_action == "TIGHTEN_TP" or tail_risk >= (tail_max * 0.8):
+            decision = "TIGHTEN_TP"
+            approve = True
+            tp_scale = 0.85
+        else:
+            decision = "APPROVE"
+            approve = True
+            tp_scale = 1.0
+
+        verdict = {
+            "decision": decision,
+            "approve": approve,
+            "tp_scale": tp_scale,
+            "provider": str(res.get("provider", "openrouter_jev")),
+            "model": str(res.get("model", "typesafe/jev-1.14")),
+            "is_live_ai": bool(res.get("is_live_ai", True)),
+            "is_jev_native": bool(res.get("is_jev_native", False)),
+            "regime_fit": regime_fit,
+            "tp_sl_feasibility": round(float(feasibility), 3),
+            "tail_risk_prob": round(float(tail_risk), 3),
+            "reason": (
+                ", ".join(reject_reasons)
+                if reject_reasons
+                else f"Jev {decision} (regime={regime_fit}, p_tp={feasibility:.2f}, tail={tail_risk:.2f})"
+            ),
+        }
+
+        with self._lock:
+            self.stats["last_provider"] = verdict["provider"]
+            self.stats["last_model"] = verdict["model"]
+            self.stats["last_is_jev_native"] = verdict["is_jev_native"]
+            if decision == "REJECT":
+                self.stats["rejected"] += 1
+            elif decision == "TIGHTEN_TP":
+                self.stats["tightened"] += 1
+            else:
+                self.stats["approved"] += 1
+            self._cache[cache_key] = (now, dict(verdict))
+            if len(self._cache) > 500:
+                oldest = sorted(self._cache.items(), key=lambda kv: kv[1][0])[:250]
+                for k, _ in oldest:
+                    self._cache.pop(k, None)
+
+        return verdict
