@@ -140,6 +140,10 @@ class EmbeddedScannerService:
         """Core asynchronous evaluation cycle."""
         from core.central.signal_bus import SignalBus
 
+        # Give standalone scanner service a brief startup window before probing
+        if not os.getenv("PYTEST_CURRENT_TEST"):
+            await asyncio.sleep(8)
+
         while self._running:
             try:
                 if await self._standalone_scanner_active():
