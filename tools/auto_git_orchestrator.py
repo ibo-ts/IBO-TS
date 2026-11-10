@@ -412,7 +412,7 @@ def run_continuous_watcher(debounce_sec: float = 2.5):
         except Exception as exc:
             logger.error(f"Watcher loop error: {exc}")
 
-        time.sleep(1.5)
+        time.sleep(5.0)
 
 
 if __name__ == "__main__":

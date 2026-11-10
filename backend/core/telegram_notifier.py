@@ -92,8 +92,8 @@ def _read_journal(limit: int = 40) -> List[Dict[str, Any]]:
         return []
     out: List[Dict[str, Any]] = []
     try:
-        lines = [ln for ln in JOURNAL_PATH.read_text(encoding="utf-8").splitlines() if ln.strip()]
-        for ln in lines[-limit:]:
+        from core.central.signal_bus import read_tail_lines
+        for ln in read_tail_lines(JOURNAL_PATH, limit=limit):
             try:
                 item = json.loads(ln)
             except Exception:

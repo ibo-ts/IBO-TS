@@ -15,6 +15,26 @@ from typing import Dict, Any, List, Callable, Optional, Awaitable, Union
 
 logger = logging.getLogger("SignalBus")
 
+
+def read_tail_lines(path: Path, limit: int = 50, max_bytes: int = 262144) -> List[str]:
+    """Read up to the last `limit` non-empty lines without loading huge JSONL files."""
+    if not path.exists():
+        return []
+    with open(path, "rb") as fh:
+        fh.seek(0, os.SEEK_END)
+        size = fh.tell()
+        if size <= 0:
+            return []
+        offset = max(0, size - max_bytes)
+        fh.seek(offset, os.SEEK_SET)
+        chunk = fh.read().decode("utf-8", errors="replace")
+    lines = chunk.splitlines()
+    if offset > 0 and lines:
+        lines = lines[1:]
+    non_empty = [ln.strip() for ln in lines if ln.strip()]
+    return non_empty[-limit:] if limit > 0 else non_empty
+
+
 class SignalBus:
     """Ultra-low latency in-memory event bus for trading signals."""
     
@@ -101,9 +121,7 @@ class SignalBus:
             return []
         loaded: List[Dict[str, Any]] = []
         try:
-            with open(journal, "r", encoding="utf-8") as f:
-                lines = [ln.strip() for ln in f if ln.strip()]
-            for line in lines[-limit:]:
+            for line in read_tail_lines(journal, limit=limit):
                 try:
                     s = json.loads(line)
                     if isinstance(s, dict) and s.get("symbol"):
