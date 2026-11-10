@@ -163,21 +163,21 @@ class AIAutoSwitcher:
         errors: List[str] = []
 
         # 1. Native Jev System-1 Endpoint (/api/alpha/decisions) across rotating OpenRouter keys
-        for cand in jev_candidates:
-            m_id = cand["id"]
-            tried_keys: Set[str] = set()
-            max_keys = max(1, len(self.vault.get_all_keys_by_provider("openrouter")))
+        async with httpx.AsyncClient(timeout=timeout) as client:
+            for cand in jev_candidates:
+                m_id = cand["id"]
+                tried_keys: Set[str] = set()
+                max_keys = max(1, len(self.vault.get_all_keys_by_provider("openrouter")))
 
-            for _ in range(max_keys):
-                key = self.vault.get_next_healthy_key(
-                    "openrouter", exclude_keys=tried_keys, require_paid_credits=True
-                )
-                if not key:
-                    break
-                tried_keys.add(key)
+                for _ in range(max_keys):
+                    key = self.vault.get_next_healthy_key(
+                        "openrouter", exclude_keys=tried_keys, require_paid_credits=True
+                    )
+                    if not key:
+                        break
+                    tried_keys.add(key)
 
-                try:
-                    async with httpx.AsyncClient(timeout=timeout) as client:
+                    try:
                         resp = await client.post(
                             "https://openrouter.ai/api/alpha/decisions",
                             headers={
@@ -186,46 +186,46 @@ class AIAutoSwitcher:
                             },
                             json={"model": m_id, "state": state, "questions": questions},
                         )
-                    if resp.status_code == 200:
-                        payload = resp.json()
-                        answers = payload.get("answers")
-                        if isinstance(answers, dict) and answers:
-                            self.vault.mark_healthy("openrouter", key)
-                            self.active_jev_model = str(payload.get("model") or m_id)
-                            self._sync_kilo_config()
-                            return {
-                                "ok": True,
-                                "is_live_ai": True,
-                                "is_jev_native": True,
-                                "provider": "openrouter_jev",
-                                "model": self.active_jev_model,
-                                "answers": answers,
-                                "usage": payload.get("usage", {}),
-                                "latency_ms": int((time.time() - start_time) * 1000),
-                            }
-                        errors.append(f"jev empty answers from {m_id}")
-                    elif resp.status_code == 402:
-                        self.vault.mark_credits_exhausted(
-                            "openrouter", key, reason=f"Jev 402: {resp.text[:80]}"
-                        )
-                        errors.append(f"402 on {key[:10]}")
-                    elif resp.status_code == 429:
-                        self.vault.mark_rate_limited(
-                            "openrouter", key, cooldown_seconds=_parse_retry_after(resp)
-                        )
-                        errors.append(f"429 on {key[:10]}")
-                    elif resp.status_code in (401, 403):
-                        self.vault.mark_burned(
-                            "openrouter", key, reason=f"HTTP {resp.status_code}: {resp.text[:80]}"
-                        )
-                        errors.append(f"{resp.status_code} burned {key[:10]}")
-                    elif resp.status_code == 400 and "not a valid model" in resp.text.lower():
-                        errors.append(f"invalid model {m_id}")
-                        break
-                    else:
-                        errors.append(f"HTTP {resp.status_code}: {resp.text[:80]}")
-                except Exception as exc:
-                    errors.append(f"jev net err: {str(exc)[:80]}")
+                        if resp.status_code == 200:
+                            payload = resp.json()
+                            answers = payload.get("answers")
+                            if isinstance(answers, dict) and answers:
+                                self.vault.mark_healthy("openrouter", key)
+                                self.active_jev_model = str(payload.get("model") or m_id)
+                                self._sync_kilo_config()
+                                return {
+                                    "ok": True,
+                                    "is_live_ai": True,
+                                    "is_jev_native": True,
+                                    "provider": "openrouter_jev",
+                                    "model": self.active_jev_model,
+                                    "answers": answers,
+                                    "usage": payload.get("usage", {}),
+                                    "latency_ms": int((time.time() - start_time) * 1000),
+                                }
+                            errors.append(f"jev empty answers from {m_id}")
+                        elif resp.status_code == 402:
+                            self.vault.mark_credits_exhausted(
+                                "openrouter", key, reason=f"Jev 402: {resp.text[:80]}"
+                            )
+                            errors.append(f"402 on {key[:10]}")
+                        elif resp.status_code == 429:
+                            self.vault.mark_rate_limited(
+                                "openrouter", key, cooldown_seconds=_parse_retry_after(resp)
+                            )
+                            errors.append(f"429 on {key[:10]}")
+                        elif resp.status_code in (401, 403):
+                            self.vault.mark_burned(
+                                "openrouter", key, reason=f"HTTP {resp.status_code}: {resp.text[:80]}"
+                            )
+                            errors.append(f"{resp.status_code} burned {key[:10]}")
+                        elif resp.status_code == 400 and "not a valid model" in resp.text.lower():
+                            errors.append(f"invalid model {m_id}")
+                            break
+                        else:
+                            errors.append(f"HTTP {resp.status_code}: {resp.text[:80]}")
+                    except Exception as exc:
+                        errors.append(f"jev net err: {str(exc)[:80]}")
 
         # 2. Automatic Fallback to Free Structured LLMs (OpenRouter :free & Gemini Free)
         if allow_free_llm_fallback:
@@ -317,69 +317,71 @@ class AIAutoSwitcher:
         ranked_models = get_ranked_free_models(preferred_provider=preferred_provider)
         errors: List[str] = []
 
-        for candidate in ranked_models:
-            provider = candidate["provider"]
-            model_id = candidate["id"]
-            if provider == "kilo":
-                continue
-
-            total_keys = len(self.vault.get_all_keys_by_provider(provider))
-            if total_keys == 0:
-                continue
-
-            tried_keys: Set[str] = set()
-            require_paid = bool(candidate.get("requires_paid_credits", False))
-            for _ in range(total_keys):
-                key = self.vault.get_next_healthy_key(
-                    provider, exclude_keys=tried_keys, require_paid_credits=require_paid
-                )
-                if not key:
-                    break
-                tried_keys.add(key)
-
-                try:
-                    result = await self._call_provider(
-                        provider, model_id, key, prompt, system_prompt, max_tokens, timeout=timeout
-                    )
-                    if result.get("ok"):
-                        self.vault.mark_healthy(provider, key)
-                        self.active_provider = provider
-                        self.active_model = model_id
-                        self._sync_kilo_config()
-                        return {
-                            "ok": True,
-                            "is_live_ai": True,
-                            "is_fallback": False,
-                            "text": result.get("text"),
-                            "provider": provider,
-                            "model": model_id,
-                            "latency_ms": int((time.time() - start_time) * 1000),
-                        }
-
-                    code = result.get("status_code")
-                    if code == 429:
-                        retry_s = int(result.get("retry_after", 60))
-                        self.vault.mark_rate_limited(provider, key, cooldown_seconds=retry_s)
-                        errors.append(f"{provider}/{model_id}: 429")
-                        continue
-                    if code == 402:
-                        self.vault.mark_credits_exhausted(
-                            provider, key, reason=f"402 on {model_id}: {result.get('error', '')[:80]}"
-                        )
-                        errors.append(f"{provider}/{model_id}: 402")
-                        continue
-                    if code in (401, 403):
-                        reason = f"HTTP {code}: {result.get('error', '')[:100]}"
-                        self.vault.mark_burned(provider, key, reason)
-                        errors.append(f"{provider}/{model_id}: {code}")
-                        continue
-                    if code == 404:
-                        errors.append(f"{provider}/{model_id}: 404 model unavailable")
-                        break
-                    errors.append(f"{provider}/{model_id}: HTTP {code}")
-                except Exception as exc:
-                    errors.append(f"{provider}/{model_id}: {str(exc)[:80]}")
+        async with httpx.AsyncClient(timeout=timeout) as client:
+            for candidate in ranked_models:
+                provider = candidate["provider"]
+                model_id = candidate["id"]
+                if provider == "kilo":
                     continue
+
+                total_keys = len(self.vault.get_all_keys_by_provider(provider))
+                if total_keys == 0:
+                    continue
+
+                tried_keys: Set[str] = set()
+                require_paid = bool(candidate.get("requires_paid_credits", False))
+                for _ in range(total_keys):
+                    key = self.vault.get_next_healthy_key(
+                        provider, exclude_keys=tried_keys, require_paid_credits=require_paid
+                    )
+                    if not key:
+                        break
+                    tried_keys.add(key)
+
+                    try:
+                        result = await self._call_provider(
+                            provider, model_id, key, prompt, system_prompt, max_tokens,
+                            timeout=timeout, client=client,
+                        )
+                        if result.get("ok"):
+                            self.vault.mark_healthy(provider, key)
+                            self.active_provider = provider
+                            self.active_model = model_id
+                            self._sync_kilo_config()
+                            return {
+                                "ok": True,
+                                "is_live_ai": True,
+                                "is_fallback": False,
+                                "text": result.get("text"),
+                                "provider": provider,
+                                "model": model_id,
+                                "latency_ms": int((time.time() - start_time) * 1000),
+                            }
+
+                        code = result.get("status_code")
+                        if code == 429:
+                            retry_s = int(result.get("retry_after", 60))
+                            self.vault.mark_rate_limited(provider, key, cooldown_seconds=retry_s)
+                            errors.append(f"{provider}/{model_id}: 429")
+                            continue
+                        if code == 402:
+                            self.vault.mark_credits_exhausted(
+                                provider, key, reason=f"402 on {model_id}: {result.get('error', '')[:80]}"
+                            )
+                            errors.append(f"{provider}/{model_id}: 402")
+                            continue
+                        if code in (401, 403):
+                            reason = f"HTTP {code}: {result.get('error', '')[:100]}"
+                            self.vault.mark_burned(provider, key, reason)
+                            errors.append(f"{provider}/{model_id}: {code}")
+                            continue
+                        if code == 404:
+                            errors.append(f"{provider}/{model_id}: 404 model unavailable")
+                            break
+                        errors.append(f"{provider}/{model_id}: HTTP {code}")
+                    except Exception as exc:
+                        errors.append(f"{provider}/{model_id}: {str(exc)[:80]}")
+                        continue
 
         return {
             "ok": False,
@@ -401,73 +403,79 @@ class AIAutoSwitcher:
         system_prompt: str,
         max_tokens: int,
         timeout: float = 15.0,
+        client: Optional[httpx.AsyncClient] = None,
     ) -> Dict[str, Any]:
         """Dispatches call to specific provider protocol."""
-        async with httpx.AsyncClient(timeout=timeout) as client:
-            if provider == "gemini":
-                url = f"https://generativelanguage.googleapis.com/v1beta/models/{model_id}:generateContent?key={key}"
-                full_text = f"{system_prompt}\n\n{prompt}".strip() if system_prompt else prompt
-                resp = await client.post(
-                    url,
-                    json={
-                        "contents": [{"parts": [{"text": full_text}]}],
-                        "generationConfig": {"maxOutputTokens": max_tokens, "temperature": 0.2},
-                    },
+        if client is None:
+            async with httpx.AsyncClient(timeout=timeout) as owned:
+                return await self._call_provider(
+                    provider, model_id, key, prompt, system_prompt, max_tokens, timeout=timeout, client=owned
                 )
-                if resp.status_code == 200:
-                    candidates = resp.json().get("candidates", [])
-                    parts = candidates[0].get("content", {}).get("parts", []) if candidates else []
-                    txt = "".join(str(p.get("text", "")) for p in parts).strip()
-                    return {"ok": bool(txt), "text": txt, "status_code": 200}
-                return {
-                    "ok": False,
-                    "status_code": resp.status_code,
-                    "retry_after": _parse_retry_after(resp),
-                    "error": resp.text,
-                }
 
-            elif provider == "openrouter":
-                url = "https://openrouter.ai/api/v1/chat/completions"
-                headers = {"Authorization": f"Bearer {key}", "Content-Type": "application/json"}
-                messages = []
-                if system_prompt:
-                    messages.append({"role": "system", "content": system_prompt})
-                messages.append({"role": "user", "content": prompt})
-                resp = await client.post(
-                    url,
-                    headers=headers,
-                    json={"model": model_id, "messages": messages, "max_tokens": max_tokens},
-                )
-                if resp.status_code == 200:
-                    choices = resp.json().get("choices", [])
-                    txt = choices[0].get("message", {}).get("content", "") if choices else ""
-                    return {"ok": bool(txt), "text": txt, "status_code": 200}
-                return {
-                    "ok": False,
-                    "status_code": resp.status_code,
-                    "retry_after": _parse_retry_after(resp),
-                    "error": resp.text,
-                }
+        if provider == "gemini":
+            url = f"https://generativelanguage.googleapis.com/v1beta/models/{model_id}:generateContent?key={key}"
+            full_text = f"{system_prompt}\n\n{prompt}".strip() if system_prompt else prompt
+            resp = await client.post(
+                url,
+                json={
+                    "contents": [{"parts": [{"text": full_text}]}],
+                    "generationConfig": {"maxOutputTokens": max_tokens, "temperature": 0.2},
+                },
+            )
+            if resp.status_code == 200:
+                candidates = resp.json().get("candidates", [])
+                parts = candidates[0].get("content", {}).get("parts", []) if candidates else []
+                txt = "".join(str(p.get("text", "")) for p in parts).strip()
+                return {"ok": bool(txt), "text": txt, "status_code": 200}
+            return {
+                "ok": False,
+                "status_code": resp.status_code,
+                "retry_after": _parse_retry_after(resp),
+                "error": resp.text,
+            }
 
-            elif provider == "huggingface":
-                url = "https://router.huggingface.co/v1/chat/completions"
-                headers = {"Authorization": f"Bearer {key}", "Content-Type": "application/json"}
-                messages = []
-                if system_prompt:
-                    messages.append({"role": "system", "content": system_prompt})
-                messages.append({"role": "user", "content": prompt})
-                resp = await client.post(
-                    url,
-                    headers=headers,
-                    json={"model": model_id, "messages": messages, "max_tokens": max_tokens},
-                )
-                if resp.status_code == 200:
-                    choices = resp.json().get("choices", [])
-                    txt = choices[0].get("message", {}).get("content", "") if choices else ""
-                    return {"ok": True, "text": txt, "status_code": 200}
-                return {"ok": False, "status_code": resp.status_code, "error": resp.text}
+        elif provider == "openrouter":
+            url = "https://openrouter.ai/api/v1/chat/completions"
+            headers = {"Authorization": f"Bearer {key}", "Content-Type": "application/json"}
+            messages = []
+            if system_prompt:
+                messages.append({"role": "system", "content": system_prompt})
+            messages.append({"role": "user", "content": prompt})
+            resp = await client.post(
+                url,
+                headers=headers,
+                json={"model": model_id, "messages": messages, "max_tokens": max_tokens},
+            )
+            if resp.status_code == 200:
+                choices = resp.json().get("choices", [])
+                txt = choices[0].get("message", {}).get("content", "") if choices else ""
+                return {"ok": bool(txt), "text": txt, "status_code": 200}
+            return {
+                "ok": False,
+                "status_code": resp.status_code,
+                "retry_after": _parse_retry_after(resp),
+                "error": resp.text,
+            }
 
-            return {"ok": False, "status_code": 400, "error": f"Unknown provider: {provider}"}
+        elif provider == "huggingface":
+            url = "https://router.huggingface.co/v1/chat/completions"
+            headers = {"Authorization": f"Bearer {key}", "Content-Type": "application/json"}
+            messages = []
+            if system_prompt:
+                messages.append({"role": "system", "content": system_prompt})
+            messages.append({"role": "user", "content": prompt})
+            resp = await client.post(
+                url,
+                headers=headers,
+                json={"model": model_id, "messages": messages, "max_tokens": max_tokens},
+            )
+            if resp.status_code == 200:
+                choices = resp.json().get("choices", [])
+                txt = choices[0].get("message", {}).get("content", "") if choices else ""
+                return {"ok": True, "text": txt, "status_code": 200}
+            return {"ok": False, "status_code": resp.status_code, "error": resp.text}
+
+        return {"ok": False, "status_code": 400, "error": f"Unknown provider: {provider}"}
 
 
 auto_switcher = AIAutoSwitcher()
