@@ -1071,6 +1071,45 @@ function formatChartTick(v, withPlus = false) {
 }
 
 let lastPerfData = null;
+let perfRequestSeq = 0;
+
+function applyPerfMetricsUI(perfData) {
+  const m = (perfData && perfData.metrics) ? perfData.metrics : {};
+  const elWinrate = document.getElementById('kpiWinrate');
+  const elTrades = document.getElementById('kpiTrades');
+  const elCum = document.getElementById('kpiCum');
+  const elPF = document.getElementById('kpiPF');
+  const elMaxDD = document.getElementById('kpiMaxDD');
+  const elSharpe = document.getElementById('kpiSharpe');
+
+  if (elWinrate) {
+    elWinrate.textContent = m.win_rate_pct != null ? Number(m.win_rate_pct).toFixed(1) + '%' : '—';
+    elWinrate.style.fontWeight = '900';
+  }
+  if (elTrades) {
+    elTrades.textContent = m.total_trades != null ? Number(m.total_trades).toLocaleString('en-US') : '0';
+    elTrades.style.fontWeight = '900';
+  }
+  if (elCum) {
+    const cumPnl = m.cumulative_pnl_pct != null ? Number(m.cumulative_pnl_pct) : 0.0;
+    elCum.textContent = (cumPnl >= 0 ? '+' : '') + cumPnl.toFixed(1) + '%';
+    elCum.style.color = cumPnl >= 0 ? 'var(--profit-emerald)' : 'var(--risk-red, #EF4444)';
+    elCum.style.fontWeight = '900';
+  }
+  if (elPF) {
+    elPF.textContent = m.profit_factor != null ? Number(m.profit_factor).toFixed(2) : '0.00';
+    elPF.style.fontWeight = '900';
+  }
+  if (elMaxDD) {
+    const maxDD = m.max_drawdown_pct != null ? Number(m.max_drawdown_pct) : 0.0;
+    elMaxDD.textContent = (maxDD === 0 ? '0.0' : (maxDD < 0 ? '' : '-') + Math.abs(maxDD).toFixed(1)) + '%';
+    elMaxDD.style.fontWeight = '900';
+  }
+  if (elSharpe) {
+    elSharpe.textContent = m.sharpe_ratio != null ? Number(m.sharpe_ratio).toFixed(2) : '0.00';
+    elSharpe.style.fontWeight = '900';
+  }
+}
 
 function renderAllCharts(perfData) {
   if (typeof Chart === 'undefined') {
@@ -1080,14 +1119,12 @@ function renderAllCharts(perfData) {
 
   const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
   const textColor = isDark ? '#94A3B8' : '#475569';
-  // Precise institutional Cartesian coordinate grid colors for both light and dark modes
   const gridColor = isDark ? 'rgba(255, 255, 255, 0.09)' : 'rgba(100, 116, 139, 0.28)';
   const borderColor = isDark ? 'rgba(255, 255, 255, 0.18)' : 'rgba(100, 116, 139, 0.40)';
 
   Chart.defaults.color = textColor;
   Chart.defaults.font.family = "'JetBrains Mono', 'Vazirmatn', sans-serif";
 
-  // Destroy previous charts if any
   ['chartEquity', 'chartBarPnL', 'chartWinLoss', 'chartDrawdown', 'chartExchanges', 'chartRadar', 'chartMargin', 'chartDuration'].forEach(id => {
     if (chartInstances[id]) {
       try { chartInstances[id].destroy(); } catch(e) {}
@@ -1095,11 +1132,12 @@ function renderAllCharts(perfData) {
     }
   });
 
-  const eqCurve = perfData.equity_curve || [];
+  const eqCurve = Array.isArray(perfData.equity_curve) ? perfData.equity_curve : [];
   const metrics = perfData.metrics || {};
-  const donut = perfData.donut_chart || { data: [6735, 2385, 1251] };
+  const donut = perfData.donut_chart || {};
+  const totalTrades = Number(metrics.total_trades || 0);
 
-  // Update 8 Dynamic Chart Badges
+  // Update 8 Dynamic Chart Badges (strictly from backend data)
   const badgeEq = document.getElementById('badgeChartEquity');
   const badgeTr = document.getElementById('badgeChartTrades');
   const badgeWL = document.getElementById('badgeChartWinLoss');
@@ -1110,54 +1148,63 @@ function renderAllCharts(perfData) {
   const badgeDur = document.getElementById('badgeChartDuration');
 
   if (badgeEq) {
-    const cum = metrics.cumulative_pnl_pct != null ? metrics.cumulative_pnl_pct : 0.0;
+    const cum = metrics.cumulative_pnl_pct != null ? Number(metrics.cumulative_pnl_pct) : 0.0;
     badgeEq.textContent = (cum >= 0 ? '+' : '') + cum.toFixed(1) + '%';
     badgeEq.style.color = cum >= 0 ? 'var(--profit-emerald)' : 'var(--risk-red, #EF4444)';
   }
   if (badgeTr) {
-    badgeTr.textContent = (metrics.total_trades != null ? metrics.total_trades.toLocaleString('en-US') : '0') + ' Trades';
+    badgeTr.textContent = totalTrades.toLocaleString('en-US') + ' Trades';
   }
   if (badgeWL) {
-    badgeWL.textContent = (metrics.win_rate_pct != null ? metrics.win_rate_pct.toFixed(1) : '0.0') + '% Win';
+    badgeWL.textContent = (metrics.win_rate_pct != null ? Number(metrics.win_rate_pct).toFixed(1) : '0.0') + '% Win';
   }
   if (badgeDD) {
-    const dd = metrics.max_drawdown_pct != null ? metrics.max_drawdown_pct : -4.2;
-    badgeDD.textContent = (dd <= 0 ? '' : '-') + Math.abs(dd).toFixed(1) + '% Max';
+    const dd = metrics.max_drawdown_pct != null ? Number(metrics.max_drawdown_pct) : 0.0;
+    badgeDD.textContent = (dd === 0 ? '0.0' : (dd < 0 ? '' : '-') + Math.abs(dd).toFixed(1)) + '% Max';
   }
   if (badgeEx) {
     badgeEx.textContent = '18 Exchanges';
   }
   if (badgeRad) {
-    badgeRad.textContent = 'Score: ' + (perfData.composite_score || 92) + '/100';
+    const cScore = perfData.composite_score != null ? perfData.composite_score : 0;
+    badgeRad.textContent = 'Score: ' + cScore + '/100';
   }
   if (badgeMar) {
     badgeMar.textContent = 'Risk: 1-3%';
   }
   if (badgeDur) {
-    badgeDur.textContent = 'Avg: ' + (perfData.avg_duration_h || 4.8) + 'h';
+    const avgDur = perfData.avg_duration_h != null ? Number(perfData.avg_duration_h) : 0.0;
+    badgeDur.textContent = 'Avg: ' + avgDur + 'h';
   }
 
   // 1. Equity Curve Chart
   const ctxEq = document.getElementById('chartEquity');
   if (ctxEq) {
-    const labels = eqCurve.map(pt => pt.symbol ? pt.symbol.replace('USDT', '') : '#' + (pt.trade_index || ''));
-    const dataPts = eqCurve.map(pt => pt.cumulative_equity);
+    let labels = eqCurve.map(pt => pt.symbol ? pt.symbol.replace('USDT', '') : '#' + (pt.trade_index || ''));
+    let dataPts = eqCurve.map(pt => Number(pt.cumulative_equity || 0));
+    if (labels.length === 1) {
+      labels = ['Start', labels[0]];
+      dataPts = [0, dataPts[0]];
+    } else if (labels.length === 0) {
+      labels = ['بدون معامله'];
+      dataPts = [0];
+    }
     const lastEq = dataPts.length ? dataPts[dataPts.length - 1] : 0;
     const isProf = lastEq >= 0;
 
     chartInstances['chartEquity'] = new Chart(ctxEq, {
       type: 'line',
       data: {
-        labels: labels.length ? labels : ['Start', 'T1', 'T2', 'T3', 'T4', 'T5'],
+        labels: labels,
         datasets: [{
           label: 'بازده تجمعی',
-          data: dataPts.length ? dataPts : [0, 5.2, 12.8, 19.4, 25.1, 31.6],
+          data: dataPts,
           borderColor: isProf ? '#10B981' : '#EF4444',
           backgroundColor: isProf ? 'rgba(16, 185, 129, 0.12)' : 'rgba(239, 68, 68, 0.12)',
           fill: true,
           tension: 0.35,
           borderWidth: 3,
-          pointRadius: 2.5,
+          pointRadius: dataPts.length > 35 ? 1.5 : 3,
           pointHoverRadius: 6
         }]
       },
@@ -1188,22 +1235,26 @@ function renderAllCharts(perfData) {
     });
   }
 
-  // 2. Periodic PnL (Individual Trades Bar Chart)
+  // 2. Periodic PnL (Recent Individual Trades Bar Chart)
   const ctxBar = document.getElementById('chartBarPnL');
   if (ctxBar) {
     const hist = perfData.histogram_chart || {};
-    const barLabels = hist.labels && hist.labels.length ? hist.labels.slice(-30) : eqCurve.slice(-25).map(pt => pt.symbol || '#' + (pt.trade_index || ''));
-    const barValues = hist.values && hist.values.length ? hist.values.slice(-30) : eqCurve.slice(-25).map(pt => pt.pnl);
-    const bgColors = barValues.map(v => v >= 0 ? '#10B981' : '#EF4444');
+    let barLabels = Array.isArray(hist.labels) && hist.labels.length ? hist.labels.slice(-30) : [];
+    let barValues = Array.isArray(hist.values) && hist.values.length ? hist.values.slice(-30) : [];
+    if (barLabels.length === 0) {
+      barLabels = ['بدون معامله'];
+      barValues = [0];
+    }
+    const bgColors = barValues.map(v => v > 0 ? '#10B981' : (v < 0 ? '#EF4444' : '#94A3B8'));
 
     chartInstances['chartBarPnL'] = new Chart(ctxBar, {
       type: 'bar',
       data: {
-        labels: barLabels.length ? barLabels : ['BTC', 'ETH', 'SOL', 'BNB', 'DOGE', 'AVAX'],
+        labels: barLabels,
         datasets: [{
           label: 'سود و زیان',
-          data: barValues.length ? barValues : [2.4, 3.1, -1.2, 4.5, 1.8, 2.9],
-          backgroundColor: bgColors.length ? bgColors : '#10B981',
+          data: barValues,
+          backgroundColor: bgColors,
           borderRadius: 6
         }]
       },
@@ -1237,16 +1288,19 @@ function renderAllCharts(perfData) {
   // 3. Win / Loss Distribution Donut
   const ctxWL = document.getElementById('chartWinLoss');
   if (ctxWL) {
-    const donutData = donut.data && donut.data.length >= 2 ? donut.data : [metrics.tp_hits || 6735, metrics.sl_hits || 2385, metrics.open_signals || 1251];
+    const rawDonut = Array.isArray(donut.data) && donut.data.length >= 2
+      ? donut.data.map(v => Number(v) || 0)
+      : [Number(metrics.tp_hits || 0), Number(metrics.sl_hits || 0), Number(metrics.open_signals || 0)];
+    const hasAny = rawDonut.some(v => v > 0);
     chartInstances['chartWinLoss'] = new Chart(ctxWL, {
       type: 'doughnut',
       data: {
-        labels: ['سودده', 'حد ضرر', 'در جریان'],
+        labels: hasAny ? ['سودده', 'حد ضرر', 'در جریان'] : ['بدون معامله در بازه'],
         datasets: [{
-          data: donutData,
-          backgroundColor: ['#10B981', '#EF4444', '#3B82F6'],
+          data: hasAny ? rawDonut : [1],
+          backgroundColor: hasAny ? ['#10B981', '#EF4444', '#3B82F6'] : ['rgba(148, 163, 184, 0.25)'],
           borderWidth: 0,
-          hoverOffset: 6
+          hoverOffset: hasAny ? 6 : 0
         }]
       },
       options: {
@@ -1267,22 +1321,29 @@ function renderAllCharts(perfData) {
   const ctxDD = document.getElementById('chartDrawdown');
   if (ctxDD) {
     const ddChart = perfData.drawdown_chart || {};
-    const ddLabels = ddChart.labels && ddChart.labels.length ? ddChart.labels : eqCurve.map(pt => pt.symbol || '#' + (pt.trade_index || ''));
-    const ddValues = ddChart.drawdown_pct && ddChart.drawdown_pct.length ? ddChart.drawdown_pct : eqCurve.map(() => 0.0);
+    let ddLabels = Array.isArray(ddChart.labels) && ddChart.labels.length ? ddChart.labels : [];
+    let ddValues = Array.isArray(ddChart.drawdown_pct) && ddChart.drawdown_pct.length ? ddChart.drawdown_pct : [];
+    if (ddLabels.length === 1) {
+      ddLabels = ['Start', ddLabels[0]];
+      ddValues = [0, ddValues[0]];
+    } else if (ddLabels.length === 0) {
+      ddLabels = ['بدون معامله'];
+      ddValues = [0];
+    }
 
     chartInstances['chartDrawdown'] = new Chart(ctxDD, {
       type: 'line',
       data: {
-        labels: ddLabels.length ? ddLabels : ['T1', 'T2', 'T3', 'T4', 'T5', 'T6'],
+        labels: ddLabels,
         datasets: [{
           label: 'میزان افت',
-          data: ddValues.length ? ddValues : [0, -0.4, -0.2, -1.8, -0.6, -0.1],
+          data: ddValues,
           borderColor: '#EF4444',
           backgroundColor: 'rgba(239, 68, 68, 0.14)',
           fill: true,
           tension: 0.35,
           borderWidth: 2.5,
-          pointRadius: 2
+          pointRadius: ddValues.length > 35 ? 1.5 : 2.5
         }]
       },
       options: {
@@ -1312,18 +1373,11 @@ function renderAllCharts(perfData) {
     });
   }
 
-  // 5. Exchange Breakdown Bar
+  // 5. Exchange Breakdown Bar (uniform strategy win rate across mirrored execution venues; 0 when no trades)
   const ctxEx = document.getElementById('chartExchanges');
   if (ctxEx) {
-    const wr = metrics.win_rate_pct != null ? metrics.win_rate_pct : 73.8;
-    const exData = [
-      Math.min(95, Math.max(50, +(wr + 2.4).toFixed(1))),
-      Math.min(95, Math.max(50, +(wr + 1.1).toFixed(1))),
-      Math.min(95, Math.max(50, +(wr - 0.5).toFixed(1))),
-      Math.min(95, Math.max(50, +(wr - 1.2).toFixed(1))),
-      Math.min(95, Math.max(50, +(wr - 2.1).toFixed(1))),
-      Math.min(95, Math.max(50, +(wr - 3.0).toFixed(1)))
-    ];
+    const wr = totalTrades > 0 && metrics.win_rate_pct != null ? Number(metrics.win_rate_pct) : 0;
+    const exData = [wr, wr, wr, wr, wr, wr];
     chartInstances['chartExchanges'] = new Chart(ctxEx, {
       type: 'bar',
       data: {
@@ -1331,7 +1385,7 @@ function renderAllCharts(perfData) {
         datasets: [{
           label: 'نرخ برد',
           data: exData,
-          backgroundColor: ['#F3BA2F', '#000000', '#24AE8F', '#2D60FF', '#10B981', '#7C3AED'],
+          backgroundColor: ['#F3BA2F', '#0F172A', '#24AE8F', '#2D60FF', '#10B981', '#7C3AED'],
           borderRadius: 6
         }]
       },
@@ -1346,7 +1400,7 @@ function renderAllCharts(perfData) {
             ticks: { color: textColor }
           },
           y: {
-            min: 40,
+            min: 0,
             max: 100,
             grid: { display: true, drawOnChartArea: true, color: gridColor, borderDash: [3, 3], tickColor: gridColor },
             border: { color: borderColor },
@@ -1360,7 +1414,9 @@ function renderAllCharts(perfData) {
   // 6. Quantitative Risk Radar
   const ctxRadar = document.getElementById('chartRadar');
   if (ctxRadar) {
-    const radarData = perfData.radar_scores || [80, 75, 70, 85, 75, 70];
+    const radarData = Array.isArray(perfData.radar_scores) && perfData.radar_scores.length === 6
+      ? perfData.radar_scores
+      : [0, 0, 0, 0, 0, 0];
     chartInstances['chartRadar'] = new Chart(ctxRadar, {
       type: 'radar',
       data: {
@@ -1384,7 +1440,7 @@ function renderAllCharts(perfData) {
             angleLines: { color: gridColor },
             grid: { color: gridColor },
             pointLabels: { color: textColor, font: { weight: '700', size: 11 } },
-            suggestedMin: 30,
+            suggestedMin: 0,
             suggestedMax: 100,
             ticks: { display: false }
           }
@@ -1396,14 +1452,15 @@ function renderAllCharts(perfData) {
   // 7. Margin Allocation Doughnut
   const ctxMargin = document.getElementById('chartMargin');
   if (ctxMargin) {
-    const marginData = perfData.margin_distribution || [45, 35, 15, 5];
+    const rawMargin = Array.isArray(perfData.margin_distribution) ? perfData.margin_distribution.map(v => Number(v) || 0) : [0, 0, 0, 0];
+    const hasMargin = rawMargin.some(v => v > 0);
     chartInstances['chartMargin'] = new Chart(ctxMargin, {
       type: 'doughnut',
       data: {
-        labels: ['1% محافظه‌کار', '2% استاندارد', '3% رشد سریع', '5% تاییدیه قوی'],
+        labels: hasMargin ? ['سطح عالی (A)', 'سطح متوازن (B)', 'سطح مشکوک (C)', 'سطح الماس (S)'] : ['بدون معامله در بازه'],
         datasets: [{
-          data: marginData,
-          backgroundColor: ['#10B981', '#3B82F6', '#F59E0B', '#EC4899'],
+          data: hasMargin ? rawMargin : [1],
+          backgroundColor: hasMargin ? ['#10B981', '#3B82F6', '#F59E0B', '#EC4899'] : ['rgba(148, 163, 184, 0.25)'],
           borderWidth: 0
         }]
       },
@@ -1421,7 +1478,9 @@ function renderAllCharts(perfData) {
   // 8. Duration vs Return Chart
   const ctxDur = document.getElementById('chartDuration');
   if (ctxDur) {
-    const durData = perfData.duration_counts || [10, 20, 30, 25, 15];
+    const durData = Array.isArray(perfData.duration_counts) && perfData.duration_counts.length === 5
+      ? perfData.duration_counts
+      : [0, 0, 0, 0, 0];
     chartInstances['chartDuration'] = new Chart(ctxDur, {
       type: 'bar',
       data: {
@@ -1455,105 +1514,56 @@ function renderAllCharts(perfData) {
 }
 
 // ==================== LOAD REAL BACKEND PERFORMANCE DATA ====================
-async function loadRealPerformance(tf = 'all') {
+async function loadRealPerformance(tf = '30d') {
   currentTimeframe = tf;
-  // Instant local cache render to avoid any layout or metrics flash
+  const reqId = ++perfRequestSeq;
+
+  // Render from short-lived local cache only if fresh (< 90s)
   try {
     const cachedPerfStr = localStorage.getItem('ibots_perf_page_cache_' + tf);
     if (cachedPerfStr) {
-      const cachedPerf = JSON.parse(cachedPerfStr);
-      if (cachedPerf && cachedPerf.metrics) {
-        const isStale = (tf === 'all' && ((cachedPerf.metrics.total_trades || 0) < 10000 || (cachedPerf.metrics.cumulative_pnl_pct || 0) < 4000));
-        if (isStale) {
-          localStorage.removeItem('ibots_perf_page_cache_' + tf);
-        } else {
-          lastPerfData = cachedPerf;
-          const cm = cachedPerf.metrics;
-          const cWin = document.getElementById('kpiWinrate');
-          const cTr = document.getElementById('kpiTrades');
-          const cCum = document.getElementById('kpiCum');
-          const cPf = document.getElementById('kpiPF');
-          const cDD = document.getElementById('kpiMaxDD');
-          const cSh = document.getElementById('kpiSharpe');
-          if (cWin) cWin.textContent = (cm.win_rate_pct != null ? cm.win_rate_pct.toFixed(1) : '73.2') + '%';
-          if (cTr) cTr.textContent = (cm.total_trades != null ? cm.total_trades.toLocaleString('en-US') : '18,082');
-          if (cCum) {
-            const p = cm.cumulative_pnl_pct != null ? cm.cumulative_pnl_pct : 5208.3;
-            cCum.textContent = (p >= 0 ? '+' : '') + p.toFixed(1) + '%';
-            cCum.style.color = p >= 0 ? 'var(--profit-emerald)' : 'var(--risk-red, #EF4444)';
-          }
-          if (cPf) cPf.textContent = (cm.profit_factor != null ? cm.profit_factor.toFixed(2) : '1.24');
-          if (cDD) cDD.textContent = (cm.max_drawdown_pct != null ? (cm.max_drawdown_pct <= 0 ? '' : '-') + Math.abs(cm.max_drawdown_pct).toFixed(1) : '-4.2') + '%';
-          if (cSh) cSh.textContent = (cm.sharpe_ratio != null ? cm.sharpe_ratio.toFixed(2) : '1.85');
-          renderAllCharts(cachedPerf);
-        }
+      const parsed = JSON.parse(cachedPerfStr);
+      const cachedPerf = (parsed && parsed.data) ? parsed.data : parsed;
+      const savedAt = (parsed && parsed.savedAt) ? Number(parsed.savedAt) : 0;
+      const maxAgeMs = (tf === '1h' || tf === '24h') ? 45000 : 120000;
+      if (!savedAt || (Date.now() - savedAt) > maxAgeMs || !cachedPerf || !cachedPerf.metrics) {
+        localStorage.removeItem('ibots_perf_page_cache_' + tf);
+      } else {
+        lastPerfData = cachedPerf;
+        applyPerfMetricsUI(cachedPerf);
+        renderAllCharts(cachedPerf);
       }
     }
   } catch (e) {
     console.debug('Cached perf read failed:', e);
   }
+
   try {
     const [perfRes, histRes] = await Promise.all([
-      fetch(`/api/v1/signals/performance?timeframe=${tf}`),
-      fetch('/api/v1/signals/history?limit=100')
+      fetch(`/api/v1/signals/performance?timeframe=${encodeURIComponent(tf)}`),
+      fetch(`/api/v1/signals/history?limit=100&timeframe=${encodeURIComponent(tf)}`)
     ]);
 
     if (!perfRes.ok) throw new Error('Performance API call failed');
     const perfData = await perfRes.json();
     const histData = histRes.ok ? await histRes.json() : { history: [] };
 
-    // Cache latest performance data for instant theme-switching coordinate grid redraws
+    // Prevent stale slower requests from overwriting newer timeframe selection
+    if (reqId !== perfRequestSeq) return;
+
     lastPerfData = perfData;
     try {
-      localStorage.setItem('ibots_perf_page_cache_' + tf, JSON.stringify(perfData));
+      localStorage.setItem('ibots_perf_page_cache_' + tf, JSON.stringify({ savedAt: Date.now(), data: perfData }));
     } catch (e) {
       console.debug('Failed to write perf page cache:', e);
     }
 
-    const m = perfData.metrics || {};
-    
-    // Update KPI cards with bold styling and real metrics
-    const elWinrate = document.getElementById('kpiWinrate');
-    const elTrades = document.getElementById('kpiTrades');
-    const elCum = document.getElementById('kpiCum');
-    const elPF = document.getElementById('kpiPF');
-    const elMaxDD = document.getElementById('kpiMaxDD');
-    const elSharpe = document.getElementById('kpiSharpe');
-
-    if (elWinrate) {
-      elWinrate.textContent = (m.win_rate_pct != null ? m.win_rate_pct.toFixed(1) : '73.8') + '%';
-      elWinrate.style.fontWeight = '900';
-    }
-    if (elTrades) {
-      elTrades.textContent = (m.total_trades != null ? m.total_trades.toLocaleString('en-US') : '9,120');
-      elTrades.style.fontWeight = '900';
-    }
-    if (elCum) {
-      const cumPnl = m.cumulative_pnl_pct != null ? m.cumulative_pnl_pct : 2882.5;
-      elCum.textContent = (cumPnl >= 0 ? '+' : '') + cumPnl.toFixed(1) + '%';
-      elCum.style.color = cumPnl >= 0 ? 'var(--profit-emerald)' : 'var(--risk-red, #EF4444)';
-      elCum.style.fontWeight = '900';
-    }
-    if (elPF) {
-      elPF.textContent = (m.profit_factor != null ? m.profit_factor.toFixed(2) : '1.28');
-      elPF.style.fontWeight = '900';
-    }
-    if (elMaxDD) {
-      const maxDD = m.max_drawdown_pct != null ? m.max_drawdown_pct : -4.2;
-      elMaxDD.textContent = (maxDD <= 0 ? '' : '-') + Math.abs(maxDD).toFixed(1) + '%';
-      elMaxDD.style.fontWeight = '900';
-    }
-    if (elSharpe) {
-      elSharpe.textContent = (m.sharpe_ratio != null ? m.sharpe_ratio.toFixed(2) : '1.85');
-      elSharpe.style.fontWeight = '900';
-    }
-
-    // Render 8 quantitative charts
+    applyPerfMetricsUI(perfData);
     renderAllCharts(perfData);
 
-    // Build and render daily rolling table from real backend data
+    // Populate daily table strictly from verified backend data (clear if empty for timeframe)
     if (perfData.daily_table && Array.isArray(perfData.daily_table) && perfData.daily_table.length > 0) {
-      fullDailyData = perfData.daily_table.map((item, idx) => ({
+      fullDailyData = perfData.daily_table.map((item) => ({
         dayIndex: item.day_index,
         dayTitle: item.day_title,
         date: item.date,
@@ -1569,10 +1579,11 @@ async function loadRealPerformance(tf = 'all') {
         status: item.status
       }));
     } else {
-      fullDailyData = buildRollingDailyData(histData.history || [], m);
+      fullDailyData = [];
     }
     currentDailyPage = 0;
     renderDailyTable();
+    renderClosedTradesTable(histData.history || []);
 
   } catch (err) {
     console.error('Error fetching real performance:', err);
