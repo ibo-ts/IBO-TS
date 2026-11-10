@@ -5,16 +5,18 @@ Scale factor doubles cleanly at every level: 1x -> 2x -> 4x -> 8x -> 16x -> 32x 
 """
 
 import asyncio
+import importlib
 import json
 import os
+import sys
 from unittest.mock import AsyncMock, MagicMock, patch
 
 import httpx
 import pytest
 
-import core.ai_switcher.key_vault as kv_mod
-import core.ai_switcher.model_registry as reg_mod
-import core.ai_switcher.auto_switcher as sw_mod
+kv_mod = importlib.import_module("core.ai_switcher.key_vault")
+reg_mod = importlib.import_module("core.ai_switcher.model_registry")
+sw_mod = importlib.import_module("core.ai_switcher.auto_switcher")
 from core.ai_switcher.key_vault import AIKeyVault, _infer_provider
 from core.ai_switcher.auto_switcher import AIAutoSwitcher
 from core.central.execution_service import CentralExecutionService
@@ -23,13 +25,16 @@ from core.models import AccountBalances, Balance, MarketType
 
 
 def _isolated_switcher(tmp_path, monkeypatch) -> AIAutoSwitcher:
+    kv_m = sys.modules["core.ai_switcher.key_vault"]
+    reg_m = sys.modules["core.ai_switcher.model_registry"]
+    sw_m = sys.modules["core.ai_switcher.auto_switcher"]
     vault_file = tmp_path / "ai_keys_status.json"
     cache_file = tmp_path / "ai_models_cache.json"
-    monkeypatch.setattr(kv_mod, "VAULT_STORAGE_FILE", vault_file)
-    monkeypatch.setattr(reg_mod, "MODEL_CACHE_FILE", cache_file)
-    monkeypatch.setattr(reg_mod, "_LIVE_DISCOVERED_MODELS", [])
-    monkeypatch.setattr(reg_mod, "_LAST_DISCOVERY_TS", 0.0)
-    monkeypatch.setattr(sw_mod, "KILO_CONFIG_FILE", tmp_path / "kilo_cfg.json")
+    monkeypatch.setattr(kv_m, "VAULT_STORAGE_FILE", vault_file)
+    monkeypatch.setattr(reg_m, "MODEL_CACHE_FILE", cache_file)
+    monkeypatch.setattr(reg_m, "_LIVE_DISCOVERED_MODELS", [])
+    monkeypatch.setattr(reg_m, "_LAST_DISCOVERY_TS", 0.0)
+    monkeypatch.setattr(sw_m, "KILO_CONFIG_FILE", tmp_path / "kilo_cfg.json")
 
     v = AIKeyVault()
     sw = AIAutoSwitcher()
