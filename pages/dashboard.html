@@ -110,6 +110,7 @@
 
       <!-- State 2: Unlocked Content for Subscribed Users -->
       <div id="dashboardUnlockedContent" style="display:none;">
+        <div id="dashJevHealthBar"></div>
         <!-- Trading KPI Overview Cards -->
         <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:1.15rem; margin-bottom:2rem;">
           <div class="kpi-card">
@@ -236,12 +237,16 @@
             </a>
           </div>
         </div>
+
+        <!-- Jev System-1 Copilot & Risk Shield (Web, PWA & APK) -->
+        <div id="dashJevCopilotPanel"></div>
       </div>
     </div>
   </main>
 
   <script src="/static/js/template.js?v=20261109_rev6"></script>
   <script src="/static/js/app.js?v=20261110_rev8"></script>
+  <script src="/static/js/jev_copilot.js?v=20261110_jev1"></script>
   <script>
     document.addEventListener('DOMContentLoaded', async function() {
       const token = localStorage.getItem('ibots_token');
@@ -292,6 +297,10 @@
           } catch(e) {}
           if (lockEl) lockEl.style.display = 'none';
           if (unlockedEl) unlockedEl.style.display = 'block';
+          if (window.IboJevCopilot) {
+            window.IboJevCopilot.renderHealthBar('dashJevHealthBar');
+            window.IboJevCopilot.mountAuditAndRiskPanel('dashJevCopilotPanel');
+          }
 
           // Set subscription info
           const planEl = document.getElementById('dashSubPlanName');

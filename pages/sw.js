@@ -3,21 +3,22 @@
    Offline caching, background sync, and trading signal push notifications
    ========================================================================== */
 
-const CACHE_NAME = 'ibots-pwa-v3.3.0';
+const CACHE_NAME = 'ibots-pwa-v3.4.0';
 const STATIC_ASSETS = [
   '/',
   '/manifest.json',
+  '/offline.html',
+  '/404.html',
+  '/500.html',
   '/static/css/fonts.css',
-  '/static/css/style.css',
-  '/static/css/template.css',
+  '/static/js/jev_copilot.js?v=20261110_jev1',
   '/static/vendor/bootstrap-icons/bootstrap-icons.min.css',
-  '/static/vendor/telegram-web-app.js',
+  '/static/vendor/bootstrap-icons/fonts/bootstrap-icons.woff2',
   '/static/assets/fonts/Vazirmatn-Regular.woff2',
   '/static/assets/fonts/Vazirmatn-Bold.woff2',
+  '/static/assets/fonts/Amiri-Regular.woff2',
+  '/static/assets/fonts/Amiri-Bold.woff2',
   '/static/assets/fonts/JetBrainsMono-700.woff2',
-  '/static/js/app.js',
-  '/static/js/purchase.js',
-  '/static/js/template.js',
   '/static/assets/ibots_logo_transparent.png',
   '/static/assets/icons/icon-192.png',
   '/static/assets/icons/icon-512.png',
@@ -36,7 +37,7 @@ self.addEventListener('install', (event) => {
   );
 });
 
-// Activate: Clean up old cache versions and claim clients
+// Activate: Clean up old cache versions and claim clients immediately
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys().then((keys) => {
@@ -59,7 +60,7 @@ self.addEventListener('message', (event) => {
   }
 });
 
-// Fetch: Network-first for dynamic API and websocket endpoints, cache-first for static assets
+// Fetch handler
 self.addEventListener('fetch', (event) => {
   const requestUrl = new URL(event.request.url);
 
@@ -80,8 +81,7 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Navigation requests: NETWORK FIRST — never serve a stale cached page
-  // (fallback to cache only when truly offline). Ensures updates land on 1st open.
+  // Navigation requests: NETWORK FIRST — fallback to cache only when offline
   if (event.request.mode === 'navigate' || requestUrl.mode === 'navigate') {
     event.respondWith(
       fetch(event.request).then((networkResponse) => {
@@ -90,23 +90,38 @@ self.addEventListener('fetch', (event) => {
           caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
         }
         return networkResponse;
-      }).catch(() => caches.match(event.request).then((c) => c || caches.match('/')))
+      }).catch(() => caches.match(event.request).then((c) => c || caches.match('/offline.html') || caches.match('/')))
     );
     return;
   }
 
-  // Stale-while-revalidate for static files
-  event.respondWith(
-    caches.match(event.request).then((cachedResponse) => {
-      const fetchPromise = fetch(event.request).then((networkResponse) => {
+  // Version-busted CSS and JS: Network First to guarantee latest developer styles
+  if (requestUrl.pathname.endsWith('.css') || requestUrl.pathname.endsWith('.js')) {
+    event.respondWith(
+      fetch(event.request).then((networkResponse) => {
         if (networkResponse && networkResponse.status === 200) {
           const clone = networkResponse.clone();
           caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
         }
         return networkResponse;
-      }).catch(() => cachedResponse);
+      }).catch(() => caches.match(event.request))
+    );
+    return;
+  }
 
-      return cachedResponse || fetchPromise;
+  // Static fonts and images: Cache-first with network fallback
+  event.respondWith(
+    caches.match(event.request).then((cachedResponse) => {
+      if (cachedResponse) {
+        return cachedResponse;
+      }
+      return fetch(event.request).then((networkResponse) => {
+        if (networkResponse && networkResponse.status === 200) {
+          const clone = networkResponse.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
+        }
+        return networkResponse;
+      });
     })
   );
 });
@@ -118,7 +133,7 @@ self.addEventListener('push', (event) => {
     body: 'موقعیت ورود تاییدشده جدید در پلتفرم ثبت شد.',
     icon: '/static/assets/icons/icon-192.png',
     badge: '/static/assets/icons/favicon.png',
-    url: '/#signals'
+    url: '/signals'
   };
 
   try {
@@ -127,12 +142,10 @@ self.addEventListener('push', (event) => {
     }
   } catch (e) {
     if (event.data) {
-      data.body = event.data.text();
+      data = event.data.text();
     }
   }
 
-  // Per-market notification icon: use the official logo of the signal's
-  // symbol from the daily-synced symbol library, else the app icon.
   if (!data.icon && data.symbol) {
     let b = String(data.symbol).toUpperCase();
     for (const q of ['USDT', 'USDC', 'USD', 'BUSD']) {
@@ -140,6 +153,13 @@ self.addEventListener('push', (event) => {
     }
     b = b.replace(/[^A-Z0-9]/g, '').toLowerCase();
     if (b) data.icon = '/static/assets/symbols/' + b + '.png';
+  }
+
+  if (data.ev_pct !== undefined || data.safe_max_leverage !== undefined) {
+    const extras = [];
+    if (data.ev_pct !== undefined) extras.push('EV ' + Number(data.ev_pct).toFixed(2) + '%');
+    if (data.safe_max_leverage !== undefined) extras.push('SafeMax ' + Number(data.safe_max_leverage) + 'x');
+    if (extras.length) data.body = String(data.body || '') + ' (' + extras.join(' | ') + ')';
   }
 
   const options = {
@@ -169,6 +189,9 @@ self.addEventListener('notificationclick', (event) => {
     clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clientList) => {
       for (const client of clientList) {
         if (client.url.includes(self.location.origin) && 'focus' in client) {
+          if ('navigate' in client && targetUrl) {
+            client.navigate(targetUrl);
+          }
           return client.focus();
         }
       }
