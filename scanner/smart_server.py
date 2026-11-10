@@ -409,6 +409,14 @@ def background_scanner_loop():
                     if t.symbol and t.last_price > 0:
                         scanner_state["latest_prices"][t.symbol] = t.last_price
 
+            # Update global BTC macro regime for correlated shock filtering
+            btc_ticker = next((t for t in tickers if str(t.symbol).upper() == "BTCUSDT"), None)
+            if btc_ticker and btc_ticker.last_price > 0:
+                analyzer_engine.update_market_regime(
+                    btc_price=btc_ticker.last_price,
+                    btc_chg_24h=btc_ticker.pct_change_24h,
+                )
+
             consecutive_errors = 0
 
             def _process_single_ticker(ticker, idx):
@@ -564,7 +572,8 @@ def get_telemetry():
                 "popup_alert": popup,
                 "cpu_cores": scanner_state.get("cpu_cores", CPU_CORES),
                 "active_threads": scanner_state.get("active_threads", ACTIVE_THREADS),
-                "threads_profile": scanner_state.get("threads_profile", f"{ACTIVE_THREADS} Threads")
+                "threads_profile": scanner_state.get("threads_profile", f"{ACTIVE_THREADS} Threads"),
+                "gate_stats": analyzer_engine.get_gate_stats(),
             })
     except Exception as e:
         return jsonify({
