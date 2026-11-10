@@ -5653,7 +5653,7 @@ function renderDonutChart(donut) {
 
 
 
-  if (openCountEl) openCountEl.innerText = (data[2] || 0).toLocaleString('en-US');
+  if (openCountEl) openCountEl.innerText = openVal.toLocaleString('en-US');
 
 
 
