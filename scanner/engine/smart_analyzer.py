@@ -80,8 +80,8 @@ def _resolve_config_path() -> str:
 def _atomic_write(path: str, mode: str, encoding: str, newline: Optional[str], write_fn) -> None:
     """Write via a temp file + os.replace so readers never see a half file.
 
-    A single-file Docker bind mount cannot be replaced with os.replace
-    (EBUSY), so fall back to an in-place write for that case.
+    Retries os.replace briefly for transient Windows reader locks before
+    falling back to an in-place write (e.g. single-file Docker bind mounts).
     """
     tmp_path = f"{path}.tmp.{os.getpid()}.{threading.get_ident()}"
     try:
@@ -89,9 +89,16 @@ def _atomic_write(path: str, mode: str, encoding: str, newline: Optional[str], w
             write_fn(fh)
             fh.flush()
             os.fsync(fh.fileno())
-        try:
-            os.replace(tmp_path, path)
-        except OSError:
+        last_err: Optional[OSError] = None
+        for attempt in range(10):
+            try:
+                os.replace(tmp_path, path)
+                last_err = None
+                break
+            except OSError as exc:
+                last_err = exc
+                time.sleep(0.05 * (attempt + 1))
+        if last_err is not None:
             with open(path, mode, encoding=encoding, newline=newline) as fh:
                 write_fn(fh)
     finally:
