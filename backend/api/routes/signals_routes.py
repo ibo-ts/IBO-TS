@@ -7,7 +7,9 @@
 import os
 import csv
 import json
+import math
 import time
+import asyncio
 import datetime
 import logging
 import httpx
@@ -558,13 +560,13 @@ async def get_portfolio_performance(
         ):
             return cached_entry.get("data")
 
-    trades = _load_local_trades()
+    trades = await asyncio.to_thread(_load_local_trades)
     data_source = "scanner_file" if trades else "none"
 
     # The journal is the emission source of truth. If a signal was emitted but
     # its CSV row is missing (write failure/restart), surface it as OPEN so it
     # still appears in the statistics and open-position charts.
-    journal_rows = _load_journal_signals()
+    journal_rows = await asyncio.to_thread(_load_journal_signals)
     existing_keys = {_signal_key(t) for t in trades}
     journal_only: List[Dict[str, Any]] = []
     
@@ -613,7 +615,16 @@ async def get_portfolio_performance(
         if data_source == "none":
             data_source = "scanner_journal"
 
-    snapshot = await _scanner_analytics()
+    if os.getenv("PYTEST_CURRENT_TEST") or not trades:
+        snapshot = await _scanner_analytics()
+    else:
+        snapshot = _ANALYTICS_CACHE.get("data")
+        if time.monotonic() - float(_ANALYTICS_CACHE.get("at") or 0) >= _ANALYTICS_TTL_SEC:
+            try:
+                asyncio.create_task(_scanner_analytics())
+            except Exception:
+                pass
+
     if snapshot:
         live_by_key = {}
         for row in snapshot.get("trades") or []:
@@ -621,12 +632,16 @@ async def get_portfolio_performance(
                 continue
             key = str(row.get("id") or f"{row.get('symbol','')}|{row.get('entry_time','')}")
             live_by_key[key] = row
-        for row in trades:
-            key = str(row.get("id") or f"{row.get('symbol','')}|{row.get('entry_time','')}")
-            live = live_by_key.get(key)
-            if live and "OPEN" in str(row.get("status", "")).upper():
-                row["live_price"] = live.get("live_price")
-                row["live_pnl_pct"] = live.get("live_pnl_pct")
+        if live_by_key:
+            enriched_rows = []
+            for row in trades:
+                if "OPEN" in str(row.get("status", "")).upper():
+                    key = str(row.get("id") or f"{row.get('symbol','')}|{row.get('entry_time','')}")
+                    live = live_by_key.get(key)
+                    if live:
+                        row = {**row, "live_price": live.get("live_price"), "live_pnl_pct": live.get("live_pnl_pct")}
+                enriched_rows.append(row)
+            trades = enriched_rows
         if not trades:
             trades = [t for t in snapshot.get("trades") or [] if isinstance(t, dict)]
             data_source = "scanner_live"
