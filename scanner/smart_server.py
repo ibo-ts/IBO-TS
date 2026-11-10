@@ -85,10 +85,10 @@ app = Flask(
     static_folder=os.path.join(base_dir, "static")
 )
 
-# Calculate hardware capacity - Balanced for Bitunix API rate limits
+# Calculate hardware capacity - Balanced for Bitunix API rate limits & CPU efficiency
 CPU_CORES = os.cpu_count() or 4
-# Balanced multi-threading (avoids 429/403 from exchange rate limits)
-ACTIVE_THREADS = min(16, CPU_CORES * 2)
+# Balanced multi-threading (avoids 429/403 from exchange rate limits and CPU saturation)
+ACTIVE_THREADS = min(8, max(4, CPU_CORES))
 
 def _safe_print(*args, **kwargs):
     try:
@@ -321,7 +321,7 @@ def continuous_price_feed_loop():
                 time.sleep(30)
                 consecutive_errors = 0
                 continue
-        time.sleep(1.2)
+        time.sleep(2.5)
 
 
 # Start continuous live market price feed immediately
