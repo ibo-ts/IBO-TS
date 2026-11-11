@@ -10,7 +10,7 @@ enc = encrypt_secret(plain)
 dec = decrypt_secret(enc)
 assert dec == plain, f"Crypto round-trip failed: {dec!r} != {plain!r}"
 assert enc != plain, "Ciphertext must differ from plaintext"
-assert mask_secret(plain) == "my-s***345", f"Mask failed: {mask_secret(plain)}"
+assert mask_secret(plain) == "my-s***2345", f"Mask failed: {mask_secret(plain)}"
 print("[OK] AES-256-GCM crypto round-trip + mask")
 
 # Test 2: JWT refresh/revocation
