@@ -109,3 +109,68 @@ class CoinExDiscovery:
             pass
 
         return _dedup(out)
+
+# --------------------------------------------------------------------------- #
+# LBank (spot + futures)
+# --------------------------------------------------------------------------- #
+
+class LBankDiscovery:
+    BASE = "https://api.lbank.info"
+
+    @staticmethod
+    def discover(market_type: str = "all") -> List[str]:
+        out: List[str] = []
+        try:
+            data = _safe_get(f"{LBankDiscovery.BASE}/v1/currencyPairs.do", timeout=10)
+            if isinstance(data, list):
+                for item in data:
+                    sym = item.get("symbol") or item.get("pair")
+                    if sym:
+                        out.append(_normalize_symbol(str(sym)))
+        except Exception as exc:
+            logger.warning("LBank spot discovery failed: %s", exc)
+
+        try:
+            data = _safe_get(f"{LBankDiscovery.BASE}/v2/futures/market/symbols.do", timeout=10)
+            if isinstance(data, list):
+                for item in data:
+                    sym = item.get("symbol") or item.get("pair")
+                    if sym:
+                        out.append(_normalize_symbol(str(sym)))
+        except Exception:
+            pass
+
+        return _dedup(out)
+
+
+# --------------------------------------------------------------------------- #
+# BingX (spot + swap/futures)
+# --------------------------------------------------------------------------- #
+
+class BingXDiscovery:
+    BASE = "https://open-api.bingx.com"
+
+    @staticmethod
+    def discover(market_type: str = "all") -> List[str]:
+        out: List[str] = []
+        try:
+            data = _safe_get(f"{BingXDiscovery.BASE}/openApi/swap/v2/quote/contracts", timeout=10)
+            if data and data.get("code") == 0 and isinstance(data.get("data"), list):
+                for item in data["data"]:
+                    sym = item.get("symbol")
+                    if sym:
+                        out.append(_normalize_symbol(str(sym)))
+        except Exception as exc:
+            logger.warning("BingX swap discovery failed: %s", exc)
+
+        try:
+            data = _safe_get(f"{BingXDiscovery.BASE}/openApi/spot/v1/symbols", timeout=10)
+            if data and data.get("code") == 0 and isinstance(data.get("data"), list):
+                for item in data["data"]:
+                    sym = item.get("symbol")
+                    if sym:
+                        out.append(_normalize_symbol(str(sym)))
+        except Exception:
+            pass
+
+        return _dedup(out)
