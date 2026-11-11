@@ -140,7 +140,7 @@ async def get_live_logs(
     force: bool = False,
     authorization: Optional[str] = Header(None),
     x_admin_token: Optional[str] = Header(None),
-    current_user: User = Depends(get_current_user),
+    current_user: Optional[User] = Depends(get_current_user_optional),
 ):
     """Returns the live terminal output and running status of latest_details.py.
     Requires EITHER a valid JWT with role == admin OR a scoped admin-logs session token."""
@@ -150,7 +150,7 @@ async def get_live_logs(
         pass
     elif authorization and authorization.startswith("Bearer ") and verify_admin_token(authorization[7:].strip()):
         pass
-    elif current_user.role == "admin":
+    elif current_user is not None and current_user.role == "admin":
         pass
     else:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Dastasi gheyr-e mojaz.")
@@ -162,7 +162,7 @@ async def get_live_logs(
 async def rerun_live_logs(
     authorization: Optional[str] = Header(None),
     x_admin_token: Optional[str] = Header(None),
-    current_user: User = Depends(get_current_user),
+    current_user: Optional[User] = Depends(get_current_user_optional),
 ):
     """Forces an immediate re-execution of latest_details.py and returns fresh output.
     Requires EITHER a valid JWT with role == admin OR a scoped admin-logs session token."""
@@ -170,7 +170,7 @@ async def rerun_live_logs(
         pass
     elif authorization and authorization.startswith("Bearer ") and verify_admin_token(authorization[7:].strip()):
         pass
-    elif current_user.role == "admin":
+    elif current_user is not None and current_user.role == "admin":
         pass
     else:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Dastasi gheyr-e mojaz.")
