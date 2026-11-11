@@ -205,6 +205,7 @@ app.include_router(bot_connector.router)
 app.include_router(telegram_routes.router)
 app.include_router(ai_explainer.router)
 app.include_router(admin_logs_routes.router)
+app.include_router(vector_routes.router)
 
 
 @app.exception_handler(ExchangeError)
