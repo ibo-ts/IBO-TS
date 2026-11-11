@@ -216,7 +216,7 @@ class ContinuousScannerWheel:
         }
 
         try:
-            SignalBus.publish(alert_dict)
+            self._publish_signal_sync(alert_dict)
         except Exception as exc:
             logger.debug(f"SignalBus publish failed for {symbol}: {exc}")
 
@@ -228,6 +228,35 @@ class ContinuousScannerWheel:
             f"SIGNAL {symbol} {alert.direction} grade={alert.grade} "
             f"TP={alert.tp_pct}% SL={alert.sl_pct}% Jev={jev_verdict.get('decision')}"
         )
+
+    @staticmethod
+    def _publish_signal_sync(alert_dict: Dict[str, Any]) -> None:
+        """Publish a signal to SignalBus without blocking the wheel thread.
+        Tries the in-memory async bus; if no loop is running, appends directly
+        to the shared journal so the backend can still consume it.
+        """
+        try:
+            import asyncio as _asyncio
+            try:
+                loop = _asyncio.get_event_loop()
+            except RuntimeError:
+                loop = None
+            if loop is not None and loop.is_running():
+                loop.create_task(SignalBus.publish(dict(alert_dict)))
+                return
+            if loop is not None:
+                loop.run_until_complete(SignalBus.publish(dict(alert_dict)))
+                return
+        except Exception:
+            pass
+        # Fallback: append to the shared journal file used by the backend.
+        try:
+            journal = SignalBus.get_journal_path()
+            journal.parent.mkdir(parents=True, exist_ok=True)
+            with open(journal, "a", encoding="utf-8") as f:
+                f.write(json.dumps(alert_dict, ensure_ascii=False) + "\n")
+        except Exception:
+            pass
 
     @staticmethod
     def _extract_jev_state(alert: SmartSignalAlert, data: Dict[str, Any]) -> Dict[str, Any]:
