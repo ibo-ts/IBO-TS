@@ -2024,6 +2024,22 @@ if __name__ == "__main__":
     host = os.environ.get("HOST", "0.0.0.0")
     port = int(os.environ.get("PORT", 5500))
     print(f"🚀 IBO-TS Algorithmic Engine Server running on http://{host}:{port}")
+
+    # Launch the continuous non-stop scanner wheel (all TFs x all grades x Jev)
+    global continuous_wheel
+    try:
+        wheel_interval = float(os.environ.get("CONTINUOUS_SCANNER_INTERVAL", "1.0"))
+    except Exception:
+        wheel_interval = 1.0
+    continuous_wheel = ContinuousScannerWheel(
+        analyzer=analyzer_engine,
+        cycle_interval_seconds=wheel_interval,
+        strictness_percent=1,          # lenient -> maximum signal coverage
+        fail_open=False,               # Jev fail-closed: no AI = no signal
+    )
+    continuous_wheel.start(_scanner_market_data_provider)
+    print(f"🌀 ContinuousScannerWheel started (interval={wheel_interval}s, fail-closed Jev)")
+
     app.run(host=host, port=port, debug=False, threaded=True)
 
 
