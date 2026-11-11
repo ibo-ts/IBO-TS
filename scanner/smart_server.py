@@ -2051,6 +2051,17 @@ if __name__ == "__main__":
     port = int(os.environ.get("PORT", 5500))
     print(f"🚀 IBO-TS Algorithmic Engine Server running on http://{host}:{port}")
 
+    # ── wheel‑status endpoint ──────────────────────────────────────────
+    @app.route("/api/v1/scanner/wheel-status", methods=["GET"])
+    def _wheel_status() -> Any:
+        """Return the current state of the ContinuousScannerWheel."""
+        if _wheel is None:
+            return jsonify({"status": "not_started", "detail": "Wheel not initialised yet"}), 200
+        with _wheel._lock:  # type: ignore[attr-defined]
+            snap = dict(_wheel.stats)
+        snap["is_running"] = _wheel._running  # type: ignore[attr-defined]
+        return jsonify({"status": "ok", "wheel": snap}), 200
+
     # Launch the continuous non-stop scanner wheel (all TFs x all grades x Jev)
     try:
         wheel_interval = float(os.environ.get("CONTINUOUS_SCANNER_INTERVAL", "1.0"))
