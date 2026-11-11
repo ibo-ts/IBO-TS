@@ -70,25 +70,19 @@ async def handle_bot_webhook(
         )
 
     try:
-        vault_creds = await VaultService.list_user_credentials(
-            session=db, user_id=current_user.id
-        )
-        matched = [c for c in vault_creds if c.get("exchange_id") == signal.exchange]
-        if not matched:
+        try:
+            creds = await VaultService.get_decrypted_credentials(
+                session=db, user_id=current_user.id, exchange_id=signal.exchange
+            )
+        except Exception:
+            creds = None
+        if not creds:
             raise HTTPException(
                 status_code=400,
                 detail=f"No vault-stored credentials for exchange '{signal.exchange}' "
                        f"for the authenticated user.",
             )
-        raw = matched[0]
-        signal.credentials = ExchangeCredentials(
-            exchange_id=raw.get("exchange_id", signal.exchange),
-            api_key=VaultService.decrypt(raw.get("api_key", "")),
-            secret_key=VaultService.decrypt(raw.get("secret_key", "")),
-            passphrase=VaultService.decrypt(raw.get("passphrase")) if raw.get("passphrase") else None,
-            testnet=bool(raw.get("testnet", False)),
-            additional_headers=raw.get("additional_headers") or {},
-        )
+        signal.credentials = creds
 
         ex = create_exchange_instance(
             exchange_id=signal.exchange,
