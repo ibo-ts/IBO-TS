@@ -135,6 +135,7 @@ async def register_manual_email(req: RegisterRequest, db: AsyncSession = Depends
 
 
 @router.post("/verify-otp", response_model=AuthResponse)
+@rate_limit("auth_otp_verify", "5/minute")
 async def verify_email_otp(req: VerifyOtpRequest, db: AsyncSession = Depends(get_db)):
     clean_email = req.email.lower().strip()
     now = get_utc_now()
