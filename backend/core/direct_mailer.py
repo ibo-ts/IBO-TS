@@ -108,7 +108,7 @@ def deliver_mail_directly(
     raw_message = msg.as_bytes()
 
     # Apply DKIM signature if private key is available
-    if _DKIM_PRIVATE_KEY:
+    if _DKIM_AVAILABLE and _DKIM_PRIVATE_KEY:
         try:
             sig = dkim.sign(
                 message=raw_message,
