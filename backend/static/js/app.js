@@ -46,7 +46,8 @@ const state = {
 
 
 
-  token: localStorage.getItem('ibots_token') || null,
+  token: null,
+  authenticated: false,
 
 
 
@@ -234,6 +235,109 @@ function safeText(text) {
 
 
 
+// ─── API base (injectable via inline script: window.__IBO_API_BASE) ────────
+const API_BASE = (window.__IBO_API_BASE || '');
+const API_TIMEOUT_MS = 15000;
+const API_RETRIES = 2;
+
+// Normalized API error carried by apiFetch.
+class ApiError extends Error {
+  constructor(status, message) {
+    super(message);
+    this.name = 'ApiError';
+    this.status = status;
+  }
+}
+
+// In-flight request loader (skeleton). Shows after a short delay so quick
+// requests don't flicker; slow requests show a loading skeleton.
+let apiInFlight = 0;
+let apiLoaderTimer = null;
+let apiLoaderEl = null;
+let lastToastMsg = '';
+let lastToastTime = 0;
+
+function apiLoader(show) {
+  clearTimeout(apiLoaderTimer);
+  if (show) {
+    apiLoaderTimer = setTimeout(() => {
+      if (!apiLoaderEl) {
+        apiLoaderEl = document.createElement('div');
+        apiLoaderEl.id = 'ibo-api-loader';
+        apiLoaderEl.setAttribute('aria-label', 'در حال بارگیری');
+        apiLoaderEl.style.cssText = 'position:fixed;inset:0;z-index:2147483646;display:flex;align-items:center;justify-content:center;background:rgba(15,23,42,0.5);backdrop-filter:blur(4px);';
+        apiLoaderEl.innerHTML = '<div style="display:flex;flex-direction:column;align-items:center;gap:10px;color:#fff;font-family:Vazirmatn,Tahoma;"><div style="width:40px;height:40px;border:3px solid rgba(255,255,255,0.35);border-top-color:#fff;border-radius:50%;animation:iboSpin 0.8s linear infinite;"></div><div style="font-weight:700;">در حال بارگیری...</div></div>';
+        if (!document.getElementById('ibo-spin-style')) {
+          const s = document.createElement('style');
+          s.id = 'ibo-spin-style';
+          s.textContent = '@keyframes iboSpin{to{transform:rotate(360deg)}}';
+          document.head.appendChild(s);
+        }
+        document.body.appendChild(apiLoaderEl);
+      }
+    }, 250);
+  } else {
+    clearTimeout(apiLoaderTimer);
+    apiLoaderTimer = null;
+    if (apiLoaderEl) { apiLoaderEl.remove(); apiLoaderEl = null; }
+  }
+}
+
+function apiToastDeduped(message) {
+  const now = Date.now();
+  if (message === lastToastMsg && now - lastToastTime < 30000) return;
+  lastToastMsg = message;
+  lastToastTime = now;
+  showToast(message, 'error');
+}
+
+async function apiFetch(path, opts = {}) {
+  const url = API_BASE + path;
+  const { silent = false, retries = API_RETRIES, timeoutMs = API_TIMEOUT_MS, ...rest } = opts;
+  apiInFlight++;
+  apiLoader(true);
+  let res = null;
+  try {
+    for (let attempt = 0; attempt <= retries; attempt++) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), timeoutMs);
+      try {
+        const headers = {};
+        if (rest.headers) Object.assign(headers, rest.headers);
+        if (!headers['Content-Type'] && rest.body && typeof rest.body === 'string') {
+          headers['Content-Type'] = 'application/json';
+        }
+        if (!headers['Authorization'] && typeof state.token === 'string' && state.token) {
+          headers['Authorization'] = \`Bearer ${state.token}\`;
+        }
+        res = await fetch(url, {
+          ...rest,
+          headers,
+          credentials: 'same-origin',
+          signal: controller.signal
+        });
+        clearTimeout(timer);
+        if (!res.ok) {
+          let message = \`HTTP ${res.status}\`;
+          try { const b = await res.json(); message = b.detail || b.message || message; } catch (e) {}
+          if (!silent) apiToastDeduped(message);
+        }
+        return res;
+      } catch (e) {
+        clearTimeout(timer);
+        if (e.name === 'AbortError') {
+          if (!silent) apiToastDeduped('درائى با اتمام زمان مواجد شد');
+          return { ok: false, status: 0, statusText: 'timeout', json: async () => ({}), text: async () => '' };
+        }
+      }
+    }
+  } finally {
+    apiInFlight = Math.max(0, apiInFlight - 1);
+    if (apiInFlight === 0) apiLoader(false);
+  }
+  return { ok: false, status: 0, statusText: 'failed', json: async () => ({ detail: 'ختا در ارتباط با سرور' }), text: async () => '' };
+}
+
 // Market logo URL: official per-symbol library (daily Bitunix market scan).
 
 
@@ -346,7 +450,7 @@ async function fetchPricingPlans() {
 
 
 
-    const res = await fetch('/api/v1/subscriptions/plans');
+    const res = await apiFetch('/api/v1/subscriptions/plans', { silent: true });
 
 
 
@@ -850,7 +954,7 @@ async function saveProfileInfo(ev) {
 
 
 
-    const res = await fetch('/api/v1/auth/me/profile', {
+    const res = await apiFetch('/api/v1/auth/me/profile', {
 
 
 
@@ -946,7 +1050,7 @@ async function saveProfilePassword(ev) {
 
 
 
-    const res = await fetch('/api/v1/auth/me/password', {
+    const res = await apiFetch('/api/v1/auth/me/password', {
 
 
 
@@ -1094,7 +1198,7 @@ async function handleAvatarFile(input) {
 
 
 
-    const res = await fetch('/api/v1/auth/me/avatar', {
+    const res = await apiFetch('/api/v1/auth/me/avatar', {
 
 
 
@@ -1911,7 +2015,7 @@ function initTelegramWebApp() {
 
 
 
-        await fetch('/api/v1/telegram/link-initdata', {
+        await apiFetch('/api/v1/telegram/link-initdata', {
 
 
 
@@ -2079,7 +2183,8 @@ async function refreshTelegramCard() {
 
 
 
-    const res = await fetch('/api/v1/telegram/me', {
+    const res = await apiFetch('/api/v1/telegram/me', {
+      silent: true,
 
 
 
@@ -2119,7 +2224,7 @@ async function connectTelegram() {
 
 
 
-    const res = await fetch('/api/v1/telegram/link-code', {
+    const res = await apiFetch('/api/v1/telegram/link-code', {
 
 
 
@@ -2191,7 +2296,7 @@ async function unlinkTelegram() {
 
 
 
-    const res = await fetch('/api/v1/telegram/unlink', {
+    const res = await apiFetch('/api/v1/telegram/unlink', {
 
 
 
@@ -2449,7 +2554,7 @@ async function initGoogleIdentity() {
 
 
 
-    const res = await fetch('/api/v1/auth/google/config');
+    const res = await apiFetch('/api/v1/auth/google/config', { silent: true });
 
 
 
@@ -2612,7 +2717,7 @@ async function handleGoogleCredentialResponse(response) {
 
 
 
-    const res = await fetch('/api/v1/auth/google/verify-credential', {
+    const res = await apiFetch('/api/v1/auth/google/verify-credential', {
 
 
 
@@ -2820,7 +2925,7 @@ async function handleGoogleRedirectReturn() {
 
 
 
-    const res = await fetch('/api/v1/auth/session-resolve', { credentials: 'same-origin' });
+    const res = await apiFetch('/api/v1/auth/session-resolve', { silent: true });
 
 
 
@@ -2932,7 +3037,7 @@ async function initTelegramLogin() {
 
 
 
-    const res = await fetch('/api/v1/telegram/health');
+    const res = await apiFetch('/api/v1/telegram/health', { silent: true });
 
 
 
@@ -3112,7 +3217,7 @@ async function startTelegramLoginFlow(btnEl) {
   }
 
   try {
-    const res = await fetch('/api/v1/auth/telegram/request-session', { method: 'POST' });
+    const res = await apiFetch('/api/v1/auth/telegram/request-session', { method: 'POST' });
     if (!res.ok) {
       const err = await res.json().catch(() => ({}));
       throw new Error(err.detail || 'امکان اتصال به سرور تلگرام وجود ندارد.');
@@ -3161,13 +3266,15 @@ async function startTelegramLoginFlow(btnEl) {
         return;
       }
       try {
-        const checkRes = await fetch(`/api/v1/auth/telegram/check-session?token=${encodeURIComponent(tgLoginSessionToken)}`);
+        const checkRes = await apiFetch(`/api/v1/auth/telegram/check-session?token=${encodeURIComponent(tgLoginSessionToken)}`, { silent: true });
         if (checkRes.ok) {
           const checkData = await checkRes.json();
           if (checkData.status === 'authenticated' && checkData.token) {
             clearInterval(tgLoginPollTimer);
             tgLoginPollTimer = null;
-            localStorage.setItem('ibots_token', checkData.token);
+            state.token = checkData.token;
+            state.user = checkData.user;
+            state.authenticated = true;
             if (typeof state !== 'undefined') {
               state.token = checkData.token;
               state.user = checkData.user;
@@ -3424,7 +3531,7 @@ async function tryTelegramAutoLogin() {
 
 
 
-  if (!TG_WEBAPP || !TG_WEBAPP.initData || localStorage.getItem('ibots_token')) return;
+  if (!TG_WEBAPP || !TG_WEBAPP.initData || state.token) return;
 
 
 
@@ -3576,7 +3683,7 @@ async function handleRegister(e) {
 
 
 
-    const res = await fetch('/api/v1/auth/register', {
+    const res = await apiFetch('/api/v1/auth/register', {
 
 
 
@@ -3728,7 +3835,7 @@ async function handleEmailLogin(e) {
 
 
 
-    const res = await fetch('/api/v1/auth/login', {
+    const res = await apiFetch('/api/v1/auth/login', {
 
 
 
@@ -3850,7 +3957,7 @@ async function handleVerifyOtp(e) {
 
 
 
-    const res = await fetch('/api/v1/auth/verify-otp', {
+    const res = await apiFetch('/api/v1/auth/verify-otp', {
 
 
 
@@ -3922,7 +4029,7 @@ async function handleResendOtp() {
   }
   showToast('در حال درخواست کد تایید جدید...', 'info');
   try {
-    const res = await fetch('/api/v1/auth/resend-otp', {
+    const res = await apiFetch('/api/v1/auth/resend-otp', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ email: email })
@@ -4111,7 +4218,7 @@ async function fetchLiveUsdtRate(isManual = false) {
 
 
 
-    const res = await fetch('/api/v1/market/usdt-rate');
+    const res = await apiFetch('/api/v1/market/usdt-rate', { silent: true });
 
 
 
@@ -4239,7 +4346,7 @@ function renderPricingCards() {
 
 
 
-  container.innerHTML = state.pricingPlans.map(plan => {
+  const cardsHtml = state.pricingPlans.map(plan => {
 
 
 
@@ -4295,11 +4402,11 @@ function renderPricingCards() {
 
 
 
-      <div class="plan-card ${plan.popular ? 'popular' : ''} ${plan.isVip ? 'plan-vip' : ''} ${plan.isDiamond ? 'plan-diamond' : ''}" data-code="${plan.code}" style="background: ${planGradients[plan.code] || '#FFFFFF'};">
+      <div class="plan-card ${plan.popular ? 'popular' : ''} ${plan.isVip ? 'plan-vip' : ''} ${plan.isDiamond ? 'plan-diamond' : ''}" data-code="${escapeHtml(plan.code)}" style="background: ${planGradients[plan.code] || '#FFFFFF'};">
 
 
 
-        <span class="plan-badge-top">${plan.tag}</span>
+        <span class="plan-badge-top">${escapeHtml(plan.tag)}</span>
 
 
 
@@ -4311,7 +4418,7 @@ function renderPricingCards() {
 
 
 
-          <h3 class="plan-title" style="margin: 0;">${plan.title}</h3>
+          <h3 class="plan-title" style="margin: 0;">${escapeHtml(plan.title)}</h3>
 
 
 
@@ -4319,7 +4426,7 @@ function renderPricingCards() {
 
 
 
-        <p class="plan-duration"><i class="bi bi-clock-history"></i> دوره اعتبار: <span class="mono font-bold">${plan.days}</span> روز</p>
+        <p class="plan-duration"><i class="bi bi-clock-history"></i> دوره اعتبار: <span class="mono font-bold">${escapeHtml(plan.days)}</span> روز</p>
 
 
 
@@ -4331,15 +4438,15 @@ function renderPricingCards() {
 
 
 
-          <div class="plan-usdt-amount mono">$${totalUsdt}</div>
+          <div class="plan-usdt-amount mono">$${escapeHtml(totalUsdt)}</div>
 
 
 
-          <div class="plan-toman-amount">معادل <span class="mono">${formattedToman}</span> تومان</div>
+          <div class="plan-toman-amount">معادل <span class="mono">${escapeHtml(formattedToman)}</span> تومان</div>
 
 
 
-          ${state.botAddonActive ? `<div style="font-size: 0.74rem; color: var(--brand-indigo); font-weight: 800; margin-top: 4px;"><i class="bi bi-robot"></i> شامل افزونه اتوتریدر +$${plan.addonUsdt}</div>` : ''}
+          ${state.botAddonActive ? `<div style="font-size: 0.74rem; color: var(--brand-indigo); font-weight: 800; margin-top: 4px;"><i class="bi bi-robot"></i> شامل افزونه اتوتریدر +$${escapeHtml(plan.addonUsdt)}</div>` : ''}
 
 
 
@@ -4424,6 +4531,9 @@ function renderPricingCards() {
 
 
   }).join('');
+  const grid = document.getElementById('pricingCardsGrid');
+  if (grid) grid.innerHTML = cardsHtml;
+  if (homeContainer) homeContainer.innerHTML = cardsHtml;
 
 
 
@@ -4523,7 +4633,7 @@ async function fetchEngineStatus() {
 
 
 
-    const res = await fetch('/api/v1/signals/engine-status');
+    const res = await apiFetch('/api/v1/signals/engine-status');
 
 
 
@@ -4743,7 +4853,7 @@ async function checkSystemHealth() {
 
 
 
-    const res = await fetch('/api/v1/signals/health', { signal: AbortSignal.timeout(CONNECTION_TIMEOUT_MS) });
+    const res = await apiFetch('/api/v1/signals/health', { silent: true, timeoutMs: CONNECTION_TIMEOUT_MS });
 
 
 
@@ -5164,7 +5274,7 @@ async function fetchPerformanceAnalytics(timeframe = 'all') {
 
 
 
-    const res = await fetch(`/api/v1/signals/performance?timeframe=${encodeURIComponent(timeframe)}`);
+    const res = await apiFetch(`/api/v1/signals/performance?timeframe=${encodeURIComponent(timeframe)}`, { silent: true });
 
 
 
@@ -7338,7 +7448,7 @@ async function updateDashboardMetrics() {
 
   // 2. Exchange balance
   try {
-    const res = await fetch('/api/v1/vault/balance', {
+    const res = await apiFetch('/api/v1/vault/balance', {
       method: 'POST',
       headers: {
         'Authorization': `Bearer ${state.token}`,
@@ -7357,7 +7467,7 @@ async function updateDashboardMetrics() {
 
   // 3. Active open signals count
   try {
-    const res = await fetch('/api/v1/signals/live?limit=100', {
+    const res = await apiFetch('/api/v1/signals/live?limit=100', {
       headers: { 'Authorization': `Bearer ${state.token}` }
     });
     if (res.ok) {
@@ -7396,7 +7506,8 @@ async function fetchUserTradingSettings() {
 
 
 
-    const res = await fetch('/api/v1/trading/settings', {
+    const res = await apiFetch('/api/v1/trading/settings', {
+      silent: true,
 
 
 
@@ -7480,7 +7591,7 @@ async function updateCapitalAllocation(pct) {
 
 
 
-    await fetch('/api/v1/trading/set-capital-pct', {
+    await apiFetch('/api/v1/trading/set-capital-pct', {
 
 
 
@@ -7544,7 +7655,7 @@ async function triggerPanicKillSwitch() {
 
 
 
-    const res = await fetch('/api/v1/trading/panic-close-all', {
+    const res = await apiFetch('/api/v1/trading/panic-close-all', {
 
 
 
@@ -7652,7 +7763,7 @@ async function handleSupportMessageSubmit(e) {
 
 
 
-    const res = await fetch('/api/v1/support/send', {
+    const res = await apiFetch('/api/v1/support/send', {
 
 
 
@@ -7964,13 +8075,10 @@ function buildMobileNavDrawer() {
 
 // تابع به‌روزرسانی شمارش سیگنال‌ها در منو
 async function updateSignalBadge() {
-    try {
-        const token = localStorage.getItem('ibots_token');
-        if (!token) return;
+    if (!state.authenticated && !state.token) return;
 
-        const response = await fetch('/api/v1/signals/live?limit=1', {
-            headers: { 'Authorization': 'Bearer ' + token }
-        });
+    try {
+        const response = await apiFetch('/api/v1/signals/live?limit=1', { silent: true });
         if (response.ok) {
             const data = await response.json();
             const badge = document.getElementById('signalCountBadge');
