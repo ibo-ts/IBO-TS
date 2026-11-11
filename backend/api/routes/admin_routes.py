@@ -1,7 +1,7 @@
 """Admin Panel endpoints: Edit subscription prices, inspect active bots, and manage support tickets."""
 
 from fastapi import APIRouter, Depends, HTTPException, status
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from typing import List, Optional
 from sqlalchemy import select, func
 from sqlalchemy.ext.asyncio import AsyncSession
