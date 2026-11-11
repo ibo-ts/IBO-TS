@@ -141,7 +141,6 @@ async def get_live_logs(
     authorization: Optional[str] = Header(None),
     x_admin_token: Optional[str] = Header(None),
     current_user: User = Depends(get_current_user),
-    db: AsyncSession = Depends(get_db),
 ):
     """Returns the live terminal output and running status of latest_details.py.
     Requires EITHER a valid JWT with role == admin OR a scoped admin-logs session token."""
@@ -164,7 +163,6 @@ async def rerun_live_logs(
     authorization: Optional[str] = Header(None),
     x_admin_token: Optional[str] = Header(None),
     current_user: User = Depends(get_current_user),
-    db: AsyncSession = Depends(get_db),
 ):
     """Forces an immediate re-execution of latest_details.py and returns fresh output.
     Requires EITHER a valid JWT with role == admin OR a scoped admin-logs session token."""
