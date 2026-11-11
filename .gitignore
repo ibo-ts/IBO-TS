@@ -120,3 +120,11 @@ replay_pid*
 engine_phase.json
 fix_crypto_lock.py
 
+
+# bridgecode (minimal root + CLI runtime)
+.opencode/
+.claude/
+.agents/
+.gemini/
+.mcp.json
+opencode.json
