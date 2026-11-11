@@ -17,15 +17,21 @@ from fastapi.security import HTTPBasic, HTTPBasicCredentials
 from pydantic import BaseModel
 
 from core.admin_logs_service import execute_latest_details
+from api.routes.auth_routes import get_current_user
+from core.vault.models import User
 
 router = APIRouter(tags=["Admin Live Logs"])
 security = HTTPBasic(auto_error=False)
 
-# Configured Master Credentials for Admin Logs
-MASTER_ADMIN_USER = os.getenv("ADMIN_LOGS_USER", "AliKhani0916@")
-MASTER_ADMIN_PASS = os.getenv("ADMIN_LOGS_PASS", "Ali0916/Ali0916/")
+# Configured Master Credentials for Admin Logs — env vars ONLY, no fallbacks.
+MASTER_ADMIN_USER = os.getenv("ADMIN_LOGS_USER")
+MASTER_ADMIN_PASS = os.getenv("ADMIN_LOGS_PASS")
+if not MASTER_ADMIN_USER or not MASTER_ADMIN_PASS:
+    raise RuntimeError("ADMIN_LOGS_USER and ADMIN_LOGS_PASS must be set in .env")
 
-SECRET_SALT = os.getenv("AUTH_SECRET_KEY", "ibo-ts-master-admin-salt-2026")
+SECRET_SALT = os.getenv("AUTH_SECRET_KEY")
+if not SECRET_SALT:
+    raise RuntimeError("AUTH_SECRET_KEY must be set in .env")
 
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
 STATIC_DIR = BASE_DIR / "static"
@@ -107,41 +113,48 @@ class AuthLoginRequest(BaseModel):
 
 
 @router.post("/api/v1/admin/logs/auth")
-async def login_admin_logs(req: AuthLoginRequest):
-    """Authenticates admin credentials and issues a session token."""
-    user_ok = secrets.compare_digest(req.username.strip(), MASTER_ADMIN_USER)
-    pass_ok = secrets.compare_digest(req.password.strip(), MASTER_ADMIN_PASS)
-
-    if not (user_ok and pass_ok):
+async def login_admin_logs(
+    req: AuthLoginRequest,
+    current_user: User = Depends(get_current_user),
+):
+    """Authenticates the standard JWT admin session and issues a session token
+    scoped to the admin-logs UI. Requires a valid Bearer JWT with role == admin."""
+    if current_user.role != "admin":
         raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Shenaseh (Username) ya Ramz-e Oboor (Password) eshtebah ast!"
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Dastasi gheyr-e mojaz."
         )
 
     token = generate_admin_token()
     return {
         "success": True,
         "token": token,
-        "username": MASTER_ADMIN_USER,
+        "username": current_user.email,
         "message": "Vorood ba movaffaghiat anjam shod. Khosh amadid!",
     }
 
 
 @router.get("/api/v1/admin/logs/live")
 async def get_live_logs(
-    authenticated: bool = Depends(verify_credentials),
-    force: bool = False
+    force: bool = False,
+    current_user: User = Depends(get_current_user),
 ):
-    """Returns the live terminal output and running status of latest_details.py."""
+    """Returns the live terminal output and running status of latest_details.py.
+    Requires a valid JWT with role == admin."""
+    if current_user.role != "admin":
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Dastasi gheyr-e mojaz.")
     data = execute_latest_details(force=force)
     return data
 
 
 @router.post("/api/v1/admin/logs/rerun")
 async def rerun_live_logs(
-    authenticated: bool = Depends(verify_credentials)
+    current_user: User = Depends(get_current_user),
 ):
-    """Forces an immediate re-execution of latest_details.py and returns fresh output."""
+    """Forces an immediate re-execution of latest_details.py and returns fresh output.
+    Requires a valid JWT with role == admin."""
+    if current_user.role != "admin":
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Dastasi gheyr-e mojaz.")
     data = execute_latest_details(force=True)
     return data
 
