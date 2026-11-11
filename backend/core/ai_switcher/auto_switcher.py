@@ -145,20 +145,36 @@ class AIAutoSwitcher:
         """Synchronizes lightweight routing metadata without hardcoding provider fallbacks."""
         try:
             KILO_CONFIG_FILE.parent.mkdir(parents=True, exist_ok=True)
-            kilo_cfg = {
-                "version": "3.0",
-                "active_provider": self.active_provider,
-                "active_model": self.active_model,
-                "active_jev_model": self.active_jev_model,
-                "auto_switch_enabled": True,
-                "free_tier_priority": True,
-                "fallback_chain": [
+            # Mode-aware fallback chain: speed / balanced / deep
+            if self.active_mode == "speed":
+                chain = [
+                    {"provider": "openrouter", "model": "nvidia/nemotron-3.5-lightning:free"},
+                    {"provider": "gemini", "model": "gemini-flash-lite-latest"},
+                    {"provider": "gemini", "model": "gemini-3.5-flash-lite"},
+                ]
+            elif self.active_mode == "deep":
+                chain = [
+                    {"provider": "openrouter", "model": "google/gemma-4-31b-it:free"},
+                    {"provider": "gemini", "model": "gemini-2.5-flash"},
+                    {"provider": "gemini", "model": "gemma-4-31b-it"},
+                ]
+            else:  # balanced
+                chain = [
                     {"provider": "openrouter", "model": "typesafe/jev-1.14"},
                     {"provider": "openrouter", "model": "nvidia/nemotron-3.5-lightning:free"},
                     {"provider": "gemini", "model": "gemini-3.5-flash-lite"},
                     {"provider": "gemini", "model": "gemini-3.5-flash"},
                     {"provider": "gemini", "model": "gemini-flash-lite-latest"},
-                ],
+                ]
+            kilo_cfg = {
+                "version": "3.0",
+                "active_provider": self.active_provider,
+                "active_model": self.active_model,
+                "active_jev_model": self.active_jev_model,
+                "active_mode": self.active_mode,
+                "auto_switch_enabled": True,
+                "free_tier_priority": True,
+                "fallback_chain": chain,
                 "last_synced": datetime.now(timezone.utc).isoformat(),
             }
             KILO_CONFIG_FILE.write_text(json.dumps(kilo_cfg, indent=2), encoding="utf-8")
