@@ -1,6 +1,6 @@
 """Encrypted Credential Vault — FIXED: All endpoints now require authentication."""
 
-from fastapi import APIRouter, HTTPException, Depends, Body, Path, Query
+from fastapi import APIRouter, HTTPException, Depends, Body, Path, Query, Request
 from pydantic import BaseModel, Field
 from typing import Optional, Dict
 from sqlalchemy.ext.asyncio import AsyncSession
