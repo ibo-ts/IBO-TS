@@ -137,11 +137,22 @@ async def login_admin_logs(
 @router.get("/api/v1/admin/logs/live")
 async def get_live_logs(
     force: bool = False,
+    authorization: Optional[str] = Header(None),
+    x_admin_token: Optional[str] = Header(None),
     current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
 ):
     """Returns the live terminal output and running status of latest_details.py.
-    Requires a valid JWT with role == admin."""
-    if current_user.role != "admin":
+    Requires EITHER a valid JWT with role == admin OR a scoped admin-logs session token."""
+    # Allow the scoped admin-logs session token (issued by /api/v1/admin/logs/auth)
+    # as an alternative to the standard admin JWT.
+    if x_admin_token and verify_admin_token(x_admin_token):
+        pass
+    elif authorization and authorization.startswith("Bearer ") and verify_admin_token(authorization[7:].strip()):
+        pass
+    elif current_user.role == "admin":
+        pass
+    else:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Dastasi gheyr-e mojaz.")
     data = execute_latest_details(force=force)
     return data
@@ -149,11 +160,20 @@ async def get_live_logs(
 
 @router.post("/api/v1/admin/logs/rerun")
 async def rerun_live_logs(
+    authorization: Optional[str] = Header(None),
+    x_admin_token: Optional[str] = Header(None),
     current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
 ):
     """Forces an immediate re-execution of latest_details.py and returns fresh output.
-    Requires a valid JWT with role == admin."""
-    if current_user.role != "admin":
+    Requires EITHER a valid JWT with role == admin OR a scoped admin-logs session token."""
+    if x_admin_token and verify_admin_token(x_admin_token):
+        pass
+    elif authorization and authorization.startswith("Bearer ") and verify_admin_token(authorization[7:].strip()):
+        pass
+    elif current_user.role == "admin":
+        pass
+    else:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Dastasi gheyr-e mojaz.")
     data = execute_latest_details(force=True)
     return data
