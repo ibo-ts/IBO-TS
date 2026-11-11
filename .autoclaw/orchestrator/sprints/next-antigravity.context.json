@@ -1,7 +1,7 @@
 {
   "schema": "autoclaw.contextPack.v1",
   "markdown_path": ".autoclaw/orchestrator/sprints/next-antigravity.context.md",
-  "generated_at": "2026-11-11T16:23:45.799Z",
+  "generated_at": "2026-11-11T16:29:15.890Z",
   "workspace_root_hash": "83f883edb3b9ee45",
   "scope": {
     "task": "Next available work for antigravity: Auto-dispatched by orchestrator-loop. Agent antigravity is idle.",
@@ -82,6 +82,24 @@
     {
       "id": "kg:2",
       "kind": "kg",
+      "source_ref": "kg:dispatch:C:/Users/Administrator/Downloads/IBO-TS:next-antigravity-1794414226194-81170270",
+      "score": 0.25,
+      "captured_at": "2026-11-11T16:23:46.400Z",
+      "freshness": "current",
+      "included_reason": "durable KG fact ranked by hybrid fusion (balanced)"
+    },
+    {
+      "id": "kg:3",
+      "kind": "kg",
+      "source_ref": "kg:evt:C:/Users/Administrator/Downloads/IBO-TS:next-antigravity:progress:next-antigravity-1794414226194-81170270",
+      "score": 0.25,
+      "captured_at": "2026-11-11T16:23:46.592Z",
+      "freshness": "current",
+      "included_reason": "durable KG fact ranked by hybrid fusion (balanced)"
+    },
+    {
+      "id": "kg:4",
+      "kind": "kg",
       "source_ref": "kg:task:C:/Users/Administrator/Downloads/IBO-TS:next-antigravity",
       "score": 0.15,
       "captured_at": "2026-11-11T16:18:45.375Z",
@@ -122,6 +140,16 @@
     },
     {
       "evidence_id": "kg:2",
+      "content_hash": "bfa27658e9fbf1521bacf4e27b54ad4bc5381916a7b5dbc59c23ef46a9180e10",
+      "source_hash": "b53619a6a7cd733a65663aa232148d4c3c1bd27a87b4f375a32589ebd07cecea"
+    },
+    {
+      "evidence_id": "kg:3",
+      "content_hash": "bfa27658e9fbf1521bacf4e27b54ad4bc5381916a7b5dbc59c23ef46a9180e10",
+      "source_hash": "e3520197021559e6b1af32b39a3ff82b2d577f825309d3efaa147fc2d0afd2b2"
+    },
+    {
+      "evidence_id": "kg:4",
       "content_hash": "c9d27b6f0fdb4dcf0b98af79bdf40ebb26df0946916199da5505f2f7c22990b5",
       "source_hash": "7084a5c8b572094a36fb6265b00cc496bcccd3eacbdb6e3f0feaef0ffcd9ece4"
     }
@@ -136,7 +164,7 @@
     "used_code": false,
     "code_hits": 0,
     "learning_hits": 3,
-    "kg_hits": 3,
+    "kg_hits": 5,
     "degraded": true,
     "notes": [
       "Code retrieval unavailable (vector backend degraded).",
@@ -144,7 +172,7 @@
       "mode: balanced",
       "query-mode: balanced"
     ],
-    "generated_at": "2026-11-11T16:23:45.799Z",
+    "generated_at": "2026-11-11T16:29:15.890Z",
     "mode": "balanced",
     "spine_block_ids": [
       "ctx:c:/users/administrator/downloads/ibo-ts:project:root"
@@ -211,6 +239,24 @@
       },
       {
         "id": "kg:2",
+        "kind": "kg",
+        "source_ref": "kg:dispatch:C:/Users/Administrator/Downloads/IBO-TS:next-antigravity-1794414226194-81170270",
+        "score": 0.25,
+        "captured_at": "2026-11-11T16:23:46.400Z",
+        "freshness": "current",
+        "included_reason": "durable KG fact ranked by hybrid fusion (balanced)"
+      },
+      {
+        "id": "kg:3",
+        "kind": "kg",
+        "source_ref": "kg:evt:C:/Users/Administrator/Downloads/IBO-TS:next-antigravity:progress:next-antigravity-1794414226194-81170270",
+        "score": 0.25,
+        "captured_at": "2026-11-11T16:23:46.592Z",
+        "freshness": "current",
+        "included_reason": "durable KG fact ranked by hybrid fusion (balanced)"
+      },
+      {
+        "id": "kg:4",
         "kind": "kg",
         "source_ref": "kg:task:C:/Users/Administrator/Downloads/IBO-TS:next-antigravity",
         "score": 0.15,
