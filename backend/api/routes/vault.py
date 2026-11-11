@@ -66,6 +66,7 @@ async def sync_user_profile(
 
 
 @router.post("/credentials", response_model=ApiResponse)
+@rate_limit("api_vault", "20/minute")
 async def save_exchange_credentials(
     req: SaveCredentialRequest = Body(...),
     current_user: User = Depends(get_current_user),
