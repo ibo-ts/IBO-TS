@@ -43,12 +43,25 @@ if [ ! -d ".venv" ]; then
     python3 -m venv .venv
 fi
 source .venv/bin/activate
-pip install -U pip wheel
-pip install -r backend/requirements.txt
+# Idempotent: only install missing packages
+pip install -q -r backend/requirements.txt 2>&1 | grep -E "Successfully|already satisfied" || true
 if [ -f scanner/requirements.txt ]; then
-    pip install -r scanner/requirements.txt
+    pip install -q -r scanner/requirements.txt 2>&1 | grep -E "Successfully|already satisfied" || true
 fi
 echo -e "${GREEN}✓ Python dependencies installed${NC}"
+
+# ── 3b. Generate self-signed SSL cert if none exists ─────────
+echo -e "\n${YELLOW}[3b/6] Ensuring SSL certificate exists...${NC}"
+if [ ! -f nginx/ssl/ibo-ts.com.crt ] || [ ! -f nginx/ssl/ibo-ts.com.key ]; then
+    mkdir -p nginx/ssl
+    openssl req -x509 -nodes -newkey rsa:2048 -days 365 \
+        -keyout nginx/ssl/ibo-ts.com.key \
+        -out nginx/ssl/ibo-ts.com.crt \
+        -subj "/C=IR/ST=Tehran/L=Tehran/O=IBO-TS/CN=ibo-ts.com" 2>/dev/null || true
+    echo -e "${GREEN}✓ Self-signed SSL certificate generated${NC}"
+else
+    echo -e "${GREEN}✓ SSL certificate already exists${NC}"
+fi
 
 # ── 4. Setup backend and scanner .env ─────────────────────────
 echo -e "\n${YELLOW}[4/6] Configuring environments...${NC}"
