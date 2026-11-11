@@ -418,29 +418,6 @@ def discover_all_symbols(exchange_ids: Optional[List[str]] = None) -> Dict[str, 
             logger.exception("Discovery crashed for %s: %s", ex_id, exc)
             results[ex_id] = []
     return results
-        try:
-            data = _safe_get(f"{MexcDiscovery.BASE}/v3/exchangeInfo", timeout=10)
-            if data and isinstance(data.get("symbols"), list):
-                for item in data["symbols"]:
-                    if item.get("status") == 1:
-                        sym = item.get("symbol")
-                        if sym:
-                            out.append(_normalize_symbol(str(sym)))
-        except Exception as exc:
-            logger.warning("MEXC spot discovery failed: %s", exc)
-
-        try:
-            data = _safe_get(f"{MexcDiscovery.BASE}/v3/exchangeInfo?symbolType=FUTURES", timeout=10)
-            if data and isinstance(data.get("symbols"), list):
-                for item in data["symbols"]:
-                    if item.get("status") == 1:
-                        sym = item.get("symbol")
-                        if sym:
-                            out.append(_normalize_symbol(str(sym)))
-        except Exception:
-            pass
-
-        return _dedup(out)
 
 
 # --------------------------------------------------------------------------- #
