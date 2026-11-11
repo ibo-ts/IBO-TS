@@ -17,7 +17,7 @@ from fastapi.security import HTTPBasic, HTTPBasicCredentials
 from pydantic import BaseModel
 
 from core.admin_logs_service import execute_latest_details
-from api.routes.auth_routes import get_current_user
+from api.routes.auth_routes import get_current_user, get_current_user_optional
 from core.vault.models import User
 
 router = APIRouter(tags=["Admin Live Logs"])
