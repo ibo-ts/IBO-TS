@@ -236,6 +236,22 @@ class ContinuousScannerWheel:
             f"TP={alert.tp_pct}% SL={alert.sl_pct}% Jev={jev_verdict.get('decision')}"
         )
 
+    def _refresh_discovered_symbols(self) -> None:
+        """Pull symbols from all exchange discovery classes and store them."""
+        from .multi_exchange_clients import discover_all_symbols, DISCOVERY_REGISTRY
+        try:
+            results = discover_all_symbols(exchange_ids=list(DISCOVERY_REGISTRY.keys()))
+            self.discovered_symbols = {
+                ex: syms for ex, syms in results.items() if syms
+            }
+            total = sum(len(s) for s in self.discovered_symbols.values())
+            logger.info(
+                f"Discovered symbols from {len(self.discovered_symbols)} exchanges: total={total}"
+            )
+        except Exception as exc:
+            logger.warning(f"Symbol refresh failed: {exc}")
+            self.discovered_symbols = {}
+
     @staticmethod
     def _publish_signal_sync(alert_dict: Dict[str, Any]) -> None:
         """Publish a signal to SignalBus without blocking the wheel thread.
