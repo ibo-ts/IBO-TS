@@ -7,6 +7,8 @@ from datetime import timedelta
 os.environ.setdefault("DATABASE_URL", "sqlite+aiosqlite:///./test.db")
 os.environ.setdefault("AUTH_SECRET_KEY", "ci-test-auth-secret-key")
 os.environ.setdefault("VAULT_MASTER_KEY", "ci-test-vault-master-key")
+os.environ.setdefault("ADMIN_LOGS_USER", "admin")
+os.environ.setdefault("ADMIN_LOGS_PASS", "testpass")
 
 import pytest
 from sqlalchemy import select
