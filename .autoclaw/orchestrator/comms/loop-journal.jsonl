@@ -182,3 +182,7 @@
 {"at":"2026-11-11T16:44:46.561Z","tick":52,"phase":"health","action":"tick_start"}
 {"at":"2026-11-11T16:44:46.575Z","tick":52,"phase":"inbox","action":"scan_complete","detail":{"healthy":1,"stalled":0,"dead":1}}
 {"at":"2026-11-11T16:44:46.745Z","tick":52,"phase":"log","action":"tick_complete","detail":{"durationMs":178,"workFound":0,"dispatched":0,"errors":0}}
+{"at":"2026-11-11T16:45:16.560Z","tick":53,"phase":"health","action":"tick_start"}
+{"at":"2026-11-11T16:45:16.566Z","tick":53,"phase":"inbox","action":"scan_complete","detail":{"healthy":1,"stalled":0,"dead":1}}
+{"at":"2026-11-11T16:45:16.689Z","tick":53,"phase":"work","action":"spine_ingest","detail":{"events":1,"backfill_complete":[],"alarms":[],"budget_exhausted":false}}
+{"at":"2026-11-11T16:45:16.731Z","tick":53,"phase":"log","action":"tick_complete","detail":{"durationMs":167,"workFound":0,"dispatched":0,"errors":0}}
