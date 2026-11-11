@@ -13,6 +13,7 @@ from core.exceptions import ExchangeError
 from exchanges.registry import create_exchange_instance
 from api.routes.auth_routes import get_current_user
 from api.routes.subscription_routes import require_active_subscription, require_bot_addon
+from api.middleware.rate_limiter import rate_limit
 
 router = APIRouter(prefix="/api/v1/vault", tags=["Multi-Tenant Credential Vault"])
 
