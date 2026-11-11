@@ -46,6 +46,58 @@ def create_access_token(user_id: str, email: str, role: str = "user", expires_in
     return f"{h}.{p}.{s}"
 
 
+# In-memory refresh-token registry (revocation list).  In production this should
+# be backed by Redis/DB; the in-process set is sufficient for single-node dev
+# and is thread-safe via the module-level lock below.
+import threading
+_REVOKED_REFRESH_TOKENS: Set[str] = set()
+_REFRESH_LOCK = threading.RLock()
+
+
+def create_refresh_token(user_id: str, email: str, role: str = "user",
+                         expires_in: int = 86400 * 7) -> str:
+    """Issues a long-lived refresh token (7 days) used to mint new access tokens."""
+    header = {"alg": "HS256", "typ": "JWT"}
+    payload = {
+        "sub": user_id, "email": email, "role": role,
+        "iat": int(time.time()), "exp": int(time.time()) + expires_in,
+        "type": "refresh",
+    }
+    h = base64.urlsafe_b64encode(json.dumps(header).encode()).decode().rstrip("=")
+    p = base64.urlsafe_b64encode(json.dumps(payload).encode()).decode().rstrip("=")
+    sig = hmac.new(AUTH_SECRET.encode(), f"{h}.{p}".encode(), hashlib.sha256).digest()
+    s = base64.urlsafe_b64encode(sig).decode().rstrip("=")
+    return f"{h}.{p}.{s}"
+
+
+def verify_refresh_token(token: str) -> Optional[Dict[str, Any]]:
+    """Verifies a refresh token and ensures it has not been revoked."""
+    payload = verify_access_token(token)
+    if not payload:
+        return None
+    if payload.get("type") != "refresh":
+        return None
+    with _REFRESH_LOCK:
+        if token in _REVOKED_REFRESH_TOKENS:
+            return None
+    return payload
+
+
+def revoke_refresh_token(token: str) -> bool:
+    """Marks a refresh token as revoked so it can no longer mint access tokens."""
+    payload = verify_access_token(token)
+    if not payload or payload.get("type") != "refresh":
+        return False
+    with _REFRESH_LOCK:
+        _REVOKED_REFRESH_TOKENS.add(token)
+    return True
+
+
+def is_refresh_token_revoked(token: str) -> bool:
+    with _REFRESH_LOCK:
+        return token in _REVOKED_REFRESH_TOKENS
+
+
 def verify_access_token(token: str) -> Optional[Dict[str, Any]]:
     try:
         parts = token.strip().split(".")
