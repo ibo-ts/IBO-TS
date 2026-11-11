@@ -251,6 +251,173 @@ class MexcDiscovery:
     @staticmethod
     def discover(market_type: str = "all") -> List[str]:
         out: List[str] = []
+
+# --------------------------------------------------------------------------- #
+# OKX (spot + futures/swap)
+# --------------------------------------------------------------------------- #
+
+class OkxDiscovery:
+    BASE = "https://www.okx.com"
+
+    @staticmethod
+    def discover(market_type: str = "all") -> List[str]:
+        out: List[str] = []
+        for inst_type in ("SPOT", "FUTURES", "SWAP"):
+            try:
+                data = _safe_get(
+                    f"{OkxDiscovery.BASE}/api/v5/public/instruments?instType={inst_type}",
+                    timeout=10,
+                )
+                if data and data.get("code") == "0" and isinstance(data.get("data"), list):
+                    for item in data["data"]:
+                        sym = item.get("instId")
+                        if sym:
+                            out.append(_normalize_symbol(str(sym)))
+            except Exception:
+                pass
+        return _dedup(out)
+
+
+# --------------------------------------------------------------------------- #
+# Bybit (spot + linear futures)
+# --------------------------------------------------------------------------- #
+
+class BybitDiscovery:
+    BASE = "https://api.bybit.com"
+
+    @staticmethod
+    def discover(market_type: str = "all") -> List[str]:
+        out: List[str] = []
+        for category in ("spot", "linear"):
+            try:
+                data = _safe_get(
+                    f"{BybitDiscovery.BASE}/v5/market/instruments-info?category={category}",
+                    timeout=10,
+                )
+                if data and data.get("retCode") == 0 and isinstance(data.get("result"), dict):
+                    items = data["result"].get("list", [])
+                    for item in items:
+                        sym = item.get("symbol")
+                        if sym:
+                            out.append(_normalize_symbol(str(sym)))
+            except Exception:
+                pass
+        return _dedup(out)
+
+
+# --------------------------------------------------------------------------- #
+# Binance (spot + futures)
+# --------------------------------------------------------------------------- #
+
+class BinanceDiscovery:
+    BASE = "https://api.binance.com"
+
+    @staticmethod
+    def discover(market_type: str = "all") -> List[str]:
+        out: List[str] = []
+        try:
+            data = _safe_get(f"{BinanceDiscovery.BASE}/api/v3/exchangeInfo", timeout=10)
+            if data and isinstance(data.get("symbols"), list):
+                for item in data["symbols"]:
+                    if item.get("status") == "TRADING":
+                        sym = item.get("symbol")
+                        if sym:
+                            out.append(_normalize_symbol(str(sym)))
+        except Exception as exc:
+            logger.warning("Binance spot discovery failed: %s", exc)
+
+        try:
+            data = _safe_get(
+                f"{BinanceDiscovery.BASE}/fapi/v1/exchangeInfo", timeout=10
+            )
+            if data and isinstance(data.get("symbols"), list):
+                for item in data["symbols"]:
+                    if item.get("status") == "TRADING":
+                        sym = item.get("symbol")
+                        if sym:
+                            out.append(_normalize_symbol(str(sym)))
+        except Exception:
+            pass
+
+        return _dedup(out)
+
+
+# --------------------------------------------------------------------------- #
+# Gate.io (spot + futures)
+# --------------------------------------------------------------------------- #
+
+class GateioDiscovery:
+    BASE = "https://api.gateio.ws"
+
+    @staticmethod
+    def discover(market_type: str = "all") -> List[str]:
+        out: List[str] = []
+        try:
+            data = _safe_get(f"{GateioDiscovery.BASE}/api/v4/spot/currency_pairs", timeout=10)
+            if isinstance(data, list):
+                for item in data:
+                    sym = item.get("id") or item.get("symbol")
+                    if sym:
+                        out.append(_normalize_symbol(str(sym)))
+        except Exception as exc:
+            logger.warning("Gate.io spot discovery failed: %s", exc)
+
+        try:
+            data = _safe_get(f"{GateioDiscovery.BASE}/api/v4/futures/usdt/contracts", timeout=10)
+            if isinstance(data, list):
+                for item in data:
+                    sym = item.get("id") or item.get("name") or item.get("symbol")
+                    if sym:
+                        out.append(_normalize_symbol(str(sym)))
+        except Exception:
+            pass
+
+        return _dedup(out)
+
+
+# --------------------------------------------------------------------------- #
+# Registry
+# --------------------------------------------------------------------------- #
+
+DISCOVERY_REGISTRY: Dict[str, Any] = {
+    "bitunix": BitunixDiscovery,
+    "coinex": CoinExDiscovery,
+    "lbank": LBankDiscovery,
+    "bingx": BingXDiscovery,
+    "toobit": ToobitDiscovery,
+    "bitget": BitgetDiscovery,
+    "kucoin": KuCoinDiscovery,
+    "mexc": MexcDiscovery,
+    "okx": OkxDiscovery,
+    "bybit": BybitDiscovery,
+    "binance": BinanceDiscovery,
+    "gateio": GateioDiscovery,
+}
+
+
+def list_discovery_classes() -> List[str]:
+    return sorted(DISCOVERY_REGISTRY.keys())
+
+
+def discover_all_symbols(exchange_ids: Optional[List[str]] = None) -> Dict[str, List[str]]:
+    """
+    Run discovery for each exchange in registry (or subset) and return
+    {exchange_id: [symbols,...]}. Failed exchanges return [].
+    """
+    targets = exchange_ids or list(DISCOVERY_REGISTRY.keys())
+    results: Dict[str, List[str]] = {}
+    for ex_id in targets:
+        cls = DISCOVERY_REGISTRY.get(ex_id.lower())
+        if cls is None:
+            results[ex_id] = []
+            continue
+        try:
+            syms = cls.discover("all")
+            results[ex_id] = syms
+        except Exception as exc:
+            logger.exception("Discovery crashed for %s: %s", ex_id, exc)
+            results[ex_id] = []
+    return results
         try:
             data = _safe_get(f"{MexcDiscovery.BASE}/v3/exchangeInfo", timeout=10)
             if data and isinstance(data.get("symbols"), list):
