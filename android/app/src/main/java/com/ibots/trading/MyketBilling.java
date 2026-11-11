@@ -298,14 +298,18 @@ public class MyketBilling {
             JSONObject purchase = new JSONObject(purchaseData);
             boolean localValid = verifyPurchase(purchaseData, signature);
             JSONObject out = new JSONObject();
-            out.put("ok", true);
+            out.put("ok", localValid);
+            out.put("localSignatureValid", localValid);
+            if (!localValid) {
+                out.put("reason", "invalid_signature");
+                emit("window.onMyketPurchaseResult(" + out + ");");
+                return true;
+            }
+            // Emit only minimal, server-bound fields; avoid exposing raw token/signature in WebView JS.
             out.put("productId", purchase.optString("productId", ""));
-            out.put("purchaseToken", purchase.optString("purchaseToken", ""));
             out.put("orderId", purchase.optString("orderId", ""));
             out.put("developerPayload", purchase.optString("developerPayload", ""));
             out.put("purchaseTime", purchase.optLong("purchaseTime", 0L));
-            out.put("signature", signature == null ? "" : signature);
-            out.put("localSignatureValid", localValid);
             emit("window.onMyketPurchaseResult(" + out + ");");
         } catch (Exception e) {
             emitPurchaseError(6, "parse_error");
