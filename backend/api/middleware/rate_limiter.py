@@ -84,16 +84,25 @@ RATE_LIMITS = {
 }
 
 
-def rate_limit(limit_string: str, key_func=None):
+def rate_limit(limit_or_key: str, limit_string: str = None, key_func=None):
     """
     Decorator for custom rate limits on specific endpoints using slowapi limiter.
-    
-    Usage:
+
+    Supports two calling conventions:
         @rate_limit("10/minute")
-        async def my_endpoint(request: Request):
-            ...
+        @rate_limit("auth_login", "5/minute")
+
+    When a named key is supplied it is also looked up in RATE_LIMITS so the
+    canonical definition stays in one place.
     """
-    return limiter.limit(limit_string, key_func=key_func)
+    if limit_string is None:
+        # Single-argument form: @rate_limit("10/minute")
+        actual_limit = limit_or_key
+    else:
+        # Two-argument form: @rate_limit("auth_login", "5/minute")
+        actual_limit = RATE_LIMITS.get(limit_string, limit_string)
+
+    return limiter.limit(actual_limit, key_func=key_func)
 
 
 async def check_rate_limit(key: str, limit: str, window_seconds: int = 60) -> tuple[bool, dict]:
