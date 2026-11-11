@@ -69,7 +69,7 @@ async def sync_user_profile(
 @rate_limit("api_vault", "20/minute")
 async def save_exchange_credentials(
     req: SaveCredentialRequest = Body(...),
-    request: Request,
+    request: Request = None,
     current_user: User = Depends(get_current_user),
     _sub_ok = Depends(require_bot_addon),   # Bot addon required for connecting exchange API keys
     db: AsyncSession = Depends(get_db)
