@@ -203,10 +203,10 @@ async def refresh_access_token(req: RefreshTokenRequest, request: Request, db: A
         )
     user_id = payload.get("sub")
     result = await db.execute(select(User).where(User.id == user_id))
-    user = result.scalar_one_or_none()
+user = result.scalar_one_or_none()
     if not user or not user.is_active:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED,
-                            detail="حساب کاربری یافت نشد یا غیر_EOL است.")
+                            detail="User not found or inactive.")
     new_token = create_access_token(user.id, user.email, role=user.role or "user")
     return AuthResponse(status="success", token=new_token,
                         user={"id": user.id, "email": user.email, "full_name": user.full_name,
