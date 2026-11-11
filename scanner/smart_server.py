@@ -41,6 +41,7 @@ from engine.smart_analyzer import (
     DEFAULT_SMART_CONFIG
 )
 from engine.api_key_manager import api_auth_manager
+from engine.continuous_scanner import ContinuousScannerWheel
 
 # Signals journal — appended here so the FastAPI backend can read it
 # (backend reads detected_signals.json from the shared scanner directory/volume)
