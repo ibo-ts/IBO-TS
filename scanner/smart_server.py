@@ -2026,7 +2026,6 @@ if __name__ == "__main__":
     print(f"🚀 IBO-TS Algorithmic Engine Server running on http://{host}:{port}")
 
     # Launch the continuous non-stop scanner wheel (all TFs x all grades x Jev)
-    global continuous_wheel
     try:
         wheel_interval = float(os.environ.get("CONTINUOUS_SCANNER_INTERVAL", "1.0"))
     except Exception:
