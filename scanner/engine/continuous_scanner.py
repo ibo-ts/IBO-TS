@@ -84,3 +84,55 @@ class ContinuousScannerWheel:
         if self._thread and self._thread.is_alive():
             self._thread.join(timeout=5.0)
         logger.info("ContinuousScannerWheel stopped")
+    # ------------------------------------------------------------------ #
+    # Core wheel loop
+    # ------------------------------------------------------------------ #
+    def _wheel_loop(self, market_data_provider: Callable[[str], Optional[Dict[str, Any]]]) -> None:
+        while self._running:
+            cycle_start = time.time()
+            try:
+                self._run_one_cycle(market_data_provider)
+            except Exception as exc:  # noqa: BLE001 - wheel must never die
+                logger.exception(f"Scanner wheel cycle error: {exc}")
+            finally:
+                self.stats["cycles"] += 1
+                self.stats["last_cycle_ts"] = time.time()
+
+            elapsed = time.time() - cycle_start
+            sleep_for = max(0.0, self.cycle_interval - elapsed)
+            if sleep_for > 0:
+                time.sleep(sleep_for)
+
+    def _run_one_cycle(self, market_data_provider: Callable[[str], Optional[Dict[str, Any]]]) -> None:
+        try:
+            self.analyzer.reload_config_if_changed()
+        except Exception:
+            pass
+
+        cfg = self.analyzer.config
+        cfg["post_close_cooldown_seconds"] = 0.0
+        cfg["required_grade_contains"] = ""
+
+        symbols = self._discover_symbols(market_data_provider)
+        self.stats["symbols_scanned"] = len(symbols)
+
+        for symbol in symbols:
+            try:
+                data = market_data_provider(symbol)
+                if not data:
+                    continue
+                self._process_symbol(symbol, data)
+            except Exception as exc:  # noqa: BLE001
+                logger.debug(f"Skipping symbol {symbol}: {exc}")
+
+    def _discover_symbols(self, provider: Callable[[str], Optional[Dict[str, Any]]]) -> List[str]:
+        try:
+            data = provider("__SYMBOLS__")
+            if isinstance(data, dict) and data.get("symbols"):
+                return [str(s).upper() for s in data["symbols"]]
+        except Exception:
+            pass
+        return [
+            "BTC/USDT", "ETH/USDT", "BNB/USDT", "SOL/USDT", "XRP/USDT",
+            "ADA/USDT", "DOGE/USDT", "AVAX/USDT", "DOT/USDT", "MATIC/USDT",
+        ]
