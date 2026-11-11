@@ -86,3 +86,6 @@
 {"at":"2026-11-11T16:30:15.823Z","tick":23,"phase":"inbox","action":"scan_complete","detail":{"healthy":1,"stalled":1,"dead":0}}
 {"at":"2026-11-11T16:30:15.919Z","tick":23,"phase":"work","action":"spine_ingest","detail":{"events":1,"backfill_complete":[],"alarms":[],"budget_exhausted":false}}
 {"at":"2026-11-11T16:30:15.956Z","tick":23,"phase":"log","action":"tick_complete","detail":{"durationMs":149,"workFound":0,"dispatched":0,"errors":0}}
+{"at":"2026-11-11T16:30:45.804Z","tick":24,"phase":"health","action":"tick_start"}
+{"at":"2026-11-11T16:30:45.809Z","tick":24,"phase":"inbox","action":"scan_complete","detail":{"healthy":1,"stalled":1,"dead":0}}
+{"at":"2026-11-11T16:30:45.955Z","tick":24,"phase":"log","action":"tick_complete","detail":{"durationMs":143,"workFound":0,"dispatched":0,"errors":0}}
