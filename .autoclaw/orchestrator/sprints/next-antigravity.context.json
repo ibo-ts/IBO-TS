@@ -1,7 +1,7 @@
 {
   "schema": "autoclaw.contextPack.v1",
   "markdown_path": ".autoclaw/orchestrator/sprints/next-antigravity.context.md",
-  "generated_at": "2026-11-11T16:18:44.114Z",
+  "generated_at": "2026-11-11T16:23:45.799Z",
   "workspace_root_hash": "83f883edb3b9ee45",
   "scope": {
     "task": "Next available work for antigravity: Auto-dispatched by orchestrator-loop. Agent antigravity is idle.",
@@ -16,11 +16,116 @@
   "degraded": true,
   "notes": [
     "Code retrieval unavailable (vector backend degraded).",
+    "Learnings sourced from saved preferences (file-based fallback).",
     "mode: balanced",
     "query-mode: balanced"
   ],
-  "evidence": [],
-  "hashes": [],
+  "evidence": [
+    {
+      "id": "rag:0:learning",
+      "kind": "learning",
+      "source_ref": ".autoclaw/vector/preferences.json",
+      "retrieval_arm": "file",
+      "freshness": "unknown",
+      "included_reason": "learned pattern from saved preferences (file fallback)"
+    },
+    {
+      "id": "rag:1:learning",
+      "kind": "learning",
+      "source_ref": ".autoclaw/vector/preferences.json",
+      "retrieval_arm": "file",
+      "freshness": "unknown",
+      "included_reason": "learned pattern from saved preferences (file fallback)"
+    },
+    {
+      "id": "rag:2:learning",
+      "kind": "learning",
+      "source_ref": ".autoclaw/vector/preferences.json",
+      "retrieval_arm": "file",
+      "freshness": "unknown",
+      "included_reason": "learned pattern from saved preferences (file fallback)"
+    },
+    {
+      "id": "rag:3:style",
+      "kind": "style",
+      "source_ref": ".autoclaw/agent-style.md",
+      "retrieval_arm": "file",
+      "freshness": "unknown",
+      "included_reason": "agent style guide (file)"
+    },
+    {
+      "id": "rag:4:memory",
+      "kind": "memory",
+      "source_ref": ".autoclaw/kdream/memory/MEMORY.md",
+      "retrieval_arm": "file",
+      "freshness": "unknown",
+      "included_reason": "recent project memory summary (file)"
+    },
+    {
+      "id": "kg:0",
+      "kind": "kg",
+      "source_ref": "kg:dispatch:C:/Users/Administrator/Downloads/IBO-TS:next-antigravity-1794413924878-2e88fa07",
+      "score": 0.25,
+      "captured_at": "2026-11-11T16:18:45.135Z",
+      "freshness": "current",
+      "included_reason": "durable KG fact ranked by hybrid fusion (balanced)"
+    },
+    {
+      "id": "kg:1",
+      "kind": "kg",
+      "source_ref": "kg:evt:C:/Users/Administrator/Downloads/IBO-TS:next-antigravity:progress:next-antigravity-1794413924878-2e88fa07",
+      "score": 0.25,
+      "captured_at": "2026-11-11T16:18:45.377Z",
+      "freshness": "current",
+      "included_reason": "durable KG fact ranked by hybrid fusion (balanced)"
+    },
+    {
+      "id": "kg:2",
+      "kind": "kg",
+      "source_ref": "kg:task:C:/Users/Administrator/Downloads/IBO-TS:next-antigravity",
+      "score": 0.15,
+      "captured_at": "2026-11-11T16:18:45.375Z",
+      "freshness": "current",
+      "included_reason": "durable KG fact ranked by hybrid fusion (balanced)"
+    }
+  ],
+  "hashes": [
+    {
+      "evidence_id": "rag:0:learning",
+      "source_hash": "69f7b2255abb2bd15ad10a95610fd6292bf0c44e6cf0edf73da260d3fd86c450"
+    },
+    {
+      "evidence_id": "rag:1:learning",
+      "source_hash": "69f7b2255abb2bd15ad10a95610fd6292bf0c44e6cf0edf73da260d3fd86c450"
+    },
+    {
+      "evidence_id": "rag:2:learning",
+      "source_hash": "69f7b2255abb2bd15ad10a95610fd6292bf0c44e6cf0edf73da260d3fd86c450"
+    },
+    {
+      "evidence_id": "rag:3:style",
+      "source_hash": "5617dd2b678a55265668a504c6135293a00d7db2c4d60e424ce2c7019baf11af"
+    },
+    {
+      "evidence_id": "rag:4:memory",
+      "source_hash": "eef142a3332f9197b3eeb7193b3bbe2580b826ea2efb551991e9a17781d717d2"
+    },
+    {
+      "evidence_id": "kg:0",
+      "content_hash": "bfa27658e9fbf1521bacf4e27b54ad4bc5381916a7b5dbc59c23ef46a9180e10",
+      "source_hash": "d1cf6bac43aac78e2a81456a3e0e1a49999115530c963163559eb4083db2ab08"
+    },
+    {
+      "evidence_id": "kg:1",
+      "content_hash": "bfa27658e9fbf1521bacf4e27b54ad4bc5381916a7b5dbc59c23ef46a9180e10",
+      "source_hash": "20ecc768a5d2b32b438820b0c0ff276be8708379757c137b89f890b8f255c8f2"
+    },
+    {
+      "evidence_id": "kg:2",
+      "content_hash": "c9d27b6f0fdb4dcf0b98af79bdf40ebb26df0946916199da5505f2f7c22990b5",
+      "source_hash": "7084a5c8b572094a36fb6265b00cc496bcccd3eacbdb6e3f0feaef0ffcd9ece4"
+    }
+  ],
   "summary": {
     "task": "Next available work for antigravity: Auto-dispatched by orchestrator-loop. Agent antigravity is idle.",
     "agent_id": "antigravity",
@@ -30,19 +135,89 @@
     ],
     "used_code": false,
     "code_hits": 0,
-    "learning_hits": 0,
-    "kg_hits": 0,
+    "learning_hits": 3,
+    "kg_hits": 3,
     "degraded": true,
     "notes": [
       "Code retrieval unavailable (vector backend degraded).",
+      "Learnings sourced from saved preferences (file-based fallback).",
       "mode: balanced",
       "query-mode: balanced"
     ],
-    "generated_at": "2026-11-11T16:18:44.114Z",
+    "generated_at": "2026-11-11T16:23:45.799Z",
     "mode": "balanced",
     "spine_block_ids": [
       "ctx:c:/users/administrator/downloads/ibo-ts:project:root"
     ],
-    "query_mode": "balanced"
+    "query_mode": "balanced",
+    "evidence": [
+      {
+        "id": "rag:0:learning",
+        "kind": "learning",
+        "source_ref": ".autoclaw/vector/preferences.json",
+        "retrieval_arm": "file",
+        "freshness": "unknown",
+        "included_reason": "learned pattern from saved preferences (file fallback)"
+      },
+      {
+        "id": "rag:1:learning",
+        "kind": "learning",
+        "source_ref": ".autoclaw/vector/preferences.json",
+        "retrieval_arm": "file",
+        "freshness": "unknown",
+        "included_reason": "learned pattern from saved preferences (file fallback)"
+      },
+      {
+        "id": "rag:2:learning",
+        "kind": "learning",
+        "source_ref": ".autoclaw/vector/preferences.json",
+        "retrieval_arm": "file",
+        "freshness": "unknown",
+        "included_reason": "learned pattern from saved preferences (file fallback)"
+      },
+      {
+        "id": "rag:3:style",
+        "kind": "style",
+        "source_ref": ".autoclaw/agent-style.md",
+        "retrieval_arm": "file",
+        "freshness": "unknown",
+        "included_reason": "agent style guide (file)"
+      },
+      {
+        "id": "rag:4:memory",
+        "kind": "memory",
+        "source_ref": ".autoclaw/kdream/memory/MEMORY.md",
+        "retrieval_arm": "file",
+        "freshness": "unknown",
+        "included_reason": "recent project memory summary (file)"
+      },
+      {
+        "id": "kg:0",
+        "kind": "kg",
+        "source_ref": "kg:dispatch:C:/Users/Administrator/Downloads/IBO-TS:next-antigravity-1794413924878-2e88fa07",
+        "score": 0.25,
+        "captured_at": "2026-11-11T16:18:45.135Z",
+        "freshness": "current",
+        "included_reason": "durable KG fact ranked by hybrid fusion (balanced)"
+      },
+      {
+        "id": "kg:1",
+        "kind": "kg",
+        "source_ref": "kg:evt:C:/Users/Administrator/Downloads/IBO-TS:next-antigravity:progress:next-antigravity-1794413924878-2e88fa07",
+        "score": 0.25,
+        "captured_at": "2026-11-11T16:18:45.377Z",
+        "freshness": "current",
+        "included_reason": "durable KG fact ranked by hybrid fusion (balanced)"
+      },
+      {
+        "id": "kg:2",
+        "kind": "kg",
+        "source_ref": "kg:task:C:/Users/Administrator/Downloads/IBO-TS:next-antigravity",
+        "score": 0.15,
+        "captured_at": "2026-11-11T16:18:45.375Z",
+        "freshness": "current",
+        "included_reason": "durable KG fact ranked by hybrid fusion (balanced)"
+      }
+    ]
   }
 }
