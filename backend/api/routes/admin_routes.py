@@ -24,11 +24,11 @@ async def require_admin_user(current_user: User = Depends(get_current_user)) -> 
 
 
 class UpdatePlanPriceRequest(BaseModel):
-    base_price_toman: int
-    base_price_usdt: int
-    bot_addon_price_toman: int
-    bot_addon_price_usdt: int
-    discount_label: Optional[str] = None
+    base_price_toman: int = Field(..., ge=0, le=100_000_000)
+    base_price_usdt: int = Field(..., ge=0, le=1_000_000)
+    bot_addon_price_toman: int = Field(..., ge=0, le=100_000_000)
+    bot_addon_price_usdt: int = Field(..., ge=0, le=1_000_000)
+    discount_label: Optional[str] = Field(None, max_length=128)
     is_popular: Optional[bool] = False
     is_active: Optional[bool] = True
 
