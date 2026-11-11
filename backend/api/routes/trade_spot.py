@@ -49,6 +49,7 @@ class FetchMyTradesQuery(BaseModel):
 
 
 @router.post("/order", response_model=ApiResponse)
+@rate_limit("api_trading", "10/minute")
 async def create_spot_order(order: OrderRequest = Body(...)):
     """Places a new Spot order (Market or Limit, Buy or Sell, Post-Only, Time-In-Force) on the specified exchange."""
     order.market_type = MarketType.SPOT
