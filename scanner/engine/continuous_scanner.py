@@ -69,6 +69,13 @@ class ContinuousScannerWheel:
             "started_at": time.time(),
         }
 
+        # Multi-exchange rate limiter — 3% of free-tier quota per exchange (conservative)
+        self.rate_limiter = MultiExchangeRateLimiter(percent_of_max=3.0)
+
+        # Symbol discovery registry — pull from all exchanges at startup
+        self.discovered_symbols: Dict[str, List[str]] = {}
+        self._refresh_discovered_symbols()
+
     def start(self, market_data_provider: Callable[[str], Optional[Dict[str, Any]]], cycle_interval_seconds: Optional[float] = None) -> None:
         if self._running:
             logger.warning("ContinuousScannerWheel already running")
