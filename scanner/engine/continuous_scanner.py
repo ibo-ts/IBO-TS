@@ -15,6 +15,11 @@ from typing import Any, Callable, Dict, List, Optional
 
 from .smart_analyzer import SmartAnalyzerEngine, SmartSignalAlert, ALL_AVAILABLE_TIMEFRAMES
 from .jev_vetter import JevSignalVetter
+
+# Ensure backend package is importable when scanner runs standalone
+_BACKEND_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "backend"))
+if _BACKEND_DIR not in sys.path:
+    sys.path.insert(0, _BACKEND_DIR)
 from core.central.signal_bus import SignalBus
 
 logger = logging.getLogger("continuous_scanner_wheel")
