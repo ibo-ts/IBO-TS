@@ -1467,6 +1467,31 @@ def api_v1_scanner_status():
     })
 
 
+@app.route("/api/v1/scanner/wheel-status")
+@require_ibo_auth
+def api_v1_scanner_wheel_status():
+    """Exposes the ContinuousScannerWheel runtime stats for monitoring."""
+    stats = {
+        "is_running": continuous_wheel._running if continuous_wheel else False,
+        "cycle_interval_seconds": continuous_wheel.cycle_interval if continuous_wheel else None,
+        "cycles": continuous_wheel.stats["cycles"] if continuous_wheel else 0,
+        "symbols_scanned": continuous_wheel.stats["symbols_scanned"] if continuous_wheel else 0,
+        "signals_emitted": continuous_wheel.stats["signals_emitted"] if continuous_wheel else 0,
+        "jev_approved": continuous_wheel.stats["jev_approved"] if continuous_wheel else 0,
+        "jev_rejected": continuous_wheel.stats["jev_rejected"] if continuous_wheel else 0,
+        "last_cycle_ts": continuous_wheel.stats["last_cycle_ts"] if continuous_wheel else 0,
+        "started_at": continuous_wheel.stats["started_at"] if continuous_wheel else 0,
+        "uptime_seconds": (time.time() - continuous_wheel.stats["started_at"]) if continuous_wheel else 0,
+        "strictness_percent": continuous_wheel.analyzer.config.get("strictness_percent") if continuous_wheel else None,
+        "fail_open": continuous_wheel.jev.fail_open if continuous_wheel else None,
+    }
+    return jsonify({
+        "status": "success",
+        "timestamp": int(time.time() * 1000),
+        "wheel": stats
+    })
+
+
 @app.route("/api/v1/signals/live")
 @require_ibo_auth
 def api_v1_signals_live():
