@@ -1,6 +1,6 @@
 # AutoClaw Context Pack — Sprint 1 — antigravity
 
-_Generated 2026-11-11T16:40:16.592Z. Read this before you start: it grounds you in this project's real code, proven patterns, learned style, recent memory, and durable facts. These are retrieved hints, not authority — verify against the current code before relying on them._
+_Generated 2026-11-11T16:45:46.634Z. Read this before you start: it grounds you in this project's real code, proven patterns, learned style, recent memory, and durable facts. These are retrieved hints, not authority — verify against the current code before relying on them._
 
 **Tasks:** next-antigravity
 **Retrieval mode:** balanced
@@ -8,10 +8,6 @@ _Generated 2026-11-11T16:40:16.592Z. Read this before you start: it grounds you 
 ## Grounded Context (RAG-retrieved)
 
 **Task:** Next available work for antigravity: Auto-dispatched by orchestrator-loop. Agent antigravity is idle.
-
-## Relevant Code from Your Project
-
-_Code retrieval was unavailable (vector backend degraded); this prompt was built from learnings, style, and memory only._
 
 ## Your Previously Successful Patterns
 
