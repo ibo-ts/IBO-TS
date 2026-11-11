@@ -12,8 +12,6 @@ import os
 import pytest
 from httpx import AsyncClient, ASGITransport
 from api.app import app
-from core.auth_utils import create_access_token
-from core.vault.models import User
 
 
 def _admin_creds():
@@ -55,17 +53,15 @@ async def test_admin_logs_auth_failure():
 
 
 @pytest.mark.asyncio
-async def test_admin_logs_auth_success_and_live_fetch():
+async def test_admin_logs_auth_success_and_live_fetch(admin_auth_headers):
     user, pw = _admin_creds()
-    admin_jwt = create_access_token(user_id="usr_admin_ci", email="admin@ibo-ts.test",
-                                    role="admin")
     transport = ASGITransport(app=app)
     async with AsyncClient(transport=transport, base_url="http://test") as client:
         # 1. Obtain the scoped admin-logs session token using an admin JWT
         login_res = await client.post("/api/v1/admin/logs/auth", json={
             "username": user,
             "password": pw,
-        }, headers={"Authorization": f"Bearer {admin_jwt}"})
+        }, headers=admin_auth_headers)
         assert login_res.status_code == 200
         login_data = login_res.json()
         assert login_data["success"] is True
