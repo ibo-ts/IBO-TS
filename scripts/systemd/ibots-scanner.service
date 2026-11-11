@@ -4,13 +4,16 @@ After=network.target
 
 [Service]
 Type=simple
-User=root
+User=ibots
+Group=ibots
 WorkingDirectory=/var/www/ibo-ts/scanner
 EnvironmentFile=/var/www/ibo-ts/scanner/.env
 ExecStart=/var/www/ibo-ts/.venv/bin/python smart_server.py
 Restart=always
 RestartSec=3
+RestartPrecedenceStop=SIGTERM
+TimeoutStopSec=30
+KillMode=mixed
 
 [Install]
 WantedBy=multi-user.target
-
