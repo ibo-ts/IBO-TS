@@ -4,13 +4,17 @@ import os
 from fastapi import APIRouter, HTTPException, Body
 from pydantic import BaseModel, Field
 from typing import Optional, Dict, Any, Union
+from sqlalchemy.ext.asyncio import AsyncSession
 from core.config import settings
 from core.models import (
     MarketType, OrderSide, OrderType, ApiResponse, OrderRequest,
     ExchangeCredentials, PositionSide
 )
 from core.exceptions import ExchangeError
+from core.vault.service import VaultService
 from exchanges.registry import create_exchange_instance
+from api.routes.auth_routes import get_current_user
+from core.vault.models import User
 
 router = APIRouter(prefix="/api/v1/bot", tags=["Bot & Webhook Connector"])
 
@@ -35,20 +39,57 @@ class BotSignalPayload(BaseModel):
 
 
 @router.post("/webhook", response_model=ApiResponse)
-async def handle_bot_webhook(signal: BotSignalPayload = Body(...)):
+async def handle_bot_webhook(
+    signal: BotSignalPayload = Body(...),
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
     """
     Universal Automated Trading Webhook:
     Receives JSON signals from TradingView alerts, custom Python/Node bots, or webhooks,
     translates them into standardized exchange requests, and executes them instantly.
+
+    SECURITY: this endpoint is now gated behind the standard JWT (role == admin or
+    active subscriber with bot addon). The webhook secret is MANDATORY and per-request
+    arbitrary credentials are rejected — only vault-stored credentials scoped to the
+    authenticated caller may be used.
     """
     webhook_secret = os.getenv("BOT_WEBHOOK_SECRET") or settings.GATEWAY_SECRET_KEY
-    if webhook_secret and signal.secret_token != webhook_secret:
-        raise HTTPException(status_code=401, detail="Invalid secret token for webhook relay.")
+    if not webhook_secret:
+        raise HTTPException(status_code=500, detail="BOT_WEBHOOK_SECRET not configured")
+    if signal.secret_token != webhook_secret:
+        raise HTTPException(status_code=401, detail="Invalid webhook secret")
 
-    if not signal.credentials:
-        raise HTTPException(status_code=400, detail="Exchange credentials are required to execute webhook trades.")
+    # Reject per-request arbitrary credentials: require vault-stored credentials
+    # scoped to the authenticated caller.
+    if signal.credentials is not None:
+        raise HTTPException(
+            status_code=400,
+            detail="Per-request credentials are not allowed on the webhook endpoint; "
+                   "use vault-stored credentials scoped to your account.",
+        )
 
     try:
+        vault_creds = await VaultService.list_user_credentials(
+            session=db, user_id=current_user.id
+        )
+        matched = [c for c in vault_creds if c.get("exchange_id") == signal.exchange]
+        if not matched:
+            raise HTTPException(
+                status_code=400,
+                detail=f"No vault-stored credentials for exchange '{signal.exchange}' "
+                       f"for the authenticated user.",
+            )
+        raw = matched[0]
+        signal.credentials = ExchangeCredentials(
+            exchange_id=raw.get("exchange_id", signal.exchange),
+            api_key=VaultService.decrypt(raw.get("api_key", "")),
+            secret_key=VaultService.decrypt(raw.get("secret_key", "")),
+            passphrase=VaultService.decrypt(raw.get("passphrase")) if raw.get("passphrase") else None,
+            testnet=bool(raw.get("testnet", False)),
+            additional_headers=raw.get("additional_headers") or {},
+        )
+
         ex = create_exchange_instance(
             exchange_id=signal.exchange,
             credentials=signal.credentials
