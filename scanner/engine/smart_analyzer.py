@@ -881,7 +881,7 @@ class SmartAnalyzerEngine:
             elif "TP" in status or ("CLOSED" in status and recorded_pnl > 0):
                 tp_count += 1
                 closed_count += 1
-                trade_gain = abs(recorded_pnl) if recorded_pnl != 0 else float(t.get("tp_pct", 1.5) or 1.5)
+                trade_gain = abs(recorded_pnl) if recorded_pnl != 0 else (float(t.get("tp_pct") or 0.0) if t.get("tp_pct") is not None else 0.0)
                 total_pnl += trade_gain
                 cumulative_pnl += trade_gain
                 live_pnl_pct = round(trade_gain, 2)
@@ -890,7 +890,7 @@ class SmartAnalyzerEngine:
             elif "SL" in status or ("CLOSED" in status and recorded_pnl < 0):
                 sl_count += 1
                 closed_count += 1
-                trade_loss = -abs(recorded_pnl) if recorded_pnl != 0 else -float(t.get("sl_pct", 1.5) or 1.5)
+                trade_loss = -abs(recorded_pnl) if recorded_pnl != 0 else (-float(t.get("sl_pct") or 0.0) if t.get("sl_pct") is not None else 0.0)
                 total_pnl += trade_loss
                 cumulative_pnl += trade_loss
                 live_pnl_pct = round(trade_loss, 2)
