@@ -31,7 +31,8 @@ from api.routes import (
     trade_otc, bot_connector, vault, central, websocket_stream,
     auth_routes, trading_settings, subscription_routes,
     signals_routes, support_routes, admin_routes, push_routes,
-    market_routes, telegram_routes, ai_explainer, admin_logs_routes
+    market_routes, telegram_routes, ai_explainer, admin_logs_routes,
+    vector_routes,
 )
 
 BASE_DIR = Path(__file__).resolve().parent.parent
