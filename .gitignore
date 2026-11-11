@@ -128,3 +128,6 @@ fix_crypto_lock.py
 .gemini/
 .mcp.json
 opencode.json
+
+# AutoClaw KDream data
+.autoclaw/
