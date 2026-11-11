@@ -86,7 +86,26 @@ async def get_current_user(
     user = result.scalar_one_or_none()
     if not user or not user.is_active:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED,
-                            detail="حساب کاربری یافت نشد یا غیرفعال است.")
+                            detail="حساب کاربری یافت نشد یا غیر<f激活> است.")
+    return user
+
+
+async def get_current_user_optional(
+    authorization: Optional[str] = Header(None),
+    db: AsyncSession = Depends(get_db)
+) -> Optional[User]:
+    """Like get_current_user but returns None instead of raising when no token is present."""
+    if not authorization or not authorization.startswith("Bearer "):
+        return None
+    token = authorization.split(" ", 1)[1]
+    payload = verify_access_token(token)
+    if not payload:
+        return None
+    user_id = payload.get("sub")
+    result = await db.execute(select(User).where(User.id == user_id))
+    user = result.scalar_one_or_none()
+    if not user or not user.is_active:
+        return None
     return user
 
 
