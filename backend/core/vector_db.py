@@ -23,10 +23,15 @@ def get_client():
     return _client
 
 
+def _clean_meta(metadata: Optional[Dict[str, Any]]) -> Dict[str, Any]:
+    """Return a non-empty metadata dict (ChromaDB rejects {})."""
+    return metadata if metadata else {"_": ""}
+
+
 def get_or_create_collection(name: str, metadata: Optional[Dict[str, Any]] = None):
     """Get or create a ChromaDB collection by name."""
     client = get_client()
-    return client.get_or_create_collection(name=name, metadata=metadata or {})
+    return client.get_or_create_collection(name=name, metadata=_clean_meta(metadata))
 
 
 def add_document(
@@ -37,7 +42,7 @@ def add_document(
 ) -> str:
     """Add a text document (with embedding) to a collection."""
     collection = get_or_create_collection(collection_name)
-    collection.add(documents=[text], ids=[doc_id], metadatas=[metadata or {}])
+    collection.add(documents=[text], ids=[doc_id], metadatas=[_clean_meta(metadata)])
     return doc_id
 
 
@@ -49,11 +54,8 @@ def add_documents(
 ) -> List[str]:
     """Batch add documents to a collection."""
     collection = get_or_create_collection(collection_name)
-    collection.add(
-        documents=texts,
-        ids=doc_ids,
-        metadatas=metadatas or [{} for _ in doc_ids],
-    )
+    clean_metas = [_clean_meta(m) for m in (metadatas or [{} for _ in doc_ids])]
+    collection.add(documents=texts, ids=doc_ids, metadatas=clean_metas)
     return doc_ids
 
 
@@ -65,11 +67,10 @@ def query(
 ) -> Dict[str, Any]:
     """Semantic search: return most similar documents to query_text."""
     collection = get_or_create_collection(collection_name)
-    return collection.query(
-        query_texts=[query_text],
-        n_results=n_results,
-        where=where or {},
-    )
+    kwargs: Dict[str, Any] = {"query_texts": [query_text], "n_results": n_results}
+    if where:
+        kwargs["where"] = where
+    return collection.query(**kwargs)
 
 
 def delete_document(collection_name: str, doc_id: str) -> None:
