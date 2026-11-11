@@ -69,7 +69,9 @@ if [ ! -f backend/.env ]; then
     cp backend/.env.example backend/.env
     SECRET_KEY=$(python3 -c "import secrets; print(secrets.token_hex(32))" 2>/dev/null || openssl rand -hex 32)
     VAULT_KEY=$(python3 -c "import secrets; print(secrets.token_hex(32))" 2>/dev/null || openssl rand -hex 32)
-    
+    ADMIN_LOGS_USER=$(python3 -c "import secrets; print(secrets.token_hex(16))" 2>/dev/null || openssl rand -hex 16)
+    ADMIN_LOGS_PASS=$(python3 -c "import secrets; print(secrets.token_hex(32))" 2>/dev/null || openssl rand -hex 32)
+
     if [[ "$OSTYPE" == "darwin"* ]]; then
         sed -i '' "s/CHANGE_ME_USE_python3.*AUTH_SECRET_KEY/$SECRET_KEY/" backend/.env
         sed -i '' "s/CHANGE_ME_USE_python3.*VAULT_MASTER_KEY/$VAULT_KEY/" backend/.env
@@ -77,9 +79,25 @@ if [ ! -f backend/.env ]; then
         sed -i "s|AUTH_SECRET_KEY=CHANGE_ME.*|AUTH_SECRET_KEY=${SECRET_KEY}|" backend/.env
         sed -i "s|VAULT_MASTER_KEY=CHANGE_ME.*|VAULT_MASTER_KEY=${VAULT_KEY}|" backend/.env
     fi
+    # Append admin-logs credentials (not present in .env.example)
+    echo "" >> backend/.env
+    echo "# ─── Admin Live Logs dashboard credentials (auto-generated) ─" >> backend/.env
+    echo "ADMIN_LOGS_USER=${ADMIN_LOGS_USER}" >> backend/.env
+    echo "ADMIN_LOGS_PASS=${ADMIN_LOGS_PASS}" >> backend/.env
     echo -e "${GREEN}✓ backend/.env created with auto-generated secrets${NC}"
 else
-    echo -e "${GREEN}✓ backend/.env already exists${NC}"
+    # Ensure required credentials exist even when .env already present
+    if ! grep -q "^ADMIN_LOGS_USER=" backend/.env; then
+        ADMIN_LOGS_USER=$(python3 -c "import secrets; print(secrets.token_hex(16))" 2>/dev/null || openssl rand -hex 16)
+        ADMIN_LOGS_PASS=$(python3 -c "import secrets; print(secrets.token_hex(32))" 2>/dev/null || openssl rand -hex 32)
+        echo "" >> backend/.env
+        echo "# ─── Admin Live Logs dashboard credentials (auto-generated) ─" >> backend/.env
+        echo "ADMIN_LOGS_USER=${ADMIN_LOGS_USER}" >> backend/.env
+        echo "ADMIN_LOGS_PASS=${ADMIN_LOGS_PASS}" >> backend/.env
+        echo -e "${GREEN}✓ Added missing ADMIN_LOGS_USER/PASS to backend/.env${NC}"
+    else
+        echo -e "${GREEN}✓ backend/.env already exists${NC}"
+    fi
 fi
 
 if [ ! -f scanner/.env ]; then
