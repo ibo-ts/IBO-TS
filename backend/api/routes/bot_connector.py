@@ -1,7 +1,8 @@
 """Bot Connector and Webhook Relay Endpoints for External Trading Bots."""
 
 import os
-from fastapi import APIRouter, HTTPException, Body
+from fastapi import APIRouter, HTTPException, Body, Depends
+from core.vault.database import get_db
 from pydantic import BaseModel, Field
 from typing import Optional, Dict, Any, Union
 from sqlalchemy.ext.asyncio import AsyncSession
