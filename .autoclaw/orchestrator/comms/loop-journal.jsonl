@@ -104,3 +104,6 @@
 {"at":"2026-11-11T16:33:15.843Z","tick":29,"phase":"health","action":"tick_start"}
 {"at":"2026-11-11T16:33:15.854Z","tick":29,"phase":"inbox","action":"scan_complete","detail":{"healthy":1,"stalled":1,"dead":0}}
 {"at":"2026-11-11T16:33:16.086Z","tick":29,"phase":"log","action":"tick_complete","detail":{"durationMs":228,"workFound":0,"dispatched":0,"errors":0}}
+{"at":"2026-11-11T16:33:45.850Z","tick":30,"phase":"health","action":"tick_start"}
+{"at":"2026-11-11T16:33:45.860Z","tick":30,"phase":"inbox","action":"scan_complete","detail":{"healthy":1,"stalled":0,"dead":1}}
+{"at":"2026-11-11T16:33:45.990Z","tick":30,"phase":"log","action":"tick_complete","detail":{"durationMs":136,"workFound":0,"dispatched":0,"errors":0}}
