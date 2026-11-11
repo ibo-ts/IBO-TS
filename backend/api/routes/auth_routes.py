@@ -222,7 +222,7 @@ async def resend_email_otp(req: ResendOtpRequest, db: AsyncSession = Depends(get
 
 @router.post("/login", response_model=AuthResponse)
 @rate_limit("auth_login", "5/minute")
-async def login_manual_email(req: LoginRequest, db: AsyncSession = Depends(get_db)):
+async def login_manual_email(req: LoginRequest, request: Request, db: AsyncSession = Depends(get_db)):
     clean_email = req.email.lower().strip()
     result = await db.execute(select(User).where(User.email == clean_email))
     user = result.scalar_one_or_none()
