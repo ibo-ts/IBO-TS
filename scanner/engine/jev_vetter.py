@@ -69,13 +69,16 @@ class JevSignalVetter:
 
     def __init__(
         self,
-        cache_ttl_seconds: float = 90.0,
+        cache_ttl_seconds: float = 300.0,
         decision_fn: Optional[Callable[[Dict[str, Any], Dict[str, Any]], Dict[str, Any]]] = None,
+        fail_open: bool = False,
     ):
         self.cache_ttl_seconds = float(cache_ttl_seconds)
+        self.fail_open = fail_open
         self._decision_fn = decision_fn
         self._lock = threading.RLock()
         self._cache: Dict[Tuple[str, str, str, int], Tuple[float, Dict[str, Any]]] = {}
+        self._fast_pnl_cache: Dict[str, tuple] = {}
         self.stats: Dict[str, Any] = {
             "calls": 0,
             "cache_hits": 0,
@@ -87,6 +90,17 @@ class JevSignalVetter:
             "last_model": None,
             "last_is_jev_native": False,
         }
+
+    def _local_math_verdict(self, state: Dict[str, Any]) -> Dict[str, Any]:
+        """Deterministic fallback when Jev/cloud AI is unreachable (fail-closed)."""
+        tail = float(state.get("tail_risk_prob", 0.5) or 0.5)
+        feas = float(state.get("tp_sl_feasibility", 0.5) or 0.5)
+        regime = str(state.get("regime_fit", "choppy_trap"))
+        if tail >= 0.72 or feas < 0.42 or regime in ("macro_crash_danger", "choppy_trap"):
+            return {"decision": "REJECT", "approve": False, "tp_scale": 1.0, "confidence": 0.2}
+        if tail >= 0.58 or feas < 0.60:
+            return {"decision": "TIGHTEN_TP", "approve": True, "tp_scale": 0.85, "confidence": 0.5}
+        return {"decision": "APPROVE", "approve": True, "tp_scale": 1.0, "confidence": 0.75}
 
     @staticmethod
     def _extract_value(answers: Dict[str, Any], key: str, qtype: str, default: Any) -> Any:
@@ -148,18 +162,19 @@ class JevSignalVetter:
             res = {"ok": False, "is_live_ai": False, "answers": {}, "errors": [str(exc)]}
 
         if not res or not res.get("ok") or not isinstance(res.get("answers"), dict):
-            fail_open = bool(cfg.get("jev_fail_open", True))
             with self._lock:
                 self.stats["unavailable"] += 1
+            local = self._local_math_verdict(state)
             return {
-                "decision": "UNAVAILABLE",
-                "approve": fail_open,
-                "tp_scale": 1.0,
-                "provider": "none",
-                "model": "none",
+                **local,
+                "decision": local["decision"],
+                "approve": local["approve"],
+                "tp_scale": local["tp_scale"],
+                "provider": "local_math",
+                "model": "jev-deterministic",
                 "is_live_ai": False,
                 "is_jev_native": False,
-                "reason": "Jev/Cloud AI unavailable; deterministic math policy applied",
+                "reason": "Jev/Cloud AI unavailable; deterministic math policy applied (fail-closed)",
             }
 
         answers = res["answers"]
