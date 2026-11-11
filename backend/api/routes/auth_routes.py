@@ -183,7 +183,7 @@ async def refresh_access_token(req: RefreshTokenRequest, db: AsyncSession = Depe
     user = result.scalar_one_or_none()
     if not user or not user.is_active:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED,
-                            detail="حساب کاربری یافت نشد یا غیر<f激活> است.")
+                            detail="حساب کاربری یافت نشد یا غیر_EOL است.")
     new_token = create_access_token(user.id, user.email, role=user.role or "user")
     return AuthResponse(status="success", token=new_token,
                         user={"id": user.id, "email": user.email, "full_name": user.full_name,
