@@ -16,7 +16,12 @@ from email.header import Header
 from email.utils import formatdate, make_msgid
 from typing import List, Optional, Tuple
 
-import dkim
+try:
+    import dkim
+    _DKIM_AVAILABLE = True
+except ImportError:
+    dkim = None
+    _DKIM_AVAILABLE = False
 
 DEDICATED_SOURCE_IP = "107.181.112.47"
 ORIGIN_DOMAIN = "ibo-ts.com"
