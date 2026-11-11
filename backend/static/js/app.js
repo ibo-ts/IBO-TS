@@ -203,7 +203,7 @@ function setSafeHtml(element, html) {
 
 
 
-  element.innerHTML = html;
+  element.textContent = html;
 
 
 
@@ -1615,135 +1615,55 @@ function initAOS() {  const elements = document.querySelectorAll('[data-fade]');
 
 
 
-function checkAuth() {
-
-
-
-  const token = localStorage.getItem('ibots_token');
-
-
-
-  const authNav = document.getElementById('authNavContainer');
-
-
-
-  
-
-
-
-  if (token) {
-
-
-
-    state.token = token;
-
-
-
-    if (authNav) {
-
-
-
-      authNav.innerHTML = `
-
-
-
-        <div style="display: flex; align-items: center; gap: 0.5rem;">
-
-
-
-          <button class="btn btn-emerald btn-sm" onclick="showDashboardView()">
-
-
-
-            <i class="bi bi-speedometer2"></i> داشبورد معاملاتی <i class="bi bi-lightning-charge-fill" style="color: #FDE047;"></i>
-
-
-
-          </button>
-
-
-
-          <button class="btn btn-outline btn-sm" onclick="handleLogout()" title="خروج از حساب">
-
-
-
-            <i class="bi bi-box-arrow-right"></i>
-
-
-
-          </button>
-
-
-
-        </div>
-
-
-
-      `;
-
-
-
-    }
-
-
-
-    fetchUserProfile();
-
-
-
-    fetchCurrentSubscription();
-
-
-
-  } else {
-
-
-
-    state.token = null;
-
-
-
-    state.user = null;
-
-
-
-    state.subscription = null;
-
-
-
-    if (authNav) {
-
-
-
-      authNav.innerHTML = `
-
-
-
-        <button class="btn btn-primary btn-sm" onclick="openAuthModal('login')">
-
-
-
-          <i class="bi bi-person-fill-lock"></i> ورود و ثبت‌نام
-
-
-
-        </button>
-
-
-
-      `;
-
-
-
-    }
-
-
-
-  }
-
-
-
+// The JWT lives in an httpOnly cookie (ibots_token) set by the backend and is
+// not readable by JavaScript. Session state is verified by probing
+// /api/v1/auth/me (the cookie is sent automatically). state.token holds the
+// JWT only while it is in memory (issued by a login response).
+function renderAuthedNav(authNav) {
+  if (!authNav) return;
+  authNav.innerHTML = \`
+    <div style="display: flex; align-items: center; gap: 0.5rem;">
+      <button class="btn btn-emerald btn-sm" onclick="showDashboardView()">
+        <i class="bi bi-speedometer2"></i> داشبود معاملاتی <i class="bi bi-lightning-charge-fill" style="color: #FDE047;"></i>
+      </button>
+      <button class="btn btn-outline btn-sm" onclick="handleLogout()" title="خراج از حساب">
+        <i class="bi bi-box-arrow-right"></i>
+      </button>
+    </div>
+  \`;
 }
+
+function renderUnauthedNav(authNav) {
+  if (!authNav) return;
+  authNav.innerHTML = \`
+    <button class="btn btn-primary btn-sm" onclick="openAuthModal('login')">
+      <i class="bi bi-person-fill-lock"></i> ورود و ثبت‌نام
+    </button>
+  \`;
+}
+
+async function checkAuth() {
+  const authNav = document.getElementById('authNavContainer');
+  state.token = null;
+  state.user = null;
+  state.subscription = null;
+  state.authenticated = false;
+  try {
+    const res = await apiFetch('/api/v1/auth/me', { silent: true });
+    if (res.ok) {
+      const data = await res.json();
+      state.user = data.user || null;
+      state.authenticated = true;
+      renderAuthedNav(authNav);
+      fetchCurrentSubscription();
+    } else {
+      renderUnauthedNav(authNav);
+    }
+  } catch (e) {
+    renderUnauthedNav(authNav);
+  }
+}
+
 
 
 
@@ -1753,81 +1673,22 @@ function checkAuth() {
 
 async function fetchUserProfile() {
 
-
-
-  if (!state.token) return;
-
-
+  if (!state.authenticated && !state.token) return;
 
   try {
-
-
-
-    const res = await fetch('/api/v1/auth/me', {
-
-
-
-      headers: { 'Authorization': `Bearer ${state.token}` }
-
-
-
-    });
-
-
-
-    if (res.ok) {
-
-
-
-      const data = await res.json();
-
-
-
-      state.user = data.user;
-
-
-
-      const greetingEl = document.getElementById('dashboardUserEmail');
-
-
-
-      if (greetingEl && state.user) {
-
-
-
-        greetingEl.innerText = state.user.email;
-
-
-
-      }
-
-
-
-    } else if (res.status === 401) {
-
-
-
-      handleLogout();
-
-
-
+    const res = await apiFetch('/api/v1/auth/me');
+    if (res.status === 401) { handleLogout(); return; }
+    const data = await res.json();
+    state.user = data.user;
+    const greetingEl = document.getElementById('dashboardUserEmail');
+    if (greetingEl && state.user) {
+      greetingEl.innerText = state.user.email;
     }
-
-
-
   } catch (e) {
-
-
-
     console.error('Profile fetch failed:', e);
-
-
-
   }
-
-
-
 }
+
 
 
 
@@ -1837,61 +1698,19 @@ async function fetchUserProfile() {
 
 async function fetchCurrentSubscription() {
 
-
-
-  if (!state.token) return;
-
-
+  if (!state.authenticated && !state.token) return;
 
   try {
-
-
-
-    const res = await fetch('/api/v1/subscriptions/current', {
-
-
-
-      headers: { 'Authorization': `Bearer ${state.token}` }
-
-
-
-    });
-
-
-
-    if (res.ok) {
-
-
-
-      const data = await res.json();
-
-
-
-      state.subscription = data.subscription;
-
-
-
-      renderDashboardAccessState();
-
-
-
-    }
-
-
-
+    const res = await apiFetch('/api/v1/subscriptions/current');
+    if (res.status === 401) { handleLogout(); return; }
+    const data = await res.json();
+    state.subscription = data.subscription;
+    renderDashboardAccessState();
   } catch (e) {
-
-
-
     console.error('Subscription check failed:', e);
-
-
-
   }
-
-
-
 }
+
 
 
 
@@ -1901,53 +1720,23 @@ async function fetchCurrentSubscription() {
 
 function handleLogout() {
 
-
-
-  localStorage.removeItem('ibots_token');
-
-
-
   state.token = null;
-
-
-
   state.user = null;
-
-
-
   state.subscription = null;
-
-
+  state.authenticated = false;
 
   checkAuth();
 
-
-
   updateTelegramCard(null);
 
-
-
-  showToast('با موفقیت از حساب کاربری خارج شدید.', 'info');
-
-
-
-  // Return to landing page view
-
-
+  showToast('با موفقیت از حساب كاريه خراج شد.', 'info');
 
   const dashEl = document.getElementById('dashboardSection');
-
-
-
   if (dashEl) dashEl.classList.remove('active');
 
-
-
   window.scrollTo({ top: 0, behavior: 'smooth' });
-
-
-
 }
+
 
 
 
@@ -2745,7 +2534,7 @@ async function handleGoogleCredentialResponse(response) {
 
 
 
-      localStorage.setItem('ibots_token', data.token);
+      // token is stored in httpOnly cookie; kept in memory only
 
 
 
@@ -2941,7 +2730,7 @@ async function handleGoogleRedirectReturn() {
 
 
 
-      localStorage.setItem('ibots_token', data.token);
+      // token is stored in httpOnly cookie; kept in memory only
 
 
 
@@ -3355,7 +3144,7 @@ window.onTelegramAuth = async function (user) {
 
 
 
-      localStorage.setItem('ibots_token', data.token);
+      // token is stored in httpOnly cookie; kept in memory only
 
 
 
@@ -3567,7 +3356,7 @@ async function tryTelegramAutoLogin() {
 
 
 
-      localStorage.setItem('ibots_token', data.token);
+      // token is stored in httpOnly cookie; kept in memory only
 
 
 
@@ -3860,7 +3649,7 @@ async function handleEmailLogin(e) {
 
 
     if (res.ok && data.token) {
-      localStorage.setItem('ibots_token', data.token);
+      // token is stored in httpOnly cookie; kept in memory only
       state.token = data.token;
       state.user = data.user;
       closeAuthModal();
@@ -3985,7 +3774,7 @@ async function handleVerifyOtp(e) {
 
 
 
-      localStorage.setItem('ibots_token', data.token);
+      // token is stored in httpOnly cookie; kept in memory only
 
 
 
