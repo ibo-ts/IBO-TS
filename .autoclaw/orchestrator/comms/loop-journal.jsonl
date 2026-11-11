@@ -154,3 +154,7 @@
 {"at":"2026-11-11T16:40:17.495Z","tick":0,"phase":"dispatch","action":"work_dispatched","detail":{"taskId":"next-antigravity","vendor":"antigravity"}}
 {"at":"2026-11-11T16:40:17.583Z","tick":43,"phase":"work","action":"spine_ingest","detail":{"events":3,"backfill_complete":[],"alarms":[],"budget_exhausted":false}}
 {"at":"2026-11-11T16:40:17.623Z","tick":43,"phase":"log","action":"tick_complete","detail":{"durationMs":1066,"workFound":1,"dispatched":1,"errors":0}}
+{"at":"2026-11-11T16:40:46.556Z","tick":44,"phase":"health","action":"tick_start"}
+{"at":"2026-11-11T16:40:46.563Z","tick":44,"phase":"inbox","action":"scan_complete","detail":{"healthy":1,"stalled":0,"dead":1}}
+{"at":"2026-11-11T16:40:46.582Z","tick":44,"phase":"inbox","action":"next_dispatch_gc","detail":{"removed":1}}
+{"at":"2026-11-11T16:40:46.769Z","tick":44,"phase":"log","action":"tick_complete","detail":{"durationMs":171,"workFound":0,"dispatched":0,"errors":0}}
