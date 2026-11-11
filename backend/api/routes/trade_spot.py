@@ -11,6 +11,7 @@ from core.models import (
 from core.exceptions import ExchangeError
 from api.routes.auth_routes import get_current_user
 from api.routes.subscription_routes import require_active_subscription
+from api.middleware.rate_limiter import rate_limit
 from exchanges.registry import create_exchange_instance
 
 router = APIRouter(prefix="/api/v1/trade/spot", tags=["Spot Trading"],
