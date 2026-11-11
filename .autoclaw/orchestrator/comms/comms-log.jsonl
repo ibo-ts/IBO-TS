@@ -1,0 +1,2 @@
+{"timestamp":"2026-11-11T16:18:44.733Z","type":"system","from":"autoclaw","message":"Comms provisioned. Agents: Kilo Code, Cline, Claude Code, Antigravity"}
+{"id":"msg-claim-next-antigravity-mwcbpy4i","from":"orchestrator-loop","to":"shared","type":"task_claim","timestamp":"2026-11-11T16:18:45.378Z","task_id":"next-antigravity","payload":{"vendor":"antigravity","priority":"low"},"requires_response":true,"expires_at":"2026-11-11T16:48:45.378Z"}

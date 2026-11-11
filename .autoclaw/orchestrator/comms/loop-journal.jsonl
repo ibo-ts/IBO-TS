@@ -1,0 +1,4 @@
+{"at":"2026-11-11T16:18:43.823Z","tick":1,"phase":"health","action":"tick_start"}
+{"at":"2026-11-11T16:18:43.958Z","tick":0,"phase":"inbox","action":"scan_complete","detail":{"healthy":1,"stalled":0,"dead":0}}
+{"at":"2026-11-11T16:18:44.732Z","tick":0,"phase":"dispatch","action":"context_pack_written","detail":{"taskId":"next-antigravity","file":".autoclaw/orchestrator/sprints/next-antigravity.context.md","degraded":true,"codeHits":0,"kgHits":0,"budget":{"task_type":"implement","mode":"balanced","query_mode":"balanced"}}}
+{"at":"2026-11-11T16:18:45.488Z","tick":0,"phase":"dispatch","action":"work_dispatched","detail":{"taskId":"next-antigravity","vendor":"antigravity"}}
