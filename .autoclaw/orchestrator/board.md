@@ -20,4 +20,4 @@ _No active claims._
 _No reviews open._
 
 ## Stuck
-_Nothing stuck — fleet is heal
+_Nothing stuck — fleet is healthy._
