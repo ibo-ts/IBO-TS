@@ -142,6 +142,139 @@ class LBankDiscovery:
 
         return _dedup(out)
 
+# --------------------------------------------------------------------------- #
+# Toobit (spot + futures)
+# --------------------------------------------------------------------------- #
+
+class ToobitDiscovery:
+    BASE = "https://api.toobit.com"
+
+    @staticmethod
+    def discover(market_type: str = "all") -> List[str]:
+        out: List[str] = []
+        try:
+            data = _safe_get(f"{ToobitDiscovery.BASE}/v1/spot/ticker/price", timeout=10)
+            if isinstance(data, list):
+                for item in data:
+                    sym = item.get("symbol")
+                    if sym:
+                        out.append(_normalize_symbol(str(sym)))
+        except Exception as exc:
+            logger.warning("Toobit spot discovery failed: %s", exc)
+
+        try:
+            data = _safe_get(f"{ToobitDiscovery.BASE}/v1/futures/ticker/price", timeout=10)
+            if isinstance(data, list):
+                for item in data:
+                    sym = item.get("symbol")
+                    if sym:
+                        out.append(_normalize_symbol(str(sym)))
+        except Exception:
+            pass
+
+        return _dedup(out)
+
+
+# --------------------------------------------------------------------------- #
+# Bitget (spot + futures)
+# --------------------------------------------------------------------------- #
+
+class BitgetDiscovery:
+    BASE = "https://api.bitget.com"
+
+    @staticmethod
+    def discover(market_type: str = "all") -> List[str]:
+        out: List[str] = []
+        try:
+            data = _safe_get(f"{BitgetDiscovery.BASE}/api/v2/spot/market/symbols", timeout=10)
+            if data and data.get("code") == "00000" and isinstance(data.get("data"), list):
+                for item in data["data"]:
+                    sym = item.get("symbolName") or item.get("symbol")
+                    if sym:
+                        out.append(_normalize_symbol(str(sym)))
+        except Exception as exc:
+            logger.warning("Bitget spot discovery failed: %s", exc)
+
+        try:
+            data = _safe_get(f"{BitgetDiscovery.BASE}/api/v2/mix/market/contracts?productType=USDT-FUTURES", timeout=10)
+            if data and data.get("code") == "00000" and isinstance(data.get("data"), list):
+                for item in data["data"]:
+                    sym = item.get("symbolName") or item.get("symbol")
+                    if sym:
+                        out.append(_normalize_symbol(str(sym)))
+        except Exception:
+            pass
+
+        return _dedup(out)
+
+
+# --------------------------------------------------------------------------- #
+# KuCoin (spot + futures)
+# --------------------------------------------------------------------------- #
+
+class KuCoinDiscovery:
+    BASE = "https://api.kucoin.com"
+
+    @staticmethod
+    def discover(market_type: str = "all") -> List[str]:
+        out: List[str] = []
+        try:
+            data = _safe_get(f"{KuCoinDiscovery.BASE}/api/v1/symbols", timeout=10)
+            if data and data.get("code") == "200000" and isinstance(data.get("data"), list):
+                for item in data["data"]:
+                    sym = item.get("symbol")
+                    if sym:
+                        out.append(_normalize_symbol(str(sym)))
+        except Exception as exc:
+            logger.warning("KuCoin spot discovery failed: %s", exc)
+
+        try:
+            data = _safe_get(f"{KuCoinDiscovery.BASE}/api/v1/contracts/active", timeout=10)
+            if data and data.get("code") == "200000" and isinstance(data.get("data"), list):
+                for item in data["data"]:
+                    sym = item.get("symbol")
+                    if sym:
+                        out.append(_normalize_symbol(str(sym)))
+        except Exception:
+            pass
+
+        return _dedup(out)
+
+
+# --------------------------------------------------------------------------- #
+# MEXC (spot + futures)
+# --------------------------------------------------------------------------- #
+
+class MexcDiscovery:
+    BASE = "https://api.mexc.com"
+
+    @staticmethod
+    def discover(market_type: str = "all") -> List[str]:
+        out: List[str] = []
+        try:
+            data = _safe_get(f"{MexcDiscovery.BASE}/v3/exchangeInfo", timeout=10)
+            if data and isinstance(data.get("symbols"), list):
+                for item in data["symbols"]:
+                    if item.get("status") == 1:
+                        sym = item.get("symbol")
+                        if sym:
+                            out.append(_normalize_symbol(str(sym)))
+        except Exception as exc:
+            logger.warning("MEXC spot discovery failed: %s", exc)
+
+        try:
+            data = _safe_get(f"{MexcDiscovery.BASE}/v3/exchangeInfo?symbolType=FUTURES", timeout=10)
+            if data and isinstance(data.get("symbols"), list):
+                for item in data["symbols"]:
+                    if item.get("status") == 1:
+                        sym = item.get("symbol")
+                        if sym:
+                            out.append(_normalize_symbol(str(sym)))
+        except Exception:
+            pass
+
+        return _dedup(out)
+
 
 # --------------------------------------------------------------------------- #
 # BingX (spot + swap/futures)
