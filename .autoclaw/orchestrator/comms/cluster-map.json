@@ -5,8 +5,8 @@
   "active_manager": {
     "instance_id": "orchestrator-loop-29fa14",
     "acquired_at": "2026-11-11T16:18:43.978Z",
-    "lease_heartbeat": "2026-11-11T16:35:46.514Z",
-    "lease_expires": "2026-11-11T16:37:16.514Z"
+    "lease_heartbeat": "2026-11-11T16:36:16.634Z",
+    "lease_expires": "2026-11-11T16:37:46.634Z"
   },
   "standbys": [],
   "monitors": [],
