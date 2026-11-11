@@ -23,8 +23,10 @@ from core.vault.database import get_db
 from core.vault.models import User, EmailOtp, get_utc_now, ensure_aware
 from core.auth_utils import (
     hash_password, verify_password, create_access_token,
-    verify_access_token, generate_otp_code, send_verification_email
+    verify_access_token, generate_otp_code, send_verification_email,
+    create_refresh_token, verify_refresh_token, revoke_refresh_token,
 )
+from api.middleware.rate_limiter import rate_limit
 
 # Sub-routers (no prefix of their own; this router supplies /api/v1/auth)
 from api.routes.auth_google import router as google_router
