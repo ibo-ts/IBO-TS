@@ -116,13 +116,28 @@ class AIAutoSwitcher:
         self.active_model: str = "gemini-3.5-flash-lite"
         self.active_jev_model: str = "typesafe/jev-1.14"
         self._catalog_refresh_attempted: bool = False
+        # Deep-thinking / speed mode selection.  `mode` is one of:
+        #   "speed"       — fastest free tier (gemini-flash-lite-latest, nemotron-lightning:free)
+        #   "balanced"    — default reasoning depth (gemini-3.5-flash-lite)
+        #   "deep"        — slowest free reasoning (gemini-2.5-flash, gemma-4-31b-it:free)
+        self.active_mode: str = "balanced"
         self._sync_kilo_config()
+
+    def set_mode(self, mode: str) -> str:
+        """Switches the active reasoning mode: 'speed' | 'balanced' | 'deep'."""
+        mode = (mode or "balanced").strip().lower()
+        if mode not in ("speed", "balanced", "deep"):
+            mode = "balanced"
+        self.active_mode = mode
+        self._sync_kilo_config()
+        return self.active_mode
 
     def get_current_active_engine(self) -> Dict[str, str]:
         return {
             "provider": self.active_provider,
             "model": self.active_model,
             "jev_model": self.active_jev_model,
+            "mode": self.active_mode,
             "status": "ONLINE",
         }
 
