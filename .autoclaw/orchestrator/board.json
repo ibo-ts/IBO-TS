@@ -1,17 +1,10 @@
 {
-  "generated_at": "2026-11-11T16:38:47.412Z",
-  "generator": "orchestrator-loop",
+  "generated_at": "2026-11-11T16:39:17.004Z",
+  "generator": "board-watch",
   "fleet_size": 1,
   "live_count": 1,
   "claimable": [],
   "in_flight": [],
   "awaiting_review": [],
-  "stuck": [],
-  "wip_gate": {
-    "gated": false,
-    "depth": 0,
-    "cap": 6,
-    "reviewer_count": 1,
-    "reason": "review queue 0/6"
-  }
+  "stuck": []
 }
