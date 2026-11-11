@@ -17,3 +17,4 @@ asyncpg>=0.29.0
 alembic>=1.13.0
 
 pywebpush>=2.5.0
+chromadb>=0.5.0
