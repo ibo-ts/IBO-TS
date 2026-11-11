@@ -136,3 +136,100 @@ class ContinuousScannerWheel:
             "BTC/USDT", "ETH/USDT", "BNB/USDT", "SOL/USDT", "XRP/USDT",
             "ADA/USDT", "DOGE/USDT", "AVAX/USDT", "DOT/USDT", "MATIC/USDT",
         ]
+    def _process_symbol(self, symbol: str, data: Dict[str, Any]) -> None:
+        price = float(data.get("price", 0.0) or 0.0)
+        chg_24h = float(data.get("chg_24h", 0.0) or 0.0)
+        candles_map = data.get("candles") or {}
+
+        tf_candles: Dict[str, List[Any]] = {}
+        for tf in FULL_TIMEFRAMES:
+            tf_candles[tf] = candles_map.get(tf, []) or []
+
+        self.analyzer.symbol_alert_cooldown[symbol] = 0.0
+        alert: Optional[SmartSignalAlert] = self.analyzer.evaluate_symbol(
+            symbol=symbol,
+            current_price=price,
+            pct_change_24h=chg_24h,
+            tf_candles=tf_candles,
+            current_cycle=self.stats["cycles"],
+        )
+
+        if alert is None:
+            return
+
+        jev_state = self._extract_jev_state(alert, data)
+        jev_verdict = self.jev.vet(jev_state)
+
+        if not jev_verdict.get("approve", False):
+            with self._lock:
+                self.stats["jev_rejected"] += 1
+            logger.info(
+                f"JEV REJECT {symbol} {alert.direction} "
+                f"reason={jev_verdict.get('reason')} tail={jev_verdict.get('tail_risk_prob')} "
+                f"feas={jev_verdict.get('tp_sl_feasibility')}"
+            )
+            return
+
+        if jev_verdict.get("suggested_tp_pct"):
+            try:
+                alert.tp_pct = float(jev_verdict["suggested_tp_pct"])
+            except Exception:
+                pass
+        if jev_verdict.get("suggested_sl_pct"):
+            try:
+                alert.sl_pct = float(jev_verdict["suggested_sl_pct"])
+            except Exception:
+                pass
+
+        alert.background_summary = (
+            f"{alert.background_summary} | Jev={jev_verdict.get('decision')} "
+            f"conf={jev_verdict.get('confidence')} TP={jev_verdict.get('suggested_tp_pct')} "
+            f"SL={jev_verdict.get('suggested_sl_pct')}"
+        )
+
+        alert_dict = {
+            "id": alert.id,
+            "symbol": alert.symbol,
+            "direction": alert.direction,
+            "entry_price": alert.entry_price,
+            "tp_price": alert.tp_price,
+            "tp_pct": alert.tp_pct,
+            "sl_price": alert.sl_price,
+            "sl_pct": alert.sl_pct,
+            "grade": alert.grade,
+            "matched_grades": alert.matched_grades,
+            "matched_timeframes": alert.matched_timeframes,
+            "confidence_score": alert.confidence_score,
+            "jeV_decision": jev_verdict.get("decision"),
+            "jeV_confidence": jev_verdict.get("confidence"),
+            "jeV_tp": jev_verdict.get("suggested_tp_pct"),
+            "jeV_sl": jev_verdict.get("suggested_sl_pct"),
+            "cycle": alert.cycle,
+            "timestamp": alert.timestamp,
+            "reason": alert.reason,
+        }
+
+        try:
+            SignalBus.publish(alert_dict)
+        except Exception as exc:
+            logger.debug(f"SignalBus publish failed for {symbol}: {exc}")
+
+        with self._lock:
+            self.stats["signals_emitted"] += 1
+            self.stats["jev_approved"] += 1
+
+        logger.info(
+            f"SIGNAL {symbol} {alert.direction} grade={alert.grade} "
+            f"TP={alert.tp_pct}% SL={alert.sl_pct}% Jev={jev_verdict.get('decision')}"
+        )
+
+    @staticmethod
+    def _extract_jev_state(alert: SmartSignalAlert, data: Dict[str, Any]) -> Dict[str, Any]:
+        micro = data.get("micro") or {}
+        return {
+            "regime_fit": data.get("regime_fit", "mean_reversion_ok"),
+            "tp_sl_feasibility": float(data.get("feasibility", alert.confidence_score / 100.0)),
+            "tail_risk_prob": float(data.get("tail_risk", 0.3)),
+            "atr_pct": float(micro.get("atr_pct", 0.0) or 0.0),
+            "purity_index": float(data.get("purity_index", alert.confidence_score)),
+        }
