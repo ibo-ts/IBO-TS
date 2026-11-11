@@ -174,7 +174,7 @@ class RefreshTokenRequest(BaseModel):
 
 @router.post("/refresh", response_model=AuthResponse)
 @rate_limit("auth_refresh", "30/minute")
-async def refresh_access_token(req: RefreshTokenRequest, db: AsyncSession = Depends(get_db)):
+async def refresh_access_token(req: RefreshTokenRequest, request: Request, db: AsyncSession = Depends(get_db)):
     """Mints a fresh access token from a valid, non-revoked refresh token."""
     payload = verify_refresh_token(req.refresh_token)
     if not payload:
