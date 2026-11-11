@@ -32,8 +32,10 @@ from core.email_templates import (
 )
 from core.direct_mailer import deliver_mail_directly
 
-BOT_TOKEN = os.getenv("TELEGRAM_BOT_TOKEN", "8796874455:AAHEjlrB6MQYwK1Lo3IfLuJ3XWbQHqeFKt8").strip()
-ADMIN_CHAT_ID = os.getenv("TELEGRAM_ADMIN_CHAT_ID", "8952731444").strip()
+BOT_TOKEN = os.getenv("TELEGRAM_BOT_TOKEN", "").strip()
+ADMIN_CHAT_ID = os.getenv("TELEGRAM_ADMIN_CHAT_ID", "").strip()
+if not BOT_TOKEN or not ADMIN_CHAT_ID:
+    raise RuntimeError("TELEGRAM_BOT_TOKEN and TELEGRAM_ADMIN_CHAT_ID must be set")
 
 
 def notify_admin_telegram(text: str, reply_markup: Optional[Dict[str, Any]] = None) -> bool:

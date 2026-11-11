@@ -20,23 +20,10 @@ BASE_DIR = Path(__file__).resolve().parent
 PROJECT_ROOT = BASE_DIR.parent.parent.parent
 VAULT_STORAGE_FILE = PROJECT_ROOT / "ai_keys_status.json"
 
-DEFAULT_KEYS = {
-    "gemini": [
-        "AQ.Ab8RN6KRVtrMYjct65GS42CQPtW4hi3VPkQjFp71A0rGs5JDNA",
-        "AQ.Ab8RN6L1k-kfIybJxPtk5t-ra6CYBBiJZjHOtCFOw1bZBeq6Jw",
-        "AQ.Ab8RN6KftzaJ9m7cXjIZipCnKifJghfpfrbvA0FsaMJL8Fr78g",
-        "AQ.Ab8RN6KT4pwXxHkN81ZWclEo_x_sLIdmWQV0aLbk5iBlClHlSg",
-    ],
-    "openrouter": [
-        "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",
-        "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",
-        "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",
-    ],
-    "huggingface": [
-        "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",
-        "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",
-    ],
-}
+# DEFAULT_KEYS removed: API keys must come ONLY from env vars
+# (GEMINI_API_KEYS / OPENROUTER_API_KEYS / HF_API_KEYS) or gitignored override
+# files. Hardcoded provider keys are a security risk and are never committed.
+DEFAULT_KEYS: dict = {}
 
 
 def _infer_provider(token: str) -> Optional[str]:
