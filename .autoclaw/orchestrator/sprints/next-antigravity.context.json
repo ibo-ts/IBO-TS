@@ -1,7 +1,7 @@
 {
   "schema": "autoclaw.contextPack.v1",
   "markdown_path": ".autoclaw/orchestrator/sprints/next-antigravity.context.md",
-  "generated_at": "2026-11-11T16:34:45.917Z",
+  "generated_at": "2026-11-11T16:40:16.592Z",
   "workspace_root_hash": "83f883edb3b9ee45",
   "scope": {
     "task": "Next available work for antigravity: Auto-dispatched by orchestrator-loop. Agent antigravity is idle.",
@@ -186,7 +186,7 @@
       "mode: balanced",
       "query-mode: balanced"
     ],
-    "generated_at": "2026-11-11T16:34:45.917Z",
+    "generated_at": "2026-11-11T16:40:16.592Z",
     "mode": "balanced",
     "spine_block_ids": [
       "ctx:c:/users/administrator/downloads/ibo-ts:project:root"
