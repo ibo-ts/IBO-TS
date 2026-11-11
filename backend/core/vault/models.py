@@ -240,6 +240,18 @@ class UserNotificationSettings(Base):
 
 
 class TelegramLoginSession(Base):
+    """Short-lived session for browser/app login via Telegram bot deep-link."""
+    __tablename__ = "telegram_login_sessions"
+
+    token = Column(String(64), primary_key=True)
+    status = Column(String(20), default="pending", index=True)  # pending | authenticated | expired
+    user_id = Column(String(64), ForeignKey("users.id", ondelete="CASCADE"), nullable=True)
+    jwt_token = Column(Text, nullable=True)
+    expires_at = Column(DateTime(timezone=True), nullable=False)
+    created_at = Column(DateTime(timezone=True), default=get_utc_now)
+
+
+class OutboundEmailLog(Base):
     """Permanent log of all outbound transactional automated emails (No inbox required)."""
     __tablename__ = "outbound_email_logs"
 
@@ -251,5 +263,21 @@ class TelegramLoginSession(Base):
     status = Column(String(50), default="sent", index=True, doc="sent | queued | failed")
     delivery_channel = Column(String(50), default="direct_brevo_api", doc="direct_brevo_api | smtp_relay | internal_queue")
     error_detail = Column(Text, nullable=True)
+    created_at = Column(DateTime(timezone=True), default=get_utc_now)
+
+
+class VectorDocument(Base):
+    """Metadata index for documents stored in ChromaDB vector database.
+
+    Keeps a SQLite reference to vectorized content (signals, patterns, AI context)
+    so relational queries can join with users/subscriptions while ChromaDB
+    handles semantic similarity search.
+    """
+    __tablename__ = "vector_documents"
+
+    id = Column(String(64), primary_key=True, index=True, doc="Unique document id (also ChromaDB id)")
+    collection_name = Column(String(100), nullable=False, index=True, doc="ChromaDB collection name")
+    content = Column(Text, nullable=False, doc="Original text content")
+    metadata_json = Column(Text, nullable=True, doc="JSON metadata (user_id, symbol, etc.)")
     created_at = Column(DateTime(timezone=True), default=get_utc_now)
 
