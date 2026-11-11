@@ -6,4 +6,12 @@
   "claimable": [],
   "in_flight": [],
   "awaiting_review": [],
-  "stuck"
+  "stuck": [],
+  "wip_gate": {
+    "gated": false,
+    "depth": 0,
+    "cap": 6,
+    "reviewer_count": 1,
+    "reason": "review queue 0/6"
+  }
+}
