@@ -53,6 +53,10 @@ DATA_DIR = Path(os.getenv("DATA_DIR", "").strip() or str(DEFAULT_DATA_DIR))
 DATA_DIR.mkdir(parents=True, exist_ok=True)
 STATE_PATH = Path(os.getenv("AUTOTRADE_STATE_FILE", "").strip() or str(DATA_DIR / "autotrade_state.json"))
 POLL_SECONDS = max(3, int(os.getenv("AUTOTRADE_POLL_SECONDS", "6")))
+KILL_SWITCH = os.getenv("AUTOTRADE_KILL_SWITCH", "0").lower() in ("1", "true", "yes")
+MAX_DAILY_LOSS_PCT = float(os.getenv("AUTOTRADE_MAX_DAILY_LOSS_PCT", "-5.0"))
+_daily_loss_date: str = ""
+_daily_loss_pct: float = 0.0
 
 _state_lock = asyncio.Lock()
 
@@ -94,6 +98,16 @@ def _signal_key(sig: Dict[str, Any]) -> str:
     tf = sig.get("timeframe", "")
     return f"{symbol}_{tf}_{ts}"
 
+
+def _register_daily_pnl(pnl_pct: float) -> None:
+    """Track realized PnL for the daily loss circuit breaker."""
+    global _daily_loss_date, _daily_loss_pct
+    today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    if today != _daily_loss_date:
+        _daily_loss_date = today
+        _daily_loss_pct = 0.0
+    _daily_loss_pct += float(pnl_pct or 0.0)
+    log(f"daily realized pnl updated: {_daily_loss_pct:.2f}%")
 
 def _read_recent_signals(limit: int = 20) -> List[Dict[str, Any]]:
     from core.central.signal_bus import SignalBus
@@ -325,6 +339,18 @@ async def _process_signal(
 
 
 async def _tick(state: Optional[Dict[str, Any]] = None, first_run: bool = False) -> None:
+    global _daily_loss_date, _daily_loss_pct
+    if KILL_SWITCH:
+        log("auto-trader kill switch active; halting new executions")
+        return
+    today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    if today != _daily_loss_date:
+        _daily_loss_date = today
+        _daily_loss_pct = 0.0
+    if MAX_DAILY_LOSS_PCT < 0 and _daily_loss_pct <= MAX_DAILY_LOSS_PCT:
+        log(f"daily loss limit reached ({_daily_loss_pct:.2f}% <= {MAX_DAILY_LOSS_PCT}%); halting new executions")
+        return
+
     signals = _read_recent_signals(limit=15)
     if not signals:
         return
