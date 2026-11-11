@@ -111,7 +111,7 @@ async def _issue_email_otp(db: AsyncSession, email: str, full_name: str = "") ->
 
 @router.post("/register", response_model=AuthResponse)
 @rate_limit("auth_register", "3/minute")
-async def register_manual_email(req: RegisterRequest, db: AsyncSession = Depends(get_db)):
+async def register_manual_email(req: RegisterRequest, request: Request, db: AsyncSession = Depends(get_db)):
     clean_email = req.email.lower().strip()
     if len(req.password) < 6:
         raise HTTPException(status_code=400, detail="رمز عبور باید حداقل 6 کاراکتر باشد.")
