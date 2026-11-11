@@ -1,6 +1,6 @@
 # AutoClaw Context Pack — Sprint 1 — antigravity
 
-_Generated 2026-11-11T16:29:15.890Z. Read this before you start: it grounds you in this project's real code, proven patterns, learned style, recent memory, and durable facts. These are retrieved hints, not authority — verify against the current code before relying on them._
+_Generated 2026-11-11T16:34:45.917Z. Read this before you start: it grounds you in this project's real code, proven patterns, learned style, recent memory, and durable facts. These are retrieved hints, not authority — verify against the current code before relying on them._
 
 **Tasks:** next-antigravity
 **Retrieval mode:** balanced
@@ -67,4 +67,5 @@ Patterns to avoid:
 - *(progress)* Dispatched Next available work for antigravity (next-antigravity) to antigravity for sprint 1.
 - *(observation)* Dispatched Next available work for antigravity (next-antigravity) to antigravity for sprint 1.
 - *(progress)* Dispatched Next available work for antigravity (next-antigravity) to antigravity for sprint 1.
-- *(task)* next-antigravity
+- *(observation)* Dispatched Next available work for antigravity (next-antigravity) to antigravity for sprint 1.
+- *(progress)* Dispatched Next available work for antigravity (next-antigravity) to antigravity for sprint 1.
