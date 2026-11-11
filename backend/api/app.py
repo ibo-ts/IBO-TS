@@ -29,7 +29,7 @@ from api.middleware.logging import setup_logging
 from api.routes import (
     exchanges_info, market, account, trade_spot, trade_futures,
     trade_otc, bot_connector, vault, central, websocket_stream,
-    auth_routes, trading_settings, subscription_routes,
+    auth_routes, auth_google, auth_telegram, trading_settings, subscription_routes,
     signals_routes, support_routes, admin_routes, push_routes,
     market_routes, telegram_routes, ai_explainer, admin_logs_routes,
     vector_routes,
@@ -184,7 +184,10 @@ from api.middleware.rate_limiter import setup_rate_limiter
 setup_rate_limiter(app)
 
 # Routers
+# Auth: main router + direct registration of split routers for audit/compatibility
 app.include_router(auth_routes.router)
+app.include_router(auth_google.router, prefix="/api/v1/auth")
+app.include_router(auth_telegram.router, prefix="/api/v1/auth")
 app.include_router(market_routes.router)
 app.include_router(trading_settings.router)
 app.include_router(subscription_routes.router)
