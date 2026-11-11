@@ -4,3 +4,8 @@
 {"at":"2026-11-11T16:18:45.488Z","tick":0,"phase":"dispatch","action":"work_dispatched","detail":{"taskId":"next-antigravity","vendor":"antigravity"}}
 {"at":"2026-11-11T16:18:45.964Z","tick":0,"phase":"work","action":"spine_ingest","detail":{"events":5,"backfill_complete":["consensus-resolved","comms-inbox","task-ledger","presence","comms-log","llm-cost-ledger","mcp-cost-ledger","workflow-traces"],"alarms":[],"budget_exhausted":false}}
 {"at":"2026-11-11T16:18:46.074Z","tick":0,"phase":"log","action":"tick_complete","detail":{"durationMs":2244,"workFound":1,"dispatched":1,"errors":0}}
+{"at":"2026-11-11T16:19:15.677Z","tick":1,"phase":"health","action":"tick_start"}
+{"at":"2026-11-11T16:19:18.066Z","tick":1,"phase":"inbox","action":"scan_complete","detail":{"healthy":2,"stalled":0,"dead":0}}
+{"at":"2026-11-11T16:19:18.465Z","tick":1,"phase":"error","action":"supervisor_acquire_failed","detail":{"error":"Error: EPERM: operation not permitted, rename 'c:\\Users\\Administrator\\Downloads\\IBO-TS\\.autoclaw\\orchestrator\\comms\\cluster-map.json.tmp-5152-5' -> 'c:\\Users\\Administrator\\Downloads\\IBO-TS\\.autoclaw\\orchestrator\\comms\\cluster-map.json'"}}
+{"at":"2026-11-11T16:19:18.487Z","tick":1,"phase":"log","action":"manager_standby","detail":{"supervisor":null}}
+{"at":"2026-11-11T16:19:18.506Z","tick":1,"phase":"log","action":"tick_complete","detail":{"durationMs":2819,"workFound":0,"dispatched":0,"errors":1}}
