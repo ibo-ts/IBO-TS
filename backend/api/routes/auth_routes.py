@@ -164,6 +164,44 @@ async def verify_email_otp(req: VerifyOtpRequest, db: AsyncSession = Depends(get
                         message="حساب کاربری تایید و فعال شد.")
 
 
+class RefreshTokenRequest(BaseModel):
+    refresh_token: str
+
+
+@router.post("/refresh", response_model=AuthResponse)
+@rate_limit("auth_refresh", "30/minute")
+async def refresh_access_token(req: RefreshTokenRequest, db: AsyncSession = Depends(get_db)):
+    """Mints a fresh access token from a valid, non-revoked refresh token."""
+    payload = verify_refresh_token(req.refresh_token)
+    if not payload:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="توکن تازه‌سازی نامعتبر یا منقضی شده است.",
+        )
+    user_id = payload.get("sub")
+    result = await db.execute(select(User).where(User.id == user_id))
+    user = result.scalar_one_or_none()
+    if not user or not user.is_active:
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED,
+                            detail="حساب کاربری یافت نشد یا غیر<f激活> است.")
+    new_token = create_access_token(user.id, user.email, role=user.role or "user")
+    return AuthResponse(status="success", token=new_token,
+                        user={"id": user.id, "email": user.email, "full_name": user.full_name,
+                              "role": user.role},
+                        message="توکن دسترسی تازه‌سازی شد.")
+
+
+@router.post("/revoke", response_model=AuthResponse)
+@rate_limit("auth_revoke", "10/minute")
+async def revoke_token(req: RefreshTokenRequest):
+    """Revokes a refresh token so it can no longer mint access tokens."""
+    revoked = revoke_refresh_token(req.refresh_token)
+    return AuthResponse(
+        status="success" if revoked else "error",
+        message="توکن تازه‌سازی لغو شد." if revoked else "توکن قابل ل_go شدن نبود.",
+    )
+
+
 @router.post("/resend-otp", response_model=AuthResponse)
 async def resend_email_otp(req: ResendOtpRequest, db: AsyncSession = Depends(get_db)):
     clean_email = req.email.lower().strip()
