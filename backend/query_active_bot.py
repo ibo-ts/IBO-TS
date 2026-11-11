@@ -50,14 +50,29 @@ async def main():
         )
         settings_bot_rows = res.all()
 
-    # Merge unique emails
+    # Merge unique emails (normalize both tuples to same length: email, pwd_hash,
+    # plan_title, pay_status, has_bot_addon, bot_enabled, expires_at)
     seen = set()
     results = []
-    for row in sub_bot_rows + settings_bot_rows:
-        email = row[0]
-        if email not in seen:
-            seen.add(email)
-            results.append(row)
+    for row in sub_bot_rows:
+        # sub_bot_rows: email, pwd_hash, plan_title, pay_status, has_bot_addon, expires_at
+        email, pwd_hash, plan_title, pay_status, has_bot_addon, expires_at = row
+        results.append((email, pwd_hash, plan_title, pay_status, has_bot_addon,
+                        False, expires_at))
+    for row in settings_bot_rows:
+        # settings_bot_rows: email, pwd_hash, plan_title, pay_status, has_bot_addon, bot_enabled, expires_at
+        email, pwd_hash, plan_title, pay_status, has_bot_addon, bot_enabled, expires_at = row
+        results.append((email, pwd_hash, plan_title, pay_status, has_bot_addon,
+                        bot_enabled, expires_at))
+
+    # Deduplicate by email (keep first occurrence)
+    seen = set()
+    unique_results = []
+    for r in results:
+        if r[0] not in seen:
+            seen.add(r[0])
+            unique_results.append(r)
+    results = unique_results
 
     print("=" * 75)
     print("Karbar-ha-ye: ESHERAK-E FAAL + BOT AUTO TRADER-E FAAL")
