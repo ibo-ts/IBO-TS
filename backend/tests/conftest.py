@@ -88,3 +88,10 @@ def auth_headers() -> dict:
     return {
         "Authorization": f"Bearer {create_access_token(user_id=TEST_USER_ID, email=TEST_EMAIL)}"
     }
+
+
+@pytest.fixture(scope="session")
+def admin_auth_headers() -> dict:
+    return {
+        "Authorization": f"Bearer {create_access_token(user_id=TEST_ADMIN_ID, email=TEST_ADMIN_EMAIL, role='admin')}"
+    }
