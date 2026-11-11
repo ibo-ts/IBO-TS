@@ -4,13 +4,16 @@ After=network.target
 
 [Service]
 Type=simple
-User=root
+User=ibots
+Group=ibots
 WorkingDirectory=/var/www/ibo-ts/backend
 EnvironmentFile=/var/www/ibo-ts/backend/.env
 ExecStart=/var/www/ibo-ts/.venv/bin/python main.py
 Restart=always
 RestartSec=3
+RestartPrecedenceStop=SIGTERM
+TimeoutStopSec=30
+KillMode=mixed
 
 [Install]
 WantedBy=multi-user.target
-
