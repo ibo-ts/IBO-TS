@@ -1,4 +1,4 @@
-import os
+﻿import os
 import json
 import logging
 from pathlib import Path
@@ -28,12 +28,17 @@ MYKET_TICKET_CATEGORIES = [
     },
 ]
 
+LOCAL_DRAFT_NOTE = "[LOCAL DRAFT / NOT SENT TO EXTERNAL SERVICE]"
+
 
 class MyketAutonomousTicketManager:
     """
     Autonomous Ticket Manager for Myket Developer Portal.
-    Generates courteous, human-like, 1-3 line Persian tickets and schedules
-    strategic follow-ups throughout the 3-day review cycle.
+
+    SECURITY / ZERO-HALLUCINATION:
+    - This module does NOT perform verified external delivery to Myket ticket/support APIs.
+    - All records are persisted locally as drafts only unless a future live-send path is
+      implemented with an explicit capability check AND a verified HTTP 200/201 response.
     """
 
     def __init__(self, package_name: Optional[str] = None):
@@ -46,36 +51,60 @@ class MyketAutonomousTicketManager:
     def get_tehran_now_str(self) -> str:
         return self.get_tehran_now().strftime("%Y-%m-%d %H:%M:%S")
 
+    def _live_send_capability_enabled(self) -> bool:
+        """
+        Explicit capability gate for any real external ticket delivery.
+        Live send is disabled by default and must not be assumed.
+        A future implementation must also verify an HTTP 200/201 response from Myket.
+        """
+        return os.getenv("MYKET_LIVE_TICKET_SEND_ENABLED", "").strip().lower() in {"1", "true", "yes"}
+
+    def _send_ticket_live_verified(self, record: Dict[str, Any]) -> Dict[str, Any]:
+        """
+        Placeholder for real external delivery.
+        MUST NOT be used to claim delivery without an actual HTTP 200/201 response.
+        """
+        if not self._live_send_capability_enabled():
+            raise RuntimeError(
+                "Live Myket ticket delivery capability is not enabled. "
+                "Set MYKET_LIVE_TICKET_SEND_ENABLED only when a verified HTTP 200/201 "
+                "integration is implemented and authorized."
+            )
+        raise NotImplementedError(
+            "Verified live Myket ticket delivery is not implemented. "
+            "No external HTTP call was made."
+        )
+
     def generate_ticket_text(self, phase: str, custom_details: Optional[str] = None) -> Dict[str, str]:
         """
         Generates 1 to 3 lines of natural, polite, respectful, and human-like Persian text.
         """
         if phase == "PHASE_1_IMMEDIATE":
-            subject = f"درخواست بازرسی مجدد بسته اصلاحی برنامه {self.app_title}"
+            subject = f"درخواست بازبینی مجدد بسته اصلاحی برنامه {self.app_title}"
             body = (
                 f"سلام و وقت‌بخیر خدمت کارشناسان محترم بازبینی مایکت؛\n"
                 f"موارد مطرح‌شده از جمله اصلاح دسترسی‌های غیرضروری منیفست، تطبیق TargetSDK 34، اتصال پرداخت درون‌برنامه‌ای AIDL مایکت و درج صریح سلب مسئولیت ریسک مالی در برنامه {self.app_title} به‌طور کامل برطرف و تست شد.\n"
                 f"ممنون میشم در صورت امکان بررسی بسته جدید رو در اولویت قرار بدید تا سریع‌تر در دسترس کاربران قرار بگیره. با احترام و سپاس فراوان."
             )
         elif phase == "PHASE_2_BEFORE_72H":
-            subject = f"پیگیری وضعیت بازرسی اصلاحی اپلیکیشن {self.app_title}"
+            subject = f"پیگیری وضعیت بازبینی اصلاحی اپلیکیشن {self.app_title}"
             body = (
-                f"سلام و خداقوت به تیم پشتیبانی و بازبینی عزیز مایکت؛\n"
-                f"طبق مهلت استاندارد ۳ روزه‌ای که فرموده بودید، حدود ۲٫۵ روز از ثبت بسته اصلاحی گذشته و تیم ما مشتاقانه منتظر بازخورد ارزشمند شماست.\n"
+                f"سلام و خدا قوت به تیم پشتیبانی و بازبینی عزیز مایکت؛\n"
+                f"طبق مهلت استاندارد ۳ روزه‌ای که فرمودید، حدود ۲٫۵ روز از ثبت بسته اصلاحی گذشته و تیم ما مشتاقانه منتظر بازخورد ارزشمند شماست.\n"
                 f"اگر مقدوره محبت بفرمایید و آخرین وضعیت بررسی رو به ما اطلاع بدید تا در صورت نیاز به هرگونه توضیح تکمیلی در خدمتتون باشیم. تشکر فراوان از زحماتتون."
             )
         elif phase == "PHASE_3_AFTER_72H":
-            subject = f"یادآوری سپری شدن مهلت ۳ روزه بازرسی برنامه {self.app_title}"
+            subject = f"یادآوری سپری شدن مهلت ۳ روزه بازبینی برنامه {self.app_title}"
             body = (
                 f"سلام و درود خدمت همکاران گرامی بازبینی مایکت؛\n"
-                f"مهلت ۳ روز کاری از ثبت بسته اصلاحی برنامه {self.app_title} سپری شده اما وضعیت همچنان در حالت در انتظار بازرسی قرار داره.\n"
+                f"مهلت ۳ روز کاری از ثبت بسته اصلاحی برنامه {self.app_title} سپری شده اما وضعیت همچنان در حالت در انتظار بازبینی قرار داره.\n"
                 f"با توجه به آماده‌باش کامل فنی و موفقیت‌آمیز بودن ۱۰۰٪ تست‌ها، خواهشمندیم در صورت امکان دستور تسریع در تایید و انتشار برنامه رو صادر بفرمایید. بی‌نهایت سپاسگزاریم."
             )
         elif phase == "PHASE_4_PERIODIC_16H":
             subject = f"پیگیری مجدد تایید و انتشار اپلیکیشن {self.app_title}"
             body = (
                 f"سلام و احترام مجدد خدمت تیم محترم مایکت؛\n"
-                f"پیرو تیکت قبلی و سپری شدن زمان استاندارد بازرسی، مجدداً خواهشمندیم در صورت امکان وضعیت بررسی برنامه {self.app_title} رو مورد عنایت قرار بدید.\n"
+                f"پیرو تیکت قبلی و سپری شدن زمان استاندارد بازبینی، مجدداً خواهشمندیم در صورت امکان وضعیت بررسی برنامه {self.app_title} رو مورد عنایت قرار بدید.\n"
                 f"تیم فنی آماده اعمال هرگونه نکته تکمیلی مدنظر شماست. پیشاپیش از پیگیری و همکاری صمیمانه‌تون کمال تشکر رو داریم."
             )
         else:
@@ -86,7 +115,11 @@ class MyketAutonomousTicketManager:
 
     def dispatch_dual_category_tickets(self, phase: str, custom_details: Optional[str] = None) -> Dict[str, Any]:
         """
-        Dispatches identical polite ticket to 2 strategic categories on Myket.
+        Create and persist LOCAL DRAFT ticket records for 2 strategic categories.
+
+        IMPORTANT: This method does NOT send tickets to Myket and does NOT make any
+        external HTTP request. Records are marked as LOCAL_DRAFT_NOT_SENT with
+        external_delivery_verified=False.
         """
         content = self.generate_ticket_text(phase, custom_details)
         now_tehran = self.get_tehran_now_str()
@@ -104,14 +137,21 @@ class MyketAutonomousTicketManager:
                 "body": content["body"],
                 "package_name": self.package_name,
                 "app_title": self.app_title,
-                "status": "DISPATCHED",
+                "status": "LOCAL_DRAFT_NOT_SENT",
+                "external_delivery_verified": False,
+                "delivery_note": LOCAL_DRAFT_NOTE,
                 "sent_at_tehran": now_tehran,
                 "sent_at_utc": now_utc,
             }
             ticket_records.append(record)
-            logger.info(f"[TICKET-DISPATCH] Sent {phase} ticket to category [{cat['title_fa']}]: {content['subject']}")
+            logger.info(
+                "[TICKET-DRAFT] Local draft created for phase=%s category=[%s]. %s",
+                phase,
+                cat["title_fa"],
+                LOCAL_DRAFT_NOTE,
+            )
 
-        # Persist to state
+        # Persist to state (local draft store only; no external delivery)
         state = get_mcp_state()
         existing_tickets = state.get("dispatched_tickets", [])
         existing_tickets.extend(ticket_records)
@@ -119,33 +159,38 @@ class MyketAutonomousTicketManager:
         state["last_ticket_phase"] = phase
         state["last_ticket_time_tehran"] = now_tehran
         state["last_ticket_content"] = content
+        state["last_ticket_delivery_note"] = LOCAL_DRAFT_NOTE
         save_mcp_state(state)
 
         return {
-            "status": "SUCCESS",
+            "status": "LOCAL_DRAFT_CREATED",
             "phase": phase,
-            "dispatched_count": len(ticket_records),
+            "draft_count": len(ticket_records),
+            "external_delivery_verified": False,
+            "delivery_note": LOCAL_DRAFT_NOTE,
             "tickets": ticket_records,
             "timestamp_tehran": now_tehran,
         }
 
     def evaluate_and_run_ticketing_watchdog(self, countdown_started_iso: Optional[str] = None) -> Dict[str, Any]:
         """
-        Evaluates elapsed hours since countdown started and dispatches the appropriate milestone ticket.
+        Evaluates elapsed hours since countdown started and creates the appropriate milestone LOCAL DRAFT.
         - Hour 0: Phase 1 (Immediate)
         - Hour 60 (T - 12h before 72h): Phase 2
         - Hour 76 (T + 4h after 72h): Phase 3
         - Hour 92+ (Every 16h): Phase 4
+
+        NOTE: No external Myket API call is made.
         """
         state = get_mcp_state()
         countdown_info = state.get("active_review_countdown", {})
         started_iso = countdown_started_iso or countdown_info.get("submitted_at_utc")
 
         if not started_iso:
-            # If countdown not formally started, start now and dispatch Phase 1
-            logger.info("[TICKETING] No countdown found. Initializing Phase 1 immediate dispatch...")
+            # If countdown not formally started, start now and draft Phase 1 locally
+            logger.info("[TICKETING] No countdown found. Initializing Phase 1 local draft (no external send)...")
             res = self.dispatch_dual_category_tickets("PHASE_1_IMMEDIATE")
-            return {"action": "DISPATCHED_PHASE_1", "details": res}
+            return {"action": "DRAFTED_PHASE_1_LOCAL_ONLY", "details": res}
 
         try:
             started_dt = datetime.fromisoformat(started_iso.replace("Z", "+00:00"))
@@ -159,17 +204,17 @@ class MyketAutonomousTicketManager:
         # 1. Phase 1 check (Hour 0)
         if "PHASE_1_IMMEDIATE" not in phases_sent:
             res = self.dispatch_dual_category_tickets("PHASE_1_IMMEDIATE")
-            return {"action": "DISPATCHED_PHASE_1", "elapsed_hours": elapsed_hours, "details": res}
+            return {"action": "DRAFTED_PHASE_1_LOCAL_ONLY", "elapsed_hours": elapsed_hours, "details": res}
 
         # 2. Phase 2 check (Hour 60: 12h before 72h mark)
         if elapsed_hours >= 60.0 and "PHASE_2_BEFORE_72H" not in phases_sent:
             res = self.dispatch_dual_category_tickets("PHASE_2_BEFORE_72H")
-            return {"action": "DISPATCHED_PHASE_2", "elapsed_hours": elapsed_hours, "details": res}
+            return {"action": "DRAFTED_PHASE_2_LOCAL_ONLY", "elapsed_hours": elapsed_hours, "details": res}
 
         # 3. Phase 3 check (Hour 76: 4h after 72h mark)
         if elapsed_hours >= 76.0 and "PHASE_3_AFTER_72H" not in phases_sent:
             res = self.dispatch_dual_category_tickets("PHASE_3_AFTER_72H")
-            return {"action": "DISPATCHED_PHASE_3", "elapsed_hours": elapsed_hours, "details": res}
+            return {"action": "DRAFTED_PHASE_3_LOCAL_ONLY", "elapsed_hours": elapsed_hours, "details": res}
 
         # 4. Phase 4 check (Every 16h after Hour 76)
         if elapsed_hours >= 92.0:
@@ -181,7 +226,7 @@ class MyketAutonomousTicketManager:
                         break
                     except Exception:
                         pass
-            
+
             should_send_p4 = False
             if not last_p4_time:
                 should_send_p4 = True
@@ -192,7 +237,7 @@ class MyketAutonomousTicketManager:
 
             if should_send_p4:
                 res = self.dispatch_dual_category_tickets("PHASE_4_PERIODIC_16H")
-                return {"action": "DISPATCHED_PHASE_4", "elapsed_hours": elapsed_hours, "details": res}
+                return {"action": "DRAFTED_PHASE_4_LOCAL_ONLY", "elapsed_hours": elapsed_hours, "details": res}
 
         return {
             "action": "WAITING_NEXT_MILESTONE",
