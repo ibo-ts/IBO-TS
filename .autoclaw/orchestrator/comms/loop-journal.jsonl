@@ -196,3 +196,6 @@
 {"at":"2026-11-11T16:46:16.569Z","tick":55,"phase":"inbox","action":"scan_complete","detail":{"healthy":1,"stalled":0,"dead":1}}
 {"at":"2026-11-11T16:46:16.585Z","tick":55,"phase":"inbox","action":"next_dispatch_gc","detail":{"removed":1}}
 {"at":"2026-11-11T16:46:16.673Z","tick":55,"phase":"log","action":"tick_complete","detail":{"durationMs":106,"workFound":0,"dispatched":0,"errors":0}}
+{"at":"2026-11-11T16:46:46.564Z","tick":56,"phase":"health","action":"tick_start"}
+{"at":"2026-11-11T16:46:46.570Z","tick":56,"phase":"inbox","action":"scan_complete","detail":{"healthy":1,"stalled":0,"dead":1}}
+{"at":"2026-11-11T16:46:46.707Z","tick":56,"phase":"log","action":"tick_complete","detail":{"durationMs":138,"workFound":0,"dispatched":0,"errors":0}}
