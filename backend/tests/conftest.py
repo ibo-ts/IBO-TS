@@ -19,6 +19,8 @@ from core.vault.models import Subscription, User, get_utc_now
 
 TEST_USER_ID = "usr_test_ci_001"
 TEST_EMAIL = "ci@ibo-ts.test"
+TEST_ADMIN_ID = "usr_admin_ci"
+TEST_ADMIN_EMAIL = "admin@ibo-ts.test"
 
 
 async def _seed() -> None:
@@ -32,6 +34,21 @@ async def _seed() -> None:
                     email=TEST_EMAIL,
                     auth_provider="email_manual",
                     full_name="CI Test User",
+                    is_active=True,
+                )
+            )
+            await session.commit()
+
+        # Admin user for admin-only endpoints (admin logs, admin routes)
+        admin = await session.get(User, TEST_ADMIN_ID)
+        if not admin:
+            session.add(
+                User(
+                    id=TEST_ADMIN_ID,
+                    email=TEST_ADMIN_EMAIL,
+                    auth_provider="email_manual",
+                    full_name="CI Admin",
+                    role="admin",
                     is_active=True,
                 )
             )
