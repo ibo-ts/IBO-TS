@@ -8,6 +8,7 @@ then is published to SignalBus and persisted to journal.
 from __future__ import annotations
 
 import os
+import sys
 import time
 import threading
 import logging
