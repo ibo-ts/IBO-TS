@@ -86,7 +86,7 @@ async def get_current_user(
     user = result.scalar_one_or_none()
     if not user or not user.is_active:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED,
-                            detail="accounts کاربری یافت نشد یا غیر_EOL است.")
+                            detail="User not found or inactive.")
     return user
 
 
