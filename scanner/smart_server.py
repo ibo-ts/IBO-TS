@@ -101,6 +101,40 @@ analyzer_engine = SmartAnalyzerEngine()
 client = BitunixClient(request_delay=0.0, timeout=6, max_workers=ACTIVE_THREADS)
 _ticker_watchdog_pool = ThreadPoolExecutor(max_workers=max(8, ACTIVE_THREADS), thread_name_prefix="ticker_eval")
 
+# Continuous non-stop scanner wheel (all TFs x all grades x Jev -> SignalBus)
+from engine.continuous_scanner import ContinuousScannerWheel  # noqa: E402
+
+def _scanner_market_data_provider(symbol: str) -> Optional[Dict[str, Any]]:
+    """Market data feed for the continuous wheel.
+    Returns {'price': float, 'chg_24h': float, 'candles': {tf: [Candle,...]}}.
+    """
+    if symbol == "__SYMBOLS__":
+        return {"symbols": [
+            "BTC/USDT","ETH/USDT","BNB/USDT","SOL/USDT","XRP/USDT",
+            "ADA/USDT","DOGE/USDT","AVAX/USDT","DOT/USDT","MATIC/USDT",
+            "LTC/USDT","TRX/USDT","ETC/USDT","LINK/USDT","ATOM/USDT",
+        ]}
+    try:
+        tf_list = ["1m","3m","5m","15m","30m","1h","2h","4h","6h","8h","12h","1d"]
+        candles_map: Dict[str, List[Any]] = {}
+        for tf in tf_list:
+            try:
+                kl = client.get_klines(symbol, tf, limit=50)
+                candles_map[tf] = kl or []
+            except Exception:
+                candles_map[tf] = []
+        base_candles = candles_map.get("1m") or candles_map.get("5m") or []
+        price = float(base_candles[-1].close) if base_candles else 0.0
+        chg = 0.0
+        if len(base_candles) > 1 and float(base_candles[0].close) > 0:
+            chg = ((price - float(base_candles[0].close)) / float(base_candles[0].close)) * 100.0
+        return {"price": price, "chg_24h": chg, "candles": candles_map}
+    except Exception:
+        return None
+
+# Global continuous wheel instance
+continuous_wheel: Optional[ContinuousScannerWheel] = None
+
 # ─── Launch emission phases (settled product spec) ───────────────────────
 # Phase 1 = first 15 minutes after the FIRST start of the engine:
 #   strictness 15, gate = ANY 💎 DIAMOND (incl. single-TF), SL ×2, TP auto
