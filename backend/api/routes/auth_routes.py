@@ -197,7 +197,7 @@ async def refresh_access_token(req: RefreshTokenRequest, request: Request, db: A
 
 @router.post("/revoke", response_model=AuthResponse)
 @rate_limit("auth_revoke", "10/minute")
-async def revoke_token(req: RefreshTokenRequest):
+async def revoke_token(req: RefreshTokenRequest, request: Request):
     """Revokes a refresh token so it can no longer mint access tokens."""
     revoked = revoke_refresh_token(req.refresh_token)
     return AuthResponse(
