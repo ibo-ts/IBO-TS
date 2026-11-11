@@ -209,10 +209,23 @@ class JevSignalVetter:
             approve = True
             tp_scale = 1.0
 
+        atr_pct = float(state.get("atr_pct", 0.0) or 0.0)
+        purity = float(state.get("purity_index", 0.0) or 0.0)
+        base_tp = max(0.8, min(4.0, atr_pct * 2.2)) if atr_pct > 0 else 1.5
+        base_sl = max(0.4, min(2.0, atr_pct * 1.1)) if atr_pct > 0 else 0.8
+        if decision == "REJECT":
+            sug_tp, sug_sl, conf = 0.0, 0.0, 0.0
+        elif decision == "TIGHTEN_TP":
+            sug_tp, sug_sl, conf = round(base_tp * 0.85, 2), round(base_sl * 1.05, 2), round(min(0.75, purity / 100.0), 2)
+        else:
+            sug_tp, sug_sl, conf = round(base_tp * tp_scale, 2), round(base_sl, 2), round(min(0.90, purity / 100.0 + 0.1), 2)
         verdict = {
             "decision": decision,
             "approve": approve,
             "tp_scale": tp_scale,
+            "suggested_tp_pct": sug_tp,
+            "suggested_sl_pct": sug_sl,
+            "confidence": conf,
             "provider": str(res.get("provider", "openrouter_jev")),
             "model": str(res.get("model", "typesafe/jev-1.14")),
             "is_live_ai": bool(res.get("is_live_ai", True)),
