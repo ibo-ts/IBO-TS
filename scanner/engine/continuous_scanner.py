@@ -281,6 +281,95 @@ class ContinuousScannerWheel:
         except Exception:
             pass
 
+    def _wheel_loop(self, market_data_provider: Callable[[str], Optional[Dict[str, Any]]]) -> None:
+        """Main continuous scanning loop.
+
+        Cycles through all discovered symbols from all exchanges,
+        respects the multi-exchange rate limiter, runs SmartAnalyzerEngine
+        across all timeframes, vets through Jev, and emits approved signals.
+        """
+        logger.info("ContinuousScannerWheel _wheel_loop started")
+        while self._running:
+            cycle_start = time.time()
+            self.stats["cycles"] += 1
+            total_symbols = 0
+            for exchange, symbols in self.discovered_symbols.items():
+                total_symbols += len(symbols)
+                # Rate limit per exchange: 3% of free-tier quota
+                # The rate_limiter will sleep if needed to stay within limits
+                for symbol in symbols:
+                    if not self._running:
+                        break
+                    # Acquire rate limit token (will block if needed)
+                    self.rate_limiter.acquire(exchange)
+                    try:
+                        # Get market data via the provided market_data_provider
+                        md = market_data_provider(symbol)
+                        if md is None:
+                            # No data available for this symbol right now
+                            continue
+                        # Run SmartAnalyzerEngine across all timeframes
+                        for tf in FULL_TIMEFRAMES:
+                            if not self._running:
+                                break
+                            try:
+                                analysis = self.analyzer.evaluate_symbol(
+                                    symbol=symbol,
+                                    current_price=md.get("price"),
+                                    pct_change_24h=md.get("chg_24h", 0.0),
+                                    tf_candles=md.get("candles", []),
+                                    current_cycle=self.stats["cycles"],
+                                )
+                                # Pass through Jev vetting
+                                jev_verdict = self.jev.vet(analysis)
+                                if jev_verdict.get("approve", False):
+                                    # Build signal alert
+                                    alert = SmartSignalAlert(
+                                        symbol=symbol,
+                                        direction=analysis.get("direction", "BUY"),
+                                        grade=analysis.get("grade", "BALANCED"),
+                                        tp_pct=analysis.get("tp_pct", 0.0),
+                                        sl_pct=analysis.get("sl_pct", 0.0),
+                                        confidence_score=analysis.get("confidence_score", 0.0),
+                                        matched_timeframes=analysis.get("matched_timeframes", []),
+                                        jeV_decision=jev_verdict.get("decision"),
+                                        jeV_confidence=jev_verdict.get("confidence"),
+                                        jeV_tp=jev_verdict.get("suggested_tp_pct"),
+                                        jeV_sl=jev_verdict.get("suggested_sl_pct"),
+                                        cycle=self.stats["cycles"],
+                                        timestamp=time.time(),
+                                        reason=jev_verdict.get("reason", ""),
+                                    )
+                                    # Publish the signal (non-blocking)
+                                    try:
+                                        self._publish_signal_sync(alert.__dict__)
+                                    except Exception as e:
+                                        logger.debug(f"SignalBus publish failed for {symbol}: {e}")
+                                    # Update stats within lock
+                                    with self._lock:
+                                        self.stats["signals_emitted"] += 1
+                                        self.stats["jev_approved"] += 1
+                                    # Small sleep to avoid hammering in rapid succession
+                                    time.sleep(0.05)
+                            except Exception as e:
+                                logger.debug(f"Analysis error for {symbol}/{tf}: {e}")
+                    except Exception as e:
+                        logger.warning(f"Rate limit or data error for {symbol} on {exchange}: {e}")
+                    # Brief pause between symbols to avoid tight loop
+                    time.sleep(0.01)
+            # After scanning all symbols once, update symbols_scanned
+            with self._lock:
+                self.stats["symbols_scanned"] = total_symbols
+            # Log cycle time
+            cycle_duration = time.time() - cycle_start
+            if cycle_duration > 5.0:
+                logger.warning(f"Wheel cycle took {cycle_duration:.1f}s (>{self.cycle_interval}s interval)")
+            # Sleep to respect the cycle interval (minimum 0.2s)
+            elapsed = time.time() - cycle_start
+            if self.cycle_interval > elapsed:
+                time.sleep(max(0.1, self.cycle_interval - elapsed))
+        logger.info("ContinuousScannerWheel _wheel_loop stopped")
+
     @staticmethod
     def _extract_jev_state(alert: SmartSignalAlert, data: Dict[str, Any]) -> Dict[str, Any]:
         micro = data.get("micro") or {}
