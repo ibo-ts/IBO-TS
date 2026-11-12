@@ -244,6 +244,46 @@ class LLMProviderPool:
                 continue
         return None
 
+    def call_deepai(self, model: str, prompt: str, system_instruction: str = "") -> Optional[str]:
+        """Call DeepAI API with automatic key rotation."""
+        for _ in range(len(DEEPAI_KEYS)):
+            key = random.choice(DEEPAI_KEYS)
+            url = "https://api.deepai.org/api/text-generator"
+
+            payload = {
+                "text": prompt,
+                "model": model,
+                "temperature": 0.7,
+                "max_tokens": 800
+            }
+            if system_instruction:
+                payload["system_prompt"] = system_instruction
+
+            req = urllib.request.Request(
+                url,
+                data=json.dumps(payload).encode("utf-8"),
+                headers={
+                    "api-key": key,
+                    "Content-Type": "application/json"
+                }
+            )
+            try:
+                with urllib.request.urlopen(req, timeout=25) as resp:
+                    res = json.loads(resp.read().decode("utf-8"))
+                    content = res.get("output", "")
+                    if content:
+                        self.last_used_model = model
+                        self.last_used_provider = "DeepAI"
+                        self.success_count += 1
+                        return content.strip()
+            except urllib.error.HTTPError:
+                self.failover_count += 1
+                continue
+            except Exception:
+                self.failover_count += 1
+                continue
+        return None
+
     def execute_for_agent(self, agent_id: str, prompt: str, context: str = "") -> Dict[str, Any]:
         """
         Dispatches request to the optimal model based on agent specialization,
