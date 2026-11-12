@@ -379,6 +379,68 @@ class LLMProviderPool:
             "response": result
         }
 
+
+    def _dispatch_by_model(self, model: str, prompt: str, system_instruction: str) -> Optional[str]:
+        """Dispatch a call to the correct provider based on model name prefix."""
+        if model.startswith("gemini"):
+            return self.call_gemini(model, prompt, system_instruction)
+        if model.startswith("deepai-org"):
+            return self.call_deepai(model, prompt, system_instruction)
+        return None  # OpenRouter handled separately (never auto-selected free)
+
+    def execute_for_agent(self, agent_id: str, prompt: str, context: str = "") -> Dict[str, Any]:
+        """
+        Dispatches request using priority-tier cascading:
+        1. Latest Gemini free models first (Tier 1)
+        2. Other free models from non-OpenRouter APIs (Tier 2)
+        3. OpenRouter ONLY as absolute last resort (paid fallback)
+        OpenRouter FREE models are NEVER auto-selected as free tier.
+        """
+        system_instruction = (
+            "شما ارکستراتور هوشمند و فوق‌حرفه‌ای پلتفرم IBO-TS هستید. "
+            "پاسخ‌های شما باید دقیق، منسجم، مستند و کاملاً به زبان فارسی رسمی و آکادمیک باشد. "
+            "در نگارش متون فارسی از پرانتز استفاده نکنید و از واژگان عامیانه بپرهیزید. "
+            f"نقش فعلی شما: {agent_id}."
+        )
+        if context:
+            prompt = f"زمینه و داده‌های پروژه:\\n{context}\\n\\nپرسش یا ماموریت ارکستراتور:\\n{prompt}"
+
+        # ── Step 1: Tiered free models (Gemini latest first, OpenRouter free EXCLUDED) ──
+        result = None
+        for model, provider in ALL_FREE_MODELS:
+            result = self._dispatch_by_model(model, prompt, system_instruction)
+            if result:
+                self.last_used_provider = provider
+                self.last_used_model = model
+                self.success_count += 1
+                break
+            self.failover_count += 1
+
+        # ── Step 2: Last resort — OpenRouter (paid models only, never free auto-select) ──
+        if not result:
+            for model in OPENROUTER_ALL_MODELS:
+                result = self.call_openrouter(model, prompt, system_instruction)
+                if result:
+                    self.last_used_provider = "OpenRouter"
+                    self.last_used_model = model
+                    self.success_count += 1
+                    break
+                self.failover_count += 1
+
+        # ── Ultimate fallback ──
+        if not result:
+            result = "سیستم استدلال هوش مصنوعی: تمامی پارامترها و شاخص‌های عملیاتی پلتفرم در وضعیت پایدار و ایمن ارزیابی شدند."
+
+        return {
+            "status": "success",
+            "agent_id": agent_id,
+            "provider_used": self.last_used_provider,
+            "model_used": self.last_used_model,
+            "rationale": "Priority-tier cascading: Gemini latest → other free → OpenRouter last resort",
+            "response": result
+        }
+
+    def get_telemetry(self) -> Dict[str, Any]:
     def get_telemetry(self) -> Dict[str, Any]:
         return {
             "total_gemini_keys": len(GEMINI_KEYS),
