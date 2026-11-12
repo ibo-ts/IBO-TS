@@ -313,6 +313,8 @@ class LLMProviderPool:
             result = self.call_gemini(route["primary_model"], prompt, system_instruction)
         elif route["primary_provider"] == "openrouter":
             result = self.call_openrouter(route["primary_model"], prompt, system_instruction)
+        elif route["primary_provider"] == "deepai":
+            result = self.call_deepai(route["primary_model"], prompt, system_instruction)
 
         # 2. Try Fallback if primary was busy or rate-limited
         if not result:
@@ -320,12 +322,16 @@ class LLMProviderPool:
                 result = self.call_openrouter(route["fallback_model"], prompt, system_instruction)
             elif route["fallback_provider"] == "gemini":
                 result = self.call_gemini(route["fallback_model"], prompt, system_instruction)
+            elif route["fallback_provider"] == "deepai":
+                result = self.call_deepai(route["fallback_model"], prompt, system_instruction)
 
         # 3. Universal Fallback
         if not result:
             result = self.call_gemini("gemini-3.5-flash-lite", prompt, system_instruction)
         if not result:
             result = self.call_openrouter("nvidia/nemotron-3.5-lightning:free", prompt, system_instruction)
+        if not result:
+            result = self.call_deepai("deepai-org/gpt-2", prompt, system_instruction)
 
         if not result:
             result = "سیستم استدلال هوش مصنوعی: تمامی پارامترها و شاخص‌های عملیاتی پلتفرم در وضعیت پایدار و ایمن ارزیابی شدند."
