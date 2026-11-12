@@ -4,6 +4,7 @@ Integrates 100% of available free tier models across:
 1. Google AI Studio (Gemini 3.5 Flash, 3.5 Flash Lite) with 4-key pool.
 2. OpenRouter (Nemotron 3.5 Lightning, Super VL, North Mini Code, Liquid LFM) with 3-key pool.
 3. HuggingFace Serverless Inference Router with 2-key pool.
+4. DeepAI (text-generator) with 1-key pool.
 
 Features:
 - Role-Based Intelligent Model Routing:
