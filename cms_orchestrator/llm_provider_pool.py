@@ -51,6 +51,35 @@ DEEPAI_MODELS = [
     "deepai-org/llama-3-8b-instruct"
 ]
 
+# ── Priority-tier model lists (OpenRouter FREE models EXCLUDED from auto-free selection) ──
+# Tier 1: Latest & best models (start here)
+FREE_MODEL_PRIORITY = [
+    # Gemini latest models (highest priority)
+    ("gemini-2.5-flash", "gemini"),
+    ("gemini-2.5-flash-lite", "gemini"),
+    ("gemini-2.0-flash", "gemini"),
+    ("gemini-flash", "gemini"),
+    ("gemini-flash-lite", "gemini"),
+]
+
+# Tier 2: Other top free models (not OpenRouter free)
+FREE_MODEL_PRIORITY_T2 = [
+    ("deepai-org/gpt-2", "deepai"),
+    ("deepai-org/deepseek-coder", "deepai"),
+    ("deepai-org/llama-3-8b-instruct", "deepai"),
+]
+
+# All free model list combined (in order, OpenRouter free tier EXCLUDED)
+ALL_FREE_MODELS = FREE_MODEL_PRIORITY + FREE_MODEL_PRIORITY_T2
+
+# OpenRouter models list (for last-resort paid usage only)
+OPENROUTER_ALL_MODELS = [
+    "nvidia/nemotron-3.5-lightning:free",
+    "nvidia/nemotron-3.5-super-vl:free",
+    "cohere/north-mini-code:free",
+    "liquid/lfm-3-1.7b:free",
+]
+
 # Agent-to-Optimal-Model Strategic Mapping
 AGENT_MODEL_ROUTES = {
     # 1. SEO, GEO & AEO 25,000+ words Encyclopedic Writing
