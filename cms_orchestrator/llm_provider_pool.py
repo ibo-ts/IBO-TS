@@ -38,6 +38,18 @@ HUGGINGFACE_KEYS = [
     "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"
 ]
 
+# DeepAI Keys
+DEEPAI_KEYS = [
+    "6fabfa76-21f0-483d-b99a-caeb94fc2209"
+]
+
+# DeepAI Free Models
+DEEPAI_MODELS = [
+    "deepai-org/gpt-2",
+    "deepai-org/deepseek-coder",
+    "deepai-org/llama-3-8b-instruct"
+]
+
 # Agent-to-Optimal-Model Strategic Mapping
 AGENT_MODEL_ROUTES = {
     # 1. SEO, GEO & AEO 25,000+ words Encyclopedic Writing
