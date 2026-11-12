@@ -350,6 +350,7 @@ class LLMProviderPool:
             "total_gemini_keys": len(GEMINI_KEYS),
             "total_openrouter_keys": len(OPENROUTER_KEYS),
             "total_hf_keys": len(HUGGINGFACE_KEYS),
+            "total_deepai_keys": len(DEEPAI_KEYS),
             "active_model": self.last_used_model,
             "active_provider": self.last_used_provider,
             "successful_inferences": self.success_count,
