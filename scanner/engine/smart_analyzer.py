@@ -112,7 +112,7 @@ def _atomic_write(path: str, mode: str, encoding: str, newline: Optional[str], w
 CSV_FIELDNAMES = [
     "id", "symbol", "direction", "timeframe", "entry_price", "tp_price",
     "sl_price", "tp_pct", "sl_pct", "grade", "status", "pnl_pct",
-    "entry_time", "exit_time", "exit_price", "reason",
+    "entry_time", "exit_time", "exit_price", "reason", "source_engine",
 ]
 
 ALL_AVAILABLE_TIMEFRAMES = [
@@ -942,6 +942,14 @@ class SmartAnalyzerEngine:
         closed_pnl_total = round(gross_profit - gross_loss, 2)
         profit_factor = round(gross_profit / max(0.01, gross_loss), 2) if gross_loss > 0 else (round(gross_profit, 2) if gross_profit > 0 else 1.0)
 
+        # Optional sidecar reconciliation. The scanner journal remains the
+        # authority; failure to observe outcomes never affects analytics.
+        try:
+            from market_memory import get_market_memory
+            get_market_memory(self.data_dir).observe_outcomes(trades)
+        except Exception:
+            pass
+
         return {
             "total_signals": len(trades),
             "open_signals": open_count,
@@ -1204,7 +1212,8 @@ class SmartAnalyzerEngine:
         current_price: float,
         pct_change_24h: float,
         tf_candles: Dict[str, List[Candle]],
-        current_cycle: int = 1
+        current_cycle: int = 1,
+        source_engine: str = "unknown",
     ) -> Optional[SmartSignalAlert]:
         """
         Institutional Multi-Timeframe Evaluation Engine:
@@ -1681,7 +1690,8 @@ class SmartAnalyzerEngine:
             "status": "OPEN",
             "pnl_pct": 0.0,
             "entry_time": datetime.now().isoformat(),
-            "reason": alert.reason
+            "reason": alert.reason,
+            "source_engine": source_engine,
         })
 
         return alert

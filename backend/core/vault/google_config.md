@@ -1,3 +1,3 @@
-# Updated with new credentials (user-provided replacement)
-GOOGLE_CLIENT_ID=405133586479-8qjqke16o1hn2a1208u03dma3khdhnk2.apps.googleusercontent.com
-GOOGLE_CLIENT_SECRET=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
+# Google OAuth configuration (placeholders only; never commit credentials)
+GOOGLE_CLIENT_ID=<set via backend/.env>
+GOOGLE_CLIENT_SECRET=<set via backend/.env>

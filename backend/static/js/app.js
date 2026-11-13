@@ -308,7 +308,7 @@ async function apiFetch(path, opts = {}) {
           headers['Content-Type'] = 'application/json';
         }
         if (!headers['Authorization'] && typeof state.token === 'string' && state.token) {
-          headers['Authorization'] = \`Bearer ${state.token}\`;
+          headers['Authorization'] = `Bearer ${state.token}`;
         }
         res = await fetch(url, {
           ...rest,
@@ -318,7 +318,7 @@ async function apiFetch(path, opts = {}) {
         });
         clearTimeout(timer);
         if (!res.ok) {
-          let message = \`HTTP ${res.status}\`;
+          let message = `HTTP ${res.status}`;
           try { const b = await res.json(); message = b.detail || b.message || message; } catch (e) {}
           if (!silent) apiToastDeduped(message);
         }
@@ -1621,7 +1621,7 @@ function initAOS() {  const elements = document.querySelectorAll('[data-fade]');
 // JWT only while it is in memory (issued by a login response).
 function renderAuthedNav(authNav) {
   if (!authNav) return;
-  authNav.innerHTML = \`
+  authNav.innerHTML = `
     <div style="display: flex; align-items: center; gap: 0.5rem;">
       <button class="btn btn-emerald btn-sm" onclick="showDashboardView()">
         <i class="bi bi-speedometer2"></i> داشبود معاملاتی <i class="bi bi-lightning-charge-fill" style="color: #FDE047;"></i>
@@ -1630,16 +1630,16 @@ function renderAuthedNav(authNav) {
         <i class="bi bi-box-arrow-right"></i>
       </button>
     </div>
-  \`;
+  `;
 }
 
 function renderUnauthedNav(authNav) {
   if (!authNav) return;
-  authNav.innerHTML = \`
+  authNav.innerHTML = `
     <button class="btn btn-primary btn-sm" onclick="openAuthModal('login')">
       <i class="bi bi-person-fill-lock"></i> ورود و ثبت‌نام
     </button>
-  \`;
+  `;
 }
 
 async function checkAuth() {

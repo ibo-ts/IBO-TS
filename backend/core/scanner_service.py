@@ -183,7 +183,8 @@ class EmbeddedScannerService:
                         current_price=ticker.last_price,
                         pct_change_24h=ticker.pct_change_24h,
                         tf_candles=tf_candles,
-                        current_cycle=self._cycle_count
+                        current_cycle=self._cycle_count,
+                        source_engine="embedded",
                     )
 
                     if alert:
@@ -191,6 +192,16 @@ class EmbeddedScannerService:
                         alert_dict["ibo_verified"] = True
                         alert_dict["official_portal"] = "ibo-ts.com"
                         alert_dict["live_price"] = alert.entry_price
+
+                        # Market memory is optional and failure-isolated. It uses
+                        # the already evaluated candles, never a later refetch.
+                        try:
+                            from market_memory import get_market_memory
+                            get_market_memory(self.data_dir).capture(
+                                "embedded", alert, tf_candles, ticker.last_price, ticker.pct_change_24h
+                            )
+                        except Exception:
+                            pass
 
                         self._recent_signals.insert(0, alert_dict)
                         if len(self._recent_signals) > 50:

@@ -326,11 +326,12 @@ class LLMProviderPool:
             "fallback_model": "nvidia/nemotron-3.5-lightning:free",
             "rationale": "مدل پیش‌فرض هوشمند با سرعت بالا"
         })
-
+        """
         system_instruction = (
             "شما ارکستراتور هوشمند و فوق‌حرفه‌ای پلتفرم IBO-TS هستید. "
             "پاسخ‌های شما باید دقیق، منسجم، مستند و تماماً به زبان فارسی رسمی و آکادمیک باشد. "
         })
+        """
 
         system_instruction = (
             "شما ارکستراتور هوشمند و فوق‌حرفه‌ای پلتفرم IBO-TS هستید. "
@@ -440,7 +441,6 @@ class LLMProviderPool:
             "response": result
         }
 
-    def get_telemetry(self) -> Dict[str, Any]:
     def get_telemetry(self) -> Dict[str, Any]:
         return {
             "total_gemini_keys": len(GEMINI_KEYS),

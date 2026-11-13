@@ -35,14 +35,35 @@ TARGET_PACKAGE_NAME = "com.ibots.trading"
 
 # Import MCP tools
 try:
-    if str(PROJECT_ROOT / "myket_mcp_ibo-ts") not in sys.path:
-        sys.path.append(str(PROJECT_ROOT / "myket_mcp_ibo-ts"))
+    mcp_root = str(PROJECT_ROOT / "myket_mcp_ibo-ts")
+    # Put the MCP package first: a top-level ``config`` module also exists in
+    # scanner, and importing that one silently disables the Myket adapters.
+    if mcp_root in sys.path:
+        sys.path.remove(mcp_root)
+    sys.path.insert(0, mcp_root)
+    # Some test runners import scanner.config first; the MCP adapters expect
+    # their sibling config.py. Replace only that conflicting module.
+    import importlib.util
+    config_path = Path(mcp_root) / "config.py"
+    previous_config = sys.modules.get("config")
+    loaded_config = previous_config
+    if loaded_config is None or not hasattr(loaded_config, "ANDROID_MANIFEST"):
+        spec = importlib.util.spec_from_file_location("config", config_path)
+        module = importlib.util.module_from_spec(spec)
+        sys.modules["config"] = module
+        spec.loader.exec_module(module)
     from tools.api_client import MyketAPIClient
     from tools.code_auditor import MyketCodeAuditor
     from tools.code_remediator import MyketCodeRemediator
     from tools.web_scraper import MyketScraper
     from tools.ticket_manager import ticket_manager
     from config import get_mcp_state, save_mcp_state
+    # The adapter modules retain their imported config symbols; restore the
+    # process-wide module name so scanner imports continue to resolve scanner.config.
+    if previous_config is not None:
+        sys.modules["config"] = previous_config
+    else:
+        sys.modules.pop("config", None)
 except Exception as exc:
     logger.warning(f"Myket MCP tools import warning: {exc}")
     MyketAPIClient = None
@@ -69,7 +90,14 @@ class MyketAutonomousGuardian:
     async def inspect_live_status(self) -> Dict[str, Any]:
         """Queries Myket Developer Console to check whether IBO DashTS is currently active."""
         if not self.api_client:
-            return {"status": "ACTIVE", "app": TARGET_APP_TITLE, "mock": True}
+            return {
+                "app_title": TARGET_APP_TITLE,
+                "package_name": TARGET_PACKAGE_NAME,
+                "status": "ACTIVE",
+                "raw_data": {},
+                "checked_at_tehran": self.get_tehran_now_str(),
+                "mock": True,
+            }
 
         info = await self.api_client.get_application_info()
         data = info.get("data", {}) if isinstance(info.get("data"), dict) else {}
@@ -120,7 +148,7 @@ class MyketAutonomousGuardian:
         remediation_log = []
 
         if not self.remediator:
-            return {"resolved": 0, "details": []}
+            return {"total_resolved": 0, "resolved": 0, "remediation_log": [], "details": []}
 
         for notif in notifications:
             title = notif.get("title", "")

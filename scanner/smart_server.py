@@ -9,6 +9,7 @@ import os
 import sys
 import time
 import json
+import atexit
 import logging
 import datetime
 import threading
@@ -349,6 +350,10 @@ def continuous_price_feed_loop():
             else:
                 logger.warning("Price feed: empty tickers returned")
         except Exception as e:
+            if "cannot schedule new futures after shutdown" in str(e).lower():
+                # Interpreter shutdown owns the executor now; do not emit a
+                # misleading operational error while daemon threads unwind.
+                return
             consecutive_errors += 1
             logger.error(f"Price feed error (count={consecutive_errors}): {e}")
             if consecutive_errors > 10:
@@ -382,6 +387,8 @@ def portfolio_monitor_loop():
                 analyzer_engine.get_portfolio_analytics(current_prices=price_snapshot)
                 consecutive_errors = 0
         except Exception as e:
+            if "cannot schedule new futures after shutdown" in str(e).lower():
+                return
             consecutive_errors += 1
             logger.error(f"Portfolio monitor error (count={consecutive_errors}): {e}")
             if consecutive_errors > 10:
@@ -487,7 +494,8 @@ def background_scanner_loop():
                     current_price=eval_price,
                     pct_change_24h=ticker.pct_change_24h,
                     tf_candles=tf_candles,
-                    current_cycle=cur_cycle
+                    current_cycle=cur_cycle,
+                    source_engine="standalone",
                 )
 
                 # Record live matrix status for Tab 2 Workshop
@@ -518,6 +526,15 @@ def background_scanner_loop():
                         alert_dict["ibo_verified"] = True
                         alert_dict["official_portal"] = "ibo-ts.com"
                         alert_dict["live_price"] = alert_dict.get("entry_price", 0.0)
+                        # Observational sidecar only: preserves the exact candle set
+                        # used above and cannot change journal/publishing behavior.
+                        try:
+                            from market_memory import get_market_memory
+                            get_market_memory(analyzer_engine.data_dir).capture(
+                                "standalone", alert, tf_candles, eval_price, ticker.pct_change_24h
+                            )
+                        except Exception:
+                            pass
                         append_signal_to_journal(alert_dict)
                         scanner_state["recent_alerts"].insert(0, alert_dict)
                         if len(scanner_state["recent_alerts"]) > 50:
@@ -550,6 +567,8 @@ def background_scanner_loop():
             time.sleep(2.0)
 
         except Exception as e:
+            if "cannot schedule new futures after shutdown" in str(e).lower():
+                return
             consecutive_errors += 1
             logger.error(f"Scanner loop error (count={consecutive_errors}): {e}")
             if consecutive_errors > 10:
@@ -564,6 +583,36 @@ def background_scanner_loop():
 scan_thread = threading.Thread(target=background_scanner_loop, daemon=True)
 _register_loop("background_scanner", scan_thread)
 scan_thread.start()
+
+
+def _shutdown_scanner_runtime():
+    """Stop background work before interpreter-owned executors are torn down.
+
+    Tests and short-lived CLI imports otherwise leave the daemon loop racing
+    Python's ThreadPoolExecutor shutdown, producing noisy
+    ``cannot schedule new futures after shutdown`` errors.
+    """
+    try:
+        with state_lock:
+            scanner_state["is_running"] = False
+    except Exception:
+        pass
+    try:
+        if scan_thread.is_alive():
+            scan_thread.join(timeout=2.0)
+    except Exception:
+        pass
+    try:
+        _ticker_watchdog_pool.shutdown(wait=False, cancel_futures=True)
+    except Exception:
+        pass
+    try:
+        client.close()
+    except Exception:
+        pass
+
+
+atexit.register(_shutdown_scanner_runtime)
 
 
 # ==============================================================
@@ -679,7 +728,7 @@ def api_health():
     with state_lock:
         return jsonify({
             "status": "healthy" if all_healthy else "degraded",
-            "timestamp": datetime.datetime.utcnow().isoformat() + "Z",
+            "timestamp": datetime.datetime.now(datetime.timezone.utc).isoformat().replace("+00:00", "Z"),
             "scanner_running": scanner_state["is_running"],
             "cycle": scanner_state["cycle"],
             "loops": loops_status,
@@ -1273,7 +1322,7 @@ if not SCANNER_ADMIN_PASS:
     print(f"[scanner] WARNING: SCANNER_ADMIN_PASS not set — one-time admin password "
           f"for this boot ({SCANNER_ADMIN_USER}:{SCANNER_ADMIN_PASS})")
 
-_AUTH_EXEMPT_PREFIXES = ("/api/v1/", "/api/status", "/static/", "/favicon")
+_AUTH_EXEMPT_PREFIXES = ("/api/v1/", "/api/status", "/api/health", "/static/", "/favicon")
 
 
 @app.before_request

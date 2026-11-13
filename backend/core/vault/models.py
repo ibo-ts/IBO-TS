@@ -49,6 +49,22 @@ class User(Base):
     subscriptions = relationship("Subscription", back_populates="user", cascade="all, delete-orphan")
     trading_settings = relationship("UserTradingSettings", back_populates="user", cascade="all, delete-orphan")
     support_messages = relationship("SupportMessage", back_populates="user", cascade="all, delete-orphan")
+    external_identities = relationship("ExternalIdentity", back_populates="user", cascade="all, delete-orphan")
+
+
+class ExternalIdentity(Base):
+    """Verified provider identity linked to one existing IBO-TS user."""
+    __tablename__ = "external_identities"
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    user_id = Column(String(64), ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    issuer = Column(String(512), nullable=False)
+    subject = Column(String(255), nullable=False)
+    provider = Column(String(50), nullable=False, default="supabase")
+    email_at_link = Column(String(255), nullable=True)
+    created_at = Column(DateTime(timezone=True), default=get_utc_now)
+    last_seen_at = Column(DateTime(timezone=True), default=get_utc_now, onupdate=get_utc_now)
+    user = relationship("User", back_populates="external_identities")
+    __table_args__ = (UniqueConstraint("issuer", "subject", name="uq_external_identity_subject"),)
 
 
 class UserExchangeCredential(Base):

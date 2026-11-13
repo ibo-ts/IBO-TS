@@ -27,6 +27,8 @@ from core.auth_utils import (
     create_refresh_token, verify_refresh_token, revoke_refresh_token,
 )
 from api.middleware.rate_limiter import rate_limit
+from core.managed_auth import SupabaseVerifier
+from core.managed_auth.provisioning import resolve_external_user, ExternalIdentityError
 
 # Sub-routers (no prefix of their own; this router supplies /api/v1/auth)
 from api.routes.auth_google import router as google_router
@@ -78,6 +80,17 @@ async def get_current_user(
                             detail="توکن اعتبارسنجی ارسال نشده است.")
     token = authorization.split(" ", 1)[1]
     payload = verify_access_token(token)
+    # Optional managed-auth bridge: Supabase tokens are accepted only when
+    # explicitly enabled and only for an already-linked internal user.
+    if not payload and os.getenv("SUPABASE_AUTH_ENABLED", "false").lower() in ("1", "true", "yes"):
+        try:
+            identity = await asyncio.to_thread(SupabaseVerifier().verify, token)
+            user = await resolve_external_user(db, identity, allow_provision=False)
+            if user:
+                await db.commit()
+                return user
+        except (ValueError, ExternalIdentityError, OSError):
+            pass
     if not payload:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED,
                             detail="توکن منقضی شده یا نامعتبر است.")
@@ -99,6 +112,15 @@ async def get_current_user_optional(
         return None
     token = authorization.split(" ", 1)[1]
     payload = verify_access_token(token)
+    if not payload and os.getenv("SUPABASE_AUTH_ENABLED", "false").lower() in ("1", "true", "yes"):
+        try:
+            identity = await asyncio.to_thread(SupabaseVerifier().verify, token)
+            user = await resolve_external_user(db, identity, allow_provision=False)
+            if user:
+                await db.commit()
+                return user
+        except (ValueError, ExternalIdentityError, OSError):
+            pass
     if not payload:
         return None
     user_id = payload.get("sub")
