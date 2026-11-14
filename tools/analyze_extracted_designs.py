@@ -88,3 +88,4 @@ def analyze_file(name, filename):
 analyze_file('antigravity', 'antigravity_raw.html')
 analyze_file('deepmind', 'deepmind_raw.html')
 analyze_file('stitch', 'stitch_raw.html')
+
