@@ -159,8 +159,8 @@ DEFAULT_SMART_CONFIG = {
     # Stop-loss multiplier applied after TP/SL calculation (1.0 default)
     "sl_multiplier": 1.0,
 
-    "post_close_cooldown_seconds": 60.0,
-    "max_open_trades_per_symbol": 1,
+    "post_close_cooldown_seconds": 0.0,
+    "max_open_trades_per_symbol": 0,
 
     # Institutional Quantitative & Jev System-1 Safeguards
     "max_concurrent_open_positions": 0,       # 0 = unrestricted
@@ -1247,13 +1247,13 @@ class SmartAnalyzerEngine:
         now_ts = time.time()
         self.gate_stats["evaluated"] += 1
 
-        # 1. Continuous per-coin cooldown:
-        # At 0%: 120s (2 min) | At 50%: ~43 min | At 89%: ~101 min | At 100%: 120 min (2 hours)
-        coin_cooldown = int(120 + 7080 * ((strictness / 100.0) ** 1.5))
-        last_alert_time = self.symbol_alert_cooldown.get(symbol, 0.0)
-        if (now_ts - last_alert_time) < coin_cooldown:
-            self.gate_stats["cooldown"] += 1
-            return None
+        # 1. Continuous per-coin cooldown (0 at strictness=0 so every cycle announcement enters):
+        coin_cooldown = 0 if strictness == 0 else int(120 + 7080 * ((strictness / 100.0) ** 1.5))
+        if coin_cooldown > 0:
+            last_alert_time = self.symbol_alert_cooldown.get(symbol, 0.0)
+            if (now_ts - last_alert_time) < coin_cooldown:
+                self.gate_stats["cooldown"] += 1
+                return None
 
         # 2. Optional global pacing. Disabled by default so the strict gate is
         #    the only filter: every qualifying signal is emitted, with no
@@ -1334,19 +1334,17 @@ class SmartAnalyzerEngine:
         dominant_dir = "BUY" if len(buy_tfs) >= len(sell_tfs) else "SELL"
         opposing_dir = "SELL" if dominant_dir == "BUY" else "BUY"
 
-        # Anti-stacking & Multi-Timeframe Guard:
-        # Enforce maximum concurrent open positions per symbol across timeframes if configured (>0).
-        # When 0 or negative or unset, no per-symbol cap is applied (unlimited open positions).
-        max_per_symbol_raw = self.config.get("max_open_trades_per_symbol")
-        max_per_symbol = int(max_per_symbol_raw) if max_per_symbol_raw is not None else 4
+        # Anti-stacking per-symbol guard: disabled when max_open_trades_per_symbol <= 0
+        max_per_symbol_raw = self.config.get("max_open_trades_per_symbol", 0)
+        max_per_symbol = int(max_per_symbol_raw) if max_per_symbol_raw is not None else 0
         if max_per_symbol > 0:
             sym_open_count = sum(1 for k in self._open_trade_keys if isinstance(k, tuple) and len(k) >= 1 and k[0] == symbol)
             if sym_open_count >= max_per_symbol:
                 self.gate_stats["anti_stacking"] += 1
                 return None
 
-        # Long post-close cooldown guard (e.g. 14400s lockout configured in test pipeline)
-        post_close_cooldown = float(self.config.get("post_close_cooldown_seconds", 300.0) or 0.0)
+        # Long post-close cooldown guard
+        post_close_cooldown = float(self.config.get("post_close_cooldown_seconds", 0.0) or 0.0)
         if post_close_cooldown > 1800.0:
             closed_at = self._recent_close_times.get(
                 self._trade_key(symbol, dominant_dir), 0.0
@@ -1473,28 +1471,11 @@ class SmartAnalyzerEngine:
             matched_delivery_tfs = [best_candidate["timeframe"]]
         matched_delivery_grades = {res["grade"] for tf, res in tf_evaluations.items() if tf in matched_delivery_tfs}
 
-        # Multi-Timeframe Anti-Stacking Guard:
-        # Never open duplicate trades on the same timeframe(s) for the same symbol
         matched_tf_lower = [t.strip().lower() for t in matched_delivery_tfs]
         joined_tf_lower = "+".join(matched_delivery_tfs).lower()
 
-        tf_already_open = any(
-            (symbol, dominant_dir, t) in self._open_trade_keys for t in matched_tf_lower
-        ) or ((symbol, dominant_dir, joined_tf_lower) in self._open_trade_keys)
-        
-        if tf_already_open:
-            self.gate_stats["anti_stacking"] += 1
-            return None
-
-        # Per-timeframe post-close cooldown (300s default prevents re-entry jitter on same candle)
-        if 0 < post_close_cooldown <= 1800.0:
-            closed_at = max(
-                self._recent_close_times.get((symbol, dominant_dir, best_candidate.get("timeframe", "").lower()), 0.0),
-                self._recent_close_times.get((symbol, dominant_dir, joined_tf_lower), 0.0),
-            )
-            if closed_at and (now_ts - closed_at) < post_close_cooldown:
-                self.gate_stats["post_close_cooldown"] += 1
-                return None
+        # Anti-stacking condition removed per user instruction:
+        # Every occurrence/announcement of a market symbol in any cycle enters as a separate distinct trade.
 
         # =====================================================================
         # STEP 4: INTELLIGENT AUTO / MANUAL TP & SL ENGINE (Capped at 10.0% Max)

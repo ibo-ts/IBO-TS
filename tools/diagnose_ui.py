@@ -54,3 +54,4 @@ if 'siteHeader' in tpl_js:
     print("template.js references siteHeader")
 if 'document.body.insertBefore(h,' in tpl_js:
     print("template.js inserts header into body!")
+
