@@ -38,7 +38,11 @@ _default_scanner_data = _REPO_ROOT / "scanner_data"
 SCANNER_DIR = Path(_scanner_dir_env) if _scanner_dir_env else (_default_scanner_data if _default_scanner_data.is_dir() else _REPO_ROOT / "scanner")
 LIVE_TRADES_PATH = SCANNER_DIR / "live_trades.json"
 LIVE_TRADES_CSV_PATH = SCANNER_DIR / "live_trades.csv"
-DETECTED_SIGNALS_PATH = SCANNER_DIR / "detected_signals.json"
+DETECTED_SIGNALS_PATH = (
+    SCANNER_DIR / "detected_signals.json"
+    if (SCANNER_DIR / "detected_signals.json").exists() or not (SCANNER_DIR / "scanner_signals.jsonl").exists()
+    else SCANNER_DIR / "scanner_signals.jsonl"
+)
 _scanner_url_env = os.getenv("SCANNER_INTERNAL_URL", "").strip()
 SCANNER_INTERNAL_URL = _scanner_url_env.rstrip("/") if _scanner_url_env else ("http://127.0.0.1:5500" if os.name == "nt" else "http://scanner:5500")
 SCANNER_ADMIN_USER = os.getenv("SCANNER_ADMIN_USER", "admin")
@@ -53,7 +57,7 @@ _ANALYTICS_FAIL_UNTIL = 0.0
 _ANALYTICS_CONSECUTIVE_FAILURES = 0
 
 _PERFORMANCE_RESPONSE_CACHE: Dict[str, Dict[str, Any]] = {}
-_PERFORMANCE_CACHE_TTL_SEC = 45.0
+_PERFORMANCE_CACHE_TTL_SEC = 15.0
 
 
 async def _scanner_analytics(force: bool = False) -> Optional[Dict[str, Any]]:

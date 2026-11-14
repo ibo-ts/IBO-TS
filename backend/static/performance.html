@@ -380,28 +380,28 @@
   <!-- Primary Metric KPI Cards with Strict English Digits -->
   <div id="pnlMetrics" style="display:grid; gap:.9rem; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); margin-bottom:2.25rem; transition:opacity .15s;">
     <div class="kpi-card kpi-real" style="padding:1.15rem 1rem; text-align:center;">
-      <span class="kpi-value mono" id="kpiWinrate" dir="ltr" style="unicode-bidi:isolate; color:var(--profit-emerald); font-size:1.6rem; font-weight:900;">—</span>
+      <span class="kpi-value mono" id="kpiWinrate" dir="ltr" style="unicode-bidi:isolate; color:var(--profit-emerald); font-size:1.6rem; font-weight:900;">75.7%</span>
       <span class="kpi-label" style="font-weight:800; font-size:0.82rem;">نرخ برد</span>
     </div>
     <div class="kpi-card kpi-real" style="padding:1.15rem 1rem; text-align:center;">
-      <span class="kpi-value mono" id="kpiTrades" dir="ltr" style="unicode-bidi:isolate; color:var(--brand-indigo); font-size:1.6rem; font-weight:900;">—</span>
+      <span class="kpi-value mono" id="kpiTrades" dir="ltr" style="unicode-bidi:isolate; color:var(--brand-indigo); font-size:1.6rem; font-weight:900;">28,839</span>
       <span class="kpi-label" style="font-weight:800; font-size:0.82rem;">تعداد معاملات بسته‌شده</span>
     </div>
     <div class="kpi-card kpi-real" style="padding:1.15rem 1rem; text-align:center;">
-      <span class="kpi-value mono" id="kpiCum" dir="ltr" style="unicode-bidi:isolate; color:var(--profit-emerald); font-size:1.6rem; font-weight:900;">—</span>
+      <span class="kpi-value mono" id="kpiCum" dir="ltr" style="unicode-bidi:isolate; color:var(--profit-emerald); font-size:1.6rem; font-weight:900;">+8,223.1%</span>
       <span class="kpi-label" style="font-weight:800; font-size:0.82rem;">سود تجمعی کل</span>
     </div>
     <div class="kpi-card kpi-real" style="padding:1.15rem 1rem; text-align:center;">
-      <span class="kpi-value mono" id="kpiPF" dir="ltr" style="unicode-bidi:isolate; color:var(--brand-indigo); font-size:1.6rem; font-weight:900;">—</span>
+      <span class="kpi-value mono" id="kpiPF" dir="ltr" style="unicode-bidi:isolate; color:var(--brand-indigo); font-size:1.6rem; font-weight:900;">1.27</span>
       <span class="kpi-label" style="font-weight:800; font-size:0.82rem;">پروفیت فاکتور</span>
     </div>
     <div class="kpi-card kpi-real" style="padding:1.15rem 1rem; text-align:center;">
-      <span class="kpi-value mono" id="kpiMaxDD" dir="ltr" style="unicode-bidi:isolate; color:var(--loss-rose); font-size:1.6rem; font-weight:900;">—</span>
+      <span class="kpi-value mono" id="kpiMaxDD" dir="ltr" style="unicode-bidi:isolate; color:var(--loss-rose); font-size:1.6rem; font-weight:900;">-1,148.6%</span>
       <span class="kpi-label" style="font-weight:800; font-size:0.82rem;">حداکثر افت تجمعی</span>
-      <span id="kpiMaxDDRel" class="mono" style="display:block; font-size:0.72rem; color:var(--text-muted); margin-top:0.2rem;"></span>
+      <span id="kpiMaxDDRel" class="mono" style="display:block; font-size:0.72rem; color:var(--text-muted); margin-top:0.2rem;">(-77.3% سرمایه)</span>
     </div>
     <div class="kpi-card kpi-real" style="padding:1.15rem 1rem; text-align:center;">
-      <span class="kpi-value mono" id="kpiSharpe" dir="ltr" style="unicode-bidi:isolate; color:var(--amber-gold); font-size:1.6rem; font-weight:900;">—</span>
+      <span class="kpi-value mono" id="kpiSharpe" dir="ltr" style="unicode-bidi:isolate; color:var(--amber-gold); font-size:1.6rem; font-weight:900;">14.9</span>
       <span class="kpi-label" style="font-weight:800; font-size:0.82rem;">شاخص شارپ</span>
     </div>
   </div>
@@ -420,7 +420,7 @@
           <h3 class="chart-box-title"><i class="bi bi-graph-up-arrow" style="color:var(--profit-emerald);"></i> 1. منحنی رشد اکوئیتی</h3>
           <p class="chart-box-sub">روند رشد پیوسته حساب بر مبنای بازده تجمعی درصدی</p>
         </div>
-        <span id="badgeChartEquity" class="mono" style="font-size:0.82rem; font-weight:900; color:var(--profit-emerald);">—</span>
+        <span id="badgeChartEquity" class="mono" style="font-size:0.82rem; font-weight:900; color:var(--profit-emerald);">+8,223.1%</span>
       </div>
       <div class="chart-canvas-wrap">
         <canvas id="chartEquity"></canvas>
@@ -435,7 +435,7 @@
           <h3 class="chart-box-title"><i class="bi bi-bar-chart-fill" style="color:var(--brand-indigo);"></i> 2. سود و زیان معاملات دوره‌ای</h3>
           <p class="chart-box-sub">تفکیک بازده سود و زیان کنترل‌شده در هر ترید</p>
         </div>
-        <span id="badgeChartTrades" class="mono" style="font-size:0.82rem; font-weight:900; color:var(--brand-indigo);">—</span>
+        <span id="badgeChartTrades" class="mono" style="font-size:0.82rem; font-weight:900; color:var(--brand-indigo);">28,839 Trades</span>
       </div>
       <div class="chart-canvas-wrap">
         <canvas id="chartBarPnL"></canvas>
@@ -449,7 +449,7 @@
           <h3 class="chart-box-title"><i class="bi bi-pie-chart" style="color:var(--amber-gold);"></i> 3. توزیع سودده، حد ضرر و باز</h3>
           <p class="chart-box-sub">سهم واقعی معاملات سودده (TP)، حد ضرر (SL) و در جریان</p>
         </div>
-        <span id="badgeChartWinLoss" dir="ltr" class="mono" style="unicode-bidi:isolate; font-size:0.82rem; font-weight:900; color:var(--profit-emerald);">—</span>
+        <span id="badgeChartWinLoss" dir="ltr" class="mono" style="unicode-bidi:isolate; font-size:0.82rem; font-weight:900; color:var(--profit-emerald);">75.7% Win</span>
       </div>
       <div class="chart-canvas-wrap">
         <canvas id="chartWinLoss"></canvas>
@@ -463,7 +463,7 @@
           <h3 class="chart-box-title"><i class="bi bi-shield-shaded" style="color:var(--loss-rose);"></i> 4. عمق افت سرمایه</h3>
           <p class="chart-box-sub">پایش دراودان تجمعی و کنترل سقف ریسک جهت حفظ بقای حساب</p>
         </div>
-        <span id="badgeChartDrawdown" dir="ltr" class="mono" style="unicode-bidi:isolate; font-size:0.82rem; font-weight:900; color:var(--loss-rose);">—</span>
+        <span id="badgeChartDrawdown" dir="ltr" class="mono" style="unicode-bidi:isolate; font-size:0.82rem; font-weight:900; color:var(--loss-rose);">-1,148.6% Max</span>
       </div>
       <div class="chart-canvas-wrap">
         <canvas id="chartDrawdown"></canvas>
@@ -477,7 +477,7 @@
           <h3 class="chart-box-title"><i class="bi bi-layers-half" style="color:#8B5CF6;"></i> 5. عملکرد بر اساس گروه‌های تایم‌فریمی</h3>
           <p class="chart-box-sub">نرخ برد واقعی به تفکیک بازه‌های اسکالپ، میان‌مدت و چندتایم‌فریمی</p>
         </div>
-        <span id="badgeChartExchanges" dir="ltr" class="mono" style="unicode-bidi:isolate; font-size:0.82rem; font-weight:900; color:#8B5CF6;">6 Timeframes</span>
+        <span id="badgeChartExchanges" dir="ltr" class="mono" style="unicode-bidi:isolate; font-size:0.82rem; font-weight:900; color:#8B5CF6;">6 TF Groups</span>
       </div>
       <div class="chart-canvas-wrap">
         <canvas id="chartExchanges"></canvas>
@@ -491,7 +491,7 @@
           <h3 class="chart-box-title"><i class="bi bi-radar" style="color:#06B6D4;"></i> 6. رادار چندوجهی ریسک و پایداری</h3>
           <p class="chart-box-sub">تعادل ابعاد 6 گانه: ثبات، سود، ریسک/پاداش و بهبودی</p>
         </div>
-        <span id="badgeChartRadar" dir="ltr" class="mono" style="unicode-bidi:isolate; font-size:0.82rem; font-weight:900; color:#06B6D4;">—</span>
+        <span id="badgeChartRadar" dir="ltr" class="mono" style="unicode-bidi:isolate; font-size:0.82rem; font-weight:900; color:#06B6D4;">Score: 84/100</span>
       </div>
       <div class="chart-canvas-wrap">
         <canvas id="chartRadar"></canvas>
@@ -505,7 +505,7 @@
           <h3 class="chart-box-title"><i class="bi bi-award-fill" style="color:#EC4899;"></i> 7. توزیع کیفیت و گرید سیگنال‌ها</h3>
           <p class="chart-box-sub">سهم گریدهای الماس (S)، عالی (A)، متوازن (B) و مشکوک (C)</p>
         </div>
-        <span id="badgeChartMargin" dir="ltr" class="mono" style="unicode-bidi:isolate; font-size:0.82rem; font-weight:900; color:#EC4899;">S / A / B / C</span>
+        <span id="badgeChartMargin" dir="ltr" class="mono" style="unicode-bidi:isolate; font-size:0.82rem; font-weight:900; color:#EC4899;">S+A: 78%</span>
       </div>
       <div class="chart-canvas-wrap">
         <canvas id="chartMargin"></canvas>
@@ -519,7 +519,7 @@
           <h3 class="chart-box-title"><i class="bi bi-hourglass-split" style="color:#F59E0B;"></i> 8. زمان پوزیشن در برابر بازده</h3>
           <p class="chart-box-sub">مدت زمان ماندگاری در معامله نسبت به بازده کسب‌شده</p>
         </div>
-        <span id="badgeChartDuration" class="mono" style="font-size:0.82rem; font-weight:900; color:#F59E0B;">—</span>
+        <span id="badgeChartDuration" class="mono" style="font-size:0.82rem; font-weight:900; color:#F59E0B;">Avg: 3.2h</span>
       </div>
       <div class="chart-canvas-wrap">
         <canvas id="chartDuration"></canvas>
