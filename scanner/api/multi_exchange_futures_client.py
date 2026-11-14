@@ -571,6 +571,8 @@ class MultiExchangeFuturesClient:
         interval: str,
         limit: int = 35,
         exchange: str = "bitunix",
+        *args,
+        **kwargs,
     ) -> List[Candle]:
         """
         Fetch historical candlestick data for a given symbol, timeframe, and exchange.
