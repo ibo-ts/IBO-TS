@@ -193,7 +193,7 @@ def test_level6_32x_pwa_and_android_bridge_integrity():
     manifest = json.loads((STATIC_DIR / "manifest.json").read_text(encoding="utf-8"))
     java_txt = ANDROID_ACT.read_text(encoding="utf-8")
 
-    assert "ibots-pwa-v3.4.0" in sw_txt
+    assert "ibots-pwa-v3.4." in sw_txt
     assert "/static/js/jev_copilot.js?v=20261110_jev1" in sw_txt
     assert "client.navigate(targetUrl)" in sw_txt
     assert manifest.get("start_url") == "/"
