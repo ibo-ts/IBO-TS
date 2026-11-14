@@ -68,13 +68,13 @@
         '<div style="display:flex; flex-wrap:wrap; gap:0.65rem; align-items:center; justify-content:space-between; background:var(--canvas-card); border:1.5px solid var(--border-light); border-radius:16px; padding:0.85rem 1.15rem; margin-bottom:1.25rem;">' +
           '<div style="display:flex; align-items:center; gap:0.6rem; flex-wrap:wrap;">' +
             '<span style="display:inline-flex; align-items:center; gap:0.35rem; background:rgba(99,102,241,0.12); color:var(--brand-indigo); padding:0.28rem 0.7rem; border-radius:999px; font-size:0.78rem; font-weight:800;">' +
-              '<i class="bi bi-cpu-fill"></i> هسته Jev: <span class="mono">' + jevLabel + '</span>' +
+              '<i class="bi bi-cpu-fill"></i> هسته هوش مصنوعی: <span class="mono">' + jevLabel + '</span>' +
             '</span>' +
             '<span style="display:inline-flex; align-items:center; gap:0.35rem; background:rgba(148,163,184,0.12); color:' + btcColor + '; padding:0.28rem 0.7rem; border-radius:999px; font-size:0.78rem; font-weight:800;">' +
               '<i class="bi bi-currency-bitcoin"></i> رژیم BTC: <span class="mono">' + esc(trend) + ' (' + (btcChg >= 0 ? '+' : '') + btcChg.toFixed(2) + '%)</span>' +
             '</span>' +
             '<span style="display:inline-flex; align-items:center; gap:0.35rem; background:rgba(16,185,129,0.1); color:#10B981; padding:0.28rem 0.7rem; border-radius:999px; font-size:0.78rem; font-weight:800;">' +
-              '<i class="bi bi-shield-check"></i> سخت‌گیری: <span class="mono">' + strictVal + '%</span> | وتوی Jev: <span class="mono">' + Number(jev.rejected || counters.jev_veto || 0).toLocaleString('en-US') + '</span>' +
+              '<i class="bi bi-shield-check"></i> سخت‌گیری: <span class="mono">' + strictVal + '%</span> | وتوی فیلتر ریسک: <span class="mono">' + Number(jev.rejected || counters.jev_veto || 0).toLocaleString('en-US') + '</span>' +
             '</span>' +
           '</div>' +
           '<div style="font-size:0.76rem; color:var(--text-muted); font-weight:700;">' +
@@ -98,11 +98,11 @@
               '<i class="bi bi-cpu-fill"></i>' +
             '</div>' +
             '<div>' +
-              '<h3 style="margin:0; font-size:1.05rem; font-weight:900; color:var(--text-heading);">دستیار هوشمند Jev System-1 و سپر ریسک</h3>' +
+              '<h3 style="margin:0; font-size:1.05rem; font-weight:900; color:var(--text-heading);">دستیار هوشمند تحلیلی و سپر ریسک</h3>' +
               '<span style="font-size:0.78rem; color:var(--text-muted);">ممیزی احتمالات معامله، سقف اهرم ضدلیکوئید و پایش زنده ریسک حساب</span>' +
             '</div>' +
           '</div>' +
-          '<span id="jevPanelEngineChip" class="mono" style="font-size:0.75rem; font-weight:800; color:#10B981; background:rgba(16,185,129,0.12); padding:0.28rem 0.7rem; border-radius:999px;">Jev 1.14 + Auto-Switcher</span>' +
+          '<span id="jevPanelEngineChip" class="mono" style="font-size:0.75rem; font-weight:800; color:#10B981; background:rgba(16,185,129,0.12); padding:0.28rem 0.7rem; border-radius:999px;">AI Engine + Auto-Switcher</span>' +
         '</div>' +
         '<div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(280px, 1fr)); gap:1.25rem;">' +
           '<div>' +
@@ -116,7 +116,7 @@
               '<input id="jevAuditTp" type="number" step="0.1" min="0.2" max="15" value="2.0" placeholder="TP %" style="padding:0.55rem 0.75rem; border-radius:10px; border:1px solid var(--border-light); background:var(--canvas-bg); color:var(--text-heading); font-family:JetBrains Mono,monospace; font-size:0.85rem;">' +
               '<input id="jevAuditSl" type="number" step="0.1" min="0.2" max="15" value="2.0" placeholder="SL %" style="padding:0.55rem 0.75rem; border-radius:10px; border:1px solid var(--border-light); background:var(--canvas-bg); color:var(--text-heading); font-family:JetBrains Mono,monospace; font-size:0.85rem;">' +
               '<button id="jevAuditSubmit" type="submit" class="btn btn-primary btn-sm" style="grid-column:1 / -1; justify-content:center; font-weight:800;">' +
-                '<i class="bi bi-shield-check"></i> استعلام و ممیزی لحظه‌ای از Jev' +
+                '<i class="bi bi-shield-check"></i> استعلام و ممیزی لحظه‌ای هوشمند' +
               '</button>' +
             '</form>' +
             '<div id="jevAuditOutput" style="margin-top:0.85rem; font-size:0.82rem; color:var(--text-muted); line-height:1.7;">برای بررسی ریسک و سقف اهرم ایمن یک نماد، دکمه بالا را بزنید.</div>' +
