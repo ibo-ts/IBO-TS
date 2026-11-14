@@ -607,13 +607,11 @@ async def get_portfolio_performance(
 
     # Check hot response cache for instantaneous sub-millisecond serving
     now_mono = time.monotonic()
-    src_sig = _source_sig()
     if not no_cache and not os.getenv("PYTEST_CURRENT_TEST"):
         cached_entry = _PERFORMANCE_RESPONSE_CACHE.get(timeframe)
         if (
             cached_entry
-            and cached_entry.get("sig") == src_sig
-            and (now_mono - cached_entry.get("at", 0.0) < _PERFORMANCE_CACHE_TTL_SEC)
+            and (now_mono - float(cached_entry.get("at", 0.0)) < _PERFORMANCE_CACHE_TTL_SEC)
         ):
             return cached_entry.get("data")
 
@@ -621,15 +619,15 @@ async def get_portfolio_performance(
     data_source = "scanner_file" if trades else "none"
 
     # The journal is the emission source of truth. If a signal was emitted but
-    # its CSV row is missing (write failure/restart), surface it as OPEN so it
+    # its CSV/JSON row is missing (write failure/restart), surface it as OPEN so it
     # still appears in the statistics and open-position charts.
     journal_rows = await asyncio.to_thread(_load_journal_signals)
     existing_keys = {_signal_key(t) for t in trades}
     journal_only: List[Dict[str, Any]] = []
     
-    # Calculate latest emission timestamp to avoid reviving stale historical signals as OPEN
+    # Calculate latest emission timestamp from the most recent signals
     max_journal_ts = 0.0
-    for s in journal_rows:
+    for s in reversed(journal_rows[-50:] if len(journal_rows) > 50 else journal_rows):
         try:
             ts_val = float(s.get("timestamp") or 0.0)
             if ts_val > max_journal_ts:
@@ -637,15 +635,16 @@ async def get_portfolio_performance(
         except (ValueError, TypeError):
             pass
 
-    for s in journal_rows:
+    # Only scan the tail of the append-only journal for signals not yet merged into trades
+    recent_tail = journal_rows[-300:] if len(journal_rows) > 300 else journal_rows
+    for s in reversed(recent_tail):
         key = _signal_key(s)
         if key in existing_keys:
             continue
-        # If signal is older than 15 minutes from the latest journal emission, it is an expired trade, not OPEN
         try:
             s_ts = float(s.get("timestamp") or 0.0)
             if max_journal_ts > 0 and s_ts > 0 and (max_journal_ts - s_ts) > 900:
-                continue
+                break
         except (ValueError, TypeError):
             pass
         existing_keys.add(key)
