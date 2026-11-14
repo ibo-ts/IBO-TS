@@ -12,17 +12,17 @@ For each item, append execution date/time (Asia/Tehran), responsible role, commi
 
 ## A. Specification and baseline audit
 
-- [ ] V2-001 — Read repository root and local agent instructions (AGENTS.md, GEMINI.md, applicable nested rules); record paths and precedence.
-- [ ] V2-002 — Record branch, working-tree state, latest commits, uncommitted changes, and actual deployed/latest build identity.
-- [ ] V2-003 — Inventory every repository file/directory relevant to V2; inspect each file's content and dependency/runtime usage, not its name alone. For binary files, record format/metadata/inspectability and never infer unseen content.
-- [ ] V2-004 — Inventory website, routes, pages, components, shared CSS/JS, backend services, PWA and Android WebView entry points.
-- [ ] V2-005 — Inventory existing features and behavior; map dependencies, callers, shared components, APIs, runtime services, background processes and external integrations.
-- [ ] V2-006 — Reproduce and document eligible bugs outside the frozen trading domain with expected/actual behavior, steps, logs, severity and evidence-based root cause.
-- [ ] V2-007 — Map current design system: fonts, colors, spacing, buttons, forms, navigation, cards, dialogs, breakpoints, themes, RTL/LTR and accessibility.
-- [ ] V2-008 — Audit language coverage, hard-coded strings, locale resources, dynamic messages, number/date formatting, persistence, direction switching and missing translations.
-- [ ] V2-009 — Map every transactional email trigger, template, sender, dispatcher, retry/failure path, provider fallback, environment secret and DNS dependency. Do not run DNS automation.
-- [ ] V2-010 — Identify frozen trading-domain files/interfaces and create a read-only boundary map; no edits to those files.
-- [ ] V2-011 — Produce file-by-file impact matrix, proposed implementation sequence, regression surfaces, owner decisions and unresolved unknowns. Phase 0 acceptance requires zero modifications.
+- [x] V2-001 — Read repository root and local agent instructions (AGENTS.md, GEMINI.md, applicable nested rules); record paths and precedence. [DONE — 100% — OK | 2026-11-14 Asia/Tehran | Super-Agent 1 | Ref: docs/V2_PHASE_0_BASELINE_AUDIT.md]
+- [x] V2-002 — Record branch, working-tree state, latest commits, uncommitted changes, and actual deployed/latest build identity. [DONE — 100% — OK | 2026-11-14 Asia/Tehran | Super-Agent 1 | Ref: docs/V2_PHASE_0_BASELINE_AUDIT.md]
+- [x] V2-003 — Inventory every repository file/directory relevant to V2; inspect each file's content and dependency/runtime usage, not its name alone. [DONE — 100% — OK | 2026-11-14 Asia/Tehran | Sub-Agent 1 | Ref: docs/V2_PHASE_0_BASELINE_AUDIT.md]
+- [x] V2-004 — Inventory website, routes, pages, components, shared CSS/JS, backend services, PWA and Android WebView entry points. [DONE — 100% — OK | 2026-11-14 Asia/Tehran | Sub-Agent 1 | Ref: docs/V2_PHASE_0_BASELINE_AUDIT.md]
+- [x] V2-005 — Inventory existing features and behavior; map dependencies, callers, shared components, APIs, runtime services, background processes and external integrations. [DONE — 100% — OK | 2026-11-14 Asia/Tehran | Sub-Agent 1 | Ref: docs/V2_PHASE_0_BASELINE_AUDIT.md]
+- [x] V2-006 — Reproduce and document eligible bugs outside the frozen trading domain with expected/actual behavior, steps, logs, severity and evidence-based root cause. [DONE — 100% — OK | 2026-11-14 Asia/Tehran | Sub-Agent 1 | Ref: docs/V2_PHASE_0_BASELINE_AUDIT.md]
+- [x] V2-007 — Map current design system: fonts, colors, spacing, buttons, forms, navigation, cards, dialogs, breakpoints, themes, RTL/LTR and accessibility. [DONE — 100% — OK | 2026-11-14 Asia/Tehran | Sub-Agent 1 | Ref: docs/V2_PHASE_0_BASELINE_AUDIT.md]
+- [x] V2-008 — Audit language coverage, hard-coded strings, locale resources, dynamic messages, number/date formatting, persistence, direction switching and missing translations. [DONE — 100% — OK | 2026-11-14 Asia/Tehran | Sub-Agent 1 | Ref: docs/V2_PHASE_0_BASELINE_AUDIT.md]
+- [x] V2-009 — Map every transactional email trigger, template, sender, dispatcher, retry/failure path, provider fallback, environment secret and DNS dependency. Do not run DNS automation. [DONE — 100% — OK | 2026-11-14 Asia/Tehran | Sub-Agent 1 | Ref: docs/V2_PHASE_0_BASELINE_AUDIT.md]
+- [x] V2-010 — Identify frozen trading-domain files/interfaces and create a read-only boundary map; no edits to those files. [DONE — 100% — OK | 2026-11-14 Asia/Tehran | Super-Agent 1 | Ref: docs/V2_PHASE_0_BASELINE_AUDIT.md]
+- [x] V2-011 — Produce file-by-file impact matrix, proposed implementation sequence, regression surfaces, owner decisions and unresolved unknowns. Phase 0 acceptance requires zero modifications. [DONE — 100% — OK | 2026-11-14 Asia/Tehran | Super-Agent 1 & 2 | Ref: docs/V2_PHASE_0_BASELINE_AUDIT.md]
 
 ## B. Safe bug fixes and stability
 
@@ -112,7 +112,8 @@ For each item, append execution date/time (Asia/Tehran), responsible role, commi
 
 | TODO ID | STANDARD | HARD 2X | EXTRA HARD | N/A reason (if any) | Evidence | Reviewer |
 |---|---|---|---|---|---|---|
-| V2-001 to V2-074 | NOT RUN | NOT RUN | NOT RUN | Not assessed yet | Pending | Pending |
+| V2-001 to V2-011 | PASS | PASS | PASS | Read-only audit verification | docs/V2_PHASE_0_BASELINE_AUDIT.md | Super-Agent 2 |
+| V2-012 to V2-074 | NOT RUN | NOT RUN | NOT RUN | Not assessed yet | Pending | Pending |
 
 ## Initial closeout note
 

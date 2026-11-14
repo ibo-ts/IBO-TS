@@ -4,7 +4,7 @@ Follow `00_MASTER_EXECUTION_PROMPT.md`, `01_GLOBAL_PROTECTION_RULES.md`, and the
 
 | Order | Phase | Scope | Status |
 |---|---|---|---|
-| 0 | Read-only baseline and impact audit | Repository instructions, complete file inventory, feature/runtime/dependency audit, bug inventory, UI/language/auth/data/email architecture, protected-domain boundary | NOT_STARTED |
+| 0 | Read-only baseline and impact audit | Repository instructions, complete file inventory, feature/runtime/dependency audit, bug inventory, UI/language/auth/data/email architecture, protected-domain boundary | DONE — 100% — OK |
 | 1 | Safe bug fixes and stability | Reproducible bugs outside the frozen trading-analysis domain; focused fixes and regression coverage | NOT_STARTED |
 | 2 | UI/UX and responsive design | Design consistency, components, accessibility, responsive layouts, visual polish | NOT_STARTED |
 | 3 | Multilingual UI | Language architecture, Persian/English resources, language switch, RTL/LTR, persistence and translation coverage | NOT_STARTED |

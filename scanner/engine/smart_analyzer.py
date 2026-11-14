@@ -258,6 +258,24 @@ class SmartAnalyzerEngine:
         self._history_lock = threading.RLock()
         self._history_cache_sig: Optional[Tuple[Tuple[int, int], Tuple[int, int]]] = None
         self._history_cache_rows: Optional[List[Dict[str, Any]]] = None
+        self._cleanup_stale_tmp_files()
+
+    def _cleanup_stale_tmp_files(self) -> None:
+        """Purge orphaned .tmp files older than 60 seconds from data_dir."""
+        try:
+            if not os.path.isdir(self.data_dir):
+                return
+            now = time.time()
+            for fname in os.listdir(self.data_dir):
+                if ".tmp" in fname:
+                    fpath = os.path.join(self.data_dir, fname)
+                    try:
+                        if os.path.isfile(fpath) and (now - os.path.getmtime(fpath)) > 60:
+                            os.remove(fpath)
+                    except OSError:
+                        pass
+        except Exception:
+            pass
         self._open_trade_keys: OpenTradeKeySet = OpenTradeKeySet()
         self._recent_close_times: Dict[Tuple[str, str], float] = {}
         self.triggered_alerts: List[SmartSignalAlert] = []

@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
   <title>IBO-TS Master Admin — Live System & Editions Dashboard</title>
-  <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
+  <link rel="icon" type="image/png" href="/static/assets/icons/favicon.png">
   <style>
     :root {
       --bg-dark: #070a12;
@@ -540,6 +540,7 @@
   </div>
 
   <script>
+    document.body.classList.add('ready');
     const STORAGE_KEY = "ibots_admin_logs_token";
     let autoRefreshActive = true;
     let refreshTimer = null;

@@ -577,7 +577,8 @@ def background_scanner_loop():
             time.sleep(2.0)
 
         except Exception as e:
-            if "cannot schedule new futures after shutdown" in str(e).lower():
+            err_msg = str(e).lower()
+            if "cannot schedule new futures" in err_msg or "shutdown" in err_msg:
                 return
             consecutive_errors += 1
             logger.error(f"Scanner loop error (count={consecutive_errors}): {e}")
@@ -908,11 +909,27 @@ def get_portfolio_analytics():
     with state_lock:
         price_snapshot = dict(scanner_state.get("latest_prices", {}))
     data = analyzer_engine.get_portfolio_analytics(current_prices=price_snapshot)
-    for t in data.get("trades", []):
+
+    # Support limit parameter (default 100) to keep response fast and avoid 30MB payload timeouts
+    limit_param = request.args.get("limit", "100").strip().lower()
+    trades = data.get("trades", [])
+    if limit_param != "all":
+        try:
+            limit_val = max(1, min(int(limit_param), 2000))
+        except ValueError:
+            limit_val = 100
+        trades = trades[:limit_val]
+
+    for t in trades:
         t["coin_logo_url"] = get_coin_logo_url(t.get("symbol"))
         t["ibo_brand_badge_url"] = "/static/img/brand_logo_transparent.png"
         t["ibo_verified"] = True
         t["official_portal"] = "ibo-ts.com"
+    data["trades"] = trades
+    if limit_param != "all":
+        data["open_trades"] = data.get("open_trades", [])[:limit_val]
+        data["winner_trades"] = data.get("winner_trades", [])[:limit_val]
+        data["loser_trades"] = data.get("loser_trades", [])[:limit_val]
     return jsonify(data)
 
 
