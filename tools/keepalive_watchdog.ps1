@@ -76,13 +76,13 @@ if ($w3 -and $w3.Status -ne "Stopped") {
     $actions += "stopped_w3svc"
 }
 
-# 1. Ensure all 5 core IBO-TS services are Running
+# 1. Ensure the four runtime services are running. Source control is not a
+# runtime service and must never be restarted automatically.
 $coreServices = @(
     "IBO-TS-Backend",
     "IBO-TS-Scanner",
     "IBO-TS-Nginx",
-    "IBO-TS-Cloudflared",
-    "IBO-TS-AutoGit"
+    "IBO-TS-Cloudflared"
 )
 
 foreach ($svcName in $coreServices) {

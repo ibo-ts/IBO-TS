@@ -106,12 +106,9 @@ async def lifespan(app: FastAPI):
     except Exception as cs_err:
         print(f"[codespace watchdog error] {cs_err}", flush=True)
 
-    # Initialize Autonomous Myket Planner, Auto-Deploy & Continuous Monitoring Engine
-    try:
-        from core.myket_autonomous_engine.daemon import myket_daemon
-        myket_daemon.start_in_background()
-    except Exception as myket_err:
-        print(f"[myket autonomous daemon error] {myket_err}", flush=True)
+    # Store workflows and source-control operations require explicit operator
+    # action; never run autonomous remediation, ticketing, or deployment from
+    # the public API process.
 
     # Source control is intentionally never managed by the web process. A
     # server must not stage, commit, rebase, or push a developer's work.
