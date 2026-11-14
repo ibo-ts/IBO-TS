@@ -1,0 +1,67 @@
+# GraphQL Queries for IBO-TS SQL Connect Connector
+
+query GetRecentSignals($limit: Int = 50) @auth(level: PUBLIC) {
+  tradeSignals(limit: $limit, orderBy: [{createdAt: DESC}]) {
+    id
+    signalNumber
+    symbol
+    direction
+    entryPrice
+    tpPrice
+    slPrice
+    grade
+    confidenceScore
+    strictnessLevel
+    matchedTimeframes
+    jevVerdict
+    createdAt
+  }
+}
+
+query GetUserExecutions($userId: String!, $limit: Int = 100) @auth(level: USER) {
+  tradeExecutions(
+    where: {user: {id: {eq: $userId}}}
+    limit: $limit
+    orderBy: [{executedAt: DESC}]
+  ) {
+    id
+    exchange
+    symbol
+    side
+    entryPrice
+    exitPrice
+    amount
+    pnlPct
+    status
+    executedAt
+    closedAt
+  }
+}
+
+query GetPortfolioSnapshots($userId: String!, $limit: Int = 30) @auth(level: USER) {
+  portfolioSnapshots(
+    where: {user: {id: {eq: $userId}}}
+    limit: $limit
+    orderBy: [{snapshotTime: DESC}]
+  ) {
+    id
+    totalEquityUsdt
+    winRatePct
+    profitFactor
+    maxDrawdownPct
+    snapshotTime
+  }
+}
+
+query GetActiveCircuitBreakers @auth(level: PUBLIC) {
+  circuitBreakerEvents(
+    where: {cooldownExpiresAt: {gt: "request.time"}}
+    orderBy: [{createdAt: DESC}]
+  ) {
+    id
+    eventType
+    symbol
+    reason
+    cooldownExpiresAt
+  }
+}

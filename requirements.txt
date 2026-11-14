@@ -1,0 +1,35 @@
+# IBO-TS Root Dependencies
+# Managed according to managing-python-dependencies guidelines
+# Incorporates backend and scanner requirements for local development and CI testing
+
+# Backend dependencies
+fastapi>=0.115.0
+uvicorn[standard]>=0.30.0
+httpx>=0.27.0
+pydantic>=2.8.0
+python-dotenv>=1.0.1
+cryptography>=43.0.0
+sqlalchemy[asyncio]>=2.0.0
+aiosqlite>=0.20.0
+websockets>=13.0.0
+pytest>=8.0.0
+pytest-asyncio>=0.23.0
+pillow>=10.0.0
+slowapi>=0.1.9
+redis>=5.0.0
+structlog>=24.1.0
+asyncpg>=0.29.0
+alembic>=1.13.0
+pywebpush>=2.5.0
+chromadb>=0.5.0
+dkimpy>=1.1.0
+
+# Scanner dependencies
+Flask>=3.0.0
+requests>=2.31.0
+urllib3>=2.0.0
+numpy>=1.24.0
+gunicorn>=21.2.0
+
+# Operational & Automation dependencies
+psutil>=5.9.0

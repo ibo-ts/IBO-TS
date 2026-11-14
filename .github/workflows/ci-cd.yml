@@ -30,13 +30,18 @@ jobs:
         with:
           python-version: "3.11"
           cache: pip
-          cache-dependency-path: backend/requirements.txt
+          cache-dependency-path: requirements.txt
 
-      - name: Install backend dependencies
-        run: pip install -r backend/requirements.txt
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Audit dependency hygiene
+        run: python tools/manage_dependencies.py
 
       - name: Python syntax check
-        run: python -m compileall -q backend
+        run: |
+          python -m compileall -q backend
+          python -m compileall -q scanner
 
       - name: App import smoke test
         working-directory: backend
@@ -71,18 +76,23 @@ jobs:
         with:
           python-version: "3.11"
           cache: pip
-          cache-dependency-path: backend/requirements.txt
+          cache-dependency-path: requirements.txt
 
-      - name: Install backend dependencies
-        run: pip install -r backend/requirements.txt
+      - name: Install dependencies
+        run: pip install -r requirements.txt
 
-      - name: Run pytest
+      - name: Run backend pytest
         working-directory: backend
         env:
           AUTH_SECRET_KEY: ci-test-auth-secret-key
           VAULT_MASTER_KEY: ci-test-vault-master-key
           DATABASE_URL: sqlite+aiosqlite:///./ci_test.db
         run: pytest -q
+
+      - name: Run scanner pytest
+        env:
+          PYTHONPATH: scanner
+        run: pytest scanner/tests -q
 
       - name: Validate Alembic migrations (SQLite)
         working-directory: backend

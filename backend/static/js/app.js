@@ -4404,6 +4404,25 @@ const chartInstances = {
 
 };
 
+// Memory Leak Prevention: Safely destroy detached canvas charts and existing instances
+function safeDestroyChart(chartKey, canvas) {
+  try {
+    if (chartInstances && chartInstances[chartKey]) {
+      chartInstances[chartKey].destroy();
+      chartInstances[chartKey] = null;
+    }
+  } catch (e) {}
+  try {
+    if (canvas && typeof Chart !== 'undefined' && typeof Chart.getChart === 'function') {
+      const attached = Chart.getChart(canvas);
+      if (attached) {
+        attached.destroy();
+      }
+    }
+  } catch (e) {}
+}
+
+
 
 
 
@@ -5445,7 +5464,7 @@ function renderDonutChart(donut) {
 
 
 
-  if (chartInstances.donut) {
+  if (chartInstances.donut && chartInstances.donut.canvas === canvas && document.body.contains(canvas)) {
 
 
 
@@ -5480,6 +5499,8 @@ function renderDonutChart(donut) {
 
 
 
+
+  safeDestroyChart('donut', canvas);
 
   const ctx = canvas.getContext('2d');
 
@@ -5744,7 +5765,7 @@ function renderEquityChart(curve) {
 
 
 
-  if (chartInstances.equity) {
+  if (chartInstances.equity && chartInstances.equity.canvas === canvas && document.body.contains(canvas)) {
 
 
 
@@ -5832,6 +5853,7 @@ function renderEquityChart(curve) {
 
 
 
+  safeDestroyChart('equity', canvas);
   chartInstances.equity = new Chart(ctx, {
 
 
@@ -6194,7 +6216,7 @@ function renderHistogramChart(hist) {
 
 
 
-  if (chartInstances.histogram) {
+  if (chartInstances.histogram && chartInstances.histogram.canvas === canvas && document.body.contains(canvas)) {
 
 
 
@@ -6270,6 +6292,7 @@ function renderHistogramChart(hist) {
 
 
 
+  safeDestroyChart('histogram', canvas);
   chartInstances.histogram = new Chart(ctx, {
 
 
@@ -6590,7 +6613,7 @@ function renderDrawdownChart(dd) {
 
 
 
-  if (chartInstances.drawdown) {
+  if (chartInstances.drawdown && chartInstances.drawdown.canvas === canvas && document.body.contains(canvas)) {
 
 
 
@@ -6683,6 +6706,7 @@ function renderDrawdownChart(dd) {
 
 
 
+  safeDestroyChart('drawdown', canvas);
   chartInstances.drawdown = new Chart(ctx, {
 
 
@@ -8092,3 +8116,34 @@ window.addEventListener('resize', () => {
 
 
 
+
+
+// Global Memory Hygiene & SPA Teardown
+function cleanupAppResources() {
+  try {
+    if (typeof tgLoginPollTimer !== 'undefined' && tgLoginPollTimer) {
+      clearInterval(tgLoginPollTimer);
+      tgLoginPollTimer = null;
+    }
+  } catch (e) {}
+  try {
+    if (typeof state !== 'undefined' && state) {
+      if (state.usdtTimerInterval) {
+        clearInterval(state.usdtTimerInterval);
+        state.usdtTimerInterval = null;
+      }
+      if (state.healthCheckInterval) {
+        clearInterval(state.healthCheckInterval);
+        state.healthCheckInterval = null;
+      }
+    }
+  } catch (e) {}
+  ['donut', 'equity', 'histogram', 'drawdown'].forEach(k => {
+    safeDestroyChart(k);
+  });
+}
+
+if (typeof window !== 'undefined') {
+  window.addEventListener('beforeunload', cleanupAppResources);
+  window.addEventListener('pagehide', cleanupAppResources);
+}

@@ -1206,6 +1206,23 @@ class SmartAnalyzerEngine:
 
         return None
 
+    def record_alert(self, alert: SmartSignalAlert) -> None:
+        """Thread-safely records an alert, caps in-memory buffer, and updates cooldown."""
+        with self._history_lock:
+            self.triggered_alerts.append(alert)
+            # Memory leak prevention: cap in-memory alerts ring buffer to latest 1000 items
+            if len(self.triggered_alerts) > 1000:
+                self.triggered_alerts = self.triggered_alerts[-1000:]
+
+            self.symbol_alert_cooldown[alert.symbol] = alert.timestamp
+            # Prune cooldown entries older than 24 hours if dictionary grows large
+            if len(self.symbol_alert_cooldown) > 500:
+                cutoff_ts = alert.timestamp - 86400.0
+                self.symbol_alert_cooldown = {
+                    s: ts for s, ts in list(self.symbol_alert_cooldown.items()) if ts >= cutoff_ts
+                }
+            self.last_global_alert_time = alert.timestamp
+
     def evaluate_symbol(
         self,
         symbol: str,
@@ -1671,9 +1688,7 @@ class SmartAnalyzerEngine:
             reason=reason_str
         )
 
-        self.triggered_alerts.append(alert)
-        self.symbol_alert_cooldown[symbol] = alert.timestamp
-        self.last_global_alert_time = alert.timestamp
+        self.record_alert(alert)
 
         # Log into 24h CSV history
         self.append_trade_to_csv({

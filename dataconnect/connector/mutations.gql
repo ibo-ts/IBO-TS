@@ -1,0 +1,94 @@
+# GraphQL Mutations for IBO-TS SQL Connect Connector
+
+mutation LogTradeSignal(
+  $signalNumber: Int!
+  $symbol: String!
+  $direction: String!
+  $entryPrice: Float!
+  $tpPrice: Float!
+  $slPrice: Float!
+  $tpPct: Float!
+  $slPct: Float!
+  $grade: String!
+  $confidenceScore: Float!
+  $strictnessLevel: Int!
+  $matchedGrades: [String!]!
+  $matchedTimeframes: [String!]!
+  $jevVerdict: String
+  $backgroundSummary: String
+) @auth(level: NO_ACCESS) {
+  tradeSignal_insert(data: {
+    signalNumber: $signalNumber
+    symbol: $symbol
+    direction: $direction
+    entryPrice: $entryPrice
+    tpPrice: $tpPrice
+    slPrice: $slPrice
+    tpPct: $tpPct
+    slPct: $slPct
+    grade: $grade
+    confidenceScore: $confidenceScore
+    strictnessLevel: $strictnessLevel
+    matchedGrades: $matchedGrades
+    matchedTimeframes: $matchedTimeframes
+    jevVerdict: $jevVerdict
+    backgroundSummary: $backgroundSummary
+  })
+}
+
+mutation RecordTradeExecution(
+  $userId: String!
+  $exchange: String!
+  $symbol: String!
+  $side: String!
+  $orderId: String!
+  $entryPrice: Float!
+  $amount: Float!
+) @auth(level: USER) {
+  tradeExecution_insert(data: {
+    user: {id: $userId}
+    exchange: $exchange
+    symbol: $symbol
+    side: $side
+    orderId: $orderId
+    entryPrice: $entryPrice
+    amount: $amount
+    status: "OPEN"
+  })
+}
+
+mutation CloseTradeExecution(
+  $id: String!
+  $exitPrice: Float!
+  $pnlPct: Float!
+) @auth(level: USER) {
+  tradeExecution_update(
+    key: {id: $id}
+    data: {
+      exitPrice: $exitPrice
+      pnlPct: $pnlPct
+      status: "CLOSED"
+      closedAt: "request.time"
+    }
+  )
+}
+
+mutation RecordCircuitBreaker(
+  $eventType: String!
+  $symbol: String
+  $triggerValue: Float
+  $thresholdValue: Float
+  $cooldownSeconds: Int!
+  $cooldownExpiresAt: Timestamp!
+  $reason: String!
+) @auth(level: NO_ACCESS) {
+  circuitBreakerEvent_insert(data: {
+    eventType: $eventType
+    symbol: $symbol
+    triggerValue: $triggerValue
+    thresholdValue: $thresholdValue
+    cooldownSeconds: $cooldownSeconds
+    cooldownExpiresAt: $cooldownExpiresAt
+    reason: $reason
+  })
+}

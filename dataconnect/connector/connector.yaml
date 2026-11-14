@@ -1,0 +1,5 @@
+connectorId: "default"
+generate:
+  javascriptSdk:
+    outputDir: "../../backend/static/js/dataconnect"
+    package: "@ibots/dataconnect-sdk"

@@ -1,0 +1,11 @@
+specVersion: "v1alpha"
+serviceId: "ibots-trading-connect"
+location: "us-central1"
+schema:
+  source: "./schema"
+  datasource:
+    postgresql:
+      database: "ibots_db"
+      cloudSql:
+        instanceId: "ibots-sql-instance"
+connectorDirs: ["./connector"]

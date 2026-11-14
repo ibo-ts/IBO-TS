@@ -11,8 +11,11 @@ import json
 import os
 import sys
 import time
+import json
+import gc
 import threading
 import logging
+from concurrent.futures import ThreadPoolExecutor
 from typing import Any, Callable, Dict, List, Optional
 
 from .rate_limiter import MultiExchangeRateLimiter
@@ -39,9 +42,11 @@ class ContinuousScannerWheel:
         strictness_percent: int = 1,
         emit_all_grades: bool = True,
         fail_open: bool = False,
+        swarm_workers: int = 4,
     ):
         self.analyzer = analyzer or SmartAnalyzerEngine()
         self.jev = jev or JevSignalVetter(fail_open=fail_open)
+        self.swarm_workers = max(1, min(16, int(swarm_workers)))
 
         cfg = self.analyzer.config
         cfg.update({
@@ -110,8 +115,15 @@ class ContinuousScannerWheel:
             except Exception as exc:  # noqa: BLE001 - wheel must never die
                 logger.exception(f"Scanner wheel cycle error: {exc}")
             finally:
-                self.stats["cycles"] += 1
-                self.stats["last_cycle_ts"] = time.time()
+                with self._lock:
+                    self.stats["cycles"] += 1
+                    self.stats["last_cycle_ts"] = time.time()
+                # Memory hygiene: periodic garbage collection every 100 cycles to prevent heap leaks
+                if self.stats["cycles"] % 100 == 0:
+                    try:
+                        gc.collect(1)
+                    except Exception:
+                        pass
 
             elapsed = time.time() - cycle_start
             sleep_for = max(0.0, self.cycle_interval - elapsed)
@@ -129,16 +141,40 @@ class ContinuousScannerWheel:
         cfg["required_grade_contains"] = ""
 
         symbols = self._discover_symbols(market_data_provider)
-        self.stats["symbols_scanned"] = len(symbols)
+        with self._lock:
+            self.stats["symbols_scanned"] = len(symbols)
 
-        for symbol in symbols:
+        def _worker_task(sym: str) -> None:
+            if not self._running:
+                return
             try:
-                data = market_data_provider(symbol)
+                data = market_data_provider(sym)
                 if not data:
-                    continue
-                self._process_symbol(symbol, data)
+                    return
+                self._process_symbol(sym, data)
             except Exception as exc:  # noqa: BLE001
-                logger.debug(f"Skipping symbol {symbol}: {exc}")
+                logger.debug(f"Skipping symbol {sym}: {exc}")
+
+        # Worker Swarm: Boosted parallel evaluation across CPU cores
+        if len(symbols) > 1 and self.swarm_workers > 1:
+            with ThreadPoolExecutor(max_workers=self.swarm_workers, thread_name_prefix="continuous-swarm") as pool:
+                list(pool.map(_worker_task, symbols))
+        else:
+            for symbol in symbols:
+                _worker_task(symbol)
+
+    def get_memory_stats(self) -> Dict[str, Any]:
+        """Provides runtime memory usage diagnostics for 24/7 continuous operation."""
+        res: Dict[str, Any] = {"cycles": self.stats.get("cycles", 0)}
+        try:
+            import psutil
+            proc = psutil.Process()
+            mem = proc.memory_info()
+            res["rss_mb"] = round(mem.rss / (1024 * 1024), 2)
+            res["vms_mb"] = round(mem.vms / (1024 * 1024), 2)
+        except Exception:
+            pass
+        return res
 
     def _discover_symbols(self, provider: Callable[[str], Optional[Dict[str, Any]]]) -> List[str]:
         try:
@@ -160,7 +196,11 @@ class ContinuousScannerWheel:
         for tf in FULL_TIMEFRAMES:
             tf_candles[tf] = candles_map.get(tf, []) or []
 
-        self.analyzer.symbol_alert_cooldown[symbol] = 0.0
+        if hasattr(self.analyzer, "_history_lock"):
+            with self.analyzer._history_lock:
+                self.analyzer.symbol_alert_cooldown[symbol] = 0.0
+        else:
+            self.analyzer.symbol_alert_cooldown[symbol] = 0.0
         alert: Optional[SmartSignalAlert] = self.analyzer.evaluate_symbol(
             symbol=symbol,
             current_price=price,
@@ -240,8 +280,14 @@ class ContinuousScannerWheel:
 
     def _refresh_discovered_symbols(self) -> None:
         """Pull symbols from all exchange discovery classes and store them."""
-        from .multi_exchange_clients import discover_all_symbols, DISCOVERY_REGISTRY
         try:
+            try:
+                from api.multi_exchange_clients import discover_all_symbols, DISCOVERY_REGISTRY
+            except ImportError:
+                try:
+                    from scanner.api.multi_exchange_clients import discover_all_symbols, DISCOVERY_REGISTRY
+                except ImportError:
+                    from ..api.multi_exchange_clients import discover_all_symbols, DISCOVERY_REGISTRY
             results = discover_all_symbols(exchange_ids=list(DISCOVERY_REGISTRY.keys()))
             self.discovered_symbols = {
                 ex: syms for ex, syms in results.items() if syms
@@ -282,95 +328,6 @@ class ContinuousScannerWheel:
                 f.write(json.dumps(alert_dict, ensure_ascii=False) + "\n")
         except Exception:
             pass
-
-    def _wheel_loop(self, market_data_provider: Callable[[str], Optional[Dict[str, Any]]]) -> None:
-        """Main continuous scanning loop.
-
-        Cycles through all discovered symbols from all exchanges,
-        respects the multi-exchange rate limiter, runs SmartAnalyzerEngine
-        across all timeframes, vets through Jev, and emits approved signals.
-        """
-        logger.info("ContinuousScannerWheel _wheel_loop started")
-        while self._running:
-            cycle_start = time.time()
-            self.stats["cycles"] += 1
-            total_symbols = 0
-            for exchange, symbols in self.discovered_symbols.items():
-                total_symbols += len(symbols)
-                # Rate limit per exchange: 3% of free-tier quota
-                # The rate_limiter will sleep if needed to stay within limits
-                for symbol in symbols:
-                    if not self._running:
-                        break
-                    # Acquire rate limit token (will block if needed)
-                    self.rate_limiter.acquire(exchange)
-                    try:
-                        # Get market data via the provided market_data_provider
-                        md = market_data_provider(symbol)
-                        if md is None:
-                            # No data available for this symbol right now
-                            continue
-                        # Run SmartAnalyzerEngine across all timeframes
-                        for tf in FULL_TIMEFRAMES:
-                            if not self._running:
-                                break
-                            try:
-                                analysis = self.analyzer.evaluate_symbol(
-                                    symbol=symbol,
-                                    current_price=md.get("price"),
-                                    pct_change_24h=md.get("chg_24h", 0.0),
-                                    tf_candles=md.get("candles", []),
-                                    current_cycle=self.stats["cycles"],
-                                )
-                                # Pass through Jev vetting
-                                jev_verdict = self.jev.vet(analysis)
-                                if jev_verdict.get("approve", False):
-                                    # Build signal alert
-                                    alert = SmartSignalAlert(
-                                        symbol=symbol,
-                                        direction=analysis.get("direction", "BUY"),
-                                        grade=analysis.get("grade", "BALANCED"),
-                                        tp_pct=analysis.get("tp_pct", 0.0),
-                                        sl_pct=analysis.get("sl_pct", 0.0),
-                                        confidence_score=analysis.get("confidence_score", 0.0),
-                                        matched_timeframes=analysis.get("matched_timeframes", []),
-                                        jeV_decision=jev_verdict.get("decision"),
-                                        jeV_confidence=jev_verdict.get("confidence"),
-                                        jeV_tp=jev_verdict.get("suggested_tp_pct"),
-                                        jeV_sl=jev_verdict.get("suggested_sl_pct"),
-                                        cycle=self.stats["cycles"],
-                                        timestamp=time.time(),
-                                        reason=jev_verdict.get("reason", ""),
-                                    )
-                                    # Publish the signal (non-blocking)
-                                    try:
-                                        self._publish_signal_sync(alert.__dict__)
-                                    except Exception as e:
-                                        logger.debug(f"SignalBus publish failed for {symbol}: {e}")
-                                    # Update stats within lock
-                                    with self._lock:
-                                        self.stats["signals_emitted"] += 1
-                                        self.stats["jev_approved"] += 1
-                                    # Small sleep to avoid hammering in rapid succession
-                                    time.sleep(0.05)
-                            except Exception as e:
-                                logger.debug(f"Analysis error for {symbol}/{tf}: {e}")
-                    except Exception as e:
-                        logger.warning(f"Rate limit or data error for {symbol} on {exchange}: {e}")
-                    # Brief pause between symbols to avoid tight loop
-                    time.sleep(0.01)
-            # After scanning all symbols once, update symbols_scanned
-            with self._lock:
-                self.stats["symbols_scanned"] = total_symbols
-            # Log cycle time
-            cycle_duration = time.time() - cycle_start
-            if cycle_duration > 5.0:
-                logger.warning(f"Wheel cycle took {cycle_duration:.1f}s (>{self.cycle_interval}s interval)")
-            # Sleep to respect the cycle interval (minimum 0.2s)
-            elapsed = time.time() - cycle_start
-            if self.cycle_interval > elapsed:
-                time.sleep(max(0.1, self.cycle_interval - elapsed))
-        logger.info("ContinuousScannerWheel _wheel_loop stopped")
 
     @staticmethod
     def _extract_jev_state(alert: SmartSignalAlert, data: Dict[str, Any]) -> Dict[str, Any]:
