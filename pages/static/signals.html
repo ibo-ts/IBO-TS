@@ -823,21 +823,21 @@
       </div>
 
       <div style="display:flex; align-items:center; gap:0.65rem; flex-wrap:wrap;">
-        <div class="filter-btn-group">
-          <button class="filter-btn active" data-filter="ALL" onclick="filterSignals('ALL')">همه موقعیت‌ها</button>
-          <button class="filter-btn" data-filter="BUY" onclick="filterSignals('BUY')">خرید</button>
-          <button class="filter-btn" data-filter="SELL" onclick="filterSignals('SELL')">فروش</button>
+        <div class="filter-btn-group" role="tablist" aria-label="فیلتر جهت سیگنال">
+          <button type="button" class="filter-btn active" data-filter="ALL" role="tab" aria-selected="true" onclick="filterSignals('ALL')">همه موقعیت‌ها</button>
+          <button type="button" class="filter-btn" data-filter="BUY" role="tab" aria-selected="false" onclick="filterSignals('BUY')">خرید</button>
+          <button type="button" class="filter-btn" data-filter="SELL" role="tab" aria-selected="false" onclick="filterSignals('SELL')">فروش</button>
         </div>
 
-        <div class="view-switch-group">
-          <button type="button" class="view-switch-btn active" id="viewBtnCards" onclick="switchSignalsView('cards')" title="نمای کارتی سیگنال‌ها">
-            <i class="bi bi-grid-fill"></i> <span class="d-none d-sm-inline">کارت‌ها</span>
+        <div class="view-switch-group" role="tablist" aria-label="حالت نمایش سیگنال‌ها">
+          <button type="button" class="view-switch-btn active" id="viewBtnCards" role="tab" aria-selected="true" onclick="switchSignalsView('cards')" title="نمای کارتی سیگنال‌ها" aria-label="نمای کارتی">
+            <i class="bi bi-grid-fill" aria-hidden="true"></i> <span class="d-none d-sm-inline">کارت‌ها</span>
           </button>
-          <button type="button" class="view-switch-btn" id="viewBtnTable" onclick="switchSignalsView('table')" title="نمای جدولی سیگنال‌ها">
-            <i class="bi bi-table"></i> <span class="d-none d-sm-inline">جدول</span>
+          <button type="button" class="view-switch-btn" id="viewBtnTable" role="tab" aria-selected="false" onclick="switchSignalsView('table')" title="نمای جدولی سیگنال‌ها" aria-label="نمای جدولی">
+            <i class="bi bi-table" aria-hidden="true"></i> <span class="d-none d-sm-inline">جدول</span>
           </button>
-          <button type="button" class="view-switch-btn" id="viewBtnCompact" onclick="toggleCompactMode()" title="حالت فشرده جدول ترید">
-            <i class="bi bi-arrows-collapse"></i> <span class="d-none d-sm-inline">فشرده</span>
+          <button type="button" class="view-switch-btn" id="viewBtnCompact" onclick="toggleCompactMode()" title="حالت فشرده جدول ترید" aria-label="حالت فشرده">
+            <i class="bi bi-arrows-collapse" aria-hidden="true"></i> <span class="d-none d-sm-inline">فشرده</span>
           </button>
         </div>
       </div>
@@ -847,7 +847,57 @@
     <div id="signalsContentContainer" style="position:relative; min-height:280px;">
       <!-- View 1: Signal Alert Cards Grid (Modern High-Contrast Architecture) -->
       <div id="signalsCardsWrap" class="signals-cards-grid">
-        <!-- Rendered by JS -->
+        <div class="skeleton-signal-card">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <div style="display:flex; align-items:center; gap:0.6rem;">
+              <div class="skeleton-avatar" style="width:38px; height:38px; border-radius:50%;"></div>
+              <div>
+                <div class="skeleton-text" style="width:70px; height:18px; margin-bottom:4px;"></div>
+                <div class="skeleton-text" style="width:45px; height:12px; margin:0;"></div>
+              </div>
+            </div>
+            <div class="skeleton-pill" style="width:65px; height:24px; border-radius:12px;"></div>
+          </div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.6rem; margin-top:0.6rem;">
+            <div class="skeleton-box" style="height:44px; border-radius:10px;"></div>
+            <div class="skeleton-box" style="height:44px; border-radius:10px;"></div>
+          </div>
+          <div class="skeleton-box" style="height:38px; border-radius:10px; margin-top:0.4rem;"></div>
+        </div>
+        <div class="skeleton-signal-card">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <div style="display:flex; align-items:center; gap:0.6rem;">
+              <div class="skeleton-avatar" style="width:38px; height:38px; border-radius:50%;"></div>
+              <div>
+                <div class="skeleton-text" style="width:70px; height:18px; margin-bottom:4px;"></div>
+                <div class="skeleton-text" style="width:45px; height:12px; margin:0;"></div>
+              </div>
+            </div>
+            <div class="skeleton-pill" style="width:65px; height:24px; border-radius:12px;"></div>
+          </div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.6rem; margin-top:0.6rem;">
+            <div class="skeleton-box" style="height:44px; border-radius:10px;"></div>
+            <div class="skeleton-box" style="height:44px; border-radius:10px;"></div>
+          </div>
+          <div class="skeleton-box" style="height:38px; border-radius:10px; margin-top:0.4rem;"></div>
+        </div>
+        <div class="skeleton-signal-card">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <div style="display:flex; align-items:center; gap:0.6rem;">
+              <div class="skeleton-avatar" style="width:38px; height:38px; border-radius:50%;"></div>
+              <div>
+                <div class="skeleton-text" style="width:70px; height:18px; margin-bottom:4px;"></div>
+                <div class="skeleton-text" style="width:45px; height:12px; margin:0;"></div>
+              </div>
+            </div>
+            <div class="skeleton-pill" style="width:65px; height:24px; border-radius:12px;"></div>
+          </div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.6rem; margin-top:0.6rem;">
+            <div class="skeleton-box" style="height:44px; border-radius:10px;"></div>
+            <div class="skeleton-box" style="height:44px; border-radius:10px;"></div>
+          </div>
+          <div class="skeleton-box" style="height:38px; border-radius:10px; margin-top:0.4rem;"></div>
+        </div>
       </div>
 
       <!-- View 2: High-Density Table with Sticky Header -->
@@ -869,7 +919,32 @@
             </tr>
           </thead>
           <tbody id="liveSignalsTbody">
-            <!-- Populated by JS -->
+            <tr class="skeleton-row">
+              <td><div class="skeleton-box" style="width:80px; height:20px;"></div></td>
+              <td><div class="skeleton-box" style="width:50px; height:20px; border-radius:8px;"></div></td>
+              <td><div class="skeleton-box" style="width:65px; height:18px;"></div></td>
+              <td><div class="skeleton-box" style="width:65px; height:18px;"></div></td>
+              <td><div class="skeleton-box" style="width:65px; height:18px;"></div></td>
+              <td><div class="skeleton-box" style="width:65px; height:18px;"></div></td>
+              <td><div class="skeleton-box" style="width:45px; height:18px;"></div></td>
+              <td><div class="skeleton-box" style="width:55px; height:18px;"></div></td>
+              <td><div class="skeleton-box" style="width:70px; height:18px;"></div></td>
+              <td><div class="skeleton-box" style="width:60px; height:20px; border-radius:8px;"></div></td>
+              <td class="cell-center"><div class="skeleton-box" style="width:80px; height:28px; border-radius:8px; margin:0 auto;"></div></td>
+            </tr>
+            <tr class="skeleton-row">
+              <td><div class="skeleton-box" style="width:80px; height:20px;"></div></td>
+              <td><div class="skeleton-box" style="width:50px; height:20px; border-radius:8px;"></div></td>
+              <td><div class="skeleton-box" style="width:65px; height:18px;"></div></td>
+              <td><div class="skeleton-box" style="width:65px; height:18px;"></div></td>
+              <td><div class="skeleton-box" style="width:65px; height:18px;"></div></td>
+              <td><div class="skeleton-box" style="width:65px; height:18px;"></div></td>
+              <td><div class="skeleton-box" style="width:45px; height:18px;"></div></td>
+              <td><div class="skeleton-box" style="width:55px; height:18px;"></div></td>
+              <td><div class="skeleton-box" style="width:70px; height:18px;"></div></td>
+              <td><div class="skeleton-box" style="width:60px; height:20px; border-radius:8px;"></div></td>
+              <td class="cell-center"><div class="skeleton-box" style="width:80px; height:28px; border-radius:8px; margin:0 auto;"></div></td>
+            </tr>
           </tbody>
         </table>
       </div>
@@ -1187,8 +1262,14 @@
     const btnTable = document.getElementById('viewBtnTable');
     if (cardsWrap) cardsWrap.style.display = (mode === 'cards') ? 'grid' : 'none';
     if (tableWrap) tableWrap.style.display = (mode === 'table') ? 'block' : 'none';
-    if (btnCards) btnCards.classList.toggle('active', mode === 'cards');
-    if (btnTable) btnTable.classList.toggle('active', mode === 'table');
+    if (btnCards) {
+      btnCards.classList.toggle('active', mode === 'cards');
+      btnCards.setAttribute('aria-selected', mode === 'cards' ? 'true' : 'false');
+    }
+    if (btnTable) {
+      btnTable.classList.toggle('active', mode === 'table');
+      btnTable.setAttribute('aria-selected', mode === 'table' ? 'true' : 'false');
+    }
   };
 
   window.toggleCompactMode = function() {
@@ -1442,7 +1523,9 @@
   window.filterSignals = function(filter) {
     currentFilter = filter;
     document.querySelectorAll('.filter-btn').forEach(function(b) {
-      b.classList.toggle('active', b.getAttribute('data-filter') === filter);
+      const isAct = b.getAttribute('data-filter') === filter;
+      b.classList.toggle('active', isAct);
+      b.setAttribute('aria-selected', isAct ? 'true' : 'false');
     });
     renderSignals(allOpenSignals);
   };

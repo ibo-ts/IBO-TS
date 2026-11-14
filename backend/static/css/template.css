@@ -516,6 +516,51 @@ body.tpl-keyboard-open #tpl-toast-container {
   animation: skeleton-shimmer 1.8s ease-in-out infinite !important;
 }
 
+/* Skeleton Signal Card Placeholder */
+.skeleton-signal-card {
+  border-radius: 16px;
+  border: 1.5px solid var(--border-light, #E2E8F0);
+  background: var(--canvas-card, #FFFFFF);
+  padding: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  box-shadow: var(--shadow-sm, 0 1px 3px rgba(0, 0, 0, 0.05));
+}
+
+[data-theme="dark"] .skeleton-signal-card {
+  border-color: rgba(255, 255, 255, 0.1) !important;
+  background: #151D30 !important;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4) !important;
+}
+
+/* Skeleton Chart Placeholder */
+.chart-canvas-wrap.is-loading,
+.skeleton-chart-placeholder {
+  min-height: 260px;
+  border-radius: 16px;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--canvas-subtle, #F8FAFC);
+}
+
+.skeleton-chart-placeholder::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 40px,
+    rgba(148, 163, 184, 0.1) 40px,
+    rgba(148, 163, 184, 0.1) 41px
+  );
+  pointer-events: none;
+}
+
 .tpl-skeleton-text {
   height: 1rem;
   margin-bottom: 0.5rem;

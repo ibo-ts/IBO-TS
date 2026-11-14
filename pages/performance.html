@@ -415,12 +415,12 @@
 <section class="container container-desk" style="padding-top:1.5rem; padding-bottom:3rem;">
   <!-- Timeframe Selector -->
   <div style="display:flex; justify-content:center; margin-bottom:1.75rem;">
-    <div id="pnlTimeframe" class="tf-group">
-      <button type="button" class="tf-btn tf-btn-amber" data-tf="1h">1 ساعت اخیر</button>
-      <button type="button" class="tf-btn tf-btn-emerald" data-tf="24h">24 ساعت اخیر</button>
-      <button type="button" class="tf-btn tf-btn-cyan" data-tf="7d">7 روز اخیر</button>
-      <button type="button" class="tf-btn tf-btn-indigo active" data-tf="30d">30 روز اخیر</button>
-      <button type="button" class="tf-btn tf-btn-rose" data-tf="all">کل تاریخچه</button>
+    <div id="pnlTimeframe" class="tf-group" role="tablist" aria-label="بازه زمانی کارنامه">
+      <button type="button" class="tf-btn tf-btn-amber" data-tf="1h" role="tab" aria-selected="false">1 ساعت اخیر</button>
+      <button type="button" class="tf-btn tf-btn-emerald" data-tf="24h" role="tab" aria-selected="false">24 ساعت اخیر</button>
+      <button type="button" class="tf-btn tf-btn-cyan" data-tf="7d" role="tab" aria-selected="false">7 روز اخیر</button>
+      <button type="button" class="tf-btn tf-btn-indigo active" data-tf="30d" role="tab" aria-selected="true">30 روز اخیر</button>
+      <button type="button" class="tf-btn tf-btn-rose" data-tf="all" role="tab" aria-selected="false">کل تاریخچه</button>
     </div>
   </div>
 
@@ -646,20 +646,20 @@
   </div>
 
   <!-- Professional 24-Hour AI Analytical Report Modal -->
-  <div id="dailyReportModal" class="modal-backdrop-custom" style="display:none; position:fixed; inset:0; background:rgba(15,23,42,0.75); backdrop-filter:blur(6px); z-index:99999; overflow-y:auto; padding:clamp(0.75rem, 2.5vw, 1.5rem);">
+  <div id="dailyReportModal" class="modal-backdrop-custom" role="dialog" aria-modal="true" aria-labelledby="modalReportTitle" style="display:none; position:fixed; inset:0; background:rgba(15,23,42,0.75); backdrop-filter:blur(6px); z-index:99999; overflow-y:auto; padding:clamp(0.75rem, 2.5vw, 1.5rem);">
     <div style="max-width:min(850px, 100%); margin:1.5rem auto; background:var(--canvas-card); border:1.5px solid var(--border-light); border-radius:22px; box-shadow:0 25px 50px -12px rgba(0,0,0,0.35); overflow:hidden; direction:rtl; text-align:right;">
       <!-- Modal Header -->
       <div class="modal-head" style="display:flex; align-items:center; justify-content:space-between; padding:1.25rem 1.75rem; border-bottom:1.5px solid var(--border-light); background:var(--canvas-subtle, rgba(255,255,255,0.02));">
         <div style="display:flex; align-items:center; gap:0.75rem;">
           <div style="width:42px; height:42px; border-radius:12px; background:linear-gradient(135deg, var(--brand-indigo), #06B6D4); display:flex; align-items:center; justify-content:center; color:#fff; font-size:1.25rem;">
-            <i class="bi bi-robot"></i>
+            <i class="bi bi-robot" aria-hidden="true"></i>
           </div>
           <div>
             <h3 id="modalReportTitle" style="font-size:1.15rem; font-weight:900; margin:0; color:var(--text-heading);">ژورنال و گزارش تحلیلی دوره 24 ساعته</h3>
             <div id="modalReportSubtitle" style="font-size:0.8rem; color:var(--text-muted); font-weight:600; margin-top:2px;">هوش مصنوعی Gemini و راستی‌آزمایی محاسباتی قطعی</div>
           </div>
         </div>
-        <button type="button" onclick="closeDailyReportModal()" style="background:none; border:none; font-size:1.5rem; color:var(--text-muted); cursor:pointer; padding:0.25rem 0.5rem; border-radius:8px; line-height:1;">
+        <button type="button" onclick="closeDailyReportModal()" aria-label="بستن گزارش تحلیلی" style="background:none; border:none; font-size:1.5rem; color:var(--text-muted); cursor:pointer; padding:0.25rem 0.5rem; border-radius:8px; line-height:1;">
           &times;
         </button>
       </div>
