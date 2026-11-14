@@ -32,8 +32,17 @@ from api.routes import (
     auth_routes, auth_google, auth_telegram, trading_settings, subscription_routes,
     signals_routes, support_routes, admin_routes, push_routes,
     market_routes, telegram_routes, ai_explainer, admin_logs_routes,
-    vector_routes,
 )
+
+# Semantic search is an optional capability. A missing local ChromaDB wheel
+# must not make authentication, trading, or the public site unavailable.
+try:
+    from api.routes import vector_routes
+except ModuleNotFoundError as exc:
+    if exc.name != "chromadb":
+        raise
+    vector_routes = None
+    print("[vector] ChromaDB is unavailable; vector endpoints are disabled", flush=True)
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 STATIC_DIR = BASE_DIR / "static"
@@ -195,7 +204,8 @@ app.include_router(bot_connector.router)
 app.include_router(telegram_routes.router)
 app.include_router(ai_explainer.router)
 app.include_router(admin_logs_routes.router)
-app.include_router(vector_routes.router)
+if vector_routes is not None:
+    app.include_router(vector_routes.router)
 
 
 @app.exception_handler(ExchangeError)
