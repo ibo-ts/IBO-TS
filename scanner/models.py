@@ -53,6 +53,7 @@ class Ticker:
     quote_volume: float
     pct_change_24h: float
     abs_pct_change: float
+    exchange: str = "bitunix"
 
     @property
     def is_positive(self) -> bool:
