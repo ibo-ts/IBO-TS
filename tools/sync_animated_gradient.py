@@ -89,3 +89,4 @@ for hpath in set(all_html):
         updated_count += 1
 
 print(f"Updated {updated_count} HTML files with animated living gradient critical style.")
+
