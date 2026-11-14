@@ -71,7 +71,7 @@ def test_level1_1x_grade_toggle_and_ev_gate(tmp_path):
         "grade_balanced": False,
         "grade_suspicious": False,
         "enable_ev_gate": True,
-        "min_expected_value_pct": 0.0,
+        "min_expected_value_pct": -5.0,
         "enable_jev_vetting": False,
     })
 

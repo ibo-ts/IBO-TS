@@ -239,11 +239,11 @@ def test_level1_standard_multi_timeframe_positions_and_cooldown(tmp_path):
     assert first is not None, "First 15m trade should be accepted"
     assert "15m" in first.matched_timeframes
 
-    # 2. Duplicate trade on 15m is blocked by anti-stacking
+    # 2. Multi-entry trade on 15m in next cycle succeeds as a separate trade per user specification
     engine.symbol_alert_cooldown.clear()
     dup = engine.evaluate_symbol("BTCUSDT", 104.0, 1.2, tf_candles_15m, 2)
-    assert dup is None, "Duplicate on 15m must be blocked"
-    assert engine.gate_stats["anti_stacking"] == 1
+    assert dup is not None, "Multi-entry on 15m across cycles must be accepted per user spec"
+    assert dup.id == 2
 
     # 3. Trade on distinct timeframe (1h) on the same symbol succeeds!
     engine.symbol_alert_cooldown.clear()
