@@ -1296,36 +1296,57 @@ function initProfileView() {
 
 // ==================== INITIALIZATION ====================
 
+let _iboAppInitialized = false;
+async function initApp() {
+  if (_iboAppInitialized) return;
+  _iboAppInitialized = true;
 
+  // Clean up any corrupt cache from previous runs
+  try {
+    ['all', '30d', '7d', '24h', '1h'].forEach(tf => {
+      const k = 'ibots_perf_cache_' + tf;
+      const v = localStorage.getItem(k);
+      if (v) {
+        try {
+          const p = JSON.parse(v);
+          const d = (p && p.data) ? p.data : p;
+          if (!d || d.error || !d.metrics) localStorage.removeItem(k);
+        } catch(e) { localStorage.removeItem(k); }
+      }
+    });
+  } catch(e) {}
 
-document.addEventListener('DOMContentLoaded', async () => {
-
-
+  // Instant Zero-Latency Render from cache if present
+  try {
+    const cachedStr = localStorage.getItem('ibots_perf_cache_all');
+    if (cachedStr) {
+      const parsed = JSON.parse(cachedStr);
+      const cached = (parsed && parsed.data) ? parsed.data : parsed;
+      if (cached && cached.metrics && !cached.error) {
+        state.pnlData = cached;
+        renderKPIValues(cached.metrics);
+        if (cached.donut_chart) renderDonutChart(cached.donut_chart);
+        if (cached.equity_curve) renderEquityChart(cached.equity_curve);
+        if (cached.histogram_chart) renderHistogramChart(cached.histogram_chart);
+        if (cached.drawdown_chart) renderDrawdownChart(cached.drawdown_chart);
+      }
+    }
+  } catch(e) {}
 
   // APK build detection (WebView UA "IBO-TS-App/…") — drives UI affordances
-
-
-
   document.documentElement.classList.toggle(
-
-
-
     'ibots-apk', /IBO-TS-App/i.test(navigator.userAgent || ''));
-
-
 
   initSplash();
 
   // Build mobile navigation drawer (left sidebar) with signal badge
-  buildMobileNavDrawer();
+  try { buildMobileNavDrawer(); } catch (e) { console.error(e); }
 
-  // Initial signal count badge
-  await updateSignalBadge();
+  // Initial signal count badge in background (do not await/block!)
+  updateSignalBadge().catch(() => {});
 
   // Refresh signal badge every 10 seconds
   setInterval(updateSignalBadge, 10000);
-
-
 
   initAOS();
 
@@ -1498,9 +1519,14 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   fetchPricingPlans();
 
+}
 
-
-});
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', initApp);
+} else {
+  initApp();
+}
+window.addEventListener('load', initApp);
 
 
 
