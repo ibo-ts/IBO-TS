@@ -148,33 +148,33 @@ DEFAULT_SMART_CONFIG = {
     "accept_ai_recommended_tfs": False, # If True, robot overrides active TFs with AI-optimized set
     
     # Target Settings (TP/SL capped at 10% max)
-    "auto_targets": True,        # Intelligent dynamic TP/SL governed by TF, strictness & 24h PnL
-    "tp_pct": 0.75,
+    "auto_targets": False,       # Intelligent dynamic TP/SL governed by TF, strictness & 24h PnL
+    "tp_pct": 0.5,
     "sl_pct": 10.0,
 
     # Launch emission phases (applied by smart_server each scan cycle):
     # main grade must CONTAIN this substring or the candidate is rejected
     # ("DIAMOND" = any diamond incl. single-TF, "BEST DIAMOND" = >=2 TF)
     "required_grade_contains": "",
-    # Stop-loss multiplier applied after TP/SL calculation (2.0 in v2.3.5)
-    "sl_multiplier": 2.0,
+    # Stop-loss multiplier applied after TP/SL calculation (1.0 default)
+    "sl_multiplier": 1.0,
 
-    "post_close_cooldown_seconds": 14400.0,
+    "post_close_cooldown_seconds": 60.0,
     "max_open_trades_per_symbol": 1,
 
     # Institutional Quantitative & Jev System-1 Safeguards
-    "max_concurrent_open_positions": 0,       # 0 = unrestricted (set e.g. 40 in live config)
-    "max_same_direction_open": 0,             # 0 = unrestricted (set e.g. 25 in live config)
-    "enable_btc_macro_filter": True,
-    "btc_macro_shock_pct": 3.5,               # Counter-trend alt signals gated when BTC 24h shock exceeds +/-3.5%
-    "enable_microstructure_gate": True,       # Rejects asymmetric extreme wick traps / dead-volume anomalies
-    "enable_ev_gate": True,                   # Rejects mathematically negative Expected Value setups
+    "max_concurrent_open_positions": 0,       # 0 = unrestricted
+    "max_same_direction_open": 0,             # 0 = unrestricted
+    "enable_btc_macro_filter": False,
+    "btc_macro_shock_pct": 3.5,
+    "enable_microstructure_gate": False,
+    "enable_ev_gate": False,
     "min_expected_value_pct": 0.0,
-    "enable_drawdown_circuit_breaker": True,
+    "enable_drawdown_circuit_breaker": False,
     "max_24h_drawdown_pct": -15.0,
     "max_consecutive_sl": 6,
     "circuit_breaker_cooldown_seconds": 1800.0,
-    "enable_jev_vetting": True,
+    "enable_jev_vetting": False,
     "jev_fail_open": True,                    # Deterministic gates stay active if Jev/cloud is unreachable
     "jev_tail_risk_max": 0.72,
     "jev_min_feasibility": 0.42,
@@ -1375,10 +1375,11 @@ class SmartAnalyzerEngine:
             micro_trap_severity += micro_3m["score"] * 0.5
             micro_counter_trap = True
 
-        # Check authorized delivery candidates
+        # Check authorized delivery candidates (supporting minimum 0% to 100% confidence)
+        min_cand_score = 0.0 if strictness == 0 else 45.0
         delivery_candidates: List[Dict[str, Any]] = []
         for tf, res in tf_evaluations.items():
-            if tf in delivery_tfs and res["direction"] == dominant_dir and res["score"] >= 45.0:
+            if tf in delivery_tfs and res["direction"] == dominant_dir and res["score"] >= min_cand_score:
                 item_copy = dict(res)
                 item_copy["timeframe"] = tf
                 delivery_candidates.append(item_copy)
@@ -1400,8 +1401,8 @@ class SmartAnalyzerEngine:
         )
 
         # Required score scaling linearly with EVERY 1% of the strictness dial:
-        # At 0%: 42.0 | At 50%: 68.5 | At 80%: 84.4 | At 88%: 88.6 | At 89%: 89.2 | At 90%: 89.7 | At 100%: 95.0
-        required_score = round(42.0 + (strictness * 0.53), 2)
+        # At 0%: 0.0 (all signals 0% to 100% confidence admitted) | At >0%: 42.0 + (strictness * 0.53)
+        required_score = 0.0 if strictness == 0 else round(42.0 + (strictness * 0.53), 2)
         if composite_score > float(self.gate_closest.get("composite", 0.0)):
             self.gate_closest = {
                 "symbol": symbol,
@@ -1419,8 +1420,8 @@ class SmartAnalyzerEngine:
             return None
 
         # Required purity scaling smoothly:
-        # At 0%: 25% | At 50%: 50% | At 89%: 69.5% | At 90%: 70.0% | At 100%: 75.0%
-        required_purity = 25.0 + (strictness * 0.50)
+        # At 0%: 0.0 | At >0%: 25.0 + (strictness * 0.50)
+        required_purity = 0.0 if strictness == 0 else (25.0 + (strictness * 0.50))
         if purity_index < required_purity:
             self.gate_stats["purity"] += 1
             return None
@@ -1462,10 +1463,11 @@ class SmartAnalyzerEngine:
                 self.gate_stats["btc_macro"] += 1
                 return None
 
-        # Matched confirmed delivery timeframes
+        # Matched confirmed delivery timeframes (combining from 2 TFs up to all matching TFs)
+        min_match_score = 0.0 if strictness == 0 else max(45.0, required_score - 15.0)
         matched_delivery_tfs = [
             c["timeframe"] for c in delivery_candidates
-            if c["score"] >= max(45.0, required_score - 15.0)
+            if c["score"] >= min_match_score
         ]
         if not matched_delivery_tfs:
             matched_delivery_tfs = [best_candidate["timeframe"]]
