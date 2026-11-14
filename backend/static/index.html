@@ -33,29 +33,20 @@
 
 
 <style id="ibo-theme-critical">
-
-
-
   html{background-color:#FFFFFF}
-
-
-
   html[data-theme="light"],html[data-theme="light"] body{background-color:#FFFFFF!important;color:#334155}
-
-
-
   html[data-theme="dark"],html[data-theme="dark"] body{background-color:#0B0E14!important;color:#CBD5E1}
-
-
-
   body{opacity:1;transition:opacity .15s}
-
-
-
   body.ready{opacity:1}
-
-
-
+  .marquee-bar { display: block; width: 100%; overflow: hidden; background: #FFFFFF; border-bottom: 1.5px solid #E2E8F0; padding: 0.75rem 0; direction: ltr !important; }
+  html[data-theme="dark"] .marquee-bar { background: #0B0E14 !important; border-bottom-color: #202A3E !important; }
+  .marquee-track { display: flex; align-items: center; width: max-content; animation: infiniteScroll 42s linear infinite; }
+  .marquee-group { display: flex; align-items: center; gap: 2rem; padding-right: 2rem; flex-shrink: 0; }
+  .marquee-item { display: inline-flex; align-items: center; gap: 0.5rem; font-size: 0.82rem; font-weight: 700; color: #64748B; white-space: nowrap; }
+  .marquee-item img { width: 24px; height: 24px; object-fit: contain; flex-shrink: 0; }
+  @keyframes infiniteScroll { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+  .modal-overlay { display: none; position: fixed; inset: 0; z-index: 10005; background: rgba(15,23,42,0.6); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); align-items: center; justify-content: center; padding: 1.5rem; }
+  .modal-overlay.active { display: flex; }
 </style>
 
 
@@ -290,7 +281,8 @@
 
 
 
-  <link rel="stylesheet" href="/static/css/template.css?v=20261109_rev6">
+  <link rel="stylesheet" href="/static/css/template.css?v=20261114_rev12">
+  <script src="/static/vendor/chart.umd.min.js"></script>
 
 
 
@@ -2599,15 +2591,9 @@
 
 
 
-    <script src="/static/vendor/chart.umd.min.js"></script>
-
-
-
   </main>
 
-
-
-  <script src="/static/js/template.js?v=20261114_rev11"></script>
+  <script src="/static/js/template.js?v=20261114_rev12"></script>
 
 
 
@@ -2773,7 +2759,7 @@ window.handleTelegramLoginManual = startTelegramLoginFlow;
 
 
 
-  <script src="/static/js/app.js?v=20261114_rev11"></script>
+  <script src="/static/js/app.js?v=20261114_rev12"></script>
 
 
 

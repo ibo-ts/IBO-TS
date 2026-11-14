@@ -8,13 +8,13 @@
 
     <script>
 
-(function(){try{var s=localStorage.getItem('ibo-theme');var t=s||(window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.setAttribute('data-theme',t);document.documentElement.style.backgroundColor=(t==='dark'?'#0B0E14':'#FFFFFF');document.documentElement.style.colorScheme=t;}catch(e){}}());
+(function(){try{var s=localStorage.getItem('ibo-theme');var t=s||'light';document.documentElement.setAttribute('data-theme',t);document.documentElement.style.backgroundColor=(t==='dark'?'#0B0E14':'#FFFFFF');document.documentElement.style.colorScheme=t;}catch(e){}}());
 
 </script>
 
 <style id="ibo-theme-critical">
 
-  html{background-color:#0B0E14}
+  html{background-color:#FFFFFF}
 
   html[data-theme="light"],html[data-theme="light"] body{background-color:#FFFFFF!important;color:#334155}
 
@@ -41,10 +41,7 @@
   <link rel="shortcut icon" href="/static/assets/icons/favicon.ico">
 
   <link rel="apple-touch-icon" href="/static/assets/icons/icon-192.png">
-
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&family=Outfit:wght@500;600;700;800;900&family=Vazirmatn:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
-
-  <link rel="stylesheet" href="/static/vendor/bootstrap-icons/bootstrap-icons.min.css">
+<link rel="stylesheet" href="/static/vendor/bootstrap-icons/bootstrap-icons.min.css">
 
     <!-- Local Self-Hosted Fonts (Zero Latency & 100% Offline in Iran) -->
   <link rel="preload" href="/static/assets/fonts/Vazirmatn-Regular.woff2" as="font" type="font/woff2" crossorigin>
@@ -652,6 +649,10 @@
     window.showAddonModal = showAddonModal;
     window.closeAddonModal = closeAddonModal;
 
+    window.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') closeAddonModal();
+    });
+
 
 
     function toast(msg, kind) {
@@ -748,13 +749,30 @@
       handleEnvModeChange();
 
       var id = $('exchangeSelect').value;
-
       state.exchange = id;
 
       $('marketTypeHint').textContent = 'بازار اجرا: ' + marketLabel(id);
-
       $('balanceMarketBadge').textContent = isIranian(id) ? '— اسپات' : '— فیوچرز';
 
+      // Synchronize credential status & balance for the newly selected exchange
+      var saved = (state.savedCreds || []).find(function(c) {
+        return (c.exchange_id || '').toLowerCase() === (id || '').toLowerCase();
+      });
+
+      if (saved) {
+        $('labelInput').value = saved.label || 'Primary';
+        if ($('envModeSelect')) $('envModeSelect').value = saved.testnet ? 'demo' : 'real';
+        setIndicator('saveIndicator', 'saveIndicatorText', 'ok', 'چراغ ذخیره: ذخیره‌شده');
+        setIndicator('testIndicator', 'testIndicatorText', saved.last_verified_at ? 'ok' : '', saved.last_verified_at ? 'چراغ آزمایش: تاییدشده' : 'چراغ آزمایش: ذخیره‌شده');
+        $('exchangeStatusText').textContent = 'وضعیت: کلید ' + saved.exchange_id + ' در Vault ذخیره شده است' + (saved.last_verified_at ? ' و آخرین آزمایش موفق بوده است.' : '. برای آزمایش دوباره دکمه را بزنید.');
+        refreshBalance();
+      } else {
+        setIndicator('saveIndicator', 'saveIndicatorText', '', 'چراغ ذخیره: ذخیره نشده');
+        setIndicator('testIndicator', 'testIndicatorText', '', 'چراغ آزمایش: نیازمند آزمایش');
+        $('exchangeStatusText').textContent = 'وضعیت: کلیدی برای صرافی ' + id + ' در Vault ذخیره نشده است.';
+        $('balanceValue').textContent = '—';
+        $('balanceMeta').textContent = 'کلیدی برای این صرافی متصل نشده است.';
+      }
     }
 
 
@@ -916,35 +934,15 @@
 
 
     async function loadCreds() {
-
       try {
-
         var data = await api('/api/v1/vault/credentials');
-
         state.savedCreds = data.data || [];
-
         if (state.savedCreds.length) {
-
           var c = state.savedCreds[0];
-
           $('exchangeSelect').value = c.exchange_id;
-
-          $('labelInput').value = c.label || 'Primary';
-
-          updateMarketHint();
-
-          setIndicator('saveIndicator', 'saveIndicatorText', 'ok', 'چراغ ذخیره: ذخیره‌شده');
-
-          setIndicator('testIndicator', 'testIndicatorText', c.last_verified_at ? 'ok' : '', c.last_verified_at ? 'چراغ آزمایش: تاییدشده' : 'چراغ آزمایش: ذخیره‌شده');
-
-          $('exchangeStatusText').textContent = 'وضعیت: کلید ' + c.exchange_id + ' در Vault ذخیره شده است' + (c.last_verified_at ? ' و آخرین آزمایش موفق بوده است.' : '. برای آزمایش دوباره دکمه را بزنید.');
-
-          await refreshBalance();
-
         }
-
+        updateMarketHint();
       } catch (e) { /* non-fatal */ }
-
     }
 
 
@@ -987,17 +985,19 @@
 
       $('testBtn').disabled = true;
 
+      var isDemo = $('envModeSelect') && $('envModeSelect').value === 'demo';
+
       try {
 
         await api('/api/v1/vault/credentials', {
 
           method: 'POST',
 
-          body: JSON.stringify({ exchange_id: id, api_key: apiKey, secret_key: secret, passphrase: pass || null, label: label, testnet: false })
+          body: JSON.stringify({ exchange_id: id, api_key: apiKey, secret_key: secret, passphrase: pass || null, label: label, testnet: isDemo })
 
         });
 
-        await api('/api/v1/vault/credentials/' + encodeURIComponent(id) + '/verify?label=' + encodeURIComponent(label), { method: 'POST' });
+        await api(/api/v1/vault/credentials//verify?label=, { method: 'POST' });
 
         setIndicator('testIndicator', 'testIndicatorText', 'ok', 'چراغ آزمایش: اتصال تایید شد');
 
@@ -1066,17 +1066,19 @@
 
       setIndicator('saveIndicator', 'saveIndicatorText', '', 'چراغ ذخیره: در انتظار آزمایش');
 
+      var isDemo = $('envModeSelect') && $('envModeSelect').value === 'demo';
+
       try {
 
         await api('/api/v1/vault/credentials', {
 
           method: 'POST',
 
-          body: JSON.stringify({ exchange_id: id, api_key: apiKey, secret_key: secret, passphrase: pass || null, label: label, testnet: false })
+          body: JSON.stringify({ exchange_id: id, api_key: apiKey, secret_key: secret, passphrase: pass || null, label: label, testnet: isDemo })
 
         });
 
-        await api('/api/v1/vault/credentials/' + encodeURIComponent(id) + '/verify?label=' + encodeURIComponent(label), { method: 'POST' });
+        await api(/api/v1/vault/credentials//verify?label=, { method: 'POST' });
 
         setIndicator('testIndicator', 'testIndicatorText', 'ok', 'چراغ آزمایش: تایید شد');
 
@@ -1104,7 +1106,7 @@
 
         });
 
-        await refreshBalance();
+        await loadCreds();
 
         toast('کلیدها آزمایش، ذخیره و مانده حساب به USDT نمایش داده شد.', 'ok');
 
@@ -1319,8 +1321,9 @@
             badge.className = 'indicator ok';
             if (badgeText) badgeText.textContent = 'اشتراک VIP فعال';
           }
-          if (joinBtn && res.channel_invite_link) {
-            joinBtn.href = res.channel_invite_link;
+          if (joinBtn) {
+            joinBtn.href = res.channel_invite_link || 'https://t.me/IBOTradingSignalsBot';
+            joinBtn.target = '_blank';
           }
         } else {
           if (lockedBox) lockedBox.style.display = 'block';

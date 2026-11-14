@@ -3546,7 +3546,7 @@ input:checked + .toggle-slider:before {
 
   -webkit-backdrop-filter: blur(8px);
 
-  z-index: 2000;
+  z-index: 10005;
 
   display: none;
 

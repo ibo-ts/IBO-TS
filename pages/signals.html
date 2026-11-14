@@ -1078,6 +1078,12 @@
 
 
 
+  function escapeHtml(value) {
+    return String(value == null ? '' : value).replace(/[&<>'"]/g, function(char) {
+      return {'&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;'}[char];
+    });
+  }
+
   function symLogo(symbol) {
 
 
@@ -1086,11 +1092,11 @@
 
 
 
-    const base = symbol.replace(/USDT$/i, '').toUpperCase();
+    const base = String(symbol).replace(/USDT$/i, '').toUpperCase();
 
 
 
-    return '<span style="display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;background:rgba(79,70,229,0.1);color:var(--brand-indigo);font-weight:900;font-size:0.75rem;margin-inline-end:0.5rem;">' + base.substring(0, 3) + '</span>';
+    return '<span style="display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;background:rgba(79,70,229,0.1);color:var(--brand-indigo);font-weight:900;font-size:0.75rem;margin-inline-end:0.5rem;">' + escapeHtml(base.substring(0, 3)) + '</span>';
 
 
 
@@ -1165,6 +1171,7 @@
       const evNum = (s.ev_pct != null) ? Number(s.ev_pct) : null;
       const evText = (evNum !== null) ? ((evNum >= 0 ? '+' : '') + evNum.toFixed(2) + '%') : '—';
       const evColor = (evNum !== null && evNum >= 0) ? '#10B981' : '#F59E0B';
+      s.entry_price = escapeHtml(s.entry_price || '');
       const gradeLabel = s.grade || '💎 تاییدشده';
 
       const timeStr = s.entry_time ? new Date(s.entry_time).toLocaleTimeString('en-GB', {hour: '2-digit', minute:'2-digit'}) : 'لحظاتی پیش';
@@ -1173,23 +1180,23 @@
 
       return '<tr>' +
 
-        '<td style="font-weight:800;">' + symLogo(s.symbol) + '<span class="mono">' + (s.symbol || '').toUpperCase() + '</span></td>' +
+        '<td style="font-weight:800;">' + symLogo(s.symbol) + '<span class="mono">' + escapeHtml(String(s.symbol || '').toUpperCase()) + '</span></td>' +
 
         '<td><span class="' + badgeCls + '">' + dirText + '</span></td>' +
 
         '<td class="mono font-bold">' + (s.entry_price || '—') + '</td>' +
 
-        '<td class="mono" style="color:var(--risk-red,#EF4444);">' + sl + '</td>' +
+        '<td class="mono" style="color:var(--risk-red,#EF4444);">' + escapeHtml(sl) + '</td>' +
 
-        '<td class="mono" style="color:var(--profit-emerald,#10B981);">' + tp1 + '</td>' +
+        '<td class="mono" style="color:var(--profit-emerald,#10B981);">' + escapeHtml(tp1) + '</td>' +
 
-        '<td class="mono" style="color:var(--profit-emerald,#10B981);">' + tp2 + '</td>' +
+        '<td class="mono" style="color:var(--profit-emerald,#10B981);">' + escapeHtml(tp2) + '</td>' +
 
-        '<td class="mono font-bold">' + lev + '</td>' +
+        '<td class="mono font-bold">' + escapeHtml(lev) + '</td>' +
 
-        '<td><div style="font-size:0.74rem; font-weight:800;">' + gradeLabel + '</div><div class="mono" style="font-size:0.72rem; color:' + evColor + '; direction:ltr; text-align:right;">EV ' + evText + '</div></td>' +
+        '<td><div style="font-size:0.74rem; font-weight:800;">' + escapeHtml(gradeLabel) + '</div><div class="mono" style="font-size:0.72rem; color:' + evColor + '; direction:ltr; text-align:right;">EV ' + escapeHtml(evText) + '</div></td>' +
 
-        '<td class="mono" style="color:var(--text-muted);">' + timeStr + '</td>' +
+        '<td class="mono" style="color:var(--text-muted);">' + escapeHtml(timeStr) + '</td>' +
 
         '<td><span style="display:inline-flex;align-items:center;gap:4px;font-size:0.78rem;color:var(--profit-emerald);font-weight:800;"><span class="pulse-dot" style="width:6px;height:6px;"></span> فعال (OPEN)</span></td>' +
 

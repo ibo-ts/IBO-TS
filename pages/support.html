@@ -8,13 +8,13 @@
 
     <script>
 
-(function(){try{var s=localStorage.getItem('ibo-theme');var t=s||(window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.setAttribute('data-theme',t);document.documentElement.style.backgroundColor=(t==='dark'?'#0B0E14':'#FFFFFF');document.documentElement.style.colorScheme=t;}catch(e){}}());
+(function(){try{var s=localStorage.getItem('ibo-theme');var t=s||'light';document.documentElement.setAttribute('data-theme',t);document.documentElement.style.backgroundColor=(t==='dark'?'#0B0E14':'#FFFFFF');document.documentElement.style.colorScheme=t;}catch(e){}}());
 
 </script>
 
 <style id="ibo-theme-critical">
 
-  html{background-color:#0B0E14}
+  html{background-color:#FFFFFF}
 
   html[data-theme="light"],html[data-theme="light"] body{background-color:#FFFFFF!important;color:#334155}
 
@@ -369,6 +369,11 @@ document.addEventListener('DOMContentLoaded', function() {
       });
 
       const data = await res.json().catch(() => ({}));
+      if (typeof data.detail === 'string') {
+        data.detail = data.detail.replace(/[&<>'"]/g, function(char) {
+          return {'&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;'}[char];
+        });
+      }
 
       
 

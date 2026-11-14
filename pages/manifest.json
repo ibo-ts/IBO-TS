@@ -30,21 +30,21 @@
       "name": "سیگنال‌های زنده",
       "short_name": "سیگنال‌ها",
       "description": "مشاهده سیگنال‌های فعال و باز",
-      "url": "/#signals",
+      "url": "/signals",
       "icons": [{ "src": "/static/assets/icons/icon-192.png", "sizes": "192x192" }]
     },
     {
-      "name": "پورتفولیو و موجودی",
-      "short_name": "پورتفولیو",
-      "description": "مدیریت حساب و موجودی صرافی",
-      "url": "/#portfolio",
+      "name": "کارنامه و عملکرد",
+      "short_name": "عملکرد",
+      "description": "کارنامه، نرخ برد و رشد سرمایه",
+      "url": "/performance",
       "icons": [{ "src": "/static/assets/icons/icon-192.png", "sizes": "192x192" }]
     },
     {
       "name": "ربات معامله‌گر",
       "short_name": "ربات",
       "description": "کنترل و تنظیمات اجرای خودکار",
-      "url": "/#trading-bot",
+      "url": "/features/trading-bot",
       "icons": [{ "src": "/static/assets/icons/icon-192.png", "sizes": "192x192" }]
     }
   ]

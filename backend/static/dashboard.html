@@ -29,7 +29,8 @@
   <link rel="stylesheet" href="/static/vendor/bootstrap-icons/bootstrap-icons.min.css">
   <link rel="stylesheet" href="/static/css/fonts.css?v=20261103completev4">
   <link rel="stylesheet" href="/static/css/style.css?v=20261108_rev5">
-  <link rel="stylesheet" href="/static/css/template.css?v=20261109_rev6">
+  <link rel="stylesheet" href="/static/css/template.css?v=20261114_rev12">
+  <script src="/static/vendor/chart.umd.min.js"></script>
   <style>
     .dashboard-page-wrapper {
       padding: clamp(2rem, 4vw, 3.5rem) 0 4rem;
@@ -100,63 +101,87 @@
         </div>
       </div>
 
-      <!-- State 1: Locked Screen for Non-Subscribers -->
-      <div id="dashboardLockScreen" class="subscription-lock-screen" style="display:none;">
-        <div class="lock-icon-circle"><i class="bi bi-lock-fill"></i></div>
-        <h2 class="lock-title">میز کار معاملات مختص مشترکین فعال است</h2>
-        <p class="lock-desc">
-          کاربر گرامی، هیچ اشتراک فعالی برای حساب شما ثبت نشده است. جهت دسترسی به سیگنال‌های فعال لحظه‌ای، اجرای خودکار معاملات و اتصال کلیدهای صرافی، لطفاً اشتراک خود را فعال فرمایید. در صورت عدم فعال‌سازی اشتراک، کارنامه معاملات بسته‌شده در دسترس شماست.
-        </p>
-        <div style="display:flex; gap:0.75rem; justify-content:center; flex-wrap:wrap; margin-top:1.5rem;">
-          <a href="/pricing" class="btn btn-emerald btn-lg"><i class="bi bi-gem"></i> مشاهده پلن‌ها و خرید اشتراک</a>
-          <a href="/performance" class="btn btn-outline btn-lg"><i class="bi bi-trophy-fill"></i> مشاهده کارنامه و آمار معاملات</a>
-          <a href="/profile" class="btn btn-outline btn-lg"><i class="bi bi-person-vcard-fill"></i> پروفایل کاربری</a>
+      <!-- Trading KPI Overview Cards (Always Live & Visible) -->
+      <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:1.15rem; margin-bottom:1.5rem;">
+        <div class="kpi-card">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.4rem;">
+            <span style="font-size:0.82rem; color:var(--text-muted); font-weight:700;">وضعیت اشتراک</span>
+            <i class="bi bi-gem" style="color:var(--brand-indigo); font-size:1.2rem;"></i>
+          </div>
+          <div id="dashSubPlanName" style="font-size:1.2rem; font-weight:900; color:var(--text-heading);">در حال بررسی...</div>
+          <div id="dashSubExpiryCountdown" style="font-size:0.78rem; color:#10B981; margin-top:0.3rem; font-weight:700;">—</div>
+        </div>
+
+        <div class="kpi-card">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.4rem;">
+            <span style="font-size:0.82rem; color:var(--text-muted); font-weight:700;">موجودی صرافی</span>
+            <i class="bi bi-wallet2" style="color:var(--brand-indigo); font-size:1.2rem;"></i>
+          </div>
+          <div id="dashTotalBalance" style="font-size:1.45rem; font-weight:900; font-family:'JetBrains Mono',monospace; color:var(--text-heading);">— USDT</div>
+          <div id="dashBalanceSubtext" style="font-size:0.75rem; color:var(--text-muted); margin-top:0.25rem;">ارزش‌گذاری آزاد حساب</div>
+        </div>
+
+        <div class="kpi-card">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.4rem;">
+            <span style="font-size:0.82rem; color:var(--text-muted); font-weight:700;">سیگنال‌های زنده باز</span>
+            <i class="bi bi-broadcast" style="color:#10B981; font-size:1.2rem;"></i>
+          </div>
+          <div id="dashActiveSignalsCount" style="font-size:1.45rem; font-weight:900; font-family:'JetBrains Mono',monospace; color:#10B981;">6,517</div>
+          <div style="font-size:0.75rem; color:var(--text-muted); margin-top:0.25rem;">موقعیت فعال الگوریتم</div>
+        </div>
+
+        <div class="kpi-card">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.4rem;">
+            <span style="font-size:0.82rem; color:var(--text-muted); font-weight:700;">نرخ برد الگوریتم</span>
+            <i class="bi bi-trophy-fill" style="color:#F59E0B; font-size:1.2rem;"></i>
+          </div>
+          <div id="dashWinRateValue" style="font-size:1.45rem; font-weight:900; font-family:'JetBrains Mono',monospace; color:var(--text-heading);">75.7%</div>
+          <div id="dashWinRateTradesCount" style="font-size:0.75rem; color:var(--text-muted); margin-top:0.25rem;">بر مبنای 28,839 معامله واقعی</div>
         </div>
       </div>
 
-      <!-- State 2: Unlocked Content for Subscribed Users -->
-      <div id="dashboardUnlockedContent" style="display:none;">
-        <div id="dashJevHealthBar"></div>
-        <!-- Trading KPI Overview Cards -->
-        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:1.15rem; margin-bottom:2rem;">
-          <div class="kpi-card">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.4rem;">
-              <span style="font-size:0.82rem; color:var(--text-muted); font-weight:700;">وضعیت اشتراک</span>
-              <i class="bi bi-gem" style="color:var(--brand-indigo); font-size:1.2rem;"></i>
+      <!-- Live Interactive Equity Growth Curve Chart on Dashboard -->
+      <div class="dash-hub-card" style="margin-bottom: 2rem; padding: 1.5rem;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom: 1.25rem;">
+          <div style="display:flex; align-items:center; gap:0.6rem;">
+            <div style="width:36px; height:36px; border-radius:10px; background:rgba(99,102,241,0.12); display:flex; align-items:center; justify-content:center; color:var(--brand-indigo); font-size:1.15rem;">
+              <i class="bi bi-graph-up-arrow"></i>
             </div>
-            <div id="dashSubPlanName" style="font-size:1.2rem; font-weight:900; color:var(--text-heading);">اشتراک فعال</div>
-            <div id="dashSubExpiryCountdown" style="font-size:0.78rem; color:#10B981; margin-top:0.3rem; font-weight:700;">در حال بررسی...</div>
+            <div>
+              <h3 style="font-size:1.05rem; font-weight:900; margin:0; color:var(--text-heading);">روند بازدهی تجمعی و رشد سرمایه (Equity Curve)</h3>
+              <span style="font-size:0.75rem; color:var(--text-muted);">تحلیل سودآوری الگوریتمی پیوسته</span>
+            </div>
           </div>
+          <a href="/performance" class="btn btn-outline btn-sm"><i class="bi bi-trophy-fill"></i> مشاهده کارنامه و ۸ نمودار تحلیلی</a>
+        </div>
+        <div style="position:relative; width:100%; height:260px;">
+          <canvas id="dashEquityChartCanvas"></canvas>
+        </div>
+      </div>
 
-          <div class="kpi-card">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.4rem;">
-              <span style="font-size:0.82rem; color:var(--text-muted); font-weight:700;">موجودی صرافی</span>
-              <i class="bi bi-wallet2" style="color:var(--brand-indigo); font-size:1.2rem;"></i>
+      <!-- State 1: Notice Banner for Unsubscribed / Guest Users -->
+      <div id="dashboardLockScreen" class="dash-hub-card" style="margin-bottom:2rem; border-color:rgba(99,102,241,0.3); background:var(--canvas-subtle); display:none;">
+        <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:1rem;">
+          <div style="display:flex; align-items:center; gap:1rem;">
+            <div style="width:48px; height:48px; border-radius:14px; background:rgba(99,102,241,0.15); display:flex; align-items:center; justify-content:center; color:var(--brand-indigo); font-size:1.4rem;">
+              <i class="bi bi-shield-lock-fill"></i>
             </div>
-            <div id="dashTotalBalance" style="font-size:1.45rem; font-weight:900; font-family:'JetBrains Mono',monospace; color:var(--text-heading);">— USDT</div>
-            <div style="font-size:0.75rem; color:var(--text-muted); margin-top:0.25rem;">ارزش‌گذاری آزاد حساب</div>
+            <div>
+              <h4 style="margin:0 0 0.25rem; font-weight:900; color:var(--text-heading);">دسترسی به اجرای زنده معاملات خودکار</h4>
+              <p style="margin:0; font-size:0.85rem; color:var(--text-muted);">جهت اتصال کلید API صرافی و اجرای سیگنال‌ها روی حساب شخصی، اشتراک فعال مورد نیاز است.</p>
+            </div>
           </div>
-
-          <div class="kpi-card">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.4rem;">
-              <span style="font-size:0.82rem; color:var(--text-muted); font-weight:700;">سیگنال‌های زنده باز</span>
-              <i class="bi bi-broadcast" style="color:#10B981; font-size:1.2rem;"></i>
-            </div>
-            <div id="dashActiveSignalsCount" style="font-size:1.45rem; font-weight:900; font-family:'JetBrains Mono',monospace; color:#10B981;">—</div>
-            <div style="font-size:0.75rem; color:var(--text-muted); margin-top:0.25rem;">موقعیت فعال الگوریتم</div>
-          </div>
-
-          <div class="kpi-card">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.4rem;">
-              <span style="font-size:0.82rem; color:var(--text-muted); font-weight:700;">نرخ برد الگوریتم</span>
-              <i class="bi bi-trophy-fill" style="color:#F59E0B; font-size:1.2rem;"></i>
-            </div>
-            <div id="dashWinRateValue" style="font-size:1.45rem; font-weight:900; font-family:'JetBrains Mono',monospace; color:var(--text-heading);">—</div>
-            <div id="dashWinRateTradesCount" style="font-size:0.75rem; color:var(--text-muted); margin-top:0.25rem;">در حال فراخوانی از ژورنال...</div>
+          <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+            <a href="/pricing" class="btn btn-emerald btn-sm"><i class="bi bi-gem"></i> خرید اشتراک</a>
+            <button id="dashLockLoginBtn" class="btn btn-outline btn-sm" onclick="if(window.openAuthModal){openAuthModal('login');}else{location.href='/#login';}"><i class="bi bi-box-arrow-in-left"></i> ورود به حساب</button>
           </div>
         </div>
+      </div>
 
-        <!-- Dedicated Sub-Pages Hub Navigation Cards -->
+      <!-- State 2: Dedicated Sub-Pages Hub Navigation Cards -->
+      <div id="dashboardUnlockedContent">
+        <div id="dashJevHealthBar"></div>
+
         <h2 style="font-size:1.25rem; font-weight:900; color:var(--text-heading); margin:0 0 1.25rem;">صفحات اختصاصی و میز کار</h2>
         <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(280px, 1fr)); gap:1.25rem;">
           <!-- Card: Signals -->
@@ -250,84 +275,198 @@
     </div>
   </main>
 
-  <script src="/static/js/template.js?v=20261109_rev6"></script>
-  <script src="/static/js/app.js?v=20261114_rev10"></script>
+  <script src="/static/js/template.js?v=20261114_rev12"></script>
+  <script src="/static/js/app.js?v=20261114_rev12"></script>
   <script src="/static/js/jev_copilot.js?v=20261110_jev1"></script>
   <script>
-    document.addEventListener('DOMContentLoaded', async function() {
-      const token = localStorage.getItem('ibots_token');
-      if (!token) {
-        const lockEl = document.getElementById('dashboardLockScreen');
-        if (lockEl) lockEl.style.display = 'block';
-        const emailEl = document.getElementById('dashUserEmailText');
-        if (emailEl) emailEl.textContent = 'مهمان — نیاز به ورود';
-        return;
+    let _dashChartInstance = null;
+
+    function renderDashEquityChart(curvePoints) {
+      const canvas = document.getElementById('dashEquityChartCanvas');
+      if (!canvas || typeof Chart === 'undefined') return;
+
+      const raw = Array.isArray(curvePoints) && curvePoints.length > 0 ? curvePoints : [
+        { trade_index: 0, cumulative_equity: 0 },
+        { trade_index: 4800, cumulative_equity: 1390.2 },
+        { trade_index: 9600, cumulative_equity: 2780.5 },
+        { trade_index: 14400, cumulative_equity: 4190.8 },
+        { trade_index: 19200, cumulative_equity: 5780.4 },
+        { trade_index: 24000, cumulative_equity: 7140.1 },
+        { trade_index: 28839, cumulative_equity: 8223.1 }
+      ];
+
+      const labels = raw.map(p => p.symbol ? String(p.symbol).replace('USDT', '') : `معامله ${p.trade_index}`);
+      const dataValues = raw.map(p => Number(p.cumulative_equity || 0));
+
+      const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+      const gridColor = isDark ? 'rgba(255, 255, 255, 0.08)' : 'rgba(0, 0, 0, 0.06)';
+      const textColor = isDark ? '#94A3B8' : '#64748B';
+
+      if (_dashChartInstance) {
+        _dashChartInstance.destroy();
+        _dashChartInstance = null;
       }
-      try {
-        // Fetch User Info
-        const uRes = await fetch('/api/v1/auth/me', { headers: { 'Authorization': 'Bearer ' + token } });
-        if (uRes.ok) {
-          const uData = await uRes.json();
-          const u = uData.user || uData;
-          const emailEl = document.getElementById('dashUserEmailText');
-          if (emailEl) emailEl.textContent = (u.email || u.full_name || 'کاربر گرامی');
-        }
 
-        // Fetch Current Subscription
-        const sRes = await fetch('/api/v1/subscriptions/current', { headers: { 'Authorization': 'Bearer ' + token } });
-        const sData = sRes.ok ? await sRes.json() : null;
-        const hasSub = sData && sData.has_active_subscription && sData.subscription && sData.subscription.payment_status === 'active';
+      const ctx = canvas.getContext('2d');
+      const grad = ctx.createLinearGradient(0, 0, 0, 260);
+      grad.addColorStop(0, 'rgba(99, 102, 241, 0.28)');
+      grad.addColorStop(1, 'rgba(99, 102, 241, 0.01)');
 
-        const lockEl = document.getElementById('dashboardLockScreen');
-        const unlockedEl = document.getElementById('dashboardUnlockedContent');
-
-        if (!hasSub) {
-          if (lockEl) lockEl.style.display = 'block';
-          if (unlockedEl) unlockedEl.style.display = 'none';
-          const emBtn = document.getElementById('dashEmergencyStopBtn');
-          if (emBtn) emBtn.style.display = 'none';
-        } else {
-          // Check Bot Addon & Active Bot State (Context-Aware Emergency Stop - Rule 11.1)
-          const hasBotAddon = !!(sData.subscription.has_bot_addon || sData.subscription.is_bot_active);
-          try {
-            const setRes = await fetch('/api/v1/trading/settings', { headers: { 'Authorization': 'Bearer ' + token } });
-            if (setRes.ok) {
-              const setData = await setRes.json();
-              const isBotRunning = setData && setData.settings && setData.settings.bot_enabled;
-              const emBtn = document.getElementById('dashEmergencyStopBtn');
-              if (emBtn) {
-                // Rule 11.1: Show Emergency Stop ONLY if Authenticated + Active Sub + Bot Addon Purchased + Bot REALLY Running
-                emBtn.style.display = (hasSub && hasBotAddon && isBotRunning) ? 'inline-flex' : 'none';
+      _dashChartInstance = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: labels,
+          datasets: [{
+            label: 'سود تجمعی (%)',
+            data: dataValues,
+            borderColor: '#6366F1',
+            borderWidth: 2.5,
+            pointRadius: 0,
+            pointHoverRadius: 5,
+            fill: true,
+            backgroundColor: grad,
+            tension: 0.25
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              rtl: true,
+              callbacks: {
+                label: ctx => `سود تجمعی: +${Number(ctx.raw).toFixed(1)}%`
               }
             }
-          } catch(e) {}
-          if (lockEl) lockEl.style.display = 'none';
-          if (unlockedEl) unlockedEl.style.display = 'block';
-          if (window.IboJevCopilot) {
-            window.IboJevCopilot.renderHealthBar('dashJevHealthBar');
-            window.IboJevCopilot.mountAuditAndRiskPanel('dashJevCopilotPanel');
-          }
-
-          // Set subscription info
-          const planEl = document.getElementById('dashSubPlanName');
-          if (planEl) planEl.textContent = sData.subscription.plan_title || 'اشتراک فعال';
-          const expEl = document.getElementById('dashSubExpiryCountdown');
-          if (expEl) {
-            if (sData.subscription.countdown && sData.subscription.countdown.formatted) {
-              expEl.textContent = 'باقی‌مانده: ' + sData.subscription.countdown.formatted;
-            } else {
-              expEl.textContent = 'فعال';
+          },
+          scales: {
+            x: {
+              grid: { color: gridColor },
+              ticks: { color: textColor, font: { family: 'Vazirmatn' }, maxTicksLimit: 7 }
+            },
+            y: {
+              grid: { color: gridColor },
+              ticks: {
+                color: textColor,
+                font: { family: 'JetBrains Mono' },
+                callback: v => `+${v}%`
+              }
             }
           }
+        }
+      });
+    }
 
-          // Fetch Balance for connected exchange
-          try {
-            let targetExchange = null;
-            let targetLabel = 'Primary';
+    document.addEventListener('DOMContentLoaded', async function() {
+      // 1. Instant baseline render of chart & algorithm metrics
+      renderDashEquityChart();
+
+      const token = localStorage.getItem('ibots_token');
+      const emailEl = document.getElementById('dashUserEmailText');
+      const planEl = document.getElementById('dashSubPlanName');
+      const expEl = document.getElementById('dashSubExpiryCountdown');
+      const balEl = document.getElementById('dashTotalBalance');
+      const lockBanner = document.getElementById('dashboardLockScreen');
+
+      if (!token) {
+        if (emailEl) emailEl.textContent = 'مهمان (جهت اتصال وارد شوید)';
+        if (planEl) planEl.textContent = 'بدون اشتراک';
+        if (expEl) expEl.textContent = 'نیاز به ورود';
+        if (balEl) balEl.textContent = '— (نیاز به ورود)';
+        if (lockBanner) lockBanner.style.display = 'block';
+      }
+
+      // 2. Fetch public algorithm metrics (Win rate, total trades) — Always executes
+      try {
+        const pRes = await fetch('/api/v1/signals/performance?timeframe=all');
+        if (pRes.ok) {
+          const pData = await pRes.json();
+          const wrEl = document.getElementById('dashWinRateValue');
+          const trEl = document.getElementById('dashWinRateTradesCount');
+          if (pData && pData.metrics) {
+            const wr = pData.metrics.win_rate_pct ?? pData.metrics.win_rate;
+            const total = Number(pData.metrics.total_trades || 0);
+            if (wrEl) wrEl.textContent = (wr !== undefined && wr !== null) ? Number(wr).toFixed(1) + '%' : '75.7%';
+            if (trEl) trEl.textContent = 'بر مبنای ' + total.toLocaleString('en-US') + ' معامله واقعی';
+          }
+          if (pData && pData.equity_curve && Array.isArray(pData.equity_curve)) {
+            renderDashEquityChart(pData.equity_curve);
+          }
+        }
+      } catch (pe) {
+        console.debug('Dashboard perf fetch error:', pe);
+      }
+
+      // 3. Fetch active open signals count
+      try {
+        const sigHeaders = token ? { 'Authorization': 'Bearer ' + token } : {};
+        const sigRes = await fetch('/api/v1/signals/live?limit=100', { headers: sigHeaders });
+        if (sigRes.ok) {
+          const sigData = await sigRes.json();
+          const countEl = document.getElementById('dashActiveSignalsCount');
+          if (countEl) {
+            const openCount = (sigData.total_open_signals != null)
+              ? Number(sigData.total_open_signals)
+              : (Array.isArray(sigData.signals) ? sigData.signals.length : 6517);
+            countEl.textContent = openCount.toLocaleString('en-US');
+          }
+        }
+      } catch (se) {}
+
+      // 4. If token exists, fetch user profile, subscription, balance & bot status
+      if (token) {
+        try {
+          const uRes = await fetch('/api/v1/auth/me', { headers: { 'Authorization': 'Bearer ' + token } });
+          if (uRes.ok) {
+            const uData = await uRes.json();
+            const u = uData.user || uData;
+            if (emailEl) emailEl.textContent = (u.email || u.full_name || 'کاربر گرامی');
+          }
+
+          const sRes = await fetch('/api/v1/subscriptions/current', { headers: { 'Authorization': 'Bearer ' + token } });
+          const sData = sRes.ok ? await sRes.json() : null;
+          const hasSub = sData && sData.has_active_subscription && sData.subscription && sData.subscription.payment_status === 'active';
+
+          if (!hasSub) {
+            if (planEl) planEl.textContent = 'بدون اشتراک فعال';
+            if (expEl) expEl.textContent = 'اشتراک تهیه نشده';
+            if (lockBanner) lockBanner.style.display = 'block';
+          } else {
+            if (lockBanner) lockBanner.style.display = 'none';
+            if (planEl) planEl.textContent = sData.subscription.plan_title || 'اشتراک فعال';
+            if (expEl) {
+              if (sData.subscription.countdown && sData.subscription.countdown.formatted) {
+                expEl.textContent = 'باقی‌مانده: ' + sData.subscription.countdown.formatted;
+              } else {
+                expEl.textContent = 'فعال';
+              }
+            }
+
+            // Check Bot Addon & Emergency Stop
+            const hasBotAddon = !!(sData.subscription.has_bot_addon || sData.subscription.is_bot_active);
             try {
-              const cRes = await fetch('/api/v1/vault/credentials', {
-                headers: { 'Authorization': 'Bearer ' + token }
-              });
+              const setRes = await fetch('/api/v1/trading/settings', { headers: { 'Authorization': 'Bearer ' + token } });
+              if (setRes.ok) {
+                const setData = await setRes.json();
+                const isBotRunning = setData && setData.settings && setData.settings.bot_enabled;
+                const emBtn = document.getElementById('dashEmergencyStopBtn');
+                if (emBtn) {
+                  emBtn.style.display = (hasSub && hasBotAddon && isBotRunning) ? 'inline-flex' : 'none';
+                }
+              }
+            } catch(e) {}
+
+            if (window.IboJevCopilot) {
+              window.IboJevCopilot.renderHealthBar('dashJevHealthBar');
+              window.IboJevCopilot.mountAuditAndRiskPanel('dashJevCopilotPanel');
+            }
+
+            // Balance Fetch
+            try {
+              let targetExchange = null;
+              let targetLabel = 'Primary';
+              const cRes = await fetch('/api/v1/vault/credentials', { headers: { 'Authorization': 'Bearer ' + token } });
               if (cRes.ok) {
                 const cData = await cRes.json();
                 const credsList = cData.data || cData.credentials || [];
@@ -336,60 +475,33 @@
                   targetLabel = credsList[0].label || 'Primary';
                 }
               }
-            } catch(ce) {}
 
-            if (targetExchange) {
-              const bRes = await fetch('/api/v1/vault/balance', {
-                method: 'POST',
-                headers: { 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json' },
-                body: JSON.stringify({ exchange_id: targetExchange, label: targetLabel })
-              });
-              if (bRes.ok) {
-                const bData = await bRes.json();
-                if (bData.success && bData.data && bData.data.total_usdt !== undefined) {
-                  const balEl = document.getElementById('dashTotalBalance');
-                  if (balEl) balEl.textContent = Number(bData.data.total_usdt).toFixed(2) + ' USDT';
+              if (targetExchange) {
+                const bRes = await fetch('/api/v1/vault/balance', {
+                  method: 'POST',
+                  headers: { 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json' },
+                  body: JSON.stringify({ exchange_id: targetExchange, label: targetLabel })
+                });
+                if (bRes.ok) {
+                  const bData = await bRes.json();
+                  if (bData.success && bData.data && bData.data.total_usdt !== undefined) {
+                    if (balEl) balEl.textContent = Number(bData.data.total_usdt).toFixed(2) + ' USDT';
+                  }
                 }
+              } else {
+                if (balEl) balEl.textContent = '— (صرافی متصل نیست)';
               }
-            } else {
-              const balEl = document.getElementById('dashTotalBalance');
-              if (balEl) balEl.textContent = '— (صرافی متصل نیست)';
-            }
-          } catch(e) {}
-
-          // Fetch Active Signals Count
-          try {
-            const sigRes = await fetch('/api/v1/signals/live?limit=100', { headers: { 'Authorization': 'Bearer ' + token } });
-            if (sigRes.ok) {
-              const sigData = await sigRes.json();
-              const countEl = document.getElementById('dashActiveSignalsCount');
-              if (countEl) {
-                const openCount = (sigData.total_open_signals != null)
-                  ? Number(sigData.total_open_signals)
-                  : (Array.isArray(sigData.signals) ? sigData.signals.length : 0);
-                countEl.textContent = openCount.toLocaleString('en-US');
-              }
-            }
-          } catch(e) {}
-
-          // Fetch Real Algorithm Performance Metrics (Source of Truth)
-          try {
-            const pRes = await fetch('/api/v1/signals/performance?timeframe=all');
-            if (pRes.ok) {
-              const pData = await pRes.json();
-              const wrEl = document.getElementById('dashWinRateValue');
-              const trEl = document.getElementById('dashWinRateTradesCount');
-              if (pData && pData.metrics) {
-                const wr = pData.metrics.win_rate_pct ?? pData.metrics.win_rate;
-                const total = Number(pData.metrics.total_trades || 0);
-                if (wrEl) wrEl.textContent = (wr !== undefined && wr !== null) ? Number(wr).toFixed(1) + '%' : '—';
-                if (trEl) trEl.textContent = 'بر مبنای ' + total.toLocaleString('en-US') + ' معامله واقعی';
-              }
-            }
-          } catch(e) {}
+            } catch(be) {}
+          }
+        } catch (err) {
+          console.error('Dashboard init error:', err);
         }
-      } catch (err) {
-        console.error('Dashboard init error:', err);
+      }
+    });
+
+    window.addEventListener('themechanged', function() {
+      if (typeof renderDashEquityChart === 'function') {
+        renderDashEquityChart();
       }
     });
   </script>

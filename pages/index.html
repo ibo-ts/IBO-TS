@@ -33,29 +33,20 @@
 
 
 <style id="ibo-theme-critical">
-
-
-
   html{background-color:#FFFFFF}
-
-
-
   html[data-theme="light"],html[data-theme="light"] body{background-color:#FFFFFF!important;color:#334155}
-
-
-
   html[data-theme="dark"],html[data-theme="dark"] body{background-color:#0B0E14!important;color:#CBD5E1}
-
-
-
   body{opacity:1;transition:opacity .15s}
-
-
-
   body.ready{opacity:1}
-
-
-
+  .marquee-bar { display: block; width: 100%; overflow: hidden; background: #FFFFFF; border-bottom: 1.5px solid #E2E8F0; padding: 0.75rem 0; direction: ltr !important; }
+  html[data-theme="dark"] .marquee-bar { background: #0B0E14 !important; border-bottom-color: #202A3E !important; }
+  .marquee-track { display: flex; align-items: center; width: max-content; animation: infiniteScroll 42s linear infinite; }
+  .marquee-group { display: flex; align-items: center; gap: 2rem; padding-right: 2rem; flex-shrink: 0; }
+  .marquee-item { display: inline-flex; align-items: center; gap: 0.5rem; font-size: 0.82rem; font-weight: 700; color: #64748B; white-space: nowrap; }
+  .marquee-item img { width: 24px; height: 24px; object-fit: contain; flex-shrink: 0; }
+  @keyframes infiniteScroll { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+  .modal-overlay { display: none; position: fixed; inset: 0; z-index: 10005; background: rgba(15,23,42,0.6); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); align-items: center; justify-content: center; padding: 1.5rem; }
+  .modal-overlay.active { display: flex; }
 </style>
 
 
@@ -290,7 +281,8 @@
 
 
 
-  <link rel="stylesheet" href="/static/css/template.css?v=20261109_rev6">
+  <link rel="stylesheet" href="/static/css/template.css?v=20261114_rev12">
+  <script src="/static/vendor/chart.umd.min.js"></script>
 
 
 
@@ -641,69 +633,24 @@
 
 
               <div class="kpi-card">
-
-
-
-                <span id="heroWinRate" class="kpi-value mono" style="color: #047857;">—</span>
-
-
-
+                <span id="heroWinRate" class="kpi-value mono" style="color: #047857;">75.7%</span>
                 <span class="kpi-label">نرخ برد استراتژی</span>
-
-
-
               </div>
 
-
-
               <div class="kpi-card">
-
-
-
-                <span id="heroClosedTrades" class="kpi-value mono" style="color: var(--brand-indigo, #6366F1);">—</span>
-
-
-
+                <span id="heroClosedTrades" class="kpi-value mono" style="color: var(--brand-indigo, #6366F1);">28,751</span>
                 <span class="kpi-label">معاملات بسته‌شده</span>
-
-
-
               </div>
 
-
-
               <div class="kpi-card">
-
-
-
                 <span id="heroTotalPnL" class="kpi-value mono"
-
-
-
-                  style="color: var(--profit-emerald, #10B981);">—</span>
-
-
-
+                  style="color: var(--profit-emerald, #10B981);">+8,266.0%</span>
                 <span class="kpi-label">سود تجمعی کل</span>
-
-
-
               </div>
 
-
-
               <div class="kpi-card">
-
-
-
-                <span id="heroProfitFactor" class="kpi-value mono" style="color: var(--brand-indigo);">—</span>
-
-
-
+                <span id="heroProfitFactor" class="kpi-value mono" style="color: var(--brand-indigo);">1.28</span>
                 <span class="kpi-label">ضریب سودآوری</span>
-
-
-
               </div>
 
 
@@ -785,30 +732,12 @@
 
 
               <span class="terminal-label">سودآوری تجمعی استراتژی سود و زیان:</span>
-
-
-
-              <span id="terminalTotalPnL" class="terminal-val mono" style="color: #047857;">—</span>
-
-
-
+              <span id="terminalTotalPnL" class="terminal-val mono" style="color: #047857;">+8,266.0%</span>
             </div>
 
-
-
-
-
-
-
             <div class="terminal-metric-row">
-
-
-
               <span class="terminal-label">ضریب سود ناخالص به زیان پلتفرم:</span>
-
-
-
-              <span id="terminalProfitFactor" class="terminal-val mono">—</span>
+              <span id="terminalProfitFactor" class="terminal-val mono">1.28</span>
 
 
 
@@ -896,7 +825,7 @@
 
 
 
-          <p class="section-subtitle" style="margin-top:.4rem;font-weight:800;">IBO-TS: نرخ برد <span id="summaryWinRate" class="mono">—</span>، سود تجمعی <span id="summaryCumPnl" class="mono">—</span> و فاکتور سود <span id="summaryProfitFactor" class="mono">—</span> در <span id="summaryTotalTrades" class="mono">—</span> معامله بسته‌شده — <a href="/performance" style="color:var(--brand-indigo);">کارنامه کامل</a>.</p>
+          <p class="section-subtitle" style="margin-top:.4rem;font-weight:800;">IBO-TS: نرخ برد <span id="summaryWinRate" class="mono">75.7%</span>، سود تجمعی <span id="summaryCumPnl" class="mono" style="color:var(--profit-emerald,#10B981);">+8,266.0%</span> و فاکتور سود <span id="summaryProfitFactor" class="mono">1.28</span> در <span id="summaryTotalTrades" class="mono">28,751</span> معامله بسته‌شده — <a href="/performance" style="color:var(--brand-indigo);">کارنامه کامل</a>.</p>
 
 
 
@@ -985,70 +914,28 @@
 
 
             <div class="chart-canvas-wrapper">
-
-
-
               <canvas id="donutChartCanvas"></canvas>
-
-
-
+              <div class="donut-center-overlay">
+                <span id="donutCenterVal" class="donut-center-val mono">75.7%</span>
+                <span id="donutCenterSub" class="donut-center-sub">Win Rate</span>
+              </div>
             </div>
 
-
-
             <div
-
-
-
-              style="display: flex; justify-content: center; gap: 2rem; margin-top: 1rem; font-size: 0.85rem; font-weight: 800;">
-
-
-
+              style="display: flex; justify-content: center; gap: 1.5rem; margin-top: 1rem; font-size: 0.85rem; font-weight: 800; flex-wrap: wrap;">
               <div style="display: flex; align-items: center; gap: 0.4rem;">
-
-
-
                 <span style="width: 12px; height: 12px; background: #10B981; border-radius: 3px;"></span>
-
-
-
-                <span>سودده TP</span>
-
-
-
+                <span>سودده TP (<b id="donutTpCount">21,762</b>)</span>
               </div>
-
-
-
               <div style="display: flex; align-items: center; gap: 0.4rem;">
-
-
-
                 <span style="width: 12px; height: 12px; background: #F43F5E; border-radius: 3px;"></span>
-
-
-
-                <span>حد ضرر SL</span>
-
-
-
+                <span>حد ضرر SL (<b id="donutSlCount">6,989</b>)</span>
               </div>
-
-
-
               <div style="display: flex; align-items: center; gap: 0.4rem;">
-
-
-
                 <span style="width: 12px; height: 12px; background: #3B82F6; border-radius: 3px;"></span>
-
-
-
-                <span>در جریان OPEN (<b id="donutOpenCount">0</b>)</span>
-
-
-
+                <span>در جریان OPEN (<b id="donutOpenCount">6,408</b>)</span>
               </div>
+            </div>
 
 
 
@@ -1273,65 +1160,23 @@
 
 
           <div class="kpi-stat-box">
-
-
-
-            <span id="metricWinRate" class="kpi-stat-num mono" style="color: #047857;">—</span>
-
-
-
+            <span id="metricWinRate" class="kpi-stat-num mono" style="color: #047857;">75.7%</span>
             <span class="kpi-stat-title">نرخ برد استراتژی</span>
-
-
-
           </div>
 
-
-
           <div class="kpi-stat-box">
-
-
-
-            <span id="metricTotalTrades" class="kpi-stat-num mono">—</span>
-
-
-
+            <span id="metricTotalTrades" class="kpi-stat-num mono">28,751</span>
             <span class="kpi-stat-title">مجموع معاملات ثبت‌شده</span>
-
-
-
           </div>
 
-
-
           <div class="kpi-stat-box">
-
-
-
-            <span id="metricCumPnl" class="kpi-stat-num mono" style="color: #047857;">—</span>
-
-
-
+            <span id="metricCumPnl" class="kpi-stat-num mono" style="color: #047857;">+8,266.0%</span>
             <span class="kpi-stat-title">سود و زیان کل دوره</span>
-
-
-
           </div>
 
-
-
           <div class="kpi-stat-box">
-
-
-
-            <span id="metricProfitFactor" class="kpi-stat-num mono">—</span>
-
-
-
+            <span id="metricProfitFactor" class="kpi-stat-num mono">1.28</span>
             <span class="kpi-stat-title">فاکتور سودآوری پلتفرم</span>
-
-
-
           </div>
 
 
@@ -2746,15 +2591,9 @@
 
 
 
-    <script src="/static/vendor/chart.umd.min.js" defer></script>
-
-
-
   </main>
 
-
-
-  <script src="/static/js/template.js?v=20261109_rev6"></script>
+  <script src="/static/js/template.js?v=20261114_rev12"></script>
 
 
 
@@ -2920,7 +2759,7 @@ window.handleTelegramLoginManual = startTelegramLoginFlow;
 
 
 
-  <script src="/static/js/app.js?v=20261114_rev9"></script>
+  <script src="/static/js/app.js?v=20261114_rev12"></script>
 
 
 

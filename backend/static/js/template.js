@@ -253,7 +253,7 @@
           '<a href="#" class="tpl-menu-link tpl-menu-link-logout" onclick="if(window.handleLogout){handleLogout();return false;}"><i class="bi bi-box-arrow-right tpl-menu-icon"></i><span>خروج از حساب</span></a>' +
         '</div>'
       : '<div class="tpl-menu-user">' +
-          '<a href="/#login" class="tpl-menu-link tpl-menu-link-login"><i class="bi bi-person-fill-lock tpl-menu-icon"></i><span>ورود و ثبت‌نام</span></a>' +
+          '<a href="/#login" class="tpl-menu-link tpl-menu-link-login" onclick="document.body.classList.remove(\'tpl-menu-open\');if(window.openAuthModal && document.getElementById(\'authModal\')){openAuthModal(\'login\');return false;}"><i class="bi bi-person-fill-lock tpl-menu-icon"></i><span>ورود و ثبت‌نام</span></a>' +
         '</div>';
 
     const sheet = el(
