@@ -124,6 +124,7 @@ services:
       - "443:443"
     volumes:
       - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./nginx/security_headers.conf:/etc/nginx/security_headers.conf:ro
       - ./nginx/ssl:/etc/nginx/ssl:ro
       - ./backend/static:/var/www/static:ro
     logging:

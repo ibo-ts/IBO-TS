@@ -369,6 +369,11 @@ document.addEventListener('DOMContentLoaded', function() {
       });
 
       const data = await res.json().catch(() => ({}));
+      if (typeof data.detail === 'string') {
+        data.detail = data.detail.replace(/[&<>'"]/g, function(char) {
+          return {'&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;'}[char];
+        });
+      }
 
       
 

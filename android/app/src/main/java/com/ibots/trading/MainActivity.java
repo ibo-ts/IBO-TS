@@ -176,8 +176,7 @@ public class MainActivity extends Activity {
         String host = uri.getHost().toLowerCase();
         return host.equals("ibo-ts.com")
                 || host.equals("www.ibo-ts.com")
-                || host.equals("landing.ibo-ts.com")
-                || host.endsWith(".ibo-ts.com");
+                || host.equals("landing.ibo-ts.com");
     }
 
     // Auth providers must stay in-app so their cookies land in the same jar as the site.
@@ -346,6 +345,9 @@ public class MainActivity extends Activity {
             ps.setSupportMultipleWindows(false);
             ps.setJavaScriptCanOpenWindowsAutomatically(true);
             ps.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
+            ps.setAllowFileAccess(false);
+            ps.setAllowContentAccess(false);
+            ps.setGeolocationEnabled(false);
             ps.setUserAgentString(webView.getSettings().getUserAgentString());
             CookieManager.getInstance().setAcceptCookie(true);
             CookieManager.getInstance().setAcceptThirdPartyCookies(popup, true);

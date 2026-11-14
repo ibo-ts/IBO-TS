@@ -17,11 +17,11 @@ This is the consolidated TODO/status list for prompt-driven work in this reposit
 
 ## Immediate TODOs
 
-1. Install/configure JDK 17 in the build environment, then run `android\\gradlew.bat assembleRelease` and verify APK path/size.
+1. JDK 17, Gradle 8.2, and Android SDK 34 are configured; `assembleDebug` passed and a release-mode **local draft** also passed with a temporary keystore. Replace it with the owner-supplied production keystore/passwords before any store release.
 2. Restart scanner through the deployment’s process manager and verify live `/api/health` returns 200; do not kill an unowned PID blindly.
 3. If chart Phase 2 is still desired, resolve ZIP licensing/provenance and implement only adapters backed by canonical performance fields; add fixture-based browser tests.
 4. Before production enablement, set `SUPABASE_AUTH_ENABLED=true` only in deployment environment and verify an actual linked-user flow; never enable via committed defaults.
 
 ## Verified baseline
 
-`backend/tests` + `scanner/tests`: **190 passed** on the latest combined run.
+`backend/tests` + `scanner/tests`: **194 passed** on the latest combined run.

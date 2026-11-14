@@ -18,13 +18,13 @@ import secrets
 import time
 from typing import Optional
 
-from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
+from fastapi import APIRouter, Depends, Header, HTTPException, Request, Response, status
 from pydantic import BaseModel
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from core.vault.database import get_db
-from core.vault.models import User
+from core.vault.models import ExternalIdentity, User
 from core.auth_utils import create_access_token, verify_access_token
 
 router = APIRouter(tags=["Authentication & Identity"])
@@ -52,6 +52,7 @@ class AuthResponse(BaseModel):
 GOOGLE_AUTH_START_ENDPOINT = "https://accounts.google.com/o/oauth2/v2/auth"
 GOOGLE_TOKEN_EXCHANGE_ENDPOINT = "https://oauth2.googleapis.com/token"
 GOOGLE_TOKENINFO_ENDPOINT = "https://oauth2.googleapis.com/tokeninfo"
+GOOGLE_IDENTITY_ISSUER = "https://accounts.google.com"
 
 # Hosts allowed to be OAuth redirect origins (mirror included for Iran access)
 def _request_host(request: Request) -> str:
@@ -156,10 +157,68 @@ async def verify_google_credential(req: GoogleVerifyTokenRequest, db: AsyncSessi
                         message="ورود از طریق گوگل موفقیت‌آمیز بود.")
 
 
+@router.post("/google/link")
+async def link_google_credential(
+    req: GoogleVerifyTokenRequest,
+    authorization: Optional[str] = Header(None),
+    db: AsyncSession = Depends(get_db),
+):
+    """Link a verified Google subject to the already authenticated IBO-TS user."""
+    if not authorization or not authorization.startswith("Bearer "):
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Authentication is required.")
+    payload = verify_access_token(authorization.split(" ", 1)[1])
+    user_id = str((payload or {}).get("sub") or "")
+    user = await db.get(User, user_id)
+    if not user or not user.is_active:
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Authentication is invalid.")
+
+    data = await _verify_google_id_token(req.credential)
+    google_id = str(data.get("sub") or "").strip()
+    if not google_id:
+        raise HTTPException(status_code=400, detail="Google user identity is missing.")
+    result = await db.execute(select(ExternalIdentity).where(
+        ExternalIdentity.issuer == GOOGLE_IDENTITY_ISSUER,
+        ExternalIdentity.subject == google_id,
+    ))
+    existing = result.scalar_one_or_none()
+    if existing and existing.user_id != user.id:
+        raise HTTPException(status_code=409, detail="This Google identity is already linked to another account.")
+    if not existing:
+        db.add(ExternalIdentity(
+            user_id=user.id,
+            issuer=GOOGLE_IDENTITY_ISSUER,
+            subject=google_id,
+            provider="google",
+            email_at_link=data.get("email_normalized"),
+        ))
+        await db.commit()
+    return {"status": "success", "message": "Google identity linked."}
+
+
 async def _upsert_google_user(db: AsyncSession, google_id: str, email: str, name: str) -> User:
     """Find-or-create the local user behind a verified Google identity."""
+    google_id = str(google_id or "").strip()
+    if not google_id:
+        raise HTTPException(status_code=400, detail="Google user identity is missing.")
+
+    identity_result = await db.execute(select(ExternalIdentity).where(
+        ExternalIdentity.issuer == GOOGLE_IDENTITY_ISSUER,
+        ExternalIdentity.subject == google_id,
+    ))
+    identity = identity_result.scalar_one_or_none()
+    if identity:
+        linked_user = await db.get(User, identity.user_id)
+        if linked_user is None or not linked_user.is_active:
+            raise HTTPException(status_code=403, detail="Linked Google account is unavailable.")
+        return linked_user
+
     result = await db.execute(select(User).where(User.email == email))
     user = result.scalar_one_or_none()
+    if user:
+        raise HTTPException(
+            status_code=409,
+            detail="This email already belongs to an IBO-TS account; explicit Google linking is required.",
+        )
     if not user:
         import datetime
         user_id = f"goog_{google_id[:24]}" if google_id else \
@@ -167,6 +226,13 @@ async def _upsert_google_user(db: AsyncSession, google_id: str, email: str, name
         user = User(id=user_id, email=email, auth_provider="google_sso",
                     full_name=name, is_verified=True, is_active=True)
         db.add(user)
+        db.add(ExternalIdentity(
+            user_id=user_id,
+            issuer=GOOGLE_IDENTITY_ISSUER,
+            subject=google_id,
+            provider="google",
+            email_at_link=email,
+        ))
         await db.commit()
         await db.refresh(user)
     elif not user.is_active:

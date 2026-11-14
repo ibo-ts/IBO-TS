@@ -8,7 +8,8 @@ const path = require("path");
 
 const modulePath = process.env.PLAYWRIGHT_MODULE;
 if (!modulePath) throw new Error("PLAYWRIGHT_MODULE must point to Playwright's installed package directory");
-const { chromium } = require(modulePath);
+const { chromium, firefox } = require(modulePath);
+const browserEngine = process.env.PLAYWRIGHT_BROWSER === "firefox" ? firefox : chromium;
 const outDir = path.resolve(process.argv[2] || "test-artifacts/playwright-live");
 fs.mkdirSync(outDir, { recursive: true });
 
@@ -20,12 +21,17 @@ const targets = [
 ];
 
 async function auditTarget(browser, target) {
-  const context = await browser.newContext({
+  const contextOptions = {
     viewport: target.viewport,
-    isMobile: Boolean(target.isMobile),
-    hasTouch: Boolean(target.hasTouch),
     deviceScaleFactor: 1,
-  });
+  };
+  // Firefox lacks Playwright's mobile emulation flags, but viewport checks
+  // remain valid for responsive/overflow coverage.
+  if (process.env.PLAYWRIGHT_BROWSER !== "firefox") {
+    contextOptions.isMobile = Boolean(target.isMobile);
+    contextOptions.hasTouch = Boolean(target.hasTouch);
+  }
+  const context = await browser.newContext(contextOptions);
   const page = await context.newPage();
   const consoleErrors = [];
   const pageErrors = [];
@@ -38,17 +44,51 @@ async function auditTarget(browser, target) {
 
   const response = await page.goto(target.url, { waitUntil: "domcontentloaded", timeout: 45000 });
   await page.waitForTimeout(3500);
-  const browserFacts = await page.evaluate(() => ({
+  const browserFacts = await page.evaluate(() => {
+    const visibleDialogs = [...document.querySelectorAll("[role='dialog'], .modal-overlay.active")]
+      .filter((node) => {
+        const style = getComputedStyle(node);
+        return style.display !== "none" && style.visibility !== "hidden";
+      })
+      .map((node) => {
+        const rect = node.getBoundingClientRect();
+        return {
+          id: node.id || null,
+          className: typeof node.className === "string" ? node.className : null,
+          role: node.getAttribute("role"),
+          ariaHidden: node.getAttribute("aria-hidden"),
+          width: Math.round(rect.width),
+          height: Math.round(rect.height),
+        };
+      });
+    return {
     title: document.title,
     documentWidth: document.documentElement.scrollWidth,
     viewportWidth: window.innerWidth,
     canvasCount: document.querySelectorAll("canvas").length,
     chartCanvasCount: document.querySelectorAll("canvas[id^='chart']").length,
-    visibleDialogs: [...document.querySelectorAll("[role='dialog'], .modal-overlay.active")].filter((node) => {
-      const style = getComputedStyle(node);
-      return style.display !== "none" && style.visibility !== "hidden";
-    }).length,
-  }));
+    visibleDialogs,
+    };
+  });
+  let timeframeInteraction = null;
+  if (target.name.startsWith("performance-")) {
+    timeframeInteraction = [];
+    for (const timeframe of ["1h", "24h", "7d", "30d", "all"]) {
+      const responsePromise = page.waitForResponse(
+        (candidate) => candidate.url().includes("/api/v1/signals/performance?")
+          && new URL(candidate.url()).searchParams.get("timeframe") === timeframe,
+        { timeout: 20000 },
+      );
+      await page.locator(`.tf-btn[data-tf='${timeframe}']`).click();
+      const apiResponse = await responsePromise;
+      await page.waitForTimeout(250);
+      timeframeInteraction.push({
+        timeframe,
+        status: apiResponse.status(),
+        active: await page.locator(`.tf-btn[data-tf='${timeframe}']`).evaluate((node) => node.classList.contains("active")),
+      });
+    }
+  }
   await page.screenshot({ path: path.join(outDir, `${target.name}.png`), fullPage: true });
   await context.close();
   return {
@@ -57,6 +97,7 @@ async function auditTarget(browser, target) {
     status: response ? response.status() : null,
     noHorizontalOverflow: browserFacts.documentWidth <= browserFacts.viewportWidth,
     ...browserFacts,
+    timeframeInteraction,
     consoleErrors,
     pageErrors,
     failedRequests,
@@ -64,7 +105,10 @@ async function auditTarget(browser, target) {
 }
 
 (async () => {
-  const browser = await chromium.launch({ headless: true });
+  const browser = await browserEngine.launch({
+    headless: true,
+    ...(process.env.PLAYWRIGHT_EXECUTABLE ? { executablePath: process.env.PLAYWRIGHT_EXECUTABLE } : {}),
+  });
   try {
     const apiContext = await browser.newContext();
     const apiResponse = await apiContext.request.get("https://ibo-ts.com/api/v1/signals/performance", { timeout: 30000 });
@@ -72,6 +116,7 @@ async function auditTarget(browser, target) {
     await apiContext.close();
     const report = {
       generatedAt: new Date().toISOString(),
+      browserEngine: process.env.PLAYWRIGHT_BROWSER || "chromium",
       performanceApi: {
         status: apiResponse.status(),
         dataSource: apiPayload.data_source || null,

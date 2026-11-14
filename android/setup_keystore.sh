@@ -32,6 +32,11 @@ if ! command -v keytool &>/dev/null; then
 fi
 
 KEYSTORE_FILE="app/keystore/ibo-ts-release.jks"
+KEYSTORE_PASSWORD="${KEYSTORE_PASSWORD:-${1:-}}"
+if [ -z "$KEYSTORE_PASSWORD" ]; then
+    echo -e "${RED}Set KEYSTORE_PASSWORD (or pass it as the first argument) before generating a release keystore.${NC}"
+    exit 1
+fi
 
 if [ -f "$KEYSTORE_FILE" ]; then
     echo -e "${GREEN}✓ Keystore already exists: $KEYSTORE_FILE${NC}"
@@ -48,8 +53,8 @@ else
         -keysize 2048 \
         -validity 10000 \
         -dname "CN=IBO-TS Trading, OU=Mobile, O=IBO-TS, L=Tehran, ST=Tehran, C=IR" \
-        -storepass "${1:-IboTs2026Secure!}" \
-        -keypass   "${1:-IboTs2026Secure!}"
+        -storepass "$KEYSTORE_PASSWORD" \
+        -keypass   "$KEYSTORE_PASSWORD"
 
     echo ""
     echo -e "${GREEN}✓ Keystore created: $KEYSTORE_FILE${NC}"
@@ -64,9 +69,9 @@ echo -e "${GREEN}KEYSTORE_BASE64:${NC}"
 base64 -w0 "$KEYSTORE_FILE"
 echo ""
 echo ""
-echo -e "${GREEN}KEYSTORE_PASSWORD:${NC}  ${1:-IboTs2026Secure!}"
+echo -e "${GREEN}KEYSTORE_PASSWORD:${NC}  [set this secret in GitHub Actions]"
 echo -e "${GREEN}KEY_ALIAS:${NC}          ibots"
-echo -e "${GREEN}KEY_PASSWORD:${NC}       ${1:-IboTs2026Secure!}"
+echo -e "${GREEN}KEY_PASSWORD:${NC}       [same value as KEYSTORE_PASSWORD]"
 echo ""
 echo -e "${YELLOW}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"
 echo ""

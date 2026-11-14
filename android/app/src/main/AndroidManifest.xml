@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="com.ibots.trading">
+    >
 
     <!-- versionCode / versionName are injected by Gradle (build.gradle defaultConfig) -->
 
@@ -33,7 +33,6 @@
         android:allowBackup="false"
         android:hardwareAccelerated="true"
         android:usesCleartextTraffic="false"
-        android:extractNativeLibs="false"
         android:requestLegacyExternalStorage="false">
 
         <activity

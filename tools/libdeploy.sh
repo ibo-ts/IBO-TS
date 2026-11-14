@@ -32,7 +32,7 @@ ibohash_compute() {
         ! -path 'scanner/data/*' \
         ! -path '*__pycache__*' ! -name '*.pyc' \
         ! -name '.env' ! -name 'smart_analyzer_config.json')
-    IBO_H_NGINXCONF=$(ibohash nginx/nginx.conf)
+    IBO_H_NGINXCONF=$( (md5sum nginx/nginx.conf nginx/security_headers.conf 2>/dev/null || true) | md5sum | cut -d' ' -f1 )
     IBO_H_SCONF=$(ibohash scanner/smart_analyzer_config.json)
     IBO_H_COMPOSE=$(ibohash docker-compose.yml)
     IBO_H_BENV=$(ibohash backend/.env 2>/dev/null || echo missing)
