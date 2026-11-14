@@ -1111,6 +1111,31 @@ body.tpl-menu-open .tpl-burger-glyph i:nth-child(4) { transform: scale(0); opaci
 /* Ensure page content and footer are never obscured by the bottom floating dock on ALL screen sizes */
 body {
   padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px)) !important;
+  background: linear-gradient(135deg, 
+    #F8FAFC 0%, 
+    #EFF6FF 20%, 
+    #F5F3FF 40%, 
+    #EEF2FF 60%, 
+    #ECFDF5 80%, 
+    #F8FAFC 100%
+  ) fixed !important;
+  background-size: 300% 300% !important;
+  animation: iboLivingBgFlow 18s ease-in-out infinite !important;
+  background-attachment: fixed !important;
+}
+
+[data-theme="dark"] body {
+  background: linear-gradient(135deg, 
+    #07090E 0%, 
+    #0F172A 25%, 
+    #111827 50%, 
+    #0D1527 75%, 
+    #07090E 100%
+  ) fixed !important;
+  background-size: 300% 300% !important;
+  animation: iboLivingBgFlow 18s ease-in-out infinite !important;
+  background-attachment: fixed !important;
+  color: #CBD5E1 !important;
 }
 
 /* Header Login Pill Button */

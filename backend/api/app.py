@@ -348,9 +348,6 @@ class CachedStaticFiles(StaticFiles):
 
 if STATIC_DIR.exists():
     app.mount("/static", CachedStaticFiles(directory=str(STATIC_DIR)), name="static")
-    templates_dir = STATIC_DIR / "templates"
-    if templates_dir.exists():
-        app.mount("/templates", CachedStaticFiles(directory=str(templates_dir), html=True), name="templates")
 
 
 @app.get("/", include_in_schema=False)

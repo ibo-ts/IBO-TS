@@ -321,18 +321,38 @@ html {
 
 
 
+/* ==========================================================================
+   IBO-TS LIVING AMBIENT GRADIENT BACKGROUND (DEFAULT LIGHT THEME & DARK THEME)
+   Calibrated for ultra-smooth, elegant, and perfectly measured living movement
+   ========================================================================== */
+@keyframes iboLivingBgFlow {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
 body {
-
   font-family: var(--font-sans);
-
-  background-color: var(--canvas-bg);
-
+  background: linear-gradient(135deg, 
+    #F8FAFC 0%, 
+    #EFF6FF 20%, 
+    #F5F3FF 40%, 
+    #EEF2FF 60%, 
+    #ECFDF5 80%, 
+    #F8FAFC 100%
+  ) fixed !important;
+  background-size: 300% 300% !important;
+  animation: iboLivingBgFlow 18s ease-in-out infinite !important;
+  background-attachment: fixed !important;
   min-height: 100vh;
-
   line-height: 1.75;
-
   overflow-x: hidden;
-
 }
 
 
@@ -5175,11 +5195,17 @@ button, a.btn, .btn, input[type="submit"], .google-signin-btn, .telegram-signin-
    ===================================================================== */
 
 [data-theme="dark"] body {
-
-  background-color: #0B0E14 !important;
-
+  background: linear-gradient(135deg, 
+    #07090E 0%, 
+    #0F172A 25%, 
+    #111827 50%, 
+    #0D1527 75%, 
+    #07090E 100%
+  ) fixed !important;
+  background-size: 300% 300% !important;
+  animation: iboLivingBgFlow 18s ease-in-out infinite !important;
+  background-attachment: fixed !important;
   color: #CBD5E1 !important;
-
 }
 
 [data-theme="dark"] .kpi-card,
