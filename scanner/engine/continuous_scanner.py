@@ -56,7 +56,7 @@ class ContinuousScannerWheel:
             "grade_balanced": True,
             "grade_suspicious": True,
             "required_grade_contains": "",
-            "enable_jev_vetting": True,
+            "enable_jev_vetting": False,
             "jev_fail_open": fail_open,
             "post_close_cooldown_seconds": 0.0,
             "max_open_trades_per_symbol": 0,
@@ -212,35 +212,39 @@ class ContinuousScannerWheel:
         if alert is None:
             return
 
-        jev_state = self._extract_jev_state(alert, data)
-        jev_verdict = self.jev.vet(jev_state)
+        if bool(self.analyzer.config.get("enable_jev_vetting", False)):
+            jev_state = self._extract_jev_state(alert, data)
+            jev_verdict = self.jev.vet(jev_state)
 
-        if not jev_verdict.get("approve", False):
-            with self._lock:
-                self.stats["jev_rejected"] += 1
-            logger.info(
-                f"JEV REJECT {symbol} {alert.direction} "
-                f"reason={jev_verdict.get('reason')} tail={jev_verdict.get('tail_risk_prob')} "
-                f"feas={jev_verdict.get('tp_sl_feasibility')}"
+            if not jev_verdict.get("approve", False):
+                with self._lock:
+                    self.stats["jev_rejected"] += 1
+                logger.info(
+                    f"JEV REJECT {symbol} {alert.direction} "
+                    f"reason={jev_verdict.get('reason')} tail={jev_verdict.get('tail_risk_prob')} "
+                    f"feas={jev_verdict.get('tp_sl_feasibility')}"
+                )
+                return
+
+            if jev_verdict.get("suggested_tp_pct"):
+                try:
+                    alert.tp_pct = float(jev_verdict["suggested_tp_pct"])
+                except Exception:
+                    pass
+            if jev_verdict.get("suggested_sl_pct"):
+                try:
+                    alert.sl_pct = float(jev_verdict["suggested_sl_pct"])
+                except Exception:
+                    pass
+
+            alert.background_summary = (
+                f"{alert.background_summary} | Jev={jev_verdict.get('decision')} "
+                f"conf={jev_verdict.get('confidence')} TP={jev_verdict.get('suggested_tp_pct')} "
+                f"SL={jev_verdict.get('suggested_sl_pct')}"
             )
-            return
-
-        if jev_verdict.get("suggested_tp_pct"):
-            try:
-                alert.tp_pct = float(jev_verdict["suggested_tp_pct"])
-            except Exception:
-                pass
-        if jev_verdict.get("suggested_sl_pct"):
-            try:
-                alert.sl_pct = float(jev_verdict["suggested_sl_pct"])
-            except Exception:
-                pass
-
-        alert.background_summary = (
-            f"{alert.background_summary} | Jev={jev_verdict.get('decision')} "
-            f"conf={jev_verdict.get('confidence')} TP={jev_verdict.get('suggested_tp_pct')} "
-            f"SL={jev_verdict.get('suggested_sl_pct')}"
-        )
+        else:
+            with self._lock:
+                self.stats["jev_approved"] += 1
 
         alert_dict = {
             "id": alert.id,

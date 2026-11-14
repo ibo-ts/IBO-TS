@@ -1588,7 +1588,7 @@ class SmartAnalyzerEngine:
             return None
 
         jev_note = ""
-        if bool(self.config.get("enable_jev_vetting", True)):
+        if bool(self.config.get("enable_jev_vetting", False)):
             open_buy = sum(1 for k in self._open_trade_keys if isinstance(k, tuple) and len(k) >= 2 and k[1] == "BUY")
             open_sell = sum(1 for k in self._open_trade_keys if isinstance(k, tuple) and len(k) >= 2 and k[1] == "SELL")
             jev_state = {
