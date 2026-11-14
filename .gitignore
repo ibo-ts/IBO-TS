@@ -29,6 +29,7 @@ scanner_signals/
 *.jks
 *.keystore
 *.p12
+*.key
 backend/static/downloads/*.apk
 nginx/ssl/
 scanner/api_keys.json

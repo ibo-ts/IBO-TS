@@ -104,27 +104,9 @@ async def lifespan(app: FastAPI):
     except Exception as myket_err:
         print(f"[myket autonomous daemon error] {myket_err}", flush=True)
 
-    # Initialize Auto Git Source Control Watcher (Multi-tier AI commit & push)
+    # Source control is intentionally never managed by the web process. A
+    # server must not stage, commit, rebase, or push a developer's work.
     git_watcher_task = None
-    try:
-        import sys as _sys
-        _project_root = BASE_DIR.parent
-        if str(_project_root) not in _sys.path:
-            _sys.path.insert(0, str(_project_root))
-        from tools.auto_git_orchestrator import auto_stage_commit_push
-
-        async def _auto_git_loop():
-            await asyncio.sleep(8)
-            while True:
-                try:
-                    await asyncio.to_thread(auto_stage_commit_push, False, True)
-                except Exception:
-                    pass
-                await asyncio.sleep(3.0)
-
-        git_watcher_task = asyncio.create_task(_auto_git_loop())
-    except Exception as git_err:
-        print(f"[auto git watcher init error] {git_err}", flush=True)
 
     try:
         yield
@@ -160,7 +142,12 @@ app = FastAPI(
 # FIXED: CORS — restrict in production
 # Public market/signal reads are consumed cross-origin (landing on CF Pages).
 # Auth uses Bearer headers only (no cookies) so a wildcard is safe; override via env.
-_allowed_origins = [o.strip() for o in os.getenv("ALLOWED_ORIGINS", "*").split(",") if o.strip()]
+_default_origins = (
+    "https://ibo-ts.com,https://www.ibo-ts.com,https://landing.ibo-ts.com"
+    if _IS_PRODUCTION
+    else "http://localhost:3000,http://localhost:3001,http://127.0.0.1:3000,http://127.0.0.1:3001"
+)
+_allowed_origins = [o.strip() for o in os.getenv("ALLOWED_ORIGINS", _default_origins).split(",") if o.strip()]
 
 app.add_middleware(
     CORSMiddleware,

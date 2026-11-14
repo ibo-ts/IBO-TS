@@ -27,9 +27,9 @@ DEDICATED_SOURCE_IP = "107.181.112.47"
 ORIGIN_DOMAIN = "ibo-ts.com"
 DKIM_SELECTOR = b"ibo"
 
-KEY_PATH = Path(__file__).resolve().parent / "dkim_private.key"
+KEY_PATH = Path(os.getenv("DKIM_PRIVATE_KEY_PATH", "")).expanduser()
 _DKIM_PRIVATE_KEY = None
-if KEY_PATH.exists():
+if KEY_PATH.is_file():
     try:
         _DKIM_PRIVATE_KEY = KEY_PATH.read_bytes()
     except Exception as e:

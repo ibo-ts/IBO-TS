@@ -23,6 +23,13 @@ else
     fi
 fi
 
+# Reconcile dependencies on every start. A pre-existing virtual environment
+# must not leave newly declared runtime packages absent.
+pip install -r "$ROOT_DIR/backend/requirements.txt"
+if [ -f "$ROOT_DIR/scanner/requirements.txt" ]; then
+    pip install -r "$ROOT_DIR/scanner/requirements.txt"
+fi
+
 mkdir -p "$ROOT_DIR/data" "$ROOT_DIR/logs" "$ROOT_DIR/scanner_data"
 export SCANNER_DATA_DIR="$ROOT_DIR/scanner_data"
 
