@@ -16,7 +16,7 @@ For V2:
 7. Derive one consolidated, ordered, deduplicated TODO checklist from the actual contents of every file. Do not omit a requirement because it appears in more than one document; merge duplicates while preserving all acceptance conditions.
 8. Do not silently add work that is not in the closed prompt set. Flag contradictions, ambiguity, missing inputs, and unsafe requirements.
 
-The V2 prompt set is considered specification-closed after the owner’s closure declaration. Do not silently expand it or rewrite its scope. A later request must be recorded as a separately identified amendment or a new version.
+The V2 prompt set is considered specification-closed after the owner’s closure declaration. Do not silently expand it or rewrite its scope. A later request must be recorded as a separately identified amendment or a new version. The authoritative consolidated checklist is `09_V2_MASTER_TODO.md`; update its individual items only with execution evidence.
 
 ## 2. Mandatory master TODO list
 
