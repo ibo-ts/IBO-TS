@@ -219,15 +219,25 @@ def _load_local_trades_locked() -> List[Dict[str, Any]]:
         return list(_LOCAL_TRADES_CACHE["data"])
 
     merged: Dict[str, Dict[str, Any]] = {}
-    json_loaded = False
+    for cp in csv_candidates:
+        if cp.exists():
+            try:
+                with open(cp, "r", encoding="utf-8-sig", errors="replace") as f:
+                    for row in csv.DictReader(f):
+                        clean = _sanitize_trade_row(row, has_nul=False)
+                        if not clean:
+                            continue
+                        key = str(clean.get("id") or f"{clean.get('symbol','')}|{clean.get('entry_time','')}")
+                        merged[key] = _prefer_final_status(merged.get(key), clean)
+            except Exception:
+                pass
+
     for jp in json_candidates:
         if jp.exists():
             try:
-                raw_json = jp.read_text(encoding="utf-8", errors="replace")
-                if "\x00" in raw_json:
-                    raw_json = raw_json.replace("\x00", "")
-                data = json.loads(raw_json)
-                if isinstance(data, list) and len(data) > 0:
+                with open(jp, "r", encoding="utf-8", errors="replace") as f:
+                    data = json.load(f)
+                if isinstance(data, list):
                     for row in data:
                         if not isinstance(row, dict):
                             continue
@@ -235,27 +245,9 @@ def _load_local_trades_locked() -> List[Dict[str, Any]]:
                         if not clean:
                             continue
                         key = str(clean.get("id") or f"{clean.get('symbol','')}|{clean.get('entry_time','')}")
-                        merged[key] = clean
-                    json_loaded = True
-                    break
+                        merged[key] = _prefer_final_status(merged.get(key), clean)
             except Exception:
                 pass
-
-    if not json_loaded:
-        for cp in csv_candidates:
-            if cp.exists():
-                try:
-                    raw_csv = cp.read_text(encoding="utf-8-sig", errors="replace")
-                    if "\x00" in raw_csv:
-                        raw_csv = raw_csv.replace("\x00", "")
-                    for row in csv.DictReader(raw_csv.splitlines()):
-                        clean = _sanitize_trade_row(row, has_nul=False)
-                        if not clean:
-                            continue
-                        key = str(clean.get("id") or f"{clean.get('symbol','')}|{clean.get('entry_time','')}")
-                        merged[key] = _prefer_final_status(merged.get(key), clean)
-                except Exception:
-                    pass
 
     result = list(merged.values())
     if not os.getenv("PYTEST_CURRENT_TEST"):
@@ -1197,9 +1189,16 @@ def _scanner_file_stats(path: Path) -> Dict[str, Any]:
         return {"exists": False, "error": type(exc).__name__}
 
 
+_ENGINE_STATUS_CACHE: Dict[str, Any] = {"at": 0.0, "data": None}
+_ENGINE_STATUS_TTL_SEC = 5.0
+
+
 @router.get("/engine-status")
 async def get_engine_status():
     """Public, read-only health snapshot of the analysis engine (no signal details)."""
+    now_mono = time.monotonic()
+    if _ENGINE_STATUS_CACHE.get("data") and (now_mono - float(_ENGINE_STATUS_CACHE.get("at") or 0.0) < _ENGINE_STATUS_TTL_SEC):
+        return _ENGINE_STATUS_CACHE["data"]
     scanner: Dict[str, Any] = {"reachable": False}
     try:
         async with httpx.AsyncClient(timeout=4.0) as client:
@@ -1250,7 +1249,7 @@ async def get_engine_status():
         except Exception as exc:
             trades["error"] = type(exc).__name__
 
-    return {
+    res = {
         "status": "success",
         "server_time_utc": datetime.datetime.now(datetime.timezone.utc).isoformat(),
         "performance_data_source": "live" if LIVE_TRADES_PATH.exists() and trades.get("total") else "none",
@@ -1258,6 +1257,9 @@ async def get_engine_status():
         "signals_journal": journal,
         "live_trades": trades,
     }
+    _ENGINE_STATUS_CACHE["at"] = now_mono
+    _ENGINE_STATUS_CACHE["data"] = res
+    return res
 
 
 @router.get("/health")
