@@ -87,20 +87,19 @@ def test_anti_stacking_and_id_persistence(tmp_path, monkeypatch):
     assert first is not None and first.id == 1
     assert len(_rows()) == 1
 
+    # Multi-cycle multi-entry: every cycle announcement enters as a distinct trade
     engine.symbol_alert_cooldown.clear()
-    assert engine.evaluate_symbol("BTCUSDT", 104.0, 1.2, tf_candles, 2) is None
-    assert engine.gate_stats["anti_stacking"] == 1
-    assert len(_rows()) == 1
+    second = engine.evaluate_symbol("BTCUSDT", 104.0, 1.2, tf_candles, 2)
+    assert second is not None and second.id == 2
+    assert len(_rows()) == 2
 
     analytics = engine.get_portfolio_analytics(
-        current_prices={"BTCUSDT": first.tp_price + 0.01}
+        current_prices={"BTCUSDT": max(first.tp_price, second.tp_price) + 0.01}
     )
-    assert analytics["tp_hits"] == 1
-    assert ("BTCUSDT", "BUY") not in engine._open_trade_keys
+    assert analytics["tp_hits"] == 2
 
     restarted = SmartAnalyzerEngine(data_dir=str(tmp_path))
-    assert restarted.alert_counter == 1
-    assert ("BTCUSDT", "BUY") not in restarted._open_trade_keys
+    assert restarted.alert_counter == 2
 
 
 def test_post_close_cooldown_blocks_before_write(tmp_path, monkeypatch):
