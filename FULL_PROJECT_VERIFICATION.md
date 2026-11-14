@@ -68,3 +68,11 @@ The live checks were read-only. No login, payment, exchange order, deployment, o
 4. Restart the owned Scanner service and verify its live health endpoint.
 5. Run a staging Google link/login flow with real provider credentials.
 6. Perform any store upload only through the authenticated portal/API and retain its HTTP success evidence.
+
+## 7. GitHub release attempt evidence
+
+- Commit `467f036` was pushed to `codex-release-candidate-20261113`.
+- Tag `v2.4.1` was pushed successfully.
+- Official workflow run: `43531798057` (`Build & Release APK`).
+- GitHub check-run annotation reported that the job was not started because recent account payments failed or the spending limit must be increased.
+- Therefore no GitHub-built APK or GitHub Release exists from this attempt. Fix repository/account billing, then rerun the tag workflow and verify its artifact and release asset.

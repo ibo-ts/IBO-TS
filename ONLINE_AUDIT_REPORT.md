@@ -16,6 +16,7 @@ Audit date: 2026-11-13. External checks were read-only; no login, payment, excha
 - A fresh read-only GET probe reconfirmed HTTP 200 for the home page, performance page, PWA manifest, service worker, and performance JSON API. The current live HTML response still has no HSTS/X-Frame/X-Content-Type/Referrer/Permissions security headers, confirming that production Nginx/edge reload remains outstanding.
 - The workspace Windows Nginx config passed `nginx -t`; its owned local process was restarted/reloaded and `http://127.0.0.1/` returned HTTP 200. The local response still did not expose the expected security headers, so this is not counted as a successful header deployment. Production remains unclaimed.
 - The public GitHub API returned 404 for this repository's release/workflow endpoints from the unauthenticated environment; no GitHub release or workflow result was claimed.
+- GitHub write access was subsequently verified by pushing commit `467f036` to `codex-release-candidate-20261113` and tag `v2.4.1`. The official Build & Release workflow run `43531798057` was observed through the authenticated Git credential, but GitHub failed it before any job step because recent account payments failed or the spending limit must be increased. No GitHub release or externally built APK was claimed.
 
 ## Findings and actions
 
