@@ -296,3 +296,4 @@ COMMON_SCRIPT = """
 """
 
 print("Writing template definitions...")
+

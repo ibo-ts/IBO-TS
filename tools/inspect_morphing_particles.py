@@ -22,3 +22,4 @@ for fn in ["MainParticlesComponent.astro_astro_type_script_index_0_lang.Cr9vcqqS
     colors = set(re.findall(r'#(?:[0-9a-fA-F]{3,4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})\b', code))
     rgbs = set(re.findall(r'rgba?\([^\)]+\)', code))
     print(f"Colors ({len(colors)} hex, {len(rgbs)} rgb):", list(colors)[:8], list(rgbs)[:6])
+
