@@ -5362,7 +5362,11 @@ function renderDonutChart(donut) {
 
 
 
-  if (!canvas || typeof Chart === 'undefined') return;
+  if (!canvas) return;
+  if (typeof Chart === 'undefined') {
+    setTimeout(() => renderDonutChart(donut), 150);
+    return;
+  }
 
 
 
@@ -5736,7 +5740,11 @@ function renderEquityChart(curve) {
 
 
 
-  if (!canvas || typeof Chart === 'undefined') return;
+  if (!canvas) return;
+  if (typeof Chart === 'undefined') {
+    setTimeout(() => renderEquityChart(curve), 150);
+    return;
+  }
 
 
 
@@ -6190,7 +6198,11 @@ function renderHistogramChart(hist) {
 
 
 
-  if (!canvas || typeof Chart === 'undefined') return;
+  if (!canvas) return;
+  if (typeof Chart === 'undefined') {
+    setTimeout(() => renderHistogramChart(hist), 150);
+    return;
+  }
 
 
 
@@ -6585,7 +6597,11 @@ function renderDrawdownChart(dd) {
 
 
 
-  if (!canvas || typeof Chart === 'undefined') return;
+  if (!canvas) return;
+  if (typeof Chart === 'undefined') {
+    setTimeout(() => renderDrawdownChart(dd), 150);
+    return;
+  }
 
 
 
