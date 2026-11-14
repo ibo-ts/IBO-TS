@@ -5369,9 +5369,10 @@ function renderDonutChart(donut) {
 
 
 
-  const rawData = (donut && Array.isArray(donut.data))
+  const metrics = (state && state.pnlData && state.pnlData.metrics) ? state.pnlData.metrics : {};
+  const rawData = (donut && Array.isArray(donut.data) && donut.data.some(v => v > 0))
     ? donut.data.map(v => Number(v) || 0)
-    : [0, 0, 0];
+    : [Number(metrics.tp_hits || 0), Number(metrics.sl_hits || 0), Number(metrics.open_signals || 0)];
 
   let labels = (donut && Array.isArray(donut.labels) && donut.labels.length === rawData.length)
     ? donut.labels
@@ -5383,9 +5384,9 @@ function renderDonutChart(donut) {
     ? donut.colors
     : ['#10B981', '#F43F5E', '#3B82F6'];
 
-  const tpVal = rawData[0] || 0;
-  const slVal = rawData[1] || 0;
-  const openVal = rawData[2] || 0;
+  const tpVal = rawData[0] || Number(metrics.tp_hits || 0);
+  const slVal = rawData[1] || Number(metrics.sl_hits || 0);
+  const openVal = rawData[2] || Number(metrics.open_signals || 0);
   const total = rawData.reduce((a, b) => a + b, 0);
   const data = total > 0 ? rawData : [1];
   if (total === 0) {
@@ -5393,17 +5394,9 @@ function renderDonutChart(donut) {
     colors = ['rgba(148, 163, 184, 0.28)'];
   }
 
-
-
   const winRate = (donut && donut.win_rate != null)
-
-
-
     ? donut.win_rate
-
-
-
-    : ((tpVal + slVal) > 0 ? ((tpVal / (tpVal + slVal)) * 100).toFixed(1) : 0);
+    : (metrics.win_rate_pct != null ? metrics.win_rate_pct : ((tpVal + slVal) > 0 ? ((tpVal / (tpVal + slVal)) * 100).toFixed(1) : 0));
 
 
 

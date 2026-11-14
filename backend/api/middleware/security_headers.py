@@ -75,12 +75,17 @@ class SecurityHeadersMiddleware(BaseHTTPMiddleware):
         
         connect_src = [
             "'self'",
+            "https://ibo-ts.com",
+            "https://www.ibo-ts.com",
+            "https://landing.ibo-ts.com",
             "https://api.ibo-ts.com",
             "https://api.render.com",
             "https://api.cloudflare.com",
             "https://accounts.google.com",
             "https://telegram.org",
             "wss:",  # WebSocket for real-time signals
+            "http://localhost:*",
+            "http://127.0.0.1:*",
         ]
         
         frame_src = [

@@ -146,22 +146,21 @@ app = FastAPI(
     openapi_url=None if _IS_PRODUCTION else "/openapi.json",
 )
 
-# FIXED: CORS — restrict in production
-# Public market/signal reads are consumed cross-origin (landing on CF Pages).
-# Auth uses Bearer headers only (no cookies) so a wildcard is safe; override via env.
+# CORS configuration — supports mobile WebViews, localhost, and production domains
 _default_origins = (
-    "https://ibo-ts.com,https://www.ibo-ts.com,https://landing.ibo-ts.com"
-    if _IS_PRODUCTION
-    else "http://localhost:3000,http://localhost:3001,http://127.0.0.1:3000,http://127.0.0.1:3001"
+    "https://ibo-ts.com,https://www.ibo-ts.com,https://landing.ibo-ts.com,https://api.ibo-ts.com,"
+    "http://localhost:3000,http://localhost:3001,http://127.0.0.1:3000,http://127.0.0.1:3001,"
+    "http://localhost:5173,http://localhost:8080,capacitor://localhost,ionic://localhost,null"
 )
 _allowed_origins = [o.strip() for o in os.getenv("ALLOWED_ORIGINS", _default_origins).split(",") if o.strip()]
 
 app.add_middleware(
     CORSMiddleware,
     allow_origins=_allowed_origins,
+    allow_origin_regex=r"^https?://(localhost|127\.0\.0\.1)(:\d+)?$",
     allow_credentials=_allowed_origins != ["*"],
-    allow_methods=["GET", "POST", "PUT", "DELETE", "OPTIONS"],
-    allow_headers=["Authorization", "Content-Type", "Accept", "X-Telegram-Init-Data"],
+    allow_methods=["GET", "POST", "PUT", "DELETE", "OPTIONS", "HEAD", "PATCH"],
+    allow_headers=["*"],
 )
 
 # Fast Gzip Compression (reduces transfer sizes by up to 75% for Iranian mobile/web)
