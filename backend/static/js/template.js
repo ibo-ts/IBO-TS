@@ -834,7 +834,7 @@
     };
 
     const isSpecialAppPage = window.location.pathname === '/' || window.location.pathname === '/index.html' || window.location.pathname === '/performance' || window.location.pathname === '/signals';
-    const safetyTimeout = isSpecialAppPage ? 5000 : 1800;
+    const safetyTimeout = isSpecialAppPage ? 2500 : 1200;
 
     window.addEventListener('all-parameters-loaded', function () {
       setTimeout(function() { dismiss(true); }, 220);

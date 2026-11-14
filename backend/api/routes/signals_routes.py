@@ -731,7 +731,9 @@ async def get_portfolio_performance(
 
     # History is stored oldest-first; sort explicitly because journal-only
     # rows are appended at the end. Cumulative PnL must follow real time.
-    closed_trades.sort(key=_row_timestamp)
+    decorated_closed = [(_row_timestamp(t), t) for t in closed_trades]
+    decorated_closed.sort(key=lambda x: x[0])
+    closed_trades = [x[1] for x in decorated_closed]
     fallback_tp, fallback_sl = _config_fallback_targets()
     tp_hits = sl_hits = 0
     cum_pnl = 0.0
@@ -751,6 +753,7 @@ async def get_portfolio_performance(
         ("1d", {"1d"}),
         ("Multi-TF", set()),
     ]
+    tf_to_group = {k: lbl for lbl, keys in tf_group_defs for k in keys}
     tf_group_stats = {lbl: {"total": 0, "wins": 0, "pnl": 0.0} for lbl, _ in tf_group_defs}
 
     for idx, t in enumerate(closed_trades, 1):
@@ -801,7 +804,7 @@ async def get_portfolio_performance(
                 rel_max_dd = rel_dd_cur
 
         tf_raw = str(t.get("timeframe") or "").strip().lower()
-        tf_bucket = "Multi-TF" if "+" in tf_raw else next((lbl for lbl, keys in tf_group_defs if tf_raw in keys), "Multi-TF")
+        tf_bucket = "Multi-TF" if "+" in tf_raw else tf_to_group.get(tf_raw, "Multi-TF")
         tf_group_stats[tf_bucket]["total"] += 1
         tf_group_stats[tf_bucket]["wins"] += 1 if is_tp else 0
         tf_group_stats[tf_bucket]["pnl"] += pnl
