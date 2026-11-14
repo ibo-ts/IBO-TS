@@ -1,34 +1,14 @@
 <!DOCTYPE html>
-<html lang="fa" dir="rtl">
+<html lang="fa" dir="rtl" data-theme="light">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
-    <title>IBO-TS × Google DeepMind | High-Precision Quantitative Interface</title>
-    <!-- High-Precision Fonts: JetBrains Mono + Vazirmatn -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>IBO-TS × Google DeepMind | Quantitative AI Research</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600;700;800&family=Vazirmatn:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700;800&family=Vazirmatn:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-
     <style>
-        :root {
-            /* Google DeepMind High-Science Extracted Tokens */
-            --dm-black-0: #000000;
-            --dm-black-1: #080808;
-            --dm-black-2: #101218;
-            --dm-card-bg: rgba(16, 18, 24, 0.85);
-            --dm-border: rgba(255, 255, 255, 0.08);
-            --dm-border-focus: rgba(255, 255, 255, 0.25);
-            --dm-accent-emerald: #34A853;
-            --dm-accent-red: #EA4335;
-            --dm-accent-gold: #FBBC05;
-            --dm-accent-blue: #1A73E8;
-            --dm-text-pure: #FFFFFF;
-            --dm-text-secondary: #94A3B8;
-            --dm-text-muted: #64748B;
-            --dm-font-sans: 'Vazirmatn', -apple-system, BlinkMacSystemFont, sans-serif;
-            --dm-font-mono: 'JetBrains Mono', monospace;
-        }
 
         * {
             box-sizing: border-box;
@@ -37,386 +17,473 @@
             -webkit-tap-highlight-color: transparent;
         }
 
-        body {
-            background-color: var(--dm-black-0);
-            color: var(--dm-text-pure);
-            font-family: var(--dm-font-sans);
-            min-height: 100vh;
-            overflow-x: hidden;
-            line-height: 1.6;
+        :root, [data-theme="light"] {
+            --bg-canvas: #F8FAFC;
+            --bg-canvas-subtle: #F1F5F9;
+            --bg-surface-glass: rgba(255, 255, 255, 0.88);
+            --bg-surface-elevated: #FFFFFF;
+            --border-subtle: rgba(15, 23, 42, 0.08);
+            --border-focus: rgba(37, 99, 235, 0.35);
+            --text-primary: #0F172A;
+            --text-secondary: #334155;
+            --text-muted: #64748B;
+            --card-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.06), 0 2px 8px -2px rgba(15, 23, 42, 0.04);
+            --card-hover-shadow: 0 12px 32px -4px rgba(15, 23, 42, 0.12);
+            --nav-bg: rgba(255, 255, 255, 0.92);
+            --primary-accent: #2563EB;
+            --emerald-profit: #059669;
+            --rose-loss: #E11D48;
+            --amber-warn: #D97706;
+            --violet-ai: #7C3AED;
+            --ticker-bg: rgba(241, 245, 249, 0.85);
         }
 
-        /* 5-Layer Progressive Header Blur (DeepMind Signature) */
-        .header-bar-progressive {
+        [data-theme="dark"] {
+            --bg-canvas: #07090E;
+            --bg-canvas-subtle: #0C0F17;
+            --bg-surface-glass: rgba(18, 22, 34, 0.82);
+            --bg-surface-elevated: #161D2F;
+            --border-subtle: rgba(255, 255, 255, 0.09);
+            --border-focus: rgba(56, 189, 248, 0.4);
+            --text-primary: #FFFFFF;
+            --text-secondary: #94A3B8;
+            --text-muted: #64748B;
+            --card-shadow: 0 4px 30px rgba(0, 0, 0, 0.45);
+            --card-hover-shadow: 0 16px 40px rgba(0, 0, 0, 0.65);
+            --nav-bg: rgba(12, 15, 23, 0.88);
+            --primary-accent: #38BDF8;
+            --emerald-profit: #10B981;
+            --rose-loss: #FB7185;
+            --amber-warn: #F59E0B;
+            --violet-ai: #A855F7;
+            --ticker-bg: rgba(18, 22, 34, 0.85);
+        }
+
+        body {
+            background-color: var(--bg-canvas);
+            color: var(--text-primary);
+            font-family: 'Vazirmatn', -apple-system, BlinkMacSystemFont, sans-serif;
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+            line-height: 1.6;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        .mono-val {
+            font-family: 'JetBrains Mono', monospace;
+            letter-spacing: -0.02em;
+        }
+
+        /* Fixed Interactive Particle Canvas ("صفحه مشبک دانه‌دانه") */
+        .ibo-particle-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .app-content-layer {
+            position: relative;
+            z-index: 2;
+            padding-bottom: 5rem;
+        }
+
+        /* Moving Animated Gradient Spectrum Flow Typography */
+        .spectrum-gradient-text {
+            background: linear-gradient(135deg, #0F172A 0%, #2563EB 25%, #7C3AED 50%, #059669 75%, #0F172A 100%);
+            background-size: 300% 300%;
+            animation: spectrum-flow 8s ease infinite;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        [data-theme="dark"] .spectrum-gradient-text {
+            background: linear-gradient(135deg, #FFFFFF 0%, #38BDF8 25%, #A855F7 50%, #10B981 75%, #FFFFFF 100%);
+            background-size: 300% 300%;
+            animation: spectrum-flow 8s ease infinite;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        @keyframes spectrum-flow {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* Glass Cards */
+        .glass-card {
+            background: var(--bg-surface-glass);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--border-subtle);
+            border-radius: 20px;
+            box-shadow: var(--card-shadow);
+            transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.25s ease;
+        }
+
+        .glass-card:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--card-hover-shadow);
+            border-color: var(--border-focus);
+        }
+
+        /* Top Navigation */
+        .luxury-nav {
             position: sticky;
             top: 0;
             z-index: 100;
-            background: rgba(8, 8, 8, 0.8);
-            backdrop-filter: blur(24px);
-            -webkit-backdrop-filter: blur(24px);
-            border-bottom: 1px solid var(--dm-border);
-            padding: 0.9rem 2rem;
             display: flex;
             align-items: center;
             justify-content: space-between;
+            padding: 0.85rem 2rem;
+            background: var(--nav-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border-subtle);
         }
 
-        .header-logo-group {
+        .nav-brand {
             display: flex;
             align-items: center;
-            gap: 1rem;
+            gap: 0.85rem;
             text-decoration: none;
-            color: var(--dm-text-pure);
+            color: var(--text-primary);
         }
 
-        .deepmind-symbol {
-            width: 32px;
-            height: 32px;
-            border: 1px solid rgba(255, 255, 255, 0.2);
-            border-radius: 6px;
+        .nav-brand-logo {
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #2563EB, #7C3AED);
             display: flex;
             align-items: center;
             justify-content: center;
-            font-family: var(--dm-font-mono);
-            font-weight: 700;
-            font-size: 0.85rem;
-            background: #111;
+            color: #fff;
+            font-size: 1.15rem;
+            font-weight: 900;
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
         }
 
-        .header-badge {
-            font-family: var(--dm-font-mono);
-            font-size: 0.72rem;
-            letter-spacing: 0.5px;
-            text-transform: uppercase;
-            padding: 0.2rem 0.6rem;
-            border: 1px solid rgba(255, 255, 255, 0.15);
-            border-radius: 4px;
-            color: var(--dm-text-secondary);
-        }
-
-        .nav-items {
+        .nav-links {
             display: flex;
-            gap: 2rem;
-            list-style: none;
+            align-items: center;
+            gap: 0.75rem;
         }
 
-        .nav-item-link {
-            color: var(--dm-text-secondary);
+        .nav-link-item {
+            color: var(--text-secondary);
             text-decoration: none;
+            font-weight: 600;
             font-size: 0.9rem;
-            font-weight: 500;
-            transition: color 0.2s;
+            padding: 0.45rem 0.85rem;
+            border-radius: 10px;
+            transition: all 0.2s ease;
         }
 
-        .nav-item-link:hover, .nav-item-link.active {
-            color: var(--dm-text-pure);
+        .nav-link-item:hover, .nav-link-item.active {
+            color: var(--text-primary);
+            background: var(--bg-canvas-subtle);
         }
 
-        .container {
-            max-width: 1400px;
-            margin: 0 auto;
-            padding: 2.5rem 1.5rem 6rem;
+        .nav-link-item.active {
+            color: var(--primary-accent);
+            border: 1px solid var(--border-subtle);
         }
 
-        /* Scientific Quantitative Hero Header */
-        .science-hero {
-            padding: 3rem 0 4rem;
-            border-bottom: 1px solid var(--dm-border);
-            margin-bottom: 3rem;
+        .theme-toggle-btn {
+            background: var(--bg-canvas-subtle);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-primary);
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 1.15rem;
+            transition: all 0.2s ease;
         }
 
-        .science-kicker {
-            font-family: var(--dm-font-mono);
-            font-size: 0.8rem;
-            color: var(--dm-accent-blue);
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            margin-bottom: 1rem;
+        .theme-toggle-btn:hover {
+            transform: scale(1.05);
+            border-color: var(--border-focus);
+        }
+
+        .btn-luxury-primary {
+            background: linear-gradient(135deg, #2563EB, #1D4ED8);
+            color: #FFFFFF;
+            border: none;
+            padding: 0.6rem 1.4rem;
+            border-radius: 10px;
+            font-weight: 700;
+            font-size: 0.92rem;
+            cursor: pointer;
             display: inline-flex;
             align-items: center;
             gap: 0.5rem;
+            box-shadow: 0 4px 14px rgba(37, 99, 235, 0.35);
+            transition: all 0.2s ease;
+            text-decoration: none;
         }
 
-        .science-title {
-            font-size: clamp(2rem, 4.5vw, 3.8rem);
-            font-weight: 800;
-            letter-spacing: -1px;
-            line-height: 1.15;
-            margin-bottom: 1.5rem;
+        .btn-luxury-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(37, 99, 235, 0.45);
         }
 
-        .science-subtitle {
-            font-size: 1.15rem;
-            color: var(--dm-text-secondary);
-            max-width: 780px;
-            line-height: 1.7;
+        .badge-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            padding: 0.3rem 0.85rem;
+            border-radius: 9999px;
+            font-size: 0.82rem;
+            font-weight: 700;
+            border: 1px solid var(--border-subtle);
+            background: var(--bg-canvas-subtle);
         }
 
-        /* High-Science Data Blocks */
-        .science-grid {
+        /* Responsive Layout Grid */
+        .layout-container {
+            max-width: 1440px;
+            margin: 0 auto;
+            padding: 2.5rem 2rem;
+        }
+
+        .grid-2 {
             display: grid;
-            grid-template-columns: repeat(12, 1fr);
+            grid-template-columns: 1fr 1fr;
+            gap: 1.75rem;
+        }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1.75rem;
+        }
+
+        .grid-4 {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
             gap: 1.5rem;
-            margin-bottom: 3rem;
         }
-
-        .block-card {
-            background: var(--dm-card-bg);
-            border: 1px solid var(--dm-border);
-            border-radius: 12px;
-            padding: 1.75rem;
-            position: relative;
-            transition: border-color 0.2s, box-shadow 0.2s;
-        }
-
-        .block-card:hover {
-            border-color: var(--dm-border-focus);
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.8);
-        }
-
-        .col-4 { grid-column: span 4; }
-        .col-8 { grid-column: span 8; }
-        .col-6 { grid-column: span 6; }
-        .col-12 { grid-column: span 12; }
 
         @media (max-width: 1024px) {
-            .col-4, .col-8, .col-6 { grid-column: span 12; }
+            .grid-3, .grid-4 {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .grid-2 {
+                grid-template-columns: 1fr;
+            }
+            .nav-links {
+                display: none;
+            }
         }
 
-        .mono {
-            font-family: var(--dm-font-mono);
-            direction: ltr;
-            unicode-bidi: isolate;
+        @media (max-width: 640px) {
+            .grid-3, .grid-4, .grid-2 {
+                grid-template-columns: 1fr;
+            }
+            .layout-container {
+                padding: 1.25rem 1rem;
+            }
         }
 
-        .metric-title-small {
-            font-family: var(--dm-font-mono);
-            font-size: 0.78rem;
-            color: var(--dm-text-muted);
+        .deepmind-hero {
+            padding: 3rem 1rem 2.5rem;
+            max-width: 1040px;
+            margin: 0 auto;
+        }
+        .research-tag {
+            font-size: 0.85rem;
+            color: var(--violet-ai);
+            font-weight: 800;
             text-transform: uppercase;
-            letter-spacing: 0.5px;
-            margin-bottom: 0.5rem;
+            letter-spacing: 0.05em;
+            margin-bottom: 0.75rem;
             display: flex;
             align-items: center;
-            justify-content: space-between;
-        }
-
-        .metric-number-huge {
-            font-family: var(--dm-font-mono);
-            font-size: 2.8rem;
-            font-weight: 800;
-            letter-spacing: -1px;
-            line-height: 1;
-            margin-bottom: 0.5rem;
-        }
-
-        .accent-emerald { color: var(--dm-accent-emerald); }
-        .accent-red { color: var(--dm-accent-red); }
-        .accent-gold { color: var(--dm-accent-gold); }
-
-        /* Scientific Data Table */
-        .quant-table {
-            width: 100%;
-            border-collapse: collapse;
-            font-size: 0.9rem;
-            margin-top: 1rem;
-        }
-
-        .quant-table th {
-            text-align: right;
-            padding: 0.75rem 1rem;
-            font-family: var(--dm-font-mono);
-            font-size: 0.75rem;
-            color: var(--dm-text-muted);
-            text-transform: uppercase;
-            border-bottom: 1px solid var(--dm-border);
-            font-weight: 600;
-        }
-
-        .quant-table td {
-            padding: 1rem;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.04);
-            vertical-align: middle;
-        }
-
-        .quant-table tr:hover td {
-            background: rgba(255, 255, 255, 0.02);
-        }
-
-        .chip-science {
-            font-family: var(--dm-font-mono);
-            font-size: 0.75rem;
-            padding: 0.2rem 0.6rem;
-            border-radius: 4px;
-            border: 1px solid var(--dm-border);
-            display: inline-flex;
-            align-items: center;
-            gap: 0.35rem;
-        }
-
-        .chip-emerald {
-            background: rgba(52, 168, 83, 0.1);
-            color: var(--dm-accent-emerald);
-            border-color: rgba(52, 168, 83, 0.3);
-        }
-
-        .chip-red {
-            background: rgba(234, 67, 53, 0.1);
-            color: var(--dm-accent-red);
-            border-color: rgba(234, 67, 53, 0.3);
-        }
-
-        /* Scientific Button */
-        .btn-dm {
-            font-family: var(--dm-font-sans);
-            font-size: 0.9rem;
-            font-weight: 600;
-            padding: 0.75rem 1.5rem;
-            border-radius: 8px;
-            border: 1px solid var(--dm-border);
-            background: rgba(255, 255, 255, 0.05);
-            color: var(--dm-text-pure);
-            cursor: pointer;
-            transition: all 0.2s;
-            display: inline-flex;
-            align-items: center;
             gap: 0.5rem;
-            text-decoration: none;
-            min-height: 44px;
         }
-
-        .btn-dm:hover {
-            background: rgba(255, 255, 255, 0.1);
-            border-color: rgba(255, 255, 255, 0.3);
-        }
-
-        .btn-dm-primary {
-            background: #FFFFFF;
-            color: #000000;
-            font-weight: 700;
-            border: none;
-        }
-
-        .btn-dm-primary:hover {
-            background: #E2E8F0;
-            transform: translateY(-1px);
+        .research-card {
+            border-left: 4px solid var(--violet-ai);
+            padding: 1.75rem;
         }
     </style>
 </head>
 <body>
-    <!-- 5-Layer Progressive Blur Header -->
-    <header class="header-bar-progressive">
-        <a href="/" class="header-logo-group">
-            <div class="deepmind-symbol">IBO</div>
-            <div style="font-weight: 800; font-size: 1.15rem; letter-spacing: -0.5px;">IBO-TS QUANT</div>
-            <span class="header-badge">DeepMind High-Science</span>
+    <canvas id="ibo-particle-canvas" class="ibo-particle-canvas"></canvas>
+
+    <div class="app-content-layer">
+        
+    <nav class="luxury-nav">
+        <a href="index.html" class="nav-brand">
+            <div class="nav-brand-logo">IB</div>
+            <div>
+                <div style="font-weight: 800; font-size: 1.15rem; letter-spacing: -0.02em;" class="spectrum-gradient-text">IBO-TS</div>
+                <div style="font-size: 0.72rem; color: var(--text-muted); font-weight: 600;">AUTONOMOUS AI TRADING</div>
+            </div>
         </a>
 
-        <ul class="nav-items">
-            <li><a href="/dashboard" class="nav-item-link active">ترمینال محاسباتی</a></li>
-            <li><a href="/signals" class="nav-item-link">سیگنال‌های الگوریتمیک</a></li>
-            <li><a href="/performance" class="nav-item-link">تلمتری عملکرد</a></li>
-            <li><a href="/pricing" class="nav-item-link">لایسنس‌ها</a></li>
-        </ul>
-
-        <div>
-            <a href="https://deepmind.google/" target="_blank" class="btn-dm"><i class="bi bi-box-arrow-up-right"></i> مرجع DeepMind</a>
+        <div class="nav-links">
+            <a href="template_1_antigravity.html" class="nav-link-item "><i class="bi bi-cpu me-1"></i> ۱. Antigravity</a>
+            <a href="template_2_deepmind.html" class="nav-link-item active"><i class="bi bi-diagram-3 me-1"></i> ۲. DeepMind</a>
+            <a href="template_3_stitch.html" class="nav-link-item "><i class="bi bi-brush me-1"></i> ۳. Stitch Studio</a>
+            <a href="template_4_master_luxury.html" class="nav-link-item "><i class="bi bi-gem me-1"></i> ۴. مستر لوکس هیبرید</a>
+            <a href="index.html" class="nav-link-item "><i class="bi bi-grid-fill me-1"></i> مقایسه تمپلیت‌ها</a>
         </div>
-    </header>
 
-    <main class="container">
-        <!-- Science Hero Header -->
-        <section class="science-hero">
-            <div class="science-kicker"><i class="bi bi-check2-circle"></i> SYSTEM-1 JEV HEURISTIC ACTIVE</div>
-            <h1 class="science-title">سامانه محاسباتی هوش مصنوعی تریدینگ<br>با پایداری کوانتومی و مدل‌سازی آماری</h1>
-            <p class="science-subtitle">پایش مداوم همگرایی، ارزش انتظاری ریاضی (EV+)، فیلتر ماکروی روند بیت‌کوین و مدارشکن دراوداون در پلتفرم معاملاتی بومی چندصرافی IBO-TS.</p>
-        </section>
+        <div style="display: flex; align-items: center; gap: 0.75rem;">
+            <button class="theme-toggle-btn" id="theme-toggle-btn" title="تغییر تم لایت / دارک" aria-label="Toggle Theme">
+                <i class="bi bi-moon-stars-fill"></i>
+            </button>
+            <a href="/" class="btn-luxury-primary">
+                <i class="bi bi-lightning-charge-fill"></i>
+                <span>ورود به سامانه</span>
+            </a>
+        </div>
+    </nav>
 
-        <!-- Science Data Blocks -->
-        <section class="science-grid">
-            <div class="block-card col-4">
-                <div class="metric-title-small">
-                    <span>بازدهی تجمعی (CUMULATIVE RETURN)</span>
-                    <span class="mono accent-emerald">+۱۴.۸۲٪</span>
+
+        <div class="layout-container">
+            <!-- Research Header -->
+            <section class="deepmind-hero">
+                <div class="research-tag">
+                    <i class="bi bi-diagram-3-fill"></i>
+                    <span>GOOGLE DEEPMIND ARCHITECTURE • ADVANCED QUANTITATIVE RESEARCH</span>
                 </div>
-                <div class="metric-number-huge accent-emerald mono">+۳۲,۴۵۰ <span style="font-size: 1.2rem; font-weight: 500;">USDT</span></div>
-                <p style="font-size: 0.82rem; color: var(--dm-text-muted);">محاسبه شده بر مبنای نرخ بهره‌وری مارجین و ریسک حداکثر ۵٪ در هر معامله.</p>
-            </div>
 
-            <div class="block-card col-4">
-                <div class="metric-title-small">
-                    <span>نسبت شارپ (SHARPE RATIO)</span>
-                    <span class="mono accent-gold">3.48</span>
-                </div>
-                <div class="metric-number-huge accent-gold mono">3.48 <span style="font-size: 1.2rem; font-weight: 500;">GRADE A+</span></div>
-                <p style="font-size: 0.82rem; color: var(--dm-text-muted);">اندازه‌گیری بازده تعدیل‌شده با ریسک نوسان پورتفوی بایننس و کوکوین.</p>
-            </div>
+                <h1 style="font-size: 3rem; font-weight: 900; line-height: 1.25; margin-bottom: 1.25rem;" class="spectrum-gradient-text">
+                    یادگیری تقویتی ژرف در دینامیک بازارهای کریپتو و فیوچرز
+                </h1>
 
-            <div class="block-card col-4">
-                <div class="metric-title-small">
-                    <span>حداکثر افت سرمایه (MAX DRAWDOWN)</span>
-                    <span class="mono accent-emerald">2.1%</span>
-                </div>
-                <div class="metric-number-huge mono" style="color: #60A5FA;">۲.۱۰٪ <span style="font-size: 1.2rem; font-weight: 500;">CIRCUIT SAFE</span></div>
-                <p style="font-size: 0.82rem; color: var(--dm-text-muted);">مدارشکن خودکار در صورت افت ۵٪ در ۲۴ ساعت معامله را به حالت شبیه‌ساز می‌برد.</p>
-            </div>
+                <p style="font-size: 1.15rem; color: var(--text-secondary); line-height: 1.8; margin-bottom: 2rem;">
+                    پروژه تحقیقاتی مشترک برای کشف الگوهای مخفی نقدینگی، پیش‌بینی نوسانات و اجرای بهینه سفارشات بر پایه نظریه بازی‌ها و مدل‌سازی پیش‌بین چند عاملی (Multi-Agent RL).
+                </p>
 
-            <!-- Deep Quantitative Table -->
-            <div class="block-card col-12">
-                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
-                    <div>
-                        <h2 style="font-size: 1.2rem; font-weight: 700;">ژورنال آخرین سیگنال‌های وتوشده توسط هوش مصنوعی Jev</h2>
-                        <p style="font-size: 0.85rem; color: var(--dm-text-muted);">نمادهای عبور کرده از آزمون ناپایداری، همگرایی چندتایم‌فریمی و فیلتر شمع‌های نامتقارن.</p>
+                <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+                    <div class="glass-card" style="padding: 1rem 1.5rem; display: flex; align-items: center; gap: 1rem;">
+                        <div style="font-size: 2rem; color: var(--primary-accent);"><i class="bi bi-cpu-fill"></i></div>
+                        <div>
+                            <div style="font-size: 0.75rem; color: var(--text-muted);">ضریب شارپ (Sharpe Ratio)</div>
+                            <div class="mono-val" style="font-size: 1.4rem; font-weight: 800; color: var(--emerald-profit);">3.84</div>
+                        </div>
                     </div>
-                    <a href="/signals" class="btn-dm-primary">مشاهده تمام سیگنال‌ها</a>
+
+                    <div class="glass-card" style="padding: 1rem 1.5rem; display: flex; align-items: center; gap: 1rem;">
+                        <div style="font-size: 2rem; color: var(--violet-ai);"><i class="bi bi-graph-up-arrow"></i></div>
+                        <div>
+                            <div style="font-size: 0.75rem; color: var(--text-muted);">انتروپی اطلاعات بازار</div>
+                            <div class="mono-val" style="font-size: 1.4rem; font-weight: 800; color: var(--primary-accent);">0.142 nats</div>
+                        </div>
+                    </div>
+
+                    <div class="glass-card" style="padding: 1rem 1.5rem; display: flex; align-items: center; gap: 1rem;">
+                        <div style="font-size: 2rem; color: var(--emerald-profit);"><i class="bi bi-shield-shaded"></i></div>
+                        <div>
+                            <div style="font-size: 0.75rem; color: var(--text-muted);">افت سرمایه ماکزیمم (MDD)</div>
+                            <div class="mono-val" style="font-size: 1.4rem; font-weight: 800; color: var(--emerald-profit);">2.8%</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Research Papers & Model Breakdown -->
+            <section class="grid-2" style="margin-top: 2rem;">
+                <div class="glass-card research-card">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                        <span class="badge-pill" style="color: var(--violet-ai);">مدل AlphaTrade 4.0</span>
+                        <span class="mono-val" style="font-size: 0.8rem; color: var(--text-muted);">v1.14.8-quant</span>
+                    </div>
+                    <h3 style="font-size: 1.3rem; font-weight: 800; margin-bottom: 0.75rem;">ترنسفورمر پیش‌بینی دفتر سفارشات (Order Book Transformer)</h3>
+                    <p style="color: var(--text-secondary); font-size: 0.95rem; line-height: 1.7; margin-bottom: 1.25rem;">
+                        شبکه توجه فضایی-زمانی عمیق که ۵۰ لایه عمق دفترچه سفارشات بایننس و بای‌بیت را در فواصل ۱۰۰ میلی‌ثانیه‌ای پردازش کرده و امواج پنهان خریداران و فروشندگان حقوقی را ردیابی می‌کند.
+                    </p>
+                    <div style="display: flex; gap: 0.75rem;">
+                        <span class="badge-pill">Cross-Attention 12 Layers</span>
+                        <span class="badge-pill">Precision: 94.2%</span>
+                    </div>
                 </div>
 
-                <div style="overflow-x: auto;">
-                    <table class="quant-table">
-                        <thead>
-                            <tr>
-                                <th>نماد / جفت‌ارز</th>
-                                <th>جهت معامله</th>
-                                <th>قیمت ورود</th>
-                                <th>حد ضرر (SL)</th>
-                                <th>تارگت اول (TP1)</th>
-                                <th>ارزش انتظاری (EV)</th>
-                                <th>وضعیت وتوی Jev</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr>
-                                <td style="font-weight: 700;">BTC/USDT</td>
-                                <td><span class="chip-science chip-emerald mono">LONG (BUY)</span></td>
-                                <td class="mono">۷۳,۴۲۰.۰۰ $</td>
-                                <td class="mono accent-red">۷۱,۸۵۰.۰۰ $</td>
-                                <td class="mono accent-emerald">۷۵,۲۰۰.۰۰ $</td>
-                                <td class="mono accent-emerald">+۳.۴۵٪</td>
-                                <td><span class="chip-science chip-emerald"><i class="bi bi-shield-check"></i> تایید سطح ۱ (EV+)</span></td>
-                            </tr>
-                            <tr>
-                                <td style="font-weight: 700;">ETH/USDT</td>
-                                <td><span class="chip-science chip-emerald mono">LONG (BUY)</span></td>
-                                <td class="mono">۲,۸۹۰.۵۰ $</td>
-                                <td class="mono accent-red">۲,۸۱۰.۰۰ $</td>
-                                <td class="mono accent-emerald">۳,۰۴۰.۰۰ $</td>
-                                <td class="mono accent-emerald">+۲.۸۰٪</td>
-                                <td><span class="chip-science chip-emerald"><i class="bi bi-shield-check"></i> تایید سطح ۱ (EV+)</span></td>
-                            </tr>
-                            <tr>
-                                <td style="font-weight: 700;">XRP/USDT</td>
-                                <td><span class="chip-science chip-red mono">SHORT (SELL)</span></td>
-                                <td class="mono">۰.۵۸۴۰ $</td>
-                                <td class="mono accent-red">۰.۶۰۱۰ $</td>
-                                <td class="mono accent-emerald">۰.۵۴۵۰ $</td>
-                                <td class="mono accent-emerald">+۴.۱۰٪</td>
-                                <td><span class="chip-science chip-emerald"><i class="bi bi-shield-check"></i> تایید سطح ۱ (EV+)</span></td>
-                            </tr>
-                        </tbody>
-                    </table>
+                <div class="glass-card research-card" style="border-left-color: var(--primary-accent);">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                        <span class="badge-pill" style="color: var(--primary-accent);">ماتریس کانفلوئنس Jev</span>
+                        <span class="mono-val" style="font-size: 0.8rem; color: var(--text-muted);">Real-time stream</span>
+                    </div>
+                    <h3 style="font-size: 1.3rem; font-weight: 800; margin-bottom: 0.75rem;">مدل‌سازی احتمالی چندتایم‌فریمی (Multi-Timeframe Probability)</h3>
+                    <p style="color: var(--text-secondary); font-size: 0.95rem; line-height: 1.7; margin-bottom: 1.25rem;">
+                        ترکیب احتمالاتی واگرایی‌های RSI، سطوح نقدینگی و جریان وجوه هوشمند برای اطمینان از ورود فقط در معاملاتی با نسبت ریسک به ریوارد بالاتر از ۱ به ۳.
+                    </p>
+                    <div style="display: flex; gap: 0.75rem;">
+                        <span class="badge-pill">R:R Ratio > 1:3</span>
+                        <span class="badge-pill">Kelly Criterion Margin</span>
+                    </div>
                 </div>
-            </div>
-        </section>
-    </main>
+            </section>
+
+            <!-- Neural Live Telemetry Feed -->
+            <section class="glass-card" style="margin-top: 2rem; padding: 2rem;">
+                <h3 style="font-size: 1.25rem; font-weight: 800; margin-bottom: 1.25rem;"><i class="bi bi-terminal-split text-primary me-2"></i> تله‌متری زنده تصمیم‌گیری هوش مصنوعی DeepMind</h3>
+                <div style="background: var(--bg-canvas-subtle); border-radius: 12px; padding: 1.25rem; font-family: 'JetBrains Mono', monospace; font-size: 0.85rem; line-height: 1.8; border: 1px solid var(--border-subtle);">
+                    <div style="color: var(--text-muted);">[2026-11-13 21:40:02 UTC] SYSTEM_INITIALIZED: DeepMind Neural Engine online. Weights calibrated.</div>
+                    <div style="color: var(--primary-accent);">[SCAN] Scanning 821 currency pairs across 5 exchanges (Binance, Bybit, KuCoin, Nobitex, Wallex)...</div>
+                    <div style="color: var(--emerald-profit);">[SIGNAL_FOUND] BTC/USDT confluence score: 0.892 (High Conviction Long) | Expected Gain: +3.8%</div>
+                    <div style="color: var(--text-primary);">[EXECUTE] Risk engine approved 2.5% account margin allocation at $73,420.00 with 15x leverage.</div>
+                    <div style="color: var(--violet-ai);">[CIRCUIT_BREAKER] Global portfolio risk healthy. Max portfolio drawdown remaining: 4.88%.</div>
+                </div>
+            </section>
+        </div>
+    </div>
+
+
+    <script src="../js/ibo_particle_engine.js"></script>
+    <script>
+        if (typeof IboParticleEngine === 'undefined') {
+            const fallbackScript = document.createElement('script');
+            fallbackScript.src = '/static/js/ibo_particle_engine.js';
+            document.head.appendChild(fallbackScript);
+        }
+    </script>
+    <script>
+        function initWhenReady() {
+            if (typeof IboParticleEngine === 'undefined') {
+                setTimeout(initWhenReady, 50);
+                return;
+            }
+            // Interactive Particle Canvas with Autonomous Typography Morphing
+            const engine = new IboParticleEngine('ibo-particle-canvas', {
+                defaultTheme: document.documentElement.getAttribute('data-theme') || 'light',
+                texts: ['IBO-TS', 'AUTONOMOUS AI', 'JEV 1.14 QUANT', '821 MARKETS']
+            });
+
+            // Theme Toggle
+            const themeBtn = document.getElementById('theme-toggle-btn');
+            if (themeBtn) {
+                const currentTheme = document.documentElement.getAttribute('data-theme') || 'light';
+                const icon = themeBtn.querySelector('i');
+                if (icon) {
+                    icon.className = currentTheme === 'light' ? 'bi bi-moon-stars-fill' : 'bi bi-sun-fill';
+                }
+
+                themeBtn.addEventListener('click', () => {
+                    const current = document.documentElement.getAttribute('data-theme') || 'light';
+                    const target = current === 'light' ? 'dark' : 'light';
+                    document.documentElement.setAttribute('data-theme', target);
+                    localStorage.setItem('ibo_theme', target);
+                    if (icon) {
+                        icon.className = target === 'light' ? 'bi bi-moon-stars-fill' : 'bi bi-sun-fill';
+                    }
+                });
+            }
+        }
+        document.addEventListener('DOMContentLoaded', initWhenReady);
+    </script>
+
 </body>
 </html>
