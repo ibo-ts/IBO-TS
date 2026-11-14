@@ -1,0 +1,812 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover, interactive-widget=resizes-content">`n  <meta name="theme-color" content="#0F0F23">`n  <meta name="apple-mobile-web-app-capable" content="yes">`n  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>IBO-TS Master Admin — Live System & Editions Dashboard</title>
+  <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
+  <link rel="preload" href="/static/assets/fonts/Vazirmatn-Regular.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/static/assets/fonts/Vazirmatn-Bold.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/static/assets/fonts/JetBrainsMono-700.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/static/css/fonts.css">
+  <link rel="stylesheet" href="/static/vendor/bootstrap-icons/bootstrap-icons.min.css">
+  <style>
+    :root {
+      --bg-dark: #070a12;
+      --card-bg: rgba(15, 23, 42, 0.78);
+      --card-border: rgba(56, 189, 248, 0.2);
+      --terminal-bg: #030712;
+      --cyan: #38bdf8;
+      --emerald: #10b981;
+      --green: #4ade80;
+      --red: #ef4444;
+      --yellow: #facc15;
+      --magenta: #c084fc;
+      --text-main: #f1f5f9;
+      --text-dim: #94a3b8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: radial-gradient(circle at 50% 0%, #0f172a 0%, #030712 100%);
+      color: var(--text-main);
+      font-family: 'Vazirmatn', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 12px;
+      overflow-x: hidden;
+    }
+
+    /* Top Navigation Bar */
+    .top-header {
+      width: 100%;
+      max-width: 1280px;
+      min-height: 58px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 0 1.25rem;
+      background: var(--card-bg);
+      backdrop-filter: blur(24px) saturate(170%);
+      -webkit-backdrop-filter: blur(24px) saturate(170%);
+      border: 1.5px solid rgba(255, 255, 255, 0.12);
+      border-radius: 18px;
+      margin-bottom: 20px;
+      box-shadow: 0 12px 35px -8px rgba(0, 0, 0, 0.65);
+    }
+
+    .brand-section {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-title {
+      font-weight: 800;
+      font-size: 1.15rem;
+      letter-spacing: 0.5px;
+      background: linear-gradient(135deg, #38bdf8 0%, #818cf8 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .domain-badge {
+      display: inline-block;
+      font-size: 0.75rem;
+      padding: 3px 8px;
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      color: var(--cyan);
+      border-radius: 6px;
+      font-family: monospace;
+    }
+
+    /* Live LED Indicator */
+    .status-badge {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 9999px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      letter-spacing: 0.5px;
+      transition: all 0.3s ease;
+    }
+
+    .status-running {
+      background: rgba(16, 185, 129, 0.15);
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      color: var(--emerald);
+    }
+
+    .status-stopped {
+      background: rgba(239, 68, 68, 0.15);
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      color: var(--red);
+    }
+
+    .led-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+    }
+
+    .status-running .led-dot {
+      background: var(--emerald);
+      box-shadow: 0 0 12px var(--emerald), 0 0 4px #34d399;
+      animation: pulse-green 1.8s infinite;
+    }
+
+    .status-stopped .led-dot {
+      background: var(--red);
+      box-shadow: 0 0 12px var(--red);
+      animation: pulse-red 1.5s infinite;
+    }
+
+    @keyframes pulse-green {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.85); }
+    }
+
+    @keyframes pulse-red {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.85); }
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .tehran-clock {
+      font-family: monospace;
+      font-size: 0.85rem;
+      color: var(--yellow);
+      background: rgba(250, 204, 21, 0.1);
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1px solid rgba(250, 204, 21, 0.25);
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text-main);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      padding: 6px 12px;
+      font-size: 0.82rem;
+      border-radius: 8px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.2s;
+    }
+
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.12);
+    }
+
+    /* Terminal Window Container */
+    .terminal-container {
+      width: 100%;
+      max-width: 1280px;
+      background: var(--terminal-bg);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      border-radius: 14px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      margin-bottom: 24px;
+    }
+
+    .terminal-topbar {
+      background: #0f172a;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .window-dots {
+      display: flex;
+      gap: 6px;
+    }
+
+    .dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+    }
+
+    .dot-red { background: #ef4444; }
+    .dot-yellow { background: #f59e0b; }
+    .dot-green { background: #10b981; }
+
+    .terminal-title {
+      font-family: monospace;
+      font-size: 0.82rem;
+      color: var(--text-dim);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .terminal-viewport {
+      padding: 16px 20px;
+      overflow-x: auto;
+      overflow-y: auto;
+      max-height: 72vh;
+      min-height: 400px;
+      background: #030712;
+    }
+
+    pre.terminal-content {
+      font-family: "JetBrains Mono", "Cascadia Code", "Fira Code", Consolas, "Courier New", monospace;
+      font-size: 12.5px;
+      line-height: 1.42;
+      color: #e2e8f0;
+      white-space: pre;
+      margin: 0;
+    }
+
+    /* Custom Scrollbars */
+    .terminal-viewport::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    .terminal-viewport::-webkit-scrollbar-track {
+      background: #080c14;
+    }
+    .terminal-viewport::-webkit-scrollbar-thumb {
+      background: #1e293b;
+      border-radius: 4px;
+      border: 1px solid rgba(56, 189, 248, 0.2);
+    }
+    .terminal-viewport::-webkit-scrollbar-thumb:hover {
+      background: #334155;
+    }
+
+    /* Bottom Control Bar */
+    .bottom-bar {
+      width: 100%;
+      max-width: 1280px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      margin-bottom: 30px;
+    }
+
+    .btn-rerun {
+      background: linear-gradient(135deg, #0284c7 0%, #2563eb 100%);
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 1rem;
+      padding: 14px 32px;
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      border-radius: 12px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 8px 24px rgba(2, 132, 199, 0.35);
+      transition: all 0.2s ease;
+    }
+
+    .btn-rerun:hover {
+      background: linear-gradient(135deg, #0369a1 0%, #1d4ed8 100%);
+      transform: translateY(-2px);
+      box-shadow: 0 12px 28px rgba(2, 132, 199, 0.5);
+    }
+
+    .btn-rerun:active {
+      transform: translateY(0);
+    }
+
+    .btn-rerun:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .spinner {
+      width: 16px;
+      height: 16px;
+      border: 2px solid rgba(255, 255, 255, 0.3);
+      border-top-color: #ffffff;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      display: none;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .last-update-text {
+      font-size: 0.82rem;
+      color: var(--text-dim);
+      font-family: monospace;
+    }
+
+    /* Toast Notification */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: #0f172a;
+      border: 1px solid var(--cyan);
+      color: var(--text-main);
+      padding: 12px 20px;
+      border-radius: 10px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
+      font-size: 0.9rem;
+      display: none;
+      align-items: center;
+      gap: 10px;
+      z-index: 9999;
+    }
+
+    /* Auth Modal */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(3, 7, 18, 0.85);
+      backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 10000;
+    }
+
+    .auth-card {
+      background: #0f172a;
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.8), 0 0 20px rgba(56, 189, 248, 0.15);
+      border-radius: 16px;
+      width: 100%;
+      max-width: 440px;
+      padding: 28px 24px;
+      text-align: center;
+    }
+
+    .auth-title {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--cyan);
+      margin-bottom: 8px;
+    }
+
+    .auth-subtitle {
+      font-size: 0.85rem;
+      color: var(--text-dim);
+      margin-bottom: 24px;
+      line-height: 1.4;
+    }
+
+    .input-group {
+      text-align: left;
+      margin-bottom: 16px;
+    }
+
+    .input-label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-dim);
+      margin-bottom: 6px;
+      letter-spacing: 0.5px;
+    }
+
+    .auth-input {
+      width: 100%;
+      padding: 12px 14px;
+      background: #030712;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 8px;
+      color: #fff;
+      font-size: 0.95rem;
+      font-family: monospace;
+      outline: none;
+      transition: border 0.2s;
+    }
+
+    .auth-input:focus {
+      border-color: var(--cyan);
+      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.2);
+    }
+
+    .auth-error {
+      color: var(--red);
+      font-size: 0.82rem;
+      margin-bottom: 14px;
+      min-height: 18px;
+    }
+
+    .btn-login {
+      width: 100%;
+      background: linear-gradient(135deg, #0284c7 0%, #2563eb 100%);
+      color: #fff;
+      font-weight: 700;
+      font-size: 1rem;
+      padding: 13px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-login:hover {
+      background: linear-gradient(135deg, #0369a1 0%, #1d4ed8 100%);
+    }
+
+    /* Responsive Adjustments */
+    @media (max-width: 768px) {
+      .top-header {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .header-actions {
+        justify-content: space-between;
+      }
+      pre.terminal-content {
+        font-size: 11px;
+      }
+      .btn-rerun {
+        width: 100%;
+        justify-content: center;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Auth Modal Dialog -->
+  <div class="modal-overlay" id="authModal" style="display: none;">
+    <div class="auth-card">
+      <div class="auth-title">🔐 IBO-TS Master Terminal</div>
+      <div class="auth-subtitle">Vorood-e Modiriat (Admin Authentication)<br>Lotfan Shenaseh va Ramz-e Oboor ra vared konid:</div>
+
+      <div class="input-group">
+        <label class="input-label" for="authUsername">SHENASEH (USER):</label>
+        <input class="auth-input" id="authUsername" type="text" placeholder="AliKhani0916@" autocomplete="username" autofocus>
+      </div>
+
+      <div class="input-group">
+        <label class="input-label" for="authPassword">RAMZ-E OBOOR (PASSWORD):</label>
+        <input class="auth-input" id="authPassword" type="password" placeholder="••••••••••••••••" autocomplete="current-password">
+      </div>
+
+      <div class="auth-error" id="authErrorMsg"></div>
+
+      <button class="btn-login" id="btnLogin" onclick="handleLogin()">Vorood be Live Terminal</button>
+    </div>
+  </div>
+
+  <!-- Top Navigation Header -->
+  <header class="top-header">
+    <div class="brand-section">
+      <a href="/" class="brand-logo-link" style="display:inline-flex; align-items:center; gap:10px; text-decoration:none;">
+        <img src="/static/assets/ibots_logo_transparent.png" alt="IBO-TS Logo" width="36" height="36" style="height:36px; width:36px; object-fit:contain;">
+        <div class="brand-title">IBO-TS MASTER SYSTEM</div>
+      </a>
+      <div class="domain-badge">ibo-ts.com/adminlogs</div>
+    </div>
+
+    <!-- Live Status LED -->
+    <div class="status-badge status-running" id="statusBadge">
+      <div class="led-dot"></div>
+      <span id="statusText">RUNNING / ZANDEH</span>
+    </div>
+
+    <div class="header-actions">
+      <div class="tehran-clock" id="tehranClock">Tehran: --:--:-- (+03:30)</div>
+
+      <button class="btn-secondary" id="btnToggleAuto" onclick="toggleAutoRefresh()" title="Toggle Auto-Refresh">
+        <span id="autoRefreshIcon">⏸️</span>
+        <span id="autoRefreshText">Auto 5s</span>
+      </button>
+
+      <a href="/dashboard" class="btn-secondary" style="text-decoration:none; display:inline-flex; align-items:center; gap:6px;" title="بازگشت به داشبورد معاملاتی">
+        <i class="bi bi-speedometer2"></i> Dashboard
+      </a>
+
+      <a href="/" class="btn-secondary" style="text-decoration:none; display:inline-flex; align-items:center; gap:6px;" title="بازگشت به وبسایت اصلی">
+        <i class="bi bi-house-door-fill"></i> Site
+      </a>
+
+      <button class="btn-secondary" onclick="handleLogout()" title="Khorooj az session">
+        <i class="bi bi-box-arrow-right"></i> Khorooj
+      </button>
+    </div>
+  </header>
+
+  <!-- Centered Terminal Window -->
+  <main class="terminal-container">
+    <div class="terminal-topbar">
+      <div class="window-dots">
+        <div class="dot dot-red"></div>
+        <div class="dot dot-yellow"></div>
+        <div class="dot dot-green"></div>
+      </div>
+      <div class="terminal-title">
+        <span>terminal@ibo-ts:~/latest_details.py</span>
+        <span style="opacity: 0.5;">|</span>
+        <span id="terminalMeta" style="color: var(--cyan);">Live Output</span>
+      </div>
+      <button class="btn-secondary" onclick="copyTerminalText()" style="padding: 4px 8px; font-size: 0.75rem;">
+        📋 Kopi Kardan
+      </button>
+    </div>
+
+    <div class="terminal-viewport" id="terminalViewport">
+      <pre class="terminal-content" id="terminalOutput">Dar hal-e daryaft-e akharin vaz'iat az server... Lotfan sabr konid...</pre>
+    </div>
+  </main>
+
+  <!-- Bottom Action Bar -->
+  <footer class="bottom-bar">
+    <button class="btn-rerun" id="btnRerun" onclick="triggerRerun()">
+      <div class="spinner" id="rerunSpinner"></div>
+      <span id="rerunIcon">🔄</span>
+      <span id="rerunLabel">Ejraye Mojadad-e Live (Re-run latest_details.py)</span>
+    </button>
+    <div class="last-update-text" id="lastUpdatedLabel">Akharin boroos-resani: Dar hal-e daryaft...</div>
+  </footer>
+
+  <!-- Toast Notification -->
+  <div class="toast" id="toastBox">
+    <span id="toastIcon">✅</span>
+    <span id="toastMsg">Amaliat ba movaffaghiat anjam shod.</span>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "ibots_admin_logs_token";
+    let autoRefreshActive = true;
+    let refreshTimer = null;
+    let clockTimer = null;
+    let rawTextContent = "";
+
+    function showToast(msg, icon = "✅", duration = 3000) {
+      const toast = document.getElementById("toastBox");
+      document.getElementById("toastMsg").innerText = msg;
+      document.getElementById("toastIcon").innerText = icon;
+      toast.style.display = "flex";
+      setTimeout(() => {
+        toast.style.display = "none";
+      }, duration);
+    }
+
+    function getToken() {
+      return localStorage.getItem(STORAGE_KEY) || sessionStorage.getItem(STORAGE_KEY);
+    }
+
+    function setToken(token) {
+      localStorage.setItem(STORAGE_KEY, token);
+      sessionStorage.setItem(STORAGE_KEY, token);
+    }
+
+    function clearToken() {
+      localStorage.removeItem(STORAGE_KEY);
+      sessionStorage.removeItem(STORAGE_KEY);
+    }
+
+    function updateTehranClock() {
+      try {
+        const now = new Date();
+        // Calculate UTC+3:30
+        const utcMs = now.getTime() + (now.getTimezoneOffset() * 60000);
+        const tehranMs = utcMs + (3.5 * 3600000);
+        const tehranDate = new Date(tehranMs);
+
+        const pad = (n) => String(n).padStart(2, "0");
+        const timeStr = `${pad(tehranDate.getHours())}:${pad(tehranDate.getMinutes())}:${pad(tehranDate.getSeconds())}`;
+        document.getElementById("tehranClock").innerText = `Tehran: ${timeStr} (+03:30)`;
+      } catch (e) {}
+    }
+
+    async function handleLogin() {
+      const u = document.getElementById("authUsername").value.trim();
+      const p = document.getElementById("authPassword").value.trim();
+      const errBox = document.getElementById("authErrorMsg");
+      const btn = document.getElementById("btnLogin");
+
+      if (!u || !p) {
+        errBox.innerText = "Lotfan har do field-e Shenaseh va Ramz ra vared konid.";
+        return;
+      }
+
+      errBox.innerText = "";
+      btn.disabled = true;
+      btn.innerText = "Dar hal-e baresi...";
+
+      try {
+        const res = await fetch("/api/v1/admin/logs/auth", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ username: u, password: p }),
+        });
+
+        if (res.ok) {
+          const data = await res.json();
+          setToken(data.token);
+          document.getElementById("authModal").style.display = "none";
+          showToast("Vorood ba movaffaghiat anjam shod!", "🟢");
+          fetchLogs(false);
+          startAutoRefresh();
+        } else {
+          errBox.innerText = "❌ Shenaseh ya Ramz-e oboor eshtebah ast!";
+        }
+      } catch (err) {
+        errBox.innerText = "Khata dar ertebat ba server: " + err.message;
+      } finally {
+        btn.disabled = false;
+        btn.innerText = "Vorood be Live Terminal";
+      }
+    }
+
+    function handleLogout() {
+      clearToken();
+      stopAutoRefresh();
+      document.getElementById("authModal").style.display = "flex";
+      document.getElementById("authPassword").value = "";
+      showToast("Khorooj az terminal anjam shod.", "ℹ️");
+    }
+
+    async function fetchLogs(force = false) {
+      const token = getToken();
+      if (!token) {
+        document.getElementById("authModal").style.display = "flex";
+        return;
+      }
+
+      try {
+        const url = force ? "/api/v1/admin/logs/rerun" : "/api/v1/admin/logs/live";
+        const method = force ? "POST" : "GET";
+
+        const res = await fetch(url, {
+          method: method,
+          headers: {
+            "Authorization": "Bearer " + token,
+            "X-Admin-Token": token,
+          },
+        });
+
+        if (res.status === 401) {
+          // Token expired or invalid
+          clearToken();
+          document.getElementById("authModal").style.display = "flex";
+          return;
+        }
+
+        if (res.ok) {
+          const data = await res.json();
+          renderTerminalData(data);
+        } else {
+          renderErrorStatus("HTTP " + res.status);
+        }
+      } catch (err) {
+        renderErrorStatus(err.message);
+      }
+    }
+
+    function renderTerminalData(data) {
+      const statusBadge = document.getElementById("statusBadge");
+      const statusText = document.getElementById("statusText");
+
+      if (data.status === "RUNNING") {
+        statusBadge.className = "status-badge status-running";
+        statusText.innerText = "RUNNING / ZANDEH";
+      } else {
+        statusBadge.className = "status-badge status-stopped";
+        statusText.innerText = "STOPPED / GHAT'";
+      }
+
+      const terminalOutput = document.getElementById("terminalOutput");
+      terminalOutput.innerHTML = data.html_output || "No output recorded.";
+      rawTextContent = data.raw_output || "";
+
+      document.getElementById("terminalMeta").innerText = `${data.tehran_time} | ${data.elapsed_ms}ms`;
+      document.getElementById("lastUpdatedLabel").innerText = `Akharin boroos-resani: ${data.tehran_time} (+03:30) | Latency: ${data.elapsed_ms}ms ${data.cached ? '[CACHED]' : '[FRESH]'}`;
+    }
+
+    function renderErrorStatus(msg) {
+      const statusBadge = document.getElementById("statusBadge");
+      const statusText = document.getElementById("statusText");
+      statusBadge.className = "status-badge status-stopped";
+      statusText.innerText = "ERROR / DISCONNECTED";
+      document.getElementById("lastUpdatedLabel").innerText = "Khata dar daryaft: " + msg;
+    }
+
+    async function triggerRerun() {
+      const btn = document.getElementById("btnRerun");
+      const spinner = document.getElementById("rerunSpinner");
+      const icon = document.getElementById("rerunIcon");
+      const label = document.getElementById("rerunLabel");
+
+      btn.disabled = true;
+      spinner.style.display = "inline-block";
+      icon.style.display = "none";
+      label.innerText = "Dar hal-e ejraye latest_details.py...";
+
+      try {
+        await fetchLogs(true);
+        showToast("latest_details.py ba movaffaghiat run shod!", "⚡");
+      } catch (e) {
+        showToast("Khata dar ejra: " + e.message, "❌");
+      } finally {
+        btn.disabled = false;
+        spinner.style.display = "none";
+        icon.style.display = "inline-block";
+        label.innerText = "Ejraye Mojadad-e Live (Re-run latest_details.py)";
+      }
+    }
+
+    function toggleAutoRefresh() {
+      autoRefreshActive = !autoRefreshActive;
+      const icon = document.getElementById("autoRefreshIcon");
+      const text = document.getElementById("autoRefreshText");
+
+      if (autoRefreshActive) {
+        icon.innerText = "⏸️";
+        text.innerText = "Auto 5s";
+        startAutoRefresh();
+        showToast("Auto-refresh fa'al shod (Har 5 saniye)", "▶️");
+      } else {
+        icon.innerText = "▶️";
+        text.innerText = "Paused";
+        stopAutoRefresh();
+        showToast("Auto-refresh motavaghef shod", "⏸️");
+      }
+    }
+
+    function startAutoRefresh() {
+      stopAutoRefresh();
+      refreshTimer = setInterval(() => {
+        if (autoRefreshActive && !document.hidden) {
+          fetchLogs(false);
+        }
+      }, 5000);
+    }
+
+    function stopAutoRefresh() {
+      if (refreshTimer) {
+        clearInterval(refreshTimer);
+        refreshTimer = null;
+      }
+    }
+
+    function copyTerminalText() {
+      if (!rawTextContent) {
+        showToast("Matni baraye kopi kardan nist.", "⚠️");
+        return;
+      }
+      navigator.clipboard.writeText(rawTextContent).then(() => {
+        showToast("Tamami-ye matn-e terminal kopi shod!", "📋");
+      }).catch(() => {
+        showToast("Khata dar dastresi be clipboard.", "❌");
+      });
+    }
+
+    // Keyboard shortcut Enter on Auth inputs
+    document.addEventListener("DOMContentLoaded", () => {
+      updateTehranClock();
+      clockTimer = setInterval(updateTehranClock, 1000);
+
+      const passInput = document.getElementById("authPassword");
+      const userInput = document.getElementById("authUsername");
+      const submitOnEnter = (e) => {
+        if (e.key === "Enter") handleLogin();
+      };
+      if (passInput) passInput.addEventListener("keydown", submitOnEnter);
+      if (userInput) userInput.addEventListener("keydown", submitOnEnter);
+
+      const existingToken = getToken();
+      if (!existingToken) {
+        document.getElementById("authModal").style.display = "flex";
+      } else {
+        fetchLogs(false);
+        startAutoRefresh();
+      }
+    });
+  </script>
+</body>
+</html>
+

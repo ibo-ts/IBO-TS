@@ -153,10 +153,13 @@
   function buildDom() {
     MODAL = document.createElement('div');
     MODAL.id = 'iboBuyModal';
-    MODAL.style.cssText = 'position:fixed;inset:0;z-index:2400;display:none;align-items:center;justify-content:center;padding:1rem;background:rgba(15,23,42,.65);';
+    MODAL.setAttribute('role', 'dialog');
+    MODAL.setAttribute('aria-modal', 'true');
+    MODAL.setAttribute('aria-label', 'خرید و فعال‌سازی اشتراک');
+    MODAL.style.cssText = 'position:fixed;inset:0;z-index:2400;display:none;align-items:center;justify-content:center;padding:1rem;background:rgba(15,23,42,.65);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);';
     MODAL.innerHTML =
       '<div style="background:var(--card-bg, #fff);border:1px solid var(--border-color, #E2E8F0);border-radius:22px;max-width:560px;width:100%;max-height:92vh;overflow-y:auto;position:relative;box-shadow:0 30px 70px -20px rgba(0,0,0,.6);color:var(--text-heading, #0F172A);">' +
-        '<button id="pumClose" style="position:absolute;top:14px;inset-inline-start:14px;border:0;background:var(--canvas-subtle, rgba(248,250,252,1));width:34px;height:34px;border-radius:10px;font-size:1.2rem;cursor:pointer;color:var(--text-muted, #64748B);">&times;</button>' +
+        '<button id="pumClose" type="button" aria-label="بستن پنجره خرید" style="position:absolute;top:14px;inset-inline-start:14px;border:0;background:var(--canvas-subtle, rgba(248,250,252,1));width:36px;height:36px;border-radius:10px;font-size:1.25rem;cursor:pointer;color:var(--text-muted, #64748B);display:inline-flex;align-items:center;justify-content:center;">&times;</button>' +
         '<div style="padding:1.5rem 1.4rem 1.5rem;">' +
           '<div style="display:flex;align-items:center;gap:.7rem;margin-bottom:.4rem;">' +
             '<img src="/static/assets/ibots_logo_transparent.png" style="height:40px;" alt="IBO-TS">' +
@@ -200,8 +203,8 @@
       '<div style="margin:.4rem 0 1rem;">' +
         '<div style="font-size:.8rem;font-weight:800;color:var(--text-heading, #0F172A);margin-bottom:.4rem;">افزودن ربات معامله‌گر خودکار؟</div>' +
         '<div style="display:flex;gap:.6rem;">' +
-          '<button id="pumAddonNo"  style="flex:1;padding:.7rem;border-radius:12px;border:1.5px solid var(--border-color, #E2E8F0);background:var(--canvas-subtle, #fff);font-weight:800;cursor:pointer;">خیر — فقط سیگنال</button>' +
-          '<button id="pumAddonYes" style="flex:1;padding:.7rem;border-radius:12px;border:1.5px solid var(--border-color, #E2E8F0);background:var(--canvas-subtle, #fff);font-weight:800;cursor:pointer;">' + (isMyketApp() ? 'بله (با ربات معامله‌گر)' : 'بله (+$' + (S.plan.bot_addon_price_usdt || 0) + ')') + '</button>' +
+          '<button id="pumAddonNo" type="button" aria-label="بدون ربات معامله‌گر" style="flex:1;padding:.7rem;border-radius:12px;border:1.5px solid var(--border-color, #E2E8F0);background:var(--canvas-subtle, #fff);font-weight:800;cursor:pointer;">خیر — فقط سیگنال</button>' +
+          '<button id="pumAddonYes" type="button" aria-label="افزودن ربات معامله‌گر" style="flex:1;padding:.7rem;border-radius:12px;border:1.5px solid var(--border-color, #E2E8F0);background:var(--canvas-subtle, #fff);font-weight:800;cursor:pointer;">' + (isMyketApp() ? 'بله (با ربات معامله‌گر)' : 'بله (+$' + (S.plan.bot_addon_price_usdt || 0) + ')') + '</button>' +
         '</div>' +
         '<div id="pumAddonNote" style="font-size:.72rem;color:#4F46E5;margin-top:.45rem;font-weight:700;"></div>' +
       '</div>';
@@ -218,31 +221,31 @@
     if (inApk) {
       // APK Mode: ONLY Myket In-App Billing is allowed by store policies
       methods =
-        '<div style="background:rgba(79,70,229,.07);border:1px solid rgba(79,70,229,.2);border-radius:12px;padding:.75rem .9rem;font-size:.78rem;color:#4F46E5;margin-bottom:.8rem;line-height:1.6;">' +
+        '<div style="background:rgba(79,70,229,.1);border:1px solid rgba(79,70,229,.25);border-radius:12px;padding:.75rem .9rem;font-size:.78rem;color:#6366F1;margin-bottom:.8rem;line-height:1.6;">' +
           '<i class="bi bi-shield-check" style="margin-inline-end:.4rem;"></i>' +
           'پرداخت امن از طریق درگاه درون‌برنامه‌ای مایکت (کلیه کارت‌های عضو شتاب)' +
         '</div>' +
-        '<button class="pum-method pum-method-apk" data-m="myket" style="display:flex;align-items:center;gap:.9rem;padding:1.1rem;border-radius:14px;border:2px solid #4F46E5;background:#F8FAFC;cursor:pointer;text-align:start;width:100%;transition:all .2s;">' +
-          LOGO.myket + '<span><b style="display:block;font-size:.95rem;color:#0F172A;">' + METHOD_INFO.myket.title + '</b><small style="color:#64748B;">پرداخت سریع درون‌برنامه‌ای و فعال‌سازی خودکار اشتراک</small></span>' +
+        '<button class="pum-method pum-method-apk" data-m="myket" style="display:flex;align-items:center;gap:.9rem;padding:1.1rem;border-radius:14px;border:2px solid #4F46E5;background:var(--canvas-subtle, #F8FAFC);cursor:pointer;text-align:start;width:100%;transition:all .2s;">' +
+          LOGO.myket + '<span><b style="display:block;font-size:.95rem;color:var(--text-heading, #0F172A);">' + METHOD_INFO.myket.title + '</b><small style="color:var(--text-muted, #64748B);">پرداخت سریع درون‌برنامه‌ای و فعال‌سازی خودکار اشتراک</small></span>' +
         '</button>';
     } else {
       // Web / PWA Mode: Exactly 2 Payment Options (Direct Web Myket Gateway + Crypto)
       methods =
-        '<div style="font-size:.78rem;color:#64748B;margin-bottom:.65rem;">' +
+        '<div style="font-size:.78rem;color:var(--text-muted, #64748B);margin-bottom:.65rem;">' +
           'انتخاب روش پرداخت اشتراک در وب‌سایت / PWA:' +
         '</div>' +
         '<div style="display:grid;gap:.75rem;">' +
-          '<button class="pum-method" data-m="myket" style="display:flex;align-items:center;gap:.9rem;padding:1rem;border-radius:14px;border:1.5px solid #E2E8F0;background:#fff;cursor:pointer;text-align:start;transition:all .2s;">' +
-            LOGO.myket + '<span><b style="display:block;font-size:.92rem;color:#0F172A;">درگاه مستقیم اینترنتی مایکت (کارت‌های شتاب)</b><small style="color:#64748B;">پرداخت آنلاین با کلیه کارت‌های عضو شتاب (بدون نیاز به نصب اپلیکیشن)</small></span>' +
+          '<button class="pum-method" data-m="myket" style="display:flex;align-items:center;gap:.9rem;padding:1rem;border-radius:14px;border:1.5px solid var(--border-light, #E2E8F0);background:var(--canvas-card, #fff);cursor:pointer;text-align:start;transition:all .2s;">' +
+            LOGO.myket + '<span><b style="display:block;font-size:.92rem;color:var(--text-heading, #0F172A);">درگاه مستقیم اینترنتی مایکت (کارت‌های شتاب)</b><small style="color:var(--text-muted, #64748B);">پرداخت آنلاین با کلیه کارت‌های عضو شتاب (بدون نیاز به نصب اپلیکیشن)</small></span>' +
           '</button>' +
-          '<button class="pum-method" data-m="crypto" style="display:flex;align-items:center;gap:.9rem;padding:1rem;border-radius:14px;border:1.5px solid #E2E8F0;background:#fff;cursor:pointer;text-align:start;transition:all .2s;">' +
-            LOGO.crypto + '<span><b style="display:block;font-size:.92rem;color:#0F172A;">' + METHOD_INFO.crypto.title + '</b><small style="color:#64748B;">USDT بر بستر شبکه‌های TRC-20 / BEP-20 / TON با راستی‌آزمایی آنی بلاک‌چین</small></span>' +
+          '<button class="pum-method" data-m="crypto" style="display:flex;align-items:center;gap:.9rem;padding:1rem;border-radius:14px;border:1.5px solid var(--border-light, #E2E8F0);background:var(--canvas-card, #fff);cursor:pointer;text-align:start;transition:all .2s;">' +
+            LOGO.crypto + '<span><b style="display:block;font-size:.92rem;color:var(--text-heading, #0F172A);">' + METHOD_INFO.crypto.title + '</b><small style="color:var(--text-muted, #64748B);">USDT بر بستر شبکه‌های TRC-20 / BEP-20 / TON با راستی‌آزمایی آنی بلاک‌چین</small></span>' +
           '</button>' +
         '</div>';
     }
     document.getElementById('pumSlot').innerHTML = '' +
       addonPills() +
-      (inApk ? '' : '<div style="font-size:.8rem;font-weight:800;color:#0F172A;margin-bottom:.5rem;">روش پرداخت را انتخاب کنید:</div>') +
+      (inApk ? '' : '<div style="font-size:.8rem;font-weight:800;color:var(--text-heading, #0F172A);margin-bottom:.5rem;">روش پرداخت را انتخاب کنید:</div>') +
       '<div style="display:grid;gap:.7rem;">' + methods + '</div>';
 
     document.getElementById('pumSlot').querySelectorAll('.pum-method').forEach(function (b) {
@@ -269,12 +272,12 @@
   function markAddon() {
     const y = document.getElementById('pumAddonYes'), no = document.getElementById('pumAddonNo');
     if (!y || !no) return;
-    y.style.background = S.addon ? 'linear-gradient(135deg,#4F46E5,#2563EB)' : '#fff';
-    y.style.color = S.addon ? '#fff' : '#0F172A';
-    y.style.border = S.addon ? '1.5px solid #4F46E5' : '1.5px solid #E2E8F0';
-    no.style.background = S.addon ? '#fff' : 'linear-gradient(135deg,#4F46E5,#2563EB)';
-    no.style.color = S.addon ? '#0F172A' : '#fff';
-    no.style.border = S.addon ? '1.5px solid #E2E8F0' : '1.5px solid #4F46E5';
+    y.style.background = S.addon ? 'linear-gradient(135deg,#4F46E5,#2563EB)' : 'var(--canvas-subtle, rgba(255,255,255,0.06))';
+    y.style.color = S.addon ? '#fff' : 'var(--text-heading, #0F172A)';
+    y.style.border = S.addon ? '1.5px solid #4F46E5' : '1.5px solid var(--border-light, #E2E8F0)';
+    no.style.background = S.addon ? 'var(--canvas-subtle, rgba(255,255,255,0.06))' : 'linear-gradient(135deg,#4F46E5,#2563EB)';
+    no.style.color = S.addon ? 'var(--text-heading, #0F172A)' : '#fff';
+    no.style.border = S.addon ? '1.5px solid var(--border-light, #E2E8F0)' : '1.5px solid #4F46E5';
   }
 
   function pickMethod(m) {
@@ -404,14 +407,14 @@
     const nets = Object.keys(S.wallets || {});
     document.getElementById('pumSlot').innerHTML = '' +
       '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.6rem;">' +
-        '<b style="font-size:.86rem;">انتخاب شبکه و کیف‌پول واریز:</b>' +
-        '<a href="#" onclick="pumBack()" style="font-size:.76rem;color:#4F46E5;font-weight:800;">بازگشت</a>' +
+        '<b style="font-size:.86rem;color:var(--text-heading, #0F172A);">انتخاب شبکه و کیف‌پول واریز:</b>' +
+        '<a href="#" onclick="pumBack()" style="font-size:.76rem;color:#6366F1;font-weight:800;">بازگشت</a>' +
       '</div>' +
       '<div style="display:grid;gap:.6rem;">' +
         nets.map(function (k) {
           const info = NETWORK_INFO[k] || { logo: LOGO.usdt, title: k, sub: '' };
-          return '<button class="pum-net" data-n="' + k + '" style="display:flex;align-items:center;gap:.8rem;padding:.85rem;border-radius:14px;border:1.5px solid #E2E8F0;background:#fff;cursor:pointer;text-align:start;">' +
-            info.logo + '<span><b style="display:block;font-size:.85rem;">' + info.title + '</b><small style="color:#64748B;">' + info.sub + '</small></span></button>';
+          return '<button class="pum-net" data-n="' + k + '" style="display:flex;align-items:center;gap:.8rem;padding:.85rem;border-radius:14px;border:1.5px solid var(--border-light, #E2E8F0);background:var(--canvas-card, #fff);cursor:pointer;text-align:start;">' +
+            info.logo + '<span><b style="display:block;font-size:.85rem;color:var(--text-heading, #0F172A);">' + info.title + '</b><small style="color:var(--text-muted, #64748B);">' + info.sub + '</small></span></button>';
         }).join('') +
       '</div>' +
       '<div id="pumNetDetail" style="margin-top:.9rem;"></div>';
@@ -426,15 +429,15 @@
     const info = NETWORK_INFO[S.network] || { logo: LOGO.usdt, title: S.network, sub: '' };
     const addr = S.wallets[S.network] || 'آدرس در دسترس نیست — با پشتیبانی تماس بگیرید.';
     document.getElementById('pumNetDetail').innerHTML = '' +
-      '<div style="display:flex;align-items:center;gap:.7rem;background:#F8FAFC;border:1.5px solid #E2E8F0;border-radius:14px;padding:.8rem;margin-bottom:.7rem;">' +
+      '<div style="display:flex;align-items:center;gap:.7rem;background:var(--canvas-subtle, #F8FAFC);border:1.5px solid var(--border-light, #E2E8F0);border-radius:14px;padding:.8rem;margin-bottom:.7rem;">' +
         info.logo +
-        '<div style="flex:1;direction:ltr;font-size:.78rem;word-break:break-all;font-weight:700;color:#0F172A;">' + addr + '</div>' +
-        '<button id="pumCopy" style="border:1.5px solid #E2E8F0;background:#fff;border-radius:10px;padding:.4rem .7rem;font-size:.75rem;font-weight:800;cursor:pointer;">کپی</button>' +
+        '<div style="flex:1;direction:ltr;font-size:.78rem;word-break:break-all;font-weight:700;color:var(--text-heading, #0F172A);">' + addr + '</div>' +
+        '<button id="pumCopy" type="button" aria-label="کپی کردن آدرس والت" style="border:1.5px solid var(--border-light, #E2E8F0);background:var(--canvas-card, #fff);color:var(--text-heading, #0F172A);border-radius:10px;padding:.4rem .7rem;font-size:.75rem;font-weight:800;cursor:pointer;">کپی</button>' +
       '</div>' +
-      '<div style="font-size:.72rem;color:#64748B;text-align:center;margin-bottom:.7rem;">' +
+      '<div style="font-size:.72rem;color:var(--text-muted, #64748B);text-align:center;margin-bottom:.7rem;">' +
         'دقیقاً ' + usdtF(usdtTotal()) + ' USDT را روی همین شبکه واریز کنید. مبلغ ' + fmtToman(tomanOf(usdtTotal())) + '' +
       '</div>' +
-      '<input id="pumTx" placeholder="TxID / Hash تراکنش واریزی" style="width:100%;padding:.85rem;border-radius:14px;border:1.5px solid #E2E8F0;font-size:.85rem;direction:ltr;font-family:monospace;">' +
+      '<input id="pumTx" placeholder="TxID / Hash تراکنش واریزی" style="width:100%;padding:.85rem;border-radius:14px;border:1.5px solid var(--border-light, #E2E8F0);background:var(--canvas-card, #fff);color:var(--text-heading, #0F172A);font-size:.85rem;direction:ltr;font-family:monospace;">' +
       '<button id="pumSend" style="width:100%;margin-top:.7rem;padding:.9rem;border-radius:14px;border:0;background:linear-gradient(135deg,#10B981,#059669);color:#fff;font-weight:900;font-size:.95rem;cursor:pointer;">ثبت و راستی‌آزمایی واریز</button>';
     document.getElementById('pumCopy').onclick = function () {
       try { navigator.clipboard.writeText(addr); toast('آدرس کپی شد.', 'success'); } catch (e) {}

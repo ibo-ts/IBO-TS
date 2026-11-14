@@ -5,9 +5,10 @@
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
+  "display_override": ["standalone", "window-controls-overlay", "minimal-ui"],
   "orientation": "portrait-primary",
-  "background_color": "#FFFFFF",
-  "theme_color": "#4F46E5",
+  "background_color": "#0B0E14",
+  "theme_color": "#0F0F23",
   "lang": "fa-IR",
   "dir": "rtl",
   "categories": ["finance", "business", "utilities"],
@@ -30,21 +31,28 @@
       "name": "سیگنال‌های زنده",
       "short_name": "سیگنال‌ها",
       "description": "مشاهده سیگنال‌های فعال و باز",
-      "url": "/#signals",
+      "url": "/signals",
       "icons": [{ "src": "/static/assets/icons/icon-192.png", "sizes": "192x192" }]
     },
     {
-      "name": "پورتفولیو و موجودی",
-      "short_name": "پورتفولیو",
-      "description": "مدیریت حساب و موجودی صرافی",
-      "url": "/#portfolio",
+      "name": "کارنامه و عملکرد",
+      "short_name": "عملکرد",
+      "description": "کارنامه، نرخ برد و رشد سرمایه",
+      "url": "/performance",
+      "icons": [{ "src": "/static/assets/icons/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "داشبورد معاملاتی",
+      "short_name": "داشبورد",
+      "description": "میز کار و وضعیت حساب معاملاتی",
+      "url": "/dashboard",
       "icons": [{ "src": "/static/assets/icons/icon-192.png", "sizes": "192x192" }]
     },
     {
       "name": "ربات معامله‌گر",
       "short_name": "ربات",
       "description": "کنترل و تنظیمات اجرای خودکار",
-      "url": "/#trading-bot",
+      "url": "/features/trading-bot",
       "icons": [{ "src": "/static/assets/icons/icon-192.png", "sizes": "192x192" }]
     }
   ]

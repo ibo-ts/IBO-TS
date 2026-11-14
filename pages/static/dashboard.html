@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl" data-bs-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <script>
+    (function(){try{var s=localStorage.getItem('ibo-theme');var t=s||'light';document.documentElement.setAttribute('data-theme',t);document.documentElement.style.backgroundColor=(t==='dark'?'#0B0E14':'#FFFFFF');document.documentElement.style.colorScheme=t;}catch(e){}}());
+  </script>
+  <style id="ibo-theme-critical">
+    html{background-color:#FFFFFF}
+    html[data-theme="light"],html[data-theme="light"] body{background-color:#FFFFFF!important;color:#334155}
+    html[data-theme="dark"],html[data-theme="dark"] body{background-color:#0B0E14!important;color:#CBD5E1}
+    body{opacity:1;transition:opacity .15s}
+    body.ready{opacity:1}
+  </style>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover, interactive-widget=resizes-content">
+  <meta name="theme-color" content="#0F0F23">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="robots" content="noindex,nofollow">
+  <title>میز کار و داشبورد معاملاتی — IBO-TS</title>
+  <meta name="description" content="میز کار و داشبورد مرکزی کاربر در پلتفرم معاملاتی IBO-TS: بررسی شاخص‌های کلیدی حساب، وضعیت اشتراک، موجودی صرافی و ناوبری اختصاصی.">
+  <link rel="canonical" href="https://ibo-ts.com/dashboard">
+  <link rel="icon" type="image/png" sizes="32x32" href="/static/assets/icons/favicon.png">
+  <link rel="shortcut icon" href="/static/assets/icons/favicon.ico">
+  <link rel="apple-touch-icon" href="/static/assets/icons/icon-192.png">
+  <link rel="preconnect" href="https://api.ibo-ts.com" crossorigin>
+  <link rel="dns-prefetch" href="https://api.ibo-ts.com">
+  <link rel="preload" href="/static/assets/fonts/Vazirmatn-Regular.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/static/assets/fonts/Vazirmatn-Bold.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/static/assets/fonts/JetBrainsMono-700.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/static/vendor/bootstrap-icons/fonts/bootstrap-icons.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/static/vendor/bootstrap-icons/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="/static/css/fonts.css?v=20261103completev4">
+  <link rel="stylesheet" href="/static/css/style.css?v=20261108_rev5">
+  <link rel="stylesheet" href="/static/css/template.css?v=20261109_rev6">
+  <style>
+    .dashboard-page-wrapper {
+      padding: clamp(2.5rem, 4vw, 3.5rem) 0 4rem;
+      background: var(--canvas-bg);
+      min-height: calc(100vh - 160px);
+    }
+    .dash-header-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1.25rem;
+      margin-bottom: 2rem;
+      padding-bottom: 1.25rem;
+      border-bottom: 1.5px solid var(--border-light);
+    }
+    .dash-greeting h1 {
+      font-size: clamp(1.4rem, 2.8vw, 1.9rem);
+      font-weight: 900;
+      color: var(--text-heading);
+      margin: 0 0 0.35rem;
+    }
+    .dash-greeting p {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      margin: 0;
+    }
+    .dash-hub-card {
+      background: var(--canvas-card);
+      border: 1.5px solid var(--border-light);
+      border-radius: 22px;
+      padding: 1.6rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: var(--shadow-sm);
+      transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      position: relative;
+      overflow: hidden;
+    }
+    .dash-hub-card::before {
+      content: "";
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, transparent, var(--border-light), transparent);
+      transition: background 0.3s;
+    }
+    .dash-hub-card:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-lg);
+      border-color: rgba(99, 102, 241, 0.35);
+    }
+    .dash-hub-card:hover::before {
+      background: linear-gradient(90deg, transparent, var(--brand-indigo), transparent);
+    }
+    [data-theme="dark"] .dash-hub-card {
+      background: rgba(21, 29, 48, 0.78);
+      border-color: rgba(255, 255, 255, 0.08);
+    }
+    .kpi-card {
+      background: var(--canvas-card);
+      border: 1.5px solid var(--border-light);
+      border-radius: 20px;
+      padding: 1.35rem 1.45rem;
+      box-shadow: var(--shadow-sm);
+    }
+    .dash-lock-actions {
+      display: flex;
+      gap: 0.75rem;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-top: 1.5rem;
+    }
+    @media (max-width: 480px) {
+      .dash-lock-actions {
+        flex-direction: column;
+        width: 100%;
+      }
+      .dash-lock-actions .btn {
+        width: 100%;
+        font-size: 0.92rem;
+      }
+    }
+    @media (max-width: 768px) {
+      .dashboard-page-wrapper {
+        padding: 1.5rem 0 5rem !important;
+      }
+      .dash-panel {
+        padding: 1.25rem 1rem !important;
+        border-radius: 16px !important;
+      }
+      .dash-hub-card {
+        padding: 1.25rem 1rem !important;
+        border-radius: 16px !important;
+      }
+      .btn {
+        min-height: 48px !important;
+        touch-action: manipulation;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- ==================== UNIVERSAL CHROME HEADER (ZERO CLS) ==================== -->
+  <header class="site-header tpl-header" id="siteHeader">
+    <div class="container header-container">
+      <a href="/" class="brand-wrapper">
+        <img src="/static/assets/ibots_logo_transparent.png" alt="IBO-TS Logo" class="brand-logo-img" width="38" height="38">
+        <div class="brand-text-block">
+          <span class="brand-name">IBO-TS</span>
+          <span class="brand-sub">QUANTITATIVE TRADING PLATFORM</span>
+        </div>
+      </a>
+      <nav class="main-nav tpl-main-nav" aria-label="ناوبری دسکتاپ">
+        <a href="/" class="nav-link"><i class="bi bi-house-door-fill" aria-hidden="true"></i><span>خانه</span></a>
+        <a href="/performance" class="nav-link"><i class="bi bi-trophy-fill" aria-hidden="true"></i><span>کارنامه و عملکرد</span></a>
+        <a href="/signals" class="nav-link"><i class="bi bi-broadcast-pin" aria-hidden="true"></i><span>سیگنال‌ها</span></a>
+        <a href="/pricing" class="nav-link"><i class="bi bi-gem" aria-hidden="true"></i><span>پلن‌های اشتراک</span></a>
+        <a href="/features" class="nav-link"><i class="bi bi-grid-1x2-fill" aria-hidden="true"></i><span>امکانات</span></a>
+        <a href="/faq" class="nav-link"><i class="bi bi-patch-question-fill" aria-hidden="true"></i><span>سوالات متداول</span></a>
+        <a href="/support" class="nav-link"><i class="bi bi-headset" aria-hidden="true"></i><span>پشتیبانی</span></a>
+      </nav>
+      <div class="header-actions">
+        <button type="button" class="tpl-theme-toggle" aria-label="تغییر تم" aria-pressed="false" title="تغییر تم (روشن/تیره)">
+          <i class="bi bi-sun-fill" aria-hidden="true"></i>
+        </button>
+        <button type="button" class="tpl-burger" aria-label="منوی دسته‌بندی سامانه" aria-expanded="false" aria-controls="tplMenuSheet" title="منوی دسته‌بندی">
+          <span class="tpl-burger-glyph" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="dashboard-page-wrapper">
+    <div class="container container-desk">
+      <!-- Dashboard Top Header Bar -->
+      <div class="dash-header-bar">
+        <div class="dash-greeting">
+          <h1>میز کار و داشبورد معاملاتی</h1>
+          <p>خوش آمدید | حساب: <span id="dashUserEmailText" class="mono font-bold" style="color:var(--brand-indigo);">در حال بررسی...</span></p>
+        </div>
+        <div style="display:flex; gap:0.75rem; flex-wrap:wrap; align-items:center;">
+          <a href="/settings" class="btn btn-primary btn-sm"><i class="bi bi-gear-fill"></i> تنظیمات ربات و صرافی‌ها</a>
+          <button id="dashEmergencyStopBtn" class="btn btn-danger btn-sm" onclick="triggerPanicKillSwitch()" style="display:none;">
+            <i class="bi bi-shield-slash-fill"></i> توقف اضطراری
+          </button>
+        </div>
+      </div>
+
+      <!-- State 1: Locked Screen for Non-Subscribers -->
+      <div id="dashboardLockScreen" class="subscription-lock-screen" style="display:none;">
+        <div class="lock-icon-circle"><i class="bi bi-lock-fill"></i></div>
+        <h2 class="lock-title">میز کار معاملات مختص مشترکین فعال است</h2>
+        <p class="lock-desc">
+          کاربر گرامی، هیچ اشتراک فعالی برای حساب شما ثبت نشده است. جهت دسترسی به سیگنال‌های فعال لحظه‌ای، اجرای خودکار معاملات و اتصال کلیدهای صرافی، لطفاً اشتراک خود را فعال فرمایید. در صورت عدم فعال‌سازی اشتراک، کارنامه معاملات بسته‌شده در دسترس شماست.
+        </p>
+        <div class="dash-lock-actions">
+          <a href="/pricing" class="btn btn-emerald btn-lg"><i class="bi bi-gem"></i> مشاهده پلن‌ها و خرید اشتراک</a>
+          <a href="/performance" class="btn btn-outline btn-lg"><i class="bi bi-trophy-fill"></i> مشاهده کارنامه و آمار معاملات</a>
+          <a href="/profile" class="btn btn-outline btn-lg"><i class="bi bi-person-vcard-fill"></i> پروفایل کاربری</a>
+        </div>
+      </div>
+
+      <!-- State 2: Unlocked Content for Subscribed Users -->
+      <div id="dashboardUnlockedContent" style="display:none;">
+        <div id="dashJevHealthBar"></div>
+        <!-- Trading KPI Overview Cards (PnL Glass Architecture) -->
+        <div class="dash-kpi-grid">
+          <div class="pnl-glass-card pnl-glow-indigo">
+            <div class="pnl-metric-header">
+              <span class="pnl-metric-label"><i class="bi bi-gem" style="color:var(--brand-indigo);"></i> وضعیت اشتراک</span>
+              <span class="pnl-metric-icon-wrap" style="background:rgba(99,102,241,0.12); color:var(--brand-indigo);"><i class="bi bi-shield-check"></i></span>
+            </div>
+            <div id="dashSubPlanName" style="font-size:1.25rem; font-weight:900; color:var(--text-heading); margin-bottom:0.25rem;">اشتراک فعال</div>
+            <div id="dashSubExpiryCountdown" class="pnl-metric-subtext" style="color:#10B981;">
+              <span class="pulse-dot" style="width:6px; height:6px;"></span>
+              <span>در حال بررسی...</span>
+            </div>
+          </div>
+
+          <div class="pnl-glass-card pnl-glow-emerald">
+            <div class="pnl-metric-header">
+              <span class="pnl-metric-label"><i class="bi bi-wallet2" style="color:#10B981;"></i> موجودی صرافی</span>
+              <a href="/settings" class="pnl-metric-icon-wrap" style="background:rgba(16,185,129,0.12); color:#10B981;" title="تنظیمات والت صرافی"><i class="bi bi-arrow-up-right"></i></a>
+            </div>
+            <div id="dashTotalBalance" class="mono font-black" style="font-size:1.45rem; color:var(--text-heading); direction:ltr; text-align:right; margin-bottom:0.25rem;">— USDT</div>
+            <div class="pnl-metric-subtext">
+              <i class="bi bi-check2-circle" style="color:#10B981;"></i>
+              <span>ارزش‌گذاری آزاد حساب متصل</span>
+            </div>
+          </div>
+
+          <div class="pnl-glass-card pnl-glow-emerald">
+            <div class="pnl-metric-header">
+              <span class="pnl-metric-label"><i class="bi bi-broadcast" style="color:#10B981;"></i> سیگنال‌های زنده باز</span>
+              <a href="/signals" class="pnl-metric-icon-wrap" style="background:rgba(16,185,129,0.12); color:#10B981;" title="مشاهده سیگنال‌ها"><i class="bi bi-arrow-up-right"></i></a>
+            </div>
+            <div id="dashActiveSignalsCount" class="mono font-black pnl-val-positive" style="font-size:1.45rem; direction:ltr; text-align:right; margin-bottom:0.25rem;">—</div>
+            <div class="pnl-metric-subtext">
+              <span class="pulse-dot" style="width:6px; height:6px;"></span>
+              <span>موقعیت‌های فعال و در حال رصد</span>
+            </div>
+          </div>
+
+          <div class="pnl-glass-card pnl-glow-amber">
+            <div class="pnl-metric-header">
+              <span class="pnl-metric-label"><i class="bi bi-trophy-fill" style="color:#F59E0B;"></i> نرخ برد الگوریتم</span>
+              <a href="/performance" class="pnl-metric-icon-wrap" style="background:rgba(245,158,11,0.12); color:#F59E0B;" title="مشاهده کارنامه"><i class="bi bi-arrow-up-right"></i></a>
+            </div>
+            <div id="dashWinRateValue" class="mono font-black" style="font-size:1.45rem; color:#F59E0B; direction:ltr; text-align:right; margin-bottom:0.25rem;">—</div>
+            <div id="dashWinRateTradesCount" class="pnl-metric-subtext">
+              <i class="bi bi-bar-chart-fill" style="color:#F59E0B;"></i>
+              <span>در حال فراخوانی از ژورنال...</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Dedicated Sub-Pages Hub Navigation Cards -->
+        <h2 style="font-size:1.25rem; font-weight:900; color:var(--text-heading); margin:0 0 1.25rem;">صفحات اختصاصی و میز کار</h2>
+        <div class="dash-hub-grid">
+          <!-- Card: Signals -->
+          <div class="dash-hub-card">
+            <div>
+              <div style="display:flex; align-items:center; gap:0.75rem; margin-bottom:0.75rem;">
+                <div style="width:44px; height:44px; border-radius:14px; background:rgba(16,185,129,0.12); display:flex; align-items:center; justify-content:center; color:#10B981; font-size:1.35rem;">
+                  <i class="bi bi-broadcast"></i>
+                </div>
+                <div>
+                  <h3 style="font-size:1.05rem; font-weight:900; margin:0; color:var(--text-heading);">سیگنال‌های معاملاتی زنده</h3>
+                  <span style="font-size:0.75rem; color:var(--text-muted);">استریم لحظه‌ای پوزیشن‌ها</span>
+                </div>
+              </div>
+              <p style="font-size:0.85rem; color:var(--text-muted); line-height:1.7; margin-bottom:1.5rem;">
+                مشاهده استریم زنده موقعیت‌های معاملاتی باز، نماد، جهت خرید یا فروش، قیمت ورود، حد سود و حد ضرر در صفحه اختصاصی سیگنال‌ها.
+              </p>
+            </div>
+            <a href="/signals" class="btn btn-emerald" style="width:100%; justify-content:center; font-weight:800;">
+              <i class="bi bi-arrow-left-circle-fill"></i> ورود به صفحه سیگنال‌ها
+            </a>
+          </div>
+
+          <!-- Card: Performance -->
+          <div class="dash-hub-card">
+            <div>
+              <div style="display:flex; align-items:center; gap:0.75rem; margin-bottom:0.75rem;">
+                <div style="width:44px; height:44px; border-radius:14px; background:rgba(245,158,11,0.12); display:flex; align-items:center; justify-content:center; color:#F59E0B; font-size:1.35rem;">
+                  <i class="bi bi-trophy-fill"></i>
+                </div>
+                <div>
+                  <h3 style="font-size:1.05rem; font-weight:900; margin:0; color:var(--text-heading);">کارنامه و عملکرد شفاف</h3>
+                  <span style="font-size:0.75rem; color:var(--text-muted);">تحلیل سود و زیان گذشته</span>
+                </div>
+              </div>
+              <p style="font-size:0.85rem; color:var(--text-muted); line-height:1.7; margin-bottom:1.5rem;">
+                بررسی نمودارهای بازدهی، کارنامه معاملات بسته شده، نرخ برد واقعی و گزارش کامل استراتژی در صفحه اختصاصی کارنامه.
+              </p>
+            </div>
+            <a href="/performance" class="btn btn-outline" style="width:100%; justify-content:center; font-weight:800;">
+              <i class="bi bi-arrow-left-circle-fill"></i> ورود به صفحه کارنامه
+            </a>
+          </div>
+
+          <!-- Card: Settings -->
+          <div class="dash-hub-card">
+            <div>
+              <div style="display:flex; align-items:center; gap:0.75rem; margin-bottom:0.75rem;">
+                <div style="width:44px; height:44px; border-radius:14px; background:rgba(99,102,241,0.12); display:flex; align-items:center; justify-content:center; color:var(--brand-indigo); font-size:1.35rem;">
+                  <i class="bi bi-gear-fill"></i>
+                </div>
+                <div>
+                  <h3 style="font-size:1.05rem; font-weight:900; margin:0; color:var(--text-heading);">تنظیمات ربات و صرافی‌ها</h3>
+                  <span style="font-size:0.75rem; color:var(--text-muted);">مدیریت کلیدها و اعلان‌ها</span>
+                </div>
+              </div>
+              <p style="font-size:0.85rem; color:var(--text-muted); line-height:1.7; margin-bottom:1.5rem;">
+                اتصال کلیدهای امنیتی صرافی، روشن یا خاموش کردن دریافت سیگنال در تلگرام، نوتیفیکیشن‌ها و اسلایدر حجم سرمایه در صفحه اختصاصی تنظیمات.
+              </p>
+            </div>
+            <a href="/settings" class="btn btn-primary" style="width:100%; justify-content:center; font-weight:800;">
+              <i class="bi bi-arrow-left-circle-fill"></i> ورود به صفحه تنظیمات
+            </a>
+          </div>
+
+          <!-- Card: Profile -->
+          <div class="dash-hub-card">
+            <div>
+              <div style="display:flex; align-items:center; gap:0.75rem; margin-bottom:0.75rem;">
+                <div style="width:44px; height:44px; border-radius:14px; background:rgba(14,165,233,0.12); display:flex; align-items:center; justify-content:center; color:#0EA5E9; font-size:1.35rem;">
+                  <i class="bi bi-person-vcard-fill"></i>
+                </div>
+                <div>
+                  <h3 style="font-size:1.05rem; font-weight:900; margin:0; color:var(--text-heading);">پروفایل و اطلاعات حساب</h3>
+                  <span style="font-size:0.75rem; color:var(--text-muted);">هویت و امنیت حساب</span>
+                </div>
+              </div>
+              <p style="font-size:0.85rem; color:var(--text-muted); line-height:1.7; margin-bottom:1.5rem;">
+                مشاهده و ویرایش نام، تغییر رمز عبور، آواتار و مشخصات احراز هویت در صفحه اختصاصی پروفایل کاربری.
+              </p>
+            </div>
+            <a href="/profile" class="btn btn-outline" style="width:100%; justify-content:center; font-weight:800;">
+              <i class="bi bi-arrow-left-circle-fill"></i> ورود به صفحه پروفایل
+            </a>
+          </div>
+        </div>
+
+        <!-- Jev System-1 Copilot & Risk Shield (Web, PWA & APK) -->
+        <div id="dashJevCopilotPanel"></div>
+      </div>
+    </div>
+  </main>
+
+  <script src="/static/js/template.js?v=20261109_rev6"></script>
+  <script src="/static/js/app.js?v=20261114_rev9"></script>
+  <script src="/static/js/jev_copilot.js?v=20261110_jev1"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', async function() {
+      const token = localStorage.getItem('ibots_token');
+      if (!token) {
+        const lockEl = document.getElementById('dashboardLockScreen');
+        if (lockEl) lockEl.style.display = 'block';
+        const emailEl = document.getElementById('dashUserEmailText');
+        if (emailEl) emailEl.textContent = 'مهمان — نیاز به ورود';
+        return;
+      }
+      try {
+        // Fetch User Info
+        const uRes = await fetch('/api/v1/auth/me', { headers: { 'Authorization': 'Bearer ' + token } });
+        if (uRes.ok) {
+          const uData = await uRes.json();
+          const u = uData.user || uData;
+          const emailEl = document.getElementById('dashUserEmailText');
+          if (emailEl) emailEl.textContent = (u.email || u.full_name || 'کاربر گرامی');
+        }
+
+        // Fetch Current Subscription
+        const sRes = await fetch('/api/v1/subscriptions/current', { headers: { 'Authorization': 'Bearer ' + token } });
+        const sData = sRes.ok ? await sRes.json() : null;
+        const hasSub = sData && sData.has_active_subscription && sData.subscription && sData.subscription.payment_status === 'active';
+
+        const lockEl = document.getElementById('dashboardLockScreen');
+        const unlockedEl = document.getElementById('dashboardUnlockedContent');
+
+        if (!hasSub) {
+          if (lockEl) lockEl.style.display = 'block';
+          if (unlockedEl) unlockedEl.style.display = 'none';
+          const emBtn = document.getElementById('dashEmergencyStopBtn');
+          if (emBtn) emBtn.style.display = 'none';
+        } else {
+          // Check Bot Addon & Active Bot State (Context-Aware Emergency Stop - Rule 11.1)
+          const hasBotAddon = !!(sData.subscription.has_bot_addon || sData.subscription.is_bot_active);
+          try {
+            const setRes = await fetch('/api/v1/trading/settings', { headers: { 'Authorization': 'Bearer ' + token } });
+            if (setRes.ok) {
+              const setData = await setRes.json();
+              const isBotRunning = setData && setData.settings && setData.settings.bot_enabled;
+              const emBtn = document.getElementById('dashEmergencyStopBtn');
+              if (emBtn) {
+                // Rule 11.1: Show Emergency Stop ONLY if Authenticated + Active Sub + Bot Addon Purchased + Bot REALLY Running
+                emBtn.style.display = (hasSub && hasBotAddon && isBotRunning) ? 'inline-flex' : 'none';
+              }
+            }
+          } catch(e) {}
+          if (lockEl) lockEl.style.display = 'none';
+          if (unlockedEl) unlockedEl.style.display = 'block';
+          if (window.IboJevCopilot) {
+            window.IboJevCopilot.renderHealthBar('dashJevHealthBar');
+            window.IboJevCopilot.mountAuditAndRiskPanel('dashJevCopilotPanel');
+          }
+
+          // Set subscription info
+          const planEl = document.getElementById('dashSubPlanName');
+          if (planEl) planEl.textContent = sData.subscription.plan_title || 'اشتراک فعال';
+          const expEl = document.getElementById('dashSubExpiryCountdown');
+          if (expEl) {
+            if (sData.subscription.countdown && sData.subscription.countdown.formatted) {
+              expEl.textContent = 'باقی‌مانده: ' + sData.subscription.countdown.formatted;
+            } else {
+              expEl.textContent = 'فعال';
+            }
+          }
+
+          // Fetch Balance for connected exchange
+          try {
+            let targetExchange = null;
+            let targetLabel = 'Primary';
+            try {
+              const cRes = await fetch('/api/v1/vault/credentials', {
+                headers: { 'Authorization': 'Bearer ' + token }
+              });
+              if (cRes.ok) {
+                const cData = await cRes.json();
+                const credsList = cData.data || cData.credentials || [];
+                if (Array.isArray(credsList) && credsList.length > 0) {
+                  targetExchange = credsList[0].exchange_id;
+                  targetLabel = credsList[0].label || 'Primary';
+                }
+              }
+            } catch(ce) {}
+
+            if (targetExchange) {
+              const bRes = await fetch('/api/v1/vault/balance', {
+                method: 'POST',
+                headers: { 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json' },
+                body: JSON.stringify({ exchange_id: targetExchange, label: targetLabel })
+              });
+              if (bRes.ok) {
+                const bData = await bRes.json();
+                if (bData.success && bData.data && bData.data.total_usdt !== undefined) {
+                  const balEl = document.getElementById('dashTotalBalance');
+                  if (balEl) balEl.textContent = Number(bData.data.total_usdt).toFixed(2) + ' USDT';
+                }
+              }
+            } else {
+              const balEl = document.getElementById('dashTotalBalance');
+              if (balEl) balEl.textContent = '— (صرافی متصل نیست)';
+            }
+          } catch(e) {}
+
+          // Fetch Active Signals Count
+          try {
+            const sigRes = await fetch('/api/v1/signals/live?limit=100', { headers: { 'Authorization': 'Bearer ' + token } });
+            if (sigRes.ok) {
+              const sigData = await sigRes.json();
+              const countEl = document.getElementById('dashActiveSignalsCount');
+              if (countEl) {
+                const openCount = (sigData.total_open_signals != null)
+                  ? Number(sigData.total_open_signals)
+                  : (Array.isArray(sigData.signals) ? sigData.signals.length : 0);
+                countEl.textContent = openCount.toLocaleString('en-US');
+              }
+            }
+          } catch(e) {}
+
+          // Fetch Real Algorithm Performance Metrics (Source of Truth)
+          try {
+            const pRes = await fetch('/api/v1/signals/performance?timeframe=all');
+            if (pRes.ok) {
+              const pData = await pRes.json();
+              const wrEl = document.getElementById('dashWinRateValue');
+              const trEl = document.getElementById('dashWinRateTradesCount');
+              if (pData && pData.metrics) {
+                const wr = pData.metrics.win_rate_pct ?? pData.metrics.win_rate;
+                const total = Number(pData.metrics.total_trades || 0);
+                if (wrEl) wrEl.textContent = (wr !== undefined && wr !== null) ? Number(wr).toFixed(1) + '%' : '—';
+                if (trEl) trEl.textContent = 'بر مبنای ' + total.toLocaleString('en-US') + ' معامله واقعی';
+              }
+            }
+          } catch(e) {}
+        }
+      } catch (err) {
+        console.error('Dashboard init error:', err);
+      }
+    });
+  </script>
+</body>
+</html>
+

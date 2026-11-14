@@ -28,6 +28,9 @@
       if (window.IboApp && typeof window.IboApp.getMarket === 'function' && window.IboApp.getMarket() === 'myket') {
         document.documentElement.classList.add('ibots-myket');
       }
+      if (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) {
+        document.documentElement.classList.add('ibots-pwa-standalone');
+      }
     } catch (e) {}
   }
   syncApkAndMarketFlags();
@@ -35,6 +38,18 @@
     document.addEventListener('DOMContentLoaded', syncApkAndMarketFlags);
   }
   window.addEventListener('load', syncApkAndMarketFlags);
+
+  // Native Android APK & PWA tactile haptic feedback
+  function triggerHaptic(kind) {
+    try {
+      if (window.IboApp && typeof window.IboApp.triggerHaptic === 'function') {
+        window.IboApp.triggerHaptic(kind || 'tap');
+      } else if (typeof navigator !== 'undefined' && navigator.vibrate) {
+        navigator.vibrate(kind === 'warning' ? [35, 50, 35] : 14);
+      }
+    } catch (e) {}
+  }
+  window.iboHaptic = triggerHaptic;
 
   function path() {
     let p = (location.pathname || '/').replace(/\.html$/, '');
@@ -99,41 +114,114 @@
       return '<a href="' + href + '" class="nav-link' + act + '"><i class="bi ' + icon + '" aria-hidden="true"></i><span>' + label + '</span></a>';
     }
 
-    const h = el(
-      '<header class="site-header tpl-header">' +
-        '<div class="container header-container">' +
-          '<a href="/" class="brand-wrapper">' +
-            '<img src="/static/assets/ibots_logo_transparent.png" alt="IBO-TS Logo" class="brand-logo-img">' +
-            '<div class="brand-text-block">' +
-              '<span class="brand-name">IBO-TS</span>' +
-              '<span class="brand-sub">QUANTITATIVE TRADING PLATFORM</span>' +
+    let h = document.getElementById('siteHeader') || document.querySelector('.site-header.tpl-header');
+    const isPreRendered = Boolean(h);
+
+    if (!isPreRendered) {
+      h = el(
+        '<header class="site-header tpl-header" id="siteHeader">' +
+          '<div class="container header-container">' +
+            '<a href="/" class="brand-wrapper">' +
+              '<img src="/static/assets/ibots_logo_transparent.png" alt="IBO-TS Logo" class="brand-logo-img" width="38" height="38">' +
+              '<div class="brand-text-block">' +
+                '<span class="brand-name">IBO-TS</span>' +
+                '<span class="brand-sub">QUANTITATIVE TRADING PLATFORM</span>' +
+              '</div>' +
+            '</a>' +
+            '<nav class="main-nav tpl-main-nav" aria-label="ناوبری دسکتاپ">' +
+              navItem('/', 'bi-house-door-fill', 'خانه') +
+              navItem('/performance', 'bi-trophy-fill', 'کارنامه و عملکرد') +
+              (isApkMode() ? '' : navItem('/signals', 'bi-broadcast-pin', 'سیگنال‌ها')) +
+              navItem('/pricing', 'bi-gem', 'پلن‌های اشتراک') +
+              navItem('/features', 'bi-grid-1x2-fill', 'امکانات') +
+              navItem('/faq', 'bi-patch-question-fill', 'سوالات متداول') +
+              navItem('/support', 'bi-headset', 'پشتیبانی') +
+            '</nav>' +
+            '<div class="header-actions">' +
+              '<a href="/profile" class="tpl-profile-chip" aria-label="پروفایل کاربری" title="پروفایل کاربری" style="display:none;">' +
+                '<img alt="آواتار" width="38" height="38">' +
+                '<span class="tpl-chip-initials">IB</span>' +
+              '</a>' +
+              '<a href="/#login" class="tpl-header-login-btn" aria-label="ورود به حساب" title="ورود / ثبت‌نام" style="display:none;">' +
+                '<i class="bi bi-person-fill-lock" aria-hidden="true"></i>' +
+                '<span class="tpl-login-text">ورود</span>' +
+              '</a>' +
+              '<button type="button" class="tpl-theme-toggle" aria-label="تغییر تم" aria-pressed="false" title="تغییر تم (روشن/تیره)">' +
+                '<i class="bi bi-sun-fill" aria-hidden="true"></i>' +
+              '</button>' +
+              '<button type="button" class="tpl-burger" aria-label="منوی دسته‌بندی سامانه" aria-expanded="false" aria-controls="tplMenuSheet" title="منوی دسته‌بندی">' +
+                '<span class="tpl-burger-glyph" aria-hidden="true"><i></i><i></i><i></i><i></i></span>' +
+              '</button>' +
             '</div>' +
-          '</a>' +
-          '<nav class="main-nav tpl-main-nav" aria-label="ناوبری دسکتاپ">' +
-            navItem('/', 'bi-house-door-fill', 'خانه') +
-            navItem('/performance', 'bi-trophy-fill', 'کارنامه و عملکرد') +
-            (isApkMode() ? '' : navItem('/signals', 'bi-broadcast-pin', 'سیگنال‌ها')) +
-            navItem('/pricing', 'bi-gem', 'پلن‌های اشتراک') +
-            navItem('/features', 'bi-grid-1x2-fill', 'امکانات') +
-            navItem('/faq', 'bi-patch-question-fill', 'سوالات متداول') +
-            navItem('/support', 'bi-headset', 'پشتیبانی') +
-          '</nav>' +
-          '<div class="header-actions">' +
-            '<button type="button" class="tpl-theme-toggle" aria-label="تغییر تم" aria-pressed="false" title="تغییر تم (روشن/تیره)">' +
-              '<i class="bi bi-sun-fill" aria-hidden="true"></i>' +
-            '</button>' +
-            '<button type="button" class="tpl-burger" aria-label="منوی دسته‌بندی سامانه" aria-expanded="false" aria-controls="tplMenuSheet" title="منوی دسته‌بندی">' +
-              '<span class="tpl-burger-glyph" aria-hidden="true"><i></i><i></i><i></i><i></i></span>' +
-            '</button>' +
           '</div>' +
-        '</div>' +
-      '</header>');
-    document.body.insertBefore(h, document.body.firstChild);
+        '</header>');
+      document.body.insertBefore(h, document.body.firstChild);
+    } else {
+      // Synchronize active states in existing nav links
+      const navLinks = h.querySelectorAll('.tpl-main-nav .nav-link');
+      navLinks.forEach(function (link) {
+        const href = link.getAttribute('href');
+        if (href && href.indexOf('#') === -1 && isActive(href)) {
+          link.classList.add('tpl-active');
+        } else {
+          link.classList.remove('tpl-active');
+        }
+      });
+      // In APK mode, remove signals link for store compliance
+      if (isApkMode()) {
+        const sigLink = h.querySelector('.tpl-main-nav a[href*="signals"]');
+        if (sigLink) sigLink.remove();
+      }
+    }
+
+    // Ensure header actions have profile chip and login button
+    const headerActions = h.querySelector('.header-actions');
+    if (headerActions) {
+      let profileChip = h.querySelector('.tpl-profile-chip');
+      let loginBtn = h.querySelector('.tpl-header-login-btn');
+      if (!profileChip) {
+        profileChip = el(
+          '<a href="/profile" class="tpl-profile-chip" aria-label="پروفایل کاربری" title="پروفایل کاربری" style="display:none;">' +
+            '<img alt="آواتار" width="38" height="38">' +
+            '<span class="tpl-chip-initials">IB</span>' +
+          '</a>');
+        headerActions.insertBefore(profileChip, headerActions.firstChild);
+      }
+      if (!loginBtn) {
+        loginBtn = el(
+          '<a href="/#login" class="tpl-header-login-btn" aria-label="ورود به حساب" title="ورود / ثبت‌نام" style="display:none;">' +
+            '<i class="bi bi-person-fill-lock" aria-hidden="true"></i>' +
+            '<span class="tpl-login-text">ورود</span>' +
+          '</a>');
+        headerActions.insertBefore(loginBtn, headerActions.firstChild);
+      }
+
+      const token = getToken();
+      if (token) {
+        profileChip.style.display = 'inline-flex';
+        loginBtn.style.display = 'none';
+        loadProfileChip();
+      } else {
+        profileChip.style.display = 'none';
+        loginBtn.style.display = 'inline-flex';
+        loginBtn.onclick = function (ev) {
+          triggerHaptic('tap');
+          const am = document.getElementById('authModal');
+          if (am) {
+            ev.preventDefault();
+            am.classList.add('active');
+            am.style.display = 'flex';
+          }
+        };
+      }
+    }
 
     // Burger button opens/closes menu sheet
     const burger = h.querySelector('.tpl-burger');
-    if (burger) {
+    if (burger && !burger._tplBound) {
+      burger._tplBound = true;
       burger.addEventListener('click', function () {
+        triggerHaptic('tap');
         const open = document.body.classList.toggle('tpl-menu-open');
         burger.setAttribute('aria-expanded', open ? 'true' : 'false');
       });
@@ -153,7 +241,8 @@
 
     // Theme Toggle (Dark/Light Mode)
     const themeToggle = h.querySelector('.tpl-theme-toggle');
-    if (themeToggle) {
+    if (themeToggle && !themeToggle._tplBound) {
+      themeToggle._tplBound = true;
       // Initialize theme from localStorage or system preference
       function getTheme() {
         const saved = localStorage.getItem('ibo-theme');
@@ -182,6 +271,7 @@
       themeToggle.addEventListener('click', function (ev) {
         ev.preventDefault();
         ev.stopPropagation();
+        triggerHaptic('tap');
         const current = document.documentElement.getAttribute('data-theme') || 'light';
         const newTheme = current === 'dark' ? 'light' : 'dark';
         applyTheme(newTheme);
@@ -257,7 +347,7 @@
         '</div>';
 
     const sheet = el(
-      '<div class="tpl-menu-sheet" id="tplMenuSheet" role="dialog" aria-label="فهرست اصلی">' +
+      '<div class="tpl-menu-sheet" id="tplMenuSheet" role="dialog" aria-modal="true" aria-label="فهرست اصلی سامانه">' +
         '<div class="tpl-menu-head"><img src="/static/assets/ibots_logo_transparent.png" alt="IBO-TS">' +
           '<div><span class="brand-name">IBO-TS</span><span class="brand-sub">QUANTITATIVE TRADING PLATFORM</span></div>' +
           '<button type="button" class="tpl-menu-close" aria-label="بستن منو"><i class="bi bi-x-lg" aria-hidden="true"></i></button>' +
@@ -291,6 +381,7 @@
       '</div>');
     sheet.addEventListener('click', function (ev) {
       if (ev.target.closest('.tpl-menu-close') || ev.target.closest('a')) {
+        triggerHaptic('tap');
         document.body.classList.remove('tpl-menu-open');
         const b = document.querySelector('.tpl-burger');
         if (b) b.setAttribute('aria-expanded', 'false');
@@ -302,119 +393,132 @@
 
   /* ─────────────── footer ─────────────── */
   function buildFooter() {
-    const f = el(
-      '<footer class="site-footer tpl-footer">' +
-        '<div class="container">' +
-          '<div class="footer-top-grid">' +
-            '<div>' +
-              '<div class="brand-wrapper" style="margin-bottom:0.75rem; display:inline-flex; align-items:center; gap:0.5rem;">' +
-                '<img src="/static/assets/ibots_logo_transparent.png" alt="IBO-TS" class="brand-logo-img" style="height:28px; max-height:28px; width:auto;">' +
-                '<span class="brand-name" style="font-size:1.15rem; font-weight:900;">IBO-TS</span>' +
-              '</div>' +
-              '<p class="footer-brand-slogan">سامانه پردازش ابری و الگوریتمی سیگنال‌های معاملاتی بازارهای مالی متصل به 18 صرافی رسمی؛ تصمیم‌گیری بی‌درنگ مبتنی بر داده و انضباط کامل در مدیریت ریسک.</p>' +
-            '</div>' +
-            '<div>' +
-              '<h2 class="footer-col-title">دسترسی سریع</h2>' +
-              '<ul class="footer-links-list">' +
-                '<li><a href="/features">امکانات سامانه</a></li>' +
-                '<li><a href="/performance">کارنامه عملکرد</a></li>' +
-                '<li><a href="/pricing">پلن‌های اشتراک</a></li>' +
-                '<li><a href="/download" class="tpl-apkhide">دانلود اپلیکیشن اندروید</a></li>' +
-              '</ul>' +
-            '</div>' +
-            '<div>' +
-              '<h2 class="footer-col-title">قوانین و امنیت</h2>' +
-              '<ul class="footer-links-list">' +
-                '<li><a href="/privacy">حریم خصوصی داده‌ها</a></li>' +
-                '<li><a href="/terms">شرایط استفاده و قوانین</a></li>' +
-                '<li><a href="/about">درباره ما</a></li>' +
-                '<li><a href="/faq">پرسش‌های متداول</a></li>' +
-                '<li><a href="/support">ارتباط با پشتیبانی</a></li>' +
-              '</ul>' +
-            '</div>' +
-            '<div class="footer-risk-col">' +
-              '<div class="footer-risk-card">' +
-                '<div class="footer-risk-header">' +
-                  '<i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i>' +
-                  '<span>بیانیه ریسک و مسئولیت سرمایه‌گذاری</span>' +
+    let f = document.getElementById('siteFooter') || document.querySelector('.site-footer.tpl-footer');
+    if (!f) {
+      f = el(
+        '<footer class="site-footer tpl-footer" id="siteFooter">' +
+          '<div class="container">' +
+            '<div class="footer-top-grid">' +
+              '<div>' +
+                '<div class="brand-wrapper" style="margin-bottom:0.75rem; display:inline-flex; align-items:center; gap:0.5rem;">' +
+                  '<img src="/static/assets/ibots_logo_transparent.png" alt="IBO-TS" class="brand-logo-img" width="28" height="28" style="height:28px; max-height:28px; width:auto;">' +
+                  '<span class="brand-name" style="font-size:1.15rem; font-weight:900;">IBO-TS</span>' +
                 '</div>' +
-                '<p class="footer-risk-desc">معاملات در بازارهای مالی و دارایی‌های دیجیتال دارای ریسک ذاتی نوسانات قیمتی است. هیچ عملکرد گذشته‌ای تضمین‌کننده قطعی آینده نیست. کاربران باید مدیریت سرمایه مسئولانه را در اولویت قرار دهند.</p>' +
+                '<p class="footer-brand-slogan">سامانه پردازش ابری و الگوریتمی سیگنال‌های معاملاتی بازارهای مالی متصل به 18 صرافی رسمی؛ تصمیم‌گیری بی‌درنگ مبتنی بر داده و انضباط کامل در مدیریت ریسک.</p>' +
+              '</div>' +
+              '<div>' +
+                '<h2 class="footer-col-title">دسترسی سریع</h2>' +
+                '<ul class="footer-links-list">' +
+                  '<li><a href="/features">امکانات سامانه</a></li>' +
+                  '<li><a href="/performance">کارنامه عملکرد</a></li>' +
+                  '<li><a href="/pricing">پلن‌های اشتراک</a></li>' +
+                  '<li><a href="/download" class="tpl-apkhide">دانلود اپلیکیشن اندروید</a></li>' +
+                '</ul>' +
+              '</div>' +
+              '<div>' +
+                '<h2 class="footer-col-title">قوانین و امنیت</h2>' +
+                '<ul class="footer-links-list">' +
+                  '<li><a href="/privacy">حریم خصوصی داده‌ها</a></li>' +
+                  '<li><a href="/terms">شرایط استفاده و قوانین</a></li>' +
+                  '<li><a href="/about">درباره ما</a></li>' +
+                  '<li><a href="/faq">پرسش‌های متداول</a></li>' +
+                  '<li><a href="/support">ارتباط با پشتیبانی</a></li>' +
+                '</ul>' +
+              '</div>' +
+              '<div class="footer-risk-col">' +
+                '<div class="footer-risk-card">' +
+                  '<div class="footer-risk-header">' +
+                    '<i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i>' +
+                    '<span>بیانیه ریسک و مسئولیت سرمایه‌گذاری</span>' +
+                  '</div>' +
+                  '<p class="footer-risk-desc">معاملات در بازارهای مالی و دارایی‌های دیجیتال دارای ریسک ذاتی نوسانات قیمتی است. هیچ عملکرد گذشته‌ای تضمین‌کننده قطعی آینده نیست. کاربران باید مدیریت سرمایه مسئولانه را در اولویت قرار دهند.</p>' +
+                '</div>' +
+              '</div>' +
+            '</div>' +
+            '<div class="footer-bottom-bar">' +
+              '<span class="footer-copy">© 2026 IBO-TS Financial Technologies. کلیه حقوق محفوظ است.</span>' +
+              '<div class="footer-bottom-meta">' +
+                '<a href="https://t.me/IBOTradingSignalsBot" target="_blank" rel="noopener" class="footer-tg-pill-btn" aria-label="ورود به ربات رسمی تلگرام IBO-TS" title="ورود مستقیم به ربات رسمی تلگرام">' +
+                  '<i class="bi bi-telegram" aria-hidden="true"></i>' +
+                  '<span>ربات پشتیبانی تلگرام</span>' +
+                '</a>' +
+                '<span class="footer-meta-sep">|</span>' +
+                '<span class="footer-domain-text">دامنه رسمی: <a href="https://ibo-ts.com" class="footer-bottom-link" target="_blank" rel="noopener">ibo-ts.com</a></span>' +
+                '<span class="footer-meta-sep">|</span>' +
+                '<a href="/llms.txt" class="footer-bottom-link" target="_blank">llms.txt</a>' +
               '</div>' +
             '</div>' +
           '</div>' +
-          '<div class="footer-bottom-bar">' +
-            '<span class="footer-copy">© 2026 IBO-TS Financial Technologies. کلیه حقوق محفوظ است.</span>' +
-            '<div class="footer-bottom-meta">' +
-              '<a href="https://t.me/IBOTradingSignalsBot" target="_blank" rel="noopener" class="footer-tg-pill-btn" aria-label="ورود به ربات رسمی تلگرام IBO-TS" title="ورود مستقیم به ربات رسمی تلگرام">' +
-                '<i class="bi bi-telegram" aria-hidden="true"></i>' +
-                '<span>ربات پشتیبانی تلگرام</span>' +
-              '</a>' +
-              '<span class="footer-meta-sep">|</span>' +
-              '<span class="footer-domain-text">دامنه رسمی: <a href="https://ibo-ts.com" class="footer-bottom-link" target="_blank" rel="noopener">ibo-ts.com</a></span>' +
-              '<span class="footer-meta-sep">|</span>' +
-              '<a href="/llms.txt" class="footer-bottom-link" target="_blank">llms.txt</a>' +
-            '</div>' +
-          '</div>' +
-        '</div>' +
-      '</footer>');
-    document.body.appendChild(f);
+        '</footer>');
+      document.body.appendChild(f);
+    }
   }
 
   /* ─────────────── floating bottom dock (RGB glass) ─────────────── */
   function buildDock() {
-    const p = path();
-    const wrap = el('<div class="tpl-dock-fixed"></div>');
-    const dock = el('<nav class="tpl-dock" aria-label="ناوبری اصلی"></nav>');
+    let wrap = document.getElementById('siteDock') || document.querySelector('.tpl-dock-fixed');
+    let dock;
+    const isPreRendered = Boolean(wrap);
 
-    const apk = document.documentElement.classList.contains('ibots-apk');
-    const item = function (n) {
-      const a = document.createElement('a');
-      if (!n) return a;
-      const key = n.key || 'item';
-      a.href = n.href || '#';
-      a.className = 'tpl-dock-item tpl-dock-item-' + key;
-      a.innerHTML = '<i class="bi ' + n.icon + ' tpl-dock-icon tpl-icon-' + key + '" aria-hidden="true"></i><b>' + n.label + '</b>';
-      if (n.aria) a.setAttribute('aria-label', n.aria);
-      return a;
-    };
-
-    // 5 prominent, unified navigation anchors: کارنامه, داشبورد, خانه, اشتراک, اپلیکیشن
-    const slotPerf = { href: '/performance', icon: 'bi-trophy-fill', label: 'کارنامه', aria: 'کارنامه و عملکرد', key: 'perf' };
-    const slotDash = { href: '/dashboard', icon: 'bi-speedometer2', label: 'داشبورد', aria: 'داشبورد معاملاتی', key: 'dash' };
-    const slotHome = { href: '/', icon: 'bi-house-door-fill', label: 'خانه', aria: 'صفحه اصلی خانه', key: 'home' };
-
-    if (apk) {
-      dock.appendChild(item(slotPerf));
-      dock.appendChild(item(slotDash));
-      dock.appendChild(item(slotHome));
-      dock.appendChild(item({ href: '/pricing', icon: 'bi-gem', label: 'اشتراک', aria: 'تعرفه و اشتراک', key: 'pricing' }));
-      const token = getToken();
-      if (token) {
-        const logoutLink = document.createElement('a');
-        logoutLink.href = '#';
-        logoutLink.className = 'tpl-dock-item';
-        logoutLink.setAttribute('aria-label', 'خروج از حساب');
-        logoutLink.innerHTML = '<i class="bi bi-box-arrow-right tpl-dock-icon tpl-icon-logout" aria-hidden="true"></i><b>خروج</b>';
-        logoutLink.onclick = function (ev) { ev.preventDefault(); if (window.handleLogout) handleLogout(); };
-        dock.appendChild(logoutLink);
-      } else {
-        const spacer = document.createElement('a');
-        spacer.className = 'tpl-dock-item';
-        spacer.setAttribute('aria-hidden', 'true');
-        spacer.style.visibility = 'hidden';
-        spacer.style.pointerEvents = 'none';
-        dock.appendChild(spacer);
-      }
+    if (isPreRendered) {
+      dock = wrap.querySelector('.tpl-dock');
     } else {
-      dock.appendChild(item(slotPerf));
-      dock.appendChild(item(slotDash));
-      dock.appendChild(item(slotHome));
-      dock.appendChild(item({ href: '/pricing', icon: 'bi-gem', label: 'اشتراک', aria: 'تعرفه و اشتراک', key: 'pricing' }));
-      dock.appendChild(item({ href: '/download', icon: 'bi-phone', label: 'اپلیکیشن', aria: 'دانلود اپلیکیشن', key: 'app' }));
-    }
+      wrap = el('<div class="tpl-dock-fixed" id="siteDock"></div>');
+      dock = el('<nav class="tpl-dock" aria-label="ناوبری اصلی"></nav>');
 
-    wrap.appendChild(dock);
-    document.body.appendChild(wrap);
+      const apk = document.documentElement.classList.contains('ibots-apk');
+      const item = function (n) {
+        const a = document.createElement('a');
+        if (!n) return a;
+        const key = n.key || 'item';
+        a.href = n.href || '#';
+        a.className = 'tpl-dock-item tpl-dock-item-' + key;
+        a.innerHTML = '<i class="bi ' + n.icon + ' tpl-dock-icon tpl-icon-' + key + '" aria-hidden="true"></i><b>' + n.label + '</b>';
+        if (n.aria) a.setAttribute('aria-label', n.aria);
+        a.addEventListener('click', function () {
+          triggerHaptic('tap');
+        });
+        return a;
+      };
+
+      // 5 prominent, unified navigation anchors: کارنامه, داشبورد, خانه, اشتراک, اپلیکیشن
+      const slotPerf = { href: '/performance', icon: 'bi-trophy-fill', label: 'کارنامه', aria: 'کارنامه و عملکرد', key: 'perf' };
+      const slotDash = { href: '/dashboard', icon: 'bi-speedometer2', label: 'داشبورد', aria: 'داشبورد معاملاتی', key: 'dash' };
+      const slotHome = { href: '/', icon: 'bi-house-door-fill', label: 'خانه', aria: 'صفحه اصلی خانه', key: 'home' };
+
+      if (apk) {
+        dock.appendChild(item(slotPerf));
+        dock.appendChild(item(slotDash));
+        dock.appendChild(item(slotHome));
+        dock.appendChild(item({ href: '/pricing', icon: 'bi-gem', label: 'اشتراک', aria: 'تعرفه و اشتراک', key: 'pricing' }));
+        const token = getToken();
+        if (token) {
+          const logoutLink = document.createElement('a');
+          logoutLink.href = '#';
+          logoutLink.className = 'tpl-dock-item';
+          logoutLink.setAttribute('aria-label', 'خروج از حساب');
+          logoutLink.innerHTML = '<i class="bi bi-box-arrow-right tpl-dock-icon tpl-icon-logout" aria-hidden="true"></i><b>خروج</b>';
+          logoutLink.onclick = function (ev) { ev.preventDefault(); if (window.handleLogout) handleLogout(); };
+          dock.appendChild(logoutLink);
+        } else {
+          const spacer = document.createElement('a');
+          spacer.className = 'tpl-dock-item';
+          spacer.setAttribute('aria-hidden', 'true');
+          spacer.style.visibility = 'hidden';
+          spacer.style.pointerEvents = 'none';
+          dock.appendChild(spacer);
+        }
+      } else {
+        dock.appendChild(item(slotPerf));
+        dock.appendChild(item(slotDash));
+        dock.appendChild(item(slotHome));
+        dock.appendChild(item({ href: '/pricing', icon: 'bi-gem', label: 'اشتراک', aria: 'تعرفه و اشتراک', key: 'pricing' }));
+        dock.appendChild(item({ href: '/download', icon: 'bi-phone', label: 'اپلیکیشن', aria: 'دانلود اپلیکیشن', key: 'app' }));
+      }
+
+      wrap.appendChild(dock);
+      document.body.appendChild(wrap);
+    }
 
     // Live hash & route active synchronizer - Strict isolated selection
     function syncDockState() {
@@ -458,11 +562,11 @@
 
     const f = document.querySelector('.site-footer');
     if (f) {
-      f.style.marginBottom = 'calc(84px + env(safe-area-inset-bottom, 0px))';
-      f.style.paddingBottom = '0.75rem';
+      f.style.marginBottom = 'calc(88px + env(safe-area-inset-bottom, 0px))';
+      f.style.paddingBottom = 'max(0.75rem, env(safe-area-inset-bottom, 0px))';
       document.body.style.paddingBottom = '0px';
     } else {
-      document.body.style.paddingBottom = 'calc(84px + env(safe-area-inset-bottom, 0px))';
+      document.body.style.paddingBottom = 'calc(88px + env(safe-area-inset-bottom, 0px))';
     }
   }
 
@@ -661,6 +765,9 @@
     const modal = document.createElement('div');
     modal.id = 'tpl-onboarding-modal';
     modal.className = 'modal-overlay active';
+    modal.setAttribute('role', 'dialog');
+    modal.setAttribute('aria-modal', 'true');
+    modal.setAttribute('aria-labelledby', 'tplOnboardingTitle');
     modal.style.cssText = 'position:fixed; inset:0; z-index:10001; background:rgba(15,23,42,0.72); backdrop-filter:blur(10px); display:flex; align-items:center; justify-content:center; padding:1.25rem; animation:fadeIn 0.25s ease;';
 
     modal.innerHTML = `
@@ -671,7 +778,7 @@
           <img src="/static/assets/ibots_logo_transparent.png" alt="IBO-TS" style="width:34px; height:34px; object-fit:contain;">
         </div>
 
-        <h3 style="font-size:1.25rem; font-weight:900; color:var(--text-heading, #0F172A); margin:0 0 0.5rem 0;">راهنمای سریع سامانه IBO-TS</h3>
+        <h3 id="tplOnboardingTitle" style="font-size:1.25rem; font-weight:900; color:var(--text-heading, #0F172A); margin:0 0 0.5rem 0;">راهنمای سریع سامانه IBO-TS</h3>
         <p style="font-size:0.88rem; color:var(--text-muted, #64748B); line-height:1.75; margin:0 0 1.5rem 0;">بستر انحصاری سیگنال‌های کم‌ریسک کریپتو و ربات معامله‌گر خودکار متصل به 18 صرافی معتبر بین‌المللی و ایرانی.</p>
 
         <div style="display:grid; gap:0.75rem; text-align:right; margin-bottom:1.5rem;">
@@ -880,8 +987,75 @@
     window.addEventListener('offline', updateOnlineStatus);
   }
 
+  /* ─────────────── Mobile Ergonomics: Keyboard & Viewport Normalization ─────────────── */
+  function initMobileErgonomics() {
+    // 1. Ensure viewport has cover fit & interactive-widget resizes-content
+    try {
+      let vp = document.querySelector('meta[name="viewport"]');
+      if (!vp) {
+        vp = document.createElement('meta');
+        vp.name = 'viewport';
+        vp.content = 'width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover, interactive-widget=resizes-content';
+        document.head.appendChild(vp);
+      } else {
+        let content = vp.getAttribute('content') || '';
+        let modified = false;
+        if (!content.includes('viewport-fit=cover')) {
+          content += ', viewport-fit=cover';
+          modified = true;
+        }
+        if (!content.includes('interactive-widget=resizes-content')) {
+          content += ', interactive-widget=resizes-content';
+          modified = true;
+        }
+        if (modified) vp.setAttribute('content', content);
+      }
+    } catch (e) {}
+
+    // 2. Virtual keyboard detection via VisualViewport API
+    if (typeof window !== 'undefined' && 'visualViewport' in window && window.visualViewport) {
+      let baselineHeight = window.visualViewport.height;
+      window.visualViewport.addEventListener('resize', function () {
+        const currentH = window.visualViewport.height;
+        // If not actively editing, adjust baseline for orientation changes
+        if (!document.activeElement || !/^(input|textarea|select)$/i.test(document.activeElement.tagName)) {
+          baselineHeight = currentH;
+        }
+        const keyboardShowing = (baselineHeight - currentH) > 130;
+        if (keyboardShowing) {
+          document.body.classList.add('tpl-keyboard-open');
+        } else {
+          document.body.classList.remove('tpl-keyboard-open');
+        }
+      });
+    }
+
+    // 3. Fallback focusin/focusout listener for smooth input scroll & keyboard flag
+    document.addEventListener('focusin', function (ev) {
+      if (ev.target && /^(input|textarea|select)$/i.test(ev.target.tagName)) {
+        document.body.classList.add('tpl-keyboard-open');
+        setTimeout(function () {
+          try {
+            ev.target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          } catch (e) {}
+        }, 280);
+      }
+    });
+
+    document.addEventListener('focusout', function (ev) {
+      if (ev.target && /^(input|textarea|select)$/i.test(ev.target.tagName)) {
+        setTimeout(function () {
+          if (!document.activeElement || !/^(input|textarea|select)$/i.test(document.activeElement.tagName)) {
+            document.body.classList.remove('tpl-keyboard-open');
+          }
+        }, 150);
+      }
+    });
+  }
+
   /* ─────────────── boot ─────────────── */
   function boot() {
+    try { initMobileErgonomics(); } catch (e) { console.error('TPL Mobile Ergonomics error:', e); }
     try { initPageLoader(); } catch (e) { console.error('TPL Loader error:', e); }
     try { if (opts.header) buildHeader(); } catch (e) { console.error('TPL Header error:', e); }
     try { if (opts.footer) buildFooter(); } catch (e) { console.error('TPL Footer error:', e); }

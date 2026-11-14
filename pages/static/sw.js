@@ -3,7 +3,7 @@
    Offline caching, background sync, and trading signal push notifications
    ========================================================================== */
 
-const CACHE_NAME = 'ibots-pwa-v3.3.0';
+const CACHE_NAME = 'ibots-pwa-v3.4.1';
 const STATIC_ASSETS = [
   '/',
   '/manifest.json',
@@ -11,6 +11,7 @@ const STATIC_ASSETS = [
   '/404.html',
   '/500.html',
   '/static/css/fonts.css',
+  '/static/js/jev_copilot.js?v=20261110_jev1',
   '/static/vendor/bootstrap-icons/bootstrap-icons.min.css',
   '/static/vendor/bootstrap-icons/fonts/bootstrap-icons.woff2',
   '/static/assets/fonts/Vazirmatn-Regular.woff2',
@@ -132,7 +133,7 @@ self.addEventListener('push', (event) => {
     body: 'موقعیت ورود تاییدشده جدید در پلتفرم ثبت شد.',
     icon: '/static/assets/icons/icon-192.png',
     badge: '/static/assets/icons/favicon.png',
-    url: '/#signals'
+    url: '/signals'
   };
 
   try {
@@ -152,6 +153,13 @@ self.addEventListener('push', (event) => {
     }
     b = b.replace(/[^A-Z0-9]/g, '').toLowerCase();
     if (b) data.icon = '/static/assets/symbols/' + b + '.png';
+  }
+
+  if (data.ev_pct !== undefined || data.safe_max_leverage !== undefined) {
+    const extras = [];
+    if (data.ev_pct !== undefined) extras.push('EV ' + Number(data.ev_pct).toFixed(2) + '%');
+    if (data.safe_max_leverage !== undefined) extras.push('SafeMax ' + Number(data.safe_max_leverage) + 'x');
+    if (extras.length) data.body = String(data.body || '') + ' (' + extras.join(' | ') + ')';
   }
 
   const options = {
@@ -181,6 +189,9 @@ self.addEventListener('notificationclick', (event) => {
     clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clientList) => {
       for (const client of clientList) {
         if (client.url.includes(self.location.origin) && 'focus' in client) {
+          if ('navigate' in client && targetUrl) {
+            client.navigate(targetUrl);
+          }
           return client.focus();
         }
       }

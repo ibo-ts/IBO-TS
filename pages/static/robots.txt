@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /settings
+Disallow: /settings.html
+
+Sitemap: https://ibo-ts.com/sitemap.xml

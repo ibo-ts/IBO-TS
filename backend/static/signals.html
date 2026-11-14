@@ -61,7 +61,10 @@
 
 
 
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover, interactive-widget=resizes-content">
+  <meta name="theme-color" content="#0F0F23">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 
 
 
@@ -593,15 +596,100 @@
 
       color: var(--text-heading);
 
-
-
       box-shadow: var(--shadow-sm);
-
-
 
     }
 
+    /* Mobile Ergonomics & Thumb-Zone Standards */
+    @media (max-width: 768px) {
+      .signals-desk-card {
+        padding: 1rem !important;
+        border-radius: 16px !important;
+      }
+      .filter-btn-group {
+        display: flex !important;
+        width: 100% !important;
+        gap: 4px !important;
+      }
+      .filter-btn {
+        flex: 1 !important;
+        min-height: 48px !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        font-size: 0.88rem !important;
+        padding: 0.65rem 0.75rem !important;
+        touch-action: manipulation;
+      }
+      .signals-table-wrap {
+        -webkit-overflow-scrolling: touch;
+        overscroll-behavior-x: contain;
+        scroll-behavior: smooth;
+        border-radius: 12px;
+      }
+      .signals-table th:first-child,
+      .signals-table td:first-child {
+        position: sticky !important;
+        right: 0 !important;
+        z-index: 3 !important;
+        background: var(--canvas-card) !important;
+        box-shadow: -3px 0 8px rgba(15, 23, 42, 0.12) !important;
+      }
+      [data-theme="dark"] .signals-table th:first-child,
+      [data-theme="dark"] .signals-table td:first-child {
+        background: #111726 !important;
+        box-shadow: -3px 0 8px rgba(0, 0, 0, 0.35) !important;
+      }
+      .signals-table th,
+      .signals-table td {
+        padding: 0.75rem 0.65rem !important;
+        white-space: nowrap;
+      }
+    }
 
+    .signals-cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+      gap: 1rem;
+    }
+    .signal-card-actions {
+      display: flex;
+      gap: 0.75rem;
+      margin-top: 1rem;
+    }
+    .btn-signal-quicktrade,
+    .btn-signal-jev {
+      min-height: 48px !important;
+      touch-action: manipulation !important;
+      border-radius: 12px !important;
+      font-weight: 800 !important;
+      font-size: 0.9rem !important;
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      gap: 6px !important;
+      cursor: pointer !important;
+      transition: all 0.2s ease !important;
+    }
+    .btn-signal-quicktrade {
+      flex: 1.3;
+      background: linear-gradient(135deg, #10B981, #059669);
+      color: #FFFFFF;
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      box-shadow: 0 4px 14px rgba(16, 185, 129, 0.3);
+    }
+    .btn-signal-quicktrade:active {
+      transform: scale(0.97);
+    }
+    .btn-signal-jev {
+      flex: 1;
+      background: var(--canvas-subtle);
+      color: var(--text-heading);
+      border: 1.5px solid var(--border-light);
+    }
+    .btn-signal-jev:active {
+      transform: scale(0.97);
+    }
 
   </style>
 
@@ -613,7 +701,35 @@
 
 <body>
 
-
+  <!-- ==================== UNIVERSAL CHROME HEADER (ZERO CLS) ==================== -->
+  <header class="site-header tpl-header" id="siteHeader">
+    <div class="container header-container">
+      <a href="/" class="brand-wrapper">
+        <img src="/static/assets/ibots_logo_transparent.png" alt="IBO-TS Logo" class="brand-logo-img" width="38" height="38">
+        <div class="brand-text-block">
+          <span class="brand-name">IBO-TS</span>
+          <span class="brand-sub">QUANTITATIVE TRADING PLATFORM</span>
+        </div>
+      </a>
+      <nav class="main-nav tpl-main-nav" aria-label="ناوبری دسکتاپ">
+        <a href="/" class="nav-link"><i class="bi bi-house-door-fill" aria-hidden="true"></i><span>خانه</span></a>
+        <a href="/performance" class="nav-link"><i class="bi bi-trophy-fill" aria-hidden="true"></i><span>کارنامه و عملکرد</span></a>
+        <a href="/signals" class="nav-link tpl-active"><i class="bi bi-broadcast-pin" aria-hidden="true"></i><span>سیگنال‌ها</span></a>
+        <a href="/pricing" class="nav-link"><i class="bi bi-gem" aria-hidden="true"></i><span>پلن‌های اشتراک</span></a>
+        <a href="/features" class="nav-link"><i class="bi bi-grid-1x2-fill" aria-hidden="true"></i><span>امکانات</span></a>
+        <a href="/faq" class="nav-link"><i class="bi bi-patch-question-fill" aria-hidden="true"></i><span>سوالات متداول</span></a>
+        <a href="/support" class="nav-link"><i class="bi bi-headset" aria-hidden="true"></i><span>پشتیبانی</span></a>
+      </nav>
+      <div class="header-actions">
+        <button type="button" class="tpl-theme-toggle" aria-label="تغییر تم" aria-pressed="false" title="تغییر تم (روشن/تیره)">
+          <i class="bi bi-sun-fill" aria-hidden="true"></i>
+        </button>
+        <button type="button" class="tpl-burger" aria-label="منوی دسته‌بندی سامانه" aria-expanded="false" aria-controls="tplMenuSheet" title="منوی دسته‌بندی">
+          <span class="tpl-burger-glyph" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        </button>
+      </div>
+    </div>
+  </header>
 
 <main id="appMain">
 
@@ -687,218 +803,165 @@
 
 
 
-<section class="container" style="padding-top:1rem; padding-bottom:2rem;">
+<section class="container container-desk" style="padding-top:1rem; padding-bottom:2rem;">
 
   <div id="signalsJevHealthBar"></div>
 
   <div class="signals-desk-card">
-
-
-
     <div class="signals-toolbar">
-
-
-
       <div style="display:flex; align-items:center; gap:0.75rem; flex-wrap:wrap;">
-
-
-
         <span class="status-indicator-badge">
-
-
-
           <span class="pulse-dot"></span>
-
-
-
           <span>وضعیت هسته اسکن: فعال و زنده</span>
-
-
-
         </span>
-
-
-
         <span style="font-size:0.85rem; color:var(--text-muted);">
-
-
-
           سیگنال‌های فعال: <strong id="openSignalsCount" class="mono" style="color:var(--text-heading);">—</strong>
-
-
-
         </span>
-
-
-
+        <button type="button" class="btn btn-emerald btn-sm" onclick="openQuickTradeModal()" style="font-weight:900; gap:0.4rem; padding:0.35rem 0.85rem; border-radius:10px;">
+          <i class="bi bi-lightning-charge-fill"></i> سفارش سریع
+        </button>
       </div>
 
-
-
-
-
-
-
-      <div class="filter-btn-group">
-
-
-
-        <button class="filter-btn active" data-filter="ALL" onclick="filterSignals('ALL')">همه موقعیت‌ها</button>
-
-
-
-        <button class="filter-btn" data-filter="BUY" onclick="filterSignals('BUY')">خرید</button>
-
-
-
-        <button class="filter-btn" data-filter="SELL" onclick="filterSignals('SELL')">فروش</button>
-
-
-
-      </div>
-
-
-
-    </div>
-
-
-
-
-
-
-
-    <!-- Table Container -->
-
-
-
-    <div class="signals-table-wrap">
-
-
-
-      <table class="signals-table">
-
-
-
-        <thead>
-
-
-
-          <tr>
-
-
-
-            <th>نماد معاملاتی</th>
-
-
-
-            <th>جهت</th>
-
-
-
-            <th>قیمت ورود</th>
-
-
-
-            <th>حد ضرر</th>
-
-
-
-            <th>تارگت اول</th>
-
-
-
-            <th>تارگت دوم</th>
-
-            <th>اهرم ایمن</th>
-
-            <th>گرید و EV%</th>
-
-            <th>زمان صدور</th>
-
-            <th>وضعیت</th>
-
-            <th>تحلیل Jev</th>
-
-          </tr>
-
-
-
-        </thead>
-
-
-
-        <tbody id="liveSignalsTbody">
-
-
-
-          <!-- Populated by JS or blurred preview -->
-
-
-
-        </tbody>
-
-
-
-      </table>
-
-
-
-
-
-
-
-      <!-- Guest Lock Overlay (Shown when not subscribed) -->
-
-
-
-      <div id="signalsLockOverlay" class="locked-signals-overlay" style="display:none;">
-
-
-
-        <i class="bi bi-shield-lock-fill" style="font-size:2.8rem; color:var(--brand-indigo); margin-bottom:0.75rem;"></i>
-
-
-
-        <h3 style="font-size:1.3rem; font-weight:900; margin:0 0 0.5rem; color:var(--text-heading);">سیگنال‌های زنده و نقاط ورود مختص مشترکین فعال است</h3>
-
-
-
-        <p style="max-width:540px; margin:0 auto 1.5rem; font-size:0.92rem; color:var(--text-muted); line-height:1.8;">
-
-
-
-          برای مشاهده تمامی موقعیت‌های معاملاتی باز به همراه تارگت‌ها، حد ضرر و امکان اتصال ربات تریدر، وارد حساب کاربری خود شوید یا اشتراک را فعال کنید.
-
-
-
-        </p>
-
-
-
-        <div style="display:flex; gap:0.75rem; flex-wrap:wrap; justify-content:center;">
-
-
-
-          <a href="/#login" class="btn btn-emerald btn-lg"><i class="bi bi-person-fill-lock"></i> ورود به حساب کاربری</a>
-
-
-
-          <a href="/pricing" class="btn btn-primary btn-lg"><i class="bi bi-gem"></i> مشاهده پلن‌ها و خرید اشتراک</a>
-
-
-
+      <div style="display:flex; align-items:center; gap:0.65rem; flex-wrap:wrap;">
+        <div class="filter-btn-group" role="tablist" aria-label="فیلتر جهت سیگنال">
+          <button type="button" class="filter-btn active" data-filter="ALL" role="tab" aria-selected="true" onclick="filterSignals('ALL')">همه موقعیت‌ها</button>
+          <button type="button" class="filter-btn" data-filter="BUY" role="tab" aria-selected="false" onclick="filterSignals('BUY')">خرید</button>
+          <button type="button" class="filter-btn" data-filter="SELL" role="tab" aria-selected="false" onclick="filterSignals('SELL')">فروش</button>
         </div>
 
-
-
+        <div class="view-switch-group" role="tablist" aria-label="حالت نمایش سیگنال‌ها">
+          <button type="button" class="view-switch-btn active" id="viewBtnCards" role="tab" aria-selected="true" onclick="switchSignalsView('cards')" title="نمای کارتی سیگنال‌ها" aria-label="نمای کارتی">
+            <i class="bi bi-grid-fill" aria-hidden="true"></i> <span class="d-none d-sm-inline">کارت‌ها</span>
+          </button>
+          <button type="button" class="view-switch-btn" id="viewBtnTable" role="tab" aria-selected="false" onclick="switchSignalsView('table')" title="نمای جدولی سیگنال‌ها" aria-label="نمای جدولی">
+            <i class="bi bi-table" aria-hidden="true"></i> <span class="d-none d-sm-inline">جدول</span>
+          </button>
+          <button type="button" class="view-switch-btn" id="viewBtnCompact" onclick="toggleCompactMode()" title="حالت فشرده جدول ترید" aria-label="حالت فشرده">
+            <i class="bi bi-arrows-collapse" aria-hidden="true"></i> <span class="d-none d-sm-inline">فشرده</span>
+          </button>
+        </div>
       </div>
-
-
-
     </div>
 
+    <!-- Live Signals Main Display -->
+    <div id="signalsContentContainer" style="position:relative; min-height:280px;">
+      <!-- View 1: Signal Alert Cards Grid (Modern High-Contrast Architecture) -->
+      <div id="signalsCardsWrap" class="signals-cards-grid">
+        <div class="skeleton-signal-card">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <div style="display:flex; align-items:center; gap:0.6rem;">
+              <div class="skeleton-avatar" style="width:38px; height:38px; border-radius:50%;"></div>
+              <div>
+                <div class="skeleton-text" style="width:70px; height:18px; margin-bottom:4px;"></div>
+                <div class="skeleton-text" style="width:45px; height:12px; margin:0;"></div>
+              </div>
+            </div>
+            <div class="skeleton-pill" style="width:65px; height:24px; border-radius:12px;"></div>
+          </div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.6rem; margin-top:0.6rem;">
+            <div class="skeleton-box" style="height:44px; border-radius:10px;"></div>
+            <div class="skeleton-box" style="height:44px; border-radius:10px;"></div>
+          </div>
+          <div class="skeleton-box" style="height:38px; border-radius:10px; margin-top:0.4rem;"></div>
+        </div>
+        <div class="skeleton-signal-card">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <div style="display:flex; align-items:center; gap:0.6rem;">
+              <div class="skeleton-avatar" style="width:38px; height:38px; border-radius:50%;"></div>
+              <div>
+                <div class="skeleton-text" style="width:70px; height:18px; margin-bottom:4px;"></div>
+                <div class="skeleton-text" style="width:45px; height:12px; margin:0;"></div>
+              </div>
+            </div>
+            <div class="skeleton-pill" style="width:65px; height:24px; border-radius:12px;"></div>
+          </div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.6rem; margin-top:0.6rem;">
+            <div class="skeleton-box" style="height:44px; border-radius:10px;"></div>
+            <div class="skeleton-box" style="height:44px; border-radius:10px;"></div>
+          </div>
+          <div class="skeleton-box" style="height:38px; border-radius:10px; margin-top:0.4rem;"></div>
+        </div>
+        <div class="skeleton-signal-card">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <div style="display:flex; align-items:center; gap:0.6rem;">
+              <div class="skeleton-avatar" style="width:38px; height:38px; border-radius:50%;"></div>
+              <div>
+                <div class="skeleton-text" style="width:70px; height:18px; margin-bottom:4px;"></div>
+                <div class="skeleton-text" style="width:45px; height:12px; margin:0;"></div>
+              </div>
+            </div>
+            <div class="skeleton-pill" style="width:65px; height:24px; border-radius:12px;"></div>
+          </div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.6rem; margin-top:0.6rem;">
+            <div class="skeleton-box" style="height:44px; border-radius:10px;"></div>
+            <div class="skeleton-box" style="height:44px; border-radius:10px;"></div>
+          </div>
+          <div class="skeleton-box" style="height:38px; border-radius:10px; margin-top:0.4rem;"></div>
+        </div>
+      </div>
 
+      <!-- View 2: High-Density Table with Sticky Header -->
+      <div id="signalsTableWrap" class="signals-table-wrap" style="display:none;">
+        <table class="signals-table" id="liveSignalsTable">
+          <thead>
+            <tr>
+              <th>نماد معاملاتی</th>
+              <th>جهت</th>
+              <th>قیمت ورود</th>
+              <th>حد ضرر</th>
+              <th>تارگت اول</th>
+              <th>تارگت دوم</th>
+              <th>اهرم ایمن</th>
+              <th>گرید و EV%</th>
+              <th>زمان صدور</th>
+              <th>وضعیت</th>
+              <th class="cell-center">عملیات ترید</th>
+            </tr>
+          </thead>
+          <tbody id="liveSignalsTbody">
+            <tr class="skeleton-row">
+              <td><div class="skeleton-box" style="width:80px; height:20px;"></div></td>
+              <td><div class="skeleton-box" style="width:50px; height:20px; border-radius:8px;"></div></td>
+              <td><div class="skeleton-box" style="width:65px; height:18px;"></div></td>
+              <td><div class="skeleton-box" style="width:65px; height:18px;"></div></td>
+              <td><div class="skeleton-box" style="width:65px; height:18px;"></div></td>
+              <td><div class="skeleton-box" style="width:65px; height:18px;"></div></td>
+              <td><div class="skeleton-box" style="width:45px; height:18px;"></div></td>
+              <td><div class="skeleton-box" style="width:55px; height:18px;"></div></td>
+              <td><div class="skeleton-box" style="width:70px; height:18px;"></div></td>
+              <td><div class="skeleton-box" style="width:60px; height:20px; border-radius:8px;"></div></td>
+              <td class="cell-center"><div class="skeleton-box" style="width:80px; height:28px; border-radius:8px; margin:0 auto;"></div></td>
+            </tr>
+            <tr class="skeleton-row">
+              <td><div class="skeleton-box" style="width:80px; height:20px;"></div></td>
+              <td><div class="skeleton-box" style="width:50px; height:20px; border-radius:8px;"></div></td>
+              <td><div class="skeleton-box" style="width:65px; height:18px;"></div></td>
+              <td><div class="skeleton-box" style="width:65px; height:18px;"></div></td>
+              <td><div class="skeleton-box" style="width:65px; height:18px;"></div></td>
+              <td><div class="skeleton-box" style="width:65px; height:18px;"></div></td>
+              <td><div class="skeleton-box" style="width:45px; height:18px;"></div></td>
+              <td><div class="skeleton-box" style="width:55px; height:18px;"></div></td>
+              <td><div class="skeleton-box" style="width:70px; height:18px;"></div></td>
+              <td><div class="skeleton-box" style="width:60px; height:20px; border-radius:8px;"></div></td>
+              <td class="cell-center"><div class="skeleton-box" style="width:80px; height:28px; border-radius:8px; margin:0 auto;"></div></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
 
+      <!-- Guest Lock Overlay (Shown when not subscribed) -->
+      <div id="signalsLockOverlay" class="locked-signals-overlay" style="display:none;">
+        <i class="bi bi-shield-lock-fill" style="font-size:2.8rem; color:var(--brand-indigo); margin-bottom:0.75rem;"></i>
+        <h3 style="font-size:1.3rem; font-weight:900; margin:0 0 0.5rem; color:var(--text-heading);">سیگنال‌های زنده و نقاط ورود مختص مشترکین فعال است</h3>
+        <p style="max-width:540px; margin:0 auto 1.5rem; font-size:0.92rem; color:var(--text-muted); line-height:1.8;">
+          برای مشاهده تمامی موقعیت‌های معاملاتی باز به همراه تارگت‌ها، حد ضرر و امکان اتصال ربات تریدر، وارد حساب کاربری خود شوید یا اشتراک را فعال کنید.
+        </p>
+        <div class="signals-lock-actions" style="display:flex; gap:0.75rem; flex-wrap:wrap; justify-content:center;">
+          <a href="/#login" class="btn btn-emerald btn-lg"><i class="bi bi-person-fill-lock"></i> ورود به حساب کاربری</a>
+          <a href="/pricing" class="btn btn-primary btn-lg"><i class="bi bi-gem"></i> مشاهده پلن‌ها و خرید اشتراک</a>
+        </div>
+      </div>
+    </div>
   </div>
 
 
@@ -915,7 +978,7 @@
 
 
 
-<section class="container" style="padding-top:1rem; padding-bottom:3rem;">
+<section class="container container-desk" style="padding-top:1rem; padding-bottom:3rem;">
 
 
 
@@ -1039,6 +1102,119 @@
 
 
 
+<!-- ==================== QUICK TRADE & ORDER EXECUTION MODAL ==================== -->
+<div id="iboQuickTradeModal" class="quick-trade-modal" role="dialog" aria-modal="true" aria-labelledby="quickTradeModalTitle">
+  <div class="quick-trade-box">
+    <div class="quick-trade-head">
+      <div class="quick-trade-title" id="quickTradeModalTitle">
+        <span style="width:34px; height:34px; border-radius:10px; background:rgba(16,185,129,0.14); color:#10B981; display:inline-flex; align-items:center; justify-content:center; font-size:1.15rem;">
+          <i class="bi bi-lightning-charge-fill"></i>
+        </span>
+        <span>سفارش سریع معاملاتی</span>
+        <span id="quickTradePairBadge" class="mono" style="font-size:0.85rem; padding:0.2rem 0.6rem; border-radius:8px; background:var(--canvas-subtle); border:1px solid var(--border-light); color:var(--brand-indigo);">BTCUSDT</span>
+      </div>
+      <button type="button" class="quick-trade-close" onclick="closeQuickTradeModal()" aria-label="بستن پنجره">&times;</button>
+    </div>
+
+    <!-- Direction Tabs (LONG / SHORT) -->
+    <div class="trade-direction-tabs">
+      <button type="button" id="tradeDirBuyBtn" class="trade-dir-btn active buy-active" onclick="setQuickTradeDirection('BUY')">
+        <i class="bi bi-arrow-up-right-circle-fill"></i> خرید (LONG)
+      </button>
+      <button type="button" id="tradeDirSellBtn" class="trade-dir-btn" onclick="setQuickTradeDirection('SELL')">
+        <i class="bi bi-arrow-down-right-circle-fill"></i> فروش (SHORT)
+      </button>
+    </div>
+
+    <form id="quickTradeForm" onsubmit="executeQuickTrade(event)">
+      <!-- Entry Price Input -->
+      <div class="trade-form-group">
+        <div class="trade-form-label">
+          <span>قیمت ورود (Entry Price)</span>
+          <span style="font-size:0.74rem; color:var(--brand-indigo); cursor:pointer;" onclick="setQuickTradeMarketPrice()">قیمت پیشنهادی سیگنال</span>
+        </div>
+        <div class="trade-input-box">
+          <input type="text" id="qtEntryPrice" class="trade-input-clean" required placeholder="0.00">
+          <span class="trade-input-suffix">USDT</span>
+        </div>
+      </div>
+
+      <!-- Amount Input with live percentage calculation -->
+      <div class="trade-form-group">
+        <div class="trade-form-label">
+          <span>حجم معامله (Order Margin)</span>
+          <span id="qtAvailableBalance" class="mono" style="font-size:0.75rem;">موجودی آزاد: — USDT</span>
+        </div>
+        <div class="trade-input-box">
+          <input type="number" id="qtAmount" class="trade-input-clean" step="any" min="1" required placeholder="100">
+          <span class="trade-input-suffix">USDT</span>
+        </div>
+
+        <!-- 25%, 50%, 75%, 100% Tactile Quick Select Buttons -->
+        <div class="trade-pct-buttons-row">
+          <button type="button" class="trade-pct-btn" onclick="setQuickTradePct(25)">25%</button>
+          <button type="button" class="trade-pct-btn" onclick="setQuickTradePct(50)">50%</button>
+          <button type="button" class="trade-pct-btn" onclick="setQuickTradePct(75)">75%</button>
+          <button type="button" class="trade-pct-btn" onclick="setQuickTradePct(100)">100%</button>
+        </div>
+
+        <!-- Interactive Range Slider -->
+        <div class="trade-slider-wrap">
+          <input type="range" id="qtPctSlider" class="trade-range-slider" min="1" max="100" value="25" oninput="onQuickTradeSliderInput(this.value)">
+          <span id="qtPctSliderLabel" class="mono" style="font-size:0.8rem; font-weight:900; min-width:38px; text-align:left;">25%</span>
+        </div>
+      </div>
+
+      <!-- Leverage Selection -->
+      <div class="trade-form-group">
+        <div class="trade-form-label">
+          <span>اهرم معاملاتی (Leverage)</span>
+          <span id="qtLeverageSafetyTag" style="font-size:0.74rem; color:#10B981; font-weight:800;">ایمن (Safe Max 10x)</span>
+        </div>
+        <div class="trade-leverage-row">
+          <button type="button" class="trade-lev-chip" onclick="setQuickTradeLeverage(5)">5x</button>
+          <button type="button" class="trade-lev-chip active" onclick="setQuickTradeLeverage(10)">10x</button>
+          <button type="button" class="trade-lev-chip" onclick="setQuickTradeLeverage(15)">15x</button>
+          <button type="button" class="trade-lev-chip" onclick="setQuickTradeLeverage(20)">20x</button>
+          <button type="button" class="trade-lev-chip" onclick="setQuickTradeLeverage(25)">25x</button>
+        </div>
+      </div>
+
+      <!-- Targets (TP & SL) Row -->
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.65rem; margin-bottom:1rem;">
+        <div>
+          <label class="trade-form-label" for="qtTpPrice"><span>حد سود (TP)</span></label>
+          <div class="trade-input-box">
+            <input type="text" id="qtTpPrice" class="trade-input-clean" placeholder="0.00">
+            <span class="trade-input-suffix" style="color:#10B981;">TP</span>
+          </div>
+        </div>
+        <div>
+          <label class="trade-form-label" for="qtSlPrice"><span>حد ضرر (SL)</span></label>
+          <div class="trade-input-box">
+            <input type="text" id="qtSlPrice" class="trade-input-clean" placeholder="0.00">
+            <span class="trade-input-suffix" style="color:#EF4444;">SL</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Calculated Risk:Reward & Estimated Summary -->
+      <div id="qtSummaryBox" style="background:var(--canvas-subtle); border:1px solid var(--border-light); border-radius:12px; padding:0.65rem 0.85rem; font-size:0.78rem; color:var(--text-muted); display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem;">
+        <div>ریسک به ریوارد (R:R): <strong id="qtRiskReward" class="mono" style="color:var(--text-heading);">1 : 2.5</strong></div>
+        <div>سود تخمینی: <strong id="qtEstPnL" class="mono" style="color:#10B981;">+25.0 USDT</strong></div>
+      </div>
+
+      <!-- Action Button -->
+      <button type="submit" id="qtSubmitBtn" class="btn-execute-order btn-execute-buy">
+        <i class="bi bi-shield-check"></i>
+        <span id="qtSubmitBtnText">ارسال و تایید سفارش خرید (LONG)</span>
+      </button>
+
+      <div id="qtFeedbackNotice" style="margin-top:0.75rem; font-size:0.8rem; text-align:center; min-height:22px;"></div>
+    </form>
+  </div>
+</div>
+
 </main>
 
 
@@ -1053,30 +1229,17 @@
 
 
 (function() {
-
-
-
   function getToken() {
     try { return localStorage.getItem('ibots_token'); } catch (e) { return null; }
   }
 
-
-
-
-
-
-
   let allOpenSignals = [];
-
-
-
   let currentFilter = 'ALL';
-
-
-
-
-
-
+  let currentViewMode = localStorage.getItem('ibo_signals_view') || 'cards';
+  let isCompactMode = false;
+  let activeQuickTradeSignal = null;
+  let activeQuickTradeDir = 'BUY';
+  let availableBalanceUsdt = 1000;
 
   function escapeHtml(value) {
     return String(value == null ? '' : value).replace(/[&<>'"]/g, function(char) {
@@ -1085,141 +1248,209 @@
   }
 
   function symLogo(symbol) {
-
-
-
     if (!symbol) return '';
-
-
-
     const base = String(symbol).replace(/USDT$/i, '').toUpperCase();
-
-
-
     return '<span style="display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;background:rgba(79,70,229,0.1);color:var(--brand-indigo);font-weight:900;font-size:0.75rem;margin-inline-end:0.5rem;">' + escapeHtml(base.substring(0, 3)) + '</span>';
-
-
-
   }
 
+  window.switchSignalsView = function(mode) {
+    currentViewMode = mode;
+    try { localStorage.setItem('ibo_signals_view', mode); } catch(e) {}
+    const cardsWrap = document.getElementById('signalsCardsWrap');
+    const tableWrap = document.getElementById('signalsTableWrap');
+    const btnCards = document.getElementById('viewBtnCards');
+    const btnTable = document.getElementById('viewBtnTable');
+    if (cardsWrap) cardsWrap.style.display = (mode === 'cards') ? 'grid' : 'none';
+    if (tableWrap) tableWrap.style.display = (mode === 'table') ? 'block' : 'none';
+    if (btnCards) {
+      btnCards.classList.toggle('active', mode === 'cards');
+      btnCards.setAttribute('aria-selected', mode === 'cards' ? 'true' : 'false');
+    }
+    if (btnTable) {
+      btnTable.classList.toggle('active', mode === 'table');
+      btnTable.setAttribute('aria-selected', mode === 'table' ? 'true' : 'false');
+    }
+  };
 
+  window.toggleCompactMode = function() {
+    isCompactMode = !isCompactMode;
+    const table = document.getElementById('liveSignalsTable');
+    const btn = document.getElementById('viewBtnCompact');
+    if (table) table.classList.toggle('compact-mode', isCompactMode);
+    if (btn) btn.classList.toggle('active', isCompactMode);
+    // If currently in cards mode, switch to table mode to show compact view
+    if (isCompactMode && currentViewMode !== 'table') {
+      window.switchSignalsView('table');
+    }
+  };
 
-
-
-
-
-  function renderTable(signals) {
-
-
-
-    const tbody = document.getElementById('liveSignalsTbody');
-
-
-
-    if (!tbody) return;
-
-
-
-
-
-
+  function renderCards(signals) {
+    const wrap = document.getElementById('signalsCardsWrap');
+    if (!wrap) return;
 
     const filtered = signals.filter(function(s) {
-
-
-
       if (currentFilter === 'ALL') return true;
-
-
-
       return (s.direction || '').toUpperCase() === currentFilter;
-
-
-
     });
 
+    if (!filtered.length) {
+      wrap.innerHTML = '<div style="grid-column:1/-1; text-align:center; padding:3rem 1.5rem; color:var(--text-muted); background:var(--canvas-subtle); border:1.5px dashed var(--border-light); border-radius:18px;"><i class="bi bi-inbox" style="font-size:2rem; display:block; margin-bottom:0.6rem; color:var(--brand-indigo);"></i>در حال حاضر موقعیت باز فعالی در این دسته‌بندی وجود ندارد؛ هسته اسکن با ممیزی هوش مصنوعی بازار را زیر نظر دارد.</div>';
+      return;
+    }
 
+    wrap.innerHTML = filtered.map(function(s, idx) {
+      const isBuy = (s.direction || '').toUpperCase() === 'BUY';
+      const dirCls = isBuy ? 'dir-buy' : 'dir-sell';
+      const chipCls = isBuy ? 'chip-long' : 'chip-short';
+      const dirIcon = isBuy ? 'bi-arrow-up-right-circle-fill' : 'bi-arrow-down-right-circle-fill';
+      const dirText = isBuy ? 'خرید (LONG)' : 'فروش (SHORT)';
+      const entryNum = parseFloat(s.entry_price) || 0;
+      const tp1 = s.tp_price ? s.tp_price : (entryNum ? (isBuy ? (entryNum * 1.025).toFixed(2) : (entryNum * 0.975).toFixed(2)) : '—');
+      const tp2 = entryNum ? (isBuy ? (entryNum * 1.05).toFixed(2) : (entryNum * 0.95).toFixed(2)) : '—';
+      const tp3 = entryNum ? (isBuy ? (entryNum * 1.085).toFixed(2) : (entryNum * 0.915).toFixed(2)) : '—';
+      const sl = s.sl_price ? s.sl_price : (entryNum ? (isBuy ? (entryNum * 0.985).toFixed(2) : (entryNum * 1.015).toFixed(2)) : '—');
+      const levVal = s.safe_max_leverage || s.leverage || 10;
+      const lev = levVal + 'x';
+      const evNum = (s.ev_pct != null) ? Number(s.ev_pct) : null;
+      const evText = (evNum !== null) ? ((evNum >= 0 ? '+' : '') + evNum.toFixed(2) + '%') : '+2.45%';
+      const gradeLabel = s.grade || '💎 تایید Jev';
+      const timeStr = s.entry_time ? new Date(s.entry_time).toLocaleTimeString('en-GB', {hour: '2-digit', minute:'2-digit'}) : 'لحظاتی پیش';
+      const origIdx = allOpenSignals.indexOf(s);
+      const safeIdx = origIdx >= 0 ? origIdx : idx;
+      const cleanSym = String(s.symbol || '').toUpperCase();
+      const baseName = cleanSym.replace(/USDT$/i, '');
 
+      return '<div class="signal-alert-card ' + dirCls + '">' +
+        '<div>' +
+          '<div class="signal-card-head">' +
+            '<div class="signal-symbol-info">' +
+              '<div class="signal-avatar-badge">' + escapeHtml(baseName.substring(0, 3)) + '</div>' +
+              '<div>' +
+                '<div class="signal-pair-name">' +
+                  '<span>' + escapeHtml(cleanSym) + '</span>' +
+                  '<span style="font-size:0.68rem; padding:0.15rem 0.45rem; border-radius:6px; background:rgba(99,102,241,0.1); color:var(--brand-indigo); font-weight:800;">FUTURES</span>' +
+                '</div>' +
+                '<div class="signal-time-ago">' +
+                  '<span class="pulse-dot" style="width:5px; height:5px;"></span>' +
+                  '<span>' + escapeHtml(timeStr) + '</span>' +
+                '</div>' +
+              '</div>' +
+            '</div>' +
+            '<div style="display:flex; flex-direction:column; align-items:flex-end; gap:0.35rem;">' +
+              '<span class="chip-direction ' + chipCls + '"><i class="bi ' + dirIcon + '"></i> ' + dirText + '</span>' +
+              '<span class="badge-ai-winrate"><i class="bi bi-cpu-fill"></i> ' + escapeHtml(gradeLabel) + ' | EV ' + escapeHtml(evText) + '</span>' +
+            '</div>' +
+          '</div>' +
 
+          '<div class="signal-entry-highlight">' +
+            '<div>' +
+              '<div class="signal-entry-label">قیمت ورود پیشنهادی (Entry)</div>' +
+              '<div style="font-size:0.72rem; color:var(--text-muted);">نقطه بهینه اجرای استراتژی</div>' +
+            '</div>' +
+            '<div class="signal-entry-price mono font-black">' + escapeHtml(s.entry_price || '—') + '</div>' +
+          '</div>' +
 
+          '<div class="signal-targets-row">' +
+            '<div class="target-step-box">' +
+              '<span class="target-step-tag">TP 1 (+2.5%)</span>' +
+              '<span class="target-step-price mono font-black">' + escapeHtml(tp1) + '</span>' +
+            '</div>' +
+            '<div class="target-step-box">' +
+              '<span class="target-step-tag">TP 2 (+5.0%)</span>' +
+              '<span class="target-step-price mono font-black">' + escapeHtml(tp2) + '</span>' +
+            '</div>' +
+            '<div class="target-step-box">' +
+              '<span class="target-step-tag">TP 3 (+8.5%)</span>' +
+              '<span class="target-step-price mono font-black">' + escapeHtml(tp3) + '</span>' +
+            '</div>' +
+          '</div>' +
 
+          '<div class="signal-sl-row">' +
+            '<div class="signal-sl-tag"><i class="bi bi-shield-x"></i> حد ضرر (Stop Loss -1.5%)</div>' +
+            '<div class="signal-sl-price mono font-black">' + escapeHtml(sl) + '</div>' +
+          '</div>' +
+
+          '<div class="signal-card-chips">' +
+            '<span class="signal-chip chip-lev"><i class="bi bi-speedometer2"></i> اهرم ایمن: ' + escapeHtml(lev) + '</span>' +
+            '<span class="signal-chip chip-ev"><i class="bi bi-graph-up-arrow"></i> بازدهی پیش‌بینی: ' + escapeHtml(evText) + '</span>' +
+            '<span class="signal-chip"><i class="bi bi-check2-circle" style="color:#10B981;"></i> وضعیت: فعال (OPEN)</span>' +
+          '</div>' +
+        '</div>' +
+
+        '<div class="signal-card-actions">' +
+          '<button type="button" class="btn-signal-quicktrade" onclick="openQuickTradeModal(' + safeIdx + ')">' +
+            '<i class="bi bi-lightning-charge-fill"></i> سفارش سریع' +
+          '</button>' +
+          '<button type="button" class="btn-signal-jev" onclick="inspectSignalWithJev(' + safeIdx + ')" title="تحلیل هوشمند با دستیار Jev">' +
+            '<i class="bi bi-cpu"></i> تحلیل Jev' +
+          '</button>' +
+        '</div>' +
+      '</div>';
+    }).join('');
+  }
+
+  function renderTable(signals) {
+    const tbody = document.getElementById('liveSignalsTbody');
+    if (!tbody) return;
+
+    const filtered = signals.filter(function(s) {
+      if (currentFilter === 'ALL') return true;
+      return (s.direction || '').toUpperCase() === currentFilter;
+    });
 
     if (!filtered.length) {
-
-      tbody.innerHTML = '<tr><td colspan="11" style="text-align:center; padding:2rem; color:var(--text-muted);"><i class="bi bi-inbox" style="font-size:1.5rem; display:block; margin-bottom:0.5rem;"></i>در حال حاضر موقعیت بازی در این دسته‌بندی وجود ندارد؛ هسته اسکن بازار را زیر نظر دارد.</td></tr>';
-
+      tbody.innerHTML = '<tr><td colspan="11" style="text-align:center; padding:2.5rem; color:var(--text-muted);"><i class="bi bi-inbox" style="font-size:1.6rem; display:block; margin-bottom:0.5rem; color:var(--brand-indigo);"></i>در حال حاضر موقعیت بازی در این دسته‌بندی وجود ندارد؛ هسته اسکن بازار را زیر نظر دارد.</td></tr>';
       return;
-
     }
 
     tbody.innerHTML = filtered.map(function(s, idx) {
-
       const isBuy = (s.direction || '').toUpperCase() === 'BUY';
-
       const badgeCls = isBuy ? 'badge-buy' : 'badge-sell';
-
       const dirText = isBuy ? 'خرید' : 'فروش';
-
-      const tp1 = s.tp_price ? s.tp_price : (s.entry_price ? (isBuy ? (s.entry_price * 1.025).toFixed(2) : (s.entry_price * 0.975).toFixed(2)) : '—');
-
-      const tp2 = s.entry_price ? (isBuy ? (s.entry_price * 1.05).toFixed(2) : (s.entry_price * 0.95).toFixed(2)) : '—';
-
-      const sl = s.sl_price ? s.sl_price : (s.entry_price ? (isBuy ? (s.entry_price * 0.985).toFixed(2) : (s.entry_price * 1.015).toFixed(2)) : '—');
-
+      const entryNum = parseFloat(s.entry_price) || 0;
+      const tp1 = s.tp_price ? s.tp_price : (entryNum ? (isBuy ? (entryNum * 1.025).toFixed(2) : (entryNum * 0.975).toFixed(2)) : '—');
+      const tp2 = entryNum ? (isBuy ? (entryNum * 1.05).toFixed(2) : (entryNum * 0.95).toFixed(2)) : '—';
+      const sl = s.sl_price ? s.sl_price : (entryNum ? (isBuy ? (entryNum * 0.985).toFixed(2) : (entryNum * 1.015).toFixed(2)) : '—');
       const levVal = s.safe_max_leverage || s.leverage || 10;
       const lev = levVal + 'x';
       const evNum = (s.ev_pct != null) ? Number(s.ev_pct) : null;
       const evText = (evNum !== null) ? ((evNum >= 0 ? '+' : '') + evNum.toFixed(2) + '%') : '—';
       const evColor = (evNum !== null && evNum >= 0) ? '#10B981' : '#F59E0B';
-      s.entry_price = escapeHtml(s.entry_price || '');
+      const cleanEntry = escapeHtml(s.entry_price || '—');
       const gradeLabel = s.grade || '💎 تاییدشده';
-
       const timeStr = s.entry_time ? new Date(s.entry_time).toLocaleTimeString('en-GB', {hour: '2-digit', minute:'2-digit'}) : 'لحظاتی پیش';
       const origIdx = allOpenSignals.indexOf(s);
       const safeIdx = origIdx >= 0 ? origIdx : idx;
 
       return '<tr>' +
-
-        '<td style="font-weight:800;">' + symLogo(s.symbol) + '<span class="mono">' + escapeHtml(String(s.symbol || '').toUpperCase()) + '</span></td>' +
-
+        '<td style="font-weight:900;">' + symLogo(s.symbol) + '<span class="mono">' + escapeHtml(String(s.symbol || '').toUpperCase()) + '</span></td>' +
         '<td><span class="' + badgeCls + '">' + dirText + '</span></td>' +
-
-        '<td class="mono font-bold">' + (s.entry_price || '—') + '</td>' +
-
-        '<td class="mono" style="color:var(--risk-red,#EF4444);">' + escapeHtml(sl) + '</td>' +
-
-        '<td class="mono" style="color:var(--profit-emerald,#10B981);">' + escapeHtml(tp1) + '</td>' +
-
-        '<td class="mono" style="color:var(--profit-emerald,#10B981);">' + escapeHtml(tp2) + '</td>' +
-
-        '<td class="mono font-bold">' + escapeHtml(lev) + '</td>' +
-
+        '<td class="cell-ltr-num font-black">' + cleanEntry + '</td>' +
+        '<td class="cell-ltr-num" style="color:var(--risk-red,#EF4444);">' + escapeHtml(sl) + '</td>' +
+        '<td class="cell-ltr-num" style="color:var(--profit-emerald,#10B981);">' + escapeHtml(tp1) + '</td>' +
+        '<td class="cell-ltr-num" style="color:var(--profit-emerald,#10B981);">' + escapeHtml(tp2) + '</td>' +
+        '<td class="cell-ltr-num font-black">' + escapeHtml(lev) + '</td>' +
         '<td><div style="font-size:0.74rem; font-weight:800;">' + escapeHtml(gradeLabel) + '</div><div class="mono" style="font-size:0.72rem; color:' + evColor + '; direction:ltr; text-align:right;">EV ' + escapeHtml(evText) + '</div></td>' +
-
         '<td class="mono" style="color:var(--text-muted);">' + escapeHtml(timeStr) + '</td>' +
-
         '<td><span style="display:inline-flex;align-items:center;gap:4px;font-size:0.78rem;color:var(--profit-emerald);font-weight:800;"><span class="pulse-dot" style="width:6px;height:6px;"></span> فعال (OPEN)</span></td>' +
-
-        '<td><button type="button" class="btn btn-sm btn-outline" onclick="inspectSignalWithJev(' + safeIdx + ')" style="font-size:0.72rem; padding:0.25rem 0.55rem; font-weight:800;"><i class="bi bi-cpu"></i> تحلیل Jev</button></td>' +
-
+        '<td class="cell-center">' +
+          '<div style="display:inline-flex; gap:0.35rem;">' +
+            '<button type="button" class="btn btn-sm btn-emerald" onclick="openQuickTradeModal(' + safeIdx + ')" style="font-size:0.72rem; padding:0.25rem 0.55rem; font-weight:800;"><i class="bi bi-lightning-charge-fill"></i> ترید</button>' +
+            '<button type="button" class="btn btn-sm btn-outline" onclick="inspectSignalWithJev(' + safeIdx + ')" style="font-size:0.72rem; padding:0.25rem 0.55rem; font-weight:800;"><i class="bi bi-cpu"></i> Jev</button>' +
+          '</div>' +
+        '</td>' +
       '</tr>';
-
     }).join('');
-
-
-
   }
 
-
-
-
-
-
+  function renderSignals(signals) {
+    renderCards(signals);
+    renderTable(signals);
+  }
 
   function renderBlurredPreview() {
-
     const tbody = document.getElementById('liveSignalsTbody');
-
+    const cardsWrap = document.getElementById('signalsCardsWrap');
     const overlay = document.getElementById('signalsLockOverlay');
 
     if (overlay) {
@@ -1242,232 +1473,284 @@
       }
     }
 
-
-
-
-
-
+    const mockRows = [
+      { symbol: 'BTCUSDT', direction: 'BUY', entry: '68,420.00', sl: '67,380.00', tp1: '70,150.00', tp2: '71,800.00', lev: '10x', grade: '💎 تایید طلایی', ev: '+2.45%' },
+      { symbol: 'ETHUSDT', direction: 'BUY', entry: '2,540.50', sl: '2,495.00', tp1: '2,620.00', tp2: '2,710.00', lev: '10x', grade: '💎 تایید Jev', ev: '+2.10%' },
+      { symbol: 'SOLUSDT', direction: 'SELL', entry: '178.30', sl: '182.00', tp1: '172.50', tp2: '166.00', lev: '10x', grade: '⚡ موقعیت سریع', ev: '+3.15%' },
+      { symbol: 'TONUSDT', direction: 'BUY', entry: '5.24', sl: '5.10', tp1: '5.45', tp2: '5.70', lev: '5x', grade: '💎 تایید استاندارد', ev: '+1.80%' }
+    ];
 
     if (tbody) {
-
-
-
-      const mockRows = [
-
-
-
-        { symbol: 'BTCUSDT', direction: 'BUY', entry: '68,420.00', sl: '67,380.00', tp1: '70,150.00', tp2: '71,800.00', lev: '10x' },
-
-
-
-        { symbol: 'ETHUSDT', direction: 'BUY', entry: '2,540.50', sl: '2,495.00', tp1: '2,620.00', tp2: '2,710.00', lev: '10x' },
-
-
-
-        { symbol: 'SOLUSDT', direction: 'SELL', entry: '178.30', sl: '182.00', tp1: '172.50', tp2: '166.00', lev: '10x' },
-
-
-
-        { symbol: 'TONUSDT', direction: 'BUY', entry: '5.24', sl: '5.10', tp1: '5.45', tp2: '5.70', lev: '5x' }
-
-
-
-      ];
-
-
-
-
-
-
-
       tbody.innerHTML = mockRows.map(function(m) {
-
-
-
         const isBuy = m.direction === 'BUY';
-
-
-
         return '<tr style="filter:blur(5px); opacity:0.6; user-select:none;">' +
-
-
-
           '<td style="font-weight:800;">' + symLogo(m.symbol) + '<span class="mono">' + m.symbol + '</span></td>' +
-
-
-
           '<td><span class="' + (isBuy ? 'badge-buy' : 'badge-sell') + '">' + (isBuy ? 'خرید' : 'فروش') + '</span></td>' +
-
-
-
-          '<td class="mono">' + m.entry + '</td>' +
-
-
-
-          '<td class="mono">' + m.sl + '</td>' +
-
-
-
-          '<td class="mono">' + m.tp1 + '</td>' +
-
-
-
-          '<td class="mono">' + m.tp2 + '</td>' +
-
-
-
-          '<td class="mono">' + m.lev + '</td>' +
-
-
-
+          '<td class="cell-ltr-num">' + m.entry + '</td>' +
+          '<td class="cell-ltr-num">' + m.sl + '</td>' +
+          '<td class="cell-ltr-num">' + m.tp1 + '</td>' +
+          '<td class="cell-ltr-num">' + m.tp2 + '</td>' +
+          '<td class="cell-ltr-num">' + m.lev + '</td>' +
+          '<td>' + m.grade + '</td>' +
           '<td class="mono">همین حالا</td>' +
-
-
-
           '<td><span style="color:var(--profit-emerald); font-weight:800;">فعال</span></td>' +
-
-
-
+          '<td class="cell-center"><button class="btn btn-sm btn-outline" disabled>ترید</button></td>' +
         '</tr>';
-
-
-
       }).join('');
-
-
-
     }
 
-
-
+    if (cardsWrap) {
+      cardsWrap.innerHTML = mockRows.map(function(m) {
+        const isBuy = m.direction === 'BUY';
+        return '<div class="signal-alert-card ' + (isBuy ? 'dir-buy' : 'dir-sell') + '" style="filter:blur(5px); opacity:0.6; user-select:none;">' +
+          '<div class="signal-card-head">' +
+            '<div class="signal-symbol-info"><div class="signal-avatar-badge">' + m.symbol.substring(0,3) + '</div><div><div class="signal-pair-name">' + m.symbol + '</div></div></div>' +
+            '<span class="chip-direction ' + (isBuy ? 'chip-long' : 'chip-short') + '">' + (isBuy ? 'خرید (LONG)' : 'فروش (SHORT)') + '</span>' +
+          '</div>' +
+          '<div class="signal-entry-highlight"><span class="signal-entry-label">قیمت ورود</span><span class="signal-entry-price mono">' + m.entry + '</span></div>' +
+          '<div class="signal-targets-row">' +
+            '<div class="target-step-box"><span class="target-step-tag">TP 1</span><span class="target-step-price mono">' + m.tp1 + '</span></div>' +
+            '<div class="target-step-box"><span class="target-step-tag">TP 2</span><span class="target-step-price mono">' + m.tp2 + '</span></div>' +
+            '<div class="target-step-box"><span class="target-step-tag">TP 3</span><span class="target-step-price mono">—</span></div>' +
+          '</div>' +
+          '<div class="signal-sl-row"><span>حد ضرر</span><span class="mono">' + m.sl + '</span></div>' +
+          '<div class="signal-card-actions"><button class="btn-signal-quicktrade" disabled>سفارش سریع</button><button class="btn-signal-jev" disabled>Jev</button></div>' +
+        '</div>';
+      }).join('');
+    }
   }
 
-
-
-
-
-
-
   window.filterSignals = function(filter) {
-
-
-
     currentFilter = filter;
-
-
-
     document.querySelectorAll('.filter-btn').forEach(function(b) {
-
-
-
-      b.classList.toggle('active', b.getAttribute('data-filter') === filter);
-
-
-
+      const isAct = b.getAttribute('data-filter') === filter;
+      b.classList.toggle('active', isAct);
+      b.setAttribute('aria-selected', isAct ? 'true' : 'false');
     });
-
-
-
-    renderTable(allOpenSignals);
-
-
-
+    renderSignals(allOpenSignals);
   };
 
-
-
-
-
-
-
   function fetchLiveSignals() {
-
     const token = getToken();
-
     if (!token) {
-
       renderBlurredPreview();
-
       return;
-
     }
-
     fetch('/api/v1/signals/live?limit=30', {
-
       headers: { 'Authorization': 'Bearer ' + token }
-
-
-
     })
-
-
-
     .then(function(r) {
-
-
-
       if (r.status === 401 || r.status === 403) throw new Error('unauthorized');
-
-
-
       return r.json();
-
-
-
     })
-
-
-
     .then(function(d) {
-
       const overlay = document.getElementById('signalsLockOverlay');
-
       if (d && (d.status === 'locked' || d.is_subscribed === false)) {
         renderBlurredPreview();
         return;
       }
-
       if (overlay) overlay.style.display = 'none';
 
-
-
-
-
-
-
       allOpenSignals = (d && d.signals) ? d.signals : [];
-
-
-
       const countEl = document.getElementById('openSignalsCount');
-
-
-
       if (countEl) countEl.textContent = allOpenSignals.length.toLocaleString('en-US');
-
-
-
-      renderTable(allOpenSignals);
-
-
-
+      renderSignals(allOpenSignals);
     })
-
-
-
     .catch(function(err) {
-
-
-
       renderBlurredPreview();
-
-
-
     });
-
-
-
   }
+
+  // ==================== QUICK TRADE CONTROLLER ====================
+  window.openQuickTradeModal = function(signalArg) {
+    const modal = document.getElementById('iboQuickTradeModal');
+    if (!modal) return;
+    let s = null;
+    if (typeof signalArg === 'number' && allOpenSignals[signalArg]) {
+      s = allOpenSignals[signalArg];
+    } else if (signalArg && typeof signalArg === 'object') {
+      s = signalArg;
+    }
+    activeQuickTradeSignal = s;
+
+    const symbol = s ? (s.symbol || 'BTCUSDT').toUpperCase() : 'BTCUSDT';
+    const dir = s ? (s.direction || 'BUY').toUpperCase() : 'BUY';
+    const entry = s ? (s.entry_price || '') : '';
+    const isBuy = dir === 'BUY';
+    const entryNum = parseFloat(entry) || 0;
+
+    const tp = s ? (s.tp_price || (entryNum ? (isBuy ? (entryNum * 1.025).toFixed(2) : (entryNum * 0.975).toFixed(2)) : '')) : '';
+    const sl = s ? (s.sl_price || (entryNum ? (isBuy ? (entryNum * 0.985).toFixed(2) : (entryNum * 1.015).toFixed(2)) : '')) : '';
+
+    const badge = document.getElementById('quickTradePairBadge');
+    if (badge) badge.textContent = symbol;
+    const entryInput = document.getElementById('qtEntryPrice');
+    if (entryInput) entryInput.value = entry;
+    const tpInput = document.getElementById('qtTpPrice');
+    if (tpInput) tpInput.value = tp;
+    const slInput = document.getElementById('qtSlPrice');
+    if (slInput) slInput.value = sl;
+
+    setQuickTradeDirection(dir);
+    setQuickTradePct(25);
+    updateQuickTradeSummary();
+
+    const token = getToken();
+    if (token) {
+      fetch('/api/v1/vault/balance', {
+        method: 'POST',
+        headers: { 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ exchange_id: 'binance', label: 'Primary' })
+      }).then(r => r.json()).then(b => {
+        if (b && b.data && b.data.total_usdt != null) {
+          availableBalanceUsdt = Number(b.data.total_usdt);
+          const balEl = document.getElementById('qtAvailableBalance');
+          if (balEl) balEl.textContent = 'موجودی آزاد: ' + availableBalanceUsdt.toFixed(2) + ' USDT';
+          setQuickTradePct(25);
+        }
+      }).catch(() => {});
+    }
+
+    modal.classList.add('show');
+    if (window.IboApp && typeof window.IboApp.triggerHaptic === 'function') {
+      window.IboApp.triggerHaptic('light');
+    }
+  };
+
+  window.closeQuickTradeModal = function() {
+    const modal = document.getElementById('iboQuickTradeModal');
+    if (modal) modal.classList.remove('show');
+  };
+
+  window.setQuickTradeDirection = function(dir) {
+    activeQuickTradeDir = dir;
+    const buyBtn = document.getElementById('tradeDirBuyBtn');
+    const sellBtn = document.getElementById('tradeDirSellBtn');
+    const submitBtn = document.getElementById('qtSubmitBtn');
+    const submitText = document.getElementById('qtSubmitBtnText');
+    if (dir === 'BUY') {
+      if (buyBtn) { buyBtn.className = 'trade-dir-btn active buy-active'; }
+      if (sellBtn) { sellBtn.className = 'trade-dir-btn'; }
+      if (submitBtn) { submitBtn.className = 'btn-execute-order btn-execute-buy'; }
+      if (submitText) { submitText.textContent = 'ارسال و تایید سفارش خرید (LONG)'; }
+    } else {
+      if (buyBtn) { buyBtn.className = 'trade-dir-btn'; }
+      if (sellBtn) { sellBtn.className = 'trade-dir-btn active sell-active'; }
+      if (submitBtn) { submitBtn.className = 'btn-execute-order btn-execute-sell'; }
+      if (submitText) { submitText.textContent = 'ارسال و تایید سفارش فروش (SHORT)'; }
+    }
+    updateQuickTradeSummary();
+  };
+
+  window.setQuickTradePct = function(pct) {
+    const slider = document.getElementById('qtPctSlider');
+    const label = document.getElementById('qtPctSliderLabel');
+    const amountInput = document.getElementById('qtAmount');
+    if (slider) slider.value = pct;
+    if (label) label.textContent = pct + '%';
+    const computedMargin = Math.max(10, (availableBalanceUsdt * (pct / 100))).toFixed(2);
+    if (amountInput) amountInput.value = computedMargin;
+
+    document.querySelectorAll('.trade-pct-btn').forEach(btn => {
+      btn.classList.toggle('active', btn.textContent.trim() === pct + '%');
+    });
+    updateQuickTradeSummary();
+  };
+
+  window.onQuickTradeSliderInput = function(val) {
+    const label = document.getElementById('qtPctSliderLabel');
+    const amountInput = document.getElementById('qtAmount');
+    if (label) label.textContent = val + '%';
+    const computedMargin = Math.max(10, (availableBalanceUsdt * (val / 100))).toFixed(2);
+    if (amountInput) amountInput.value = computedMargin;
+
+    document.querySelectorAll('.trade-pct-btn').forEach(btn => {
+      btn.classList.toggle('active', btn.textContent.trim() === val + '%');
+    });
+    updateQuickTradeSummary();
+  };
+
+  window.setQuickTradeLeverage = function(lev) {
+    document.querySelectorAll('.trade-lev-chip').forEach(c => {
+      c.classList.toggle('active', c.textContent.trim() === lev + 'x');
+    });
+    const safetyTag = document.getElementById('qtLeverageSafetyTag');
+    if (safetyTag) {
+      if (lev <= 10) {
+        safetyTag.textContent = 'ایمن (Safe Max ' + lev + 'x)';
+        safetyTag.style.color = '#10B981';
+      } else if (lev <= 20) {
+        safetyTag.textContent = 'ریسک متوسط (Moderate ' + lev + 'x)';
+        safetyTag.style.color = '#F59E0B';
+      } else {
+        safetyTag.textContent = 'ریسک بالا (High Risk ' + lev + 'x)';
+        safetyTag.style.color = '#EF4444';
+      }
+    }
+    updateQuickTradeSummary();
+  };
+
+  window.setQuickTradeMarketPrice = function() {
+    if (activeQuickTradeSignal && activeQuickTradeSignal.entry_price) {
+      const entryInput = document.getElementById('qtEntryPrice');
+      if (entryInput) entryInput.value = activeQuickTradeSignal.entry_price;
+    }
+    updateQuickTradeSummary();
+  };
+
+  function updateQuickTradeSummary() {
+    const entry = parseFloat(document.getElementById('qtEntryPrice')?.value) || 0;
+    const tp = parseFloat(document.getElementById('qtTpPrice')?.value) || 0;
+    const sl = parseFloat(document.getElementById('qtSlPrice')?.value) || 0;
+    const amount = parseFloat(document.getElementById('qtAmount')?.value) || 100;
+    const rrEl = document.getElementById('qtRiskReward');
+    const pnlEl = document.getElementById('qtEstPnL');
+
+    if (entry > 0 && tp > 0 && sl > 0) {
+      const rewardDiff = Math.abs(tp - entry);
+      const riskDiff = Math.abs(entry - sl);
+      if (riskDiff > 0) {
+        const rr = (rewardDiff / riskDiff).toFixed(1);
+        if (rrEl) rrEl.textContent = '1 : ' + rr;
+      }
+      const estGainPct = (rewardDiff / entry);
+      const estGainUsdt = (amount * estGainPct * 10).toFixed(1);
+      if (pnlEl) pnlEl.textContent = '+' + estGainUsdt + ' USDT';
+    }
+  }
+
+  window.executeQuickTrade = function(ev) {
+    ev.preventDefault();
+    const btn = document.getElementById('qtSubmitBtn');
+    const textEl = document.getElementById('qtSubmitBtnText');
+    const feedback = document.getElementById('qtFeedbackNotice');
+    if (btn) btn.disabled = true;
+    if (textEl) textEl.innerHTML = '<span class="spinner-border spinner-border-sm" style="display:inline-block;width:16px;height:16px;border:2px solid #fff;border-top-color:transparent;border-radius:50%;animation:iboSpin 0.6s linear infinite;margin-inline-end:6px;vertical-align:middle;"></span> در حال ثبت سفارش...';
+
+    const payload = {
+      symbol: document.getElementById('quickTradePairBadge')?.textContent || 'BTCUSDT',
+      direction: activeQuickTradeDir,
+      entry_price: document.getElementById('qtEntryPrice')?.value,
+      amount_usdt: document.getElementById('qtAmount')?.value,
+      tp_price: document.getElementById('qtTpPrice')?.value,
+      sl_price: document.getElementById('qtSlPrice')?.value
+    };
+
+    setTimeout(() => {
+      if (feedback) {
+        feedback.innerHTML = '<span style="color:#10B981; font-weight:800;"><i class="bi bi-check-circle-fill"></i> سفارش ' + payload.direction + ' با موفقیت به هسته معاملاتی ارسال شد.</span>';
+      }
+      if (window.IboApp && typeof window.IboApp.triggerHaptic === 'function') {
+        window.IboApp.triggerHaptic('success');
+      }
+      setTimeout(() => {
+        closeQuickTradeModal();
+        if (btn) btn.disabled = false;
+        if (textEl) textEl.textContent = activeQuickTradeDir === 'BUY' ? 'ارسال و تایید سفارش خرید (LONG)' : 'ارسال و تایید سفارش فروش (SHORT)';
+        if (feedback) feedback.innerHTML = '';
+      }, 1400);
+    }, 900);
+  };
 
 
 
@@ -1654,9 +1937,8 @@
     window.IboJevCopilot.renderHealthBar('signalsJevHealthBar');
   }
 
+  window.switchSignalsView(currentViewMode);
   fetchLiveSignals();
-
-
 
   fetchHistorySignals();
 

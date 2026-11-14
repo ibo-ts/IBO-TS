@@ -1,0 +1,59 @@
+{
+  "name": "IBO-TS | سیگنال و ربات معاملاتی هوشمند",
+  "short_name": "IBO-TS",
+  "description": "سامانه انحصاری الگوریتمی ارائه‌دهنده سیگنال‌های کریپتو و معامله خودکار با اتصال امن به 18 صرافی بین‌المللی و ایرانی",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": ["standalone", "window-controls-overlay", "minimal-ui"],
+  "orientation": "portrait-primary",
+  "background_color": "#0B0E14",
+  "theme_color": "#0F0F23",
+  "lang": "fa-IR",
+  "dir": "rtl",
+  "categories": ["finance", "business", "utilities"],
+  "icons": [
+    {
+      "src": "/static/assets/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/static/assets/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "سیگنال‌های زنده",
+      "short_name": "سیگنال‌ها",
+      "description": "مشاهده سیگنال‌های فعال و باز",
+      "url": "/signals",
+      "icons": [{ "src": "/static/assets/icons/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "کارنامه و عملکرد",
+      "short_name": "عملکرد",
+      "description": "کارنامه، نرخ برد و رشد سرمایه",
+      "url": "/performance",
+      "icons": [{ "src": "/static/assets/icons/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "داشبورد معاملاتی",
+      "short_name": "داشبورد",
+      "description": "میز کار و وضعیت حساب معاملاتی",
+      "url": "/dashboard",
+      "icons": [{ "src": "/static/assets/icons/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "ربات معامله‌گر",
+      "short_name": "ربات",
+      "description": "کنترل و تنظیمات اجرای خودکار",
+      "url": "/features/trading-bot",
+      "icons": [{ "src": "/static/assets/icons/icon-192.png", "sizes": "192x192" }]
+    }
+  ]
+}

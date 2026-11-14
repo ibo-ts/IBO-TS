@@ -153,10 +153,13 @@
   function buildDom() {
     MODAL = document.createElement('div');
     MODAL.id = 'iboBuyModal';
-    MODAL.style.cssText = 'position:fixed;inset:0;z-index:2400;display:none;align-items:center;justify-content:center;padding:1rem;background:rgba(15,23,42,.65);';
+    MODAL.setAttribute('role', 'dialog');
+    MODAL.setAttribute('aria-modal', 'true');
+    MODAL.setAttribute('aria-label', 'خرید و فعال‌سازی اشتراک');
+    MODAL.style.cssText = 'position:fixed;inset:0;z-index:2400;display:none;align-items:center;justify-content:center;padding:1rem;background:rgba(15,23,42,.65);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);';
     MODAL.innerHTML =
       '<div style="background:var(--card-bg, #fff);border:1px solid var(--border-color, #E2E8F0);border-radius:22px;max-width:560px;width:100%;max-height:92vh;overflow-y:auto;position:relative;box-shadow:0 30px 70px -20px rgba(0,0,0,.6);color:var(--text-heading, #0F172A);">' +
-        '<button id="pumClose" style="position:absolute;top:14px;inset-inline-start:14px;border:0;background:var(--canvas-subtle, rgba(248,250,252,1));width:34px;height:34px;border-radius:10px;font-size:1.2rem;cursor:pointer;color:var(--text-muted, #64748B);">&times;</button>' +
+        '<button id="pumClose" type="button" aria-label="بستن پنجره خرید" style="position:absolute;top:14px;inset-inline-start:14px;border:0;background:var(--canvas-subtle, rgba(248,250,252,1));width:36px;height:36px;border-radius:10px;font-size:1.25rem;cursor:pointer;color:var(--text-muted, #64748B);display:inline-flex;align-items:center;justify-content:center;">&times;</button>' +
         '<div style="padding:1.5rem 1.4rem 1.5rem;">' +
           '<div style="display:flex;align-items:center;gap:.7rem;margin-bottom:.4rem;">' +
             '<img src="/static/assets/ibots_logo_transparent.png" style="height:40px;" alt="IBO-TS">' +
@@ -200,8 +203,8 @@
       '<div style="margin:.4rem 0 1rem;">' +
         '<div style="font-size:.8rem;font-weight:800;color:var(--text-heading, #0F172A);margin-bottom:.4rem;">افزودن ربات معامله‌گر خودکار؟</div>' +
         '<div style="display:flex;gap:.6rem;">' +
-          '<button id="pumAddonNo"  style="flex:1;padding:.7rem;border-radius:12px;border:1.5px solid var(--border-color, #E2E8F0);background:var(--canvas-subtle, #fff);font-weight:800;cursor:pointer;">خیر — فقط سیگنال</button>' +
-          '<button id="pumAddonYes" style="flex:1;padding:.7rem;border-radius:12px;border:1.5px solid var(--border-color, #E2E8F0);background:var(--canvas-subtle, #fff);font-weight:800;cursor:pointer;">' + (isMyketApp() ? 'بله (با ربات معامله‌گر)' : 'بله (+$' + (S.plan.bot_addon_price_usdt || 0) + ')') + '</button>' +
+          '<button id="pumAddonNo" type="button" aria-label="بدون ربات معامله‌گر" style="flex:1;padding:.7rem;border-radius:12px;border:1.5px solid var(--border-color, #E2E8F0);background:var(--canvas-subtle, #fff);font-weight:800;cursor:pointer;">خیر — فقط سیگنال</button>' +
+          '<button id="pumAddonYes" type="button" aria-label="افزودن ربات معامله‌گر" style="flex:1;padding:.7rem;border-radius:12px;border:1.5px solid var(--border-color, #E2E8F0);background:var(--canvas-subtle, #fff);font-weight:800;cursor:pointer;">' + (isMyketApp() ? 'بله (با ربات معامله‌گر)' : 'بله (+$' + (S.plan.bot_addon_price_usdt || 0) + ')') + '</button>' +
         '</div>' +
         '<div id="pumAddonNote" style="font-size:.72rem;color:#4F46E5;margin-top:.45rem;font-weight:700;"></div>' +
       '</div>';
@@ -429,7 +432,7 @@
       '<div style="display:flex;align-items:center;gap:.7rem;background:var(--canvas-subtle, #F8FAFC);border:1.5px solid var(--border-light, #E2E8F0);border-radius:14px;padding:.8rem;margin-bottom:.7rem;">' +
         info.logo +
         '<div style="flex:1;direction:ltr;font-size:.78rem;word-break:break-all;font-weight:700;color:var(--text-heading, #0F172A);">' + addr + '</div>' +
-        '<button id="pumCopy" style="border:1.5px solid var(--border-light, #E2E8F0);background:var(--canvas-card, #fff);color:var(--text-heading, #0F172A);border-radius:10px;padding:.4rem .7rem;font-size:.75rem;font-weight:800;cursor:pointer;">کپی</button>' +
+        '<button id="pumCopy" type="button" aria-label="کپی کردن آدرس والت" style="border:1.5px solid var(--border-light, #E2E8F0);background:var(--canvas-card, #fff);color:var(--text-heading, #0F172A);border-radius:10px;padding:.4rem .7rem;font-size:.75rem;font-weight:800;cursor:pointer;">کپی</button>' +
       '</div>' +
       '<div style="font-size:.72rem;color:var(--text-muted, #64748B);text-align:center;margin-bottom:.7rem;">' +
         'دقیقاً ' + usdtF(usdtTotal()) + ' USDT را روی همین شبکه واریز کنید. مبلغ ' + fmtToman(tomanOf(usdtTotal())) + '' +

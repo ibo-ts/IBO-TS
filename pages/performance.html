@@ -12,7 +12,10 @@
   body{opacity:1;transition:opacity .15s}
   body.ready{opacity:1}
 </style>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover, interactive-widget=resizes-content">
+  <meta name="theme-color" content="#0F0F23">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <title>کارنامه و عملکرد واقعی IBO-TS — نرخ برد، PnL و آنالیز 8 گانه کوانتومی</title>
   <meta name="description" content="کارنامه واقعی و تحلیلی IBO-TS: نرخ برد، سود و زیان، نمودارهای تخصصی کوانتومی و کارنامه عملکرد روزانه.">
   <meta name="keywords" content="کارنامه IBO-TS, PnL واقعی, نرخ برد استراتژی, نمودارهای کوانتومی, profit factor واقعی, عملکرد 10 روزه">
@@ -267,6 +270,20 @@
       text-align: right;
       border-bottom: 1.5px solid var(--border-light);
       white-space: nowrap;
+      position: sticky;
+      top: 0;
+      z-index: 5;
+      background: var(--canvas-card);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+    #tradesTable th {
+      position: sticky;
+      top: 0;
+      z-index: 5;
+      background: var(--canvas-card);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
     }
     .daily-table td {
       padding: 0.9rem 0.85rem;
@@ -348,6 +365,36 @@
   </style>
 </head>
 <body>
+  <!-- ==================== UNIVERSAL CHROME HEADER (ZERO CLS) ==================== -->
+  <header class="site-header tpl-header" id="siteHeader">
+    <div class="container header-container">
+      <a href="/" class="brand-wrapper">
+        <img src="/static/assets/ibots_logo_transparent.png" alt="IBO-TS Logo" class="brand-logo-img" width="38" height="38">
+        <div class="brand-text-block">
+          <span class="brand-name">IBO-TS</span>
+          <span class="brand-sub">QUANTITATIVE TRADING PLATFORM</span>
+        </div>
+      </a>
+      <nav class="main-nav tpl-main-nav" aria-label="ناوبری دسکتاپ">
+        <a href="/" class="nav-link"><i class="bi bi-house-door-fill" aria-hidden="true"></i><span>خانه</span></a>
+        <a href="/performance" class="nav-link tpl-active"><i class="bi bi-trophy-fill" aria-hidden="true"></i><span>کارنامه و عملکرد</span></a>
+        <a href="/signals" class="nav-link"><i class="bi bi-broadcast-pin" aria-hidden="true"></i><span>سیگنال‌ها</span></a>
+        <a href="/pricing" class="nav-link"><i class="bi bi-gem" aria-hidden="true"></i><span>پلن‌های اشتراک</span></a>
+        <a href="/features" class="nav-link"><i class="bi bi-grid-1x2-fill" aria-hidden="true"></i><span>امکانات</span></a>
+        <a href="/faq" class="nav-link"><i class="bi bi-patch-question-fill" aria-hidden="true"></i><span>سوالات متداول</span></a>
+        <a href="/support" class="nav-link"><i class="bi bi-headset" aria-hidden="true"></i><span>پشتیبانی</span></a>
+      </nav>
+      <div class="header-actions">
+        <button type="button" class="tpl-theme-toggle" aria-label="تغییر تم" aria-pressed="false" title="تغییر تم (روشن/تیره)">
+          <i class="bi bi-sun-fill" aria-hidden="true"></i>
+        </button>
+        <button type="button" class="tpl-burger" aria-label="منوی دسته‌بندی سامانه" aria-expanded="false" aria-controls="tplMenuSheet" title="منوی دسته‌بندی">
+          <span class="tpl-burger-glyph" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
 <main id="appMain">
 
 <section class="hero-section" style="padding-top:5.5rem; padding-bottom:1rem;">
@@ -365,7 +412,7 @@
   </div>
 </section>
 
-<section class="container" style="padding-top:1.5rem; padding-bottom:3rem;">
+<section class="container container-desk" style="padding-top:1.5rem; padding-bottom:3rem;">
   <!-- Timeframe Selector -->
   <div style="display:flex; justify-content:center; margin-bottom:1.75rem;">
     <div id="pnlTimeframe" class="tf-group">
@@ -377,30 +424,30 @@
     </div>
   </div>
 
-  <!-- Primary Metric KPI Cards with Strict English Digits -->
-  <div id="pnlMetrics" style="display:grid; gap:.9rem; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); margin-bottom:2.25rem; transition:opacity .15s;">
-    <div class="kpi-card kpi-real" style="padding:1.15rem 1rem; text-align:center;">
+  <!-- Primary Metric KPI Cards with Strict English Digits (PnL Glass Architecture) -->
+  <div id="pnlMetrics" class="perf-kpi-grid">
+    <div class="kpi-card kpi-real pnl-glass-card pnl-glow-emerald" style="padding:1.15rem 1rem; text-align:center;">
       <span class="kpi-value mono" id="kpiWinrate" dir="ltr" style="unicode-bidi:isolate; color:var(--profit-emerald); font-size:1.6rem; font-weight:900;">—</span>
       <span class="kpi-label" style="font-weight:800; font-size:0.82rem;">نرخ برد</span>
     </div>
-    <div class="kpi-card kpi-real" style="padding:1.15rem 1rem; text-align:center;">
+    <div class="kpi-card kpi-real pnl-glass-card pnl-glow-indigo" style="padding:1.15rem 1rem; text-align:center;">
       <span class="kpi-value mono" id="kpiTrades" dir="ltr" style="unicode-bidi:isolate; color:var(--brand-indigo); font-size:1.6rem; font-weight:900;">—</span>
       <span class="kpi-label" style="font-weight:800; font-size:0.82rem;">تعداد معاملات بسته‌شده</span>
     </div>
-    <div class="kpi-card kpi-real" style="padding:1.15rem 1rem; text-align:center;">
+    <div class="kpi-card kpi-real pnl-glass-card pnl-glow-emerald" style="padding:1.15rem 1rem; text-align:center;">
       <span class="kpi-value mono" id="kpiCum" dir="ltr" style="unicode-bidi:isolate; color:var(--profit-emerald); font-size:1.6rem; font-weight:900;">—</span>
       <span class="kpi-label" style="font-weight:800; font-size:0.82rem;">سود تجمعی کل</span>
     </div>
-    <div class="kpi-card kpi-real" style="padding:1.15rem 1rem; text-align:center;">
+    <div class="kpi-card kpi-real pnl-glass-card pnl-glow-indigo" style="padding:1.15rem 1rem; text-align:center;">
       <span class="kpi-value mono" id="kpiPF" dir="ltr" style="unicode-bidi:isolate; color:var(--brand-indigo); font-size:1.6rem; font-weight:900;">—</span>
       <span class="kpi-label" style="font-weight:800; font-size:0.82rem;">پروفیت فاکتور</span>
     </div>
-    <div class="kpi-card kpi-real" style="padding:1.15rem 1rem; text-align:center;">
+    <div class="kpi-card kpi-real pnl-glass-card pnl-glow-rose" style="padding:1.15rem 1rem; text-align:center;">
       <span class="kpi-value mono" id="kpiMaxDD" dir="ltr" style="unicode-bidi:isolate; color:var(--loss-rose); font-size:1.6rem; font-weight:900;">—</span>
       <span class="kpi-label" style="font-weight:800; font-size:0.82rem;">حداکثر افت تجمعی</span>
       <span id="kpiMaxDDRel" class="mono" style="display:block; font-size:0.72rem; color:var(--text-muted); margin-top:0.2rem;"></span>
     </div>
-    <div class="kpi-card kpi-real" style="padding:1.15rem 1rem; text-align:center;">
+    <div class="kpi-card kpi-real pnl-glass-card pnl-glow-amber" style="padding:1.15rem 1rem; text-align:center;">
       <span class="kpi-value mono" id="kpiSharpe" dir="ltr" style="unicode-bidi:isolate; color:var(--amber-gold); font-size:1.6rem; font-weight:900;">—</span>
       <span class="kpi-label" style="font-weight:800; font-size:0.82rem;">شاخص شارپ</span>
     </div>
@@ -412,7 +459,7 @@
     <p class="section-subtitle" style="text-align:center; max-width:720px; margin:0 auto 1.75rem;">نمودارهای چندبُعدی مبتنی بر ریاضیات مالی، توزیع سود، رفتار دراودان و مارجین معاملات.</p>
   </div>
 
-  <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(340px,1fr)); gap:1.25rem; margin-bottom:2.5rem;">
+  <div class="perf-charts-grid">
     <!-- Chart 1: Equity Curve -->
     <div class="chart-box-card">
       <div class="chart-box-head">
@@ -599,10 +646,10 @@
   </div>
 
   <!-- Professional 24-Hour AI Analytical Report Modal -->
-  <div id="dailyReportModal" class="modal-backdrop-custom" style="display:none; position:fixed; inset:0; background:rgba(15,23,42,0.75); backdrop-filter:blur(6px); z-index:99999; overflow-y:auto; padding:1.5rem 1rem;">
-    <div style="max-width:850px; margin:2rem auto; background:var(--canvas-card); border:1.5px solid var(--border-light); border-radius:24px; box-shadow:0 25px 50px -12px rgba(0,0,0,0.35); overflow:hidden; direction:rtl; text-align:right;">
+  <div id="dailyReportModal" class="modal-backdrop-custom" style="display:none; position:fixed; inset:0; background:rgba(15,23,42,0.75); backdrop-filter:blur(6px); z-index:99999; overflow-y:auto; padding:clamp(0.75rem, 2.5vw, 1.5rem);">
+    <div style="max-width:min(850px, 100%); margin:1.5rem auto; background:var(--canvas-card); border:1.5px solid var(--border-light); border-radius:22px; box-shadow:0 25px 50px -12px rgba(0,0,0,0.35); overflow:hidden; direction:rtl; text-align:right;">
       <!-- Modal Header -->
-      <div style="display:flex; align-items:center; justify-content:space-between; padding:1.25rem 1.75rem; border-bottom:1.5px solid var(--border-light); background:var(--canvas-subtle, rgba(255,255,255,0.02));">
+      <div class="modal-head" style="display:flex; align-items:center; justify-content:space-between; padding:1.25rem 1.75rem; border-bottom:1.5px solid var(--border-light); background:var(--canvas-subtle, rgba(255,255,255,0.02));">
         <div style="display:flex; align-items:center; gap:0.75rem;">
           <div style="width:42px; height:42px; border-radius:12px; background:linear-gradient(135deg, var(--brand-indigo), #06B6D4); display:flex; align-items:center; justify-content:center; color:#fff; font-size:1.25rem;">
             <i class="bi bi-robot"></i>
@@ -618,10 +665,10 @@
       </div>
 
       <!-- Modal Body -->
-      <div style="padding:1.75rem; display:flex; flex-direction:column; gap:1.25rem;">
+      <div class="modal-body-content" style="padding:1.75rem; display:flex; flex-direction:column; gap:1.25rem;">
         
         <!-- Key Metrics Cards Row -->
-        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(130px, 1fr)); gap:0.75rem;">
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(min(100%, 110px), 1fr)); gap:0.75rem;">
           <div style="background:var(--canvas-subtle, rgba(255,255,255,0.03)); border:1px solid var(--border-light); border-radius:14px; padding:0.75rem 1rem; text-align:center;">
             <div style="font-size:0.75rem; color:var(--text-muted); font-weight:700;">برآیند خالص</div>
             <div id="modalPnlPct" class="mono" style="font-size:1.15rem; font-weight:900; margin-top:3px;">--</div>
@@ -863,6 +910,9 @@ function changeDailyPage(dir) {
 function renderClosedTradesTable(historyRows) {
   const tbody = document.querySelector('#tradesTable tbody');
   const emptyBox = document.getElementById('pnlEmpty');
+  const escapeHtml = (value) => String(value ?? '').replace(/[&<>'"]/g, char => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;'
+  })[char]);
   if (!tbody) return;
   const rows = Array.isArray(historyRows) ? historyRows.filter(r => String(r.status || '').toUpperCase() !== 'OPEN') : [];
   if (rows.length === 0) {
@@ -876,17 +926,18 @@ function renderClosedTradesTable(historyRows) {
     const isPos = pnl >= 0;
     const pnlColor = isPos ? 'var(--profit-emerald)' : 'var(--risk-red, #EF4444)';
     const dirTag = (String(r.direction || '').toUpperCase() === 'SELL') ? 'SELL' : 'BUY';
+    r.timeframe = escapeHtml(r.timeframe || '');
     const tfTag = r.timeframe ? ` · ${r.timeframe}` : '';
     const timeStr = (r.exit_time || r.entry_time || r.time || '').slice(0, 16).replace('T', ' ');
     return `
       <tr>
         <td style="padding:.6rem .75rem; border-bottom:1px solid var(--border-light); font-weight:800;">
-          <span class="mono">${r.symbol || '--'}</span>
+          <span class="mono">${escapeHtml(r.symbol || '--')}</span>
           <span class="mono" style="font-size:.72rem; color:var(--text-muted); margin-right:.35rem;">${dirTag}${tfTag}</span>
         </td>
         <td style="padding:.6rem .75rem; border-bottom:1px solid var(--border-light);">
-          <span style="font-weight:700; color:${pnlColor};">${r.outcome || r.status || '--'}</span>
-          <span class="mono" style="display:block; font-size:.72rem; color:var(--text-muted);">${timeStr}</span>
+          <span style="font-weight:700; color:${pnlColor};">${escapeHtml(r.outcome || r.status || '--')}</span>
+          <span class="mono" style="display:block; font-size:.72rem; color:var(--text-muted);">${escapeHtml(timeStr)}</span>
         </td>
         <td style="text-align:left; padding:.6rem .75rem; border-bottom:1px solid var(--border-light);">
           <span class="mono" style="font-weight:900; color:${pnlColor};">${isPos ? '+' : ''}${pnl.toFixed(2)}%</span>

@@ -12,7 +12,7 @@
   body{opacity:1;transition:opacity .15s}
   body.ready{opacity:1}
 </style>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover, interactive-widget=resizes-content">`n  <meta name="theme-color" content="#0F0F23">`n  <meta name="apple-mobile-web-app-capable" content="yes">`n  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <title>سوالات متداول IBO-TS — از حساب تا سیگنال و پرداخت</title>
   <meta name="description" content="پاسخ رسمی و کامل به پرتکرارترین سوالات درباره IBO-TS: ثبت‌نام، اشتراک، پرداخت کریپتو و درِ استور، اتصال صرافی، امنیت Vault، سیگنال‌ها، ربات و اپلیکیشن اندروید.">
   <meta name="keywords" content="سوالات متداول IBO-TS, آموزش اتصال صرافی, پرداخت usdt اشتراک, بازتاب سیگنال, پشتیبانی ibo-ts">
@@ -53,6 +53,36 @@
   </script>
 </head>
 <body>
+  <!-- ==================== UNIVERSAL CHROME HEADER (ZERO CLS) ==================== -->
+  <header class="site-header tpl-header" id="siteHeader">
+    <div class="container header-container">
+      <a href="/" class="brand-wrapper">
+        <img src="/static/assets/ibots_logo_transparent.png" alt="IBO-TS Logo" class="brand-logo-img" width="38" height="38">
+        <div class="brand-text-block">
+          <span class="brand-name">IBO-TS</span>
+          <span class="brand-sub">QUANTITATIVE TRADING PLATFORM</span>
+        </div>
+      </a>
+      <nav class="main-nav tpl-main-nav" aria-label="ناوبری دسکتاپ">
+        <a href="/" class="nav-link"><i class="bi bi-house-door-fill" aria-hidden="true"></i><span>خانه</span></a>
+        <a href="/performance" class="nav-link"><i class="bi bi-trophy-fill" aria-hidden="true"></i><span>کارنامه و عملکرد</span></a>
+        <a href="/signals" class="nav-link"><i class="bi bi-broadcast-pin" aria-hidden="true"></i><span>سیگنال‌ها</span></a>
+        <a href="/pricing" class="nav-link"><i class="bi bi-gem" aria-hidden="true"></i><span>پلن‌های اشتراک</span></a>
+        <a href="/features" class="nav-link"><i class="bi bi-grid-1x2-fill" aria-hidden="true"></i><span>امکانات</span></a>
+        <a href="/faq" class="nav-link"><i class="bi bi-patch-question-fill" aria-hidden="true"></i><span>سوالات متداول</span></a>
+        <a href="/support" class="nav-link"><i class="bi bi-headset" aria-hidden="true"></i><span>پشتیبانی</span></a>
+      </nav>
+      <div class="header-actions">
+        <button type="button" class="tpl-theme-toggle" aria-label="تغییر تم" aria-pressed="false" title="تغییر تم (روشن/تیره)">
+          <i class="bi bi-sun-fill" aria-hidden="true"></i>
+        </button>
+        <button type="button" class="tpl-burger" aria-label="منوی دسته‌بندی سامانه" aria-expanded="false" aria-controls="tplMenuSheet" title="منوی دسته‌بندی">
+          <span class="tpl-burger-glyph" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
 <main id="appMain">
 
 <section class="hero-section" style="padding-top:5.5rem; padding-bottom:1rem;">

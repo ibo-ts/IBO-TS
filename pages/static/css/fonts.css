@@ -1,15 +1,17 @@
 /* ==========================================================================
-   IBO-TS Local Self-Hosted Fonts (Zero External CDN Dependency)
-   Optimized for high-speed delivery inside Iran & globally
+   IBO-TS Local Self-Hosted Fonts & Foundational Design Tokens
+   Single Source of Truth (SSOT) — 100% Zero External CDN Dependency
    ========================================================================== */
 
-/* Vazirmatn Persian Font (Local WOFF2) */
+/* ─── Self-Hosted Local Vazirmatn Fonts (Persian RTL) ─── */
 @font-face {
   font-family: 'Vazirmatn';
   font-style: normal;
   font-weight: 300;
   font-display: swap;
-  src: url('/static/assets/fonts/Vazirmatn-Regular.woff2') format('woff2');
+  src: local('Vazirmatn Light'),
+       url('/static/assets/fonts/Vazirmatn-Regular.woff2') format('woff2'),
+       url('../assets/fonts/Vazirmatn-Regular.woff2') format('woff2');
 }
 
 @font-face {
@@ -17,7 +19,10 @@
   font-style: normal;
   font-weight: 400;
   font-display: swap;
-  src: url('/static/assets/fonts/Vazirmatn-Regular.woff2') format('woff2');
+  src: local('Vazirmatn'),
+       local('Vazirmatn Regular'),
+       url('/static/assets/fonts/Vazirmatn-Regular.woff2') format('woff2'),
+       url('../assets/fonts/Vazirmatn-Regular.woff2') format('woff2');
 }
 
 @font-face {
@@ -25,7 +30,9 @@
   font-style: normal;
   font-weight: 500;
   font-display: swap;
-  src: url('/static/assets/fonts/Vazirmatn-Medium.woff2') format('woff2');
+  src: local('Vazirmatn Medium'),
+       url('/static/assets/fonts/Vazirmatn-Medium.woff2') format('woff2'),
+       url('../assets/fonts/Vazirmatn-Medium.woff2') format('woff2');
 }
 
 @font-face {
@@ -33,7 +40,9 @@
   font-style: normal;
   font-weight: 600;
   font-display: swap;
-  src: url('/static/assets/fonts/Vazirmatn-SemiBold.woff2') format('woff2');
+  src: local('Vazirmatn SemiBold'),
+       url('/static/assets/fonts/Vazirmatn-SemiBold.woff2') format('woff2'),
+       url('../assets/fonts/Vazirmatn-SemiBold.woff2') format('woff2');
 }
 
 @font-face {
@@ -41,7 +50,9 @@
   font-style: normal;
   font-weight: 700;
   font-display: swap;
-  src: url('/static/assets/fonts/Vazirmatn-Bold.woff2') format('woff2');
+  src: local('Vazirmatn Bold'),
+       url('/static/assets/fonts/Vazirmatn-Bold.woff2') format('woff2'),
+       url('../assets/fonts/Vazirmatn-Bold.woff2') format('woff2');
 }
 
 @font-face {
@@ -49,7 +60,9 @@
   font-style: normal;
   font-weight: 800;
   font-display: swap;
-  src: url('/static/assets/fonts/Vazirmatn-ExtraBold.woff2') format('woff2');
+  src: local('Vazirmatn ExtraBold'),
+       url('/static/assets/fonts/Vazirmatn-ExtraBold.woff2') format('woff2'),
+       url('../assets/fonts/Vazirmatn-ExtraBold.woff2') format('woff2');
 }
 
 @font-face {
@@ -57,16 +70,21 @@
   font-style: normal;
   font-weight: 900;
   font-display: swap;
-  src: url('/static/assets/fonts/Vazirmatn-Black.woff2') format('woff2');
+  src: local('Vazirmatn Black'),
+       url('/static/assets/fonts/Vazirmatn-Black.woff2') format('woff2'),
+       url('../assets/fonts/Vazirmatn-Black.woff2') format('woff2');
 }
 
-/* Amiri Classical Font (Local WOFF2) */
+/* ─── Self-Hosted Local Amiri Fonts (Classical Persian / Arabic) ─── */
 @font-face {
   font-family: 'Amiri';
   font-style: normal;
   font-weight: 400;
   font-display: swap;
-  src: url('/static/assets/fonts/Amiri-Regular.woff2') format('woff2');
+  src: local('Amiri'),
+       local('Amiri-Regular'),
+       url('/static/assets/fonts/Amiri-Regular.woff2') format('woff2'),
+       url('../assets/fonts/Amiri-Regular.woff2') format('woff2');
 }
 
 @font-face {
@@ -74,16 +92,22 @@
   font-style: normal;
   font-weight: 700;
   font-display: swap;
-  src: url('/static/assets/fonts/Amiri-Bold.woff2') format('woff2');
+  src: local('Amiri Bold'),
+       local('Amiri-Bold'),
+       url('/static/assets/fonts/Amiri-Bold.woff2') format('woff2'),
+       url('../assets/fonts/Amiri-Bold.woff2') format('woff2');
 }
 
-/* JetBrains Mono Latin & Numeric Font (Local WOFF2) */
+/* ─── Self-Hosted Local JetBrains Mono (Strict LTR Numeric & Monospace) ─── */
 @font-face {
   font-family: 'JetBrains Mono';
   font-style: normal;
   font-weight: 400;
   font-display: swap;
-  src: url('/static/assets/fonts/JetBrainsMono-400.woff2') format('woff2');
+  src: local('JetBrains Mono'),
+       local('JetBrainsMono-Regular'),
+       url('/static/assets/fonts/JetBrainsMono-400.woff2') format('woff2'),
+       url('../assets/fonts/JetBrainsMono-400.woff2') format('woff2');
 }
 
 @font-face {
@@ -91,7 +115,9 @@
   font-style: normal;
   font-weight: 500;
   font-display: swap;
-  src: url('/static/assets/fonts/JetBrainsMono-400.woff2') format('woff2');
+  src: local('JetBrains Mono Medium'),
+       url('/static/assets/fonts/JetBrainsMono-400.woff2') format('woff2'),
+       url('../assets/fonts/JetBrainsMono-400.woff2') format('woff2');
 }
 
 @font-face {
@@ -99,7 +125,10 @@
   font-style: normal;
   font-weight: 600;
   font-display: swap;
-  src: url('/static/assets/fonts/JetBrainsMono-600.woff2') format('woff2');
+  src: local('JetBrains Mono SemiBold'),
+       local('JetBrainsMono-SemiBold'),
+       url('/static/assets/fonts/JetBrainsMono-600.woff2') format('woff2'),
+       url('../assets/fonts/JetBrainsMono-600.woff2') format('woff2');
 }
 
 @font-face {
@@ -107,7 +136,10 @@
   font-style: normal;
   font-weight: 700;
   font-display: swap;
-  src: url('/static/assets/fonts/JetBrainsMono-700.woff2') format('woff2');
+  src: local('JetBrains Mono Bold'),
+       local('JetBrainsMono-Bold'),
+       url('/static/assets/fonts/JetBrainsMono-700.woff2') format('woff2'),
+       url('../assets/fonts/JetBrainsMono-700.woff2') format('woff2');
 }
 
 @font-face {
@@ -115,25 +147,345 @@
   font-style: normal;
   font-weight: 800;
   font-display: swap;
-  src: url('/static/assets/fonts/JetBrainsMono-800.woff2') format('woff2');
+  src: local('JetBrains Mono ExtraBold'),
+       local('JetBrainsMono-ExtraBold'),
+       url('/static/assets/fonts/JetBrainsMono-800.woff2') format('woff2'),
+       url('../assets/fonts/JetBrainsMono-800.woff2') format('woff2');
 }
 
-/* Local Bootstrap Icons */
+/* ─── Local Bootstrap Icons Font ─── */
 @font-face {
   font-family: 'bootstrap-icons';
   font-style: normal;
   font-weight: normal;
   font-display: swap;
   src: url('/static/vendor/bootstrap-icons/fonts/bootstrap-icons.woff2') format('woff2'),
-       url('/static/vendor/bootstrap-icons/fonts/bootstrap-icons.woff') format('woff');
+       url('../vendor/bootstrap-icons/fonts/bootstrap-icons.woff2') format('woff2'),
+       url('/static/vendor/bootstrap-icons/fonts/bootstrap-icons.woff') format('woff'),
+       url('../vendor/bootstrap-icons/fonts/bootstrap-icons.woff') format('woff');
 }
 
-/* Global Font Family Rule */
+/* ==========================================================================
+   FOUNDATIONAL DESIGN TOKENS (SINGLE SOURCE OF TRUTH)
+   ========================================================================== */
+
 :root {
-  --font-sans: 'Vazirmatn', 'Amiri', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  /* ─── 1. TYPOGRAPHY SCALE & TOKENS ─── */
+  --font-sans: 'Vazirmatn', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
   --font-serif: 'Amiri', 'Vazirmatn', Georgia, serif;
-  --font-mono: 'JetBrains Mono', 'Courier New', monospace;
+  --font-mono: 'JetBrains Mono', 'Segoe UI', system-ui, 'Courier New', monospace;
+  --font-primary: var(--font-sans);
+  --font-numeric: var(--font-mono);
+
+  /* Font Weights */
+  --font-weight-light: 300;
+  --font-weight-regular: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+  --font-weight-extrabold: 800;
+  --font-weight-black: 900;
+
+  /* Type Scale */
+  --text-3xs: 0.625rem;   /* 10px */
+  --text-2xs: 0.6875rem;  /* 11px */
+  --text-xs: 0.75rem;     /* 12px */
+  --text-sm: 0.875rem;    /* 14px */
+  --text-base: 1rem;      /* 16px */
+  --text-lg: 1.125rem;    /* 18px */
+  --text-xl: 1.25rem;     /* 20px */
+  --text-2xl: 1.5rem;     /* 24px */
+  --text-3xl: 1.875rem;   /* 30px */
+  --text-4xl: 2.25rem;    /* 36px */
+  --text-5xl: 3rem;       /* 48px */
+
+  /* Fluid Responsive Typography */
+  --font-h1: clamp(1.85rem, 4.5vw, 3.25rem);
+  --font-h2: clamp(1.5rem, 3.5vw, 2.35rem);
+  --font-h3: clamp(1.2rem, 2.5vw, 1.65rem);
+  --font-h4: clamp(1.05rem, 1.8vw, 1.35rem);
+  --font-body: clamp(0.95rem, 1.2vw, 1.05rem);
+  --font-caption: 0.8125rem;
+  --font-small: 0.75rem;
+  --font-micro: 0.6875rem;
+
+  /* Line Heights */
+  --leading-none: 1;
+  --leading-tight: 1.25;
+  --leading-snug: 1.375;
+  --leading-normal: 1.5;
+  --leading-relaxed: 1.625;
+  --leading-loose: 1.75;
+
+  /* ─── 2. SPACING TOKENS (4px / 8px Modular Scale) ─── */
+  --space-3xs: 2px;
+  --space-2xs: 4px;
+  --space-xs: 4px;
+  --space-sm: 8px;
+  --space-md: 12px;
+  --space-lg: 16px;
+  --space-xl: 24px;
+  --space-2xl: 32px;
+  --space-3xl: 48px;
+  --space-4xl: 64px;
+
+  /* ─── 3. BORDER RADII TOKENS ─── */
+  --radius-none: 0px;
+  --radius-xs: 4px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-base: 14px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
+  --radius-2xl: 24px;
+  --radius-3xl: 32px;
+  --radius-full: 9999px;
+
+  /* ─── 4. TOUCH TARGETS & SAFE AREAS ─── */
+  --touch-target-min: 44px;
+  --touch-target-comfortable: 48px;
+  --sat: env(safe-area-inset-top, 0px);
+  --sar: env(safe-area-inset-right, 0px);
+  --sab: env(safe-area-inset-bottom, 0px);
+  --sal: env(safe-area-inset-left, 0px);
+
+  /* ─── 5. COLOR PALETTE — LIGHT THEME (DEFAULT) ─── */
+  /* Background Depths */
+  --canvas-bg: #FFFFFF;
+  --canvas-subtle: #F8FAFC;
+  --canvas-card: #FFFFFF;
+  --canvas-contrast: #F1F5F9;
+  --canvas-elevated: #FFFFFF;
+
+  /* Text Hierarchy */
+  --text-heading: #0F172A;
+  --text-primary: #0F172A;
+  --text-body: #334155;
+  --text-secondary: #475569;
+  --text-muted: #64748B;
+  --text-light: #94A3B8;
+  --text-inverted: #FFFFFF;
+
+  /* Crisp Borders */
+  --border-subtle: #F1F5F9;
+  --border-light: #E2E8F0;
+  --border-medium: #CBD5E1;
+  --border-dark: #94A3B8;
+  --border-focus: #4F46E5;
+
+  /* Brand Accents */
+  --brand-indigo: #4F46E5;
+  --brand-indigo-light: #6366F1;
+  --brand-indigo-dark: #4338CA;
+  --brand-indigo-subtle: #EEF2FF;
+
+  /* Trading Semantics: Profit Emerald */
+  --profit-emerald: #059669;
+  --profit-emerald-light: #10B981;
+  --profit-emerald-dark: #047857;
+  --profit-bg: #ECFDF5;
+  --profit-border: #A7F3D0;
+
+  /* Trading Semantics: Loss Rose */
+  --loss-rose: #E11D48;
+  --loss-rose-light: #F43F5E;
+  --loss-rose-dark: #BE123C;
+  --loss-bg: #FFF1F2;
+  --loss-border: #FECDD3;
+  --risk-red: var(--loss-rose-light);
+
+  /* Warning Amber */
+  --amber-gold: #D97706;
+  --amber-gold-light: #F59E0B;
+  --amber-gold-dark: #B45309;
+  --amber-bg: #FFFBEB;
+  --amber-border: #FDE68A;
+
+  /* Auxiliary Semantics */
+  --cyan-azure: #0891B2;
+  --cyan-azure-light: #06B6D4;
+  --cyan-bg: #ECFEFF;
+  --violet-royal: #7C3AED;
+  --violet-royal-light: #8B5CF6;
+  --violet-bg: #F5F3FF;
+
+  /* Glassmorphism (Light) */
+  --glass-bg: rgba(255, 255, 255, 0.82);
+  --glass-bg-hover: rgba(255, 255, 255, 0.92);
+  --glass-border: rgba(226, 232, 240, 0.85);
+  --glass-border-hover: rgba(203, 213, 225, 0.95);
+  --glass-backdrop-blur: blur(16px);
+  --glass-shadow: 0 10px 25px -10px rgba(15, 23, 42, 0.15);
+
+  /* Elevation Shadows (Light) */
+  --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.04);
+  --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06);
+  --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
+  --shadow-lg: 0 12px 24px -4px rgba(15, 23, 42, 0.1);
+  --shadow-xl: 0 20px 32px -8px rgba(15, 23, 42, 0.14);
+  --shadow-2xl: 0 25px 50px -12px rgba(15, 23, 42, 0.25);
+  --shadow-inner: inset 0 2px 4px 0 rgba(0, 0, 0, 0.06);
+  --shadow-glow-indigo: 0 0 25px rgba(79, 70, 229, 0.25);
+  --shadow-glow-emerald: 0 0 25px rgba(16, 185, 129, 0.25);
+  --shadow-glow-rose: 0 0 25px rgba(244, 63, 94, 0.25);
 }
+
+/* ─── 6. COLOR PALETTE — DARK TRADING THEME ─── */
+[data-theme="dark"] {
+  /* Background Depths (Modern Trading Pure Slate) */
+  --canvas-bg: #0B0E14;
+  --canvas-subtle: #111726;
+  --canvas-card: #151D30;
+  --canvas-contrast: #1C263D;
+  --canvas-elevated: #202A42;
+
+  /* Text Hierarchy */
+  --text-heading: #F8FAFC;
+  --text-primary: #F8FAFC;
+  --text-body: #CBD5E1;
+  --text-secondary: #CBD5E1;
+  --text-muted: #94A3B8;
+  --text-light: #64748B;
+  --text-inverted: #0F172A;
+
+  /* Crisp Borders */
+  --border-subtle: rgba(255, 255, 255, 0.05);
+  --border-light: #202A3E;
+  --border-medium: #2D3B55;
+  --border-dark: #475569;
+  --border-focus: #6366F1;
+
+  /* Brand Accents */
+  --brand-indigo: #6366F1;
+  --brand-indigo-light: #818CF8;
+  --brand-indigo-dark: #4F46E5;
+  --brand-indigo-subtle: rgba(79, 70, 229, 0.16);
+
+  /* Trading Semantics: Profit Emerald */
+  --profit-emerald: #10B981;
+  --profit-emerald-light: #34D399;
+  --profit-emerald-dark: #059669;
+  --profit-bg: rgba(5, 150, 105, 0.16);
+  --profit-border: rgba(16, 185, 129, 0.35);
+
+  /* Trading Semantics: Loss Rose */
+  --loss-rose: #F43F5E;
+  --loss-rose-light: #FB7185;
+  --loss-rose-dark: #E11D48;
+  --loss-bg: rgba(225, 29, 72, 0.16);
+  --loss-border: rgba(244, 63, 94, 0.35);
+  --risk-red: var(--loss-rose-light);
+
+  /* Warning Amber */
+  --amber-gold: #F59E0B;
+  --amber-gold-light: #FBBF24;
+  --amber-gold-dark: #D97706;
+  --amber-bg: rgba(217, 119, 6, 0.16);
+  --amber-border: rgba(245, 158, 11, 0.35);
+
+  /* Auxiliary Semantics */
+  --cyan-azure: #06B6D4;
+  --cyan-azure-light: #22D3EE;
+  --cyan-bg: rgba(8, 145, 178, 0.16);
+  --violet-royal: #8B5CF6;
+  --violet-royal-light: #A78BFA;
+  --violet-bg: rgba(124, 58, 237, 0.16);
+
+  /* Glassmorphism (Dark Trading Invariant) */
+  --glass-bg: rgba(15, 23, 42, 0.75);
+  --glass-bg-hover: rgba(21, 29, 48, 0.85);
+  --glass-border: rgba(255, 255, 255, 0.08);
+  --glass-border-hover: rgba(255, 255, 255, 0.16);
+  --glass-backdrop-blur: blur(16px);
+  --glass-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.6);
+
+  /* Elevation Shadows (Dark) */
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.4);
+  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.5);
+  --shadow-lg: 0 12px 24px -4px rgba(0, 0, 0, 0.6);
+  --shadow-xl: 0 20px 32px -8px rgba(0, 0, 0, 0.7);
+  --shadow-2xl: 0 25px 50px -12px rgba(0, 0, 0, 0.85);
+  --shadow-inner: inset 0 2px 4px 0 rgba(0, 0, 0, 0.4);
+  --shadow-glow-indigo: 0 0 30px rgba(99, 102, 241, 0.35);
+  --shadow-glow-emerald: 0 0 30px rgba(52, 211, 153, 0.35);
+  --shadow-glow-rose: 0 0 30px rgba(251, 113, 133, 0.35);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --canvas-bg: #0B0E14;
+    --canvas-subtle: #111726;
+    --canvas-card: #151D30;
+    --canvas-contrast: #1C263D;
+    --canvas-elevated: #202A42;
+    --text-heading: #F8FAFC;
+    --text-primary: #F8FAFC;
+    --text-body: #CBD5E1;
+    --text-secondary: #CBD5E1;
+    --text-muted: #94A3B8;
+    --text-light: #64748B;
+    --text-inverted: #0F172A;
+    --border-subtle: rgba(255, 255, 255, 0.05);
+    --border-light: #202A3E;
+    --border-medium: #2D3B55;
+    --border-dark: #475569;
+    --border-focus: #6366F1;
+    --brand-indigo: #6366F1;
+    --brand-indigo-light: #818CF8;
+    --brand-indigo-dark: #4F46E5;
+    --brand-indigo-subtle: rgba(79, 70, 229, 0.16);
+    --profit-emerald: #10B981;
+    --profit-emerald-light: #34D399;
+    --profit-emerald-dark: #059669;
+    --profit-bg: rgba(5, 150, 105, 0.16);
+    --profit-border: rgba(16, 185, 129, 0.35);
+    --loss-rose: #F43F5E;
+    --loss-rose-light: #FB7185;
+    --loss-rose-dark: #E11D48;
+    --loss-bg: rgba(225, 29, 72, 0.16);
+    --loss-border: rgba(244, 63, 94, 0.35);
+    --risk-red: var(--loss-rose-light);
+    --amber-gold: #F59E0B;
+    --amber-gold-light: #FBBF24;
+    --amber-gold-dark: #D97706;
+    --amber-bg: rgba(217, 119, 6, 0.16);
+    --amber-border: rgba(245, 158, 11, 0.35);
+    --cyan-azure: #06B6D4;
+    --cyan-azure-light: #22D3EE;
+    --cyan-bg: rgba(8, 145, 178, 0.16);
+    --violet-royal: #8B5CF6;
+    --violet-royal-light: #A78BFA;
+    --violet-bg: rgba(124, 58, 237, 0.16);
+    --glass-bg: rgba(15, 23, 42, 0.75);
+    --glass-bg-hover: rgba(21, 29, 48, 0.85);
+    --glass-border: rgba(255, 255, 255, 0.08);
+    --glass-border-hover: rgba(255, 255, 255, 0.16);
+    --glass-backdrop-blur: blur(16px);
+    --glass-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.6);
+    --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.3);
+    --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.4);
+    --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.5);
+    --shadow-lg: 0 12px 24px -4px rgba(0, 0, 0, 0.6);
+    --shadow-xl: 0 20px 32px -8px rgba(0, 0, 0, 0.7);
+    --shadow-2xl: 0 25px 50px -12px rgba(0, 0, 0, 0.85);
+    --shadow-inner: inset 0 2px 4px 0 rgba(0, 0, 0, 0.4);
+    --shadow-glow-indigo: 0 0 30px rgba(99, 102, 241, 0.35);
+    --shadow-glow-emerald: 0 0 30px rgba(52, 211, 153, 0.35);
+    --shadow-glow-rose: 0 0 30px rgba(251, 113, 133, 0.35);
+  }
+}
+
+/* ─── Global Base Font Assignment ─── */
 body {
   font-family: var(--font-sans);
+}
+
+/* ─── Strict LTR Numeric & Monospace Formatting ─── */
+.mono, .stat-num, .price-val, .ticker-val, .pnl-badge, .badge-direction, .math-num, .num-bold {
+  font-family: var(--font-mono) !important;
+  font-weight: 800 !important;
+  direction: ltr !important;
+  unicode-bidi: isolate;
+  display: inline-block;
 }
