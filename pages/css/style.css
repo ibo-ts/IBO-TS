@@ -340,15 +340,15 @@ html {
 body {
   font-family: var(--font-sans);
   background: linear-gradient(135deg, 
-    #F8FAFC 0%, 
-    #EFF6FF 20%, 
-    #F5F3FF 40%, 
-    #EEF2FF 60%, 
-    #ECFDF5 80%, 
-    #F8FAFC 100%
+    #EEF4FF 0%, 
+    #E0E7FF 22%, 
+    #EDE9FE 45%, 
+    #E0F2FE 68%, 
+    #DCFCE7 88%, 
+    #EEF4FF 100%
   ) fixed !important;
   background-size: 300% 300% !important;
-  animation: iboLivingBgFlow 18s ease-in-out infinite !important;
+  animation: iboLivingBgFlow 16s ease-in-out infinite !important;
   background-attachment: fixed !important;
   min-height: 100vh;
   line-height: 1.75;
@@ -607,15 +607,22 @@ body {
 
 
 .brand-sub {
-
-  font-size: 0.72rem;
-
-  font-weight: 700;
-
+  font-size: 0.58rem !important;
+  font-weight: 700 !important;
   color: var(--text-muted);
+  letter-spacing: 0.04em !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  max-width: 150px !important;
+  display: block !important;
+  line-height: 1.2 !important;
+}
 
-  letter-spacing: 0.2px;
-
+@media (max-width: 640px) {
+  .brand-sub {
+    display: none !important;
+  }
 }
 
 
@@ -1200,7 +1207,7 @@ td .sym-logo {
 
   padding: clamp(2.5rem, 6vw, 4.5rem) 0;
 
-  background: #FFFFFF;
+  background: transparent !important;
 
   position: relative;
 

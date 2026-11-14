@@ -21,22 +21,27 @@
 
 
     <script>
-
-
-
-(function(){try{var s=localStorage.getItem('ibo-theme');var t=s||'light';document.documentElement.setAttribute('data-theme',t);document.documentElement.style.backgroundColor=(t==='dark'?'#0B0E14':'#FFFFFF');document.documentElement.style.colorScheme=t;}catch(e){}}());
-
-
-
+(function(){try{var s=localStorage.getItem('ibo-theme');var t=s||'light';document.documentElement.setAttribute('data-theme',t);document.documentElement.style.backgroundColor='transparent';document.documentElement.style.colorScheme=t;}catch(e){}}());
 </script>
 
-
-
 <style id="ibo-theme-critical">
-  html{background-color:#F8FAFC}
   @keyframes iboLivingBgFlow{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
-  html[data-theme="light"],html[data-theme="light"] body{background:linear-gradient(135deg, #F8FAFC 0%, #EFF6FF 20%, #F5F3FF 40%, #EEF2FF 60%, #ECFDF5 80%, #F8FAFC 100%) fixed !important;background-size:300% 300%!important;animation:iboLivingBgFlow 18s ease-in-out infinite!important;color:#334155}
-  html[data-theme="dark"],html[data-theme="dark"] body{background:linear-gradient(135deg, #07090E 0%, #0F172A 25%, #111827 50%, #0D1527 75%, #07090E 100%) fixed !important;background-size:300% 300%!important;animation:iboLivingBgFlow 18s ease-in-out infinite!important;color:#CBD5E1}
+  html, body { min-height: 100vh; }
+  html[data-theme="light"], html[data-theme="light"] body {
+    background: linear-gradient(135deg, #EEF4FF 0%, #E0E7FF 22%, #EDE9FE 45%, #E0F2FE 68%, #DCFCE7 88%, #EEF4FF 100%) fixed !important;
+    background-size: 300% 300% !important;
+    animation: iboLivingBgFlow 16s ease-in-out infinite !important;
+    color: #334155;
+  }
+  html[data-theme="dark"], html[data-theme="dark"] body {
+    background: linear-gradient(135deg, #07090E 0%, #0B132B 25%, #111827 50%, #0D1527 75%, #07090E 100%) fixed !important;
+    background-size: 300% 300% !important;
+    animation: iboLivingBgFlow 16s ease-in-out infinite !important;
+    color: #CBD5E1;
+  }
+  #appMain, main, .hero-section, .stats-section, .signals-preview, .plans-section, .features-section, .faq-section {
+    background: transparent !important;
+  }
   body{opacity:1;transition:opacity .15s}
   body.ready{opacity:1}
 </style>
@@ -383,7 +388,7 @@
         <img src="/static/assets/ibots_logo_transparent.png" alt="IBO-TS Logo" class="brand-logo-img" width="38" height="38">
         <div class="brand-text-block">
           <span class="brand-name">IBO-TS</span>
-          <span class="brand-sub">QUANTITATIVE TRADING PLATFORM</span>
+          <span class="brand-sub">QUANT TRADING PLATFORM</span>
         </div>
       </a>
       <nav class="main-nav tpl-main-nav" aria-label="ناوبری دسکتاپ">

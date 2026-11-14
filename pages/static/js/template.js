@@ -114,7 +114,15 @@
       return '<a href="' + href + '" class="nav-link' + act + '"><i class="bi ' + icon + '" aria-hidden="true"></i><span>' + label + '</span></a>';
     }
 
-    let h = document.getElementById('siteHeader') || document.querySelector('.site-header.tpl-header');
+    // Deduplicate any redundant headers in the DOM (e.g. static + dynamic in APK/PWA)
+    const existingHeaders = document.querySelectorAll('.site-header, #siteHeader');
+    if (existingHeaders.length > 1) {
+      for (let i = 1; i < existingHeaders.length; i++) {
+        existingHeaders[i].remove();
+      }
+    }
+
+    let h = document.getElementById('siteHeader') || document.querySelector('.site-header, .tpl-header');
     const isPreRendered = Boolean(h);
 
     if (!isPreRendered) {
@@ -125,7 +133,7 @@
               '<img src="/static/assets/ibots_logo_transparent.png" alt="IBO-TS Logo" class="brand-logo-img" width="38" height="38">' +
               '<div class="brand-text-block">' +
                 '<span class="brand-name">IBO-TS</span>' +
-                '<span class="brand-sub">QUANTITATIVE TRADING PLATFORM</span>' +
+                '<span class="brand-sub">QUANT TRADING PLATFORM</span>' +
               '</div>' +
             '</a>' +
             '<nav class="main-nav tpl-main-nav" aria-label="ناوبری دسکتاپ">' +

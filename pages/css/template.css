@@ -1112,28 +1112,28 @@ body.tpl-menu-open .tpl-burger-glyph i:nth-child(4) { transform: scale(0); opaci
 body {
   padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px)) !important;
   background: linear-gradient(135deg, 
-    #F8FAFC 0%, 
-    #EFF6FF 20%, 
-    #F5F3FF 40%, 
-    #EEF2FF 60%, 
-    #ECFDF5 80%, 
-    #F8FAFC 100%
+    #EEF4FF 0%, 
+    #E0E7FF 22%, 
+    #EDE9FE 45%, 
+    #E0F2FE 68%, 
+    #DCFCE7 88%, 
+    #EEF4FF 100%
   ) fixed !important;
   background-size: 300% 300% !important;
-  animation: iboLivingBgFlow 18s ease-in-out infinite !important;
+  animation: iboLivingBgFlow 16s ease-in-out infinite !important;
   background-attachment: fixed !important;
 }
 
 [data-theme="dark"] body {
   background: linear-gradient(135deg, 
     #07090E 0%, 
-    #0F172A 25%, 
+    #0B132B 25%, 
     #111827 50%, 
     #0D1527 75%, 
     #07090E 100%
   ) fixed !important;
   background-size: 300% 300% !important;
-  animation: iboLivingBgFlow 18s ease-in-out infinite !important;
+  animation: iboLivingBgFlow 16s ease-in-out infinite !important;
   background-attachment: fixed !important;
   color: #CBD5E1 !important;
 }
@@ -2134,6 +2134,24 @@ body.tpl-menu-open::after {
 
 
 
+.brand-sub {
+  font-size: 0.58rem !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.04em !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  max-width: 150px !important;
+  display: block !important;
+  line-height: 1.2 !important;
+}
+
+@media (max-width: 640px) {
+  .brand-sub {
+    display: none !important;
+  }
+}
+
 .tpl-menu-head .brand-sub {
 
   display: block;
@@ -2905,7 +2923,25 @@ body.tpl-menu-open::after {
 
 [data-theme="dark"] .tpl-menu-head .brand-name { color: #F8FAFC !important; }
 
-[data-theme="dark"] .tpl-menu-head .brand-sub { color: #94A3B8 !important; }
+[data-theme="dark"] .brand-sub {
+  font-size: 0.58rem !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.04em !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  max-width: 150px !important;
+  display: block !important;
+  line-height: 1.2 !important;
+}
+
+@media (max-width: 640px) {
+  .brand-sub {
+    display: none !important;
+  }
+}
+
+.tpl-menu-head .brand-sub { color: #94A3B8 !important; }
 
 [data-theme="dark"] .tpl-menu-group-title {
 

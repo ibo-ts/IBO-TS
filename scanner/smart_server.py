@@ -552,18 +552,17 @@ def background_scanner_loop():
                     if not scanner_state["is_running"]:
                         break
                 # Hard per-ticker deadline: a stalled fetch must never freeze the cycle.
-                future = _ticker_watchdog_pool.submit(_process_single_ticker, ticker, idx)
+                pool = ThreadPoolExecutor(max_workers=1)
+                future = pool.submit(_process_single_ticker, ticker, idx)
                 try:
-                    future.result(timeout=25)
+                    future.result(timeout=45)
                 except FutureTimeoutError:
-                    _safe_print(f"[watchdog] {ticker.symbol} stalled >25s — skipped", flush=True)
-                    try:
-                        future.cancel()
-                    except Exception:
-                        pass
+                    _safe_print(f"[watchdog] {ticker.symbol} stalled >45s — skipped", flush=True)
                 except Exception as exc:
                     _safe_print(f"[scan error] {ticker.symbol}: {exc}", flush=True)
-                time.sleep(0.025)
+                finally:
+                    pool.shutdown(wait=False)
+                time.sleep(0.005)
             time.sleep(2.0)
 
         except Exception as e:
@@ -2119,11 +2118,11 @@ if __name__ == "__main__":
     continuous_wheel = ContinuousScannerWheel(
         analyzer=analyzer_engine,
         cycle_interval_seconds=wheel_interval,
-        strictness_percent=1,          # lenient -> maximum signal coverage
-        fail_open=False,               # Jev fail-closed: no AI = no signal
+        strictness_percent=0,          # lenient -> maximum signal coverage
+        fail_open=True,                # Jev fail-open: no AI required
     )
     continuous_wheel.start(_scanner_market_data_provider)
-    print(f"🌀 ContinuousScannerWheel started (interval={wheel_interval}s, fail-closed Jev)")
+    print(f"🌀 ContinuousScannerWheel started (interval={wheel_interval}s, fail-open Jev)")
 
     app.run(host=host, port=port, debug=False, threaded=True)
 
