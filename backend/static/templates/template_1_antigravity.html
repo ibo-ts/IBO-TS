@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
+    <title>IBO-TS × Google Antigravity | Luxury Trading Interface</title>
+    <!-- Fonts: Vazirmatn + JetBrains Mono + Google Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700;800&family=Vazirmatn:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    
+    <style>
+        :root {
+            /* Google Antigravity Extracted Tokens */
+            --ag-canvas: #06080F;
+            --ag-surface: #0E121E;
+            --ag-surface-glass: rgba(18, 24, 38, 0.72);
+            --ag-surface-elevated: #161D2F;
+            --ag-border: rgba(255, 255, 255, 0.08);
+            --ag-border-glow: rgba(49, 134, 255, 0.35);
+            --ag-blue: #3186FF;
+            --ag-indigo: #1A73E8;
+            --ag-coral: #FF4641;
+            --ag-emerald: #10B981;
+            --ag-gold: #F59E0B;
+            --ag-text-primary: #FFFFFF;
+            --ag-text-secondary: #94A3B8;
+            --ag-text-muted: #64748B;
+            --ag-radius-xl: 24px;
+            --ag-radius-lg: 18px;
+            --ag-radius-md: 12px;
+            --ag-radius-pill: 9999px;
+            --ag-font-sans: 'Vazirmatn', -apple-system, BlinkMacSystemFont, sans-serif;
+            --ag-font-mono: 'JetBrains Mono', monospace;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--ag-canvas);
+            color: var(--ag-text-primary);
+            font-family: var(--ag-font-sans);
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+            line-height: 1.6;
+        }
+
+        /* Antigravity Signature Radiant Mesh Backdrop */
+        .mesh-backdrop {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            z-index: 0;
+            pointer-events: none;
+            background: 
+                radial-gradient(circle at 85% 15%, rgba(49, 134, 255, 0.16) 0%, transparent 45%),
+                radial-gradient(circle at 15% 45%, rgba(79, 70, 229, 0.14) 0%, transparent 50%),
+                radial-gradient(circle at 75% 85%, rgba(255, 70, 65, 0.09) 0%, transparent 40%),
+                radial-gradient(circle at 50% 50%, rgba(16, 185, 129, 0.05) 0%, transparent 60%);
+            filter: blur(60px);
+        }
+
+        .relative-content {
+            position: relative;
+            z-index: 1;
+        }
+
+        .container {
+            max-width: 1440px;
+            margin: 0 auto;
+            padding: 0 1.5rem;
+        }
+
+        /* Navigation Header */
+        .header {
+            position: sticky;
+            top: calc(12px + env(safe-area-inset-top, 0px));
+            z-index: 100;
+            margin: 0 auto 2rem;
+            max-width: 1380px;
+            padding: 0.75rem 1.5rem;
+            background: rgba(14, 18, 30, 0.75);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--ag-border);
+            border-radius: var(--ag-radius-pill);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 16px 36px -10px rgba(0, 0, 0, 0.6);
+        }
+
+        .brand-box {
+            display: flex;
+            align-items: center;
+            gap: 0.85rem;
+            text-decoration: none;
+            color: var(--ag-text-primary);
+        }
+
+        .brand-logo {
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, var(--ag-blue), #4F46E5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+            box-shadow: 0 0 20px rgba(49, 134, 255, 0.4);
+        }
+
+        .brand-title {
+            font-weight: 800;
+            font-size: 1.25rem;
+            letter-spacing: -0.5px;
+        }
+
+        .brand-badge {
+            font-size: 0.7rem;
+            background: rgba(49, 134, 255, 0.15);
+            color: var(--ag-blue);
+            border: 1px solid rgba(49, 134, 255, 0.3);
+            padding: 0.15rem 0.6rem;
+            border-radius: var(--ag-radius-pill);
+            font-weight: 700;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 1.5rem;
+            list-style: none;
+        }
+
+        .nav-link {
+            color: var(--ag-text-secondary);
+            text-decoration: none;
+            font-size: 0.92rem;
+            font-weight: 500;
+            transition: color 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        .nav-link:hover, .nav-link.active {
+            color: var(--ag-text-primary);
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        /* Antigravity Announcement Pill */
+        .announcement-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.6rem;
+            background: rgba(49, 134, 255, 0.08);
+            border: 1px solid rgba(49, 134, 255, 0.25);
+            padding: 0.4rem 1.1rem;
+            border-radius: var(--ag-radius-pill);
+            font-size: 0.85rem;
+            color: var(--ag-text-primary);
+            text-decoration: none;
+            margin-bottom: 1.5rem;
+            transition: all 0.25s ease;
+            backdrop-filter: blur(10px);
+        }
+
+        .announcement-pill:hover {
+            border-color: var(--ag-blue);
+            box-shadow: 0 0 20px rgba(49, 134, 255, 0.25);
+            transform: translateY(-1px);
+        }
+
+        .pill-spark {
+            color: var(--ag-blue);
+            font-size: 1rem;
+            animation: pulse-spark 2s infinite;
+        }
+
+        @keyframes pulse-spark {
+            0%, 100% { opacity: 0.7; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.15); }
+        }
+
+        /* Hero Section */
+        .hero {
+            text-align: center;
+            padding: 2.5rem 0 3.5rem;
+        }
+
+        .hero-title {
+            font-size: clamp(2.2rem, 5vw, 4.2rem);
+            font-weight: 900;
+            letter-spacing: -1.5px;
+            line-height: 1.15;
+            margin-bottom: 1.25rem;
+            background: linear-gradient(180deg, #FFFFFF 30%, #94A3B8 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero-desc {
+            font-size: clamp(1rem, 2vw, 1.25rem);
+            color: var(--ag-text-secondary);
+            max-width: 760px;
+            margin: 0 auto 2.5rem;
+        }
+
+        /* Antigravity Inverse Action Buttons */
+        .btn-ag-primary {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.6rem;
+            background: #FFFFFF;
+            color: #06080F;
+            font-weight: 700;
+            font-size: 0.95rem;
+            padding: 0.85rem 1.75rem;
+            border-radius: var(--ag-radius-pill);
+            text-decoration: none;
+            border: none;
+            cursor: pointer;
+            box-shadow: 0 8px 24px rgba(255, 255, 255, 0.2);
+            transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+            min-height: 48px;
+        }
+
+        .btn-ag-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 32px rgba(255, 255, 255, 0.35);
+        }
+
+        .btn-ag-glass {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.6rem;
+            background: rgba(255, 255, 255, 0.06);
+            color: var(--ag-text-primary);
+            font-weight: 600;
+            font-size: 0.95rem;
+            padding: 0.85rem 1.75rem;
+            border-radius: var(--ag-radius-pill);
+            text-decoration: none;
+            border: 1px solid var(--ag-border);
+            cursor: pointer;
+            backdrop-filter: blur(12px);
+            transition: all 0.2s;
+            min-height: 48px;
+        }
+
+        .btn-ag-glass:hover {
+            background: rgba(255, 255, 255, 0.12);
+            border-color: rgba(255, 255, 255, 0.25);
+            transform: translateY(-2px);
+        }
+
+        /* Bento Grid Architecture */
+        .bento-grid {
+            display: grid;
+            grid-template-columns: repeat(12, 1fr);
+            gap: 1.5rem;
+            margin-bottom: 3rem;
+        }
+
+        .bento-card {
+            background: var(--ag-surface-glass);
+            border: 1px solid var(--ag-border);
+            border-radius: var(--ag-radius-xl);
+            padding: 1.75rem;
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .bento-card:hover {
+            border-color: rgba(255, 255, 255, 0.18);
+            transform: translateY(-3px);
+            box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.7);
+        }
+
+        .bento-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.15), transparent);
+        }
+
+        .col-8 { grid-column: span 8; }
+        .col-4 { grid-column: span 4; }
+        .col-6 { grid-column: span 6; }
+        .col-12 { grid-column: span 12; }
+
+        @media (max-width: 1024px) {
+            .col-8, .col-4, .col-6 { grid-column: span 12; }
+        }
+
+        /* Numerical & Telemetry Styles */
+        .mono-num {
+            font-family: var(--ag-font-mono);
+            direction: ltr;
+            unicode-bidi: isolate;
+            font-feature-settings: 'tnum' 1;
+        }
+
+        .card-header-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1.25rem;
+        }
+
+        .card-badge-pill {
+            font-size: 0.75rem;
+            padding: 0.25rem 0.75rem;
+            border-radius: var(--ag-radius-pill);
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+        }
+
+        .pill-long {
+            background: rgba(16, 185, 129, 0.15);
+            color: #34D399;
+            border: 1px solid rgba(16, 185, 129, 0.3);
+        }
+
+        .pill-jev {
+            background: rgba(49, 134, 255, 0.15);
+            color: #60A5FA;
+            border: 1px solid rgba(49, 134, 255, 0.3);
+        }
+
+        .metric-big {
+            font-size: 2.2rem;
+            font-weight: 800;
+            line-height: 1.1;
+            margin-bottom: 0.35rem;
+        }
+
+        .metric-positive {
+            color: #34D399;
+            text-shadow: 0 0 20px rgba(52, 211, 153, 0.3);
+        }
+
+        .metric-label {
+            font-size: 0.82rem;
+            color: var(--ag-text-secondary);
+        }
+
+        /* Signal Row */
+        .signal-item {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: var(--ag-radius-lg);
+            padding: 1.1rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 0.85rem;
+            transition: all 0.2s;
+        }
+
+        .signal-item:hover {
+            background: rgba(255, 255, 255, 0.05);
+            border-color: rgba(49, 134, 255, 0.3);
+            transform: translateX(-4px);
+        }
+
+        .signal-symbol-box {
+            display: flex;
+            align-items: center;
+            gap: 0.85rem;
+        }
+
+        .coin-icon {
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            background: #1E293B;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 0.85rem;
+        }
+
+        /* Floating Bottom Dock */
+        .floating-dock {
+            position: fixed;
+            bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 100;
+            background: rgba(14, 18, 30, 0.85);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            border: 1px solid var(--ag-border);
+            border-radius: var(--ag-radius-pill);
+            padding: 0.5rem 1rem;
+            display: flex;
+            align-items: center;
+            gap: 1.25rem;
+            box-shadow: 0 20px 48px rgba(0, 0, 0, 0.8);
+        }
+
+        .dock-item {
+            color: var(--ag-text-secondary);
+            text-decoration: none;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.2rem;
+            font-size: 0.72rem;
+            font-weight: 600;
+            padding: 0.4rem 0.8rem;
+            border-radius: var(--ag-radius-pill);
+            transition: all 0.2s;
+            min-height: 48px;
+            justify-content: center;
+        }
+
+        .dock-item i { font-size: 1.2rem; }
+        .dock-item.active, .dock-item:hover {
+            color: var(--ag-text-primary);
+            background: rgba(255, 255, 255, 0.08);
+        }
+    </style>
+</head>
+<body>
+    <div class="mesh-backdrop"></div>
+
+    <div class="relative-content">
+        <!-- Site Header -->
+        <header class="header">
+            <a href="/" class="brand-box">
+                <div class="brand-logo"><i class="bi bi-cpu-fill"></i></div>
+                <div>
+                    <div class="brand-title">IBO-TS</div>
+                </div>
+                <span class="brand-badge">ANTIGRAVITY LUXURY</span>
+            </a>
+
+            <ul class="nav-links">
+                <li><a href="/dashboard" class="nav-link active"><i class="bi bi-grid-fill"></i> داشبورد</a></li>
+                <li><a href="/signals" class="nav-link"><i class="bi bi-broadcast"></i> سیگنال‌ها</a></li>
+                <li><a href="/performance" class="nav-link"><i class="bi bi-graph-up-arrow"></i> آمار عملکرد</a></li>
+                <li><a href="/pricing" class="nav-link"><i class="bi bi-gem"></i> پلن‌ها</a></li>
+            </ul>
+
+            <div class="header-actions">
+                <a href="/signals" class="btn-ag-primary">ورود به ترمینال</a>
+            </div>
+        </header>
+
+        <main class="container">
+            <!-- Hero Banner -->
+            <section class="hero">
+                <a href="#" class="announcement-pill">
+                    <i class="bi bi-stars pill-spark"></i>
+                    <span>موتور تحلیل کوانتومی Jev 1.14 فعال روی شبکه جهانی</span>
+                    <i class="bi bi-chevron-left" style="font-size: 0.75rem;"></i>
+                </a>
+
+                <h1 class="hero-title">مهندسی معاملات با سرعت نور<br>در سطح استانداردهای دیپ‌مایند</h1>
+                <p class="hero-desc">پلتفرم الگوریتمیک IBO-TS با ادغام هوش مصنوعی سیستم ۱ Jev، پایش ۸۲۱ نماد بازار کریپتو در کسری از ثانیه و مدیریت ریسک گلس‌مورفیک چندلایه.</p>
+
+                <div style="display: flex; gap: 1rem; justify-content: center; align-items: center; flex-wrap: wrap;">
+                    <a href="/signals" class="btn-ag-primary"><i class="bi bi-lightning-charge-fill"></i> شروع اسکن زنده</a>
+                    <a href="https://antigravity.google/" target="_blank" class="btn-ag-glass"><i class="bi bi-link-45deg"></i> مشاهده مرجع Antigravity</a>
+                </div>
+            </section>
+
+            <!-- Bento Grid -->
+            <section class="bento-grid">
+                <!-- PnL Glass Card -->
+                <div class="bento-card col-4">
+                    <div class="card-header-bar">
+                        <span class="metric-label"><i class="bi bi-wallet2 me-1"></i> بازدهی محقق‌شده پرتفوی</span>
+                        <span class="card-badge-pill pill-long"><i class="bi bi-arrow-up-right"></i> +۱۸.۴٪ امروز</span>
+                    </div>
+                    <div class="metric-big metric-positive mono-num">+۲۴,۸۹۰.۴۵ <span style="font-size: 1rem; font-weight: 500;">USDT</span></div>
+                    <div style="height: 60px; background: linear-gradient(180deg, rgba(16, 185, 129, 0.15), transparent); border-bottom: 2px solid #10B981; border-radius: 8px; margin-top: 1rem;"></div>
+                </div>
+
+                <!-- Live Active Jev Signal -->
+                <div class="bento-card col-8">
+                    <div class="card-header-bar">
+                        <div style="display: flex; align-items: center; gap: 0.5rem;">
+                            <span class="card-badge-pill pill-long"><i class="bi bi-arrow-up-right-circle-fill"></i> سیگنال ویژه LONG</span>
+                            <span class="card-badge-pill pill-jev"><i class="bi bi-shield-check"></i> وتوی Jev تأیید شد</span>
+                        </div>
+                        <span class="mono-num" style="color: var(--ag-text-secondary); font-size: 0.85rem;"><i class="bi bi-clock-history"></i> ۲ دقیقه پیش</span>
+                    </div>
+
+                    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+                        <div class="signal-symbol-box">
+                            <div class="coin-icon">SOL</div>
+                            <div>
+                                <div style="font-weight: 800; font-size: 1.3rem;">SOL/USDT <span style="font-size: 0.8rem; color: #38BDF8;">اهرم 10x ایمن</span></div>
+                                <div class="mono-num" style="color: var(--ag-text-secondary); font-size: 0.9rem;">ورود: ۲۱۰.۴۵ $ | حد ضرر: ۲۰۴.۲۰ $</div>
+                            </div>
+                        </div>
+
+                        <div style="display: flex; gap: 0.75rem;">
+                            <button class="btn-ag-primary"><i class="bi bi-lightning-fill"></i> ثبت سریع پوزیشن</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 821 Scanner Market Health -->
+                <div class="bento-card col-6">
+                    <div class="card-header-bar">
+                        <span class="metric-label"><i class="bi bi-radar me-1"></i> پایش بلادرنگ بازارها (۸۲۱ مارکت)</span>
+                        <span class="card-badge-pill pill-jev">سیکل ۲ فعال</span>
+                    </div>
+                    <p style="color: var(--ag-text-secondary); font-size: 0.9rem; margin-bottom: 1rem;">اسکن همزمان چندتایم‌فریمی با استخر کارگران موازی Swarm و فیلتر ماکروی روند بیت‌کوین.</p>
+                    <div style="display: flex; gap: 1rem;">
+                        <div style="flex: 1; background: rgba(255,255,255,0.03); padding: 0.75rem; border-radius: 12px; border: 1px solid var(--ag-border);">
+                            <div class="metric-label">سرعت پردازش</div>
+                            <div class="mono-num" style="font-weight: 700; font-size: 1.1rem; color: var(--ag-blue);">۴۸ مارکت/ثانیه</div>
+                        </div>
+                        <div style="flex: 1; background: rgba(255,255,255,0.03); padding: 0.75rem; border-radius: 12px; border: 1px solid var(--ag-border);">
+                            <div class="metric-label">نرخ وین‌ریت Jev</div>
+                            <div class="mono-num" style="font-weight: 700; font-size: 1.1rem; color: #34D399;">۸۹.۲٪</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Multi-Exchange Connectivity -->
+                <div class="bento-card col-6">
+                    <div class="card-header-bar">
+                        <span class="metric-label"><i class="bi bi-plug-fill me-1"></i> اتصال به صرافی‌ها (۱۸ صرافی)</span>
+                        <span class="card-badge-pill pill-long"><i class="bi bi-check-circle-fill"></i> متصل به والت امن</span>
+                    </div>
+                    <p style="color: var(--ag-text-secondary); font-size: 0.9rem; margin-bottom: 1rem;">رمزنگاری نظامی AES-256 در والت داخلی با دسترسی مستقیم به صرافی‌های بین‌المللی و داخلی.</p>
+                    <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+                        <span style="background: rgba(255,255,255,0.05); padding: 0.35rem 0.75rem; border-radius: 8px; font-size: 0.8rem; border: 1px solid var(--ag-border);">بایننس</span>
+                        <span style="background: rgba(255,255,255,0.05); padding: 0.35rem 0.75rem; border-radius: 8px; font-size: 0.8rem; border: 1px solid var(--ag-border);">کوکوین</span>
+                        <span style="background: rgba(255,255,255,0.05); padding: 0.35rem 0.75rem; border-radius: 8px; font-size: 0.8rem; border: 1px solid var(--ag-border);">نوبیتکس</span>
+                        <span style="background: rgba(255,255,255,0.05); padding: 0.35rem 0.75rem; border-radius: 8px; font-size: 0.8rem; border: 1px solid var(--ag-border);">والکس</span>
+                        <span style="background: rgba(255,255,255,0.05); padding: 0.35rem 0.75rem; border-radius: 8px; font-size: 0.8rem; border: 1px solid var(--ag-border);">رمزینکس</span>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Floating Navigation Dock -->
+        <nav class="floating-dock">
+            <a href="/dashboard" class="dock-item active"><i class="bi bi-grid-fill"></i><span>داشبورد</span></a>
+            <a href="/signals" class="dock-item"><i class="bi bi-broadcast"></i><span>سیگنال‌ها</span></a>
+            <a href="/" class="dock-item"><i class="bi bi-house-door-fill"></i><span>صفحه اصلی</span></a>
+            <a href="/performance" class="dock-item"><i class="bi bi-graph-up"></i><span>آمار سود</span></a>
+            <a href="/profile" class="dock-item"><i class="bi bi-person-fill"></i><span>حساب کاربری</span></a>
+        </nav>
+    </div>
+</body>
+</html>
