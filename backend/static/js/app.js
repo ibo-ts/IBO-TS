@@ -5075,83 +5075,52 @@ async function fetchPerformanceAnalytics(timeframe = 'all') {
 
 
 
-  // Instant Zero-Latency Render: Render from client-side storage cache only if fresh
+  // Instant Zero-Latency Render: Render from client-side storage cache (Stale-While-Revalidate)
   try {
     const localCachedStr = localStorage.getItem('ibots_perf_cache_' + timeframe);
     if (localCachedStr) {
       const parsed = JSON.parse(localCachedStr);
       const localCached = (parsed && parsed.data) ? parsed.data : parsed;
-      const savedAt = (parsed && parsed.savedAt) ? Number(parsed.savedAt) : 0;
-      const maxAgeMs = (timeframe === '1h' || timeframe === '24h') ? 45000 : 120000;
-      if (!savedAt || (Date.now() - savedAt) > maxAgeMs || !localCached || !localCached.metrics) {
-        localStorage.removeItem('ibots_perf_cache_' + timeframe);
-      } else {
+      if (localCached && localCached.metrics && !localCached.error && (localCached.metrics.win_rate_pct != null || localCached.metrics.total_trades > 0)) {
         state.pnlData = localCached;
         renderKPIValues(localCached.metrics);
         if (localCached.donut_chart) renderDonutChart(localCached.donut_chart);
         if (localCached.equity_curve) renderEquityChart(localCached.equity_curve);
         if (localCached.histogram_chart) renderHistogramChart(localCached.histogram_chart);
         if (localCached.drawdown_chart) renderDrawdownChart(localCached.drawdown_chart);
+      } else {
+        localStorage.removeItem('ibots_perf_cache_' + timeframe);
       }
     }
   } catch (e) {
     console.debug('Local performance cache read skipped:', e);
   }
 
-
-
-
-
-
-
   try {
-
-
-
     const res = await apiFetch(`/api/v1/signals/performance?timeframe=${encodeURIComponent(timeframe)}`, { silent: true });
-
-
-
     if (res.ok) {
-
-
-
       const data = await res.json();
-
-
+      if (!data || data.error || !data.metrics) {
+        console.warn('Invalid performance payload received from network:', data);
+        return;
+      }
 
       // A slower older request must never overwrite a newer timeframe.
-
-
-
       if (requestSeq !== performanceRequestSeq) return;
 
-
-
       state.pnlData = data;
-
-
-
       try {
         localStorage.setItem('ibots_perf_cache_' + timeframe, JSON.stringify({ savedAt: Date.now(), data: data }));
       } catch (e) {
         console.debug('Failed to write perf cache to localStorage:', e);
       }
 
-
-
       renderKPIValues(data.metrics);
-
-
-
-
-
-
-
       renderDonutChart(data.donut_chart);
       renderEquityChart(data.equity_curve);
       renderHistogramChart(data.histogram_chart);
       renderDrawdownChart(data.drawdown_chart);
+    }
 
 
 
