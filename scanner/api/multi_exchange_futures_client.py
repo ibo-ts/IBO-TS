@@ -577,25 +577,26 @@ class MultiExchangeFuturesClient:
         Always returns chronologically sorted Candle objects (oldest at index 0, newest at -1).
         """
         ex = exchange.lower()
+        clean_sym = symbol.replace("/", "").replace("-", "").replace("_", "").upper()
         try:
             if ex == "bitunix":
-                return self._get_bitunix_klines(symbol, interval, limit)
+                return self._get_bitunix_klines(clean_sym, interval, limit)
             elif ex == "binance":
-                return self._get_binance_klines(symbol, interval, limit)
+                return self._get_binance_klines(clean_sym, interval, limit)
             elif ex == "bybit":
-                return self._get_bybit_klines(symbol, interval, limit)
+                return self._get_bybit_klines(clean_sym, interval, limit)
             elif ex == "bingx":
-                return self._get_bingx_klines(symbol, interval, limit)
+                return self._get_bingx_klines(clean_sym, interval, limit)
             elif ex == "gateio":
-                return self._get_gateio_klines(symbol, interval, limit)
+                return self._get_gateio_klines(clean_sym, interval, limit)
             elif ex == "htx":
-                return self._get_htx_klines(symbol, interval, limit)
+                return self._get_htx_klines(clean_sym, interval, limit)
             elif ex == "toobit":
-                return self._get_toobit_klines(symbol, interval, limit)
+                return self._get_toobit_klines(clean_sym, interval, limit)
             elif ex == "lbank":
-                return self._get_lbank_klines(symbol, interval, limit)
+                return self._get_lbank_klines(clean_sym, interval, limit)
             else:
-                return self._get_bitunix_klines(symbol, interval, limit)
+                return self._get_bitunix_klines(clean_sym, interval, limit)
         except Exception as e:
             logger.debug(f"Failed to fetch klines for {symbol} ({interval}) on {ex}: {e}")
             return []

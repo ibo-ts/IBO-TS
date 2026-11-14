@@ -474,10 +474,12 @@ def background_scanner_loop():
 
                 # Fetch candles for the FULL CALCULATION SPECTRUM concurrently (1m, 3m, 5m, 15m, 1h, etc.)
                 calc_tfs = analyzer_engine.get_calculation_timeframes()
+                ex = getattr(ticker, "exchange", "bitunix")
                 tf_candles = client.get_klines_multi_tf_concurrent(
                     symbol=ticker.symbol,
                     intervals=calc_tfs,
-                    limit=35
+                    limit=35,
+                    exchange=ex,
                 )
 
                 # Refresh mark price: the ticker snapshot can be minutes old by
@@ -495,7 +497,7 @@ def background_scanner_loop():
                     pct_change_24h=ticker.pct_change_24h,
                     tf_candles=tf_candles,
                     current_cycle=cur_cycle,
-                    source_engine="standalone",
+                    source_engine=f"standalone-{ex}",
                 )
 
                 # Record live matrix status for Tab 2 Workshop
@@ -507,6 +509,7 @@ def background_scanner_loop():
                     tf_candles=tf_candles
                 )
                 if isinstance(matrix_item, dict):
+                    matrix_item["exchange"] = ex
                     matrix_item["coin_logo_url"] = get_coin_logo_url(ticker.symbol)
                     matrix_item["ibo_brand_badge_url"] = "/static/img/brand_logo_transparent.png"
                     matrix_item["ibo_verified"] = True
@@ -521,6 +524,8 @@ def background_scanner_loop():
                         # cooldown before writing anything. Every alert returned
                         # here is therefore safe to journal and display.
                         alert_dict = alert.to_dict()
+                        alert_dict["exchange"] = ex
+                        alert_dict["source_exchange"] = ex
                         alert_dict["coin_logo_url"] = get_coin_logo_url(alert.symbol)
                         alert_dict["ibo_brand_badge_url"] = "/static/img/brand_logo_transparent.png"
                         alert_dict["ibo_verified"] = True
@@ -545,9 +550,9 @@ def background_scanner_loop():
                     play_alert_sound(alert.direction == "BUY")
 
             for idx, ticker in enumerate(tickers, start=1):
-                if client.api_blocked():
-                    _safe_print(f"[bitunix] API blocked mid-cycle (cycle {cur_cycle}) — aborting, will probe after cooldown", flush=True)
-                    break
+                ex = getattr(ticker, "exchange", "bitunix")
+                if client.api_blocked(ex):
+                    continue
                 with state_lock:
                     if not scanner_state["is_running"]:
                         break
