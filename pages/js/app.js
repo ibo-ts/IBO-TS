@@ -1624,10 +1624,10 @@ function renderAuthedNav(authNav) {
   authNav.innerHTML = `
     <div style="display: flex; align-items: center; gap: 0.5rem;">
       <button class="btn btn-emerald btn-sm" onclick="showDashboardView()">
-        <i class="bi bi-speedometer2"></i> داشبورد معاملاتی <i class="bi bi-lightning-charge-fill" style="color: #FDE047;"></i>
+        <i class="bi bi-speedometer2"></i> داشبود معاملاتی <i class="bi bi-lightning-charge-fill" style="color: #FDE047;"></i>
       </button>
-      <button class="btn btn-outline btn-sm" onclick="handleLogout()" title="خروج از حساب" aria-label="خروج از حساب">
-        <i class="bi bi-box-arrow-right" aria-hidden="true"></i>
+      <button class="btn btn-outline btn-sm" onclick="handleLogout()" title="خراج از حساب">
+        <i class="bi bi-box-arrow-right"></i>
       </button>
     </div>
   `;
@@ -3229,16 +3229,34 @@ function showTelegramConnectGuide() {
 
 
   ov = document.createElement('div');
+
+
+
   ov.id = 'tgConnectGuide';
+
+
+
   ov.className = 'modal-overlay active';
-  ov.setAttribute('role', 'dialog');
-  ov.setAttribute('aria-modal', 'true');
-  ov.setAttribute('aria-labelledby', 'tgGuideTitle');
+
+
+
   ov.innerHTML = `
+
+
+
     <div class="modal-container-box" style="max-width:420px;">
-      <button type="button" class="modal-close-btn" aria-label="بستن راهنما" onclick="document.getElementById('tgConnectGuide').remove()">&times;</button>
+
+
+
+      <button class="modal-close-btn" onclick="document.getElementById('tgConnectGuide').remove()">&times;</button>
+
+
+
       <div class="modal-head-center">
-        <h3 id="tgGuideTitle" class="modal-head-title">اتصال به ربات تلگرام</h3>
+
+
+
+        <h3 class="modal-head-title">اتصال به ربات تلگرام</h3>
 
 
 
@@ -5016,10 +5034,17 @@ async function fetchPerformanceAnalytics(timeframe = 'all') {
 
 
   // Update UI Pills
+
+
+
   document.querySelectorAll('.tf-btn').forEach(btn => {
-    const isAct = btn.getAttribute('data-tf') === timeframe;
-    btn.classList.toggle('active', isAct);
-    btn.setAttribute('aria-selected', isAct ? 'true' : 'false');
+
+
+
+    btn.classList.toggle('active', btn.getAttribute('data-tf') === timeframe);
+
+
+
   });
 
 
@@ -5194,16 +5219,14 @@ function renderKPIValues(m) {
 
   if (elCum) {
     elCum.innerText = valPnL;
-    elCum.classList.toggle('pnl-val-positive', cumVal >= 0);
-    elCum.classList.toggle('pnl-val-negative', cumVal < 0);
-    elCum.style.color = (cumVal >= 0 ? 'var(--profit-emerald, #10B981)' : 'var(--risk-red, #EF4444)');
+    elCum.style.color = cumVal >= 0 ? '#047857' : 'var(--risk-red, #EF4444)';
   }
+
+
 
   if (tPnL) {
     tPnL.innerText = valPnL;
-    tPnL.classList.toggle('pnl-val-positive', cumVal >= 0);
-    tPnL.classList.toggle('pnl-val-negative', cumVal < 0);
-    tPnL.style.color = (cumVal >= 0 ? 'var(--profit-emerald, #10B981)' : 'var(--risk-red, #EF4444)');
+    tPnL.style.color = cumVal >= 0 ? '#047857' : 'var(--risk-red, #EF4444)';
   }
 
 
@@ -5270,11 +5293,20 @@ function renderKPIValues(m) {
 
   const hTotalPnl = document.getElementById('heroTotalPnL');
 
+
+
   if (hTotalPnl) {
+
+
+
     hTotalPnl.innerText = valPnL;
-    hTotalPnl.classList.toggle('pnl-val-positive', cumVal >= 0);
-    hTotalPnl.classList.toggle('pnl-val-negative', cumVal < 0);
+
+
+
     hTotalPnl.style.color = (cumVal >= 0 ? 'var(--profit-emerald, #10B981)' : 'var(--risk-red, #EF4444)');
+
+
+
   }
 
 
@@ -7633,21 +7665,41 @@ async function handleSupportMessageSubmit(e) {
 
 
 function initFAQAccordion() {
+
+
+
   document.querySelectorAll('.faq-question-btn').forEach(btn => {
+
+
+
     btn.addEventListener('click', () => {
+
+
+
       const parent = btn.parentElement;
+
+
+
       const isOpen = parent.classList.contains('active');
-      document.querySelectorAll('.faq-item').forEach(item => {
-        item.classList.remove('active');
-        const b = item.querySelector('.faq-question-btn');
-        if (b) b.setAttribute('aria-expanded', 'false');
-      });
-      if (!isOpen) {
-        parent.classList.add('active');
-        btn.setAttribute('aria-expanded', 'true');
-      }
+
+
+
+      document.querySelectorAll('.faq-item').forEach(item => item.classList.remove('active'));
+
+
+
+      if (!isOpen) parent.classList.add('active');
+
+
+
     });
+
+
+
   });
+
+
+
 }
 
 

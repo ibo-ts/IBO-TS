@@ -12,10 +12,7 @@
     body{opacity:1;transition:opacity .15s}
     body.ready{opacity:1}
   </style>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover, interactive-widget=resizes-content">
-  <meta name="theme-color" content="#0F0F23">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
   <meta name="robots" content="noindex,nofollow">
   <title>میز کار و داشبورد معاملاتی — IBO-TS</title>
   <meta name="description" content="میز کار و داشبورد مرکزی کاربر در پلتفرم معاملاتی IBO-TS: بررسی شاخص‌های کلیدی حساب، وضعیت اشتراک، موجودی صرافی و ناوبری اختصاصی.">
@@ -35,7 +32,7 @@
   <link rel="stylesheet" href="/static/css/template.css?v=20261109_rev6">
   <style>
     .dashboard-page-wrapper {
-      padding: clamp(2.5rem, 4vw, 3.5rem) 0 4rem;
+      padding: clamp(2rem, 4vw, 3.5rem) 0 4rem;
       background: var(--canvas-bg);
       min-height: calc(100vh - 160px);
     }
@@ -63,114 +60,32 @@
     .dash-hub-card {
       background: var(--canvas-card);
       border: 1.5px solid var(--border-light);
-      border-radius: 22px;
+      border-radius: 20px;
       padding: 1.6rem;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
       box-shadow: var(--shadow-sm);
-      transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      position: relative;
-      overflow: hidden;
-    }
-    .dash-hub-card::before {
-      content: "";
-      position: absolute;
-      top: 0; left: 0; right: 0;
-      height: 3px;
-      background: linear-gradient(90deg, transparent, var(--border-light), transparent);
-      transition: background 0.3s;
+      transition: transform 0.2s, box-shadow 0.2s;
     }
     .dash-hub-card:hover {
-      transform: translateY(-3px);
-      box-shadow: var(--shadow-lg);
-      border-color: rgba(99, 102, 241, 0.35);
-    }
-    .dash-hub-card:hover::before {
-      background: linear-gradient(90deg, transparent, var(--brand-indigo), transparent);
-    }
-    [data-theme="dark"] .dash-hub-card {
-      background: rgba(21, 29, 48, 0.78);
-      border-color: rgba(255, 255, 255, 0.08);
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
     }
     .kpi-card {
       background: var(--canvas-card);
       border: 1.5px solid var(--border-light);
-      border-radius: 20px;
-      padding: 1.35rem 1.45rem;
+      border-radius: 18px;
+      padding: 1.3rem;
       box-shadow: var(--shadow-sm);
-    }
-    .dash-lock-actions {
-      display: flex;
-      gap: 0.75rem;
-      justify-content: center;
-      flex-wrap: wrap;
-      margin-top: 1.5rem;
-    }
-    @media (max-width: 480px) {
-      .dash-lock-actions {
-        flex-direction: column;
-        width: 100%;
-      }
-      .dash-lock-actions .btn {
-        width: 100%;
-        font-size: 0.92rem;
-      }
-    }
-    @media (max-width: 768px) {
-      .dashboard-page-wrapper {
-        padding: 1.5rem 0 5rem !important;
-      }
-      .dash-panel {
-        padding: 1.25rem 1rem !important;
-        border-radius: 16px !important;
-      }
-      .dash-hub-card {
-        padding: 1.25rem 1rem !important;
-        border-radius: 16px !important;
-      }
-      .btn {
-        min-height: 48px !important;
-        touch-action: manipulation;
-      }
     }
   </style>
 </head>
 <body>
-  <!-- ==================== UNIVERSAL CHROME HEADER (ZERO CLS) ==================== -->
-  <header class="site-header tpl-header" id="siteHeader">
-    <div class="container header-container">
-      <a href="/" class="brand-wrapper">
-        <img src="/static/assets/ibots_logo_transparent.png" alt="IBO-TS Logo" class="brand-logo-img" width="38" height="38">
-        <div class="brand-text-block">
-          <span class="brand-name">IBO-TS</span>
-          <span class="brand-sub">QUANT TRADING PLATFORM</span>
-        </div>
-      </a>
-      <nav class="main-nav tpl-main-nav" aria-label="ناوبری دسکتاپ">
-        <a href="/" class="nav-link"><i class="bi bi-house-door-fill" aria-hidden="true"></i><span>خانه</span></a>
-        <a href="/performance" class="nav-link"><i class="bi bi-trophy-fill" aria-hidden="true"></i><span>کارنامه و عملکرد</span></a>
-        <a href="/signals" class="nav-link"><i class="bi bi-broadcast-pin" aria-hidden="true"></i><span>سیگنال‌ها</span></a>
-        <a href="/pricing" class="nav-link"><i class="bi bi-gem" aria-hidden="true"></i><span>پلن‌های اشتراک</span></a>
-        <a href="/features" class="nav-link"><i class="bi bi-grid-1x2-fill" aria-hidden="true"></i><span>امکانات</span></a>
-        <a href="/faq" class="nav-link"><i class="bi bi-patch-question-fill" aria-hidden="true"></i><span>سوالات متداول</span></a>
-        <a href="/support" class="nav-link"><i class="bi bi-headset" aria-hidden="true"></i><span>پشتیبانی</span></a>
-      </nav>
-      <div class="header-actions">
-        <button type="button" class="tpl-theme-toggle" aria-label="تغییر تم" aria-pressed="false" title="تغییر تم (روشن/تیره)">
-          <i class="bi bi-sun-fill" aria-hidden="true"></i>
-        </button>
-        <button type="button" class="tpl-burger" aria-label="منوی دسته‌بندی سامانه" aria-expanded="false" aria-controls="tplMenuSheet" title="منوی دسته‌بندی">
-          <span class="tpl-burger-glyph" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
-        </button>
-      </div>
-    </div>
-  </header>
+  <!-- Universal Header injected by template.js -->
 
   <main class="dashboard-page-wrapper">
-    <div class="container container-desk">
+    <div class="container">
       <!-- Dashboard Top Header Bar -->
       <div class="dash-header-bar">
         <div class="dash-greeting">
@@ -192,7 +107,7 @@
         <p class="lock-desc">
           کاربر گرامی، هیچ اشتراک فعالی برای حساب شما ثبت نشده است. جهت دسترسی به سیگنال‌های فعال لحظه‌ای، اجرای خودکار معاملات و اتصال کلیدهای صرافی، لطفاً اشتراک خود را فعال فرمایید. در صورت عدم فعال‌سازی اشتراک، کارنامه معاملات بسته‌شده در دسترس شماست.
         </p>
-        <div class="dash-lock-actions">
+        <div style="display:flex; gap:0.75rem; justify-content:center; flex-wrap:wrap; margin-top:1.5rem;">
           <a href="/pricing" class="btn btn-emerald btn-lg"><i class="bi bi-gem"></i> مشاهده پلن‌ها و خرید اشتراک</a>
           <a href="/performance" class="btn btn-outline btn-lg"><i class="bi bi-trophy-fill"></i> مشاهده کارنامه و آمار معاملات</a>
           <a href="/profile" class="btn btn-outline btn-lg"><i class="bi bi-person-vcard-fill"></i> پروفایل کاربری</a>
@@ -202,60 +117,48 @@
       <!-- State 2: Unlocked Content for Subscribed Users -->
       <div id="dashboardUnlockedContent" style="display:none;">
         <div id="dashJevHealthBar"></div>
-        <!-- Trading KPI Overview Cards (PnL Glass Architecture) -->
-        <div class="dash-kpi-grid">
-          <div class="pnl-glass-card pnl-glow-indigo">
-            <div class="pnl-metric-header">
-              <span class="pnl-metric-label"><i class="bi bi-gem" style="color:var(--brand-indigo);"></i> وضعیت اشتراک</span>
-              <span class="pnl-metric-icon-wrap" style="background:rgba(99,102,241,0.12); color:var(--brand-indigo);"><i class="bi bi-shield-check"></i></span>
+        <!-- Trading KPI Overview Cards -->
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:1.15rem; margin-bottom:2rem;">
+          <div class="kpi-card">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.4rem;">
+              <span style="font-size:0.82rem; color:var(--text-muted); font-weight:700;">وضعیت اشتراک</span>
+              <i class="bi bi-gem" style="color:var(--brand-indigo); font-size:1.2rem;"></i>
             </div>
-            <div id="dashSubPlanName" style="font-size:1.25rem; font-weight:900; color:var(--text-heading); margin-bottom:0.25rem;">اشتراک فعال</div>
-            <div id="dashSubExpiryCountdown" class="pnl-metric-subtext" style="color:#10B981;">
-              <span class="pulse-dot" style="width:6px; height:6px;"></span>
-              <span>در حال بررسی...</span>
-            </div>
+            <div id="dashSubPlanName" style="font-size:1.2rem; font-weight:900; color:var(--text-heading);">اشتراک فعال</div>
+            <div id="dashSubExpiryCountdown" style="font-size:0.78rem; color:#10B981; margin-top:0.3rem; font-weight:700;">در حال بررسی...</div>
           </div>
 
-          <div class="pnl-glass-card pnl-glow-emerald">
-            <div class="pnl-metric-header">
-              <span class="pnl-metric-label"><i class="bi bi-wallet2" style="color:#10B981;"></i> موجودی صرافی</span>
-              <a href="/settings" class="pnl-metric-icon-wrap" style="background:rgba(16,185,129,0.12); color:#10B981;" title="تنظیمات والت صرافی"><i class="bi bi-arrow-up-right"></i></a>
+          <div class="kpi-card">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.4rem;">
+              <span style="font-size:0.82rem; color:var(--text-muted); font-weight:700;">موجودی صرافی</span>
+              <i class="bi bi-wallet2" style="color:var(--brand-indigo); font-size:1.2rem;"></i>
             </div>
-            <div id="dashTotalBalance" class="mono font-black" style="font-size:1.45rem; color:var(--text-heading); direction:ltr; text-align:right; margin-bottom:0.25rem;">— USDT</div>
-            <div class="pnl-metric-subtext">
-              <i class="bi bi-check2-circle" style="color:#10B981;"></i>
-              <span>ارزش‌گذاری آزاد حساب متصل</span>
-            </div>
+            <div id="dashTotalBalance" style="font-size:1.45rem; font-weight:900; font-family:'JetBrains Mono',monospace; color:var(--text-heading);">— USDT</div>
+            <div style="font-size:0.75rem; color:var(--text-muted); margin-top:0.25rem;">ارزش‌گذاری آزاد حساب</div>
           </div>
 
-          <div class="pnl-glass-card pnl-glow-emerald">
-            <div class="pnl-metric-header">
-              <span class="pnl-metric-label"><i class="bi bi-broadcast" style="color:#10B981;"></i> سیگنال‌های زنده باز</span>
-              <a href="/signals" class="pnl-metric-icon-wrap" style="background:rgba(16,185,129,0.12); color:#10B981;" title="مشاهده سیگنال‌ها"><i class="bi bi-arrow-up-right"></i></a>
+          <div class="kpi-card">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.4rem;">
+              <span style="font-size:0.82rem; color:var(--text-muted); font-weight:700;">سیگنال‌های زنده باز</span>
+              <i class="bi bi-broadcast" style="color:#10B981; font-size:1.2rem;"></i>
             </div>
-            <div id="dashActiveSignalsCount" class="mono font-black pnl-val-positive" style="font-size:1.45rem; direction:ltr; text-align:right; margin-bottom:0.25rem;">—</div>
-            <div class="pnl-metric-subtext">
-              <span class="pulse-dot" style="width:6px; height:6px;"></span>
-              <span>موقعیت‌های فعال و در حال رصد</span>
-            </div>
+            <div id="dashActiveSignalsCount" style="font-size:1.45rem; font-weight:900; font-family:'JetBrains Mono',monospace; color:#10B981;">—</div>
+            <div style="font-size:0.75rem; color:var(--text-muted); margin-top:0.25rem;">موقعیت فعال الگوریتم</div>
           </div>
 
-          <div class="pnl-glass-card pnl-glow-amber">
-            <div class="pnl-metric-header">
-              <span class="pnl-metric-label"><i class="bi bi-trophy-fill" style="color:#F59E0B;"></i> نرخ برد الگوریتم</span>
-              <a href="/performance" class="pnl-metric-icon-wrap" style="background:rgba(245,158,11,0.12); color:#F59E0B;" title="مشاهده کارنامه"><i class="bi bi-arrow-up-right"></i></a>
+          <div class="kpi-card">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.4rem;">
+              <span style="font-size:0.82rem; color:var(--text-muted); font-weight:700;">نرخ برد الگوریتم</span>
+              <i class="bi bi-trophy-fill" style="color:#F59E0B; font-size:1.2rem;"></i>
             </div>
-            <div id="dashWinRateValue" class="mono font-black" style="font-size:1.45rem; color:#F59E0B; direction:ltr; text-align:right; margin-bottom:0.25rem;">—</div>
-            <div id="dashWinRateTradesCount" class="pnl-metric-subtext">
-              <i class="bi bi-bar-chart-fill" style="color:#F59E0B;"></i>
-              <span>در حال فراخوانی از ژورنال...</span>
-            </div>
+            <div id="dashWinRateValue" style="font-size:1.45rem; font-weight:900; font-family:'JetBrains Mono',monospace; color:var(--text-heading);">—</div>
+            <div id="dashWinRateTradesCount" style="font-size:0.75rem; color:var(--text-muted); margin-top:0.25rem;">در حال فراخوانی از ژورنال...</div>
           </div>
         </div>
 
         <!-- Dedicated Sub-Pages Hub Navigation Cards -->
         <h2 style="font-size:1.25rem; font-weight:900; color:var(--text-heading); margin:0 0 1.25rem;">صفحات اختصاصی و میز کار</h2>
-        <div class="dash-hub-grid">
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(280px, 1fr)); gap:1.25rem;">
           <!-- Card: Signals -->
           <div class="dash-hub-card">
             <div>

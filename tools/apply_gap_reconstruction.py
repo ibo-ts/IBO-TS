@@ -4,8 +4,12 @@ import json
 import csv
 import shutil
 import datetime
+import time
 
-sys.path.insert(0, os.path.abspath('scanner'))
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+if ROOT not in sys.path:
+    sys.path.insert(0, ROOT)
+sys.path.insert(0, os.path.join(ROOT, 'scanner'))
 from tools.calculate_jev_gap_backtest import run_gap_simulation
 
 SCANNER_DATA_DIR = os.path.abspath("scanner_data")
@@ -59,11 +63,9 @@ def apply_reconstruction():
 
     print(f"Total merged trades count: {len(all_combined)}")
 
-    # Write merged JSON atomically
-    tmp_json = JSON_PATH + ".tmp"
-    with open(tmp_json, "w", encoding="utf-8") as f:
+    # Write merged JSON directly
+    with open(JSON_PATH, "w", encoding="utf-8") as f:
         json.dump(all_combined, f, indent=4, ensure_ascii=False)
-    os.replace(tmp_json, JSON_PATH)
     print(f"Successfully saved {len(all_combined)} trades to {JSON_PATH}")
 
     # Write CSV
@@ -72,13 +74,12 @@ def apply_reconstruction():
         "sl_price", "tp_pct", "sl_pct", "grade", "status", "pnl_pct",
         "entry_time", "exit_time", "exit_price", "reason", "source_engine"
     ]
-    tmp_csv = CSV_PATH + ".tmp"
-    with open(tmp_csv, "w", encoding="utf-8", newline="") as f:
+    with open(CSV_PATH, "w", encoding="utf-8", newline="") as f:
         writer = csv.DictWriter(f, fieldnames=fieldnames, extrasaction="ignore")
         writer.writeheader()
         for t in all_combined:
             writer.writerow(t)
-    os.replace(tmp_csv, CSV_PATH)
+    print(f"Successfully saved {len(all_combined)} rows to {CSV_PATH}")
     print(f"Successfully saved {len(all_combined)} rows to {CSV_PATH}")
 
     # Append gap signals to detected_signals.json

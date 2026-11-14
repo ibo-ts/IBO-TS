@@ -3,16 +3,16 @@
 <head>
   <meta charset="UTF-8">
   <script>
-    (function(){try{var s=localStorage.getItem('ibo-theme');var t=s||'light';document.documentElement.setAttribute('data-theme',t);document.documentElement.style.backgroundColor=(t==='dark'?'#0B0E14':'#FFFFFF');document.documentElement.style.colorScheme=t;}catch(e){}}());
+    (function(){try{var s=localStorage.getItem('ibo-theme');var t=s||(window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.setAttribute('data-theme',t);document.documentElement.style.backgroundColor=(t==='dark'?'#0B0E14':'#FFFFFF');document.documentElement.style.colorScheme=t;}catch(e){}}());
   </script>
   <style id="ibo-theme-critical">
-    html{background-color:#FFFFFF}
+    html{background-color:#0B0E14}
     html[data-theme="light"],html[data-theme="light"] body{background-color:#FFFFFF!important;color:#334155}
     html[data-theme="dark"],html[data-theme="dark"] body{background-color:#0B0E14!important;color:#CBD5E1}
     body{opacity:1;transition:opacity .15s}
     body.ready{opacity:1}
   </style>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover, interactive-widget=resizes-content">`n  <meta name="theme-color" content="#0F0F23">`n  <meta name="apple-mobile-web-app-capable" content="yes">`n  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>صفحه مورد نظر یافت نشد | پلتفرم معاملاتی IBO-TS</title>
   <link rel="icon" type="image/png" href="/static/assets/icons/favicon.png">
   <link rel="stylesheet" href="/static/vendor/bootstrap-icons/bootstrap-icons.min.css">
@@ -170,7 +170,7 @@
     <div class="brand-block">
       <img src="/static/assets/ibots_logo_transparent.png" alt="IBO-TS" class="brand-logo">
       <div class="brand-name">IBO-TS</div>
-      <div class="brand-sub">QUANT TRADING PLATFORM</div>
+      <div class="brand-sub">QUANTITATIVE TRADING PLATFORM</div>
     </div>
 
     <div class="status-code">404</div>

@@ -3,20 +3,16 @@
 <head>
   <meta charset="UTF-8">
     <script>
-(function(){try{var s=localStorage.getItem('ibo-theme');var t=s||'light';document.documentElement.setAttribute('data-theme',t);document.documentElement.style.backgroundColor=(t==='dark'?'#0B0E14':'#FFFFFF');document.documentElement.style.colorScheme=t;}catch(e){}}());
+(function(){try{var s=localStorage.getItem('ibo-theme');var t=s||(window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.setAttribute('data-theme',t);document.documentElement.style.backgroundColor=(t==='dark'?'#0B0E14':'#FFFFFF');document.documentElement.style.colorScheme=t;}catch(e){}}());
 </script>
 <style id="ibo-theme-critical">
-  html{background-color:#F8FAFC}
-  @keyframes iboLivingBgFlow{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
-  html[data-theme="light"],html[data-theme="light"] body{background:linear-gradient(135deg, #F8FAFC 0%, #EFF6FF 20%, #F5F3FF 40%, #EEF2FF 60%, #ECFDF5 80%, #F8FAFC 100%) fixed !important;background-size:300% 300%!important;animation:iboLivingBgFlow 18s ease-in-out infinite!important;color:#334155}
-  html[data-theme="dark"],html[data-theme="dark"] body{background:linear-gradient(135deg, #07090E 0%, #0F172A 25%, #111827 50%, #0D1527 75%, #07090E 100%) fixed !important;background-size:300% 300%!important;animation:iboLivingBgFlow 18s ease-in-out infinite!important;color:#CBD5E1}
+  html{background-color:#0B0E14}
+  html[data-theme="light"],html[data-theme="light"] body{background-color:#FFFFFF!important;color:#334155}
+  html[data-theme="dark"],html[data-theme="dark"] body{background-color:#0B0E14!important;color:#CBD5E1}
   body{opacity:1;transition:opacity .15s}
   body.ready{opacity:1}
 </style>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover, interactive-widget=resizes-content">
-  <meta name="theme-color" content="#0F0F23">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
   
   <title>دانلود اپلیکیشن IBO-TS — کافه بازار، مایکت و لینک مستقیم</title>
   <meta name="description" content="دانلود اپلیکیشن اندروید IBO-TS از کافه بازار، مایکت یا لینک مستقیم؛ اتصال امن به 18 صرافی.">
@@ -199,39 +195,9 @@
 
 </head>
 <body>
-  <!-- ==================== UNIVERSAL CHROME HEADER (ZERO CLS) ==================== -->
-  <header class="site-header tpl-header" id="siteHeader">
-    <div class="container header-container">
-      <a href="/" class="brand-wrapper">
-        <img src="/static/assets/ibots_logo_transparent.png" alt="IBO-TS Logo" class="brand-logo-img" width="38" height="38">
-        <div class="brand-text-block">
-          <span class="brand-name">IBO-TS</span>
-          <span class="brand-sub">QUANT TRADING PLATFORM</span>
-        </div>
-      </a>
-      <nav class="main-nav tpl-main-nav" aria-label="ناوبری دسکتاپ">
-        <a href="/" class="nav-link"><i class="bi bi-house-door-fill" aria-hidden="true"></i><span>خانه</span></a>
-        <a href="/performance" class="nav-link"><i class="bi bi-trophy-fill" aria-hidden="true"></i><span>کارنامه و عملکرد</span></a>
-        <a href="/signals" class="nav-link"><i class="bi bi-broadcast-pin" aria-hidden="true"></i><span>سیگنال‌ها</span></a>
-        <a href="/pricing" class="nav-link"><i class="bi bi-gem" aria-hidden="true"></i><span>پلن‌های اشتراک</span></a>
-        <a href="/features" class="nav-link"><i class="bi bi-grid-1x2-fill" aria-hidden="true"></i><span>امکانات</span></a>
-        <a href="/faq" class="nav-link"><i class="bi bi-patch-question-fill" aria-hidden="true"></i><span>سوالات متداول</span></a>
-        <a href="/support" class="nav-link"><i class="bi bi-headset" aria-hidden="true"></i><span>پشتیبانی</span></a>
-      </nav>
-      <div class="header-actions">
-        <button type="button" class="tpl-theme-toggle" aria-label="تغییر تم" aria-pressed="false" title="تغییر تم (روشن/تیره)">
-          <i class="bi bi-sun-fill" aria-hidden="true"></i>
-        </button>
-        <button type="button" class="tpl-burger" aria-label="منوی دسته‌بندی سامانه" aria-expanded="false" aria-controls="tplMenuSheet" title="منوی دسته‌بندی">
-          <span class="tpl-burger-glyph" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
-        </button>
-      </div>
-    </div>
-  </header>
-
 <main id="appMain">
 
-<section class="hero-section" style="padding-top: 5.5rem; padding-bottom: 1rem;">
+<section class="hero-section" style="padding-top: 5rem; padding-bottom: 1rem;">
   <div class="container" style="text-align:center;">
     <div class="hero-badge-pill" style="margin: 0 auto 1.25rem; text-align:center;">
       <span class="pulse-dot"></span>
@@ -364,7 +330,7 @@
       if (b && L.bazaar && /^https:\/\//.test(L.bazaar)) { b.href = L.bazaar; }
       if (m && L.myket && /^https:\/\//.test(L.myket)) { m.href = L.myket; }
       // نکته: در داخل APK خودِ اپ، دکمه دانلود APK مخفی می‌شود
-      if (/IBO-TS-App/i.test(navigator.userAgent || '') || Boolean(window.IboApp) || document.documentElement.classList.contains('ibots-apk')) {
+      if (/IBO-TS-App/i.test(navigator.userAgent || '')) {
         const apkBtn = document.getElementById('dlApk');
         if (apkBtn) apkBtn.style.display = 'none';
       }

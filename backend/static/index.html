@@ -21,34 +21,46 @@
 
 
     <script>
-(function(){try{var s=localStorage.getItem('ibo-theme');var t=s||'light';document.documentElement.setAttribute('data-theme',t);document.documentElement.style.backgroundColor='transparent';document.documentElement.style.colorScheme=t;}catch(e){}}());
+
+
+
+(function(){try{var s=localStorage.getItem('ibo-theme');var t=s||'light';document.documentElement.setAttribute('data-theme',t);document.documentElement.style.backgroundColor=(t==='dark'?'#0B0E14':'#FFFFFF');document.documentElement.style.colorScheme=t;}catch(e){}}());
+
+
+
 </script>
 
+
+
 <style id="ibo-theme-critical">
-  @keyframes iboLivingBgFlow{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
-  html, body { min-height: 100vh; }
-  html[data-theme="light"], html[data-theme="light"] body {
-    background: linear-gradient(135deg, #EEF4FF 0%, #E0E7FF 22%, #EDE9FE 45%, #E0F2FE 68%, #DCFCE7 88%, #EEF4FF 100%) fixed !important;
-    background-size: 300% 300% !important;
-    animation: iboLivingBgFlow 16s ease-in-out infinite !important;
-    color: #334155;
-  }
-  html[data-theme="dark"], html[data-theme="dark"] body {
-    background: linear-gradient(135deg, #07090E 0%, #0B132B 25%, #111827 50%, #0D1527 75%, #07090E 100%) fixed !important;
-    background-size: 300% 300% !important;
-    animation: iboLivingBgFlow 16s ease-in-out infinite !important;
-    color: #CBD5E1;
-  }
-  #appMain, main, .hero-section, .stats-section, .signals-preview, .plans-section, .features-section, .faq-section {
-    background: transparent !important;
-  }
+
+
+
+  html{background-color:#FFFFFF}
+
+
+
+  html[data-theme="light"],html[data-theme="light"] body{background-color:#FFFFFF!important;color:#334155}
+
+
+
+  html[data-theme="dark"],html[data-theme="dark"] body{background-color:#0B0E14!important;color:#CBD5E1}
+
+
+
   body{opacity:1;transition:opacity .15s}
+
+
+
   body.ready{opacity:1}
+
+
+
 </style>
 
 
 
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover, interactive-widget=resizes-content">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
 
 
 
@@ -224,7 +236,7 @@
 
 
 
-  <meta name="theme-color" content="#0F0F23">
+  <meta name="theme-color" content="#4F46E5">
 
 
 
@@ -232,7 +244,7 @@
 
 
 
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
 
 
 
@@ -381,37 +393,13 @@
 
 <body>
 
-  <!-- ==================== UNIVERSAL CHROME HEADER (ZERO CLS) ==================== -->
-  <header class="site-header tpl-header" id="siteHeader">
-    <div class="container header-container">
-      <a href="/" class="brand-wrapper">
-        <img src="/static/assets/ibots_logo_transparent.png" alt="IBO-TS Logo" class="brand-logo-img" width="38" height="38">
-        <div class="brand-text-block">
-          <span class="brand-name">IBO-TS</span>
-          <span class="brand-sub">QUANT TRADING PLATFORM</span>
-        </div>
-      </a>
-      <nav class="main-nav tpl-main-nav" aria-label="ناوبری دسکتاپ">
-        <a href="/" class="nav-link tpl-active"><i class="bi bi-house-door-fill" aria-hidden="true"></i><span>خانه</span></a>
-        <a href="/performance" class="nav-link"><i class="bi bi-trophy-fill" aria-hidden="true"></i><span>کارنامه و عملکرد</span></a>
-        <a href="/signals" class="nav-link"><i class="bi bi-broadcast-pin" aria-hidden="true"></i><span>سیگنال‌ها</span></a>
-        <a href="/pricing" class="nav-link"><i class="bi bi-gem" aria-hidden="true"></i><span>پلن‌های اشتراک</span></a>
-        <a href="/features" class="nav-link"><i class="bi bi-grid-1x2-fill" aria-hidden="true"></i><span>امکانات</span></a>
-        <a href="/faq" class="nav-link"><i class="bi bi-patch-question-fill" aria-hidden="true"></i><span>سوالات متداول</span></a>
-        <a href="/support" class="nav-link"><i class="bi bi-headset" aria-hidden="true"></i><span>پشتیبانی</span></a>
-      </nav>
-      <div class="header-actions">
-        <button type="button" class="tpl-theme-toggle" aria-label="تغییر تم" aria-pressed="false" title="تغییر تم (روشن/تیره)">
-          <i class="bi bi-sun-fill" aria-hidden="true"></i>
-        </button>
-        <button type="button" class="tpl-burger" aria-label="منوی دسته‌بندی سامانه" aria-expanded="false" aria-controls="tplMenuSheet" title="منوی دسته‌بندی">
-          <span class="tpl-burger-glyph" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
-        </button>
-      </div>
-    </div>
-  </header>
+
 
   <main id="appMain">
+
+
+
+    <!-- ==================== HEADER (shared chrome injected by template.js) ==================== -->
 
 
 
@@ -917,12 +905,33 @@
 
 
           <!-- Timeframe Pills -->
-          <div class="timeframe-pill-group" role="tablist" aria-label="بازه زمانی بازدهی">
-            <button type="button" class="tf-btn tf-btn-amber" data-tf="1h" role="tab" aria-selected="false" onclick="fetchPerformanceAnalytics('1h')">1 ساعت اخیر</button>
-            <button type="button" class="tf-btn tf-btn-emerald" data-tf="24h" role="tab" aria-selected="false" onclick="fetchPerformanceAnalytics('24h')">24 ساعت اخیر</button>
-            <button type="button" class="tf-btn tf-btn-cyan" data-tf="7d" role="tab" aria-selected="false" onclick="fetchPerformanceAnalytics('7d')">7 روز گذشته</button>
-            <button type="button" class="tf-btn tf-btn-indigo" data-tf="30d" role="tab" aria-selected="false" onclick="fetchPerformanceAnalytics('30d')">30 روز گذشته</button>
-            <button type="button" class="tf-btn tf-btn-rose active" data-tf="all" role="tab" aria-selected="true" onclick="fetchPerformanceAnalytics('all')">کل دوره عملکرد</button>
+
+
+
+          <div class="timeframe-pill-group">
+
+
+
+            <button type="button" class="tf-btn tf-btn-amber" data-tf="1h" onclick="fetchPerformanceAnalytics('1h')">1 ساعت اخیر</button>
+
+
+
+            <button type="button" class="tf-btn tf-btn-emerald" data-tf="24h" onclick="fetchPerformanceAnalytics('24h')">24 ساعت اخیر</button>
+
+
+
+            <button type="button" class="tf-btn tf-btn-cyan" data-tf="7d" onclick="fetchPerformanceAnalytics('7d')">7 روز گذشته</button>
+
+
+
+            <button type="button" class="tf-btn tf-btn-indigo" data-tf="30d" onclick="fetchPerformanceAnalytics('30d')">30 روز گذشته</button>
+
+
+
+            <button type="button" class="tf-btn tf-btn-rose active" data-tf="all" onclick="fetchPerformanceAnalytics('all')">کل دوره عملکرد</button>
+
+
+
           </div>
 
 
@@ -1808,85 +1817,325 @@
 
 
         <div class="faq-accordion-wrapper">
+
+
+
           <div class="faq-item active">
-            <button type="button" class="faq-question-btn" aria-expanded="true">
+
+
+
+            <button class="faq-question-btn">
+
+
+
               <span>سامانه معاملاتی IBO-TS دقیقا چگونه کار می‌کند؟</span>
-              <i class="bi bi-chevron-down faq-icon-arrow" aria-hidden="true"></i>
+
+
+
+              <i class="bi bi-chevron-down faq-icon-arrow"></i>
+
+
+
             </button>
+
+
+
             <div class="faq-answer-panel">
+
+
+
               <p>
+
+
+
                 IBO-TS یک موتور محاسباتی پیشرفته است که حرکات نقدینگی بازار را لحظه‌به‌لحظه اسکن می‌کند. پس از شناسایی
+
+
+
                 موقعیت با احتمال برد بالا، سیگنال صادر شده و در صورت تمایل کاربر به فعال‌سازی اتوتریدر، از طریق اتصال
+
+
+
                 امن API Key، سفارش در صرافی انتخابی شما اجرا می‌گردد.
+
+
+
               </p>
+
+
+
             </div>
+
+
+
           </div>
 
+
+
+
+
+
+
           <div class="faq-item">
-            <button type="button" class="faq-question-btn" aria-expanded="false">
+
+
+
+            <button class="faq-question-btn">
+
+
+
               <span>آیا سرمایه من در اختیار IBO-TS قرار می‌گیرد؟</span>
-              <i class="bi bi-chevron-down faq-icon-arrow" aria-hidden="true"></i>
+
+
+
+              <i class="bi bi-chevron-down faq-icon-arrow"></i>
+
+
+
             </button>
+
+
+
             <div class="faq-answer-panel">
+
+
+
               <p>
+
+
+
                 خیر! دارایی‌های شما به طور کامل در حساب صرافی شخصی خودتان باقی می‌ماند. شما صرفاً مجوزهای معامله را در
+
+
+
                 کلید API فعال می‌کنید و تیک مجوز برداشت وجه خاموش است. دسترسی به وجوه شما برای هیچ شخص ثالثی مقدور نیست.
+
+
+
               </p>
+
+
+
             </div>
+
+
+
           </div>
 
+
+
+
+
+
+
           <div class="faq-item">
-            <button type="button" class="faq-question-btn" aria-expanded="false">
+
+
+
+            <button class="faq-question-btn">
+
+
+
               <span>تفاوت ترید در صرافی‌های بین‌المللی و صرافی‌های ایرانی چیست؟</span>
-              <i class="bi bi-chevron-down faq-icon-arrow" aria-hidden="true"></i>
+
+
+
+              <i class="bi bi-chevron-down faq-icon-arrow"></i>
+
+
+
             </button>
+
+
+
             <div class="faq-answer-panel">
+
+
+
               <p>
+
+
+
                 در صرافی‌های بین‌المللی نظیر بایننس، بای‌بیت، بیت‌یونیکس و اوکی‌اکس، معاملات بر مبنای قراردادهای فیوچرز
+
+
+
                 USDT با اهرم کنترل‌شده و حد ضرر سخت‌گیرانه اجرا می‌شوند. در صرافی‌های ایرانی نظیر نوبیتکس، والکس، تبدیل
+
+
+
                 و آبان‌تتر، معاملات روی بازار اسپات اجرا شده و موجودی به صورت تتر معادل مدیریت می‌شود.
+
+
+
               </p>
+
+
+
             </div>
+
+
+
           </div>
+
+
+
+
+
+
 
           <div class="faq-item myket-hide">
-            <button type="button" class="faq-question-btn" aria-expanded="false">
+
+
+
+            <button class="faq-question-btn">
+
+
+
               <span>روش‌های پرداخت اشتراک چگونه است؟</span>
-              <i class="bi bi-chevron-down faq-icon-arrow" aria-hidden="true"></i>
+
+
+
+              <i class="bi bi-chevron-down faq-icon-arrow"></i>
+
+
+
             </button>
+
+
+
             <div class="faq-answer-panel">
+
+
+
               <p>
+
+
+
                 پرداخت از طریق رمزارز تتر USDT روی شبکه‌های TRC20 و BEP20 و TON با راستی‌آزمایی آنی بلاکچین و فعال‌سازی
+
+
+
                 فوری ثانیه‌شمار اشتراک انجام می‌شود.
+
+
+
               </p>
+
+
+
             </div>
+
+
+
           </div>
 
+
+
+
+
+
+
           <div class="faq-item">
-            <button type="button" class="faq-question-btn" aria-expanded="false">
+
+
+
+            <button class="faq-question-btn">
+
+
+
               <span>آیا در صورت قطع اینترنت من، معاملات ربات متوقف می‌شود؟</span>
-              <i class="bi bi-chevron-down faq-icon-arrow" aria-hidden="true"></i>
+
+
+
+              <i class="bi bi-chevron-down faq-icon-arrow"></i>
+
+
+
             </button>
+
+
+
             <div class="faq-answer-panel">
+
+
+
               <p>
+
+
+
                 خیر، موتور تریدینگ IBO-TS روی کلاسترهای ابری 24/7 اختصاصی با آپ‌تایم 99.9% فعال است و مستقل از روشن یا
+
+
+
                 خاموش بودن دیوایس یا اینترنت کاربر، کلیه حد سودها و حد ضررها را مستقیماً در صرافی مدیریت می‌کند.
+
+
+
               </p>
+
+
+
             </div>
+
+
+
           </div>
 
+
+
+
+
+
+
           <div class="faq-item">
-            <button type="button" class="faq-question-btn" aria-expanded="false">
+
+
+
+            <button class="faq-question-btn">
+
+
+
               <span>آیا می‌توانم فقط سیگنال‌ها را دریافت کنم و ربات معامله‌گر را خاموش نگه دارم؟</span>
-              <i class="bi bi-chevron-down faq-icon-arrow" aria-hidden="true"></i>
+
+
+
+              <i class="bi bi-chevron-down faq-icon-arrow"></i>
+
+
+
             </button>
+
+
+
             <div class="faq-answer-panel">
+
+
+
               <p>
+
+
+
                 بله، شما می‌توانید بدون فعال‌سازی افزونه ربات، پلن اشتراک مورد نظر خود را با هزینه پایه تهیه کنید و
+
+
+
                 سیگنال‌ها را در داشبورد یا نوتیفیکیشن موبایل دریافت و به صورت دستی ترید نمایید.
+
+
+
               </p>
+
+
+
             </div>
+
+
+
           </div>
+
+
+
         </div>
 
 
@@ -1927,14 +2176,35 @@
 
 
 
-    <div id="authModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="authModalHeadTitle">
+    <div id="authModal" class="modal-overlay">
+
+
+
       <div class="modal-container-box">
+
+
+
         <button type="button" class="modal-close-btn auth-modal-close" id="authModalClose" onclick="closeAuthModal()" aria-label="بستن پنجره ورود">&times;</button>
 
+
+
+
+
+
+
         <!-- View 1: Login -->
+
+
+
         <div id="loginView">
+
+
+
           <div class="modal-head-center">
-            <h3 id="authModalHeadTitle" class="modal-head-title">ورود به سامانه IBO-TS</h3>
+
+
+
+            <h3 class="modal-head-title">ورود به سامانه IBO-TS</h3>
 
 
 

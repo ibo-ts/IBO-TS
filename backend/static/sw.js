@@ -3,7 +3,7 @@
    Offline caching, background sync, and trading signal push notifications
    ========================================================================== */
 
-const CACHE_NAME = 'ibots-pwa-v3.4.1';
+const CACHE_NAME = 'ibots-pwa-v3.4.0';
 const STATIC_ASSETS = [
   '/',
   '/manifest.json',

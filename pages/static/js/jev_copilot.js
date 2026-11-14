@@ -91,42 +91,38 @@
     if (!token) return;
 
     host.innerHTML =
-      '<div class="pnl-glass-card pnl-glow-indigo" style="margin-top:1.75rem;">' +
-        '<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem; margin-bottom:1.15rem; padding-bottom:0.85rem; border-bottom:1.5px solid var(--border-light);">' +
+      '<div style="background:var(--canvas-card); border:1.5px solid var(--border-light); border-radius:20px; padding:1.5rem; margin-top:1.75rem; box-shadow:var(--shadow-sm);">' +
+        '<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem; margin-bottom:1.15rem; padding-bottom:0.85rem; border-bottom:1px solid var(--border-light);">' +
           '<div style="display:flex; align-items:center; gap:0.7rem;">' +
             '<div style="width:42px; height:42px; border-radius:12px; background:rgba(99,102,241,0.14); color:var(--brand-indigo); display:flex; align-items:center; justify-content:center; font-size:1.3rem;">' +
               '<i class="bi bi-cpu-fill"></i>' +
             '</div>' +
             '<div>' +
-              '<h3 style="margin:0; font-size:1.05rem; font-weight:900; color:var(--text-heading);">دستیار هوشمند Jev System-1 و ممیزی ریسک</h3>' +
+              '<h3 style="margin:0; font-size:1.05rem; font-weight:900; color:var(--text-heading);">دستیار هوشمند Jev System-1 و سپر ریسک</h3>' +
               '<span style="font-size:0.78rem; color:var(--text-muted);">ممیزی احتمالات معامله، سقف اهرم ضدلیکوئید و پایش زنده ریسک حساب</span>' +
             '</div>' +
           '</div>' +
-          '<span id="jevPanelEngineChip" class="mono font-bold" style="font-size:0.75rem; color:#10B981; background:rgba(16,185,129,0.12); padding:0.28rem 0.75rem; border-radius:999px; border:1px solid rgba(16,185,129,0.3);">Jev 1.14 + Auto-Switcher</span>' +
+          '<span id="jevPanelEngineChip" class="mono" style="font-size:0.75rem; font-weight:800; color:#10B981; background:rgba(16,185,129,0.12); padding:0.28rem 0.7rem; border-radius:999px;">Jev 1.14 + Auto-Switcher</span>' +
         '</div>' +
-        '<div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap:1.25rem;">' +
+        '<div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(280px, 1fr)); gap:1.25rem;">' +
           '<div>' +
-            '<h4 style="font-size:0.92rem; font-weight:900; color:var(--text-heading); margin:0 0 0.75rem; display:flex; align-items:center; gap:0.4rem;">' +
-              '<i class="bi bi-shield-check" style="color:var(--brand-indigo);"></i> ممیزی سریع قبل از معامله (Pre-Trade Audit)' +
-            '</h4>' +
+            '<h4 style="font-size:0.9rem; font-weight:800; color:var(--text-heading); margin:0 0 0.75rem;">ممیزی سریع قبل از معامله (Pre-Trade Audit)</h4>' +
             '<form id="jevAuditForm" style="display:grid; grid-template-columns:1fr 1fr; gap:0.65rem;">' +
-              '<input id="jevAuditSymbol" type="text" value="BTCUSDT" placeholder="نماد (BTCUSDT)" required style="padding:0.6rem 0.8rem; border-radius:12px; border:1.5px solid var(--border-light); background:var(--canvas-bg); color:var(--text-heading); font-family:JetBrains Mono,monospace; font-weight:800; font-size:0.88rem;">' +
-              '<select id="jevAuditDir" style="padding:0.6rem 0.8rem; border-radius:12px; border:1.5px solid var(--border-light); background:var(--canvas-bg); color:var(--text-heading); font-size:0.88rem; font-weight:800;">' +
+              '<input id="jevAuditSymbol" type="text" value="BTCUSDT" placeholder="نماد (BTCUSDT)" required style="padding:0.55rem 0.75rem; border-radius:10px; border:1px solid var(--border-light); background:var(--canvas-bg); color:var(--text-heading); font-family:JetBrains Mono,monospace; font-size:0.85rem;">' +
+              '<select id="jevAuditDir" style="padding:0.55rem 0.75rem; border-radius:10px; border:1px solid var(--border-light); background:var(--canvas-bg); color:var(--text-heading); font-size:0.85rem;">' +
                 '<option value="BUY">خرید (LONG)</option>' +
                 '<option value="SELL">فروش (SHORT)</option>' +
               '</select>' +
-              '<input id="jevAuditTp" type="number" step="0.1" min="0.2" max="15" value="2.0" placeholder="TP %" style="padding:0.6rem 0.8rem; border-radius:12px; border:1.5px solid var(--border-light); background:var(--canvas-bg); color:var(--text-heading); font-family:JetBrains Mono,monospace; font-weight:800; font-size:0.88rem;">' +
-              '<input id="jevAuditSl" type="number" step="0.1" min="0.2" max="15" value="2.0" placeholder="SL %" style="padding:0.6rem 0.8rem; border-radius:12px; border:1.5px solid var(--border-light); background:var(--canvas-bg); color:var(--text-heading); font-family:JetBrains Mono,monospace; font-weight:800; font-size:0.88rem;">' +
-              '<button id="jevAuditSubmit" type="submit" class="btn btn-primary btn-sm" style="grid-column:1 / -1; justify-content:center; font-weight:900; min-height:42px; border-radius:12px;">' +
+              '<input id="jevAuditTp" type="number" step="0.1" min="0.2" max="15" value="2.0" placeholder="TP %" style="padding:0.55rem 0.75rem; border-radius:10px; border:1px solid var(--border-light); background:var(--canvas-bg); color:var(--text-heading); font-family:JetBrains Mono,monospace; font-size:0.85rem;">' +
+              '<input id="jevAuditSl" type="number" step="0.1" min="0.2" max="15" value="2.0" placeholder="SL %" style="padding:0.55rem 0.75rem; border-radius:10px; border:1px solid var(--border-light); background:var(--canvas-bg); color:var(--text-heading); font-family:JetBrains Mono,monospace; font-size:0.85rem;">' +
+              '<button id="jevAuditSubmit" type="submit" class="btn btn-primary btn-sm" style="grid-column:1 / -1; justify-content:center; font-weight:800;">' +
                 '<i class="bi bi-shield-check"></i> استعلام و ممیزی لحظه‌ای از Jev' +
               '</button>' +
             '</form>' +
             '<div id="jevAuditOutput" style="margin-top:0.85rem; font-size:0.82rem; color:var(--text-muted); line-height:1.7;">برای بررسی ریسک و سقف اهرم ایمن یک نماد، دکمه بالا را بزنید.</div>' +
           '</div>' +
-          '<div id="jevRiskSnapshotBox" style="background:var(--canvas-subtle); border:1.5px solid var(--border-light); border-radius:16px; padding:1.15rem;">' +
-            '<h4 style="font-size:0.92rem; font-weight:900; color:var(--text-heading); margin:0 0 0.75rem; display:flex; align-items:center; gap:0.4rem;">' +
-              '<i class="bi bi-activity" style="color:#10B981;"></i> پایش هوشمند ریسک پرتفوی' +
-            '</h4>' +
+          '<div id="jevRiskSnapshotBox" style="background:var(--canvas-bg); border:1px solid var(--border-light); border-radius:14px; padding:1rem;">' +
+            '<h4 style="font-size:0.9rem; font-weight:800; color:var(--text-heading); margin:0 0 0.65rem;">پایش هوشمند ریسک پرتفوی</h4>' +
             '<div id="jevRiskSnapshotBody" style="font-size:0.82rem; color:var(--text-muted); line-height:1.8;">در حال دریافت وضعیت ریسک پرتفوی...</div>' +
           '</div>' +
         '</div>' +
@@ -287,64 +283,26 @@
         }).then((r) => (r.ok ? r.json() : null)).catch(() => null),
       ]);
 
-      const isBuy = direction === 'BUY';
-      const dirChip = isBuy
-        ? '<span class="chip-direction chip-long"><i class="bi bi-arrow-up-right-circle-fill"></i> خرید (LONG)</span>'
-        : '<span class="chip-direction chip-short"><i class="bi bi-arrow-down-right-circle-fill"></i> فروش (SHORT)</span>';
-      const levBadge = '<span class="signal-chip chip-lev"><i class="bi bi-speedometer2"></i> اهرم ' + esc(sig.safe_max_leverage || sig.leverage || 10) + 'x</span>';
-      const entryFormatted = esc(sig.entry_price || '—');
-      const tpFormatted = esc(sig.tp_price || '—');
-      const slFormatted = esc(sig.sl_price || '—');
-
-      let html =
-        '<div style="background:var(--canvas-subtle); border:1.5px solid var(--border-light); border-radius:14px; padding:0.85rem 1rem; margin-bottom:1rem;">' +
-          '<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.6rem;">' +
-            '<div style="display:flex; align-items:center; gap:0.5rem;"><strong style="font-size:1.1rem; color:var(--text-heading);">' + esc(symbol) + '</strong> ' + levBadge + '</div>' +
-            dirChip +
-          '</div>' +
-          '<div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:0.5rem; text-align:center;">' +
-            '<div style="background:var(--canvas-bg); padding:0.45rem; border-radius:10px; border:1px solid var(--border-light);"><span style="font-size:0.72rem; color:var(--text-muted); display:block;">ورود</span><strong class="mono font-black">' + entryFormatted + '</strong></div>' +
-            '<div style="background:rgba(16,185,129,0.08); padding:0.45rem; border-radius:10px; border:1px solid rgba(16,185,129,0.25);"><span style="font-size:0.72rem; color:#10B981; display:block;">تارگت</span><strong class="mono font-black" style="color:#10B981;">' + tpFormatted + '</strong></div>' +
-            '<div style="background:rgba(239,68,68,0.08); padding:0.45rem; border-radius:10px; border:1px solid rgba(239,68,68,0.25);"><span style="font-size:0.72rem; color:#EF4444; display:block;">حد ضرر</span><strong class="mono font-black" style="color:#EF4444;">' + slFormatted + '</strong></div>' +
-          '</div>' +
-        '</div>';
-
+      let html = '';
       if (auditRes) {
         const m = verdictMeta(auditRes.verdict);
         html +=
-          '<div style="background:' + m.bg + '; border:1.5px solid ' + m.border + '; border-radius:14px; padding:0.85rem 1rem; margin-bottom:0.85rem;">' +
-            '<div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; margin-bottom:0.35rem;">' +
-              '<strong style="color:' + m.color + '; font-size:0.95rem;">' + esc(m.label) + '</strong>' +
+          '<div style="background:' + m.bg + '; border:1px solid ' + m.border + '; border-radius:12px; padding:0.75rem 0.95rem; margin-bottom:0.85rem;">' +
+            '<div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; margin-bottom:0.3rem;">' +
+              '<strong style="color:' + m.color + ';">' + esc(m.label) + '</strong>' +
               '<span class="mono" style="font-size:0.74rem; color:var(--text-muted);">' + esc(auditRes.model) + '</span>' +
             '</div>' +
-            '<div style="font-weight:700; font-size:0.86rem; color:var(--text-heading);">' + esc(auditRes.summary_fa) + '</div>' +
+            '<div style="font-weight:700;">' + esc(auditRes.summary_fa) + '</div>' +
           '</div>';
       }
       if (expRes) {
         html +=
-          '<div style="background:var(--canvas-bg); border:1.5px solid var(--border-light); border-radius:14px; padding:0.85rem 1rem;">' +
-            '<div style="font-weight:900; color:var(--text-heading); margin-bottom:0.4rem; font-size:0.9rem;">' + esc(expRes.risk_assessment) + '</div>' +
-            '<div style="white-space:pre-line; color:var(--text-body); font-size:0.84rem; line-height:1.8;">' + esc(expRes.explanation) + '</div>' +
+          '<div style="background:var(--canvas-bg); border:1px solid var(--border-light); border-radius:12px; padding:0.8rem 0.95rem;">' +
+            '<div style="font-weight:800; color:var(--text-heading); margin-bottom:0.35rem;">' + esc(expRes.risk_assessment) + '</div>' +
+            '<div style="white-space:pre-line; color:var(--text-body);">' + esc(expRes.explanation) + '</div>' +
           '</div>';
       }
-
-      html +=
-        '<div style="margin-top:1.15rem;">' +
-          '<button type="button" id="btnJevModalQuickTrade" class="btn btn-emerald btn-lg" style="width:100%; justify-content:center; font-weight:900; min-height:46px; border-radius:14px;">' +
-            '<i class="bi bi-lightning-charge-fill"></i> ثبت سفارش سریع این سیگنال' +
-          '</button>' +
-        '</div>';
-
       bodyEl.innerHTML = html || 'امکان دریافت پاسخ تحلیل در این لحظه وجود ندارد.';
-      const qtBtn = document.getElementById('btnJevModalQuickTrade');
-      if (qtBtn) {
-        qtBtn.addEventListener('click', function() {
-          modal.style.display = 'none';
-          if (typeof window.openQuickTradeModal === 'function') {
-            window.openQuickTradeModal(sig);
-          }
-        });
-      }
     } catch (err) {
       bodyEl.textContent = 'خطا در دریافت تحلیل سیگنال.';
     }
@@ -356,4 +314,3 @@
     openSignalModal: openSignalModal,
   };
 })();
-

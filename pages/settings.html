@@ -8,13 +8,13 @@
 
     <script>
 
-(function(){try{var s=localStorage.getItem('ibo-theme');var t=s||'light';document.documentElement.setAttribute('data-theme',t);document.documentElement.style.backgroundColor=(t==='dark'?'#0B0E14':'#FFFFFF');document.documentElement.style.colorScheme=t;}catch(e){}}());
+(function(){try{var s=localStorage.getItem('ibo-theme');var t=s||(window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.setAttribute('data-theme',t);document.documentElement.style.backgroundColor=(t==='dark'?'#0B0E14':'#FFFFFF');document.documentElement.style.colorScheme=t;}catch(e){}}());
 
 </script>
 
 <style id="ibo-theme-critical">
 
-  html{background-color:#FFFFFF}
+  html{background-color:#0B0E14}
 
   html[data-theme="light"],html[data-theme="light"] body{background-color:#FFFFFF!important;color:#334155}
 
@@ -26,10 +26,7 @@
 
 </style>
 
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover, interactive-widget=resizes-content">
-  <meta name="theme-color" content="#0F0F23">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
 
   <meta name="robots" content="noindex,nofollow">
 
@@ -44,7 +41,10 @@
   <link rel="shortcut icon" href="/static/assets/icons/favicon.ico">
 
   <link rel="apple-touch-icon" href="/static/assets/icons/icon-192.png">
-<link rel="stylesheet" href="/static/vendor/bootstrap-icons/bootstrap-icons.min.css">
+
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&family=Outfit:wght@500;600;700;800;900&family=Vazirmatn:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="/static/vendor/bootstrap-icons/bootstrap-icons.min.css">
 
     <!-- Local Self-Hosted Fonts (Zero Latency & 100% Offline in Iran) -->
   <link rel="preload" href="/static/assets/fonts/Vazirmatn-Regular.woff2" as="font" type="font/woff2" crossorigin>
@@ -58,7 +58,7 @@
 
   <style>
 
-    .settings-hero{padding:2.8rem 0 1.25rem;text-align:center}
+    .settings-hero{padding:2.2rem 0 1.2rem;text-align:center}
 
     .settings-hero h1{font-size:clamp(1.5rem,3vw,2.2rem);font-weight:900;color:var(--text-heading);margin:0 0 .5rem}
 
@@ -162,35 +162,6 @@
 </head>
 
 <body>
-  <!-- ==================== UNIVERSAL CHROME HEADER (ZERO CLS) ==================== -->
-  <header class="site-header tpl-header" id="siteHeader">
-    <div class="container header-container">
-      <a href="/" class="brand-wrapper">
-        <img src="/static/assets/ibots_logo_transparent.png" alt="IBO-TS Logo" class="brand-logo-img" width="38" height="38">
-        <div class="brand-text-block">
-          <span class="brand-name">IBO-TS</span>
-          <span class="brand-sub">QUANT TRADING PLATFORM</span>
-        </div>
-      </a>
-      <nav class="main-nav tpl-main-nav" aria-label="ناوبری دسکتاپ">
-        <a href="/" class="nav-link"><i class="bi bi-house-door-fill" aria-hidden="true"></i><span>خانه</span></a>
-        <a href="/performance" class="nav-link"><i class="bi bi-trophy-fill" aria-hidden="true"></i><span>کارنامه و عملکرد</span></a>
-        <a href="/signals" class="nav-link"><i class="bi bi-broadcast-pin" aria-hidden="true"></i><span>سیگنال‌ها</span></a>
-        <a href="/pricing" class="nav-link"><i class="bi bi-gem" aria-hidden="true"></i><span>پلن‌های اشتراک</span></a>
-        <a href="/features" class="nav-link"><i class="bi bi-grid-1x2-fill" aria-hidden="true"></i><span>امکانات</span></a>
-        <a href="/faq" class="nav-link"><i class="bi bi-patch-question-fill" aria-hidden="true"></i><span>سوالات متداول</span></a>
-        <a href="/support" class="nav-link"><i class="bi bi-headset" aria-hidden="true"></i><span>پشتیبانی</span></a>
-      </nav>
-      <div class="header-actions">
-        <button type="button" class="tpl-theme-toggle" aria-label="تغییر تم" aria-pressed="false" title="تغییر تم (روشن/تیره)">
-          <i class="bi bi-sun-fill" aria-hidden="true"></i>
-        </button>
-        <button type="button" class="tpl-burger" aria-label="منوی دسته‌بندی سامانه" aria-expanded="false" aria-controls="tplMenuSheet" title="منوی دسته‌بندی">
-          <span class="tpl-burger-glyph" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
-        </button>
-      </div>
-    </div>
-  </header>
 
   <main class="container" style="padding-bottom:5rem">
 
@@ -681,10 +652,6 @@
     window.showAddonModal = showAddonModal;
     window.closeAddonModal = closeAddonModal;
 
-    window.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape') closeAddonModal();
-    });
-
 
 
     function toast(msg, kind) {
@@ -781,30 +748,13 @@
       handleEnvModeChange();
 
       var id = $('exchangeSelect').value;
+
       state.exchange = id;
 
       $('marketTypeHint').textContent = 'بازار اجرا: ' + marketLabel(id);
+
       $('balanceMarketBadge').textContent = isIranian(id) ? '— اسپات' : '— فیوچرز';
 
-      // Synchronize credential status & balance for the newly selected exchange
-      var saved = (state.savedCreds || []).find(function(c) {
-        return (c.exchange_id || '').toLowerCase() === (id || '').toLowerCase();
-      });
-
-      if (saved) {
-        $('labelInput').value = saved.label || 'Primary';
-        if ($('envModeSelect')) $('envModeSelect').value = saved.testnet ? 'demo' : 'real';
-        setIndicator('saveIndicator', 'saveIndicatorText', 'ok', 'چراغ ذخیره: ذخیره‌شده');
-        setIndicator('testIndicator', 'testIndicatorText', saved.last_verified_at ? 'ok' : '', saved.last_verified_at ? 'چراغ آزمایش: تاییدشده' : 'چراغ آزمایش: ذخیره‌شده');
-        $('exchangeStatusText').textContent = 'وضعیت: کلید ' + saved.exchange_id + ' در Vault ذخیره شده است' + (saved.last_verified_at ? ' و آخرین آزمایش موفق بوده است.' : '. برای آزمایش دوباره دکمه را بزنید.');
-        refreshBalance();
-      } else {
-        setIndicator('saveIndicator', 'saveIndicatorText', '', 'چراغ ذخیره: ذخیره نشده');
-        setIndicator('testIndicator', 'testIndicatorText', '', 'چراغ آزمایش: نیازمند آزمایش');
-        $('exchangeStatusText').textContent = 'وضعیت: کلیدی برای صرافی ' + id + ' در Vault ذخیره نشده است.';
-        $('balanceValue').textContent = '—';
-        $('balanceMeta').textContent = 'کلیدی برای این صرافی متصل نشده است.';
-      }
     }
 
 
@@ -966,15 +916,35 @@
 
 
     async function loadCreds() {
+
       try {
+
         var data = await api('/api/v1/vault/credentials');
+
         state.savedCreds = data.data || [];
+
         if (state.savedCreds.length) {
+
           var c = state.savedCreds[0];
+
           $('exchangeSelect').value = c.exchange_id;
+
+          $('labelInput').value = c.label || 'Primary';
+
+          updateMarketHint();
+
+          setIndicator('saveIndicator', 'saveIndicatorText', 'ok', 'چراغ ذخیره: ذخیره‌شده');
+
+          setIndicator('testIndicator', 'testIndicatorText', c.last_verified_at ? 'ok' : '', c.last_verified_at ? 'چراغ آزمایش: تاییدشده' : 'چراغ آزمایش: ذخیره‌شده');
+
+          $('exchangeStatusText').textContent = 'وضعیت: کلید ' + c.exchange_id + ' در Vault ذخیره شده است' + (c.last_verified_at ? ' و آخرین آزمایش موفق بوده است.' : '. برای آزمایش دوباره دکمه را بزنید.');
+
+          await refreshBalance();
+
         }
-        updateMarketHint();
+
       } catch (e) { /* non-fatal */ }
+
     }
 
 
@@ -1017,19 +987,17 @@
 
       $('testBtn').disabled = true;
 
-      var isDemo = $('envModeSelect') && $('envModeSelect').value === 'demo';
-
       try {
 
         await api('/api/v1/vault/credentials', {
 
           method: 'POST',
 
-          body: JSON.stringify({ exchange_id: id, api_key: apiKey, secret_key: secret, passphrase: pass || null, label: label, testnet: isDemo })
+          body: JSON.stringify({ exchange_id: id, api_key: apiKey, secret_key: secret, passphrase: pass || null, label: label, testnet: false })
 
         });
 
-        await api(/api/v1/vault/credentials//verify?label=, { method: 'POST' });
+        await api('/api/v1/vault/credentials/' + encodeURIComponent(id) + '/verify?label=' + encodeURIComponent(label), { method: 'POST' });
 
         setIndicator('testIndicator', 'testIndicatorText', 'ok', 'چراغ آزمایش: اتصال تایید شد');
 
@@ -1098,19 +1066,17 @@
 
       setIndicator('saveIndicator', 'saveIndicatorText', '', 'چراغ ذخیره: در انتظار آزمایش');
 
-      var isDemo = $('envModeSelect') && $('envModeSelect').value === 'demo';
-
       try {
 
         await api('/api/v1/vault/credentials', {
 
           method: 'POST',
 
-          body: JSON.stringify({ exchange_id: id, api_key: apiKey, secret_key: secret, passphrase: pass || null, label: label, testnet: isDemo })
+          body: JSON.stringify({ exchange_id: id, api_key: apiKey, secret_key: secret, passphrase: pass || null, label: label, testnet: false })
 
         });
 
-        await api(/api/v1/vault/credentials//verify?label=, { method: 'POST' });
+        await api('/api/v1/vault/credentials/' + encodeURIComponent(id) + '/verify?label=' + encodeURIComponent(label), { method: 'POST' });
 
         setIndicator('testIndicator', 'testIndicatorText', 'ok', 'چراغ آزمایش: تایید شد');
 
@@ -1138,7 +1104,7 @@
 
         });
 
-        await loadCreds();
+        await refreshBalance();
 
         toast('کلیدها آزمایش، ذخیره و مانده حساب به USDT نمایش داده شد.', 'ok');
 
@@ -1353,9 +1319,8 @@
             badge.className = 'indicator ok';
             if (badgeText) badgeText.textContent = 'اشتراک VIP فعال';
           }
-          if (joinBtn) {
-            joinBtn.href = res.channel_invite_link || 'https://t.me/IBOTradingSignalsBot';
-            joinBtn.target = '_blank';
+          if (joinBtn && res.channel_invite_link) {
+            joinBtn.href = res.channel_invite_link;
           }
         } else {
           if (lockedBox) lockedBox.style.display = 'block';
