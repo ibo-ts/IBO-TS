@@ -112,7 +112,8 @@ def _prefer_final_status(
     return incoming
 
 
-_LOCAL_TRADES_CACHE: Dict[str, Any] = {"sig": None, "data": []}
+_LOCAL_TRADES_CACHE: Dict[str, Any] = {"sig": None, "data": [], "at": 0.0}
+_LOCAL_TRADES_CACHE_TTL_SEC = 10.0
 
 
 def _sanitize_trade_row(raw: Dict[Any, Any], has_nul: bool = True) -> Optional[Dict[str, Any]]:
@@ -185,6 +186,14 @@ def _load_local_trades() -> List[Dict[str, Any]]:
 
 
 def _load_local_trades_locked() -> List[Dict[str, Any]]:
+    now_mono = time.monotonic()
+    if (
+        not os.getenv("PYTEST_CURRENT_TEST")
+        and _LOCAL_TRADES_CACHE.get("data")
+        and (now_mono - float(_LOCAL_TRADES_CACHE.get("at") or 0.0) < _LOCAL_TRADES_CACHE_TTL_SEC)
+    ):
+        return list(_LOCAL_TRADES_CACHE["data"])
+
     csv_candidates = [LIVE_TRADES_CSV_PATH]
     json_candidates = [LIVE_TRADES_PATH]
     # Only fall back to legacy repo/scanner directory if primary SCANNER_DIR has no trade files at all
@@ -206,50 +215,54 @@ def _load_local_trades_locked() -> List[Dict[str, Any]]:
         return list(_LOCAL_TRADES_CACHE["data"])
 
     merged: Dict[str, Dict[str, Any]] = {}
-    for cp in csv_candidates:
-        if cp.exists():
-            try:
-                raw_csv = cp.read_text(encoding="utf-8-sig", errors="replace")
-                has_nul = "\x00" in raw_csv
-                if has_nul:
-                    raw_csv = raw_csv.replace("\x00", "")
-                for row in csv.DictReader(raw_csv.splitlines()):
-                    clean = _sanitize_trade_row(row, has_nul=False)
-                    if not clean:
-                        continue
-                    key = str(clean.get("id") or f"{clean.get('symbol','')}|{clean.get('entry_time','')}")
-                    merged[key] = _prefer_final_status(merged.get(key), clean)
-            except Exception:
-                pass
-
+    json_loaded = False
     for jp in json_candidates:
         if jp.exists():
             try:
                 raw_json = jp.read_text(encoding="utf-8", errors="replace")
-                has_nul = "\x00" in raw_json or "\\u0000" in raw_json
                 if "\x00" in raw_json:
                     raw_json = raw_json.replace("\x00", "")
                 data = json.loads(raw_json)
-                if isinstance(data, list):
+                if isinstance(data, list) and len(data) > 0:
                     for row in data:
                         if not isinstance(row, dict):
                             continue
-                        clean = _sanitize_trade_row(row, has_nul=has_nul)
+                        clean = _sanitize_trade_row(row, has_nul=False)
+                        if not clean:
+                            continue
+                        key = str(clean.get("id") or f"{clean.get('symbol','')}|{clean.get('entry_time','')}")
+                        merged[key] = clean
+                    json_loaded = True
+                    break
+            except Exception:
+                pass
+
+    if not json_loaded:
+        for cp in csv_candidates:
+            if cp.exists():
+                try:
+                    raw_csv = cp.read_text(encoding="utf-8-sig", errors="replace")
+                    if "\x00" in raw_csv:
+                        raw_csv = raw_csv.replace("\x00", "")
+                    for row in csv.DictReader(raw_csv.splitlines()):
+                        clean = _sanitize_trade_row(row, has_nul=False)
                         if not clean:
                             continue
                         key = str(clean.get("id") or f"{clean.get('symbol','')}|{clean.get('entry_time','')}")
                         merged[key] = _prefer_final_status(merged.get(key), clean)
-            except Exception:
-                pass
+                except Exception:
+                    pass
 
     result = list(merged.values())
     if not os.getenv("PYTEST_CURRENT_TEST"):
         _LOCAL_TRADES_CACHE["sig"] = sig
+        _LOCAL_TRADES_CACHE["at"] = now_mono
         _LOCAL_TRADES_CACHE["data"] = list(result)
     return result
 
 
-_JOURNAL_CACHE: Dict[str, Any] = {"mtime": 0.0, "size": 0, "path": "", "data": []}
+_JOURNAL_CACHE: Dict[str, Any] = {"mtime": 0.0, "size": 0, "path": "", "data": [], "at": 0.0}
+_JOURNAL_CACHE_TTL_SEC = 10.0
 
 
 def _load_journal_signals() -> List[Dict[str, Any]]:
@@ -257,6 +270,13 @@ def _load_journal_signals() -> List[Dict[str, Any]]:
     global _JOURNAL_CACHE
     if not DETECTED_SIGNALS_PATH.exists():
         return []
+    now_mono = time.monotonic()
+    if (
+        not os.getenv("PYTEST_CURRENT_TEST")
+        and _JOURNAL_CACHE.get("data")
+        and (now_mono - float(_JOURNAL_CACHE.get("at", 0.0)) < _JOURNAL_CACHE_TTL_SEC)
+    ):
+        return list(_JOURNAL_CACHE["data"])
     try:
         st = DETECTED_SIGNALS_PATH.stat()
         current_mtime = st.st_mtime
@@ -267,6 +287,7 @@ def _load_journal_signals() -> List[Dict[str, Any]]:
             and _JOURNAL_CACHE["mtime"] == current_mtime
             and _JOURNAL_CACHE["size"] == current_size
         ):
+            _JOURNAL_CACHE["at"] = now_mono
             return list(_JOURNAL_CACHE["data"])
 
         # Fast incremental tail read when file only grew via appends
@@ -294,6 +315,7 @@ def _load_journal_signals() -> List[Dict[str, Any]]:
                         continue
                 _JOURNAL_CACHE["mtime"] = current_mtime
                 _JOURNAL_CACHE["size"] = current_size
+                _JOURNAL_CACHE["at"] = now_mono
                 _JOURNAL_CACHE["data"] = rows
                 return list(rows)
 
@@ -313,6 +335,7 @@ def _load_journal_signals() -> List[Dict[str, Any]]:
         _JOURNAL_CACHE["mtime"] = current_mtime
         _JOURNAL_CACHE["size"] = current_size
         _JOURNAL_CACHE["path"] = path_str
+        _JOURNAL_CACHE["at"] = now_mono
         _JOURNAL_CACHE["data"] = rows
         return list(rows)
     except Exception:
