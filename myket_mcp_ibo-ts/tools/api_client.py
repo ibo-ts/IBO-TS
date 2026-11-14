@@ -2,11 +2,26 @@ import os
 import base64
 import logging
 import httpx
+import importlib.util
+from pathlib import Path
 from typing import Dict, Any, Optional, List
 try:
     from ..config import MYKET_API_BASE_URL, MYKET_PACKAGE_NAME, MYKET_API_KEY, MYKET_RSA_PUBLIC_KEY
 except (ImportError, ValueError):
-    from config import MYKET_API_BASE_URL, MYKET_PACKAGE_NAME, MYKET_API_KEY, MYKET_RSA_PUBLIC_KEY
+    # This directory name contains a hyphen, so the module is commonly loaded
+    # as top-level ``tools``. Resolve its sibling config explicitly instead of
+    # importing an unrelated ``config`` module from the application.
+    _config_spec = importlib.util.spec_from_file_location(
+        "ibo_myket_config", Path(__file__).resolve().parents[1] / "config.py"
+    )
+    if _config_spec is None or _config_spec.loader is None:
+        raise ImportError("Unable to load Myket integration configuration")
+    _config = importlib.util.module_from_spec(_config_spec)
+    _config_spec.loader.exec_module(_config)
+    MYKET_API_BASE_URL = _config.MYKET_API_BASE_URL
+    MYKET_PACKAGE_NAME = _config.MYKET_PACKAGE_NAME
+    MYKET_API_KEY = _config.MYKET_API_KEY
+    MYKET_RSA_PUBLIC_KEY = _config.MYKET_RSA_PUBLIC_KEY
 
 logger = logging.getLogger("MyketAPIClient")
 
