@@ -343,6 +343,8 @@ def continuous_price_feed_loop():
                 with state_lock:
                     for t in tickers:
                         if t.symbol and t.last_price > 0:
+                            ex_t = getattr(t, "exchange", "bitunix")
+                            scanner_state["latest_prices"][f"{ex_t}:{t.symbol}"] = t.last_price
                             scanner_state["latest_prices"][t.symbol] = t.last_price
                             if not scanner_state["is_running"] and scanner_state["current_price"] == 0:
                                 scanner_state["total_markets"] = len(tickers)
@@ -449,6 +451,8 @@ def background_scanner_loop():
                 scanner_state["total_markets"] = len(tickers)
                 for t in tickers:
                     if t.symbol and t.last_price > 0:
+                        ex_t = getattr(t, "exchange", "bitunix")
+                        scanner_state["latest_prices"][f"{ex_t}:{t.symbol}"] = t.last_price
                         scanner_state["latest_prices"][t.symbol] = t.last_price
 
             # Update global BTC macro regime for correlated shock filtering
@@ -470,6 +474,8 @@ def background_scanner_loop():
                     scanner_state["current_symbol"] = ticker.symbol
                     scanner_state["current_price"] = ticker.last_price
                     scanner_state["current_chg"] = ticker.pct_change_24h
+                    ex = getattr(ticker, "exchange", "bitunix")
+                    scanner_state["latest_prices"][f"{ex}:{ticker.symbol}"] = ticker.last_price
                     scanner_state["latest_prices"][ticker.symbol] = ticker.last_price
 
                 # Fetch candles for the FULL CALCULATION SPECTRUM concurrently (1m, 3m, 5m, 15m, 1h, etc.)

@@ -809,10 +809,19 @@ class SmartAnalyzerEngine:
             except Exception:
                 recorded_pnl = 0.0
 
-            # Real-time Live Price & PnL evaluation for OPEN signals
-            live_price = current_prices.get(symbol, entry_price)
+            # Real-time Live Price & PnL evaluation for OPEN signals (prefer exchange-scoped price)
+            ex_trade = str(t.get("source_exchange") or t.get("exchange") or t.get("source_engine", "")).replace("standalone-", "").strip().lower() or "bitunix"
+            live_price = current_prices.get(f"{ex_trade}:{symbol}") or current_prices.get(symbol, entry_price)
             if live_price <= 0:
                 live_price = entry_price
+
+            # Detect corrupt price mismatch across exchanges (e.g. Robinhood stock $76 vs meme coin $0.00001)
+            is_price_corrupt = False
+            if entry_price > 0 and live_price > 0:
+                ratio = live_price / entry_price
+                if ratio > 3.0 or ratio < 0.33:
+                    is_price_corrupt = True
+                    live_price = entry_price
 
             live_pnl_pct = recorded_pnl
 
@@ -837,30 +846,33 @@ class SmartAnalyzerEngine:
                     if (direction == "BUY" and live_price <= sl_price) or (direction == "SELL" and live_price >= sl_price):
                         hit_sl = True
 
-                if hit_tp:
+                planned_tp = float(t.get("tp_pct", 0.5) or 0.5)
+                planned_sl = float(t.get("sl_pct", 10.0) or 10.0)
+
+                if hit_tp and not is_price_corrupt:
                     status = "TP_HIT"
                     tp_count += 1
                     closed_count += 1
-                    final_gain = abs(live_pnl_pct) if live_pnl_pct != 0 else float(t.get("tp_pct", 1.5) or 1.5)
+                    final_gain = min(abs(live_pnl_pct) if live_pnl_pct != 0 else planned_tp, max(planned_tp * 2.0, 5.0))
                     live_pnl_pct = round(final_gain, 2)
                     t["status"] = "TP_HIT"
                     t["pnl_pct"] = str(live_pnl_pct)
-                    t["exit_price"] = str(live_price)
+                    t["exit_price"] = str(tp_price if (tp_price > 0 and abs(live_price - tp_price) / tp_price > 0.05) else live_price)
                     t["exit_time"] = datetime.now().isoformat()
                     csv_dirty = True
                     total_pnl += live_pnl_pct
                     cumulative_pnl += live_pnl_pct
                     if live_pnl_pct > best_trade:
                         best_trade = live_pnl_pct
-                elif hit_sl:
+                elif hit_sl and not is_price_corrupt:
                     status = "SL_HIT"
                     sl_count += 1
                     closed_count += 1
-                    final_loss = -abs(live_pnl_pct) if live_pnl_pct != 0 else -float(t.get("sl_pct", 1.5) or 1.5)
+                    final_loss = -min(abs(live_pnl_pct) if live_pnl_pct != 0 else planned_sl, max(planned_sl * 1.5, 20.0))
                     live_pnl_pct = round(final_loss, 2)
                     t["status"] = "SL_HIT"
                     t["pnl_pct"] = str(live_pnl_pct)
-                    t["exit_price"] = str(live_price)
+                    t["exit_price"] = str(sl_price if (sl_price > 0 and abs(live_price - sl_price) / sl_price > 0.05) else live_price)
                     t["exit_time"] = datetime.now().isoformat()
                     csv_dirty = True
                     total_pnl += live_pnl_pct
@@ -881,7 +893,11 @@ class SmartAnalyzerEngine:
             elif "TP" in status or ("CLOSED" in status and recorded_pnl > 0):
                 tp_count += 1
                 closed_count += 1
-                trade_gain = abs(recorded_pnl) if recorded_pnl != 0 else (float(t.get("tp_pct") or 0.0) if t.get("tp_pct") is not None else 0.0)
+                planned_tp = float(t.get("tp_pct", 0.5) or 0.5)
+                if recorded_pnl > 50.0:
+                    trade_gain = planned_tp
+                else:
+                    trade_gain = abs(recorded_pnl) if recorded_pnl != 0 else planned_tp
                 total_pnl += trade_gain
                 cumulative_pnl += trade_gain
                 live_pnl_pct = round(trade_gain, 2)
@@ -890,7 +906,11 @@ class SmartAnalyzerEngine:
             elif "SL" in status or ("CLOSED" in status and recorded_pnl < 0):
                 sl_count += 1
                 closed_count += 1
-                trade_loss = -abs(recorded_pnl) if recorded_pnl != 0 else (-float(t.get("sl_pct") or 0.0) if t.get("sl_pct") is not None else 0.0)
+                planned_sl = float(t.get("sl_pct", 10.0) or 10.0)
+                if recorded_pnl < -50.0:
+                    trade_loss = -planned_sl
+                else:
+                    trade_loss = -abs(recorded_pnl) if recorded_pnl != 0 else -planned_sl
                 total_pnl += trade_loss
                 cumulative_pnl += trade_loss
                 live_pnl_pct = round(trade_loss, 2)

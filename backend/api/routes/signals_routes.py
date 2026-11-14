@@ -744,6 +744,16 @@ async def get_portfolio_performance(
                 pnl = float(t.get("tp_pct") or fallback_tp) if is_tp else -float(t.get("sl_pct") or fallback_sl)
             except Exception:
                 pnl = 0.0
+        elif pnl > 50.0:
+            try:
+                pnl = float(t.get("tp_pct") or fallback_tp)
+            except Exception:
+                pnl = fallback_tp
+        elif pnl < -50.0:
+            try:
+                pnl = -float(t.get("sl_pct") or fallback_sl)
+            except Exception:
+                pnl = -fallback_sl
         cum_pnl += pnl
         pnl_values.append(pnl)
         if pnl >= 0:
@@ -831,6 +841,10 @@ async def get_portfolio_performance(
                 st_u = str(x.get("status", "")).upper()
                 is_tp_ = "TP" in st_u
                 p_val = float(x.get("tp_pct") or fallback_tp) if is_tp_ else -float(x.get("sl_pct") or fallback_sl)
+            elif p_val > 50.0:
+                p_val = float(x.get("tp_pct") or fallback_tp)
+            elif p_val < -50.0:
+                p_val = -float(x.get("sl_pct") or fallback_sl)
             p_list.append(p_val)
         s_pnl = sum(p_list)
         pk = rn = mx_d = 0.0
