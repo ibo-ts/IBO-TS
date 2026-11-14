@@ -1097,7 +1097,6 @@ async def get_portfolio_performance(
 
     _PERFORMANCE_RESPONSE_CACHE[timeframe] = {
         "at": time.monotonic(),
-        "sig": src_sig,
         "data": perf_response_data
     }
     return perf_response_data
@@ -1136,7 +1135,9 @@ async def get_signals_history(
                 tf_filtered.append(t)
         trades = tf_filtered
 
-    trades.sort(key=_row_timestamp)
+    decorated_hist = [(_row_timestamp(t), t) for t in trades]
+    decorated_hist.sort(key=lambda x: x[0])
+    trades = [x[1] for x in decorated_hist]
 
     sanitized = []
     for t in reversed(trades[-limit:]):
@@ -1231,10 +1232,10 @@ async def get_engine_status():
     journal = _scanner_file_stats(DETECTED_SIGNALS_PATH)
     if journal.get("exists"):
         try:
-            lines = [ln for ln in DETECTED_SIGNALS_PATH.read_text(encoding="utf-8").splitlines() if ln.strip()]
-            journal["entries"] = len(lines)
-            if lines:
-                last = json.loads(lines[-1])
+            journal_data = _load_journal_signals()
+            journal["entries"] = len(journal_data)
+            if journal_data:
+                last = journal_data[-1]
                 journal["last_signal_time"] = last.get("timestamp") or last.get("entry_time")
         except Exception as exc:
             journal["error"] = type(exc).__name__
@@ -1242,11 +1243,10 @@ async def get_engine_status():
     trades = _scanner_file_stats(LIVE_TRADES_PATH)
     if trades.get("exists"):
         try:
-            data = json.loads(LIVE_TRADES_PATH.read_text(encoding="utf-8"))
-            if isinstance(data, list):
-                trades["total"] = len(data)
-                trades["open"] = sum(1 for t in data if "OPEN" in str(t.get("status", "")).upper())
-                trades["closed"] = trades["total"] - trades["open"]
+            local_data = _load_local_trades()
+            trades["total"] = len(local_data)
+            trades["open"] = sum(1 for t in local_data if "OPEN" in str(t.get("status", "")).upper())
+            trades["closed"] = trades["total"] - trades["open"]
         except Exception as exc:
             trades["error"] = type(exc).__name__
 
