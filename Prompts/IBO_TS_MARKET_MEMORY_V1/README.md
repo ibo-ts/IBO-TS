@@ -28,6 +28,17 @@ This workstream captures signal-time market context, links later outcomes separa
 
 This is a separate workstream. It follows Market Memory in the current queue and must preserve internal user IDs, payment history, subscription entitlements, exchange credentials, and existing business rules.
 
+### 3. Performance Center UI/UX Redesign and Quality Audit
+- `06_PERFORMANCE_CENTER_REDESIGN_PROMPT.md`
+
+This owner-requested workstream covers evidence-based UX research, actual UI/UX Pro Max skill usage, review of all 25 chart types, layout and responsive auditing, functional bug investigation (including the previously reported profile/avatar access scenario), and implementation of justified in-scope corrections. All browser-based inspection and UI validation must use visible, headed Playwright-controlled Google Chrome; headless browser execution is prohibited for this workstream. It applies independently to `ibo-ts.ir` and `ibo-ts.com` and must preserve protected business and trading logic.
+
+### Chart reference
+- `05_CHARTS_INTEGRATION_PROMPT.md`
+- `CHARTS_PHASE0_REPORT.md`
+
+The chart workstream's provenance review and constraints remain authoritative. The Performance Center workstream may inspect and select appropriate existing chart capabilities, but must not bypass the chart workstream's provenance restrictions or introduce unsupported data.
+
 ## Adding future capabilities
 
 When the project owner supplies a new requirement, create a dedicated prompt file in this directory and append it to `TASK_QUEUE.md` with its prerequisites, scope, exclusions, acceptance tests, and rollback requirements. Do not invent future tasks or silently reorder completed work.
@@ -39,5 +50,6 @@ When the project owner supplies a new requirement, create a dedicated prompt fil
 - Stop and document hard blockers, security issues, data-loss risks, or missing owner approvals.
 - Repository implementation and local testing do not imply permission to deploy, restart production, merge to the default branch, modify live data, configure external accounts, or incur charges.
 - Preserve existing IBO-TS features, customer/payment/subscription records, and trading behavior unless a separately approved task explicitly authorizes a change.
+- Registering a prompt in this directory does not itself authorize production changes or deployment.
 
 The detailed task prompts remain the technical specifications; this README only explains how to navigate and execute the complete roadmap.
