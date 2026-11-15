@@ -131,7 +131,7 @@ async def get_current_user_optional(
     return user
 
 
-async def _issue_email_otp(db: AsyncSession, email: str, full_name: str = "") -> tuple:
+async def _issue_email_otp(db: AsyncSession, email: str, full_name: str = "", domain: str = "ibo-ts.ir") -> tuple:
     """Create a fresh email OTP (replacing any prior code) and send it.
     Returns (message, dev_code) — dev_code is only set when SMTP failed."""
     code = generate_otp_code()
@@ -140,7 +140,7 @@ async def _issue_email_otp(db: AsyncSession, email: str, full_name: str = "") ->
                    expires_at=get_utc_now() + datetime.timedelta(minutes=15))
     db.add(otp)
     await db.commit()
-    sent = await asyncio.to_thread(send_verification_email, email, code, full_name)
+    sent = await asyncio.to_thread(send_verification_email, email, code, full_name, domain)
     app_env = os.getenv("APP_ENV", "production").lower()
     allow_dev_otp = (app_env not in ("production", "prod")) and (os.getenv("DEV_DEBUG_OTP", "false").lower() in ("true", "1"))
     if sent:
@@ -171,7 +171,8 @@ async def register_manual_email(req: RegisterRequest, request: Request, db: Asyn
     else:
         existing.password_hash = hash_password(req.password)
 
-    msg, dev_code = await _issue_email_otp(db, clean_email, req.full_name or "")
+    target_domain = "ibo-ts.com" if "com" in (request.headers.get("host") or "").lower() else "ibo-ts.ir"
+    msg, dev_code = await _issue_email_otp(db, clean_email, req.full_name or "", domain=target_domain)
     return AuthResponse(status="pending_verification", message=msg, dev_otp=dev_code)
 
 
@@ -257,7 +258,8 @@ async def resend_email_otp(req: ResendOtpRequest, db: AsyncSession = Depends(get
     if user.is_verified:
         raise HTTPException(status_code=400, detail="این حساب قبلاً تایید شده است. لطفاً وارد شوید.")
 
-    msg, dev_code = await _issue_email_otp(db, clean_email, user.full_name or "")
+    target_domain = "ibo-ts.com" if "com" in (request.headers.get("host") or "").lower() else "ibo-ts.ir"
+    msg, dev_code = await _issue_email_otp(db, clean_email, user.full_name or "", domain=target_domain)
     return AuthResponse(status="pending_verification", message="کد تایید جدید " + msg, dev_otp=dev_code)
 
 
@@ -292,7 +294,8 @@ async def login_manual_email(req: LoginRequest, request: Request, db: AsyncSessi
     await db.commit()
 
     if not user.is_verified:
-        otp_msg, dev_code = await _issue_email_otp(db, clean_email, user.full_name or "")
+        target_domain = "ibo-ts.com" if "com" in (request.headers.get("host") or "").lower() else "ibo-ts.ir"
+        otp_msg, dev_code = await _issue_email_otp(db, clean_email, user.full_name or "", domain=target_domain)
         return AuthResponse(status="pending_verification",
                             user={"email": clean_email},
                             message=f"حساب تایید نشده است. {otp_msg}",

@@ -113,10 +113,25 @@ def send_system_email(
     html_text: str,
     from_address: Optional[str] = None
 ) -> bool:
-    """Dispatches transactional email directly via dedicated host engine or fallback SMTP."""
-    sender_addr = from_address or "auth@ibo-ts.com"
+    """Dispatches transactional email via Brevo REST API, autonomous direct mailer, or fallback SMTP."""
+    sender_addr = from_address or "auth@ibo-ts.ir"
 
-    # 1. Primary: Autonomous Dedicated Direct Mailer (Port 25 from IP 107.181.112.47)
+    # 1. Primary High-Reliability: Brevo Outbound REST API (Port 443 HTTPS)
+    try:
+        if send_via_brevo_api(
+            to_email=to_email,
+            subject=subject,
+            plain_text=plain_text,
+            html_text=html_text,
+            from_name="IBO-TS Official",
+            from_email=sender_addr
+        ):
+            print(f"[BREVO EMAIL SUCCESS] Dispatched to {to_email} via Brevo API ({sender_addr})")
+            return True
+    except Exception as e:
+        print(f"[BREVO DISPATCH ATTEMPT FAILED] {e}")
+
+    # 2. Secondary: Autonomous Dedicated Direct Mailer (Port 25 from IP 107.181.112.47)
     delivered, detail = deliver_mail_directly(
         to_email=to_email,
         subject=subject,
@@ -129,7 +144,7 @@ def send_system_email(
         print(f"[AUTONOMOUS EMAIL SUCCESS] Dispatched to {to_email} via dedicated IP 107.181.112.47 ({detail})")
         return True
 
-    # 2. Secondary: SMTP relay (if explicitly configured)
+    # 3. Tertiary: SMTP relay (if explicitly configured)
     smtp_host = os.getenv("SMTP_HOST", "").strip()
     smtp_port = int(os.getenv("SMTP_PORT", "587"))
     smtp_user = os.getenv("SMTP_USER", "").strip()
@@ -143,8 +158,9 @@ def send_system_email(
             msg["From"] = f"IBO-TS <{smtp_from}>"
             msg["To"] = to_email
             msg["Date"] = formatdate(localtime=True)
-            msg["Message-ID"] = make_msgid(domain="ibo-ts.com")
-            msg["List-Unsubscribe"] = "<mailto:unsubscribe@ibo-ts.com?subject=unsubscribe>"
+            domain_part = sender_addr.split("@")[-1] if "@" in sender_addr else "ibo-ts.ir"
+            msg["Message-ID"] = make_msgid(domain=domain_part)
+            msg["List-Unsubscribe"] = f"<mailto:unsubscribe@{domain_part}?subject=unsubscribe>"
             msg.attach(MIMEText(plain_text, "plain", "utf-8"))
             msg.attach(MIMEText(html_text, "html", "utf-8"))
 
@@ -171,14 +187,16 @@ def send_system_email(
 # Dispatchers with Template Binding & Real-Time Telegram Mirroring
 # ==============================================================================
 
-def dispatch_welcome_email(to_email: str, full_name: str = "") -> bool:
-    """Dispatches welcome onboarding email to newly registered users."""
-    subject, plain, html_content = render_welcome_email(user_name=full_name, email=to_email)
-    sent = send_system_email(to_email, subject, plain, html_content, from_address="auth@ibo-ts.com")
+def dispatch_welcome_email(to_email: str, full_name: str = "", domain: str = "ibo-ts.ir") -> bool:
+    """Dispatches welcome onboarding email to newly registered users in FA (ir) or EN (com)."""
+    target_domain = "ibo-ts.com" if "com" in domain.lower() else "ibo-ts.ir"
+    subject, plain, html_content = render_welcome_email(user_name=full_name, email=to_email, domain=target_domain)
+    from_addr = f"auth@{target_domain}"
+    sent = send_system_email(to_email, subject, plain, html_content, from_address=from_addr)
     
-    safe_name = full_name.strip() if full_name else "کاربر جدید"
+    safe_name = full_name.strip() if full_name else ("کاربر جدید" if target_domain == "ibo-ts.ir" else "New Member")
     tg_msg = (
-        f"🎉 <b>ثبت‌نام جدید و ارسال ایمیل خوش‌آمدگویی</b>\n\n"
+        f"🎉 <b>ثبت‌نام جدید و ارسال ایمیل خوش‌آمدگویی ({target_domain})</b>\n\n"
         f"👤 <b>نام کاربر:</b> {safe_name}\n"
         f"📧 <b>ایمیل:</b> <code>{to_email}</code>\n"
         f"🌐 <b>وضعیت ایمیل:</b> {'ارسال موفق' if sent else 'ثبت در صف اتومیشن'}"
@@ -187,12 +205,14 @@ def dispatch_welcome_email(to_email: str, full_name: str = "") -> bool:
     return True
 
 
-def dispatch_verification_otp(to_email: str, code: str, full_name: str = "", purpose: str = "signup") -> bool:
-    """Sends 6-digit OTP email (signup, forgot password, or edit password) and mirrors to Telegram."""
-    subject, plain, html_content = render_otp_email(user_name=full_name, code=code, purpose=purpose)
-    sent = send_system_email(to_email, subject, plain, html_content, from_address="auth@ibo-ts.com")
+def dispatch_verification_otp(to_email: str, code: str, full_name: str = "", purpose: str = "signup", domain: str = "ibo-ts.ir") -> bool:
+    """Sends 6-digit OTP email in FA (ir) or EN (com) and mirrors to Telegram."""
+    target_domain = "ibo-ts.com" if "com" in domain.lower() else "ibo-ts.ir"
+    subject, plain, html_content = render_otp_email(user_name=full_name, code=code, purpose=purpose, domain=target_domain)
+    from_addr = f"auth@{target_domain}"
+    sent = send_system_email(to_email, subject, plain, html_content, from_address=from_addr)
 
-    safe_name = full_name.strip() if full_name else "کاربر گرامی"
+    safe_name = full_name.strip() if full_name else ("کاربر گرامی" if target_domain == "ibo-ts.ir" else "User")
     purpose_titles = {
         "signup": "عضویت و ورود",
         "forgot_password": "بازیابی رمز عبور",
@@ -201,13 +221,15 @@ def dispatch_verification_otp(to_email: str, code: str, full_name: str = "", pur
     purpose_label = purpose_titles.get(purpose, "احراز هویت")
 
     tg_msg = (
-        f"🔐 <b>کد تایید ۶ رقمی صادر شد ({purpose_label})</b>\n\n"
+        f"🔐 <b>کد تایید ۶ رقمی صادر شد ({purpose_label} - {target_domain})</b>\n\n"
         f"👤 <b>کاربر:</b> {safe_name}\n"
         f"📧 <b>ایمیل:</b> <code>{to_email}</code>\n"
         f"🔢 <b>کد ورود:</b> <code>{code}</code>\n"
         f"⏳ <b>اعتبار:</b> ۱۵ دقیقه\n"
         f"🌐 <b>وضعیت ارسال ایمیل:</b> {'ارسال موفق' if sent else 'حالت شبکه‌ای / صف پشتیبان'}"
     )
+    notify_admin_telegram(tg_msg)
+    return True
     notify_admin_telegram(tg_msg)
     return True
 

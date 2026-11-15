@@ -350,7 +350,14 @@
                 '<span>ربات پشتیبانی تلگرام</span>' +
               '</a>' +
               '<span class="footer-meta-sep">|</span>' +
-              '<span class="footer-domain-text">دامنه رسمی: <a href="https://ibo-ts.com" class="footer-bottom-link" target="_blank" rel="noopener">ibo-ts.com</a></span>' +
+              '<div class="footer-domains-stack" style="display:inline-flex;flex-direction:column;align-items:flex-start;gap:2px;font-size:0.75rem;">' +
+                '<span class="footer-domain-text">دامنه‌های رسمی پلتفرم:</span>' +
+                '<div style="display:inline-flex;align-items:center;gap:6px;">' +
+                  '<a href="https://ibo-ts.ir" class="footer-bottom-link" target="_blank" rel="noopener" style="font-weight:700;color:var(--text-bright,#F8FAFC);">ibo-ts.ir (نسخه ایران)</a>' +
+                  '<span class="footer-meta-sep" style="opacity:0.4;">|</span>' +
+                  '<a href="https://ibo-ts.com" class="footer-bottom-link" target="_blank" rel="noopener" style="font-weight:700;color:var(--text-bright,#F8FAFC);">ibo-ts.com (نسخه بین‌الملل)</a>' +
+                '</div>' +
+              '</div>' +
               '<span class="footer-meta-sep">|</span>' +
               '<a href="/llms.txt" class="footer-bottom-link" target="_blank">llms.txt</a>' +
             '</div>' +
@@ -778,6 +785,8 @@
           '</div>' +
           '<div class="tpl-loader-domain-pill">' +
             '<span class="live-dot"></span>' +
+            '<span>ibo-ts.ir</span>' +
+            '<span style="opacity:0.35;margin:0 4px;">|</span>' +
             '<span>ibo-ts.com</span>' +
           '</div>' +
         '</div>';

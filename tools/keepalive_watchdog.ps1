@@ -82,7 +82,8 @@ $coreServices = @(
     "IBO-TS-Backend",
     "IBO-TS-Scanner",
     "IBO-TS-Nginx",
-    "IBO-TS-Cloudflared"
+    "IBO-TS-Cloudflared",
+    "IBO-TS-MultiDomainSync"
 )
 
 foreach ($svcName in $coreServices) {
