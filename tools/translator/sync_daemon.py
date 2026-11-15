@@ -18,7 +18,7 @@ import time
 from pathlib import Path
 from typing import Dict, Optional
 
-from .engine import OfflineTranslatorEngine
+from .deep_engine import DeepHybridTranslator
 
 REPO_ROOT = Path(__file__).resolve().parent.parent.parent
 STATIC_FA = REPO_ROOT / "backend" / "static"
@@ -27,8 +27,8 @@ PAGES_FA = REPO_ROOT / "pages"
 PAGES_EN = REPO_ROOT / "pages" / "en"
 
 class MultiDomainSyncDaemon:
-    def __init__(self, engine: Optional[OfflineTranslatorEngine] = None):
-        self.engine = engine or OfflineTranslatorEngine()
+    def __init__(self, engine: Optional[DeepHybridTranslator] = None):
+        self.engine = engine or DeepHybridTranslator()
         self.file_hashes: Dict[str, str] = {}
         self._running = False
         STATIC_EN.mkdir(parents=True, exist_ok=True)

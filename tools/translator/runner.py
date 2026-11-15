@@ -48,7 +48,7 @@ def _auto_git_deploy(changes_count: int) -> bool:
             return False
 
         logger.info(f"Staging {changes_count} updated translation file(s)...")
-        subprocess.run(["git", "add", "backend/static", "pages", "tools/translator", "codespace_sync.json"], cwd=str(REPO_ROOT), check=True)
+        subprocess.run(["git", "add", "backend/static", "pages", "tools/translator"], cwd=str(REPO_ROOT), check=True)
 
         commit_msg = f"i18n(auto-deploy): sync bilingual pages ({changes_count} modified) [skip ci]"
         subprocess.run(["git", "commit", "-m", commit_msg], cwd=str(REPO_ROOT), check=True)

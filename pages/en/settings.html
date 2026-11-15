@@ -166,7 +166,7 @@
 
       <h1><i class="bi bi-gear-fill" style="color:var(--brand-indigo)"></i>Settings کاربر و ربات معامله‌گر</h1>
 
-      <p>اتصال امن صرافی، آزمایش و ذخیره کلیدها، مشاهده مانده USDT و کنترل شروع ربات — همه در یک صفحه اختصاصی.</p>
+      <p>Secure exchange connection, test and store keys, view USDT balance and control bot start — all on a dedicated page.</p>
 
     </section>
 
@@ -180,7 +180,7 @@
 
       <p style="color:var(--text-muted);font-size:.9rem;line-height:1.9">این صفحه فقط برای کاربران دارای اشتراک Active باز می‌شود. پس از ورود، به‌صورت خودکار به همین صفحه بازمی‌گردید.</p>
 
-      <a class="btn btn-primary" href="/?auth=login" style="padding:0.75rem 1.6rem; font-weight:800; font-size:0.95rem; display:inline-flex; align-items:center; gap:0.5rem;"><i class="bi bi-box-arrow-in-right"></i>ورود به حساب کاربری</a>
+      <a class="btn btn-primary" href="/?auth=login" style="padding:0.75rem 1.6rem; font-weight:800; font-size:0.95rem; display:inline-flex; align-items:center; gap:0.5rem;"><i class="bi bi-box-arrow-in-right"></i>Login to user account</a>
 
     </div>
 
@@ -195,7 +195,7 @@
           <i id="subNoticeIcon" class="bi bi-robot" style="font-size:1.6rem;color:#F59E0B;flex-shrink:0;margin-top:2px"></i>
           <div style="flex:1">
             <h3 id="subNoticeTitle" style="font-size:.98rem;font-weight:900;color:var(--text-heading);margin:0 0 .35rem">اشتراک سیگنال Active است — نیازمند Active‌سازی افزونه ربات</h3>
-            <p id="subNoticeDesc" style="font-size:.85rem;color:var(--text-body);margin:0 0 .75rem;line-height:1.85">شما اشتراک Signals را دارید و می‌توانید Signals را از تمامی بسترها دریافت فرمایید [چون هزینه اشتراک پرداخت شده است]. اما برای اتصال API Key و Secret Key صرافی و اجرای ترید خودکار توسط ربات، باید افزونه ربات را به مبلغ<b>15 تتر</b>Active نمایید.</p>
+            <p id="subNoticeDesc" style="font-size:.85rem;color:var(--text-body);margin:0 0 .75rem;line-height:1.85">شما اشتراک Signals را دارید و می‌توانید Signals را از تمامی بسترها دریافت فرمایید [چون هزینه اشتراک پرداخت شده است]. اما برای اتصال API Key و Secret Key صرافی و اجرای ترید خودکار توسط ربات، باید افزونه ربات را به مبلغ<b>15 Tether</b>Active نمایید.</p>
             <a id="subNoticeBtn" href="/pricing" class="btn btn-primary btn-sm" style="display:inline-flex;align-items:center;gap:.4rem">
               <i class="bi bi-robot"></i>خرید و Active‌سازی افزونه ربات [15 تتر]</a>
           </div>
@@ -203,11 +203,11 @@
 
         <section class="settings-card" id="exchangeCard">
 
-          <span class="section-tag tag-security"><i class="bi bi-shield-lock-fill"></i>والت رمزنگاری‌شده با استاندارد نظامی AES-256</span>
+          <span class="section-tag tag-security"><i class="bi bi-shield-lock-fill"></i>AES-256 military standard encrypted wallet</span>
 
-          <h2><i class="bi bi-key-fill" style="color:var(--brand-indigo)"></i>اتصال ربات به صرافی</h2>
+          <h2><i class="bi bi-key-fill" style="color:var(--brand-indigo)"></i>Connecting the robot to the exchange</h2>
 
-          <p class="sub">کلیدهای API را با مجوز<b>معامله (Trade)</b>و بدون مجوز برداشت بسازید. سیستم ابتدا اتصال را آزمایش می‌کند، سپس ذخیره می‌کند و مانده حساب را به USDT نشان می‌دهد.</p>
+          <p class="sub">API keys with license<b>Trade</b>And make withdrawals without permission. The system first tests the connection, then saves and displays the account balance in USDT.</p>
 
 
 
@@ -215,7 +215,7 @@
 
             <div>
 
-              <label class="settings-label" for="exchangeSelect">صرافی</label>
+              <label class="settings-label" for="exchangeSelect">exchange</label>
 
               <select id="exchangeSelect" class="settings-select">
 
@@ -243,37 +243,37 @@
 
                 <optgroup label="صرافی‌های ایرانی — اسپات (Spot)">
 
-                  <option value="nobitex">نوبیتکس (Nobitex)</option>
+                  <option value="nobitex">Nobitex</option>
 
-                  <option value="wallex" disabled>والکس (Wallex) — به‌زودی</option>
+                  <option value="wallex" disabled>Wallex - coming soon</option>
 
-                  <option value="ramzinex">رمزینکس (Ramzinex)</option>
+                  <option value="ramzinex">Ramzinex</option>
 
-                  <option value="bitpin">بیت‌پین (Bitpin)</option>
+                  <option value="bitpin">Bitpin</option>
 
-                  <option value="abantether">آبان‌تتر (AbanTether)</option>
+                  <option value="abantether">AbanTether</option>
 
-                  <option value="bit24">بیت‌24 (Bit24)</option>
+                  <option value="bit24">Bit24 (Bit24)</option>
 
-                  <option value="arzplus">آرزپلاس (ArzPlus)</option>
+                  <option value="arzplus">ArzPlus</option>
 
-                  <option value="bitbarg">بیت‌بارگ (Bitbarg)</option>
+                  <option value="bitbarg">Bitbarg</option>
 
                   <option value="okexchange">OK-Exchange</option>
 
-                  <option value="rastin">راستین (Rastin)</option>
+                  <option value="rastin">Rastin</option>
 
                 </optgroup>
 
               </select>
 
-              <div class="balance-meta" id="marketTypeHint" style="color:var(--text-muted);margin-top:.4rem">بازار اجرا: فیوچرز (Futures)</div>
+              <div class="balance-meta" id="marketTypeHint" style="color:var(--text-muted);margin-top:.4rem">Execution market: Futures</div>
               
               <div style="margin-top:0.75rem;">
-                <label class="settings-label" for="envModeSelect">محیط معاملاتی (Demo / Real)</label>
+                <label class="settings-label" for="envModeSelect">Trading environment (Demo / Real)</label>
                 <select id="envModeSelect" class="settings-select" onchange="handleEnvModeChange()">
-                  <option value="real">معاملات واقعی (Real)</option>
-                  <option value="demo">معاملات آزمایشی (Demo / Testnet)</option>
+                  <option value="real">Real deals</option>
+                  <option value="demo">Trial transactions (Demo / Testnet)</option>
                 </select>
                 <div id="demoWarningNotice" style="display:none; margin-top:0.5rem; padding:0.65rem 0.85rem; border-radius:10px; background:rgba(239,68,68,0.12); border:1px solid rgba(239,68,68,0.35); color:#EF4444; font-size:0.82rem; line-height:1.7;">
                   <i class="bi bi-exclamation-triangle-fill" style="margin-left:0.35rem;"></i>متأسفانه این صرافی در حال حاضر از معاملات آزمایشی (Demo) Support نمی‌کند. در این اتصال فقط امکان استفاده از حالت واقعی (Real) وجود دارد.</div>
@@ -283,7 +283,7 @@
 
             <div>
 
-              <label class="settings-label" for="labelInput">برچسب حساب</label>
+              <label class="settings-label" for="labelInput">Account label</label>
 
               <input id="labelInput" class="settings-input" value="Primary" autocomplete="off">
 
@@ -331,9 +331,9 @@
 
           <div class="indicator-row">
 
-            <span class="indicator" id="testIndicator"><span class="dot"></span><span id="testIndicatorText">چراغ آزمایش: خاموش</span></span>
+            <span class="indicator" id="testIndicator"><span class="dot"></span><span id="testIndicatorText">Test light: off</span></span>
 
-            <span class="indicator" id="saveIndicator"><span class="dot"></span><span id="saveIndicatorText">چراغ ذخیره: خاموش</span></span>
+            <span class="indicator" id="saveIndicator"><span class="dot"></span><span id="saveIndicatorText">Storage light: off</span></span>
 
           </div>
 
@@ -341,25 +341,25 @@
 
           <div class="settings-actions">
 
-            <button type="button" class="btn btn-outline" id="testBtn" onclick="testConnectionOnly()"><i class="bi bi-check-circle"></i>آزمایش اتصال</button>
+            <button type="button" class="btn btn-outline" id="testBtn" onclick="testConnectionOnly()"><i class="bi bi-check-circle"></i>Connection test</button>
 
-            <button type="button" class="btn btn-primary" id="testSaveBtn" onclick="testAndSave()"><i class="bi bi-shield-check"></i>آزمایش و ذخیره</button>
+            <button type="button" class="btn btn-primary" id="testSaveBtn" onclick="testAndSave()"><i class="bi bi-shield-check"></i>Test and save</button>
 
           </div>
 
-          <p class="bot-state-note" id="exchangeStatusText">وضعیت: آماده. ابتدا کلیدها را وارد کنید.</p>
+          <p class="bot-state-note" id="exchangeStatusText">Status: Ready. First enter the keys.</p>
 
 
 
           <div class="balance-card" id="balanceCard">
 
-            <div class="balance-label" id="balanceLabel">مانده حساب به USDT<span id="balanceMarketBadge">—</span></div>
+            <div class="balance-label" id="balanceLabel">Account balance in USDT<span id="balanceMarketBadge">—</span></div>
 
             <strong class="balance-value" id="balanceValue">—</strong>
 
             <span class="balance-unit">USDT</span>
 
-            <div class="balance-meta" id="balanceMeta">پس از آزمایش و ذخیره، مانده واقعی حساب شما نمایش داده می‌شود.</div>
+            <div class="balance-meta" id="balanceMeta">After testing and saving, your actual account balance will be displayed.</div>
 
           </div>
 
@@ -369,17 +369,17 @@
 
         <section class="settings-card" style="margin-top:1.15rem">
 
-          <span class="section-tag tag-quant"><i class="bi bi-cpu-fill"></i>هسته تبدیل نقدینگی و اجرای الگوریتمی</span>
+          <span class="section-tag tag-quant"><i class="bi bi-cpu-fill"></i>Liquidity conversion core and algorithmic execution</span>
 
-          <h2><i class="bi bi-robot" style="color:#10B981"></i>شروع ربات معامله‌گر</h2>
+          <h2><i class="bi bi-robot" style="color:#10B981"></i>Start trading bot</h2>
 
-          <p class="sub">با شروع ربات، تمام دارایی‌های آزاد حساب — چه تومان، چه هر کوین دیگری — به‌صورت<b>100% به USDT</b>تبدیل می‌شود؛ سپس ربات با Settings ریسک شما شروع به کار می‌کند. exchangesی ایرانی روی<b>Spot</b>و exchangesی بین‌المللی روی<b>Futures</b>اجرا می‌شوند.</p>
+          <p class="sub">With the start of the robot, all the free assets of the account - be it Tomans or any other coin - in the form of<b>100% to USDT</b>تبدیل می‌شود؛ سپس ربات با Settings ریسک شما شروع به کار می‌کند. exchangesی ایرانی روی<b>Spot</b>و exchangesی بین‌المللی روی<b>Futures</b>are executed</p>
 
-          <button type="button" class="start-bot-btn" id="startBotBtn" onclick="toggleBot(true)"><i class="bi bi-play-fill"></i>شروع ربات و تبدیل 100% به USDT</button>
+          <button type="button" class="start-bot-btn" id="startBotBtn" onclick="toggleBot(true)"><i class="bi bi-play-fill"></i>Start bot and convert 100% to USDT</button>
 
-          <button type="button" class="btn btn-outline btn-sm" id="stopBotBtn" style="margin-top:.7rem;display:none" onclick="toggleBot(false)"><i class="bi bi-stop-fill"></i>توقف ربات</button>
+          <button type="button" class="btn btn-outline btn-sm" id="stopBotBtn" style="margin-top:.7rem;display:none" onclick="toggleBot(false)"><i class="bi bi-stop-fill"></i>Stop the robot</button>
 
-          <p class="bot-state-note" id="botStateNote">وضعیت ربات: نامشخص</p>
+          <p class="bot-state-note" id="botStateNote">Robot Status: Unknown</p>
 
         </section>
 
@@ -391,19 +391,19 @@
 
         <section class="settings-card">
 
-          <h2><i class="bi bi-person-vcard-fill" style="color:var(--brand-indigo)"></i>حساب کاربری</h2>
+          <h2><i class="bi bi-person-vcard-fill" style="color:var(--brand-indigo)"></i>User account</h2>
 
           <div class="user-line"><span>Email</span><b id="userEmail">—</b></div>
 
-          <div class="user-line"><span>نام</span><b id="userName">—</b></div>
+          <div class="user-line"><span>name</span><b id="userName">—</b></div>
 
-          <div class="user-line"><span>وضعیت اشتراک</span><b id="subStatus">—</b></div>
+          <div class="user-line"><span>Subscription status</span><b id="subStatus">—</b></div>
 
           <div class="user-line"><span>پلن Active</span><b id="subPlan">—</b></div>
 
-          <div class="user-line"><span>روزهای باقی‌مانده</span><b id="subDays">—</b></div>
+          <div class="user-line"><span>remaining days</span><b id="subDays">—</b></div>
 
-          <div class="user-line"><span>افزونه ربات</span><b id="subBot">—</b></div>
+          <div class="user-line"><span>Robot plugin</span><b id="subBot">—</b></div>
 
           <div class="settings-actions" style="margin-top:1rem">
 
@@ -424,9 +424,9 @@
             <div style="display:flex;align-items:center;justify-content:space-between;gap:.75rem;margin-bottom:.65rem;flex-wrap:wrap;">
               <div style="display:flex;align-items:center;gap:.55rem;">
                 <i class="bi bi-telegram" style="color:#229ED9;font-size:1.35rem;"></i>
-                <strong style="color:var(--text-heading);font-size:.95rem;">کانال اختصاصی VIP تلگرام</strong>
+                <strong style="color:var(--text-heading);font-size:.95rem;">Telegram's exclusive VIP channel</strong>
               </div>
-              <span id="tgChannelBadge" class="indicator"><span class="dot"></span><span id="tgChannelBadgeText">در حال بررسی...</span></span>
+              <span id="tgChannelBadge" class="indicator"><span class="dot"></span><span id="tgChannelBadgeText">Checking...</span></span>
             </div>
 
             <!-- Shown only for active subscribers -->
@@ -434,7 +434,7 @@
               <p style="font-size:.82rem;color:var(--text-body);line-height:1.8;margin:0 0 .75rem;">اشتراک VIP شما Active است. Signalsی لحظه‌ای و فوری با لوگوی رسمی رمزارزها مستقیماً به این کانال خصوصی ارسال می‌شوند:</p>
               <div style="display:flex;align-items:center;justify-content:space-between;gap:1rem;margin-bottom:.85rem;padding:.65rem .85rem;background:var(--canvas-card);border:1px solid var(--border-light);border-radius:10px;">
                 <div>
-                  <div style="font-weight:800;font-size:.85rem;color:var(--text-heading);">ارسال سیگنال به کانال تلگرام</div>
+                  <div style="font-weight:800;font-size:.85rem;color:var(--text-heading);">Send a signal to the Telegram channel</div>
                   <div style="font-size:.75rem;color:var(--text-muted);">خاموش/روشن کردن دریافت Signalsی کانال تلگرام</div>
                 </div>
                 <label class="addon-toggle-switch">
@@ -443,17 +443,17 @@
                 </label>
               </div>
               <a id="tgChannelJoinBtn" href="#" target="_blank" class="btn btn-primary btn-sm" style="width:100%;justify-content:center;background:linear-gradient(135deg,#2AABEE 0%,#229ED9 50%,#0088CC 100%);border:none;">
-                <i class="bi bi-telegram"></i>ورود به کانال خصوصی VIP تلگرام</a>
+                <i class="bi bi-telegram"></i>Entering the private VIP Telegram channel</a>
             </div>
 
             <!-- Shown for users without active subscription -->
             <div id="tgChannelLockedBox" style="display:block;">
               <div style="display:flex;align-items:flex-start;gap:.65rem;padding:.75rem;background:rgba(239,68,68,0.06);border:1px dashed rgba(239,68,68,0.3);border-radius:10px;margin-bottom:.75rem;">
                 <i class="bi bi-lock-fill" style="color:#EF4444;font-size:1.15rem;margin-top:2px;"></i>
-                <div style="font-size:.82rem;color:var(--text-body);line-height:1.8;">این کانال به‌صورت<b>کاملاً خصوصی (Private)</b>طراحی شده و عضویت در آن صرفاً پس از Active‌سازی اشتراک VIP امکان‌پذیر است. پیش از اشتراک، لینک کانال نمایش داده نمی‌شود.</div>
+                <div style="font-size:.82rem;color:var(--text-body);line-height:1.8;">This channel as<b>completely private</b>طراحی شده و عضویت در آن صرفاً پس از Active‌سازی اشتراک VIP امکان‌پذیر است. پیش از اشتراک، لینک کانال نمایش داده نمی‌شود.</div>
               </div>
               <a href="/pricing" class="btn btn-emerald btn-sm" style="width:100%;justify-content:center;">
-                <i class="bi bi-gem"></i>مشاهده پلن‌ها و خرید اشتراک VIP</a>
+                <i class="bi bi-gem"></i>View plans and buy VIP membership</a>
             </div>
           </div>
 
@@ -462,7 +462,7 @@
             <div style="display:flex;align-items:center;gap:.75rem;">
               <i class="bi bi-chat-dots-fill" style="color:#8B5CF6;font-size:1.25rem;"></i>
               <div>
-                <div style="font-weight:800;font-size:.88rem;color:var(--text-heading);">هشدار اختصاصی در ربات تلگرام</div>
+                <div style="font-weight:800;font-size:.88rem;color:var(--text-heading);">Exclusive warning in Telegram bot</div>
                 <div style="font-size:.76rem;color:var(--text-muted);" id="tgBotStatusDesc">ارسال آنی Signals در چت خصوصی بات @IBOTradingSignalsBot</div>
               </div>
             </div>
@@ -477,8 +477,8 @@
             <div style="display:flex;align-items:center;gap:.75rem;">
               <i class="bi bi-app-indicator" style="color:#10B981;font-size:1.25rem;"></i>
               <div>
-                <div style="font-weight:800;font-size:.88rem;color:var(--text-heading);">پوش‌نوتیفیکیشن مرورگر و اپلیکیشن</div>
-                <div style="font-size:.76rem;color:var(--text-muted);">نمایش اعلان‌های آنی و فوری حتی زمان بسته بودن مرورگر</div>
+                <div style="font-weight:800;font-size:.88rem;color:var(--text-heading);">Browser and application push notifications</div>
+                <div style="font-size:.76rem;color:var(--text-muted);">Show instant notifications even when the browser is closed</div>
               </div>
             </div>
             <label class="addon-toggle-switch">
@@ -494,7 +494,7 @@
 
             <div class="settings-row">
               <div>
-                <label class="settings-label" for="minConfidenceSelect">حداقل ضریب اعتماد سیگنال</label>
+                <label class="settings-label" for="minConfidenceSelect">Minimum signal confidence factor</label>
                 <select id="minConfidenceSelect" class="settings-select" onchange="saveNotificationSettings(false)">
                   <option value="70">70% — همه Signalsی معتبر</option>
                   <option value="75">75% — Signalsی باکیفیت بالا</option>
@@ -504,11 +504,11 @@
               </div>
 
               <div>
-                <label class="settings-label" for="marketFilterSelect">فیلتر بازار معاملاتی</label>
+                <label class="settings-label" for="marketFilterSelect">Trading market filter</label>
                 <select id="marketFilterSelect" class="settings-select" onchange="saveNotificationSettings(false)">
-                  <option value="all">همه بازارها (فیوچرز + اسپات)</option>
-                  <option value="futures">فقط فیوچرز (Futures)</option>
-                  <option value="spot">فقط اسپات (Spot)</option>
+                  <option value="all">All markets (futures + spot)</option>
+                  <option value="futures">Futures only</option>
+                  <option value="spot">Spot only</option>
                 </select>
               </div>
             </div>
@@ -518,8 +518,8 @@
               <div style="display:flex;align-items:center;gap:.65rem;">
                 <i class="bi bi-volume-up-fill" style="color:#F59E0B;font-size:1.15rem;"></i>
                 <div>
-                  <div style="font-weight:800;font-size:.85rem;color:var(--text-heading);">هشدار صوتی زنده (Chime Alert)</div>
-                  <div style="font-size:.74rem;color:var(--text-muted);">پخش صدای اعلان اختصاصی در لحظه صدور سیگنال</div>
+                  <div style="font-weight:800;font-size:.85rem;color:var(--text-heading);">Chime Alert</div>
+                  <div style="font-size:.74rem;color:var(--text-muted);">Playing a special notification sound at the moment of the signal</div>
                 </div>
               </div>
               <label class="addon-toggle-switch">
@@ -530,7 +530,7 @@
 
             <div style="display:flex;justify-content:flex-end;">
               <button type="button" class="btn btn-primary btn-sm" onclick="saveNotificationSettings(true)">
-                <i class="bi bi-check2-circle"></i>ذخیره تغییرات اطلاع‌رسانی</button>
+                <i class="bi bi-check2-circle"></i>Save notification changes</button>
             </div>
           </div>
         </section>
@@ -540,9 +540,9 @@
 
         <section class="settings-card" style="margin-top:1.15rem">
 
-          <h2><i class="bi bi-shield-lock-fill" style="color:#10B981"></i>امنیت و خروج</h2>
+          <h2><i class="bi bi-shield-lock-fill" style="color:#10B981"></i>Security and exit</h2>
 
-          <p class="sub">کلیدها با AES-256 رمزنگاری می‌شوند و هرگز به‌صورت متن ساده ذخیره نمی‌شوند. برای پایان نشست از دکمه زیر استفاده کنید.</p>
+          <p class="sub">Keys are encrypted with AES-256 and are never stored in plain text. Use the button below to end the meeting.</p>
 
           <button type="button" class="btn btn-outline btn-sm" style="color:#EF4444;border-color:#EF4444" onclick="if(window.handleLogout)window.handleLogout()"><i class="bi bi-box-arrow-right"></i>Sign Out</button>
 
@@ -552,17 +552,17 @@
 
         <section class="settings-card" style="margin-top:1.15rem">
 
-          <h2><i class="bi bi-lightbulb-fill" style="color:#F59E0B"></i>راهنمای سریع</h2>
+          <h2><i class="bi bi-lightbulb-fill" style="color:#F59E0B"></i>Quick guide</h2>
 
           <ol style="font-size:.82rem;color:var(--text-body);line-height:2;margin:0;padding-inline-start:1.15rem">
 
             <li>در صرافی، API Key با مجوز Trade بسازید (برداشت را Inactive کنید).</li>
 
-            <li>کلیدها را اینجا وارد و «آزمایش و ذخیره» را بزنید.</li>
+            <li>Enter the keys here and hit "Test and Save".</li>
 
-            <li>پس از سبز شدن هر دو چراغ، مانده USDT را بررسی کنید.</li>
+            <li>After both lights turn green, check your USDT balance.</li>
 
-            <li>دکمه شروع را بزنید؛ 3 بار چشمک سبز می‌زند و ثابت می‌شود.</li>
+            <li>Press the start button; 3 will flash green and be fixed.</li>
 
           </ol>
 
@@ -583,11 +583,11 @@
         <i id="modalIcon" class="bi bi-robot"></i>
       </div>
       <h3 id="modalTitle" style="font-size:1.15rem;font-weight:900;color:var(--text-heading);margin:0 0 .65rem">نیازمند Active‌سازی افزونه ربات معامله‌گر خودکار</h3>
-      <p id="modalDesc" style="font-size:.88rem;color:var(--text-body);line-height:1.9;margin:0 0 1.35rem">شما اشتراک Signals را دارید و می‌توانید Signals را از تمامی بسترها دریافت فرمایید [چون هزینه اشتراک پرداخت شده است]. اما برای اتصال API Key و Secret Key صرافی و اجرای ترید خودکار توسط ربات، باید افزونه ربات را به مبلغ<b>15 تتر</b>Active نمایید.</p>
+      <p id="modalDesc" style="font-size:.88rem;color:var(--text-body);line-height:1.9;margin:0 0 1.35rem">شما اشتراک Signals را دارید و می‌توانید Signals را از تمامی بسترها دریافت فرمایید [چون هزینه اشتراک پرداخت شده است]. اما برای اتصال API Key و Secret Key صرافی و اجرای ترید خودکار توسط ربات، باید افزونه ربات را به مبلغ<b>15 Tether</b>Active نمایید.</p>
       <div style="display:flex;gap:.75rem;justify-content:center;flex-wrap:wrap">
         <a id="modalCtaBtn" href="/pricing" class="btn btn-primary" style="padding:.65rem 1.4rem">
           <i class="bi bi-gem"></i>خرید و Active‌سازی افزونه ربات [15 تتر]</a>
-        <button type="button" class="btn btn-outline" onclick="closeAddonModal()" style="padding:.65rem 1.2rem">متوجه شدم</button>
+        <button type="button" class="btn btn-outline" onclick="closeAddonModal()" style="padding:.65rem 1.2rem">I understand</button>
       </div>
     </div>
   </div>
