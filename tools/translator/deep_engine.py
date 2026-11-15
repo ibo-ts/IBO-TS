@@ -119,10 +119,18 @@ class DeepHybridTranslator:
         translated_raw = _online_translate_fallback(protected, source_lang=source_lang, target_lang=target_lang)
         restored = self._restore_tokens(translated_raw, tokens)
 
-        # If translation produced a meaningful result, store it in TM for zero-latency future hits
+        # If translation produced a meaningful result, verify it does not leak source language
         if restored and restored != cleaned:
-            self.tm.store(cleaned, restored, source_lang, target_lang, category="deep_neural")
-            return restored
+            # QA Gate: If target is EN, output must NOT contain Persian characters
+            if target_lang == "en" and PERSIAN_CHAR_REGEX.search(restored):
+                # Fallback to pure neural translation without tokens if token collision occurred
+                retry_raw = _online_translate_fallback(cleaned, source_lang=source_lang, target_lang=target_lang)
+                if retry_raw and not PERSIAN_CHAR_REGEX.search(retry_raw):
+                    self.tm.store(cleaned, retry_raw, source_lang, target_lang, category="deep_neural_retry")
+                    return retry_raw
+            else:
+                self.tm.store(cleaned, restored, source_lang, target_lang, category="deep_neural")
+                return restored
 
         # Fallback: substring glossary replacement
         target_dict = self.fa_to_en if source_lang == "fa" else self.en_to_fa
@@ -132,8 +140,17 @@ class DeepHybridTranslator:
                 curr_text = curr_text.replace(k, target_dict[k])
 
         if curr_text != cleaned:
-            self.tm.store(cleaned, curr_text, source_lang, target_lang, category="heuristic")
+            # Only store in TM if it did not leave Persian characters for an EN target
+            if not (target_lang == "en" and PERSIAN_CHAR_REGEX.search(curr_text)):
+                self.tm.store(cleaned, curr_text, source_lang, target_lang, category="heuristic")
             return curr_text
+
+        # Last resort: try online translation directly without token masking
+        last_resort = _online_translate_fallback(cleaned, source_lang=source_lang, target_lang=target_lang)
+        if last_resort and last_resort != cleaned:
+            if not (target_lang == "en" and PERSIAN_CHAR_REGEX.search(last_resort)):
+                self.tm.store(cleaned, last_resort, source_lang, target_lang, category="deep_neural_direct")
+            return last_resort
 
         return cleaned
 
