@@ -30,8 +30,10 @@ This is a separate workstream. It follows Market Memory in the current queue and
 
 ### 3. Performance Center UI/UX Redesign and Quality Audit
 - `06_PERFORMANCE_CENTER_REDESIGN_PROMPT.md`
+- `PERFORMANCE_TODO.md` — mandatory living checklist; tasks reach VERIFIED 100% only after evidence and independent review.
+- `PERFORMANCE_EXECUTION_LOG.md` — mandatory chronological, append-only record of actions, tests, findings, evidence and review outcomes.
 
-This owner-requested workstream covers evidence-based UX research, actual UI/UX Pro Max skill usage, review of all 25 chart types, layout and responsive auditing, functional bug investigation (including the previously reported profile/avatar access scenario), and implementation of justified in-scope corrections. All browser-based inspection and UI validation must use visible, headed Playwright-controlled Google Chrome; headless browser execution is prohibited for this workstream. It applies independently to `ibo-ts.ir` and `ibo-ts.com` and must preserve protected business and trading logic.
+This owner-requested workstream covers evidence-based UX research, actual UI/UX Pro Max skill usage, review of all 25 chart types, layout and responsive auditing, functional bug investigation (including the previously reported profile/avatar access scenario), and implementation of justified in-scope corrections. All browser-based inspection and UI validation must use visible, headed Playwright-controlled Google Chrome; headless browser execution is prohibited for this workstream. It applies independently to `ibo-ts.ir` and `ibo-ts.com` and must preserve protected business and trading logic. The workstream also requires continuous TODO tracking, an append-only evidence log, milestone handoffs and independent review before any item is marked VERIFIED 100%.
 
 ### Chart reference
 - `05_CHARTS_INTEGRATION_PROMPT.md`
