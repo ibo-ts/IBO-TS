@@ -164,7 +164,7 @@ jobs:
           host:     ${{ secrets.SERVER_SSH_HOST }}
           username: ${{ secrets.SERVER_SSH_USER }}
           key:      ${{ secrets.SERVER_SSH_KEY }}
-          source:   ${{ env.APK_NAME }}
+          source:   "IBO-TS_IR.apk,IBO-TS_COM.apk"
           target:   /opt/ibo-ts/backend/static/downloads/
           strip_components: 0
           overwrite: true
@@ -179,6 +179,6 @@ jobs:
           key:      ${{ secrets.SERVER_SSH_KEY }}
           script: |
             cd /opt/ibo-ts/backend/static/downloads/
-            cp "${{ env.APK_NAME }}" ibo-ts-trader.apk
-            echo "Deployed: $(ls -lh ibo-ts-trader.apk)"
+            cp -f IBO-TS_IR.apk ibo-ts-trader.apk
+            echo "Deployed: $(ls -lh IBO-TS_IR.apk IBO-TS_COM.apk ibo-ts-trader.apk)"
         continue-on-error: true

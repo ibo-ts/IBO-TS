@@ -247,8 +247,12 @@ def sync_all_pages():
         with open(pages_dest_path, "w", encoding="utf-8") as f:
             f.write(en_content)
 
+        pages_fa_path = PAGES_FA_DIR / fname
+        with open(pages_fa_path, "w", encoding="utf-8") as f:
+            f.write(fa_content)
+
         synced_count += 1
-        print(f"  [OK] {fname} -> backend/static/en/{fname} & pages/en/{fname}", flush=True)
+        print(f"  [OK] {fname} -> backend/static/en/{fname}, pages/{fname} & pages/en/{fname}", flush=True)
 
     print(f"[+] Multi-domain sync complete! {synced_count} pages updated.\n", flush=True)
 
@@ -292,7 +296,10 @@ def watch_and_sync_loop(interval_sec: float = 2.0):
                         f.write(en_content)
                     with open(pages_dest_path, "w", encoding="utf-8") as f:
                         f.write(en_content)
-                    print(f"  [Auto-Synced] {fname} -> backend/static/en/{fname}")
+                    pages_fa_path = PAGES_FA_DIR / fname
+                    with open(pages_fa_path, "w", encoding="utf-8") as f:
+                        f.write(fa_content)
+                    print(f"  [Auto-Synced] {fname} -> backend/static/en/{fname} & pages/{fname}")
                 file_hashes = curr
         except KeyboardInterrupt:
             print("\nWatchdog stopped.")

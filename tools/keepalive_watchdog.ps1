@@ -76,6 +76,23 @@ if ($w3 -and $w3.Status -ne "Stopped") {
     $actions += "stopped_w3svc"
 }
 
+# 0b. Cloudflare Direct Route Guard (Guarantees zero-packet-loss tunnel bypassing VPN)
+$testRoute = Find-NetRoute -RemoteIPAddress "198.41.200.73" -ErrorAction SilentlyContinue
+if ($testRoute -and $testRoute.InterfaceAlias -ne "Ethernet") {
+    $cfSubnets = @(
+        "198.41.0.0 mask 255.255.0.0",
+        "173.245.48.0 mask 255.255.240.0",
+        "104.16.0.0 mask 255.240.0.0",
+        "172.64.0.0 mask 255.248.0.0",
+        "162.158.0.0 mask 255.254.0.0"
+    )
+    foreach ($subnet in $cfSubnets) {
+        cmd.exe /c "route -p add $subnet 107.181.112.1 metric 1 if 9" 2>&1 | Out-Null
+    }
+    Write-WatchLog -Level "WARN" -Message "Restored Cloudflare direct fiber routing via 107.181.112.1."
+    $actions += "restored_cf_routes"
+}
+
 # 1. Ensure the four runtime services are running. Source control is not a
 # runtime service and must never be restarted automatically.
 $coreServices = @(

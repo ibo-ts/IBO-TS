@@ -203,9 +203,11 @@ public class MainActivity extends Activity {
         return host.equals("ibo-ts.ir")
                 || host.equals("www.ibo-ts.ir")
                 || host.equals("landing.ibo-ts.ir")
+                || host.equals("api.ibo-ts.ir")
                 || host.equals("ibo-ts.com")
                 || host.equals("www.ibo-ts.com")
-                || host.equals("landing.ibo-ts.com");
+                || host.equals("landing.ibo-ts.com")
+                || host.equals("api.ibo-ts.com");
     }
 
     // Auth providers must stay in-app so their cookies land in the same jar as the site.
