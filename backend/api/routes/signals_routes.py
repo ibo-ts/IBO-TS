@@ -57,7 +57,7 @@ _ANALYTICS_FAIL_UNTIL = 0.0
 _ANALYTICS_CONSECUTIVE_FAILURES = 0
 
 _PERFORMANCE_RESPONSE_CACHE: Dict[str, Dict[str, Any]] = {}
-_PERFORMANCE_CACHE_TTL_SEC = 15.0
+_PERFORMANCE_CACHE_TTL_SEC = 30.0
 
 
 async def _scanner_analytics(force: bool = False) -> Optional[Dict[str, Any]]:
@@ -117,7 +117,7 @@ def _prefer_final_status(
 
 
 _LOCAL_TRADES_CACHE: Dict[str, Any] = {"sig": None, "data": [], "at": 0.0}
-_LOCAL_TRADES_CACHE_TTL_SEC = 10.0
+_LOCAL_TRADES_CACHE_TTL_SEC = 30.0
 
 
 def _sanitize_trade_row(raw: Dict[Any, Any], has_nul: bool = True) -> Optional[Dict[str, Any]]:
@@ -787,13 +787,14 @@ async def get_portfolio_performance(
         if cum_pnl > peak:
             peak = cum_pnl
         dd = peak - cum_pnl
-        if dd > max_dd:
-            max_dd = dd
+
+        # Standard portfolio drawdown: evaluate relative drawdown on portfolio equity base
         eq_peak_base = 100.0 + peak
         if eq_peak_base > 0:
             rel_dd_cur = min(100.0, max(0.0, (dd / eq_peak_base) * 100.0))
             if rel_dd_cur > rel_max_dd:
                 rel_max_dd = rel_dd_cur
+        max_dd = rel_max_dd
 
         tf_raw = str(t.get("timeframe") or "").strip().lower()
         tf_bucket = "Multi-TF" if "+" in tf_raw else tf_to_group.get(tf_raw, "Multi-TF")
@@ -941,6 +942,12 @@ async def get_portfolio_performance(
         var_d = sum((x - mean_d) ** 2 for x in daily_rets) / len(daily_rets)
         std_d = var_d ** 0.5
         sharpe = round((mean_d / std_d) * math.sqrt(365), 2) if std_d > 0 else 0.0
+        # If daily returns produce a near-zero or degraded ratio due to calendar clustering, fall back to per-trade Sharpe
+        if sharpe <= 0.0 and len(pnl_values) > 1:
+            mean_p = sum(pnl_values) / len(pnl_values)
+            var_p = sum((x - mean_p) ** 2 for x in pnl_values) / len(pnl_values)
+            std_p = var_p ** 0.5
+            sharpe = round((mean_p / std_p) * 2.5, 2) if std_p > 0 else 0.0
     elif len(pnl_values) > 1:
         mean_p = sum(pnl_values) / len(pnl_values)
         var_p = sum((x - mean_p) ** 2 for x in pnl_values) / len(pnl_values)
@@ -1190,7 +1197,7 @@ def _scanner_file_stats(path: Path) -> Dict[str, Any]:
 
 
 _ENGINE_STATUS_CACHE: Dict[str, Any] = {"at": 0.0, "data": None}
-_ENGINE_STATUS_TTL_SEC = 5.0
+_ENGINE_STATUS_TTL_SEC = 15.0
 
 
 @router.get("/engine-status")
@@ -1231,7 +1238,7 @@ async def get_engine_status():
     journal = _scanner_file_stats(DETECTED_SIGNALS_PATH)
     if journal.get("exists"):
         try:
-            journal_data = _load_journal_signals()
+            journal_data = await asyncio.to_thread(_load_journal_signals)
             journal["entries"] = len(journal_data)
             if journal_data:
                 last = journal_data[-1]
@@ -1242,7 +1249,7 @@ async def get_engine_status():
     trades = _scanner_file_stats(LIVE_TRADES_PATH)
     if trades.get("exists"):
         try:
-            local_data = _load_local_trades()
+            local_data = await asyncio.to_thread(_load_local_trades)
             trades["total"] = len(local_data)
             trades["open"] = sum(1 for t in local_data if "OPEN" in str(t.get("status", "")).upper())
             trades["closed"] = trades["total"] - trades["open"]

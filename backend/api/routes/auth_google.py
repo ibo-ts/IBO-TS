@@ -61,7 +61,20 @@ def _request_host(request: Request) -> str:
     return host or request.headers.get("host", "").lower()
 
 
-GOOGLE_OAUTH_REDIRECT_HOSTS = {"ibo-ts.com", "landing.ibo-ts.com"}
+GOOGLE_OAUTH_REDIRECT_HOSTS = {
+    "ibo-ts.ir",
+    "www.ibo-ts.ir",
+    "landing.ibo-ts.ir",
+    "ibo-ts.com",
+    "www.ibo-ts.com",
+    "landing.ibo-ts.com",
+    "localhost:3001",
+    "127.0.0.1:3001",
+    "localhost:80",
+    "127.0.0.1:80",
+    "localhost",
+    "127.0.0.1"
+}
 GOOGLE_STATE_COOKIE = "ibo_gstate"
 GOOGLE_PKCE_COOKIE = "ibo_gpkce"
 GOOGLE_STATE_TTL = 600  # seconds
@@ -278,7 +291,9 @@ async def google_auth_start(request: Request):
     challenge_digest = hashlib.sha256(code_verifier.encode()).digest()
     code_challenge = _b64.urlsafe_b64encode(challenge_digest).decode().rstrip("=")
 
-    redirect_uri = f"https://{host}/api/v1/auth/google/callback"
+    proto = "http" if ("localhost" in host or "127.0.0.1" in host) else "https"
+    is_secure = False if ("localhost" in host or "127.0.0.1" in host) else True
+    redirect_uri = f"{proto}://{host}/api/v1/auth/google/callback"
     q = _up.urlencode({
         "client_id": client_id,
         "redirect_uri": redirect_uri,
@@ -294,9 +309,9 @@ async def google_auth_start(request: Request):
     resp = Response(status_code=302, headers={"Location": url, "Cache-Control": "no-store"})
     # State + PKCE verifier live in HttpOnly cookies; JS never sees them.
     resp.set_cookie(GOOGLE_STATE_COOKIE, state_blob, max_age=GOOGLE_STATE_TTL,
-                    samesite="lax", path="/api/v1/auth", httponly=True, secure=True)
+                    samesite="lax", path="/api/v1/auth", httponly=True, secure=is_secure)
     resp.set_cookie(GOOGLE_PKCE_COOKIE, code_verifier, max_age=GOOGLE_STATE_TTL,
-                    samesite="lax", path="/api/v1/auth", httponly=True, secure=True)
+                    samesite="lax", path="/api/v1/auth", httponly=True, secure=is_secure)
     return resp
 
 
@@ -327,7 +342,8 @@ async def google_auth_callback(request: Request, db: AsyncSession = Depends(get_
     host = _request_host(request)
     if host not in GOOGLE_OAUTH_REDIRECT_HOSTS:
         raise HTTPException(status_code=400, detail="دامنه مجاز برای ورود گوگل نیست.")
-    redirect_uri = f"https://{host}/api/v1/auth/google/callback"
+    proto = "http" if ("localhost" in host or "127.0.0.1" in host) else "https"
+    redirect_uri = f"{proto}://{host}/api/v1/auth/google/callback"
 
     code_verifier = request.cookies.get(GOOGLE_PKCE_COOKIE, "")
     if not code_verifier:
@@ -358,9 +374,10 @@ async def google_auth_callback(request: Request, db: AsyncSession = Depends(get_
                                      ident.get("name") or ident["email_normalized"].split("@")[0])
 
     jwt = create_access_token(user.id, user.email, role=user.role or "user")
+    is_secure = False if ("localhost" in host or "127.0.0.1" in host) else True
     resp = Response(status_code=303, headers={"Location": "/?auth=ok", "Cache-Control": "no-store"})
     resp.set_cookie("ibots_session_jwt", jwt, max_age=86400*30, samesite="lax",
-                    path="/", httponly=True, secure=True)
+                    path="/", httponly=True, secure=is_secure)
     # one-time use cookies are consumed
     resp.delete_cookie(GOOGLE_STATE_COOKIE, path="/api/v1/auth")
     resp.delete_cookie(GOOGLE_PKCE_COOKIE, path="/api/v1/auth")

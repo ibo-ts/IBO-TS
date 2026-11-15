@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html dir="ltr" lang="en" lang="en">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
@@ -448,21 +448,6 @@
       }
     }
   </style>
-
-  <!-- Multi-Domain LTR Global Font Alignment -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700;800&display=swap" rel="stylesheet">
-  <style>
-    html[dir="ltr"], html[dir="ltr"] body, html[lang="en"], html[lang="en"] body {
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
-      direction: ltr !important;
-      text-align: left;
-    }
-    html[dir="ltr"] .mono, html[lang="en"] .mono, html[dir="ltr"] code {
-      font-family: 'JetBrains Mono', monospace !important;
-    }
-  </style>
 </head>
 <body>
 
@@ -509,9 +494,7 @@
         <span id="autoRefreshText">Auto 5s</span>
       </button>
 
-      <button class="btn-secondary" onclick="handleLogout()" title="Khorooj az session">
-        🚪 Khorooj
-      </button>
+      <button class="btn-secondary" onclick="handleLogout()" title="Khorooj az session">🚪 Khorooj</button>
     </div>
   </header>
 
@@ -528,9 +511,7 @@
         <span style="opacity: 0.5;">|</span>
         <span id="terminalMeta" style="color: var(--cyan);">Live Output</span>
       </div>
-      <button class="btn-secondary" onclick="copyTerminalText()" style="padding: 4px 8px; font-size: 0.75rem;">
-        📋 Kopi Kardan
-      </button>
+      <button class="btn-secondary" onclick="copyTerminalText()" style="padding: 4px 8px; font-size: 0.75rem;">📋 Kopi Kardan</button>
     </div>
 
     <div class="terminal-viewport" id="terminalViewport">
