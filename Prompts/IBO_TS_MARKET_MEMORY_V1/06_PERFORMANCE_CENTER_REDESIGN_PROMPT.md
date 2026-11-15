@@ -239,3 +239,88 @@ Acceptance requires:
 Do not blindly preserve a flawed design, and do not blindly replace a working one. Preserve what works, correct what is demonstrably wrong, and introduce new patterns only when real user needs, application evidence, credible research and technical constraints justify them.
 
 **The deliverable is a working, tested and observable improvement — not merely a theoretical UX report, a mockup or a claim that browser testing occurred.**
+
+
+## 14. Mandatory Living TODO List, Evidence Log, and Independent Verification Loop
+
+You MUST maintain a real, persistent TODO checklist and an append-only work log throughout this workstream. These are required deliverables, not optional notes.
+
+### 14.1 TODO checklist — mandatory
+
+Create and continuously update:
+- `PERFORMANCE_TODO.md`
+
+Rules:
+1. At task start, break the entire workstream into small, verifiable tasks grouped by the execution gates and work areas.
+2. Give every task a unique ID, clear expected outcome, dependencies, status, evidence requirement and verification method.
+3. Use only these statuses: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `READY FOR REVIEW`, `VERIFIED 100%`.
+4. Mark an item `VERIFIED 100%` only when its acceptance criteria are fully satisfied, the required test has actually passed, and the supporting evidence has been recorded. Partial progress, code written, or an agent's claim is not completion.
+5. If any criterion is missing, keep the item open or mark it `BLOCKED`; state exactly what remains.
+6. Update the checklist immediately after each meaningful task transition, not only at the end of the project.
+7. Never delete completed items or rewrite history to make progress appear better. If a completed item later fails regression, reopen it and record why.
+8. Do not mark an entire phase or workstream complete while any mandatory child task remains unverified.
+9. The TODO file must remain readable and usable by the project owner.
+
+Recommended columns:
+`ID | Task | Dependency | Status | Acceptance Criteria | Evidence/Reference | Verified By | Last Updated`.
+
+### 14.2 Evidence-backed execution log — mandatory
+
+Create and continuously append to:
+- `PERFORMANCE_EXECUTION_LOG.md`
+
+This must be a chronological, audit-friendly record of all material work performed. Record:
+- Timestamp with timezone
+- Task ID and phase
+- Agent/role or responsible operator
+- Action actually performed
+- Files, routes, domains or components affected
+- Findings and decisions
+- Test command or exact browser scenario used
+- Actual result (pass/fail/blocked/not run)
+- Evidence reference (screenshot path, test output, commit, report section or relevant URL)
+- Any issue discovered, correction made, or follow-up required
+
+Do not record intentions as completed actions. Clearly distinguish `PLANNED`, `ATTEMPTED`, `COMPLETED`, `VERIFIED` and `BLOCKED`. Never fabricate timestamps, test results, screenshots, citations or evidence. Do not place credentials, tokens, private user data or secrets in the log.
+
+The log is append-only in meaning: do not erase or silently rewrite earlier entries. If an earlier entry is wrong, append a correction that references the original entry and explains the correction.
+
+### 14.3 Evidence package and completion proof
+
+Store supporting evidence in a clearly organized task evidence folder, for example:
+`evidence/performance/`
+
+Use descriptive filenames containing the task ID, domain, viewport or test scenario and date/time where practical. Evidence may include:
+- Before/after screenshots from visible headed Chrome
+- Playwright test reports and outputs
+- Browser console/network findings with sensitive data redacted
+- Research source records
+- Relevant code diff/commit references
+- Accessibility and responsive test results
+
+A screenshot alone does not prove backend authorization or data correctness. Match each claim to the evidence type that can actually support it.
+
+### 14.4 Automatic status reporting and review notification
+
+After every meaningful milestone and every task marked `VERIFIED 100%`:
+
+1. Update `PERFORMANCE_TODO.md`.
+2. Append the corresponding evidence record to `PERFORMANCE_EXECUTION_LOG.md`.
+3. Notify the Orchestrator that the task is ready for independent review, including the task ID and exact evidence references.
+4. The Orchestrator or designated independent reviewer must inspect the actual evidence and relevant code/test results; do not accept the implementer's self-report alone.
+5. If the reviewer finds a defect, incomplete evidence, a failed test or a mismatch with the requirement, change the TODO status back to `IN PROGRESS` or `BLOCKED`, append the review finding to the log, and assign a specific corrective task.
+6. Re-test the correction and repeat the review loop.
+7. Only after the independent reviewer confirms all acceptance criteria may the item remain `VERIFIED 100%`.
+
+At each gate boundary, provide the owner with a concise status report: completed task IDs, verified percentage/status (only if objectively calculated), blockers, evidence links and the next task. Do not claim an external push notification or message was sent unless the available environment actually confirms delivery. At minimum, the Orchestrator must receive and record the review handoff in the project's task artifacts and surface the milestone report in the active Antigravity task/conversation.
+
+### 14.5 Final consistency check
+
+Before declaring the workstream complete:
+- Reconcile every TODO item against the execution log.
+- Verify every `VERIFIED 100%` item has traceable evidence and independent review.
+- Confirm all blockers and unverified tasks are disclosed.
+- Confirm the final report links to the TODO, log, evidence folder and relevant commits.
+- Ensure no task was marked complete solely because an agent said it was done.
+
+**Non-negotiable rule: no silent completion. Every task must be tracked, evidenced, independently checked, and reported.**
