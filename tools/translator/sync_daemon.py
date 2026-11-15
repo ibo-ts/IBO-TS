@@ -40,82 +40,103 @@ class MultiDomainSyncDaemon:
         except Exception:
             return ""
 
-    def sync_file_fa_to_en(self, filename: str) -> bool:
-        src = STATIC_FA / filename
+    def _collect_html_files(self, base_dir: Path) -> List[str]:
+        """Recursively collect relative paths of all HTML files, excluding 'en' folder."""
+        collected: List[str] = []
+        if not base_dir.exists():
+            return collected
+        for root, dirs, files in os.walk(base_dir):
+            if "en" in dirs:
+                dirs.remove("en")
+            for f in files:
+                if f.endswith(".html"):
+                    full_p = Path(root) / f
+                    rel_p = full_p.relative_to(base_dir).as_posix()
+                    collected.append(rel_p)
+        return collected
+
+    def sync_file_fa_to_en(self, rel_path: str) -> bool:
+        src = STATIC_FA / rel_path
         if not src.exists():
             return False
 
         h = self._file_hash(src)
-        if self.file_hashes.get(f"fa:{filename}") == h:
+        if self.file_hashes.get(f"fa:{rel_path}") == h:
             return False  # Unchanged
 
         try:
             content = src.read_text(encoding="utf-8")
             translated = self.engine.translate_html(content, source_lang="fa", target_lang="en")
 
-            # Write to both static/en and pages/en
-            (STATIC_EN / filename).write_text(translated, encoding="utf-8")
-            (PAGES_EN / filename).write_text(translated, encoding="utf-8")
+            target_static = STATIC_EN / rel_path
+            target_pages = PAGES_EN / rel_path
+            target_static.parent.mkdir(parents=True, exist_ok=True)
+            target_pages.parent.mkdir(parents=True, exist_ok=True)
+
+            target_static.write_text(translated, encoding="utf-8")
+            target_pages.write_text(translated, encoding="utf-8")
 
             # Update hashes to prevent reverse trigger loop
-            self.file_hashes[f"fa:{filename}"] = h
-            self.file_hashes[f"en:{filename}"] = self._file_hash(STATIC_EN / filename)
+            self.file_hashes[f"fa:{rel_path}"] = h
+            self.file_hashes[f"en:{rel_path}"] = self._file_hash(target_static)
             return True
-        except Exception as e:
+        except Exception:
             return False
 
-    def sync_file_en_to_fa(self, filename: str) -> bool:
-        src = STATIC_EN / filename
+    def sync_file_en_to_fa(self, rel_path: str) -> bool:
+        src = STATIC_EN / rel_path
         if not src.exists():
             return False
 
         h = self._file_hash(src)
-        if self.file_hashes.get(f"en:{filename}") == h:
+        if self.file_hashes.get(f"en:{rel_path}") == h:
             return False  # Unchanged
 
         try:
             content = src.read_text(encoding="utf-8")
             translated = self.engine.translate_html(content, source_lang="en", target_lang="fa")
 
-            # Write to both static and pages
-            (STATIC_FA / filename).write_text(translated, encoding="utf-8")
-            (PAGES_FA / filename).write_text(translated, encoding="utf-8")
+            target_static = STATIC_FA / rel_path
+            target_pages = PAGES_FA / rel_path
+            target_static.parent.mkdir(parents=True, exist_ok=True)
+            target_pages.parent.mkdir(parents=True, exist_ok=True)
+
+            target_static.write_text(translated, encoding="utf-8")
+            target_pages.write_text(translated, encoding="utf-8")
 
             # Update hashes to prevent reverse trigger loop
-            self.file_hashes[f"en:{filename}"] = h
-            self.file_hashes[f"fa:{filename}"] = self._file_hash(STATIC_FA / filename)
+            self.file_hashes[f"en:{rel_path}"] = h
+            self.file_hashes[f"fa:{rel_path}"] = self._file_hash(target_static)
             return True
-        except Exception as e:
+        except Exception:
             return False
 
     def sync_all_now(self) -> int:
-        """One-shot full synchronization of all pages."""
+        """One-shot full recursive synchronization of all pages."""
         synced = 0
-        fa_files = [f for f in os.listdir(STATIC_FA) if f.endswith(".html")]
+        fa_files = self._collect_html_files(STATIC_FA)
         for f in fa_files:
             if self.sync_file_fa_to_en(f):
                 synced += 1
         return synced
 
     def run_poll_cycle(self) -> int:
-        """Runs a single poll cycle checking both FA and EN directories."""
+        """Runs a single poll cycle checking both FA and EN directories recursively."""
         changes = 0
-        # Check FA files
-        for f in os.listdir(STATIC_FA):
-            if f.endswith(".html"):
-                p = STATIC_FA / f
-                if self._file_hash(p) != self.file_hashes.get(f"fa:{f}"):
-                    if self.sync_file_fa_to_en(f):
-                        changes += 1
+        # Check FA files recursively
+        for f in self._collect_html_files(STATIC_FA):
+            p = STATIC_FA / f
+            if self._file_hash(p) != self.file_hashes.get(f"fa:{f}"):
+                if self.sync_file_fa_to_en(f):
+                    changes += 1
 
         # Check EN files (for edits directly on .com)
         if STATIC_EN.exists():
-            for f in os.listdir(STATIC_EN):
-                if f.endswith(".html"):
-                    p = STATIC_EN / f
-                    if self._file_hash(p) != self.file_hashes.get(f"en:{f}"):
-                        if self.sync_file_en_to_fa(f):
-                            changes += 1
+            for f in self._collect_html_files(STATIC_EN):
+                p = STATIC_EN / f
+                if self._file_hash(p) != self.file_hashes.get(f"en:{f}"):
+                    if self.sync_file_en_to_fa(f):
+                        changes += 1
 
         return changes
 
