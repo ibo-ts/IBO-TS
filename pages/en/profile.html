@@ -92,6 +92,21 @@
       box-shadow: var(--shadow-md);
     }
   </style>
+
+  <!-- Multi-Domain LTR Global Font Alignment -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <style>
+    html[dir="rtl"], html[dir="rtl"] body, html[lang="fa"], html[lang="fa"] body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
+      direction: ltr !important;
+      text-align: left;
+    }
+    html[dir="rtl"] .mono, html[lang="fa"] .mono, html[dir="rtl"] code {
+      font-family: 'JetBrains Mono', monospace !important;
+    }
+  </style>
 </head>
 <body>
   <!-- Universal Header injected by template.js -->
@@ -102,11 +117,11 @@
       <div class="profile-header-bar">
         <div class="profile-greeting">
           <h1>Profile و مدیریت حساب کاربری</h1>
-          <p>مدیریت مشخصات هویتی، امنیت حساب و دسترسی مستقیم به Platform Features</p>
+          <p>مدیریت مشخصات هویتی، امنیت حساب و دسترسی مستقیم به Features</p>
         </div>
         <div style="display:flex; gap:0.75rem; flex-wrap:wrap; align-items:center;">
           <a href="/dashboard" class="btn btn-outline btn-sm"><i class="bi bi-speedometer2"></i>Trading Dashboard</a>
-          <a href="/settings" class="btn btn-primary btn-sm"><i class="bi bi-gear-fill"></i>Settings و exchanges</a>
+          <a href="/settings" class="btn btn-primary btn-sm"><i class="bi bi-gear-fill"></i>Settings و صرافی‌ها</a>
           <button class="btn btn-danger btn-sm" onclick="if(window.handleLogout) handleLogout();">
             <i class="bi bi-box-arrow-right"></i>Sign Out</button>
         </div>
@@ -126,7 +141,7 @@
 
           <div class="profile-head-text">
             <h2 id="profileName">User Profile</h2>
-            <span id="profileEmailText" class="profile-email mono">—</span>
+            <span id="profileEmailText" class="profile-email mono">-</span>
             <span id="profileVerifyBadge" class="profile-badge"></span>
           </div>
 
@@ -139,42 +154,42 @@
 
         <!-- Form 1: Identity Information -->
         <form id="profileInfoForm" class="profile-form" autocomplete="off">
-          <h3><i class="bi bi-person-badge-fill" aria-hidden="true"></i>Identity information — first and last name</h3>
+          <h3><i class="bi bi-person-badge-fill" aria-hidden="true"></i>اطلاعات هویتی — نام و نام خانوادگی</h3>
           <div class="profile-grid">
-            <label class="profile-field">name<input class="form-input" id="pfFirstName" name="first_name" maxlength="128" placeholder="مثال: علی" autocomplete="given-name">
+            <label class="profile-field">نام<input class="form-input" id="pfFirstName" name="first_name" maxlength="128" placeholder="مثال: علی" autocomplete="given-name">
             </label>
-            <label class="profile-field">last name<input class="form-input" id="pfLastName" name="last_name" maxlength="128" placeholder="مثال: رضایی" autocomplete="family-name">
+            <label class="profile-field">نام خانوادگی<input class="form-input" id="pfLastName" name="last_name" maxlength="128" placeholder="مثال: رضایی" autocomplete="family-name">
             </label>
           </div>
 
-          <label class="profile-field">Email ثبت‌شده در سامانه — تغییر Email تنها با هماهنگی تیم Support میسر است<input class="form-input" id="pfEmail" readonly tabindex="-1">
+          <label class="profile-field">ایمیل ثبت‌شده در سامانه — تغییر ایمیل تنها با هماهنگی تیم Support میسر است<input class="form-input" id="pfEmail" readonly tabindex="-1">
           </label>
 
           <div class="profile-actions">
             <button class="btn btn-emerald" type="submit">
-              <i class="bi bi-check2-circle" aria-hidden="true"></i>Save identity information</button>
+              <i class="bi bi-check2-circle" aria-hidden="true"></i>ذخیره اطلاعات هویتی</button>
           </div>
         </form>
 
         <!-- Form 2: Change Password -->
         <form id="profilePasswordForm" class="profile-form" autocomplete="new-password">
-          <h3><i class="bi bi-shield-lock-fill" aria-hidden="true"></i>تغییر Password ورود</h3>
+          <h3><i class="bi bi-shield-lock-fill" aria-hidden="true"></i>تغییر رمز عبور ورود</h3>
           <div class="profile-grid">
             <label class="profile-field" id="pfCurrentWrap">
-              <span id="pfCurrentLabel">Password فعلی</span>
+              <span id="pfCurrentLabel">رمز عبور فعلی</span>
               <input class="form-input" type="password" id="pfCurrentPw" autocomplete="current-password">
               <button type="button" class="profile-eye"
                 onclick="var f=this.previousElementSibling; f.type=f.type==='password'?'text':'password'; this.querySelector('i').className=f.type==='text'?'bi bi-eye-slash-fill':'bi bi-eye-fill';"
                 aria-label="نمایش رمز عبور"><i class="bi bi-eye-fill" aria-hidden="true"></i></button>
             </label>
 
-            <label class="profile-field">Password جدید — حداقل 8 کاراکتر<input class="form-input" type="password" id="pfNewPw" minlength="8" autocomplete="new-password">
+            <label class="profile-field">رمز عبور جدید — حداقل 8 کاراکتر<input class="form-input" type="password" id="pfNewPw" minlength="8" autocomplete="new-password">
               <button type="button" class="profile-eye"
                 onclick="var f=this.previousElementSibling; f.type=f.type==='password'?'text':'password'; this.querySelector('i').className=f.type==='text'?'bi bi-eye-slash-fill':'bi bi-eye-fill';"
                 aria-label="نمایش رمز عبور"><i class="bi bi-eye-fill" aria-hidden="true"></i></button>
             </label>
 
-            <label class="profile-field">تکرار Password جدید<input class="form-input" type="password" id="pfNewPw2" minlength="8" autocomplete="new-password">
+            <label class="profile-field">تکرار رمز عبور جدید<input class="form-input" type="password" id="pfNewPw2" minlength="8" autocomplete="new-password">
               <button type="button" class="profile-eye"
                 onclick="var f=this.previousElementSibling; f.type=f.type==='password'?'text':'password'; this.querySelector('i').className=f.type==='text'?'bi bi-eye-slash-fill':'bi bi-eye-fill';"
                 aria-label="نمایش رمز عبور"><i class="bi bi-eye-fill" aria-hidden="true"></i></button>
@@ -183,14 +198,14 @@
 
           <div class="profile-actions">
             <button class="btn btn-primary" type="submit">
-              <i class="bi bi-key-fill" aria-hidden="true"></i>بروزرسانی Password</button>
+              <i class="bi bi-key-fill" aria-hidden="true"></i>بروزرسانی رمز عبور</button>
           </div>
         </form>
 
         <!-- Meta Details -->
         <div class="profile-meta">
-          <span><i class="bi bi-calendar-check-fill" aria-hidden="true"></i>Join Date:<b id="profileSince">—</b></span>
-          <span><i class="bi bi-door-open-fill" aria-hidden="true"></i>روش Sign In:<b id="profileProvider">—</b></span>
+          <span><i class="bi bi-calendar-check-fill" aria-hidden="true"></i>تاریخ عضویت:<b id="profileSince">-</b></span>
+          <span><i class="bi bi-door-open-fill" aria-hidden="true"></i>روش Sign In:<b id="profileProvider">-</b></span>
         </div>
       </div>
 
@@ -230,12 +245,12 @@
               <div style="width:40px; height:40px; border-radius:12px; background:rgba(245,158,11,0.12); display:flex; align-items:center; justify-content:center; color:#F59E0B; font-size:1.2rem;">
                 <i class="bi bi-gem"></i>
               </div>
-              <h3 style="font-size:1.05rem; font-weight:900; margin:0; color:var(--text-heading);">Tariff and subscription purchase</h3>
+              <h3 style="font-size:1.05rem; font-weight:900; margin:0; color:var(--text-heading);">تعرفه و Subscribe Now</h3>
             </div>
-            <p style="font-size:0.85rem; color:var(--text-muted); line-height:1.7; margin-bottom:1.25rem;">بررسی Pricing Plans ماهانه و سالانه برای Active‌سازی دریافت Signalsی لحظه‌ای و اتصال ربات معامله‌گر.</p>
+            <p style="font-size:0.85rem; color:var(--text-muted); line-height:1.7; margin-bottom:1.25rem;">بررسی Pricing Monthly و Annual برای فعال‌سازی دریافت Signalsی لحظه‌ای و اتصال ربات معامله‌گر.</p>
           </div>
           <a href="/pricing" class="btn btn-outline" style="width:100%; justify-content:center; font-weight:800;">
-            <i class="bi bi-arrow-left-circle-fill"></i>View plans</a>
+            <i class="bi bi-arrow-left-circle-fill"></i>مشاهده پلن‌ها</a>
         </div>
       </div>
     </div>

@@ -852,17 +852,20 @@
     };
 
     const isSpecialAppPage = window.location.pathname === '/' || window.location.pathname === '/index.html' || window.location.pathname === '/performance' || window.location.pathname === '/signals';
-    const safetyTimeout = isSpecialAppPage ? 2500 : 1200;
+    const safetyTimeout = isSpecialAppPage ? 1200 : 800;
 
     window.addEventListener('all-parameters-loaded', function () {
-      setTimeout(function() { dismiss(true); }, 220);
+      dismiss(true);
     });
 
     if (document.readyState === 'complete') {
-      if (!isSpecialAppPage) setTimeout(dismiss, 400);
+      setTimeout(function () { dismiss(true); }, 250);
     } else {
       window.addEventListener('load', function () {
-        if (!isSpecialAppPage) setTimeout(dismiss, 400);
+        setTimeout(function () { dismiss(true); }, 250);
+      });
+      window.addEventListener('DOMContentLoaded', function () {
+        setTimeout(function () { dismiss(true); }, 600);
       });
     }
 

@@ -13,7 +13,7 @@
     body.ready{opacity:1}
   </style>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>عدم اتصال به اینترنت | پلتفرم معاملاتی IBO-TS</title>
+  <title>عدم اتصال به اینترنت | سامانه معاملاتی IBO-TS</title>
   <link rel="icon" type="image/png" href="/static/assets/icons/favicon.png">
   <link rel="stylesheet" href="/static/vendor/bootstrap-icons/bootstrap-icons.min.css">
   <link rel="preload" href="/static/assets/fonts/Vazirmatn-Regular.woff2" as="font" type="font/woff2" crossorigin>
@@ -174,13 +174,28 @@
       transform: translateY(-2px);
     }
   </style>
+
+  <!-- Multi-Domain LTR Global Font Alignment -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <style>
+    html[dir="rtl"], html[dir="rtl"] body, html[lang="fa"], html[lang="fa"] body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
+      direction: ltr !important;
+      text-align: left;
+    }
+    html[dir="rtl"] .mono, html[lang="fa"] .mono, html[dir="rtl"] code {
+      font-family: 'JetBrains Mono', monospace !important;
+    }
+  </style>
 </head>
 <body>
   <div class="status-card">
     <div class="brand-block">
       <img src="/static/assets/ibots_logo_transparent.png" alt="IBO-TS" class="brand-logo">
       <div class="brand-name">IBO-TS</div>
-      <div class="brand-sub">QUANTITATIVE TRADING PLATFORM</div>
+      <div class="brand-sub">سکوی تجارت کمی</div>
     </div>
 
     <div class="status-icon-wrap">
@@ -188,17 +203,13 @@
     </div>
 
     <h1 class="status-title">اتصال به اینترنت برقرار نیست</h1>
-    <p class="status-desc">
-      دستگاه شما در حال حاضر به شبکه اینترنت دسترسی ندارد. اطلاعات قبلی شما در حافظه محلی ذخیره است و به محض اتصال مجدد، سامانه به صورت خودکار داده‌های تحلیلی را همگام‌سازی خواهد کرد.
-    </p>
+    <p class="status-desc">دستگاه شما در حال حاضر به شبکه اینترنت دسترسی ندارد. اطلاعات قبلی شما در حافظه محلی ذخیره است و به محض اتصال مجدد، سامانه به صورت خودکار داده‌های تحلیلی را همگام‌سازی خواهد کرد.</p>
 
     <div class="actions-cluster">
       <button type="button" class="btn-action btn-primary" onclick="window.location.reload()">
-        <i class="bi bi-arrow-clockwise"></i> تلاش مجدد اتصال
-      </button>
+        <i class="bi bi-arrow-clockwise"></i>تلاش مجدد اتصال</button>
       <a href="/" class="btn-action btn-secondary">
-        <i class="bi bi-house-door-fill"></i> بازگشت به خانه
-      </a>
+        <i class="bi bi-house-door-fill"></i>بازگشت به خانه</a>
     </div>
   </div>
 

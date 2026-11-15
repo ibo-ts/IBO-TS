@@ -193,6 +193,21 @@
   }
 </style>
 
+
+  <!-- Multi-Domain LTR Global Font Alignment -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <style>
+    html[dir="rtl"], html[dir="rtl"] body, html[lang="fa"], html[lang="fa"] body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
+      direction: ltr !important;
+      text-align: left;
+    }
+    html[dir="rtl"] .mono, html[lang="fa"] .mono, html[dir="rtl"] code {
+      font-family: 'JetBrains Mono', monospace !important;
+    }
+  </style>
 </head>
 <body>
 <main id="appMain">
@@ -204,11 +219,9 @@
       <span>نسخه رسمی اندروید — سبک، بومی و هماهنگ با حساب کاربری</span>
       <span class="pulse-dot"></span>
     </div>
-    <h1 class="hero-heading" style="text-align:center;">اپلیکیشن <span class="hero-gradient-text">IBO-TS</span> را همین حالا روی گوشی‌تان داشته باشید</h1>
-    <p class="hero-description" style="max-width: 760px; margin: 0 auto;">
-      دیگر لازم نیست برای دیدن موقعیت‌های معاملاتی، مرورگر را چک کنید؛ به‌محض تشخیص الگوریتم،
-      اعلان سیگنال روی گوشی‌تان می‌رسد — با حد ضرر و تارگت شفاف، چارت برخط و وضعیت اشتراک.
-    </p>
+    <h1 class="hero-heading" style="text-align:center;">اپلیکیشن<span class="hero-gradient-text">IBO-TS</span>را همین حالا روی گوشی‌تان داشته باشید</h1>
+    <p class="hero-description" style="max-width: 760px; margin: 0 auto;">دیگر لازم نیست برای دیدن موقعیت‌های معاملاتی، مرورگر را چک کنید؛ به‌محض تشخیص الگوریتم،
+      اعلان سیگنال روی گوشی‌تان می‌رسد — با حد ضرر و Target شفاف، چارت برخط و وضعیت اشتراک.</p>
   </div>
 </section>
 
@@ -272,20 +285,18 @@
     </a>
 
   </div>
-  <p style="text-align:center; color:var(--text-muted); font-size:.88rem; margin-top:1.5rem; line-height:1.8;">
-    فایل رسمی IBO-TS را فقط از همین صفحه یا استورهای رسمی معرفی‌شده بالا دریافت کنید.
-  </p>
+  <p style="text-align:center; color:var(--text-muted); font-size:.88rem; margin-top:1.5rem; line-height:1.8;">فایل رسمی IBO-TS را فقط از همین صفحه یا استورهای رسمی معرفی‌شده بالا دریافت کنید.</p>
 </section>
 
 <section class="container" style="padding-bottom: 1rem;">
   <h2 class="section-title" style="text-align:center;">چرا با نسخه اپ، بهتر معامله می‌کنید؟</h2>
   <p class="section-subtitle" style="text-align:center;">چون تصمیم‌های خوب معمولاً به اطلاعات تازه‌ی همان لحظه نیاز دارند — نه حدسِ بعدازظهر.</p>
   <div style="display:grid; gap:1rem; grid-template-columns:repeat(auto-fit, minmax(250px, 330px)); justify-content:center;">
-    <div class="kpi-card" style="padding:1.35rem 1.1rem;"><i class="bi bi-bell"></i><h3>سیگنال لحظه‌ای، بدون مرورگر</h3><p>اعلان ورود/خروج با حد ضرر و تارگت همان لحظه‌ی تشخیص الگوریتم می‌رسد؛ از تفاوت قیمت تا لحظه‌ی دیر‌گرفتن خبری نیست.</p></div>
+    <div class="kpi-card" style="padding:1.35rem 1.1rem;"><i class="bi bi-bell"></i><h3>سیگنال لحظه‌ای، بدون مرورگر</h3><p>اعلان ورود/خروج با حد ضرر و Target همان لحظه‌ی تشخیص الگوریتم می‌رسد؛ از تفاوت قیمت تا لحظه‌ی دیر‌گرفتن خبری نیست.</p></div>
     <div class="kpi-card" style="padding:1.35rem 1.1rem;"><i class="bi bi-graph-up"></i><h3>کارنامه و چارت، برخط</h3><p>وضعیت استراتژی، نرخ برد و مانده‌ی اشتراک هر لحظه روی داشبورد اپ؛ همه‌ی مقادیر خروجی واقعی سیستم است — بدون هیچ داده‌ی نمایشی.</p></div>
-    <div class="kpi-card" style="padding:1.35rem 1.1rem;"><i class="bi bi-safe"></i><h3>اتصال امن به 18 صرافی</h3><p>کلیدهای صرافی در گاوصندوق امن [Vault] رمزنگاری‌شده روی سرور ذخیره می‌شود؛ نه در گوشی شما و نه در حافظه مرورگر چیزی از کلیدها باقی نمی‌ماند.</p></div>
-    <div class="kpi-card" style="padding:1.35rem 1.1rem;"><i class="bi bi-robot"></i><h3>ربات معامله‌گر خودکار</h3><p>حد ریسک را خودتان تعیین می‌کنید [1% تا 100%]؛ ربات خنثی و بی‌احساس دقیقاً در همان محدوده اجرا می‌کند — بدون خرید هیجانی.</p></div>
-    <div class="kpi-card" style="padding:1.35rem 1.1rem;"><i class="bi bi-telegram"></i><h3>مینی‌اپ تلگرام</h3><p>داخل تلگرام هم همگام هستید: ورود یک‌لمسی با امضای امن مسنجر به‌همراه ارسال سیگنال‌های اشتراکی.</p></div>
+    <div class="kpi-card" style="padding:1.35rem 1.1rem;"><i class="bi bi-safe"></i><h3>اتصال امن به 18 صرافی</h3><p>Exchange API Keys در گاوصندوق امن [Vault] رمزنگاری‌شده روی سرور ذخیره می‌شود؛ نه در گوشی شما و نه در حافظه مرورگر چیزی از کلیدها باقی نمی‌ماند.</p></div>
+    <div class="kpi-card" style="padding:1.35rem 1.1rem;"><i class="bi bi-robot"></i><h3>ربات معامله‌گر خودکار</h3><p>حد ریسک را خودتان تعیین می‌کنید [1% تا 100%]؛ ربات خنثی و بی‌احساس دقیقاً در همان محدوده اجرا می‌کند — بدون BUY هیجانی.</p></div>
+    <div class="kpi-card" style="padding:1.35rem 1.1rem;"><i class="bi bi-telegram"></i><h3>مینی‌اپ تلگرام</h3><p>داخل تلگرام هم همگام هستید: ورود یک‌لمسی با امضای امن مسنجر به‌همراه ارسال سیگنال های اشتراکی.</p></div>
     <div class="kpi-card" style="padding:1.35rem 1.1rem;"><i class="bi bi-arrows-angle-contract"></i><h3>سبک، بومی و کم‌مصرف</h3><p>اپ روی WebView سیستمی سوار است، حجیم نیست و مصرف باتری‌اش بسیار بهینه است.</p></div>
   </div>
 </section>
@@ -296,7 +307,7 @@
     <div class="kpi-card" style="padding:1.25rem; text-align:center;"><div style="width:42px;height:42px;border-radius:999px;display:flex;align-items:center;justify-content:center;margin:0 auto .8rem;background:linear-gradient(135deg,var(--brand-indigo),#2563EB);color:#fff;font-weight:900;">1</div><h3 style="font-size:.98rem;font-weight:800;margin-bottom:.4rem;">دریافت</h3><p style="color:var(--text-muted);font-size:.88rem;margin:0;">از استور یا دانلود مستقیم همین صفحه</p></div>
     <div class="kpi-card" style="padding:1.25rem; text-align:center;"><div style="width:42px;height:42px;border-radius:999px;display:flex;align-items:center;justify-content:center;margin:0 auto .8rem;background:linear-gradient(135deg,var(--brand-indigo),#2563EB);color:#fff;font-weight:900;">2</div><h3 style="font-size:.98rem;font-weight:800;margin-bottom:.4rem;">مجوز نصب</h3><p style="color:var(--text-muted);font-size:.88rem;margin:0;">فقط یک بار «نصب منابع ناشناس» را اجازه بدهید</p></div>
     <div class="kpi-card" style="padding:1.25rem; text-align:center;"><div style="width:42px;height:42px;border-radius:999px;display:flex;align-items:center;justify-content:center;margin:0 auto .8rem;background:linear-gradient(135deg,var(--brand-indigo),#2563EB);color:#fff;font-weight:900;">3</div><h3 style="font-size:.98rem;font-weight:800;margin-bottom:.4rem;">ورود</h3><p style="color:var(--text-muted);font-size:.88rem;margin:0;">تلگرام، گوگل یا ایمیل — هر کدام سریع‌تر</p></div>
-    <div class="kpi-card" style="padding:1.25rem; text-align:center;"><div style="width:42px;height:42px;border-radius:999px;display:flex;align-items:center;justify-content:center;margin:0 auto .8rem;background:linear-gradient(135deg,var(--brand-indigo),#2563EB);color:#fff;font-weight:900;">4</div><h3 style="font-size:.98rem;font-weight:800;margin-bottom:.4rem;">اتصال صرافی</h3><p style="color:var(--text-muted);font-size:.88rem;margin:0;">کلید صرافی را با رمزنگاری Vault ثبت کنید</p></div>
+    <div class="kpi-card" style="padding:1.25rem; text-align:center;"><div style="width:42px;height:42px;border-radius:999px;display:flex;align-items:center;justify-content:center;margin:0 auto .8rem;background:linear-gradient(135deg,var(--brand-indigo),#2563EB);color:#fff;font-weight:900;">4</div><h3 style="font-size:.98rem;font-weight:800;margin-bottom:.4rem;">اکسچنج را وصل کنید</h3><p style="color:var(--text-muted);font-size:.88rem;margin:0;">کلید صرافی را با رمزنگاری Vault ثبت کنید</p></div>
   </div>
 </section>
 
@@ -310,8 +321,8 @@
 <section class="container" style="padding-bottom: 3rem;">
   <div style="text-align:center; background:linear-gradient(135deg, rgba(79,70,229,.08), rgba(16,185,129,.08)); border:1px solid rgba(79,70,229,.25); border-radius:20px; padding:2rem 1.25rem;">
     <h2 style="font-size:1.25rem;font-weight:900;margin:0 0 .5rem;">هنوز اشتراک ندارید؟</h2>
-    <p style="color:var(--text-body); margin:0 0 1.1rem;">اپلیکیشن بدون اشتراک کامل قابل استفاده است؛ فقط سیگنال‌های زنده مخصوص مشترکین فعال است.</p>
-    <a href="/pricing" class="btn btn-emerald"><i class="bi bi-gem"></i> فعال‌سازی اشتراک</a>
+    <p style="color:var(--text-body); margin:0 0 1.1rem;">اپلیکیشن بدون اشتراک کامل قابل استفاده است؛ فقط سیگنال های زنده مخصوص مشترکین فعال است.</p>
+    <a href="/pricing" class="btn btn-emerald"><i class="bi bi-gem"></i>فعال‌سازی اشتراک</a>
   </div>
 </section>
 

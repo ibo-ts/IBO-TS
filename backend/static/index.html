@@ -26,9 +26,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
   <title>IBO-TS | سیگنال معاملاتی و ربات تریدر هوشمند 18 صرافی</title>
   <!-- Canonical & Essential SEO -->
-  <link rel="canonical" href="https://ibo-ts.ir/">
+  <link rel="canonical" href="https://ibo-ts.com/">
   <link rel="alternate" hreflang="fa" href="https://ibo-ts.ir/">
-  <link rel="alternate" hreflang="en" href="https://ibo-ts.com/">
+  <link rel="alternate" hreflang="fa" href="https://ibo-ts.com/">
   <link rel="alternate" hreflang="x-default" href="https://ibo-ts.com/">
   <meta name="description"
     content="IBO-TS: سیگنال‌های دقیق ارز دیجیتال و اجرای خودکار معاملات با اتصال امن API به 18 صرافی. مدیریت سرمایه و ریسک هوشمند.">
@@ -105,25 +105,40 @@
     }
     /* Splash styles removed */
   </style>
+
+  <!-- Multi-Domain LTR Global Font Alignment -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <style>
+    html[dir="rtl"], html[dir="rtl"] body, html[lang="fa"], html[lang="fa"] body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
+      direction: ltr !important;
+      text-align: left;
+    }
+    html[dir="rtl"] .mono, html[lang="fa"] .mono, html[dir="rtl"] code {
+      font-family: 'JetBrains Mono', monospace !important;
+    }
+  </style>
 </head>
 <body>
   <main id="appMain">
     <!-- ==================== HEADER (shared chrome injected by template.js) ==================== -->
     <!-- ==================== MARQUEE: 18 SUPPORTED EXCHANGES ==================== -->
-    <div class="marquee-bar" dir="ltr" aria-label="صرافی‌های پشتیبانی‌شده">
+    <div class="marquee-bar" dir="rtl" aria-label="صرافی‌های پشتیبانی‌شده">
       <div class="marquee-track">
         <!-- Group 1 -->
         <div class="marquee-group">
           <!-- 18 Exchanges Official Logos -->
-          <div class="marquee-item"><img src="/static/assets/logos/binance.png" width="24" height="24" alt="Binance" loading="lazy" decoding="async"><span>Binance</span></div>
-          <div class="marquee-item"><img src="/static/assets/logos/bybit.png" width="24" height="24" alt="Bybit" loading="lazy" decoding="async"><span>Bybit</span></div>
-          <div class="marquee-item"><img src="/static/assets/logos/bitunix.png" width="24" height="24" alt="Bitunix" loading="lazy" decoding="async"><span>Bitunix</span></div>
+          <div class="marquee-item"><img src="/static/assets/logos/binance.png" width="24" height="24" alt="Binance" loading="lazy" decoding="async"><span>بایننس</span></div>
+          <div class="marquee-item"><img src="/static/assets/logos/bybit.png" width="24" height="24" alt="Bybit" loading="lazy" decoding="async"><span>بای بیت</span></div>
+          <div class="marquee-item"><img src="/static/assets/logos/bitunix.png" width="24" height="24" alt="Bitunix" loading="lazy" decoding="async"><span>بیتونیکس</span></div>
           <div class="marquee-item"><img src="/static/assets/logos/bingx.png" width="24" height="24" alt="BingX" loading="lazy" decoding="async"><span>BingX</span></div>
           <div class="marquee-item"><img src="/static/assets/logos/okx.png" width="24" height="24" alt="OKX" loading="lazy" decoding="async"><span>OKX</span></div>
           <div class="marquee-item"><img src="/static/assets/logos/gateio.png" width="24" height="24" alt="Gate.io" loading="lazy" decoding="async"><span>Gate.io</span></div>
           <div class="marquee-item"><img src="/static/assets/logos/kucoin.png" width="24" height="24" alt="KuCoin" loading="lazy" decoding="async"><span>KuCoin</span></div>
           <div class="marquee-item"><img src="/static/assets/logos/mexc.png" width="24" height="24" alt="MEXC" loading="lazy" decoding="async"><span>MEXC</span></div>
-          <div class="marquee-item"><img src="/static/assets/logos/bitget.png" width="24" height="24" alt="Bitget" loading="lazy" decoding="async"><span>Bitget</span></div>
+          <div class="marquee-item"><img src="/static/assets/logos/bitget.png" width="24" height="24" alt="Bitget" loading="lazy" decoding="async"><span>بیت گت</span></div>
           <div class="marquee-item"><img src="/static/assets/logos/nobitex.png" width="24" height="24" alt="Nobitex" loading="lazy" decoding="async"><span>نوبیتکس</span></div>
           <div class="marquee-item"><img src="/static/assets/logos/wallex.png" width="24" height="24" alt="Wallex" loading="lazy" decoding="async"><span>والکس</span></div>
           <div class="marquee-item"><img src="/static/assets/logos/tabdeal.png" width="24" height="24" alt="Tabdeal" loading="lazy" decoding="async"><span>تبدیل</span></div>
@@ -138,15 +153,15 @@
         <!-- Group 2 (Identical Duplicate Set for Seamless Continuous Loop) -->
         <div class="marquee-group" aria-hidden="true">
           <!-- 18 Exchanges Official Logos -->
-          <div class="marquee-item"><img src="/static/assets/logos/binance.png" width="24" height="24" alt="Binance" loading="lazy" decoding="async"><span>Binance</span></div>
-          <div class="marquee-item"><img src="/static/assets/logos/bybit.png" width="24" height="24" alt="Bybit" loading="lazy" decoding="async"><span>Bybit</span></div>
-          <div class="marquee-item"><img src="/static/assets/logos/bitunix.png" width="24" height="24" alt="Bitunix" loading="lazy" decoding="async"><span>Bitunix</span></div>
+          <div class="marquee-item"><img src="/static/assets/logos/binance.png" width="24" height="24" alt="Binance" loading="lazy" decoding="async"><span>بایننس</span></div>
+          <div class="marquee-item"><img src="/static/assets/logos/bybit.png" width="24" height="24" alt="Bybit" loading="lazy" decoding="async"><span>بای بیت</span></div>
+          <div class="marquee-item"><img src="/static/assets/logos/bitunix.png" width="24" height="24" alt="Bitunix" loading="lazy" decoding="async"><span>بیتونیکس</span></div>
           <div class="marquee-item"><img src="/static/assets/logos/bingx.png" width="24" height="24" alt="BingX" loading="lazy" decoding="async"><span>BingX</span></div>
           <div class="marquee-item"><img src="/static/assets/logos/okx.png" width="24" height="24" alt="OKX" loading="lazy" decoding="async"><span>OKX</span></div>
           <div class="marquee-item"><img src="/static/assets/logos/gateio.png" width="24" height="24" alt="Gate.io" loading="lazy" decoding="async"><span>Gate.io</span></div>
           <div class="marquee-item"><img src="/static/assets/logos/kucoin.png" width="24" height="24" alt="KuCoin" loading="lazy" decoding="async"><span>KuCoin</span></div>
           <div class="marquee-item"><img src="/static/assets/logos/mexc.png" width="24" height="24" alt="MEXC" loading="lazy" decoding="async"><span>MEXC</span></div>
-          <div class="marquee-item"><img src="/static/assets/logos/bitget.png" width="24" height="24" alt="Bitget" loading="lazy" decoding="async"><span>Bitget</span></div>
+          <div class="marquee-item"><img src="/static/assets/logos/bitget.png" width="24" height="24" alt="Bitget" loading="lazy" decoding="async"><span>بیت گت</span></div>
           <div class="marquee-item"><img src="/static/assets/logos/nobitex.png" width="24" height="24" alt="Nobitex" loading="lazy" decoding="async"><span>نوبیتکس</span></div>
           <div class="marquee-item"><img src="/static/assets/logos/wallex.png" width="24" height="24" alt="Wallex" loading="lazy" decoding="async"><span>والکس</span></div>
           <div class="marquee-item"><img src="/static/assets/logos/tabdeal.png" width="24" height="24" alt="Tabdeal" loading="lazy" decoding="async"><span>تبدیل</span></div>
@@ -166,18 +181,16 @@
           <span class="pulse-dot"></span>
           <span>نرخ مرجع لحظه‌ای تتر:</span>
           <strong id="liveUsdtRateDisplay" class="mono"
-            style="font-size: 1.05rem; color: var(--profit-emerald);">263,300</strong>
+            style="font-size: 1.05rem; color: var(--profit-emerald);">263،300</strong>
           <span>تومان</span>
         </div>
         <div style="display: flex; align-items: center; gap: 0.75rem;">
           <span class="timer-pill">
             <i class="bi bi-stopwatch"></i>
             <span>به‌روزرسانی بعدی:</span>
-            <strong id="usdtTimerCountdown" class="mono">60</strong>s
-          </span>
+            <strong id="usdtTimerCountdown" class="mono">60</strong>س</span>
           <button class="btn-mini-refresh" onclick="fetchLiveUsdtRate(true)">
-            <i class="bi bi-arrow-repeat"></i> رفرش نرخ
-          </button>
+            <i class="bi bi-arrow-repeat"></i>رفرش نرخ</button>
         </div>
       </div>
     </div>
@@ -199,14 +212,11 @@
               </div>
 
             </div>
-            <h1 class="hero-heading">
-              ترید خودکار و مطمئن با <span class="hero-gradient-text">سامانه هوشمند IBO-TS</span>
+            <h1 class="hero-heading">ترید خودکار و مطمئن با<span class="hero-gradient-text">سامانه هوشمند IBO-TS</span>
             </h1>
-            <p class="hero-description">
-              پلتفرم پیشرفته و محاسباتی <strong>IBO-TS</strong> با حذف کامل خطاهای روانی و رفتاری تریدرها، ردپای ورود و
+            <p class="hero-description">پلتفرم پیشرفته و محاسباتی<strong>IBO-TS</strong>با حذف کامل خطاهای روانی و رفتاری تریدرها، ردپای ورود و
               خروج نقدینگی کلان را به صورت لحظه‌ای و آنی شناسایی کرده و با کنترل سخت‌گیرانه ریسک، بالاترین نرخ برد تثبیت‌شده
-              را برای کاربران به ارمغان می‌آورد.
-            </p>
+              را برای کاربران به ارمغان می‌آورد.</p>
             <div class="hero-kpis" style="margin-top: 1.5rem;">
               <div class="kpi-card">
                 <span id="heroWinRate" class="kpi-value mono" style="color: #047857;">75.7%</span>
@@ -214,19 +224,19 @@
               </div>
 
               <div class="kpi-card">
-                <span id="heroClosedTrades" class="kpi-value mono" style="color: var(--brand-indigo, #6366F1);">28,751</span>
+                <span id="heroClosedTrades" class="kpi-value mono" style="color: var(--brand-indigo, #6366F1);">28،751</span>
                 <span class="kpi-label">معاملات بسته‌شده</span>
               </div>
 
               <div class="kpi-card">
                 <span id="heroTotalPnL" class="kpi-value mono"
-                  style="color: var(--profit-emerald, #10B981);">+8,266.0%</span>
-                <span class="kpi-label">سود تجمعی کل</span>
+                  style="color: var(--profit-emerald, #10B981);">+8،266.0%</span>
+                <span class="kpi-label">Cumulative PnL کل</span>
               </div>
 
               <div class="kpi-card">
                 <span id="heroProfitFactor" class="kpi-value mono" style="color: var(--brand-indigo);">1.28</span>
-                <span class="kpi-label">ضریب سودآوری</span>
+                <span class="kpi-label">Profit Factorآوری</span>
               </div>
             </div>
           </div>
@@ -237,19 +247,19 @@
                 <i class="bi bi-cpu-fill" style="color: var(--brand-indigo);"></i>
                 <span>هسته پردازش IBO-TS</span>
               </div>
-              <span id="terminalStatusBadge" class="terminal-badge mono">STATUS: LIVE</span>
+              <span id="terminalStatusBadge" class="terminal-badge mono">وضعیت: زنده</span>
             </div>
             <div class="terminal-metric-row">
               <span class="terminal-label">کل دوره‌های معاملاتی موفق ثبت‌شده:</span>
-              <span id="terminalTotalCycles" class="terminal-val mono">—</span>
+              <span id="terminalTotalCycles" class="terminal-val mono">-</span>
             </div>
             <div class="terminal-metric-row">
               <span class="terminal-label">سودآوری تجمعی استراتژی سود و زیان:</span>
-              <span id="terminalTotalPnL" class="terminal-val mono" style="color: #047857;">+8,266.0%</span>
+              <span id="terminalTotalPnL" class="terminal-val mono" style="color: #047857;">+8،266.0%</span>
             </div>
 
             <div class="terminal-metric-row">
-              <span class="terminal-label">ضریب سود ناخالص به زیان پلتفرم:</span>
+              <span class="terminal-label">Profit Factor ناخالص به زیان پلتفرم:</span>
               <span id="terminalProfitFactor" class="terminal-val mono">1.28</span>
             </div>
             <div class="terminal-footer-security">
@@ -264,13 +274,11 @@
     <section id="pnl-performance" class="section-pnl">
       <div class="container">
         <div class="section-head">
-          <span class="section-tag"><i class="bi bi-award-fill"></i> کارنامه رسمی و شفاف عملکرد</span>
+          <span class="section-tag"><i class="bi bi-award-fill"></i>کارنامه رسمی و شفاف عملکرد</span>
           <h2 class="section-title">چارت‌ها و نمودارهای تحلیل بازدهی استراتژی</h2>
-          <p class="section-subtitle">
-            گزارش آماری دقیق سود و زیان استخراج‌شده از تاریخچه معاملات بسته شده. شفافیت مطلق در ارزیابی نرخ برد،
-            بدون بازنمایی جزئیات متغیرهای محرمانه الگوریتم.
-          </p>
-          <p class="section-subtitle" style="margin-top:.4rem;font-weight:800;">IBO-TS: نرخ برد <span id="summaryWinRate" class="mono">75.7%</span>، سود تجمعی <span id="summaryCumPnl" class="mono" style="color:var(--profit-emerald,#10B981);">+8,266.0%</span> و فاکتور سود <span id="summaryProfitFactor" class="mono">1.28</span> در <span id="summaryTotalTrades" class="mono">28,751</span> معامله بسته‌شده — <a href="/performance" style="color:var(--brand-indigo);">کارنامه کامل</a>.</p>
+          <p class="section-subtitle">گزارش آماری دقیق سود و زیان استخراج‌شده از تاریخچه معاملات بسته شده. شفافیت مطلق در ارزیابی نرخ برد،
+            بدون بازنمایی جزئیات متغیرهای محرمانه الگوریتم.</p>
+          <p class="section-subtitle" style="margin-top:.4rem;font-weight:800;">IBO-TS: نرخ برد<span id="summaryWinRate" class="mono">75.7%</span>، Cumulative PnL<span id="summaryCumPnl" class="mono" style="color:var(--profit-emerald,#10B981);">+8،266.0%</span>و فاکتور سود<span id="summaryProfitFactor" class="mono">1.28</span>در<span id="summaryTotalTrades" class="mono">28،751</span>معامله بسته‌شده —<a href="/performance" style="color:var(--brand-indigo);">کارنامه کامل</a>.</p>
           <!-- Timeframe Pills -->
           <div class="timeframe-pill-group">
             <button type="button" class="tf-btn tf-btn-amber" data-tf="1h" onclick="fetchPerformanceAnalytics('1h')">1 ساعت اخیر</button>
@@ -285,16 +293,15 @@
           <!-- Chart 1: Donut Ratio (Take Profit vs Stop Loss) -->
           <div class="chart-card">
             <div class="chart-card-head">
-              <h3 class="chart-card-title"><i class="bi bi-pie-chart-fill" style="color: var(--profit-emerald);"></i>
-                توزیع معاملات تارگت در برابر حد ضرر</h3>
+              <h3 class="chart-card-title"><i class="bi bi-pie-chart-fill" style="color: var(--profit-emerald);"></i>توزیع معاملات Target در برابر حد ضرر</h3>
               <span class="mono" style="font-size: 0.82rem; font-weight: 800; color: var(--text-muted);">TP / SL
-                RATIO</span>
+                نسبت</span>
             </div>
             <div class="chart-canvas-wrapper">
               <canvas id="donutChartCanvas"></canvas>
               <div class="donut-center-overlay">
                 <span id="donutCenterVal" class="donut-center-val mono">75.7%</span>
-                <span id="donutCenterSub" class="donut-center-sub">Win Rate</span>
+                <span id="donutCenterSub" class="donut-center-sub">نرخ برد</span>
               </div>
             </div>
 
@@ -302,15 +309,15 @@
               style="display: flex; justify-content: center; gap: 1.5rem; margin-top: 1rem; font-size: 0.85rem; font-weight: 800; flex-wrap: wrap;">
               <div style="display: flex; align-items: center; gap: 0.4rem;">
                 <span style="width: 12px; height: 12px; background: #10B981; border-radius: 3px;"></span>
-                <span>سودده TP (<b id="donutTpCount">21,762</b>)</span>
+                <span>سودده TP (<b id="donutTpCount">21،762</b>)</span>
               </div>
               <div style="display: flex; align-items: center; gap: 0.4rem;">
                 <span style="width: 12px; height: 12px; background: #F43F5E; border-radius: 3px;"></span>
-                <span>حد ضرر SL (<b id="donutSlCount">6,989</b>)</span>
+                <span>حد ضرر SL (<b id="donutSlCount">6،989</b>)</span>
               </div>
               <div style="display: flex; align-items: center; gap: 0.4rem;">
                 <span style="width: 12px; height: 12px; background: #3B82F6; border-radius: 3px;"></span>
-                <span>در جریان OPEN (<b id="donutOpenCount">6,408</b>)</span>
+                <span>در جریان OPEN (<b id="donutOpenCount">6،408</b>)</span>
               </div>
             </div>
             </div>
@@ -318,48 +325,41 @@
           <!-- Chart 2: Cumulative Equity Growth Curve -->
           <div class="chart-card">
             <div class="chart-card-head">
-              <h3 class="chart-card-title"><i class="bi bi-graph-up" style="color: var(--brand-indigo);"></i> روند صعودی
+              <h3 class="chart-card-title"><i class="bi bi-graph-up" style="color: var(--brand-indigo);"></i>روند صعودی
                 و رشد پیوسته کل سرمایه</h3>
-              <span class="mono" style="font-size: 0.82rem; font-weight: 800; color: var(--brand-indigo);">CUMULATIVE
-                GROWTH</span>
+              <span class="mono" style="font-size: 0.82rem; font-weight: 800; color: var(--brand-indigo);">تجمعی
+                رشد</span>
             </div>
             <div class="chart-canvas-wrapper">
               <canvas id="equityChartCanvas"></canvas>
             </div>
             <div
-              style="text-align: center; margin-top: 1rem; font-size: 0.82rem; color: var(--text-muted); font-weight: 700;">
-              مسیر پیوسته رشد سرمایه با مدیریت بهینه افت سرمایه
-            </div>
+              style="text-align: center; margin-top: 1rem; font-size: 0.82rem; color: var(--text-muted); font-weight: 700;">مسیر پیوسته رشد سرمایه با مدیریت بهینه Max Drawdown</div>
           </div>
           <!-- Chart 3: PnL Histogram -->
           <div class="chart-card">
             <div class="chart-card-head">
-              <h3 class="chart-card-title"><i class="bi bi-bar-chart-fill" style="color: var(--profit-emerald);"></i>
-                توزیع بازدهی معاملات (سود / زیان)</h3>
+              <h3 class="chart-card-title"><i class="bi bi-bar-chart-fill" style="color: var(--profit-emerald);"></i>توزیع بازدهی معاملات (سود / زیان)</h3>
               <span class="mono" style="font-size: 0.82rem; font-weight: 800; color: var(--text-muted);">PnL
-                HISTOGRAM</span>
+                هیستوگرام</span>
             </div>
             <div class="chart-canvas-wrapper">
               <canvas id="pnlHistogramCanvas"></canvas>
             </div>
             <div
-              style="text-align: center; margin-top: 1rem; font-size: 0.82rem; color: var(--text-muted); font-weight: 700;">
-              درصد بازدهی هر معامله بسته‌شده در بازه انتخابی
-            </div>
+              style="text-align: center; margin-top: 1rem; font-size: 0.82rem; color: var(--text-muted); font-weight: 700;">درصد بازدهی هر معامله بسته‌شده در بازه انتخابی</div>
           </div>
           <!-- Chart 4: Drawdown -->
           <div class="chart-card">
             <div class="chart-card-head">
-              <h3 class="chart-card-title"><i class="bi bi-activity" style="color: #F59E0B;"></i> نمودار افت سرمایه از سقف</h3>
-              <span class="mono" style="font-size: 0.82rem; font-weight: 800; color: #B45309;">RISK CONTROL</span>
+              <h3 class="chart-card-title"><i class="bi bi-activity" style="color: #F59E0B;"></i>نمودار Max Drawdown از سقف</h3>
+              <span class="mono" style="font-size: 0.82rem; font-weight: 800; color: #B45309;">کنترل ریسک</span>
             </div>
             <div class="chart-canvas-wrapper">
               <canvas id="drawdownChartCanvas"></canvas>
             </div>
             <div
-              style="text-align: center; margin-top: 1rem; font-size: 0.82rem; color: var(--text-muted); font-weight: 700;">
-              میزان افت سرمایه نسبت به بالاترین سقف ثبت‌شده
-            </div>
+              style="text-align: center; margin-top: 1rem; font-size: 0.82rem; color: var(--text-muted); font-weight: 700;">میزان Max Drawdown نسبت به بالاترین سقف ثبت‌شده</div>
           </div>
         </div>
         <!-- KPI Summary 4-Row -->
@@ -370,12 +370,12 @@
           </div>
 
           <div class="kpi-stat-box">
-            <span id="metricTotalTrades" class="kpi-stat-num mono">28,751</span>
+            <span id="metricTotalTrades" class="kpi-stat-num mono">28،751</span>
             <span class="kpi-stat-title">مجموع معاملات ثبت‌شده</span>
           </div>
 
           <div class="kpi-stat-box">
-            <span id="metricCumPnl" class="kpi-stat-num mono" style="color: #047857;">+8,266.0%</span>
+            <span id="metricCumPnl" class="kpi-stat-num mono" style="color: #047857;">+8،266.0%</span>
             <span class="kpi-stat-title">سود و زیان کل دوره</span>
           </div>
 
@@ -391,12 +391,10 @@
     <section id="why-us" class="section-features">
       <div class="container">
         <div class="section-head">
-          <span class="section-tag pulse-tag"><i class="bi bi-stars"></i> مزیت‌های رقابتی و انحصاری</span>
+          <span class="section-tag pulse-tag"><i class="bi bi-stars"></i>مزیت‌های رقابتی و انحصاری</span>
           <h2 class="section-title">چرا تریدرهای حرفه‌ای IBO-TS را انتخاب می‌کنند؟</h2>
-          <p class="section-subtitle">
-            بازار ارزهای دیجیتال میدان نبرد داده‌هاست. ما احساسات، تردید و طمع را با محاسبات سرد و منظم جایگزین
-            کرده‌ایم.
-          </p>
+          <p class="section-subtitle">بازار ارزهای دیجیتال میدان نبرد داده‌هاست. ما احساسات، تردید و طمع را با محاسبات سرد و منظم جایگزین
+            کرده‌ایم.</p>
         </div>
         <div class="features-grid-four">
           <div class="feature-box feature-grad-1">
@@ -404,40 +402,32 @@
               <i class="bi bi-shield-check"></i>
             </div>
             <h3 class="feature-title">خنثی‌سازی تله‌های نقدینگی نهنگ‌ها</h3>
-            <p class="feature-text">
-              اکثر فعالان بازار در شکست‌های فیک به دام می‌افتند. هسته پردازشی IBO-TS جریان سفارشات تجمیعی را غربالگری
-              کرده و تنها زمانی وارد معامله می‌شود که خلوص مومنتوم تایید شده باشد.
-            </p>
+            <p class="feature-text">اکثر فعالان بازار در شکست‌های فیک به دام می‌افتند. هسته پردازشی IBO-TS جریان سفارشات تجمیعی را غربالگری
+              کرده و تنها زمانی وارد معامله می‌شود که خلوص مومنتوم Confirmed باشد.</p>
           </div>
           <div class="feature-box feature-grad-2">
             <div class="feature-icon-badge icon-grad-2">
               <i class="bi bi-sliders2"></i>
             </div>
             <h3 class="feature-title">مدیریت سرمایه ریاضیاتی</h3>
-            <p class="feature-text">
-              در صرافی‌های بین‌المللی، هر معامله بر مبنای 1% از موجودی تتر وارد می‌شود تا ریسک بازار خرد شود. در
-              صرافی‌های ایرانی نیز کل دارایی به تتر سنجیده شده و در مارکت اسپات ترید می‌گردد.
-            </p>
+            <p class="feature-text">در صرافی‌های بین‌المللی، هر معامله بر مبنای 1% از موجودی تتر وارد می‌شود تا ریسک بازار خرد شود. در
+              صرافی‌های ایرانی نیز کل دارایی به تتر سنجیده شده و در مارکت اسپات ترید می‌گردد.</p>
           </div>
           <div class="feature-box feature-grad-3">
             <div class="feature-icon-badge icon-grad-3">
               <i class="bi bi-lightning-charge"></i>
             </div>
             <h3 class="feature-title">استراتژی انحصاری و اختصاصی</h3>
-            <p class="feature-text">
-              ما از هیچ اندیکاتور عمومی یا فرمول بازاری استفاده نمی‌کنیم. سیستم بر پایه الگوریتم‌های اختصاصی، پایش عمق
-              نقدینگی و محاسبات آماری انحصاری استوار است.
-            </p>
+            <p class="feature-text">ما از هیچ اندیکاتور عمومی یا فرمول بازاری استفاده نمی‌کنیم. سیستم بر پایه الگوریتم‌های اختصاصی، پایش عمق
+              نقدینگی و محاسبات آماری انحصاری استوار است.</p>
           </div>
           <div class="feature-box feature-grad-4">
             <div class="feature-icon-badge icon-grad-4">
               <i class="bi bi-cpu-fill"></i>
             </div>
             <h3 class="feature-title">اجرای پرسرعت فرکانس بالا</h3>
-            <p class="feature-text">
-              ارسال و اجرای آنی سفارشات با تاخیر زیر 50 میلی‌ثانیه بر بستر سرورهای اختصاصی مستقر در مراکز داده متصل
-              به 18 صرافی بین‌المللی و داخلی.
-            </p>
+            <p class="feature-text">ارسال و اجرای آنی سفارشات با تاخیر زیر 50 میلی‌ثانیه بر بستر سرورهای اختصاصی مستقر در مراکز داده متصل
+              به 18 صرافی بین‌المللی و داخلی.</p>
           </div>
         </div>
       </div>
@@ -447,37 +437,31 @@
       <div class="container">
         <div class="about-grid">
           <div class="about-content">
-            <span class="section-tag"><i class="bi bi-info-circle-fill"></i> هویت و رسالت پلتفرم</span>
+            <span class="section-tag"><i class="bi bi-info-circle-fill"></i>هویت و رسالت پلتفرم</span>
             <h2>درباره تیم مهندسی مالی IBO-TS</h2>
             <h3
-              style="position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;">
-              تخصص‌های تیم مهندسی مالی</h3>
-            <p>
-              پلتفرم <strong>IBO-TS</strong> حاصل سال‌ها پژوهش در حوزه مهندسی مالی، ترید فرکانس بالا و تحلیل رفتار
+              style="position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;">تخصص‌های تیم مهندسی مالی</h3>
+            <p>پلتفرم<strong>IBO-TS</strong>حاصل سال‌ها پژوهش در حوزه مهندسی مالی، ترید فرکانس بالا و تحلیل رفتار
               نهنگ‌های کریپتو است. هدف ما توانمندسازی سرمایه‌گذاران با تکیه بر ابزارهای نظام‌مند و دور ماندن از تصمیمات
-              هیجانی است.
-            </p>
-            <p>
-              تعهد ما ایجاد بستری ایمن، اتوماتیک و با کمترین تاخیر در اجرای سفارشات روی 18 صرافی پیشرو است؛ بستری که
-              کاربر بتواند بدون دغدغه بیداری شبانه، جریان مداوم معاملات را تجربه کند.
-            </p>
+              هیجانی است.</p>
+            <p>تعهد ما ایجاد بستری ایمن، اتوماتیک و با کمترین تاخیر در اجرای سفارشات روی 18 صرافی پیشرو است؛ بستری که
+              کاربر بتواند بدون دغدغه بیداری شبانه، جریان مداوم معاملات را تجربه کند.</p>
           </div>
           <div class="about-badges-grid">
             <div class="about-badge-item badge-spectrum-1">
-              <h4><i class="bi bi-shield-lock-fill" style="color: var(--brand-indigo);"></i> امنیت سخت‌افزاری AES-256
-              </h4>
+              <h4><i class="bi bi-shield-lock-fill" style="color: var(--brand-indigo);"></i>امنیت سخت‌افزاری AES-256</h4>
               <p>ذخیره‌سازی ایزوله کلیدها بدون دسترسی برداشت سرمایه</p>
             </div>
             <div class="about-badge-item badge-spectrum-2">
-              <h4><i class="bi bi-diagram-3-fill" style="color: var(--profit-emerald);"></i> پوشش سراسری 18 صرافی</h4>
+              <h4><i class="bi bi-diagram-3-fill" style="color: var(--profit-emerald);"></i>پوشش سراسری 18 صرافی</h4>
               <p>همگام‌سازی همزمان میان صرافی‌های بین‌المللی و داخلی</p>
             </div>
             <div class="about-badge-item badge-spectrum-3">
-              <h4><i class="bi bi-activity" style="color: var(--amber-gold);"></i> اعتبارسنجی مداوم داده‌ها</h4>
-              <p>پایش مداوم قیمت، تارگت سود و حد ضرر پویا</p>
+              <h4><i class="bi bi-activity" style="color: var(--amber-gold);"></i>اعتبارسنجی مداوم داده‌ها</h4>
+              <p>پایش مداوم قیمت، Target سود و حد ضرر پویا</p>
             </div>
             <div class="about-badge-item badge-spectrum-4">
-              <h4><i class="bi bi-headset" style="color: #EC4899;"></i> پشتیبانی اختصاصی 24/7</h4>
+              <h4><i class="bi bi-headset" style="color: #EC4899;"></i>پشتیبانی اختصاصی 24/7</h4>
               <p>رسیدگی فوری به پیام‌ها از طریق support@ibo-ts.com</p>
             </div>
           </div>
@@ -488,9 +472,9 @@
     <section id="faq" class="section-faq">
       <div class="container">
         <div class="section-head">
-          <span class="section-tag"><i class="bi bi-question-circle-fill"></i> راهنمای جامع کاربران</span>
-          <h2 class="section-title">پرسش‌های متداول و پاسخ‌های تخصصی</h2>
-          <p class="section-subtitle">پاسخ شفاف به مهم‌ترین سوالات پیرامون سازوکار پلتفرم و نحوه اتصال صرافی‌ها</p>
+          <span class="section-tag"><i class="bi bi-question-circle-fill"></i>راهنمای جامع کاربران</span>
+          <h2 class="section-title">Frequently Asked Questions و پاسخ‌های تخصصی</h2>
+          <p class="section-subtitle">پاسخ شفاف به مهم‌ترین سوالات پیرامون سازوکار پلتفرم و نحوه Connect Exchange‌ها</p>
         </div>
         <div class="faq-accordion-wrapper">
           <div class="faq-item active">
@@ -499,11 +483,9 @@
               <i class="bi bi-chevron-down faq-icon-arrow"></i>
             </button>
             <div class="faq-answer-panel">
-              <p>
-                IBO-TS یک موتور محاسباتی پیشرفته است که حرکات نقدینگی بازار را لحظه‌به‌لحظه اسکن می‌کند. پس از شناسایی
+              <p>IBO-TS یک موتور محاسباتی پیشرفته است که حرکات نقدینگی بازار را لحظه‌به‌لحظه اسکن می‌کند. پس از شناسایی
                 موقعیت با احتمال برد بالا، سیگنال صادر شده و در صورت تمایل کاربر به فعال‌سازی اتوتریدر، از طریق اتصال
-                امن API Key، سفارش در صرافی انتخابی شما اجرا می‌گردد.
-              </p>
+                امن API Key، سفارش در صرافی انتخابی شما اجرا می‌گردد.</p>
             </div>
           </div>
           <div class="faq-item">
@@ -512,10 +494,8 @@
               <i class="bi bi-chevron-down faq-icon-arrow"></i>
             </button>
             <div class="faq-answer-panel">
-              <p>
-                خیر! دارایی‌های شما به طور کامل در حساب صرافی شخصی خودتان باقی می‌ماند. شما صرفاً مجوزهای معامله را در
-                کلید API فعال می‌کنید و تیک مجوز برداشت وجه خاموش است. دسترسی به وجوه شما برای هیچ شخص ثالثی مقدور نیست.
-              </p>
+              <p>خیر! دارایی‌های شما به طور کامل در حساب صرافی شخصی خودتان باقی می‌ماند. شما صرفاً مجوزهای معامله را در
+                کلید API فعال می‌کنید و تیک مجوز برداشت وجه خاموش است. دسترسی به وجوه شما برای هیچ شخص ثالثی مقدور نیست.</p>
             </div>
           </div>
           <div class="faq-item">
@@ -524,11 +504,9 @@
               <i class="bi bi-chevron-down faq-icon-arrow"></i>
             </button>
             <div class="faq-answer-panel">
-              <p>
-                در صرافی‌های بین‌المللی نظیر بایننس، بای‌بیت، بیت‌یونیکس و اوکی‌اکس، معاملات بر مبنای قراردادهای فیوچرز
+              <p>در صرافی‌های بین‌المللی نظیر بایننس، بای‌بیت، بیت‌یونیکس و اوکی‌اکس، معاملات بر مبنای قراردادهای فیوچرز
                 USDT با اهرم کنترل‌شده و حد ضرر سخت‌گیرانه اجرا می‌شوند. در صرافی‌های ایرانی نظیر نوبیتکس، والکس، تبدیل
-                و آبان‌تتر، معاملات روی بازار اسپات اجرا شده و موجودی به صورت تتر معادل مدیریت می‌شود.
-              </p>
+                و آبان‌تتر، معاملات روی بازار اسپات اجرا شده و موجودی به صورت تتر معادل مدیریت می‌شود.</p>
             </div>
           </div>
           <div class="faq-item myket-hide">
@@ -537,10 +515,8 @@
               <i class="bi bi-chevron-down faq-icon-arrow"></i>
             </button>
             <div class="faq-answer-panel">
-              <p>
-                پرداخت از طریق رمزارز تتر USDT روی شبکه‌های TRC20 و BEP20 و TON با راستی‌آزمایی آنی بلاکچین و فعال‌سازی
-                فوری ثانیه‌شمار اشتراک انجام می‌شود.
-              </p>
+              <p>پرداخت از طریق رمزارز تتر USDT روی شبکه‌های TRC20 و BEP20 و TON با راستی‌آزمایی آنی بلاکچین و فعال‌سازی
+                فوری ثانیه‌شمار اشتراک انجام می‌شود.</p>
             </div>
           </div>
           <div class="faq-item">
@@ -549,22 +525,18 @@
               <i class="bi bi-chevron-down faq-icon-arrow"></i>
             </button>
             <div class="faq-answer-panel">
-              <p>
-                خیر، موتور تریدینگ IBO-TS روی کلاسترهای ابری 24/7 اختصاصی با آپ‌تایم 99.9% فعال است و مستقل از روشن یا
-                خاموش بودن دیوایس یا اینترنت کاربر، کلیه حد سودها و حد ضررها را مستقیماً در صرافی مدیریت می‌کند.
-              </p>
+              <p>خیر، موتور تریدینگ IBO-TS روی کلاسترهای ابری 24/7 اختصاصی با آپ‌تایم 99.9% فعال است و مستقل از روشن یا
+                خاموش بودن دیوایس یا اینترنت کاربر، کلیه حد سودها و حد ضررها را مستقیماً در صرافی مدیریت می‌کند.</p>
             </div>
           </div>
           <div class="faq-item">
             <button class="faq-question-btn">
-              <span>آیا می‌توانم فقط سیگنال‌ها را دریافت کنم و ربات معامله‌گر را خاموش نگه دارم؟</span>
+              <span>آیا می‌توانم فقط سیگنال ها را دریافت کنم و ربات معامله‌گر را خاموش نگه دارم؟</span>
               <i class="bi bi-chevron-down faq-icon-arrow"></i>
             </button>
             <div class="faq-answer-panel">
-              <p>
-                بله، شما می‌توانید بدون فعال‌سازی افزونه ربات، پلن اشتراک مورد نظر خود را با هزینه پایه تهیه کنید و
-                سیگنال‌ها را در داشبورد یا نوتیفیکیشن موبایل دریافت و به صورت دستی ترید نمایید.
-              </p>
+              <p>بله، شما می‌توانید بدون فعال‌سازی افزونه ربات، پلن اشتراک مورد نظر خود را با هزینه پایه تهیه کنید و
+                سیگنال ها را در داشبورد یا نوتیفیکیشن موبایل دریافت و به صورت دستی ترید نمایید.</p>
             </div>
           </div>
         </div>
@@ -575,15 +547,14 @@
     <!-- ==================== AUTH MODAL (OFFICIAL GOOGLE SSO & OTP) ==================== -->
     <div id="authModal" class="modal-overlay">
       <div class="modal-container-box">
-        <button type="button" class="modal-close-btn auth-modal-close" id="authModalClose" onclick="closeAuthModal()" aria-label="بستن پنجره ورود">&times;</button>
+        <button type="button" class="modal-close-btn auth-modal-close" id="authModalClose" onclick="closeAuthModal()" aria-label="بستن پنجره ورود">×</button>
         <!-- View 1: Login -->
         <div id="loginView">
           <div class="modal-head-center">
-            <h3 class="modal-head-title">ورود به سامانه IBO-TS</h3>
-            <p class="modal-head-desc">جهت دسترسی به داشبورد و سیگنال‌های انحصاری</p>
+            <h3 class="modal-head-title">وارد IBO-TS شوید</h3>
+            <p class="modal-head-desc">جهت دسترسی به داشبورد و سیگنال های انحصاری</p>
           </div>
-          <!-- Telegram Login: same google-signin-btn class => same exact size; the official widget (iframe) sits invisibly on top to capture clicks -->
-          <div id="tgLoginSection" style="display: block; margin-bottom: 0.75rem;">
+          <!-- Telegram Login: same google-signin-btn class =>همان اندازه دقیق؛ ویجت رسمی (iframe) به صورت نامرئی در بالای صفحه قرار می گیرد تا کلیک ها را ثبت کند --><div id="tgLoginSection" style="display: block; margin-bottom: 0.75rem;">
             <div id="tgLoginWrap" style="position: relative;">
               <button id="tgLoginBtnView" class="telegram-signin-btn" onclick="startTelegramLoginFlow(this)"
                 type="button" aria-label="ورود با حساب تلگرام">
@@ -627,11 +598,9 @@
               <input type="password" id="loginPassword" class="form-input" placeholder="••••••••" required>
             </div>
             <button type="submit" class="btn btn-primary" style="width: 100%; margin-bottom: 1rem;">
-              <i class="bi bi-box-arrow-in-left"></i> ورود به حساب
-            </button>
+              <i class="bi bi-box-arrow-in-left"></i>ورود به حساب</button>
           </form>
-          <p style="text-align: center; font-size: 0.85rem; color: var(--text-muted);">
-            حساب کاربری ندارید؟ <a href="#register" onclick="event.preventDefault();switchAuthView('register')"
+          <p style="text-align: center; font-size: 0.85rem; color: var(--text-muted);">حساب کاربری ندارید؟<a href="#register" onclick="event.preventDefault();switchAuthView('register')"
               style="color: var(--brand-indigo); font-weight: 800;">ثبت‌نام جدید</a>
           </p>
         </div>
@@ -683,11 +652,9 @@
               <input type="password" id="regPassword" class="form-input" placeholder="••••••••" minlength="6" required>
             </div>
             <button type="submit" class="btn btn-emerald" style="width: 100%; margin-bottom: 1rem;">
-              <i class="bi bi-envelope-check"></i> دریافت کد تایید ایمیل
-            </button>
+              <i class="bi bi-envelope-check"></i>دریافت کد تایید ایمیل</button>
           </form>
-          <p style="text-align: center; font-size: 0.85rem; color: var(--text-muted);">
-            از قبل حساب دارید؟ <a href="#register" onclick="event.preventDefault();switchAuthView('login')"
+          <p style="text-align: center; font-size: 0.85rem; color: var(--text-muted);">از قبل حساب دارید؟<a href="#register" onclick="event.preventDefault();switchAuthView('login')"
               style="color: var(--brand-indigo); font-weight: 800;">ورود به حساب</a>
           </p>
         </div>
@@ -695,8 +662,7 @@
         <div id="otpView" style="display: none;">
           <div class="modal-head-center">
             <h3 class="modal-head-title">تایید کد احراز هویت</h3>
-            <p class="modal-head-desc">کد 6 رقمی ارسال‌شده به <span id="otpTargetEmail" class="mono font-bold"></span>
-              را وارد نمایید:</p>
+            <p class="modal-head-desc">کد 6 رقمی ارسال‌شده به<span id="otpTargetEmail" class="mono font-bold"></span>را وارد نمایید:</p>
           </div>
 
           <div id="otpDevHint" style="display: none;"></div>
@@ -712,11 +678,9 @@
               <input type="text" maxlength="1" class="otp-digit" required>
             </div>
             <button type="submit" class="btn btn-primary" style="width: 100%; margin-bottom: 1rem;">
-              <i class="bi bi-check2-circle"></i> تایید و فعال‌سازی حساب
-            </button>
+              <i class="bi bi-check2-circle"></i>تایید و فعال‌سازی حساب</button>
           </form>
-          <p style="text-align: center; font-size: 0.82rem; color: var(--text-muted);">
-            کدی دریافت نکردید؟ <a href="#" onclick="event.preventDefault();handleResendOtp()"
+          <p style="text-align: center; font-size: 0.82rem; color: var(--text-muted);">کدی دریافت نکردید؟<a href="#" onclick="event.preventDefault();handleResendOtp()"
               style="color: var(--brand-indigo); font-weight: 800;">ارسال مجدد کد</a>
           </p>
         </div>

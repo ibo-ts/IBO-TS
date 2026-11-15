@@ -50,6 +50,21 @@
     [data-theme="dark"] .st-expired { background: rgba(255, 255, 255, 0.08) !important; color: #94A3B8 !important; }
     .st-failed, .st-canceled { background:var(--loss-bg); color:var(--loss-rose); }
   </style>
+
+  <!-- Multi-Domain LTR Global Font Alignment -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <style>
+    html[dir="rtl"], html[dir="rtl"] body, html[lang="fa"], html[lang="fa"] body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
+      direction: ltr !important;
+      text-align: left;
+    }
+    html[dir="rtl"] .mono, html[lang="fa"] .mono, html[dir="rtl"] code {
+      font-family: 'JetBrains Mono', monospace !important;
+    }
+  </style>
 </head>
 <body>
 <main id="appMain">
@@ -61,13 +76,9 @@
       <span>نرخ‌ها و تعرفه‌های رسمی — همگام‌سازی مستقیم با قرارداد هوشمند سرور</span>
       <span class="pulse-dot"></span>
     </div>
-    <h1 class="hero-heading" style="text-align:center;">اشتراک خود را <span class="hero-gradient-text">چند دقیقه‌ای</span> فعال کنید</h1>
-    <p class="hero-description usdt-only" style="max-width:720px; margin:0 auto;">
-      پلن موردنظر را انتخاب کنید؛ امکان پرداخت مستقیم شتابی از طریق درگاه امن مایکت و همچنین پرداخت با تتر (USDT) روی شبکه‌های TRC20/BEP20/TON با راستی‌آزمایی آنی بلاک‌چین فراهم است. تاریخچه سفارش‌هایتان همیشه در همین صفحه است.
-    </p>
-    <p class="hero-description myket-only" style="max-width:720px; margin:0 auto;">
-      پلن را انتخاب کنید و پرداخت را به‌صورت امن از درگاه درون‌برنامه‌ای مایکت انجام دهید؛ اشتراک بلافاصله فعال می‌شود.
-    </p>
+    <h1 class="hero-heading" style="text-align:center;">اشتراک خود را<span class="hero-gradient-text">چند دقیقه‌ای</span>فعال کنید</h1>
+    <p class="hero-description usdt-only" style="max-width:720px; margin:0 auto;">پلن موردنظر را انتخاب کنید؛ امکان پرداخت مستقیم شتابی از طریق درگاه امن مایکت و همچنین پرداخت با تتر (USDT) روی شبکه‌های TRC20/BEP20/TON با راستی‌آزمایی آنی بلاک‌چین فراهم است. تاریخچه سفارش‌هایتان همیشه در همین صفحه است.</p>
+    <p class="hero-description myket-only" style="max-width:720px; margin:0 auto;">پلن را انتخاب کنید و پرداخت را به‌صورت امن از درگاه درون‌برنامه‌ای مایکت انجام دهید؛ اشتراک بلافاصله فعال می‌شود.</p>
   </div>
 </section>
 
@@ -82,9 +93,7 @@
   <h2 class="section-title" style="text-align:center;">سفارش‌های من</h2>
   <p class="section-subtitle" style="text-align:center;">تاریخچه واقعی پرداخت‌ها از سرور: موفق، در انتظار بررسی، ناموفق یا منقضی.</p>
   <div style="background:var(--canvas-card); border:1.5px solid var(--border-light); border-radius:18px; padding:1.2rem;">
-    <div id="ordersGate" style="display:none; text-align:center; color:var(--text-muted); font-size:.9rem;">
-      برای نمایش سفارش‌ها ابتدا <a href="/#login" style="color:var(--brand-indigo);">وارد شوید</a>.
-    </div>
+    <div id="ordersGate" style="display:none; text-align:center; color:var(--text-muted); font-size:.9rem;">برای نمایش سفارش‌ها ابتدا<a href="/#login" style="color:var(--brand-indigo);">وارد شوید</a>.</div>
     <div style="overflow-x:auto;">
       <table id="ordersTable" style="width:100%; border-collapse:collapse; font-size:.85rem;">
         <thead><tr style="color:var(--text-muted); border-bottom:1.5px solid var(--border-light);">

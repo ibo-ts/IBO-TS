@@ -81,6 +81,21 @@
       box-shadow: var(--shadow-sm);
     }
   </style>
+
+  <!-- Multi-Domain LTR Global Font Alignment -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <style>
+    html[dir="rtl"], html[dir="rtl"] body, html[lang="fa"], html[lang="fa"] body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
+      direction: ltr !important;
+      text-align: left;
+    }
+    html[dir="rtl"] .mono, html[lang="fa"] .mono, html[dir="rtl"] code {
+      font-family: 'JetBrains Mono', monospace !important;
+    }
+  </style>
 </head>
 <body>
   <!-- Universal Header injected by template.js -->
@@ -91,13 +106,12 @@
       <div class="dash-header-bar">
         <div class="dash-greeting">
           <h1>میز کار و داشبورد معاملاتی</h1>
-          <p>خوش آمدید | حساب: <span id="dashUserEmailText" class="mono font-bold" style="color:var(--brand-indigo);">در حال بررسی...</span></p>
+          <p>خوش آمدید | حساب:<span id="dashUserEmailText" class="mono font-bold" style="color:var(--brand-indigo);">در حال تجزیه و تحلیل ...</span></p>
         </div>
         <div style="display:flex; gap:0.75rem; flex-wrap:wrap; align-items:center;">
-          <a href="/settings" class="btn btn-primary btn-sm"><i class="bi bi-gear-fill"></i> تنظیمات ربات و صرافی‌ها</a>
+          <a href="/settings" class="btn btn-primary btn-sm"><i class="bi bi-gear-fill"></i>تنظیمات ربات و صرافی‌ها</a>
           <button id="dashEmergencyStopBtn" class="btn btn-danger btn-sm" onclick="triggerPanicKillSwitch()" style="display:none;">
-            <i class="bi bi-shield-slash-fill"></i> توقف اضطراری
-          </button>
+            <i class="bi bi-shield-slash-fill"></i>توقف اضطراری</button>
         </div>
       </div>
 
@@ -108,8 +122,8 @@
             <span style="font-size:0.82rem; color:var(--text-muted); font-weight:700;">وضعیت اشتراک</span>
             <i class="bi bi-gem" style="color:var(--brand-indigo); font-size:1.2rem;"></i>
           </div>
-          <div id="dashSubPlanName" style="font-size:1.2rem; font-weight:900; color:var(--text-heading);">در حال بررسی...</div>
-          <div id="dashSubExpiryCountdown" style="font-size:0.78rem; color:#10B981; margin-top:0.3rem; font-weight:700;">—</div>
+          <div id="dashSubPlanName" style="font-size:1.2rem; font-weight:900; color:var(--text-heading);">در حال تجزیه و تحلیل ...</div>
+          <div id="dashSubExpiryCountdown" style="font-size:0.78rem; color:#10B981; margin-top:0.3rem; font-weight:700;">-</div>
         </div>
 
         <div class="kpi-card">
@@ -117,16 +131,16 @@
             <span style="font-size:0.82rem; color:var(--text-muted); font-weight:700;">موجودی صرافی</span>
             <i class="bi bi-wallet2" style="color:var(--brand-indigo); font-size:1.2rem;"></i>
           </div>
-          <div id="dashTotalBalance" style="font-size:1.45rem; font-weight:900; font-family:'JetBrains Mono',monospace; color:var(--text-heading);">— USDT</div>
+          <div id="dashTotalBalance" style="font-size:1.45rem; font-weight:900; font-family:'JetBrains Mono',monospace; color:var(--text-heading);">- USDT</div>
           <div id="dashBalanceSubtext" style="font-size:0.75rem; color:var(--text-muted); margin-top:0.25rem;">ارزش‌گذاری آزاد حساب</div>
         </div>
 
         <div class="kpi-card">
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.4rem;">
-            <span style="font-size:0.82rem; color:var(--text-muted); font-weight:700;">سیگنال‌های زنده باز</span>
+            <span style="font-size:0.82rem; color:var(--text-muted); font-weight:700;">سیگنال های زنده باز</span>
             <i class="bi bi-broadcast" style="color:#10B981; font-size:1.2rem;"></i>
           </div>
-          <div id="dashActiveSignalsCount" style="font-size:1.45rem; font-weight:900; font-family:'JetBrains Mono',monospace; color:#10B981;">6,517</div>
+          <div id="dashActiveSignalsCount" style="font-size:1.45rem; font-weight:900; font-family:'JetBrains Mono',monospace; color:#10B981;">6،517</div>
           <div style="font-size:0.75rem; color:var(--text-muted); margin-top:0.25rem;">موقعیت فعال الگوریتم</div>
         </div>
 
@@ -148,11 +162,11 @@
               <i class="bi bi-graph-up-arrow"></i>
             </div>
             <div>
-              <h3 style="font-size:1.05rem; font-weight:900; margin:0; color:var(--text-heading);">روند بازدهی تجمعی و رشد سرمایه (Equity Curve)</h3>
+              <h3 style="font-size:1.05rem; font-weight:900; margin:0; color:var(--text-heading);">روند بازدهی تجمعی و رشد سرمایه (منحنی اکوئیتی)</h3>
               <span style="font-size:0.75rem; color:var(--text-muted);">تحلیل سودآوری الگوریتمی پیوسته</span>
             </div>
           </div>
-          <a href="/performance" class="btn btn-outline btn-sm"><i class="bi bi-trophy-fill"></i> مشاهده کارنامه و 8 نمودار تحلیلی</a>
+          <a href="/performance" class="btn btn-outline btn-sm"><i class="bi bi-trophy-fill"></i>مشاهده کارنامه و 8 نمودار تحلیلی</a>
         </div>
         <div style="position:relative; width:100%; height:260px;">
           <canvas id="dashEquityChartCanvas"></canvas>
@@ -168,12 +182,12 @@
             </div>
             <div>
               <h4 style="margin:0 0 0.25rem; font-weight:900; color:var(--text-heading);">دسترسی به اجرای زنده معاملات خودکار</h4>
-              <p style="margin:0; font-size:0.85rem; color:var(--text-muted);">جهت اتصال کلید API صرافی و اجرای سیگنال‌ها روی حساب شخصی، اشتراک فعال مورد نیاز است.</p>
+              <p style="margin:0; font-size:0.85rem; color:var(--text-muted);">جهت اتصال کلید API صرافی و اجرای سیگنال ها روی حساب شخصی، اشتراک فعال مورد نیاز است.</p>
             </div>
           </div>
           <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
-            <a href="/pricing" class="btn btn-emerald btn-sm"><i class="bi bi-gem"></i> خرید اشتراک</a>
-            <button id="dashLockLoginBtn" class="btn btn-outline btn-sm" onclick="if(window.openAuthModal){openAuthModal('login');}else{location.href='/#login';}"><i class="bi bi-box-arrow-in-left"></i> ورود به حساب</button>
+            <a href="/pricing" class="btn btn-emerald btn-sm"><i class="bi bi-gem"></i>اکنون مشترک شوید</a>
+            <button id="dashLockLoginBtn" class="btn btn-outline btn-sm" onclick="if(window.openAuthModal){openAuthModal('login');}else{location.href='/#login';}"><i class="bi bi-box-arrow-in-left"></i>ورود به حساب</button>
           </div>
         </div>
       </div>
@@ -192,17 +206,14 @@
                   <i class="bi bi-broadcast"></i>
                 </div>
                 <div>
-                  <h3 style="font-size:1.05rem; font-weight:900; margin:0; color:var(--text-heading);">سیگنال‌های معاملاتی زنده</h3>
+                  <h3 style="font-size:1.05rem; font-weight:900; margin:0; color:var(--text-heading);">سیگنال های معاملاتی زنده</h3>
                   <span style="font-size:0.75rem; color:var(--text-muted);">استریم لحظه‌ای پوزیشن‌ها</span>
                 </div>
               </div>
-              <p style="font-size:0.85rem; color:var(--text-muted); line-height:1.7; margin-bottom:1.5rem;">
-                مشاهده استریم زنده موقعیت‌های معاملاتی باز، نماد، جهت خرید یا فروش، قیمت ورود، حد سود و حد ضرر در صفحه اختصاصی سیگنال‌ها.
-              </p>
+              <p style="font-size:0.85rem; color:var(--text-muted); line-height:1.7; margin-bottom:1.5rem;">مشاهده استریم زنده موقعیت‌های معاملاتی باز، نماد، جهت BUY یا SELL، قیمت ورود، حد سود و حد ضرر در صفحه اختصاصی سیگنال ها.</p>
             </div>
             <a href="/signals" class="btn btn-emerald" style="width:100%; justify-content:center; font-weight:800;">
-              <i class="bi bi-arrow-left-circle-fill"></i> ورود به صفحه سیگنال‌ها
-            </a>
+              <i class="bi bi-arrow-left-circle-fill"></i>ورود به صفحه سیگنال ها</a>
           </div>
 
           <!-- Card: Performance -->
@@ -213,17 +224,14 @@
                   <i class="bi bi-trophy-fill"></i>
                 </div>
                 <div>
-                  <h3 style="font-size:1.05rem; font-weight:900; margin:0; color:var(--text-heading);">کارنامه و عملکرد شفاف</h3>
+                  <h3 style="font-size:1.05rem; font-weight:900; margin:0; color:var(--text-heading);">Performance شفاف</h3>
                   <span style="font-size:0.75rem; color:var(--text-muted);">تحلیل سود و زیان گذشته</span>
                 </div>
               </div>
-              <p style="font-size:0.85rem; color:var(--text-muted); line-height:1.7; margin-bottom:1.5rem;">
-                بررسی نمودارهای بازدهی، کارنامه معاملات بسته شده، نرخ برد واقعی و گزارش کامل استراتژی در صفحه اختصاصی کارنامه.
-              </p>
+              <p style="font-size:0.85rem; color:var(--text-muted); line-height:1.7; margin-bottom:1.5rem;">بررسی نمودارهای بازدهی، کارنامه معاملات بسته شده، نرخ برد واقعی و گزارش کامل استراتژی در صفحه اختصاصی کارنامه.</p>
             </div>
             <a href="/performance" class="btn btn-outline" style="width:100%; justify-content:center; font-weight:800;">
-              <i class="bi bi-arrow-left-circle-fill"></i> ورود به صفحه کارنامه
-            </a>
+              <i class="bi bi-arrow-left-circle-fill"></i>ورود به صفحه کارنامه</a>
           </div>
 
           <!-- Card: Settings -->
@@ -238,13 +246,10 @@
                   <span style="font-size:0.75rem; color:var(--text-muted);">مدیریت کلیدها و اعلان‌ها</span>
                 </div>
               </div>
-              <p style="font-size:0.85rem; color:var(--text-muted); line-height:1.7; margin-bottom:1.5rem;">
-                اتصال کلیدهای امنیتی صرافی، روشن یا خاموش کردن دریافت سیگنال در تلگرام، نوتیفیکیشن‌ها و اسلایدر حجم سرمایه در صفحه اختصاصی تنظیمات.
-              </p>
+              <p style="font-size:0.85rem; color:var(--text-muted); line-height:1.7; margin-bottom:1.5rem;">اتصال کلیدهای امنیتی صرافی، روشن یا خاموش کردن دریافت سیگنال در تلگرام، نوتیفیکیشن‌ها و اسلایدر حجم سرمایه در صفحه اختصاصی تنظیمات.</p>
             </div>
             <a href="/settings" class="btn btn-primary" style="width:100%; justify-content:center; font-weight:800;">
-              <i class="bi bi-arrow-left-circle-fill"></i> ورود به صفحه تنظیمات
-            </a>
+              <i class="bi bi-arrow-left-circle-fill"></i>ورود به صفحه تنظیمات</a>
           </div>
 
           <!-- Card: Profile -->
@@ -259,13 +264,10 @@
                   <span style="font-size:0.75rem; color:var(--text-muted);">هویت و امنیت حساب</span>
                 </div>
               </div>
-              <p style="font-size:0.85rem; color:var(--text-muted); line-height:1.7; margin-bottom:1.5rem;">
-                مشاهده و ویرایش نام، تغییر رمز عبور، آواتار و مشخصات احراز هویت در صفحه اختصاصی پروفایل کاربری.
-              </p>
+              <p style="font-size:0.85rem; color:var(--text-muted); line-height:1.7; margin-bottom:1.5rem;">مشاهده و ویرایش نام، تغییر رمز عبور، آواتار و مشخصات احراز هویت در صفحه اختصاصی پروفایل کاربری.</p>
             </div>
             <a href="/profile" class="btn btn-outline" style="width:100%; justify-content:center; font-weight:800;">
-              <i class="bi bi-arrow-left-circle-fill"></i> ورود به صفحه پروفایل
-            </a>
+              <i class="bi bi-arrow-left-circle-fill"></i>ورود به صفحه پروفایل</a>
           </div>
         </div>
 
