@@ -163,29 +163,30 @@ window.__IBO_APP_LINKS = {
         const pop = p.is_popular ? ' popular' : '';
         const fb = p.is_popular ? '<span class="plan-badge">محبوب‌ترین</span>' : '';
         const disc = p.discount_label ? '<span class="state-chip st-pending" style="margin-inline-end:.4rem;">' + p.discount_label + '</span>' : '';
-        const toman = window.__iboUsdtRate ? Math.round(p.base_price_usdt * window.__iboUsdtRate) : p.base_price_toman;
+        const usdtFinal = (Number(p.base_price_usdt) || 0) + (Number(p.bot_addon_price_usdt) || 5);
+        const toman = window.__iboUsdtRate ? Math.round(usdtFinal * window.__iboUsdtRate) : (p.base_price_toman + (p.bot_addon_price_toman || 0));
         return '<div class="plan-card' + pop + '">' + fb +
           '<h3 style="font-weight:900; font-size:1.05rem; margin-bottom:.35rem;">' + p.title_fa + '</h3>' +
-          '<div class="plan-price usdt-only">' + disc + money(p.base_price_usdt, 'usdt') + '<br><small>' + money(toman, 'toman') + '</small></div>' +
-          '<div class="myket-only" style="font-weight:900; color:var(--brand-indigo); margin:.45rem 0;"><span class="mk-price" data-sku="ibo_plan_' + p.code + '">' + money(p.base_price_toman, 'toman') + '</span></div>' +
+          '<div class="plan-price usdt-only">' + disc + money(usdtFinal, 'usdt') + '<br><small>' + money(toman, 'toman') + '</small></div>' +
+          '<div class="myket-only" style="font-weight:900; color:var(--brand-indigo); margin:.45rem 0;"><span class="mk-price" data-sku="ibo_plan_' + p.code + '_bot'">' + money(p.base_price_toman, 'toman') + '</span></div>' +
           '<ul class="plan-features">' +
             '<li>دسترسی کامل به سیگنال‌های زنده</li>' +
             '<li>مدت ' + p.duration_days + ' روز اعتبار</li>' +
-            (p.bot_addon_price_usdt > 0 ? '<li class="usdt-only">افزونه ربات معامله‌گر: ' + money(p.bot_addon_price_usdt, 'usdt') + '</li>' : '') +
-            '<li class="myket-only">امکان فعال‌سازی افزونه ربات معامله‌گر مایکت</li>' +
+            '<li class="usdt-only" style="color:var(--brand-indigo);font-weight:700;">شامل اتصال مستقیم ربات اتوتریدر (+$5)</li>' +
+            '<li class="myket-only" style="color:var(--brand-indigo);font-weight:700;">شامل مستقیم ربات معامله‌گر خودکار مایکت</li>' +
           '</ul>' +
-          '<button class="btn btn-emerald" style="width:100%; justify-content:center; cursor:pointer;" onclick="openBuyPopup && openBuyPopup(\'' + p.code + '\', false)">انتخاب و پرداخت</button>' +
+          '<button class="btn btn-emerald" style="width:100%; justify-content:center; cursor:pointer;" onclick="openBuyPopup && openBuyPopup(\'' + p.code + '\', true)">انتخاب و پرداخت</button>' +
         '</div>';
       }).join('');
       if (window.iboRequestMyketPrices) window.iboRequestMyketPrices();
     } catch (e) {
       console.warn('API plans unavailable, rendering fallback plans:', e);
       const fallbackPlans = [
-        { code: '1w', title_fa: 'اشتراک هفتگی پایه (افتتاحیه)', is_popular: false, duration_days: 7, base_price_usdt: 10, base_price_toman: 2686250, bot_addon_price_usdt: 15 },
-        { code: '1m', title_fa: 'اشتراک 1 ماهه طلایی VIP (افتتاحیه)', is_popular: true, duration_days: 30, base_price_usdt: 30, base_price_toman: 8058750, discount_label: 'افتتاحیه — محبوب‌ترین', bot_addon_price_usdt: 15 },
-        { code: '3m', title_fa: 'اشتراک 3 ماهه کوانتوم (افتتاحیه)', is_popular: false, duration_days: 90, base_price_usdt: 75, base_price_toman: 20146875, discount_label: 'افتتاحیه — 15% تخفیف', bot_addon_price_usdt: 15 },
-        { code: '6m', title_fa: 'اشتراک 6 ماهه الماس دایموند (افتتاحیه)', is_popular: false, duration_days: 180, base_price_usdt: 120, base_price_toman: 32235000, discount_label: 'افتتاحیه — 25% تخفیف', bot_addon_price_usdt: 15 },
-        { code: '1y', title_fa: 'اشتراک سالانه صندوق‌های سرمایه‌گذاری و ولث (افتتاحیه)', is_popular: false, duration_days: 365, base_price_usdt: 200, base_price_toman: 53725000, discount_label: 'افتتاحیه — 40% تخفیف طلایی', bot_addon_price_usdt: 15 }
+        { code: '1w', title_fa: 'اشتراک هفتگی پایه (افتتاحیه)', is_popular: false, duration_days: 7, base_price_usdt: 15, base_price_toman: 2686250, bot_addon_price_usdt: 15 },
+        { code: '1m', title_fa: 'اشتراک 1 ماهه طلایی VIP (افتتاحیه)', is_popular: true, duration_days: 30, base_price_usdt: 35, base_price_toman: 8058750, discount_label: 'افتتاحیه — محبوب‌ترین', bot_addon_price_usdt: 15 },
+        { code: '3m', title_fa: 'اشتراک 3 ماهه کوانتوم (افتتاحیه)', is_popular: false, duration_days: 90, base_price_usdt: 80, base_price_toman: 20146875, discount_label: 'افتتاحیه — 15% تخفیف', bot_addon_price_usdt: 15 },
+        { code: '6m', title_fa: 'اشتراک 6 ماهه الماس دایموند (افتتاحیه)', is_popular: false, duration_days: 180, base_price_usdt: 125, base_price_toman: 32235000, discount_label: 'افتتاحیه — 25% تخفیف', bot_addon_price_usdt: 15 },
+        { code: '1y', title_fa: 'اشتراک سالانه صندوق‌های سرمایه‌گذاری و ولث (افتتاحیه)', is_popular: false, duration_days: 365, base_price_usdt: 205, base_price_toman: 53725000, discount_label: 'افتتاحیه — 40% تخفیف طلایی', bot_addon_price_usdt: 15 }
       ];
       grid.innerHTML = fallbackPlans.map(p => {
         const pop = p.is_popular ? ' popular' : '';
@@ -195,14 +196,14 @@ window.__IBO_APP_LINKS = {
         return '<div class="plan-card' + pop + '" data-plan="' + p.code + '">' + fb +
           '<h3 style="font-weight:900; font-size:1.05rem; margin-bottom:.35rem;">' + p.title_fa + '</h3>' +
           '<div class="plan-price usdt-only">' + disc + money(p.base_price_usdt, 'usdt') + '<br><small>' + toman + '</small></div>' +
-          '<div class="myket-only" style="font-weight:900; color:var(--brand-indigo); margin:.45rem 0;"><span class="mk-price" data-sku="ibo_plan_' + p.code + '">' + toman + '</span></div>' +
+          '<div class="myket-only" style="font-weight:900; color:var(--brand-indigo); margin:.45rem 0;"><span class="mk-price" data-sku="ibo_plan_' + p.code + '_bot'">' + toman + '</span></div>' +
           '<ul class="plan-features">' +
             '<li>دسترسی کامل به سیگنال‌های زنده و هشدارها</li>' +
             '<li>مدت ' + p.duration_days + ' روز اعتبار کامل سرویس</li>' +
-            '<li class="usdt-only">افزونه ربات تریدر اختصاصی: ' + money(p.bot_addon_price_usdt, 'usdt') + '</li>' +
-            '<li class="myket-only">امکان فعال‌سازی افزونه ربات معامله‌گر مایکت</li>' +
+            '<li class="usdt-only" style="color:var(--brand-indigo);font-weight:700;">شامل اتصال مستقیم ربات اتوتریدر خودکار</li>' +
+            '<li class="myket-only" style="color:var(--brand-indigo);font-weight:700;">شامل مستقیم ربات معامله‌گر خودکار مایکت</li>' +
           '</ul>' +
-          '<button class="btn btn-emerald" style="width:100%; justify-content:center; cursor:pointer;" onclick="openBuyPopup && openBuyPopup(\'' + p.code + '\', false)">انتخاب و پرداخت</button>' +
+          '<button class="btn btn-emerald" style="width:100%; justify-content:center; cursor:pointer;" onclick="openBuyPopup && openBuyPopup(\'' + p.code + '\', true)">انتخاب و پرداخت</button>' +
         '</div>';
       }).join('');
     }

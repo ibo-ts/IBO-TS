@@ -71,7 +71,7 @@ const state = {
 
 
 
-  botAddonActive: false,
+  botAddonActive: true,
 
 
 
@@ -4184,7 +4184,7 @@ function renderPricingCards() {
 
 
 
-    const totalUsdt = plan.baseUsdt + (state.botAddonActive ? plan.addonUsdt : 0);
+    const totalUsdt = plan.baseUsdt + (plan.addonUsdt || 5);
 
 
 
@@ -4280,7 +4280,7 @@ function renderPricingCards() {
 
 
 
-          ${state.botAddonActive ? `<div style="font-size: 0.74rem; color: var(--brand-indigo); font-weight: 800; margin-top: 4px;"><i class="bi bi-robot"></i> شامل افزونه اتوتریدر +$${escapeHtml(plan.addonUsdt)}</div>` : ''}
+          <div style="font-size: 0.74rem; color: var(--brand-indigo); font-weight: 800; margin-top: 4px;"><i class="bi bi-robot"></i> شامل مستقیم ربات اتوتریدر (+$${escapeHtml(plan.addonUsdt || 5)})</div>
 
 
 
@@ -4312,19 +4312,7 @@ function renderPricingCards() {
 
 
 
-          ${state.botAddonActive 
-
-
-
-            ? `<li style="color: var(--brand-indigo); font-weight: 800;"><i class="bi bi-robot" style="color: var(--brand-indigo);"></i> اتصال مستقیم ربات اتوتریدر با API</li>`
-
-
-
-            : `<li style="color: var(--text-muted);"><i class="bi bi-dash-circle"></i> بدون اتصال ربات معامله‌گر</li>`
-
-
-
-          }
+          <li style="color: var(--brand-indigo); font-weight: 800;"><i class="bi bi-robot" style="color: var(--brand-indigo);"></i> اتصال مستقیم ربات اتوتریدر با API (شامل شده)</li>
 
 
 
