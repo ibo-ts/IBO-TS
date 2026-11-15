@@ -261,20 +261,37 @@ async def get_llms_full_txt():
     return JSONResponse(status_code=404, content={"error": "llms-full.txt not found"})
 
 
+@app.get("/download/IBO-TS_IR.apk", include_in_schema=False)
+@app.get("/downloads/IBO-TS_IR.apk", include_in_schema=False)
 @app.get("/download/ibo-ts-trader.apk", include_in_schema=False)
 @app.get("/downloads/ibo-ts-trader.apk", include_in_schema=False)
-async def download_apk():
+async def download_apk_ir():
     candidates = [
+        STATIC_DIR / "downloads" / "IBO-TS_IR.apk",
         STATIC_DIR / "downloads" / "ibo-ts-trader.apk",
+        BASE_DIR.parent / "android" / "IBO-TS_IR.apk",
         BASE_DIR.parent / "android" / "ibo-ts-trader.apk",
     ]
     for c in candidates:
         if c.exists():
             return FileResponse(str(c), media_type="application/vnd.android.package-archive",
-                                filename="ibo-ts-trader.apk")
-    # No local build in this image — serve the published release artifact
-    # (CI uploads it to the landing Pages site), so the landing CTA never 404s.
-    return RedirectResponse("https://landing.ibo-ts.com/downloads/ibo-ts-latest.apk",
+                                filename="IBO-TS_IR.apk")
+    return RedirectResponse("https://github.com/irancoincfb-star/IBO-TS/releases/latest/download/IBO-TS_IR.apk",
+                            status_code=302)
+
+
+@app.get("/download/IBO-TS_COM.apk", include_in_schema=False)
+@app.get("/downloads/IBO-TS_COM.apk", include_in_schema=False)
+async def download_apk_com():
+    candidates = [
+        STATIC_DIR / "downloads" / "IBO-TS_COM.apk",
+        BASE_DIR.parent / "android" / "IBO-TS_COM.apk",
+    ]
+    for c in candidates:
+        if c.exists():
+            return FileResponse(str(c), media_type="application/vnd.android.package-archive",
+                                filename="IBO-TS_COM.apk")
+    return RedirectResponse("https://github.com/irancoincfb-star/IBO-TS/releases/latest/download/IBO-TS_COM.apk",
                             status_code=302)
 
 
