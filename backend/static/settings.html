@@ -783,22 +783,8 @@
           var daysLeft = (sub.countdown && sub.countdown.days !== undefined) ? sub.countdown.days : '—';
           $('subDays').textContent = daysLeft + ' روز';
 
-          if (sub.has_bot_addon) {
-            $('subBot').innerHTML = '<span style="color:#047857;font-weight:800;">فعال</span>';
-            if (banner) banner.style.display = 'none';
-          } else {
-            $('subBot').innerHTML = '<span style="color:#D97706;font-weight:800;">غیرفعال [نیازمند افزونه ربات]</span>';
-            if (banner) {
-              banner.className = 'settings-addon-alert alert-bot-needed';
-              banner.style.display = 'flex';
-              bannerIcon.className = 'bi bi-robot';
-              bannerIcon.style.color = '#F59E0B';
-              bannerTitle.textContent = 'اشتراک سیگنال شما فعال است — نیاز به فعال‌سازی افزونه ربات';
-              bannerDesc.innerHTML = 'شما اشتراک سیگنال‌ها را دارید و می‌توانید سیگنال‌ها را از تمامی بسترها دریافت فرمایید [چون هزینه اشتراک پرداخت شده است]. اما برای اتصال API Key و Secret Key صرافی و اجرای ترید خودکار توسط ربات، باید افزونه ربات را به مبلغ <b>15 تتر</b> فعال نمایید.';
-              bannerBtn.href = '/pricing';
-              bannerBtn.innerHTML = '<i class="bi bi-robot"></i> خرید و فعال‌سازی افزونه ربات [15 تتر]';
-            }
-          }
+          $('subBot').innerHTML = '<span style="color:#047857;font-weight:800;">فعال (شامل شده در پلن)</span>';
+          if (banner) banner.style.display = 'none';
         } else {
           $('subStatus').textContent = 'غیرفعال';
           $('subPlan').textContent = '—';
@@ -875,16 +861,7 @@
         );
         return;
       }
-      if (!state.sub.has_bot_addon) {
-        showAddonModal(
-          'نیازمند فعال‌سازی افزونه ربات',
-          'شما اشتراک سیگنال‌ها را دارید و می‌توانید سیگنال‌ها را از تمامی بسترها دریافت فرمایید [چون هزینه اشتراک پرداخت شده است]. اما برای اتصال API Key و Secret Key صرافی و اجرای ترید خودکار توسط ربات، باید افزونه ربات را به مبلغ <b>15 تتر</b> فعال نمایید.',
-          '/pricing',
-          'خرید و فعال‌سازی افزونه ربات [15 تتر]',
-          'bi-robot'
-        );
-        return;
-      }
+
 
       var id = $('exchangeSelect').value;
 
@@ -949,16 +926,7 @@
         );
         return;
       }
-      if (!state.sub.has_bot_addon) {
-        showAddonModal(
-          'نیازمند فعال‌سازی افزونه ربات',
-          'شما اشتراک سیگنال‌ها را دارید و می‌توانید سیگنال‌ها را از تمامی بسترها دریافت فرمایید [چون هزینه اشتراک پرداخت شده است]. اما برای اتصال API Key و Secret Key صرافی و اجرای ترید خودکار توسط ربات، باید افزونه ربات را به مبلغ <b>15 تتر</b> فعال نمایید.',
-          '/pricing',
-          'خرید و فعال‌سازی افزونه ربات [15 تتر]',
-          'bi-robot'
-        );
-        return;
-      }
+
 
       var id = $('exchangeSelect').value;
 
