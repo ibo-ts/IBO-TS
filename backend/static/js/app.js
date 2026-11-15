@@ -5220,7 +5220,7 @@ function renderKPIValues(m) {
 
 
 
-  const valPnL = `${cumVal >= 0 ? '+' : ''}${cumVal}%`;
+  const valPnL = `${cumVal >= 0 ? '+' : ''}${cumVal.toLocaleString('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}%`;
 
 
 

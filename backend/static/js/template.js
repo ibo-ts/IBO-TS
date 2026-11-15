@@ -395,22 +395,22 @@
     };
 
     // 5 prominent, unified navigation anchors: کارنامه, داشبورد, خانه, اشتراک, اپلیکیشن
-    const slotPerf = { href: '/performance', icon: 'bi-trophy-fill', label: 'کارنامه', aria: 'کارنامه و عملکرد', key: 'perf' };
-    const slotDash = { href: '/dashboard', icon: 'bi-speedometer2', label: 'داشبورد', aria: 'داشبورد معاملاتی', key: 'dash' };
-    const slotHome = { href: '/', icon: 'bi-house-door-fill', label: 'خانه', aria: 'صفحه اصلی خانه', key: 'home' };
+    const slotPerf = { href: '/performance', icon: 'bi-trophy-fill', label: t('کارنامه', 'Performance'), aria: t('کارنامه و عملکرد', 'Performance Record'), key: 'perf' };
+    const slotDash = { href: '/dashboard', icon: 'bi-speedometer2', label: t('داشبورد', 'Dashboard'), aria: t('داشبورد معاملاتی', 'Trading Dashboard'), key: 'dash' };
+    const slotHome = { href: '/', icon: 'bi-house-door-fill', label: t('خانه', 'Home'), aria: t('صفحه اصلی خانه', 'Home Page'), key: 'home' };
 
     if (apk) {
       dock.appendChild(item(slotPerf));
       dock.appendChild(item(slotDash));
       dock.appendChild(item(slotHome));
-      dock.appendChild(item({ href: '/pricing', icon: 'bi-gem', label: 'اشتراک', aria: 'تعرفه و اشتراک', key: 'pricing' }));
+      dock.appendChild(item({ href: '/pricing', icon: 'bi-gem', label: t('اشتراک', 'Pricing'), aria: t('تعرفه و اشتراک', 'Subscription Plans'), key: 'pricing' }));
       const token = getToken();
       if (token) {
         const logoutLink = document.createElement('a');
         logoutLink.href = '#';
         logoutLink.className = 'tpl-dock-item';
-        logoutLink.setAttribute('aria-label', 'خروج از حساب');
-        logoutLink.innerHTML = '<i class="bi bi-box-arrow-right tpl-dock-icon tpl-icon-logout" aria-hidden="true"></i><b>خروج</b>';
+        logoutLink.setAttribute('aria-label', t('خروج از حساب', 'Sign Out'));
+        logoutLink.innerHTML = '<i class="bi bi-box-arrow-right tpl-dock-icon tpl-icon-logout" aria-hidden="true"></i><b>' + t('خروج', 'Sign Out') + '</b>';
         logoutLink.onclick = function (ev) { ev.preventDefault(); if (window.handleLogout) handleLogout(); };
         dock.appendChild(logoutLink);
       } else {
@@ -425,8 +425,8 @@
       dock.appendChild(item(slotPerf));
       dock.appendChild(item(slotDash));
       dock.appendChild(item(slotHome));
-      dock.appendChild(item({ href: '/pricing', icon: 'bi-gem', label: 'اشتراک', aria: 'تعرفه و اشتراک', key: 'pricing' }));
-      dock.appendChild(item({ href: '/download', icon: 'bi-phone', label: 'اپلیکیشن', aria: 'دانلود اپلیکیشن', key: 'app' }));
+      dock.appendChild(item({ href: '/pricing', icon: 'bi-gem', label: t('اشتراک', 'Pricing'), aria: t('تعرفه و اشتراک', 'Subscription Plans'), key: 'pricing' }));
+      dock.appendChild(item({ href: '/download', icon: 'bi-phone', label: t('اپلیکیشن', 'App'), aria: t('دانلود اپلیکیشن', 'Download App'), key: 'app' }));
     }
 
     wrap.appendChild(dock);

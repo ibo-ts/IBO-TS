@@ -75,6 +75,10 @@ class SecurityHeadersMiddleware(BaseHTTPMiddleware):
         
         connect_src = [
             "'self'",
+            "https://ibo-ts.ir",
+            "https://www.ibo-ts.ir",
+            "https://landing.ibo-ts.ir",
+            "https://api.ibo-ts.ir",
             "https://ibo-ts.com",
             "https://www.ibo-ts.com",
             "https://landing.ibo-ts.com",

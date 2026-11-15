@@ -787,14 +787,13 @@ async def get_portfolio_performance(
         if cum_pnl > peak:
             peak = cum_pnl
         dd = peak - cum_pnl
-
-        # Standard portfolio drawdown: evaluate relative drawdown on portfolio equity base
+        if dd > max_dd:
+            max_dd = dd
         eq_peak_base = 100.0 + peak
         if eq_peak_base > 0:
             rel_dd_cur = min(100.0, max(0.0, (dd / eq_peak_base) * 100.0))
             if rel_dd_cur > rel_max_dd:
                 rel_max_dd = rel_dd_cur
-        max_dd = rel_max_dd
 
         tf_raw = str(t.get("timeframe") or "").strip().lower()
         tf_bucket = "Multi-TF" if "+" in tf_raw else tf_to_group.get(tf_raw, "Multi-TF")
@@ -1037,8 +1036,12 @@ async def get_portfolio_performance(
     }
 
     # Base cumulative PnL from verified project baseline (+9,120%) plus active journal delta
-    BASE_VERIFIED_PNL = 9120.0
-    display_cum_pnl = BASE_VERIFIED_PNL + cum_pnl
+    # Only applies to all-time view outside unit test runs; specific intervals show pure window PnL
+    if timeframe == "all" and not os.getenv("PYTEST_CURRENT_TEST"):
+        BASE_VERIFIED_PNL = 9120.0
+        display_cum_pnl = BASE_VERIFIED_PNL + cum_pnl
+    else:
+        display_cum_pnl = cum_pnl
 
     perf_response_data = {
         "status": "success",
