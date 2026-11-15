@@ -169,9 +169,6 @@
       <p>Secure exchange connection, test and store keys, view USDT balance and control bot start — all on a dedicated page.</p>
 
     </section>
-
-
-
     <div id="authGate" class="auth-gate">
 
       <i class="bi bi-person-lock"></i>
@@ -183,9 +180,6 @@
       <a class="btn btn-primary" href="/?auth=login" style="padding:0.75rem 1.6rem; font-weight:800; font-size:0.95rem; display:inline-flex; align-items:center; gap:0.5rem;"><i class="bi bi-box-arrow-in-right"></i>Login to user account</a>
 
     </div>
-
-
-
     <div id="settingsContent" class="settings-grid" style="display:none">
 
       <div>
@@ -208,9 +202,6 @@
           <h2><i class="bi bi-key-fill" style="color:var(--brand-indigo)"></i>Connecting the robot to the exchange</h2>
 
           <p class="sub">API keys with license<b>Trade</b>And make withdrawals without permission. The system first tests the connection, then saves and displays the account balance in USDT.</p>
-
-
-
           <div class="settings-row">
 
             <div>
@@ -290,9 +281,6 @@
             </div>
 
           </div>
-
-
-
           <div class="settings-row">
 
             <div>
@@ -314,9 +302,6 @@
             </div>
 
           </div>
-
-
-
           <div style="margin-bottom:.85rem">
             <label class="settings-label" for="passphraseInput">Passphrase<span style="font-weight:500;color:var(--text-muted)">(اختیاری — فقط برای exchangesی دارای Passphrase)</span></label>
             <div style="position:relative; display:flex; align-items:center;">
@@ -326,9 +311,6 @@
               </button>
             </div>
           </div>
-
-
-
           <div class="indicator-row">
 
             <span class="indicator" id="testIndicator"><span class="dot"></span><span id="testIndicatorText">Test light: off</span></span>
@@ -336,9 +318,6 @@
             <span class="indicator" id="saveIndicator"><span class="dot"></span><span id="saveIndicatorText">Storage light: off</span></span>
 
           </div>
-
-
-
           <div class="settings-actions">
 
             <button type="button" class="btn btn-outline" id="testBtn" onclick="testConnectionOnly()"><i class="bi bi-check-circle"></i>Connection test</button>
@@ -348,9 +327,6 @@
           </div>
 
           <p class="bot-state-note" id="exchangeStatusText">Status: Ready. First enter the keys.</p>
-
-
-
           <div class="balance-card" id="balanceCard">
 
             <div class="balance-label" id="balanceLabel">Account balance in USDT<span id="balanceMarketBadge">—</span></div>
@@ -364,9 +340,6 @@
           </div>
 
         </section>
-
-
-
         <section class="settings-card" style="margin-top:1.15rem">
 
           <span class="section-tag tag-quant"><i class="bi bi-cpu-fill"></i>Liquidity conversion core and algorithmic execution</span>
@@ -384,9 +357,6 @@
         </section>
 
       </div>
-
-
-
       <div>
 
         <section class="settings-card">
@@ -534,10 +504,6 @@
             </div>
           </div>
         </section>
-
-
-
-
         <section class="settings-card" style="margin-top:1.15rem">
 
           <h2><i class="bi bi-shield-lock-fill" style="color:#10B981"></i>Security and exit</h2>
@@ -547,9 +513,6 @@
           <button type="button" class="btn btn-outline btn-sm" style="color:#EF4444;border-color:#EF4444" onclick="if(window.handleLogout)window.handleLogout()"><i class="bi bi-box-arrow-right"></i>Sign Out</button>
 
         </section>
-
-
-
         <section class="settings-card" style="margin-top:1.15rem">
 
           <h2><i class="bi bi-lightbulb-fill" style="color:#F59E0B"></i>Quick guide</h2>
@@ -573,9 +536,6 @@
     </div>
 
   </main>
-
-
-
   <!-- Modal Popup for Bot Addon / Subscription Requirement -->
   <div id="botAddonModal" class="addon-modal-backdrop" onclick="if(event.target===this)closeAddonModal()">
     <div class="addon-modal-box" role="dialog" aria-modal="true">
@@ -607,9 +567,6 @@
     var token = localStorage.getItem('ibots_token');
 
     var state = { exchange: 'binance', botEnabled: false, savedCreds: [], sub: null, balance: null };
-
-
-
     function $(id) { return document.getElementById(id); }
 
     function isIranian(id) { return IRANIAN.indexOf((id || '').toLowerCase()) !== -1; }
@@ -634,9 +591,6 @@
     window.addEventListener('keydown', function (e) {
       if (e.key === 'Escape') closeAddonModal();
     });
-
-
-
     function toast(msg, kind) {
 
       var t = $('settingsToast');
@@ -650,9 +604,6 @@
       t._t = setTimeout(function () { t.className = 'settings-toast'; }, 5200);
 
     }
-
-
-
     async function api(path, opts) {
 
       opts = opts || {};
@@ -680,9 +631,6 @@
       return data;
 
     }
-
-
-
     function setIndicator(el, textEl, kind, text) {
 
       var box = $(el);
@@ -692,16 +640,9 @@
       $(textEl).textContent = text;
 
     }
-
-
-
     function marketLabel(id) { return isIranian(id) ? 'اسپات (Spot)' : 'فیوچرز (Futures)'; }
 
     function marketValue(id) { return isIranian(id) ? 'spot' : 'futures'; }
-
-
-
-    
     function toggleInputVisibility(inputId, btn) {
       const inp = $(inputId);
       if (!inp) return;
@@ -756,9 +697,6 @@
         $('balanceMeta').textContent = 'کلیدی برای این صرافی متصل نشده است.';
       }
     }
-
-
-
     function renderBalance(payload) {
 
       if (!payload) return;
@@ -774,9 +712,6 @@
       $('balanceMeta').textContent = 'ارزش‌گذاری ' + count + ' دارایی در ' + (payload.market_type === 'futures' ? 'حساب فیوچرز' : 'حساب اسپات') + ' — به‌روزرسانی: ' + new Date().toLocaleTimeString('en-GB');
 
     }
-
-
-
     async function refreshBalance() {
 
       try {
@@ -804,9 +739,6 @@
       }
 
     }
-
-
-
     async function loadUser() {
 
       try {
@@ -820,9 +752,6 @@
         $('userName').textContent = u.full_name || u.first_name || '—';
 
       } catch (e) { toast('دریافت پروفایل ناموفق بود: ' + e.message, 'err'); }
-
-
-
       try {
         var s = await api('/api/v1/subscriptions/current');
         var sub = s.subscription || null;
@@ -874,9 +803,6 @@
       } catch (e) { $('subStatus').textContent = 'نامشخص'; }
 
     }
-
-
-
     async function loadSettings() {
 
       try {
@@ -912,9 +838,6 @@
       } catch (e) { /* non-fatal */ }
 
     }
-
-
-
     async function loadCreds() {
       try {
         var data = await api('/api/v1/vault/credentials');
@@ -926,9 +849,6 @@
         updateMarketHint();
       } catch (e) { /* non-fatal */ }
     }
-
-
-
         async function testConnectionOnly() {
       if (!state.sub || state.sub.payment_status !== 'active') {
         showAddonModal(
@@ -1003,9 +923,6 @@
       } finally { $('testBtn').disabled = false; }
 
     }
-
-
-
         async function testAndSave() {
       if (!state.sub || state.sub.payment_status !== 'active') {
         showAddonModal(
@@ -1110,9 +1027,6 @@
       } finally { btn.disabled = false; }
 
     }
-
-
-
         async function toggleBot(start) {
       if (start) {
         if (!state.sub || state.sub.payment_status !== 'active') {
@@ -1257,13 +1171,7 @@
       }
 
     }
-
-
-
     $('exchangeSelect').addEventListener('change', updateMarketHint);
-
-
-
     (async function init() {
 
       if (!token) {
@@ -1421,12 +1329,7 @@
     }
     window.saveNotificationSettings = saveNotificationSettings;
     window.togglePushNotifications = togglePushNotifications;
-
-
     })();
-
-
-
     window.testConnectionOnly = testConnectionOnly;
 
     window.testAndSave = testAndSave;

@@ -74,8 +74,6 @@
   </div>
   <div id="plansError" style="display:none; text-align:center; color:var(--tx-muted,#64748B); margin:1rem 0;"></div>
 </section>
-
-
 <section class="container myket-hide" style="max-width:960px; padding-top:1.5rem; padding-bottom:3rem;">
   <h2 class="section-title" style="text-align:center;">My orders</h2>
   <p class="section-subtitle" style="text-align:center;">Actual history of payments from the server: successful, pending review, failed or expired.</p>
@@ -232,9 +230,6 @@ window.__IBO_APP_LINKS = {
       document.getElementById('ordersEmpty').style.display = 'block';
     }
   }
-
-
-
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', function () {
       loadPlans(); loadOrders();

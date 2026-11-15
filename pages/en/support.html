@@ -71,9 +71,6 @@
 <body>
 
 <main id="appMain">
-
-
-
 <section class="hero-section" style="padding-top:5.5rem; padding-bottom:1rem;">
 
   <div class="container" style="text-align:center;">
@@ -97,9 +94,6 @@
   </div>
 
 </section>
-
-
-
 <section class="container" style="padding-top:1rem;">
 
   <div style="display:grid; gap:1rem; grid-template-columns:repeat(auto-fit,minmax(260px,320px)); justify-content:center;">
@@ -139,9 +133,6 @@
     </div>
 
   </div>
-
-
-
   <div style="max-width:760px; margin:2rem auto 0; background:var(--canvas-subtle); border:1.5px solid var(--border-light); border-radius:16px; padding:1.25rem 1.4rem;">
 
     <h4 style="font-weight:900; margin-bottom:.5rem;"><i class="bi bi-question-circle"></i>Read these before sending a message</h4>
@@ -157,9 +148,6 @@
     </ul>
 
   </div>
-
-
-
   <div style="text-align:center; margin:2rem 0 3rem;">
 
     <a href="/faq" class="btn btn-primary"><i class="bi bi-patch-question"></i>Frequently asked questions</a>
@@ -169,11 +157,6 @@
   </div>
 
 </section>
-
-
-
-
-
 <section class="container" style="padding-top:1.5rem; padding-bottom:3rem;">
 
   <div style="max-width:760px; margin:0 auto; background:var(--canvas-subtle); border:1.5px solid var(--border-light); border-radius:20px; padding:2rem; box-shadow:0 12px 36px rgba(0,0,0,0.06);">
@@ -189,9 +172,6 @@
       <p style="color:var(--text-body); font-size:0.9rem; margin:0; line-height:1.7;">Dear user, the sent messages are checked directly by senior technical and financial experts and the answer is sent as soon as possible.</p>
 
     </div>
-
-
-
     <form id="ticketForm" style="display:flex; flex-direction:column; gap:1.2rem;">
 
       <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:1rem;">
@@ -213,9 +193,6 @@
         </div>
 
       </div>
-
-
-
       <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:1rem;">
 
         <div>
@@ -257,9 +234,6 @@
         </div>
 
       </div>
-
-
-
       <div>
 
         <label for="ticketSubject" style="display:block; font-size:0.85rem; font-weight:700; margin-bottom:0.4rem;">Message title</label>
@@ -267,9 +241,6 @@
         <input type="text" id="ticketSubject" class="form-control" placeholder="خلاصه موضوع تیکت..." style="width:100%; padding:0.75rem 1rem; border-radius:12px; border:1px solid var(--border-light); background:var(--bg-card); color:var(--text-main);" required>
 
       </div>
-
-
-
       <div>
 
         <label for="ticketMessage" style="display:block; font-size:0.85rem; font-weight:700; margin-bottom:0.4rem;">Full description of the message/ticket</label>
@@ -277,13 +248,7 @@
         <textarea id="ticketMessage" rows="5" class="form-control" placeholder="توضیحات کامل درخواست یا مسئله خود را بنویسید..." style="width:100%; padding:0.75rem 1rem; border-radius:12px; border:1px solid var(--border-light); background:var(--bg-card); color:var(--text-main); line-height:1.7;" required></textarea>
 
       </div>
-
-
-
       <div id="ticketAlert" style="display:none; padding:0.85rem 1rem; border-radius:12px; font-size:0.88rem; font-weight:700;"></div>
-
-
-
       <div style="text-align:center; margin-top:0.5rem;">
 
         <button type="submit" id="ticketSubmitBtn" class="btn btn-primary" style="padding:0.8rem 2.2rem; font-size:1rem; border-radius:12px; display:inline-flex; align-items:center; gap:0.5rem; justify-content:center;">
@@ -297,9 +262,6 @@
   </div>
 
 </section>
-
-
-
 <script>
 
 document.addEventListener('DOMContentLoaded', function() {
@@ -311,9 +273,6 @@ document.addEventListener('DOMContentLoaded', function() {
   const submitBtn = document.getElementById('ticketSubmitBtn');
 
   if (!form) return;
-
-
-
   form.addEventListener('submit', async function(e) {
 
     e.preventDefault();
@@ -323,9 +282,6 @@ document.addEventListener('DOMContentLoaded', function() {
     submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> در حال ارسال...';
 
     alertBox.style.display = 'none';
-
-
-
     const payload = {
 
       name: document.getElementById('ticketName').value.trim(),
@@ -341,9 +297,6 @@ document.addEventListener('DOMContentLoaded', function() {
       message: document.getElementById('ticketMessage').value.trim()
 
     };
-
-
-
     try {
 
       const res = await fetch('/api/v1/support/send', {
@@ -362,9 +315,6 @@ document.addEventListener('DOMContentLoaded', function() {
           return {'&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;'}[char];
         });
       }
-
-      
-
       alertBox.style.display = 'block';
 
       if (res.ok) {
@@ -418,9 +368,6 @@ document.addEventListener('DOMContentLoaded', function() {
 });
 
 </script>
-
-
-
 </main>
 
 <script src="/static/js/template.js?v=20261109_rev6"></script>
