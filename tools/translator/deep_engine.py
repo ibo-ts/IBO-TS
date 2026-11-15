@@ -142,9 +142,17 @@ class DeepHybridTranslator:
         if target_lang == "en":
             html_content = re.sub(r'dir=["\']rtl["\']', 'dir="ltr"', html_content, flags=re.IGNORECASE)
             html_content = re.sub(r'lang=["\']fa["\']', 'lang="en"', html_content, flags=re.IGNORECASE)
+            # Inject LTR stylesheet link if not already present
+            if 'ltr_multidomain.css' not in html_content:
+                html_content = html_content.replace(
+                    '</head>',
+                    '  <link rel="stylesheet" href="/static/css/ltr_multidomain.css?v=20261115_v1">\n</head>',
+                    1
+                )
         else:
             html_content = re.sub(r'dir=["\']ltr["\']', 'dir="rtl"', html_content, flags=re.IGNORECASE)
             html_content = re.sub(r'lang=["\']en["\']', 'lang="fa"', html_content, flags=re.IGNORECASE)
+            html_content = re.sub(r'<link[^>]+ltr_multidomain\.css[^>]*>\s*', '', html_content, flags=re.IGNORECASE)
 
         parts = re.split(r'(<[^>]+>)', html_content)
         in_script = False

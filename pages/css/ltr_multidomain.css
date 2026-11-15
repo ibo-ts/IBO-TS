@@ -1,0 +1,152 @@
+/* ==========================================================================
+   IBO-TS Multi-Domain LTR & English UI Architecture (ibo-ts.com)
+   Overrides RTL alignments, icons, docks, modals, menus, and typography
+   when html[dir="ltr"] or html[lang="en"] is active.
+   ========================================================================== */
+
+html[dir="ltr"],
+html[lang="en"] {
+  direction: ltr !important;
+  text-align: left !important;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif !important;
+}
+
+/* English Typography & Headings */
+html[dir="ltr"] body,
+html[lang="en"] body {
+  direction: ltr !important;
+  text-align: left !important;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif !important;
+}
+
+html[dir="ltr"] h1, html[dir="ltr"] h2, html[dir="ltr"] h3, 
+html[dir="ltr"] h4, html[dir="ltr"] h5, html[dir="ltr"] h6,
+html[lang="en"] h1, html[lang="en"] h2, html[lang="en"] h3,
+html[lang="en"] h4, html[lang="en"] h5, html[lang="en"] h6 {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif !important;
+  letter-spacing: -0.015em;
+  text-align: left;
+}
+
+/* Navigation & Header Alignment */
+html[dir="ltr"] .header-nav,
+html[lang="en"] .header-nav {
+  direction: ltr !important;
+}
+
+html[dir="ltr"] .nav-links,
+html[lang="en"] .nav-links {
+  margin-left: 1.5rem;
+  margin-right: 0;
+  direction: ltr !important;
+}
+
+html[dir="ltr"] .header-actions,
+html[lang="en"] .header-actions {
+  margin-left: auto;
+  margin-right: 0;
+  direction: ltr !important;
+}
+
+/* Mobile & Desktop Drawer / Menu Bars */
+html[dir="ltr"] .mobile-drawer,
+html[lang="en"] .mobile-drawer {
+  left: 0 !important;
+  right: auto !important;
+  transform: translateX(-100%);
+  direction: ltr !important;
+  text-align: left !important;
+}
+
+html[dir="ltr"] .mobile-drawer.active,
+html[lang="en"] .mobile-drawer.active {
+  transform: translateX(0) !important;
+}
+
+/* Icon & Label Spacing within Menus and Buttons */
+html[dir="ltr"] .btn i,
+html[dir="ltr"] .nav-item i,
+html[dir="ltr"] .dock-item i,
+html[lang="en"] .btn i,
+html[lang="en"] .nav-item i,
+html[lang="en"] .dock-item i {
+  margin-left: 0 !important;
+  margin-right: 0.45rem !important;
+}
+
+/* Reversing chevron arrows for LTR */
+html[dir="ltr"] .bi-chevron-left,
+html[lang="en"] .bi-chevron-left {
+  transform: rotate(180deg);
+}
+
+/* Bottom Dock / Action Bar for Mobile & App */
+html[dir="ltr"] .bottom-dock,
+html[lang="en"] .bottom-dock {
+  direction: ltr !important;
+}
+
+html[dir="ltr"] .dock-container,
+html[lang="en"] .dock-container {
+  direction: ltr !important;
+}
+
+/* Modal Dialogs & Alerts */
+html[dir="ltr"] .modal-container-box,
+html[dir="ltr"] .dash-hub-card,
+html[lang="en"] .modal-container-box,
+html[lang="en"] .dash-hub-card {
+  direction: ltr !important;
+  text-align: left !important;
+}
+
+html[dir="ltr"] .modal-header,
+html[lang="en"] .modal-header {
+  direction: ltr !important;
+  flex-direction: row !important;
+}
+
+html[dir="ltr"] .modal-close,
+html[lang="en"] .modal-close {
+  margin-left: auto !important;
+  margin-right: 0 !important;
+}
+
+/* Form Inputs, Labels & Icons */
+html[dir="ltr"] .form-group,
+html[lang="en"] .form-group {
+  text-align: left !important;
+  direction: ltr !important;
+}
+
+html[dir="ltr"] .form-control,
+html[lang="en"] .form-control {
+  text-align: left !important;
+  direction: ltr !important;
+}
+
+/* Tables & Grid Columns */
+html[dir="ltr"] table,
+html[lang="en"] table {
+  direction: ltr !important;
+  text-align: left !important;
+}
+
+html[dir="ltr"] th, html[dir="ltr"] td,
+html[lang="en"] th, html[lang="en"] td {
+  text-align: left !important;
+}
+
+/* Footer Section Alignment */
+html[dir="ltr"] .footer-container,
+html[dir="ltr"] .footer-col,
+html[lang="en"] .footer-container,
+html[lang="en"] .footer-col {
+  direction: ltr !important;
+  text-align: left !important;
+}
+
+html[dir="ltr"] .footer-links,
+html[lang="en"] .footer-links {
+  padding-left: 0 !important;
+}
