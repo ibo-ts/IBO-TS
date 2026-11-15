@@ -1,6 +1,6 @@
 /* IBO-TS premium purchase popup (shared: index + /pricing).
    Flow: 1) method tiles (کافه‌بازار / مایکت / ارز دیجیتال) with official logos
-         2) bot-add-on pills (بله + قیمت افزوده / خیر فقط سیگنال) — price recalcs live
+         2) robot autotrader included standard in all plans
          3) crypto: 3 wallets with official network logos (TRON/BNB/TON) + USDT,
             live Toman conversion, copy, TxID → POST /subscriptions/crypto-verify.
    Live USDT→Toman: /api/v1/market/usdt-rate (wallex orderbook), 60s refresh. */
