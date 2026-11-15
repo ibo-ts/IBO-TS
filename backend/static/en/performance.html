@@ -1092,7 +1092,7 @@ function renderAllCharts(perfData) {
 
   if (badgeEq) {
     const cum = metrics.cumulative_pnl_pct != null ? Number(metrics.cumulative_pnl_pct) : 0.0;
-    badgeEq.textContent = (cum >= 0 ? '+' : '') + cum.toFixed(1) + '%';
+    badgeEq.textContent = (cum >= 0 ? '+' : '') + cum.toLocaleString('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + '%';
     badgeEq.style.color = cum >= 0 ? 'var(--profit-emerald)' : 'var(--risk-red, #EF4444)';
   }
   if (badgeTr) {
