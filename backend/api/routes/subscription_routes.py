@@ -95,8 +95,8 @@ def bot_addon_dependency_builder():
                     "error": "BOT_ADDON_REQUIRED",
                     "has_subscription": True,
                     "has_bot_addon": False,
-                    "addon_price_usdt": 15,
-                    "message": "شما اشتراک سیگنال‌ها را دارید و می‌توانید سیگنال‌ها را از تمامی بسترها دریافت فرمایید (هزینه اشتراک پرداخت شده است). اما جهت اتصال API Key و Secret Key صرافی و اجرای ترید خودکار توسط ربات، نیاز به فعال‌سازی افزونه ربات به مبلغ 15 تتر دارید."
+                    "addon_price_usdt": 5,
+                    "message": "جهت اتصال API Key و Secret Key صرافی و اجرای ترید خودکار توسط ربات، فعال‌سازی افزونه ربات الزامی است."
                 }
             )
         return active_sub
@@ -114,14 +114,14 @@ OFFICIAL_DEPOSIT_WALLETS = {
 
 class CryptoPaymentRequest(BaseModel):
     plan_code: str
-    has_bot_addon: bool = False
+    has_bot_addon: bool = True
     network: str = "USDT_TRC20"
     tx_hash: str
 
 
 class StorePaymentCallbackRequest(BaseModel):
     plan_code: str
-    has_bot_addon: bool = False
+    has_bot_addon: bool = True
     store_name: str
     purchase_token: str
     order_id: Optional[str] = None
@@ -482,7 +482,7 @@ async def verify_crypto_payment(
     if not plan:
         raise HTTPException(status_code=404, detail="پلن اشتراک پیدا نشد.")
 
-    total_usdt = plan.base_price_usdt + (plan.bot_addon_price_usdt if req.has_bot_addon else 0)
+    total_usdt = plan.base_price_usdt + (plan.bot_addon_price_usdt or 5)
     wallet = OFFICIAL_DEPOSIT_WALLETS.get(req.network, "")
 
     # FIXED: Verify on blockchain — protected by commit lock to prevent double-spend race
@@ -500,10 +500,10 @@ async def verify_crypto_payment(
         new_sub = Subscription(
             user_id=current_user.id,
             plan_code=plan.code,
-            plan_title=f"{plan.title_fa}{' + ربات خودکار' if req.has_bot_addon else ''}",
-            has_bot_addon=req.has_bot_addon,
+            plan_title=f"{plan.title_fa} + ربات اتوتریدر خودکار",
+            has_bot_addon=True,
             price_usdt=str(total_usdt),
-            price_toman=plan.base_price_toman + (plan.bot_addon_price_toman if req.has_bot_addon else 0),
+            price_toman=plan.base_price_toman + (plan.bot_addon_price_toman or 0),
             payment_method="crypto_usdt",
             tx_hash=clean_hash,
             payment_status="active",
@@ -555,7 +555,7 @@ class StorePurchaseIntentRequest(BaseModel):
     plan_code: str
     store: str
     amount_toman: Optional[float] = None
-    has_bot_addon: bool = False
+    has_bot_addon: bool = True
     sku_id: Optional[str] = None
     callback_url: Optional[str] = None
 
@@ -564,7 +564,7 @@ class StoreVerifyTokenRequest(BaseModel):
     plan_code: str
     store: str
     purchase_token: str
-    has_bot_addon: bool = False
+    has_bot_addon: bool = True
     sku_id: Optional[str] = None
 
 
@@ -582,7 +582,7 @@ async def store_purchase_intent(
     if store_key == "myket":
         myket_key = os.getenv("MYKET_API_KEY", "").strip()
         package_name = os.getenv("MYKET_PACKAGE_NAME", "com.ibots.trading").strip()
-        sku = (req.sku_id or f"ibo_plan_{req.plan_code.lower()}" + ("_bot" if req.has_bot_addon else "")).strip()
+        sku = (req.sku_id or f"ibo_plan_{req.plan_code.lower()}_bot").strip()
 
         if myket_key:
             try:
@@ -784,7 +784,7 @@ async def _process_store_purchase(
             user_id=current_user.id,
             plan_code=plan.code,
             plan_title=f"{plan.title_fa} ({store_key.title()})",
-            has_bot_addon=addon,
+            has_bot_addon=True,
             price_usdt=str(plan.base_price_usdt),
             price_toman=plan.base_price_toman,
             payment_method=store_key,
