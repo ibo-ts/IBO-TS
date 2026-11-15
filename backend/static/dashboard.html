@@ -104,9 +104,14 @@
     <div class="container">
       <!-- Dashboard Top Header Bar -->
       <div class="dash-header-bar">
-        <div class="dash-greeting">
-          <h1>میز کار و داشبورد معاملاتی</h1>
-          <p>خوش آمدید | حساب:<span id="dashUserEmailText" class="mono font-bold" style="color:var(--brand-indigo);">در حال تجزیه و تحلیل ...</span></p>
+        <div class="dash-greeting" style="display:flex; align-items:center; gap:0.85rem;">
+          <button type="button" class="btn btn-outline btn-sm tpl-btn-back" onclick="if(window.history.length>1){window.history.back();}else{window.location.href='/';}" title="بازگشت به صفحه قبل" aria-label="بازگشت" style="padding:0.45rem 0.85rem; border-radius:12px; font-weight:700;">
+            <i class="bi bi-arrow-right"></i> بازگشت
+          </button>
+          <div>
+            <h1>میز کار و داشبورد معاملاتی</h1>
+            <p>خوش آمدید | حساب:<span id="dashUserEmailText" class="mono font-bold" style="color:var(--brand-indigo);">در حال تجزیه و تحلیل ...</span></p>
+          </div>
         </div>
         <div style="display:flex; gap:0.75rem; flex-wrap:wrap; align-items:center;">
           <a href="/settings" class="btn btn-primary btn-sm"><i class="bi bi-gear-fill"></i>تنظیمات ربات و صرافی‌ها</a>
