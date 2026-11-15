@@ -13,11 +13,11 @@
   body.ready{opacity:1}
 </style>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
-  <title>تعرفه اشتراک IBO-TS — پرداخت USDT و ثبت سفارش</title>
+  <title>IBO-TS subscription tariff — USDT payment and order registration</title>
   <meta name="description" content="تعرفه اشتراک IBO-TS با پرداخت USDT (TRC20/BEP20/TON)، ثبت سفارش، تاریخچه پرداخت و پلن‌های متنوع.">
   <meta name="keywords" content="خرید اشتراک IBO-TS, تعرفه سیگنال, پرداخت USDT, ترید از کافه بازار, خرید ربات معامله گر">
   <link rel="canonical" href="https://ibo-ts.com/pricing">
-  <link rel="alternate" hreflang="fa" href="https://ibo-ts.com/pricing">
+  <link rel="alternate" hreflang="en" href="https://ibo-ts.com/pricing">
   <link rel="alternate" hreflang="x-default" href="https://ibo-ts.com/pricing">
   <meta property="og:type" content="website">
   <meta property="og:title" content="تعرفه اشتراک IBO-TS">
@@ -56,12 +56,12 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700;800&display=swap" rel="stylesheet">
   <style>
-    html[dir="rtl"], html[dir="rtl"] body, html[lang="fa"], html[lang="fa"] body {
+    html[dir="ltr"], html[dir="ltr"] body, html[lang="en"], html[lang="en"] body {
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
       direction: ltr !important;
       text-align: left;
     }
-    html[dir="rtl"] .mono, html[lang="fa"] .mono, html[dir="rtl"] code {
+    html[dir="ltr"] .mono, html[lang="en"] .mono, html[dir="ltr"] code {
       font-family: 'JetBrains Mono', monospace !important;
     }
   </style>
@@ -73,43 +73,43 @@
   <div class="container" style="text-align:center;">
     <div class="hero-badge-pill" style="margin: 0 auto 1.25rem; text-align:center;">
       <span class="pulse-dot"></span>
-      <span>نرخ‌ها و تعرفه‌های رسمی — همگام‌سازی مستقیم با قرارداد هوشمند سرور</span>
+      <span>Official rates and tariffs — sync directly with server smart contract</span>
       <span class="pulse-dot"></span>
     </div>
-    <h1 class="hero-heading" style="text-align:center;">اشتراک خود را<span class="hero-gradient-text">چند دقیقه‌ای</span>فعال کنید</h1>
-    <p class="hero-description usdt-only" style="max-width:720px; margin:0 auto;">پلن موردنظر را انتخاب کنید؛ امکان پرداخت مستقیم شتابی از طریق درگاه امن مایکت و همچنین پرداخت با تتر (USDT) روی شبکه‌های TRC20/BEP20/TON با راستی‌آزمایی آنی بلاک‌چین فراهم است. تاریخچه سفارش‌هایتان همیشه در همین صفحه است.</p>
-    <p class="hero-description myket-only" style="max-width:720px; margin:0 auto;">پلن را انتخاب کنید و پرداخت را به‌صورت امن از درگاه درون‌برنامه‌ای مایکت انجام دهید؛ اشتراک بلافاصله فعال می‌شود.</p>
+    <h1 class="hero-heading" style="text-align:center;">Your subscription<span class="hero-gradient-text">a few minutes</span>Active کنید</h1>
+    <p class="hero-description usdt-only" style="max-width:720px; margin:0 auto;">Choose the desired plan; Accelerated direct payment is possible through Myket secure portal as well as Tether (USDT) payment on TRC20/BEP20/TON networks with instant blockchain verification. Your order history is always on this page.</p>
+    <p class="hero-description myket-only" style="max-width:720px; margin:0 auto;">پلن را انتخاب کنید و پرداخت را به‌صورت امن از درگاه درون‌برنامه‌ای مایکت انجام دهید؛ اشتراک بلافاصله Active می‌شود.</p>
   </div>
 </section>
 
 <section class="container">
-  <h2 class="section-title" style="text-align:center;">پلن‌های رسمی</h2>
+  <h2 class="section-title" style="text-align:center;">Official plans</h2>
   <div id="plansGrid" style="display:grid; gap:1rem; grid-template-columns:repeat(auto-fit,minmax(230px,300px)); justify-content:center;">
-    <div style="grid-column:1/-1; text-align:center; color:var(--text-muted);">در حال دریافت پلن‌های رسمی…</div>
+    <div style="grid-column:1/-1; text-align:center; color:var(--text-muted);">Receiving official plans…</div>
   </div>
   <div id="plansError" style="display:none; text-align:center; color:var(--tx-muted,#64748B); margin:1rem 0;"></div>
 </section>
 <section class="container myket-hide" style="max-width:960px; padding-top:1.5rem; padding-bottom:3rem;">
-  <h2 class="section-title" style="text-align:center;">سفارش‌های من</h2>
-  <p class="section-subtitle" style="text-align:center;">تاریخچه واقعی پرداخت‌ها از سرور: موفق، در انتظار بررسی، ناموفق یا منقضی.</p>
+  <h2 class="section-title" style="text-align:center;">My orders</h2>
+  <p class="section-subtitle" style="text-align:center;">Actual history of payments from the server: successful, pending review, failed or expired.</p>
   <div style="background:var(--canvas-card); border:1.5px solid var(--border-light); border-radius:18px; padding:1.2rem;">
-    <div id="ordersGate" style="display:none; text-align:center; color:var(--text-muted); font-size:.9rem;">برای نمایش سفارش‌ها ابتدا<a href="/#login" style="color:var(--brand-indigo);">وارد شوید</a>.</div>
+    <div id="ordersGate" style="display:none; text-align:center; color:var(--text-muted); font-size:.9rem;">To display orders first<a href="/#login" style="color:var(--brand-indigo);">log in</a>.</div>
     <div style="overflow-x:auto;">
       <table id="ordersTable" style="width:100%; border-collapse:collapse; font-size:.85rem;">
         <thead><tr style="color:var(--text-muted); border-bottom:1.5px solid var(--border-light);">
-          <th style="text-align:right; padding:.6rem .7rem;">پلن</th>
-          <th style="text-align:right; padding:.6rem .7rem;">مبلغ</th>
-          <th style="text-align:right; padding:.6rem .7rem;">روش</th>
-          <th style="text-align:right; padding:.6rem .7rem;">وضعیت</th>
-          <th style="text-align:right; padding:.6rem .7rem;">تاریخ ثبت</th>
-          <th style="text-align:right; padding:.6rem .7rem;">اعتبار تا</th>
+          <th style="text-align:right; padding:.6rem .7rem;">the plan</th>
+          <th style="text-align:right; padding:.6rem .7rem;">amount</th>
+          <th style="text-align:right; padding:.6rem .7rem;">method</th>
+          <th style="text-align:right; padding:.6rem .7rem;">status</th>
+          <th style="text-align:right; padding:.6rem .7rem;">Date of registration</th>
+          <th style="text-align:right; padding:.6rem .7rem;">Credit up to</th>
         </tr></thead>
         <tbody id="ordersBody"></tbody>
       </table>
     </div>
     <div id="ordersEmpty" style="display:none; text-align:center; color:var(--text-muted); padding:1.2rem 0;">
       <i class="bi bi-inbox" style="font-size:1.4rem;"></i>
-      <p style="margin:.4rem 0 0;">هنوز سفارشی ثبت نکرده‌اید — همین حالا می‌توانید شروع کنید.</p>
+      <p style="margin:.4rem 0 0;">Haven't placed an order yet — get started now.</p>
     </div>
   </div>
 </section>
