@@ -1053,7 +1053,7 @@ function applyPerfMetricsUI(perfData) {
   }
   if (elCum) {
     const cumPnl = m.cumulative_pnl_pct != null ? Number(m.cumulative_pnl_pct) : 0.0;
-    elCum.textContent = (cumPnl >= 0 ? '+' : '') + cumPnl.toFixed(1) + '%';
+    elCum.textContent = (cumPnl >= 0 ? '+' : '') + cumPnl.toLocaleString('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + '%';
     elCum.style.color = cumPnl >= 0 ? 'var(--profit-emerald)' : 'var(--risk-red, #EF4444)';
     elCum.style.fontWeight = '900';
   }

@@ -13,8 +13,17 @@
   if (window.__IBO_TPL_LOADED) return;
   window.__IBO_TPL_LOADED = true;
 
-  const V = '20261031k';
+  const V = '20261114bilingual_v1';
   const opts = Object.assign({ header: true, footer: true, dock: true }, window.__IBO_TPL || {});
+
+  // Bilingual Language & Domain Detection
+  const isEn = (document.documentElement.lang || '').toLowerCase().startsWith('en') ||
+               /ibo-ts\.com/i.test(window.location.hostname || '') ||
+               window.location.pathname.startsWith('/en');
+
+  function t(fa, en) {
+    return isEn ? en : fa;
+  }
 
   // APK & Market detection (WebView UA "IBO-TS-App/…", window.IboApp, or ?apk=1 / ?market=myket)
   function syncApkAndMarketFlags() {
@@ -109,20 +118,20 @@
               '<span class="brand-sub">QUANTITATIVE TRADING PLATFORM</span>' +
             '</div>' +
           '</a>' +
-          '<nav class="main-nav tpl-main-nav" aria-label="ناوبری دسکتاپ">' +
-            navItem('/', 'bi-house-door-fill', 'خانه') +
-            navItem('/performance', 'bi-trophy-fill', 'کارنامه و عملکرد') +
-            (isApkMode() ? '' : navItem('/signals', 'bi-broadcast-pin', 'سیگنال‌ها')) +
-            navItem('/pricing', 'bi-gem', 'پلن‌های اشتراک') +
-            navItem('/features', 'bi-grid-1x2-fill', 'امکانات') +
-            navItem('/faq', 'bi-patch-question-fill', 'سوالات متداول') +
-            navItem('/support', 'bi-headset', 'پشتیبانی') +
+          '<nav class="main-nav tpl-main-nav" aria-label="' + t('ناوبری دسکتاپ', 'Desktop Navigation') + '">' +
+            navItem('/', 'bi-house-door-fill', t('خانه', 'Home')) +
+            navItem('/performance', 'bi-trophy-fill', t('کارنامه و عملکرد', 'Performance')) +
+            (isApkMode() ? '' : navItem('/signals', 'bi-broadcast-pin', t('سیگنال‌ها', 'Signals'))) +
+            navItem('/pricing', 'bi-gem', t('پلن‌های اشتراک', 'Pricing')) +
+            navItem('/features', 'bi-grid-1x2-fill', t('امکانات', 'Features')) +
+            navItem('/faq', 'bi-patch-question-fill', t('سوالات متداول', 'FAQ')) +
+            navItem('/support', 'bi-headset', t('پشتیبانی', 'Support')) +
           '</nav>' +
           '<div class="header-actions">' +
-            '<button type="button" class="tpl-theme-toggle" aria-label="تغییر تم" aria-pressed="false" title="تغییر تم (روشن/تیره)">' +
+            '<button type="button" class="tpl-theme-toggle" aria-label="' + t('تغییر تم', 'Toggle Theme') + '" aria-pressed="false" title="' + t('تغییر تم (روشن/تیره)', 'Toggle Theme') + '">' +
               '<i class="bi bi-sun-fill" aria-hidden="true"></i>' +
             '</button>' +
-            '<button type="button" class="tpl-burger" aria-label="منوی دسته‌بندی سامانه" aria-expanded="false" aria-controls="tplMenuSheet" title="منوی دسته‌بندی">' +
+            '<button type="button" class="tpl-burger" aria-label="' + t('منوی دسته‌بندی سامانه', 'System Navigation Menu') + '" aria-expanded="false" aria-controls="tplMenuSheet" title="' + t('منوی دسته‌بندی', 'Menu') + '">' +
               '<span class="tpl-burger-glyph" aria-hidden="true"><i></i><i></i><i></i><i></i></span>' +
             '</button>' +
           '</div>' +
@@ -247,44 +256,44 @@
     const token = getToken();
     const authCmd = token
       ? '<div class="tpl-menu-user">' +
-          '<a href="/profile" class="tpl-menu-link tpl-menu-link-user"><i class="bi bi-person-vcard-fill tpl-menu-icon"></i><span>پروفایل کاربری</span></a>' +
-          '<a href="/settings" class="tpl-menu-link tpl-menu-link-user"><i class="bi bi-gear-fill tpl-menu-icon"></i><span>تنظیمات و اتصال صرافی</span></a>' +
-          '<a href="/dashboard" class="tpl-menu-link tpl-menu-link-user"><i class="bi bi-speedometer2 tpl-menu-icon"></i><span>داشبورد معاملاتی</span></a>' +
-          '<a href="#" class="tpl-menu-link tpl-menu-link-logout" onclick="if(window.handleLogout){handleLogout();return false;}"><i class="bi bi-box-arrow-right tpl-menu-icon"></i><span>خروج از حساب</span></a>' +
+          '<a href="/profile" class="tpl-menu-link tpl-menu-link-user"><i class="bi bi-person-vcard-fill tpl-menu-icon"></i><span>' + t('پروفایل کاربری', 'User Profile') + '</span></a>' +
+          '<a href="/settings" class="tpl-menu-link tpl-menu-link-user"><i class="bi bi-gear-fill tpl-menu-icon"></i><span>' + t('تنظیمات و اتصال صرافی', 'Settings & Exchanges') + '</span></a>' +
+          '<a href="/dashboard" class="tpl-menu-link tpl-menu-link-user"><i class="bi bi-speedometer2 tpl-menu-icon"></i><span>' + t('داشبورد معاملاتی', 'Trading Dashboard') + '</span></a>' +
+          '<a href="#" class="tpl-menu-link tpl-menu-link-logout" onclick="if(window.handleLogout){handleLogout();return false;}"><i class="bi bi-box-arrow-right tpl-menu-icon"></i><span>' + t('خروج از حساب', 'Sign Out') + '</span></a>' +
         '</div>'
       : '<div class="tpl-menu-user">' +
-          '<a href="/#login" class="tpl-menu-link tpl-menu-link-login" onclick="document.body.classList.remove(\'tpl-menu-open\');if(window.openAuthModal && document.getElementById(\'authModal\')){openAuthModal(\'login\');return false;}"><i class="bi bi-person-fill-lock tpl-menu-icon"></i><span>ورود و ثبت‌نام</span></a>' +
+          '<a href="/#login" class="tpl-menu-link tpl-menu-link-login" onclick="document.body.classList.remove(\'tpl-menu-open\');if(window.openAuthModal && document.getElementById(\'authModal\')){openAuthModal(\'login\');return false;}"><i class="bi bi-person-fill-lock tpl-menu-icon"></i><span>' + t('ورود و ثبت‌نام', 'Sign In / Register') + '</span></a>' +
         '</div>';
 
     const sheet = el(
-      '<div class="tpl-menu-sheet" id="tplMenuSheet" role="dialog" aria-label="فهرست اصلی">' +
+      '<div class="tpl-menu-sheet" id="tplMenuSheet" role="dialog" aria-label="' + t('فهرست اصلی', 'Main Navigation') + '">' +
         '<div class="tpl-menu-head"><img src="/static/assets/ibots_logo_transparent.png" alt="IBO-TS">' +
           '<div><span class="brand-name">IBO-TS</span><span class="brand-sub">QUANTITATIVE TRADING PLATFORM</span></div>' +
-          '<button type="button" class="tpl-menu-close" aria-label="بستن منو"><i class="bi bi-x-lg" aria-hidden="true"></i></button>' +
+          '<button type="button" class="tpl-menu-close" aria-label="' + t('بستن منو', 'Close Menu') + '"><i class="bi bi-x-lg" aria-hidden="true"></i></button>' +
         '</div>' +
         '<div class="tpl-menu-scroll">' +
-          menuGroup('معاملات', 'bi-graph-up-arrow', 'trading', [
-            { href: '/', label: 'خانه', icon: 'bi-house-door-fill' }
-          ].concat(isApkMode() ? [] : [{ href: '/signals', label: 'سیگنال‌ها', icon: 'bi-broadcast-pin' }]).concat([
-            { href: '/performance', label: 'کارنامه و عملکرد', icon: 'bi-trophy-fill' },
-            { href: '/settings', label: 'تنظیمات و صرافی‌ها', icon: 'bi-gear-fill' },
-            { href: '/features', label: 'امکانات سامانه', icon: 'bi-grid-1x2-fill' },
-            { href: '/dashboard', label: 'داشبورد معاملاتی', icon: 'bi-speedometer2' },
-            { href: '/features/trading-bot', label: 'ارکستراتور و ربات تریدر', icon: 'bi-cpu-fill' }
+          menuGroup(t('معاملات', 'Trading'), 'bi-graph-up-arrow', 'trading', [
+            { href: '/', label: t('خانه', 'Home'), icon: 'bi-house-door-fill' }
+          ].concat(isApkMode() ? [] : [{ href: '/signals', label: t('سیگنال‌ها', 'Signals'), icon: 'bi-broadcast-pin' }]).concat([
+            { href: '/performance', label: t('کارنامه و عملکرد', 'Performance'), icon: 'bi-trophy-fill' },
+            { href: '/settings', label: t('تنظیمات و صرافی‌ها', 'Settings & Exchanges'), icon: 'bi-gear-fill' },
+            { href: '/features', label: t('امکانات سامانه', 'Features & Tools'), icon: 'bi-grid-1x2-fill' },
+            { href: '/dashboard', label: t('داشبورد معاملاتی', 'Trading Dashboard'), icon: 'bi-speedometer2' },
+            { href: '/features/trading-bot', label: t('ارکستراتور و ربات تریدر', 'Bot Orchestrator'), icon: 'bi-cpu-fill' }
           ])) +
-          menuGroup('اشتراک و اپلیکیشن', 'bi-gem', 'sub', [
-            { href: '/pricing', label: 'پلن‌های اشتراک', icon: 'bi-gem' },
-            { href: '/download', label: 'دانلود اپلیکیشن اندروید', icon: 'bi-phone', cls: 'tpl-menu-apkhide' }
+          menuGroup(t('اشتراک و اپلیکیشن', 'Subscription & Apps'), 'bi-gem', 'sub', [
+            { href: '/pricing', label: t('پلن‌های اشتراک', 'Pricing Plans'), icon: 'bi-gem' },
+            { href: '/download', label: t('دانلود اپلیکیشن اندروید', 'Download Android App'), icon: 'bi-phone', cls: 'tpl-menu-apkhide' }
           ]) +
-          menuGroup('راهنما و پشتیبانی', 'bi-headset', 'support', [
-            { href: '/faq', label: 'سوالات متداول', icon: 'bi-patch-question-fill' },
-            { href: '/support', label: 'ارتباط با پشتیبانی', icon: 'bi-life-preserver' },
-            { href: '/about', label: 'درباره ما', icon: 'bi-building' },
-            { href: '/ai', label: 'راهنمای هوش مصنوعی', icon: 'bi-robot' }
+          menuGroup(t('راهنما و پشتیبانی', 'Help & Support'), 'bi-headset', 'support', [
+            { href: '/faq', label: t('سوالات متداول', 'FAQ'), icon: 'bi-patch-question-fill' },
+            { href: '/support', label: t('ارتباط با پشتیبانی', 'Contact Support'), icon: 'bi-life-preserver' },
+            { href: '/about', label: t('درباره ما', 'About Us'), icon: 'bi-building' },
+            { href: '/ai', label: t('راهنمای هوش مصنوعی', 'AI Copilot Guide'), icon: 'bi-robot' }
           ]) +
-          menuGroup('قوانین و حریم خصوصی', 'bi-shield-check', 'legal', [
-            { href: '/privacy', label: 'حریم خصوصی داده‌ها', icon: 'bi-shield-lock-fill' },
-            { href: '/terms', label: 'شرایط استفاده و قوانین', icon: 'bi-file-earmark-text-fill' }
+          menuGroup(t('قوانین و حریم خصوصی', 'Legal & Privacy'), 'bi-shield-check', 'legal', [
+            { href: '/privacy', label: t('حریم خصوصی داده‌ها', 'Privacy Policy'), icon: 'bi-shield-lock-fill' },
+            { href: '/terms', label: t('شرایط استفاده و قوانین', 'Terms of Service'), icon: 'bi-file-earmark-text-fill' }
           ]) +
         '</div>' +
         '<div class="tpl-menu-auth">' + authCmd + '</div>' +
@@ -311,51 +320,51 @@
                 '<img src="/static/assets/ibots_logo_transparent.png" alt="IBO-TS" class="brand-logo-img" style="height:28px; max-height:28px; width:auto;">' +
                 '<span class="brand-name" style="font-size:1.15rem; font-weight:900;">IBO-TS</span>' +
               '</div>' +
-              '<p class="footer-brand-slogan">سامانه پردازش ابری و الگوریتمی سیگنال‌های معاملاتی بازارهای مالی متصل به 18 صرافی رسمی؛ تصمیم‌گیری بی‌درنگ مبتنی بر داده و انضباط کامل در مدیریت ریسک.</p>' +
+              '<p class="footer-brand-slogan">' + t('سامانه پردازش ابری و الگوریتمی سیگنال‌های معاملاتی بازارهای مالی متصل به 18 صرافی رسمی؛ تصمیم‌گیری بی‌درنگ مبتنی بر داده و انضباط کامل در مدیریت ریسک.', 'Cloud-native quantitative trading and algorithmic signals platform integrated with 18 major exchanges. Real-time data-driven execution with strict risk management.') + '</p>' +
             '</div>' +
             '<div>' +
-              '<h2 class="footer-col-title">دسترسی سریع</h2>' +
+              '<h2 class="footer-col-title">' + t('دسترسی سریع', 'Quick Links') + '</h2>' +
               '<ul class="footer-links-list">' +
-                '<li><a href="/features">امکانات سامانه</a></li>' +
-                '<li><a href="/performance">کارنامه عملکرد</a></li>' +
-                '<li><a href="/pricing">پلن‌های اشتراک</a></li>' +
-                '<li><a href="/download" class="tpl-apkhide">دانلود اپلیکیشن اندروید</a></li>' +
+                '<li><a href="/features">' + t('امکانات سامانه', 'Features & Tools') + '</a></li>' +
+                '<li><a href="/performance">' + t('کارنامه عملکرد', 'Performance Record') + '</a></li>' +
+                '<li><a href="/pricing">' + t('پلن‌های اشتراک', 'Pricing Plans') + '</a></li>' +
+                '<li><a href="/download" class="tpl-apkhide">' + t('دانلود اپلیکیشن اندروید', 'Download Android App') + '</a></li>' +
               '</ul>' +
             '</div>' +
             '<div>' +
-              '<h2 class="footer-col-title">قوانین و امنیت</h2>' +
+              '<h2 class="footer-col-title">' + t('قوانین و امنیت', 'Security & Legal') + '</h2>' +
               '<ul class="footer-links-list">' +
-                '<li><a href="/privacy">حریم خصوصی داده‌ها</a></li>' +
-                '<li><a href="/terms">شرایط استفاده و قوانین</a></li>' +
-                '<li><a href="/about">درباره ما</a></li>' +
-                '<li><a href="/faq">پرسش‌های متداول</a></li>' +
-                '<li><a href="/support">ارتباط با پشتیبانی</a></li>' +
+                '<li><a href="/privacy">' + t('حریم خصوصی داده‌ها', 'Privacy Policy') + '</a></li>' +
+                '<li><a href="/terms">' + t('شرایط استفاده و قوانین', 'Terms of Service') + '</a></li>' +
+                '<li><a href="/about">' + t('درباره ما', 'About Us') + '</a></li>' +
+                '<li><a href="/faq">' + t('پرسش‌های متداول', 'FAQ') + '</a></li>' +
+                '<li><a href="/support">' + t('ارتباط با پشتیبانی', 'Contact Support') + '</a></li>' +
               '</ul>' +
             '</div>' +
             '<div class="footer-risk-col">' +
               '<div class="footer-risk-card">' +
                 '<div class="footer-risk-header">' +
                   '<i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i>' +
-                  '<span>بیانیه ریسک و مسئولیت سرمایه‌گذاری</span>' +
+                  '<span>' + t('بیانیه ریسک و مسئولیت سرمایه‌گذاری', 'Risk & Investment Disclaimer') + '</span>' +
                 '</div>' +
-                '<p class="footer-risk-desc">معاملات در بازارهای مالی و دارایی‌های دیجیتال دارای ریسک ذاتی نوسانات قیمتی است. هیچ عملکرد گذشته‌ای تضمین‌کننده قطعی آینده نیست. کاربران باید مدیریت سرمایه مسئولانه را در اولویت قرار دهند.</p>' +
+                '<p class="footer-risk-desc">' + t('معاملات در بازارهای مالی و دارایی‌های دیجیتال دارای ریسک ذاتی نوسانات قیمتی است. هیچ عملکرد گذشته‌ای تضمین‌کننده قطعی آینده نیست. کاربران باید مدیریت سرمایه مسئولانه را در اولویت قرار دهند.', 'Trading digital assets and financial derivatives involves inherent market volatility risks. Past performance does not guarantee future results. Manage risk responsibly.') + '</p>' +
               '</div>' +
             '</div>' +
           '</div>' +
           '<div class="footer-bottom-bar">' +
-            '<span class="footer-copy">© 2026 IBO-TS Financial Technologies. کلیه حقوق محفوظ است.</span>' +
+            '<span class="footer-copy">' + t('© 2026 IBO-TS Financial Technologies. کلیه حقوق محفوظ است.', '© 2026 IBO-TS Financial Technologies. All rights reserved.') + '</span>' +
             '<div class="footer-bottom-meta">' +
-              '<a href="https://t.me/IBOTradingSignalsBot" target="_blank" rel="noopener" class="footer-tg-pill-btn" aria-label="ورود به ربات رسمی تلگرام IBO-TS" title="ورود مستقیم به ربات رسمی تلگرام">' +
+              '<a href="https://t.me/IBOTradingSignalsBot" target="_blank" rel="noopener" class="footer-tg-pill-btn" aria-label="' + t('ورود به ربات رسمی تلگرام IBO-TS', 'Official Telegram Bot') + '" title="' + t('ورود مستقیم به ربات رسمی تلگرام', 'Official Telegram Bot') + '">' +
                 '<i class="bi bi-telegram" aria-hidden="true"></i>' +
-                '<span>ربات پشتیبانی تلگرام</span>' +
+                '<span>' + t('ربات پشتیبانی تلگرام', 'Official Telegram Bot') + '</span>' +
               '</a>' +
               '<span class="footer-meta-sep">|</span>' +
               '<div class="footer-domains-stack" style="display:inline-flex;flex-direction:column;align-items:flex-start;gap:2px;font-size:0.75rem;">' +
-                '<span class="footer-domain-text">دامنه‌های رسمی پلتفرم:</span>' +
+                '<span class="footer-domain-text">' + t('دامنه‌های رسمی پلتفرم:', 'Official Platform Domains:') + '</span>' +
                 '<div style="display:inline-flex;align-items:center;gap:6px;">' +
-                  '<a href="https://ibo-ts.ir" class="footer-bottom-link" target="_blank" rel="noopener" style="font-weight:700;color:var(--text-bright,#F8FAFC);">ibo-ts.ir (نسخه ایران)</a>' +
+                  '<a href="https://ibo-ts.ir" class="footer-bottom-link" target="_blank" rel="noopener" style="font-weight:700;color:var(--text-bright,#F8FAFC);">ibo-ts.ir (' + t('نسخه ایران', 'Iran Edition') + ')</a>' +
                   '<span class="footer-meta-sep" style="opacity:0.4;">|</span>' +
-                  '<a href="https://ibo-ts.com" class="footer-bottom-link" target="_blank" rel="noopener" style="font-weight:700;color:var(--text-bright,#F8FAFC);">ibo-ts.com (نسخه بین‌الملل)</a>' +
+                  '<a href="https://ibo-ts.com" class="footer-bottom-link" target="_blank" rel="noopener" style="font-weight:700;color:var(--text-bright,#F8FAFC);">ibo-ts.com (' + t('نسخه بین‌الملل', 'Global Edition') + ')</a>' +
                 '</div>' +
               '</div>' +
               '<span class="footer-meta-sep">|</span>' +
