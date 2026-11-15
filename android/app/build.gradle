@@ -14,6 +14,35 @@ android {
         versionName System.getenv("VERSION_NAME") ?: "2.4.0"
     }
 
+    flavorDimensions = ["market"]
+    productFlavors {
+        ir {
+            dimension "market"
+            applicationId "com.ibots.trading"
+            resValue "string", "app_name", "IBO-TS"
+            resValue "string", "target_url", "https://ibo-ts.ir"
+            resValue "string", "mirror_url", "https://landing.ibo-ts.ir"
+        }
+        com {
+            dimension "market"
+            applicationId "com.ibots.trading"
+            resValue "string", "app_name", "IBO-TS Global"
+            resValue "string", "target_url", "https://ibo-ts.com"
+            resValue "string", "mirror_url", "https://landing.ibo-ts.com"
+        }
+    }
+
+    applicationVariants.all { variant ->
+        variant.outputs.all { output ->
+            def fName = variant.flavorName
+            if (fName == "ir") {
+                outputFileName = "IBO-TS_IR.apk"
+            } else if (fName == "com") {
+                outputFileName = "IBO-TS_COM.apk"
+            }
+        }
+    }
+
     signingConfigs {
         release {
             storeFile     file(System.getenv("KEYSTORE_PATH") ?: "keystore/ibo-ts-release.jks")

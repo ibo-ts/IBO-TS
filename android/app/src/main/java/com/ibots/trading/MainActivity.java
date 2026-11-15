@@ -39,9 +39,35 @@ public class MainActivity extends Activity {
     private MyketBilling billing;
     private Dialog popupDialog;
 
-    private static final String TARGET_URL = "https://ibo-ts.com";
-    private static final String MIRROR_URL = "https://landing.ibo-ts.com";
+    private static final String TARGET_URL = "https://ibo-ts.ir";
+    private static final String MIRROR_URL = "https://landing.ibo-ts.ir";
     private static final String ERROR_URL  = "file:///android_asset/ibo_error.html";
+
+    private String getTargetUrl() {
+        try {
+            int resId = getResources().getIdentifier("target_url", "string", getPackageName());
+            if (resId != 0) {
+                String val = getString(resId);
+                if (val != null && !val.trim().isEmpty()) {
+                    return val.trim();
+                }
+            }
+        } catch (Exception ignored) {}
+        return TARGET_URL;
+    }
+
+    private String getMirrorUrl() {
+        try {
+            int resId = getResources().getIdentifier("mirror_url", "string", getPackageName());
+            if (resId != 0) {
+                String val = getString(resId);
+                if (val != null && !val.trim().isEmpty()) {
+                    return val.trim();
+                }
+            }
+        } catch (Exception ignored) {}
+        return MIRROR_URL;
+    }
 
     private boolean mirrorTried = false;
     private boolean usingMirror = false;      // currently serving the landing mirror
@@ -118,7 +144,7 @@ public class MainActivity extends Activity {
         if (savedInstanceState != null) {
             webView.restoreState(savedInstanceState);
         } else {
-            webView.loadUrl(TARGET_URL);
+            webView.loadUrl(getTargetUrl());
         }
     }
 
@@ -174,7 +200,10 @@ public class MainActivity extends Activity {
     private boolean isAppHost(Uri uri) {
         if (uri == null || uri.getHost() == null) return false;
         String host = uri.getHost().toLowerCase();
-        return host.equals("ibo-ts.com")
+        return host.equals("ibo-ts.ir")
+                || host.equals("www.ibo-ts.ir")
+                || host.equals("landing.ibo-ts.ir")
+                || host.equals("ibo-ts.com")
                 || host.equals("www.ibo-ts.com")
                 || host.equals("landing.ibo-ts.com");
     }
@@ -276,7 +305,7 @@ public class MainActivity extends Activity {
             }
             // Back on the primary host: clear mirror state so future failures
             // can fall back again and onResume stops retrying.
-            if (url != null && url.startsWith("https://ibo-ts.com")) {
+            if (url != null && (url.startsWith("https://ibo-ts.ir") || url.startsWith("https://ibo-ts.com"))) {
                 usingMirror = false;
                 returningToPrimary = false;
             }
@@ -293,12 +322,12 @@ public class MainActivity extends Activity {
             String cur = req.getUrl() != null ? req.getUrl().toString() : "";
 
             // Auto-fallback: if the primary host fails on a fresh attempt,
-            // silently retry the mirror (landing.ibo-ts.com). Only once.
-            if (!mirrorTried && (cur.startsWith("https://ibo-ts.com") || cur.equals("about:blank"))) {
+            // silently retry the mirror. Only once.
+            if (!mirrorTried && (cur.startsWith("https://ibo-ts.ir") || cur.startsWith("https://ibo-ts.com") || cur.equals("about:blank"))) {
                 mirrorTried = true;
                 usingMirror = true;
                 returningToPrimary = false;
-                view.loadUrl(MIRROR_URL);
+                view.loadUrl(getMirrorUrl());
                 return;
             }
 
@@ -306,7 +335,7 @@ public class MainActivity extends Activity {
             // silently go back to the working mirror instead of showing an error.
             if (usingMirror && returningToPrimary) {
                 returningToPrimary = false;
-                view.loadUrl(MIRROR_URL);
+                view.loadUrl(getMirrorUrl());
                 return;
             }
 
@@ -399,10 +428,10 @@ public class MainActivity extends Activity {
         public void onPageFinished(WebView v, String url) {
             // OAuth returned to our site inside the popup: reload main page when auth succeeded,
             // then close popup dialog safely without racing against active user logins.
-            if (url != null && url.contains("ibo-ts.com")) {
+            if (url != null && (url.contains("ibo-ts.ir") || url.contains("ibo-ts.com"))) {
                 if (url.contains("auth=ok") || url.contains("token=") || url.contains("/api/v1/auth/google/callback")) {
                     runOnUiThread(() -> {
-                        webView.loadUrl("https://ibo-ts.com/?auth=ok");
+                        webView.loadUrl(getTargetUrl() + "/?auth=ok");
                         new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(() -> {
                             if (popupDialog != null && popupDialog.isShowing()) {
                                 popupDialog.dismiss();
@@ -425,10 +454,10 @@ public class MainActivity extends Activity {
                 // treat this as a return attempt (mirror stays the fallback).
                 if (usingMirror) {
                     returningToPrimary = true;
-                    webView.loadUrl(TARGET_URL);
+                    webView.loadUrl(getTargetUrl());
                 } else {
                     String url = webView.getUrl();
-                    webView.loadUrl(url != null ? url : TARGET_URL);
+                    webView.loadUrl(url != null ? url : getTargetUrl());
                 }
             });
         }
@@ -441,7 +470,7 @@ public class MainActivity extends Activity {
             offlineView.setVisibility(View.GONE);
             webView.setVisibility(View.VISIBLE);
             String url = webView.getUrl();
-            webView.loadUrl(url != null ? url : TARGET_URL);
+            webView.loadUrl(url != null ? url : getTargetUrl());
             return;
         }
         if (webView.canGoBack()) {
@@ -494,7 +523,7 @@ public class MainActivity extends Activity {
         // without ever showing an error page.
         if (usingMirror && !returningToPrimary) {
             returningToPrimary = true;
-            webView.loadUrl(TARGET_URL);
+            webView.loadUrl(getTargetUrl());
         }
     }
 

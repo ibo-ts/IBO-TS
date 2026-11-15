@@ -100,21 +100,25 @@ jobs:
           VERSION_NAME:       ${{ env.VERSION_NAME }}
         run: ./gradlew assembleRelease --no-daemon --stacktrace
 
-      # ── Rename & verify APK ──────────────────────────────
-      - name: Rename APK
+      # ── Rename & verify APKs ──────────────────────────────
+      - name: Rename & verify APKs
         run: |
-          cp app/build/outputs/apk/release/app-release.apk ../${{ env.APK_NAME }}
-          echo "APK size: $(du -sh ../${{ env.APK_NAME }} | cut -f1)"
-          # Verify APK is signed
-          $ANDROID_SDK_ROOT/build-tools/34.0.0/apksigner verify \
-            --verbose ../${{ env.APK_NAME }} | head -5
+          find app/build/outputs/apk -name "IBO-TS_IR.apk" -exec cp {} ../IBO-TS_IR.apk \;
+          find app/build/outputs/apk -name "IBO-TS_COM.apk" -exec cp {} ../IBO-TS_COM.apk \;
+          echo "IBO-TS_IR.apk size: $(du -sh ../IBO-TS_IR.apk | cut -f1)"
+          echo "IBO-TS_COM.apk size: $(du -sh ../IBO-TS_COM.apk | cut -f1)"
+          # Verify APKs are signed
+          $ANDROID_SDK_ROOT/build-tools/34.0.0/apksigner verify --verbose ../IBO-TS_IR.apk | head -5
+          $ANDROID_SDK_ROOT/build-tools/34.0.0/apksigner verify --verbose ../IBO-TS_COM.apk | head -5
 
-      # ── Upload as artifact (for testing) ─────────────────
-      - name: Upload APK artifact
+      # ── Upload as artifacts ──────────────────────────────
+      - name: Upload APK artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: apk-${{ env.VERSION_NAME }}
-          path: ${{ env.APK_NAME }}
+          name: apks-${{ env.VERSION_NAME }}
+          path: |
+            IBO-TS_IR.apk
+            IBO-TS_COM.apk
           retention-days: 90
 
       # ── Create GitHub Release ─────────────────────────────
@@ -124,27 +128,28 @@ jobs:
           tag_name: ${{ env.TAG_NAME }}
           name: "IBO-TS v${{ env.VERSION_NAME }}"
           body: |
-            ## 📱 IBO-TS Trading App — نسخه ${{ env.VERSION_NAME }}
+            ## 📱 IBO-TS Dual-Domain Trading Apps — نسخه ${{ env.VERSION_NAME }}
 
-            1. فایل **${{ env.APK_NAME }}** را دانلود کنید
-            2. فایل را باز کنید
-            3. اگر پیام **«Play Protect»** ظاهر شد:
-               - روی **«More details»** (اطلاعات بیشتر) بزنید
-               - روی **«Install anyway»** (نصب به هر حال) بزنید
-               - این پیام برای همه APK های خارج از Play Store طبیعی است
+            در این نسخه هر دو فایل اجرایی به صورت همزمان منتشر شده‌اند:
 
-            ### 📋 مشخصات
+            1. **`IBO-TS_IR.apk` (نسخه رسمی ایران)**:
+               - متصل مستقیم به درگاه و سرور **`https://ibo-ts.ir`**
+               - رابط کاربری کاملاً فارسی و سازگار با سیستم پرداخت مایکت
+               - پکیج: `com.ibots.trading` (امضاشده با کلید معتبر مایکت)
+            
+            2. **`IBO-TS_COM.apk` (نسخه رسمی بین‌الملل)**:
+               - متصل مستقیم به پلتفرم جهانی **`https://ibo-ts.com`**
+               - رابط کاربری انگلیسی (Global Edition)
+               - امن، رمزنگاری‌شده و بهینه‌سازی‌شده
+
+            ### 📋 مشخصات بیلد
             - نسخه: `${{ env.VERSION_NAME }}`
-            - Build: `${{ env.VERSION_CODE }}`
+            - کد بیلد: `${{ env.VERSION_CODE }}`
             - حداقل اندروید: 7.0 (API 24)
-            - Package: `com.ibots.trading`
-            - امضاشده با: همان keystore ثابت پروژه
-
-            ### ✅ این APK امن است
-            - فقط از `https://ibo-ts.com` بارگذاری می‌کند
-            - هیچ دسترسی به دوربین، مخاطبین یا SMS ندارد
-            - ترافیک رمزگذاری‌شده (HTTPS only)
-          files: ${{ env.APK_NAME }}
+            - ترافیک ارتباطی: فقط HTTPS امن
+          files: |
+            IBO-TS_IR.apk
+            IBO-TS_COM.apk
           draft: false
           prerelease: false
           make_latest: true

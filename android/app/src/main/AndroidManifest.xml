@@ -49,11 +49,13 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
 
-            <!-- Deep link — opens ibo-ts.com links in app -->
+            <!-- Deep link — opens ibo-ts.ir & ibo-ts.com links in app -->
             <intent-filter android:autoVerify="true">
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" android:host="ibo-ts.ir" />
+                <data android:scheme="https" android:host="www.ibo-ts.ir" />
                 <data android:scheme="https" android:host="ibo-ts.com" />
                 <data android:scheme="https" android:host="www.ibo-ts.com" />
             </intent-filter>

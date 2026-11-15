@@ -2,5 +2,7 @@
 <resources>
     <string name="app_name">IBO-TS Trading</string>
     <string name="app_description">IBO-TS Smart Trading &amp; Analytics Platform</string>
+    <string name="target_url">https://ibo-ts.ir</string>
+    <string name="mirror_url">https://landing.ibo-ts.ir</string>
     <string name="financial_risk_disclaimer">Trading in financial and crypto markets carries risk. This system is an analytical tool and does not guarantee profits. Investment responsibility rests with the user.</string>
 </resources>
