@@ -89,7 +89,7 @@ def test_continuous_scanner_swarm_execution_cycle():
     vetter = JevSignalVetter(fail_open=True)
     wheel = ContinuousScannerWheel(
         analyzer=engine,
-        jev=vetter,
+        ai=vetter,
         cycle_interval_seconds=0.2,
         swarm_workers=8,
     )
@@ -114,7 +114,7 @@ def test_continuous_scanner_wheel_high_frequency_burst_stress():
     vetter = JevSignalVetter(fail_open=True)
     wheel = ContinuousScannerWheel(
         analyzer=engine,
-        jev=vetter,
+        ai=vetter,
         cycle_interval_seconds=0.1,
         swarm_workers=16,
     )

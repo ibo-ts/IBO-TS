@@ -1,7 +1,7 @@
 """
-TypeSafe Jev System-1 Semantic Signal Vetter & Auto-Switcher Bridge
+TypeSafe AI System-1 Semantic Signal Vetter & Auto-Switcher Bridge
 ====================================================================
-Calls TypeSafe Jev (/api/alpha/decisions -> typesafe/jev-1.14) via
+Calls TypeSafe AI (/api/alpha/decisions -> typesafe/ai-1.14) via
 AIAutoSwitcher, falling back automatically to free OpenRouter/Gemini models
 when daily credits or rate limits exhaust. Never fabricates cloud approval
 when offline and bounds calls with an in-memory TTL cache so scanning stays fast.
@@ -65,7 +65,7 @@ DEFAULT_JEV_QUESTIONS: Dict[str, Dict[str, Any]] = {
 
 
 class JevSignalVetter:
-    """Thread-safe semantic & tail-risk vetting gate powered by Jev + AutoSwitcher."""
+    """Thread-safe semantic & tail-risk vetting gate powered by AI + AutoSwitcher."""
 
     def __init__(
         self,
@@ -92,7 +92,7 @@ class JevSignalVetter:
         }
 
     def _local_math_verdict(self, state: Dict[str, Any]) -> Dict[str, Any]:
-        """Deterministic fallback when Jev/cloud AI is unreachable (fail-closed)."""
+        """Deterministic fallback when AI/cloud AI is unreachable (fail-closed)."""
         tail = float(state.get("tail_risk_prob", 0.5) or 0.5)
         feas = float(state.get("tp_sl_feasibility", 0.5) or 0.5)
         regime = str(state.get("regime_fit", "choppy_trap"))
@@ -127,7 +127,7 @@ class JevSignalVetter:
         )
 
     def vet_signal(self, state: Dict[str, Any], config: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
-        """Evaluate a candidate signal via Jev System-1 decisions with caching and safe fallback."""
+        """Evaluate a candidate signal via AI System-1 decisions with caching and safe fallback."""
         cfg = config or {}
         if os.getenv("PYTEST_CURRENT_TEST") and not bool(cfg.get("enable_jev_in_tests", False)) and self._decision_fn is None:
             return {
@@ -138,7 +138,7 @@ class JevSignalVetter:
                 "model": "none",
                 "is_live_ai": False,
                 "is_jev_native": False,
-                "reason": "Jev live network check bypassed in unit test",
+                "reason": "AI live network check bypassed in unit test",
             }
 
         symbol = str(state.get("symbol", ""))
@@ -171,10 +171,10 @@ class JevSignalVetter:
                 "approve": local["approve"],
                 "tp_scale": local["tp_scale"],
                 "provider": "local_math",
-                "model": "jev-deterministic",
+                "model": "ai-deterministic",
                 "is_live_ai": False,
                 "is_jev_native": False,
-                "reason": "Jev/Cloud AI unavailable; deterministic math policy applied (fail-closed)",
+                "reason": "AI/Cloud AI unavailable; deterministic math policy applied (fail-closed)",
             }
 
         answers = res["answers"]
@@ -227,7 +227,7 @@ class JevSignalVetter:
             "suggested_sl_pct": sug_sl,
             "confidence": conf,
             "provider": str(res.get("provider", "openrouter_jev")),
-            "model": str(res.get("model", "typesafe/jev-1.14")),
+            "model": str(res.get("model", "typesafe/ai-1.14")),
             "is_live_ai": bool(res.get("is_live_ai", True)),
             "is_jev_native": bool(res.get("is_jev_native", False)),
             "regime_fit": regime_fit,
@@ -236,7 +236,7 @@ class JevSignalVetter:
             "reason": (
                 ", ".join(reject_reasons)
                 if reject_reasons
-                else f"Jev {decision} (regime={regime_fit}, p_tp={feasibility:.2f}, tail={tail_risk:.2f})"
+                else f"AI {decision} (regime={regime_fit}, p_tp={feasibility:.2f}, tail={tail_risk:.2f})"
             ),
         }
 

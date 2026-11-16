@@ -1,8 +1,8 @@
 """
-AI Model Registry & Live Free/Jev Tier Auto-Discovery Catalog
+AI Model Registry & Live Free/AI Tier Auto-Discovery Catalog
 =============================================================
-Catalogs and dynamically refreshes the latest free models and Jev System-1
-engines across OpenRouter (Jev + :free) and Google Gemini.
+Catalogs and dynamically refreshes the latest free models and AI System-1
+engines across OpenRouter (AI + :free) and Google Gemini.
 """
 
 import json
@@ -22,14 +22,14 @@ CACHE_TTL_SECONDS = 6 * 3600
 
 # Baseline verified catalog (dynamically augmented by live API discovery)
 FREE_MODELS_CATALOG: List[Dict[str, Any]] = [
-    # --- TYPESAFE JEV SYSTEM-1 DECISION ENGINE (OpenRouter Alpha Decisions) ---
+    # --- TYPESAFE AI SYSTEM-1 DECISION ENGINE (OpenRouter Alpha Decisions) ---
     {
-        "id": "typesafe/jev-1.14",
+        "id": "typesafe/ai-1.14",
         "provider": "openrouter",
         "endpoint_type": "jev_decisions",
-        "tier": "Jev-System1",
+        "tier": "AI-System1",
         "category": "System-1 Semantic Decision & Tail-Risk Engine",
-        "description": "TypeSafe Jev 1.14 on OpenRouter /api/alpha/decisions",
+        "description": "TypeSafe AI 1.14 on OpenRouter /api/alpha/decisions",
         "quality_score": 100,
         "is_free": True,
         "requires_paid_credits": True,
@@ -265,7 +265,7 @@ def _load_cached_discovery() -> List[Dict[str, Any]]:
 
 
 async def refresh_live_catalog(gemini_key: Optional[str] = None, force: bool = False) -> Dict[str, Any]:
-    """Fetch latest free models & Jev entries live from OpenRouter and Gemini APIs."""
+    """Fetch latest free models & AI entries live from OpenRouter and Gemini APIs."""
     global _LIVE_DISCOVERED_MODELS, _LAST_DISCOVERY_TS
     now = time.time()
     if not force and _LIVE_DISCOVERED_MODELS and (now - _LAST_DISCOVERY_TS) < CACHE_TTL_SECONDS:
@@ -297,13 +297,13 @@ async def refresh_live_catalog(gemini_key: Optional[str] = None, force: bool = F
                             "is_free": True,
                             "requires_paid_credits": False,
                         })
-                    elif mid.startswith("typesafe/jev-") and "router" not in mid:
+                    elif mid.startswith("typesafe/ai-") and "router" not in mid:
                         discovered.append({
                             "id": mid,
                             "provider": "openrouter",
                             "endpoint_type": "jev_decisions",
-                            "tier": "Jev-System1",
-                            "category": "Live Discovered Jev",
+                            "tier": "AI-System1",
+                            "category": "Live Discovered AI",
                             "description": item.get("name", mid),
                             "quality_score": 100,
                             "is_free": True,
@@ -356,7 +356,7 @@ def get_ranked_free_models(
     preferred_provider: Optional[str] = None,
     include_jev_alpha: bool = False,
 ) -> List[Dict[str, Any]]:
-    """Return ranked free models (optionally including Jev decision endpoints first)."""
+    """Return ranked free models (optionally including AI decision endpoints first)."""
     combined = _merge_models(FREE_MODELS_CATALOG, _load_cached_discovery())
     models = [
         m for m in combined
@@ -374,7 +374,7 @@ def get_ranked_free_models(
 
 
 def get_jev_decision_models() -> List[Dict[str, Any]]:
-    """Return all registered/discovered Jev /api/alpha/decisions models ranked newest first."""
+    """Return all registered/discovered AI /api/alpha/decisions models ranked newest first."""
     combined = _merge_models(FREE_MODELS_CATALOG, _load_cached_discovery())
     jevs = [m for m in combined if m.get("endpoint_type") == "jev_decisions"]
 

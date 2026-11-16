@@ -193,7 +193,7 @@ class LLMClient:
             except Exception as e:
                 print(f"[AI Explainer] OpenAI error: {e}")
 
-        # 2. Automatic Jev / Gemini / OpenRouter Free Auto-Switcher (outside fast unit tests)
+        # 2. Automatic AI / Gemini / OpenRouter Free Auto-Switcher (outside fast unit tests)
         if not os.getenv("PYTEST_CURRENT_TEST"):
             try:
                 from core.ai_switcher import auto_switcher
@@ -281,7 +281,7 @@ async def explain_signal(
     safe_lev = _safe_leverage_from_sl(request.sl_pct)
     ev_est = _baseline_expected_value(request.confidence, request.tp_pct, request.sl_pct)
 
-    # Generate explanation via configured OpenAI / Jev / Gemini / OpenRouter AutoSwitcher
+    # Generate explanation via configured OpenAI / AI / Gemini / OpenRouter AutoSwitcher
     system_prompt, prompt = build_explanation_prompt(request, "fa")
     explanation = await llm_client.generate_explanation(prompt, system_prompt)
 
@@ -332,7 +332,7 @@ async def explain_signal(
 
 @router.get("/engine-health")
 async def get_ai_engine_health():
-    """Public read-only AI Auto-Switcher & Jev engine availability summary (no keys exposed)."""
+    """Public read-only AI Auto-Switcher & AI engine availability summary (no keys exposed)."""
     try:
         from core.ai_switcher import auto_switcher, key_vault
         engine = auto_switcher.get_current_active_engine()
@@ -358,13 +358,13 @@ async def get_ai_engine_health():
         return {"status": "degraded", "is_jev_configured": False, "error": type(exc).__name__}
 
 
-@router.post("/jev-audit", response_model=JevAuditResponse)
+@router.post("/ai-audit", response_model=JevAuditResponse)
 async def run_jev_pretrade_audit(
     request: JevAuditRequest,
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
-    """Run System-1 TypeSafe Jev pre-trade audit with deterministic math safeguards."""
+    """Run System-1 TypeSafe AI pre-trade audit with deterministic math safeguards."""
     await _require_active_subscription(db, current_user.id, require_bot_addon=False)
 
     symbol = request.symbol.strip().upper()
@@ -405,7 +405,7 @@ async def run_jev_pretrade_audit(
             if res.get("ok") and res.get("is_live_ai") and isinstance(res.get("answers"), dict):
                 ans = res["answers"]
                 is_live_ai = True
-                model_used = str(res.get("model") or "typesafe/jev-1.14")
+                model_used = str(res.get("model") or "typesafe/ai-1.14")
                 data_source = "jev_live" if res.get("is_jev_native") else "free_llm_fallback"
                 verdict = str((ans.get("vet_action") or {}).get("choice") or verdict).upper()
                 regime_fit = str((ans.get("regime_fit") or {}).get("choice") or regime_fit)
@@ -555,7 +555,7 @@ async def get_risk_dashboard(
                 ans = jev_risk.get("answers") or {}
                 t_prob = float((ans.get("tail_risk_prob") or {}).get("noul", 0.3))
                 recommendations.append(
-                    f"پایش Jev ({jev_risk.get('model')}): احتمال ریسک دم پرتفوی {round(t_prob * 100, 1)}% — اهرم پیشنهادی حداکثر {safe_lev_hint}x"
+                    f"پایش AI ({jev_risk.get('model')}): احتمال ریسک دم پرتفوی {round(t_prob * 100, 1)}% — اهرم پیشنهادی حداکثر {safe_lev_hint}x"
                 )
         except Exception:
             pass

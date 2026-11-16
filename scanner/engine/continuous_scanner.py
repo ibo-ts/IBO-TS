@@ -1,7 +1,7 @@
 """
 Continuous non-stop Scanner Wheel for IBO-TS.
 Runs SmartAnalyzerEngine across ALL timeframes, ALL grades, ALL confidence levels
-in a continuous loop with zero rest. Each emitted signal passes through Jev vetting
+in a continuous loop with zero rest. Each emitted signal passes through AI vetting
 then is published to SignalBus and persisted to journal.
 """
 
@@ -37,7 +37,7 @@ class ContinuousScannerWheel:
     def __init__(
         self,
         analyzer: Optional[SmartAnalyzerEngine] = None,
-        jev: Optional[JevSignalVetter] = None,
+        ai: Optional[JevSignalVetter] = None,
         cycle_interval_seconds: float = 1.0,
         strictness_percent: int = 1,
         emit_all_grades: bool = True,
@@ -45,7 +45,7 @@ class ContinuousScannerWheel:
         swarm_workers: int = 4,
     ):
         self.analyzer = analyzer or SmartAnalyzerEngine()
-        self.jev = jev or JevSignalVetter(fail_open=fail_open)
+        self.ai = ai or JevSignalVetter(fail_open=fail_open)
         self.swarm_workers = max(1, min(16, int(swarm_workers)))
 
         cfg = self.analyzer.config
@@ -214,13 +214,13 @@ class ContinuousScannerWheel:
 
         if bool(self.analyzer.config.get("enable_jev_vetting", False)):
             jev_state = self._extract_jev_state(alert, data)
-            jev_verdict = self.jev.vet(jev_state)
+            jev_verdict = self.ai.vet(jev_state)
 
             if not jev_verdict.get("approve", False):
                 with self._lock:
                     self.stats["jev_rejected"] += 1
                 logger.info(
-                    f"JEV REJECT {symbol} {alert.direction} "
+                    f"AI REJECT {symbol} {alert.direction} "
                     f"reason={jev_verdict.get('reason')} tail={jev_verdict.get('tail_risk_prob')} "
                     f"feas={jev_verdict.get('tp_sl_feasibility')}"
                 )
@@ -238,7 +238,7 @@ class ContinuousScannerWheel:
                     pass
 
             alert.background_summary = (
-                f"{alert.background_summary} | Jev={jev_verdict.get('decision')} "
+                f"{alert.background_summary} | AI={jev_verdict.get('decision')} "
                 f"conf={jev_verdict.get('confidence')} TP={jev_verdict.get('suggested_tp_pct')} "
                 f"SL={jev_verdict.get('suggested_sl_pct')}"
             )
@@ -279,7 +279,7 @@ class ContinuousScannerWheel:
 
         logger.info(
             f"SIGNAL {symbol} {alert.direction} grade={alert.grade} "
-            f"TP={alert.tp_pct}% SL={alert.sl_pct}% Jev={jev_verdict.get('decision')}"
+            f"TP={alert.tp_pct}% SL={alert.sl_pct}% AI={jev_verdict.get('decision')}"
         )
 
     def _refresh_discovered_symbols(self) -> None:

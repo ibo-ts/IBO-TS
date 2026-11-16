@@ -253,7 +253,7 @@ class AIKeyVault:
         reason: str = "402 credits exhausted",
         cooldown_seconds: int = 86400,
     ):
-        """Pause only paid-credit models (e.g. OpenRouter Jev alpha) on 402; keeps :free models active."""
+        """Pause only paid-credit models (e.g. OpenRouter AI alpha) on 402; keeps :free models active."""
         now = datetime.now(timezone.utc)
         cooldown = now + timedelta(seconds=max(60, int(cooldown_seconds)))
         with self._lock:

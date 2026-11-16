@@ -103,7 +103,7 @@ analyzer_engine = SmartAnalyzerEngine()
 client = BitunixClient(request_delay=0.0, timeout=6, max_workers=ACTIVE_THREADS)
 _ticker_watchdog_pool = ThreadPoolExecutor(max_workers=max(8, ACTIVE_THREADS), thread_name_prefix="ticker_eval")
 
-# Continuous non-stop scanner wheel (all TFs x all grades x Jev -> SignalBus)
+# Continuous non-stop scanner wheel (all TFs x all grades x AI -> SignalBus)
 from engine.continuous_scanner import ContinuousScannerWheel  # noqa: E402
 
 def _scanner_market_data_provider(symbol: str) -> Optional[Dict[str, Any]]:
@@ -1560,7 +1560,7 @@ def api_v1_scanner_wheel_status():
         "started_at": continuous_wheel.stats["started_at"] if continuous_wheel else 0,
         "uptime_seconds": (time.time() - continuous_wheel.stats["started_at"]) if continuous_wheel else 0,
         "strictness_percent": continuous_wheel.analyzer.config.get("strictness_percent") if continuous_wheel else None,
-        "fail_open": continuous_wheel.jev.fail_open if continuous_wheel else None,
+        "fail_open": continuous_wheel.ai.fail_open if continuous_wheel else None,
     }
     return jsonify({
         "status": "success",
@@ -2138,7 +2138,7 @@ if __name__ == "__main__":
         snap["is_running"] = _wheel._running  # type: ignore[attr-defined]
         return jsonify({"status": "ok", "wheel": snap}), 200
 
-    # Launch the continuous non-stop scanner wheel (all TFs x all grades x Jev)
+    # Launch the continuous non-stop scanner wheel (all TFs x all grades x AI)
     try:
         wheel_interval = float(os.environ.get("CONTINUOUS_SCANNER_INTERVAL", "1.0"))
     except Exception:
@@ -2147,10 +2147,10 @@ if __name__ == "__main__":
         analyzer=analyzer_engine,
         cycle_interval_seconds=wheel_interval,
         strictness_percent=0,          # lenient -> maximum signal coverage
-        fail_open=True,                # Jev fail-open: no AI required
+        fail_open=True,                # AI fail-open: no AI required
     )
     continuous_wheel.start(_scanner_market_data_provider)
-    print(f"🌀 ContinuousScannerWheel started (interval={wheel_interval}s, fail-open Jev)")
+    print(f"🌀 ContinuousScannerWheel started (interval={wheel_interval}s, fail-open AI)")
 
     app.run(host=host, port=port, debug=False, threaded=True)
 

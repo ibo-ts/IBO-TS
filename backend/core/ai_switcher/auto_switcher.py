@@ -1,7 +1,7 @@
 """
-Autonomous AI Free Models & Jev Multi-Provider Switcher
+Autonomous AI Free Models & AI Multi-Provider Switcher
 =======================================================
-Dynamically selects and rotates across OpenRouter Jev System-1
+Dynamically selects and rotates across OpenRouter AI System-1
 (/api/alpha/decisions), OpenRouter :free models, and latest Google Gemini free
 models. Distinguishes 402 credit depletion from 401/403 key revocation and 429
 rate limits so free tiers keep running without interruption.
@@ -77,7 +77,7 @@ def _normalize_fallback_answers(
     parsed: Dict[str, Any],
     questions: Dict[str, Any],
 ) -> Dict[str, Dict[str, Any]]:
-    """Convert structured LLM JSON output into TypeSafe Jev typed answers format."""
+    """Convert structured LLM JSON output into TypeSafe AI typed answers format."""
     answers: Dict[str, Dict[str, Any]] = {}
     for qid, qspec in questions.items():
         qtype = str(qspec.get("type", "noul")).lower()
@@ -108,13 +108,13 @@ def _normalize_fallback_answers(
 
 
 class AIAutoSwitcher:
-    """Intelligent dynamic router for Jev System-1 and free LLM models."""
+    """Intelligent dynamic router for AI System-1 and free LLM models."""
 
     def __init__(self):
         self.vault = key_vault
         self.active_provider: str = "gemini"
         self.active_model: str = "gemini-3.5-flash-lite"
-        self.active_jev_model: str = "typesafe/jev-1.14"
+        self.active_jev_model: str = "typesafe/ai-1.14"
         self._catalog_refresh_attempted: bool = False
         # Deep-thinking / speed mode selection.  `mode` is one of:
         #   "speed"       — fastest free tier (gemini-flash-lite-latest, nemotron-lightning:free)
@@ -160,7 +160,7 @@ class AIAutoSwitcher:
                 ]
             else:  # balanced
                 chain = [
-                    {"provider": "openrouter", "model": "typesafe/jev-1.14"},
+                    {"provider": "openrouter", "model": "typesafe/ai-1.14"},
                     {"provider": "openrouter", "model": "nvidia/nemotron-3.5-lightning:free"},
                     {"provider": "gemini", "model": "gemini-3.5-flash-lite"},
                     {"provider": "gemini", "model": "gemini-3.5-flash"},
@@ -199,7 +199,7 @@ class AIAutoSwitcher:
         timeout: float = 5.5,
         allow_free_llm_fallback: bool = True,
     ) -> Dict[str, Any]:
-        """Run TypeSafe Jev System-1 decision query, rotating keys & falling back cleanly."""
+        """Run TypeSafe AI System-1 decision query, rotating keys & falling back cleanly."""
         start_time = time.time()
         jev_candidates = (
             [{"id": model_id, "provider": "openrouter"}]
@@ -208,7 +208,7 @@ class AIAutoSwitcher:
         )
         errors: List[str] = []
 
-        # 1. Native Jev System-1 Endpoint (/api/alpha/decisions) across rotating OpenRouter keys
+        # 1. Native AI System-1 Endpoint (/api/alpha/decisions) across rotating OpenRouter keys
         async with httpx.AsyncClient(timeout=timeout, verify=_get_ssl_context()) as client:
             for cand in jev_candidates:
                 m_id = cand["id"]
@@ -249,10 +249,10 @@ class AIAutoSwitcher:
                                     "usage": payload.get("usage", {}),
                                     "latency_ms": int((time.time() - start_time) * 1000),
                                 }
-                            errors.append(f"jev empty answers from {m_id}")
+                            errors.append(f"ai empty answers from {m_id}")
                         elif resp.status_code == 402:
                             self.vault.mark_credits_exhausted(
-                                "openrouter", key, reason=f"Jev 402: {resp.text[:80]}"
+                                "openrouter", key, reason=f"AI 402: {resp.text[:80]}"
                             )
                             errors.append(f"402 on {key[:10]}")
                         elif resp.status_code == 429:
@@ -271,7 +271,7 @@ class AIAutoSwitcher:
                         else:
                             errors.append(f"HTTP {resp.status_code}: {resp.text[:80]}")
                     except Exception as exc:
-                        errors.append(f"jev net err: {str(exc)[:80]}")
+                        errors.append(f"ai net err: {str(exc)[:80]}")
 
         # 2. Automatic Fallback to Free Structured LLMs (OpenRouter :free & Gemini Free)
         if allow_free_llm_fallback:

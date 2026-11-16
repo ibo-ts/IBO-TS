@@ -162,7 +162,7 @@ DEFAULT_SMART_CONFIG = {
     "post_close_cooldown_seconds": 0.0,
     "max_open_trades_per_symbol": 0,
 
-    # Institutional Quantitative & Jev System-1 Safeguards
+    # Institutional Quantitative & AI System-1 Safeguards
     "max_concurrent_open_positions": 0,       # 0 = unrestricted
     "max_same_direction_open": 0,             # 0 = unrestricted
     "enable_btc_macro_filter": False,
@@ -175,7 +175,7 @@ DEFAULT_SMART_CONFIG = {
     "max_consecutive_sl": 6,
     "circuit_breaker_cooldown_seconds": 1800.0,
     "enable_jev_vetting": False,
-    "jev_fail_open": True,                    # Deterministic gates stay active if Jev/cloud is unreachable
+    "jev_fail_open": True,                    # Deterministic gates stay active if AI/cloud is unreachable
     "jev_tail_risk_max": 0.72,
     "jev_min_feasibility": 0.42,
 
@@ -1099,12 +1099,12 @@ class SmartAnalyzerEngine:
         return (now_ts - float(getattr(self, "last_global_alert_time", 0.0) or 0.0)) >= gap
 
     def get_gate_stats(self) -> Dict[str, Any]:
-        """Counters + closest rejected candidate + Jev stats (observability)."""
+        """Counters + closest rejected candidate + AI stats (observability)."""
         return {
             "counters": dict(self.gate_stats),
             "closest": dict(self.gate_closest),
             "btc_macro": dict(self._btc_macro_state),
-            "jev": dict(self.jev_vetter.stats),
+            "ai": dict(self.jev_vetter.stats),
         }
 
     def update_market_regime(
@@ -1605,7 +1605,7 @@ class SmartAnalyzerEngine:
             return None
 
         # =====================================================================
-        # STEP 5: MICROSTRUCTURE, EXPECTED VALUE (EV) & JEV SYSTEM-1 VETTING
+        # STEP 5: MICROSTRUCTURE, EXPECTED VALUE (EV) & AI SYSTEM-1 VETTING
         # =====================================================================
         micro = self._compute_microstructure_metrics(
             tf_candles.get(primary_tf) or tf_candles.get(best_candidate.get("timeframe", "")),

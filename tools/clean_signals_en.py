@@ -21,7 +21,7 @@ replacements = [
     ("const dirText = isBuy ? 'خرید' : 'فروش';", "const dirText = isBuy ? 'BUY' : 'SELL';"),
     ("'💎 تاییدشده'", "'💎 Verified'"),
     ("کاربر مهمان — ورود نیاز است", "Guest User — Login Required"),
-    ("بررسی جامع با JEV AI", "Inspect with JEV AI"),
+    ("بررسی جامع با AI AI", "Inspect with AI AI"),
     ("خرید و فعال‌سازی اشتراک", "Purchase and Activate Subscription"),
     ("سیگنال‌های معاملاتی فعال مختص مشترکین است", "Active Trading Signals are for subscribers only"),
     ("شما وارد حساب کاربری خود شده‌اید؛ اما مشاهده و دریافت سیگنال‌های فعال و باز نیازمند فعال‌سازی اشتراک است.",

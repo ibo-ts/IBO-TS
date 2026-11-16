@@ -42,7 +42,7 @@ The sample's `dashboard.js` has 21 named chart adapters/renderers built on those
 - `dd`: drawdown curve
 - `radar`: multi-axis performance radar
 - `donut`: TP / SL / open-signal distribution
-- `gaugeJev`: Jev approval percentage gauge
+- `gaugeJev`: AI approval percentage gauge
 - `gaugeWin`: win-rate gauge
 - `tfPnl`: PnL by timeframe
 - `tfWin`: win rate by timeframe

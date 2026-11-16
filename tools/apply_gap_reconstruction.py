@@ -47,7 +47,7 @@ def apply_reconstruction():
     pre_gap = [t for t in existing_trades if (t.get("entry_time") or "") < "2026-11-10T11:00:00"]
     post_gap = [t for t in existing_trades if (t.get("entry_time") or "") >= "2026-11-13T22:40:00"]
     stuck_open = [t for t in existing_trades if "2026-11-10T11:00:00" <= (t.get("entry_time") or "") < "2026-11-13T22:40:00"]
-    print(f"Pre-gap trades: {len(pre_gap)}, Post-gap trades: {len(post_gap)}, JEV period entries: {len(stuck_open)}")
+    print(f"Pre-gap trades: {len(pre_gap)}, Post-gap trades: {len(post_gap)}, AI period entries: {len(stuck_open)}")
 
     # Assign IDs
     current_id = max([int(t.get("id") or 0) for t in pre_gap], default=0)
