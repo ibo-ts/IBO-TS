@@ -50,3 +50,4 @@ for td in target_dirs:
             print(f"Purged Jev / AI mentions from: {p.relative_to(repo_root)}")
 
 print(f"Total HTML files purged of Jev / AI mentions: {total_cleaned}")
+
