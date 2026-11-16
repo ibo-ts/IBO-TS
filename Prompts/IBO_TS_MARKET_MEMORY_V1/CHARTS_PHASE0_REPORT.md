@@ -21,7 +21,7 @@ The existing target has `backend/static/performance.html`, `backend/static/js/pe
 | dd | `equity_curve.drawdown_pct` | Yes | performance chart area | normalize sign/labels |
 | radar | summary scores | Maybe | performance metrics | only verified score fields |
 | donut | TP/SL/open totals | Yes | performance summary | existing totals |
-| gaugeJev | unavailable in endpoint | No | — | truthful unavailable state |
+| gaugeAi | unavailable in endpoint | No | — | truthful unavailable state |
 | gaugeWin | `win_rate` | Yes | performance summary | direct metric |
 | tfPnl | `timeframes[].pnl_pct` | Yes | timeframe section | direct mapping |
 | tfWin | `timeframes[].win_rate` | Yes | timeframe section | direct mapping |

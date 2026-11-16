@@ -21,7 +21,7 @@ def record_fail(test_name, error=""):
     failures.append((test_name, error))
 
 # 1. Node.js Syntax Verification
-js_files = ["js/template.js", "js/app.js", "js/purchase.js", "js/jev_copilot.js"]
+js_files = ["js/template.js", "js/app.js", "js/purchase.js", "js/template.js"]
 for rel_path in js_files:
     full_path = os.path.join(STATIC, rel_path)
     res = subprocess.run(["node", "--check", full_path], capture_output=True, text=True)

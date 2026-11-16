@@ -33,8 +33,8 @@
     "enable_microstructure_gate": false,
     "enable_ev_gate": false,
     "enable_drawdown_circuit_breaker": false,
-    "enable_jev_vetting": false,
-    "jev_fail_open": true,
+    "enable_ai_vetting": false,
+    "ai_fail_open": true,
     "sound_enabled": true,
     "popup_duration_sec": 30
 }

@@ -41,7 +41,7 @@
 
 ### Scanner (`scanner/` — PROTECTED & FROZEN)
 - `smart_server.py`: Flask application on port 5500.
-- `engine/smart_analyzer.py`, `continuous_scanner.py`, `jev_vetter.py`, `market_memory/`: Core mathematical, ML, and technical analysis algorithms.
+- `engine/smart_analyzer.py`, `continuous_scanner.py`, `ai_vetter.py`, `market_memory/`: Core mathematical, ML, and technical analysis algorithms.
 - **Invariant**: Strict read-only isolation; zero modifications authorized.
 
 ### Frontend Static SPA (`backend/static/`)

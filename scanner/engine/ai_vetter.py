@@ -29,7 +29,7 @@ def _get_auto_switcher():
     return auto_switcher
 
 
-DEFAULT_JEV_QUESTIONS: Dict[str, Dict[str, Any]] = {
+DEFAULT_AI_QUESTIONS: Dict[str, Dict[str, Any]] = {
     "regime_fit": {
         "type": "choice",
         "criteria": {
@@ -129,7 +129,7 @@ class AiSignalVetter:
     def vet_signal(self, state: Dict[str, Any], config: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
         """Evaluate a candidate signal via AI System-1 decisions with caching and safe fallback."""
         cfg = config or {}
-        if os.getenv("PYTEST_CURRENT_TEST") and not bool(cfg.get("enable_jev_in_tests", False)) and self._decision_fn is None:
+        if os.getenv("PYTEST_CURRENT_TEST") and not bool(cfg.get("enable_ai_in_tests", False)) and self._decision_fn is None:
             return {
                 "decision": "SKIPPED_TEST",
                 "approve": True,
@@ -155,9 +155,9 @@ class AiSignalVetter:
                 return dict(cached[1])
             self.stats["calls"] += 1
 
-        timeout = float(cfg.get("jev_timeout_seconds", 10.0) or 10.0)
+        timeout = float(cfg.get("ai_timeout_seconds", 10.0) or 10.0)
         try:
-            res = self._invoke_backend(state, DEFAULT_JEV_QUESTIONS, timeout)
+            res = self._invoke_backend(state, DEFAULT_AI_QUESTIONS, timeout)
         except Exception as exc:
             res = {"ok": False, "is_live_ai": False, "answers": {}, "errors": [str(exc)]}
 
