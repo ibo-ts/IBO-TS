@@ -90,3 +90,15 @@ Use clear labels:
 - Failed verification.
 
 Do not enable Finish if a required dependency is missing unless the owner explicitly chooses a supported fallback and the exported handoff documents the limitation.
+## 10. Temporary local host and preview process security
+
+- Bind every local HTTP listener to 127.0.0.1 only.
+- Allocate a free ephemeral port at runtime; never assume a fixed port is available.
+- Restrict requests to the Studio's own local origin and validate the Host/Origin where appropriate. Use an unpredictable per-session token or equivalent local-session protection for privileged bridge operations.
+- Do not expose the local service to LAN discovery, public interfaces, or remote access.
+- The desktop host must supervise child processes and terminate them on Finish, cancellation, app close, or failure. Close browser contexts and release ports. Verify shutdown and report failures honestly.
+- Do not rely only on a browser tab closing to stop a server process.
+- On crash/restart, use a safe recovery mechanism to detect and clean up only processes demonstrably owned by this Studio instance. Never kill unrelated processes merely because they use a similar port.
+- Keep preview runtime separate from production and restrict its file/network access.
+- Treat preview HTML, CSS, JavaScript, generated assets, and AI output as untrusted. Apply sandboxing, content security policy, and strict IPC validation.
+- Any video recording must be stored locally in the Studio workspace by default and must not include credentials, private customer data, or unrelated desktop content.
