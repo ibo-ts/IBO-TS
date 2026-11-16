@@ -181,7 +181,7 @@
             <span style="font-size:0.82rem; color:var(--text-muted); font-weight:700;">سیگنال های زنده باز</span>
             <i class="bi bi-broadcast" style="color:#10B981; font-size:1.2rem;"></i>
           </div>
-          <div id="dashActiveSignalsCount" style="font-size:1.45rem; font-weight:900; font-family:'JetBrains Mono',monospace; color:#10B981;">6،517</div>
+          <div id="dashActiveSignalsCount" style="font-size:1.45rem; font-weight:900; font-family:'JetBrains Mono',monospace; color:#10B981;">6،944</div>
           <div style="font-size:0.75rem; color:var(--text-muted); margin-top:0.25rem;">موقعیت فعال الگوریتم</div>
         </div>
 
@@ -190,8 +190,8 @@
             <span style="font-size:0.82rem; color:var(--text-muted); font-weight:700;">نرخ برد الگوریتم</span>
             <i class="bi bi-trophy-fill" style="color:#F59E0B; font-size:1.2rem;"></i>
           </div>
-          <div id="dashWinRateValue" style="font-size:1.45rem; font-weight:900; font-family:'JetBrains Mono',monospace; color:var(--text-heading);">75.7%</div>
-          <div id="dashWinRateTradesCount" style="font-size:0.75rem; color:var(--text-muted); margin-top:0.25rem;">بر مبنای 28,839 معامله واقعی</div>
+          <div id="dashWinRateValue" style="font-size:1.45rem; font-weight:900; font-family:'JetBrains Mono',monospace; color:var(--text-heading);">83.5%</div>
+          <div id="dashWinRateTradesCount" style="font-size:0.75rem; color:var(--text-muted); margin-top:0.25rem;">بر مبنای 52,445 معامله واقعی</div>
         </div>
       </div>
 
@@ -430,7 +430,7 @@
           if (pData && pData.metrics) {
             const wr = pData.metrics.win_rate_pct ?? pData.metrics.win_rate;
             const total = Number(pData.metrics.total_trades || 0);
-            if (wrEl) wrEl.textContent = (wr !== undefined && wr !== null) ? Number(wr).toFixed(1) + '%' : '75.7%';
+            if (wrEl) wrEl.textContent = (wr !== undefined && wr !== null) ? Number(wr).toFixed(1) + '%' : '83.5%';
             if (trEl) trEl.textContent = 'بر مبنای ' + total.toLocaleString('en-US') + ' معامله واقعی';
           }
           if (pData && pData.equity_curve && Array.isArray(pData.equity_curve)) {

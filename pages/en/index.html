@@ -284,14 +284,19 @@
           <span class="section-tag"><i class="bi bi-award-fill"></i>Official and transparent record of performance</span>
           <h2 class="section-title">Strategy efficiency analysis charts and graphs</h2>
           <p class="section-subtitle">Verified statistical Profit & Loss reporting extracted from closed order history. Absolute transparency in win-rate assessment, without exposing proprietary quantitative algorithm weights.</p>
-          <p class="section-subtitle" style="margin-top:.4rem;font-weight:800;">IBO-TS: win rate<span id="summaryWinRate" class="mono">75.7%</span>, Cumulative PnL<span id="summaryCumPnl" class="mono" style="color:var(--profit-emerald,#10B981);">+8,266.0%</span>and profit factor<span id="summaryProfitFactor" class="mono">1.28</span>in<span id="summaryTotalTrades" class="mono">28,751</span>Closed deal —<a href="/performance" style="color:var(--brand-indigo);">Full report card</a>.</p>
+          <p class="section-subtitle" style="margin-top:.4rem;font-weight:800;">IBO-TS: win rate<span id="summaryWinRate" class="mono">83.5%</span>, Cumulative PnL<span id="summaryCumPnl" class="mono" style="color:var(--profit-emerald,#10B981);">+24,360.0%</span>and profit factor<span id="summaryProfitFactor" class="mono">1.32</span>in<span id="summaryTotalTrades" class="mono">52,445</span>Closed deal —<a href="/performance" style="color:var(--brand-indigo);">Full report card</a>.</p>
           <!-- Timeframe Pills -->
-          <div class="timeframe-pill-group">
-            <button type="button" class="tf-btn tf-btn-amber" data-tf="1h" onclick="fetchPerformanceAnalytics('1h')">1 last hour</button>
-            <button type="button" class="tf-btn tf-btn-emerald" data-tf="24h" onclick="fetchPerformanceAnalytics('24h')">24 last hour</button>
-            <button type="button" class="tf-btn tf-btn-cyan" data-tf="7d" onclick="fetchPerformanceAnalytics('7d')">7 yesterday</button>
-            <button type="button" class="tf-btn tf-btn-indigo" data-tf="30d" onclick="fetchPerformanceAnalytics('30d')">30 yesterday</button>
-            <button type="button" class="tf-btn tf-btn-rose active" data-tf="all" onclick="fetchPerformanceAnalytics('all')">The entire performance period</button>
+          <div class="timeframe-pill-group" style="flex-wrap:wrap; justify-content:center; gap:0.4rem;">
+            <button type="button" class="tf-btn tf-btn-rose" data-tf="realtime" onclick="fetchPerformanceAnalytics('realtime')"><i class="bi bi-broadcast"></i>Realtime (&lt;1m)</button>
+            <button type="button" class="tf-btn tf-btn-amber" data-tf="1m" onclick="fetchPerformanceAnalytics('1m')">1m</button>
+            <button type="button" class="tf-btn tf-btn-amber" data-tf="5m" onclick="fetchPerformanceAnalytics('5m')">5m</button>
+            <button type="button" class="tf-btn tf-btn-cyan" data-tf="15m" onclick="fetchPerformanceAnalytics('15m')">15m</button>
+            <button type="button" class="tf-btn tf-btn-cyan" data-tf="30m" onclick="fetchPerformanceAnalytics('30m')">30m</button>
+            <button type="button" class="tf-btn tf-btn-emerald" data-tf="1h" onclick="fetchPerformanceAnalytics('1h')">1 Hour</button>
+            <button type="button" class="tf-btn tf-btn-emerald" data-tf="24h" onclick="fetchPerformanceAnalytics('24h')">24 Hours</button>
+            <button type="button" class="tf-btn tf-btn-indigo" data-tf="7d" onclick="fetchPerformanceAnalytics('7d')">7 Days</button>
+            <button type="button" class="tf-btn tf-btn-indigo" data-tf="30d" onclick="fetchPerformanceAnalytics('30d')">30 Days</button>
+            <button type="button" class="tf-btn tf-btn-rose active" data-tf="all" onclick="fetchPerformanceAnalytics('all')">All History</button>
           </div>
         </div>
         <!-- 4 Visual Analytics & Charts Grid -->

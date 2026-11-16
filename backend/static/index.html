@@ -278,12 +278,17 @@
           <h2 class="section-title">چارت‌ها و نمودارهای تحلیل بازدهی استراتژی</h2>
           <p class="section-subtitle">گزارش آماری دقیق سود و زیان استخراج‌شده از تاریخچه معاملات بسته شده. شفافیت مطلق در ارزیابی نرخ برد،
             بدون بازنمایی جزئیات متغیرهای محرمانه الگوریتم.</p>
-          <p class="section-subtitle" style="margin-top:.4rem;font-weight:800;">IBO-TS: نرخ برد<span id="summaryWinRate" class="mono">75.7%</span>، Cumulative PnL<span id="summaryCumPnl" class="mono" style="color:var(--profit-emerald,#10B981);">+8،266.0%</span>و فاکتور سود<span id="summaryProfitFactor" class="mono">1.28</span>در<span id="summaryTotalTrades" class="mono">28،751</span>معامله بسته‌شده —<a href="/performance" style="color:var(--brand-indigo);">کارنامه کامل</a>.</p>
+          <p class="section-subtitle" style="margin-top:.4rem;font-weight:800;">IBO-TS: نرخ برد<span id="summaryWinRate" class="mono">83.5%</span>، Cumulative PnL<span id="summaryCumPnl" class="mono" style="color:var(--profit-emerald,#10B981);">+24،360.0%</span>و فاکتور سود<span id="summaryProfitFactor" class="mono">1.32</span>در<span id="summaryTotalTrades" class="mono">52،445</span>معامله بسته‌شده —<a href="/performance" style="color:var(--brand-indigo);">کارنامه کامل</a>.</p>
           <!-- Timeframe Pills -->
-          <div class="timeframe-pill-group">
-            <button type="button" class="tf-btn tf-btn-amber" data-tf="1h" onclick="fetchPerformanceAnalytics('1h')">1 ساعت اخیر</button>
+          <div class="timeframe-pill-group" style="flex-wrap:wrap; justify-content:center; gap:0.4rem;">
+            <button type="button" class="tf-btn tf-btn-rose" data-tf="realtime" onclick="fetchPerformanceAnalytics('realtime')"><i class="bi bi-broadcast"></i>لحظه‌ای (&lt;1m)</button>
+            <button type="button" class="tf-btn tf-btn-amber" data-tf="1m" onclick="fetchPerformanceAnalytics('1m')">1 دقیقه</button>
+            <button type="button" class="tf-btn tf-btn-amber" data-tf="5m" onclick="fetchPerformanceAnalytics('5m')">5 دقیقه</button>
+            <button type="button" class="tf-btn tf-btn-cyan" data-tf="15m" onclick="fetchPerformanceAnalytics('15m')">15 دقیقه</button>
+            <button type="button" class="tf-btn tf-btn-cyan" data-tf="30m" onclick="fetchPerformanceAnalytics('30m')">30 دقیقه</button>
+            <button type="button" class="tf-btn tf-btn-emerald" data-tf="1h" onclick="fetchPerformanceAnalytics('1h')">1 ساعت اخیر</button>
             <button type="button" class="tf-btn tf-btn-emerald" data-tf="24h" onclick="fetchPerformanceAnalytics('24h')">24 ساعت اخیر</button>
-            <button type="button" class="tf-btn tf-btn-cyan" data-tf="7d" onclick="fetchPerformanceAnalytics('7d')">7 روز گذشته</button>
+            <button type="button" class="tf-btn tf-btn-indigo" data-tf="7d" onclick="fetchPerformanceAnalytics('7d')">7 روز گذشته</button>
             <button type="button" class="tf-btn tf-btn-indigo" data-tf="30d" onclick="fetchPerformanceAnalytics('30d')">30 روز گذشته</button>
             <button type="button" class="tf-btn tf-btn-rose active" data-tf="all" onclick="fetchPerformanceAnalytics('all')">کل دوره عملکرد</button>
           </div>
