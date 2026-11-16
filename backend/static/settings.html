@@ -198,6 +198,25 @@
       <a class="btn btn-primary" href="/?auth=login" style="padding:0.75rem 1.6rem; font-weight:800; font-size:0.95rem; display:inline-flex; align-items:center; gap:0.5rem;"><i class="bi bi-box-arrow-in-right"></i>ورود به حساب کاربری</a>
 
     </div>
+    
+    <!-- V6 Modern Segmented Navigation Tabs -->
+    <div class="v6-settings-nav-wrapper" style="margin: 1.5rem 0 2rem; display: flex; justify-content: center;">
+      <div class="v6-segmented-tabs" style="display: inline-flex; background: var(--canvas-card, #1e293b); padding: 6px; border-radius: 16px; border: 1.5px solid var(--border-light, rgba(255,255,255,0.08)); gap: 6px; overflow-x: auto; max-width: 100%; box-shadow: var(--shadow-sm);">
+        <button type="button" class="v6-tab-btn active" data-tab="tab-exchange" onclick="switchV6Tab('tab-exchange')" style="display: inline-flex; align-items: center; gap: 8px; padding: 10px 18px; border-radius: 12px; font-weight: 800; font-size: 0.92rem; border: none; cursor: pointer; background: var(--brand-indigo, #6366f1); color: #ffffff; transition: all 0.2s;">
+          <i class="bi bi-key-fill"></i><span>کلیدهای صرافی (Vault)</span>
+        </button>
+        <button type="button" class="v6-tab-btn" data-tab="tab-bot" onclick="switchV6Tab('tab-bot')" style="display: inline-flex; align-items: center; gap: 8px; padding: 10px 18px; border-radius: 12px; font-weight: 700; font-size: 0.92rem; border: none; cursor: pointer; background: transparent; color: var(--text-muted, #94a3b8); transition: all 0.2s;">
+          <i class="bi bi-robot"></i><span>ربات معامله‌گر</span>
+        </button>
+        <button type="button" class="v6-tab-btn" data-tab="tab-account" onclick="switchV6Tab('tab-account')" style="display: inline-flex; align-items: center; gap: 8px; padding: 10px 18px; border-radius: 12px; font-weight: 700; font-size: 0.92rem; border: none; cursor: pointer; background: transparent; color: var(--text-muted, #94a3b8); transition: all 0.2s;">
+          <i class="bi bi-person-vcard-fill"></i><span>حساب کاربری</span>
+        </button>
+        <button type="button" class="v6-tab-btn" data-tab="tab-alerts" onclick="switchV6Tab('tab-alerts')" style="display: inline-flex; align-items: center; gap: 8px; padding: 10px 18px; border-radius: 12px; font-weight: 700; font-size: 0.92rem; border: none; cursor: pointer; background: transparent; color: var(--text-muted, #94a3b8); transition: all 0.2s;">
+          <i class="bi bi-bell-fill"></i><span>اطلاع‌رسانی و امنیت</span>
+        </button>
+      </div>
+    </div>
+
     <div id="settingsContent" class="settings-grid" style="display:none">
 
       <div>
@@ -1326,6 +1345,68 @@
   })();
 
   </script>
+
+
+<script>
+function switchV6Tab(tabId) {
+  document.querySelectorAll('.v6-tab-btn').forEach(btn => {
+    const isActive = btn.getAttribute('data-tab') === tabId;
+    btn.classList.toggle('active', isActive);
+    btn.style.background = isActive ? 'var(--brand-indigo, #6366f1)' : 'transparent';
+    btn.style.color = isActive ? '#ffffff' : 'var(--text-muted, #94a3b8)';
+    btn.style.fontWeight = isActive ? '800' : '700';
+  });
+
+  const cards = document.querySelectorAll('#settingsContent section.settings-card');
+  const exchangeCard = document.getElementById('exchangeCard');
+  let botCard = null;
+  let accountCard = null;
+  let alertsCard = null;
+  let securityCard = null;
+
+  cards.forEach(c => {
+    if (c.querySelector('h2 i.bi-robot')) botCard = c;
+    if (c.querySelector('h2 i.bi-person-vcard-fill')) accountCard = c;
+    if (c.querySelector('h2 i.bi-bell-fill')) alertsCard = c;
+    if (c.querySelector('h2 i.bi-shield-lock-fill')) securityCard = c;
+  });
+
+  if (tabId === 'tab-exchange') {
+    if (exchangeCard) exchangeCard.style.display = 'block';
+    if (botCard) botCard.style.display = 'none';
+    if (accountCard) accountCard.style.display = 'none';
+    if (alertsCard) alertsCard.style.display = 'none';
+    if (securityCard) securityCard.style.display = 'none';
+  } else if (tabId === 'tab-bot') {
+    if (exchangeCard) exchangeCard.style.display = 'none';
+    if (botCard) botCard.style.display = 'block';
+    if (accountCard) accountCard.style.display = 'none';
+    if (alertsCard) alertsCard.style.display = 'none';
+    if (securityCard) securityCard.style.display = 'none';
+  } else if (tabId === 'tab-account') {
+    if (exchangeCard) exchangeCard.style.display = 'none';
+    if (botCard) botCard.style.display = 'none';
+    if (accountCard) accountCard.style.display = 'block';
+    if (alertsCard) alertsCard.style.display = 'none';
+    if (securityCard) securityCard.style.display = 'none';
+  } else if (tabId === 'tab-alerts') {
+    if (exchangeCard) exchangeCard.style.display = 'none';
+    if (botCard) botCard.style.display = 'none';
+    if (accountCard) accountCard.style.display = 'none';
+    if (alertsCard) alertsCard.style.display = 'block';
+    if (securityCard) securityCard.style.display = 'block';
+  }
+}
+
+window.addEventListener('DOMContentLoaded', () => {
+  const hash = window.location.hash.replace('#', '');
+  if (['tab-exchange', 'tab-bot', 'tab-account', 'tab-alerts'].includes(hash)) {
+    switchV6Tab(hash);
+  } else {
+    switchV6Tab('tab-exchange');
+  }
+});
+</script>
 
 </body>
 
