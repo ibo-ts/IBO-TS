@@ -157,3 +157,39 @@ Selections are drafts until the owner confirms the final review. Back navigation
 Enable Finish only after the owner explicitly confirms the final review and the required checks pass. Finish exports the handoff only. It does not change the IBO-TS application, activate hooks, or start autonomous agents.
 
 If an optional integration is not connected, clearly mark any affected export as unavailable or based on a documented fallback. Never silently pretend an integration was tested.
+## 13. Temporary local session and cleanup
+
+- Run the Studio interface and preview services only on the local Windows computer.
+- Bind local services to 127.0.0.1 only and choose an unused port dynamically for each run.
+- Do not expose the port to other devices, the LAN, or the internet.
+- When Finish is completed, the Studio is closed, or the owner cancels the session, stop the local service and all preview workers, close browser contexts/pages, and release the port.
+- Verify and display the shutdown result. Never report cleanup success based only on a shutdown request.
+- Save the user's draft before stopping services. A later launch restores the draft and creates a new temporary local session.
+- No local server should remain running in the background after the Studio exits.
+
+## 14. Live preview, browser interaction, and video
+
+The owner must be able to inspect the work visually while it is being generated:
+
+- Display generated buttons, icons, cards, forms, menus, popups, pages, and full design directions in an interactive preview inside the same WebView window.
+- Support real interaction: click/tap, scroll, resize between desktop/tablet/mobile sizes, open/close dialogs, and inspect transitions.
+- For motion-heavy choices, provide playable animation demonstrations and optional short video recordings; do not rely on static screenshots.
+- Evaluate a browser automation tool such as Playwright for isolated preview navigation, repeatable interactions, screenshot/video recording, and responsive checks. Select it only after verifying official documentation, current Windows compatibility, packaging requirements, and licensing.
+- Preview content must be generated in a separate temporary workspace and must not modify the actual IBO-TS application.
+- The owner can close a preview and move to another option; temporary pages/contexts should close automatically. Keep recordings only in the local draft workspace until the owner chooses to export them.
+- Show a clear loading/error state if preview generation fails; never pretend a preview or recording exists when it does not.
+
+## 15. Full decision coverage
+
+The guided interview must cover both visual choices and behavior, and should discover additional needs rather than assuming the examples below are exhaustive:
+
+- Typography, Persian/Latin font pairing, font licensing and distribution rights.
+- Color palette, semantic colors, light/dark themes, contrast, borders, shadows, radii, spacing, density.
+- Every button type and state; icon families and direction; cards; forms; password/API-secret visibility; validation; menus; navigation; tabs; tables; charts; filters; badges; tooltips; popovers; dialogs; login/register flows; notifications; loading, empty, offline, error, and success states.
+- Scroll mode, sticky elements, scroll-triggered effects, page transitions, hover/tap/focus/pressed feedback, micro-interactions, chart animation, skeletons, and reduced-motion settings.
+- Responsive behavior across desktop, tablet, and mobile; portrait/landscape; touch versus pointer.
+- Accessibility, keyboard operation, readable text, screen-reader labels, focus states, and reduced-motion preference.
+- Performance on low-end Android phones, slower networks, memory/battery use, and data-heavy trading screens.
+- Platform-specific behavior for website, PWA, current Android WebView, proposed React Native app only if separately approved, and CMS/admin.
+- For each topic, explain in plain Persian, show a relevant visual example, state trade-offs, and allow choose, multi-select, more options, or “به صلاح خودت پیش برو”.
+- Do not force irrelevant fashionable effects into every page. Explain when an effect is unsuitable, especially around trading prices, risk, orders, and urgent actions.
