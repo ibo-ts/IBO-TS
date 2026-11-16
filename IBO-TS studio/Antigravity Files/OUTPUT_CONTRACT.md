@@ -84,3 +84,17 @@ Before writing:
 The Studio must not automatically commit or push the generated handoff. It should first show the proposed changes and ask the owner. If GitHub integration is enabled, use a dedicated branch or pull request and show the exact repository, branch, and diff. Never commit secrets. A separate explicit owner action is required for any Git write.
 
 The current specification files in this repository are documentation only. They do not create a working EXE or activate Antigravity agents, hooks, or tasks.
+## 6. Live-preview evidence and local cleanup
+
+The handoff may include optional owner-approved preview evidence:
+- Short preview videos or screenshots for selected motion and responsive behaviors, stored under the design-session output folder only if the owner opts in.
+- A preview index describing what each recording demonstrates, its viewport, and the related component/design decision.
+- Do not include browser profiles, cookies, credentials, local session tokens, or unrelated screen recordings.
+
+Before Finish completes:
+- Save the approved draft and generate the reviewed handoff.
+- Close all temporary preview pages and browser contexts.
+- Stop the local preview service and other Studio-owned workers.
+- Release the dynamically selected local port.
+- Verify the service is no longer listening and show the cleanup result.
+- If cleanup fails, report the failure and keep Finish from falsely claiming a clean shutdown; provide a safe retry/recovery path.
