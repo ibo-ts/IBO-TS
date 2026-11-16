@@ -65,6 +65,72 @@
       font-family: 'JetBrains Mono', monospace !important;
     }
   </style>
+
+  <!-- Direct Figma SDS Pricing Card & Button Styles Override -->
+  <link rel="stylesheet" href="/static/css/figma_sds.css?v=20261116_v1">
+  <style id="figma-sds-direct-override">
+    .plan-card {
+      background: var(--sds-color-background-default-default, #ffffff) !important;
+      border: 1px solid var(--sds-color-border-default-default, #d9d9d9) !important;
+      border-radius: 16px !important;
+      padding: 32px 24px !important;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04) !important;
+      transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1) !important;
+      text-align: center !important;
+      position: relative !important;
+    }
+    .plan-card:hover {
+      transform: translateY(-4px) !important;
+      box-shadow: 0 16px 32px rgba(0, 0, 0, 0.1) !important;
+      border-color: #2c2c2c !important;
+    }
+    .plan-price {
+      font-size: 2.2rem !important;
+      font-weight: 800 !important;
+      color: var(--sds-color-text-default-default, #1e1e1e) !important;
+      margin: 1rem 0 !important;
+    }
+    .plan-features li {
+      font-size: 0.95rem !important;
+      line-height: 2 !important;
+      color: var(--sds-color-text-default-secondary, #757575) !important;
+    }
+    .plan-card .btn,
+    .plan-card button {
+      width: 100% !important;
+      background: #2c2c2c !important;
+      color: #ffffff !important;
+      border-radius: 8px !important;
+      padding: 12px 16px !important;
+      font-size: 15px !important;
+      font-weight: 700 !important;
+      border: 1px solid #2c2c2c !important;
+      box-shadow: none !important;
+      transition: all 0.2s ease !important;
+    }
+    .plan-card .btn:hover,
+    .plan-card button:hover {
+      background: #000000 !important;
+      transform: translateY(-1px) !important;
+    }
+    [data-theme="dark"] .plan-card {
+      background: #171717 !important;
+      border-color: #2e2e2e !important;
+    }
+    [data-theme="dark"] .plan-card:hover {
+      border-color: #ffffff !important;
+    }
+    [data-theme="dark"] .plan-price {
+      color: #f5f5f5 !important;
+    }
+    [data-theme="dark"] .plan-card .btn,
+    [data-theme="dark"] .plan-card button {
+      background: #ffffff !important;
+      color: #171717 !important;
+      border-color: #ffffff !important;
+    }
+  </style>
+
 </head>
 <body>
 <main id="appMain">
