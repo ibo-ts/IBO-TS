@@ -14,8 +14,8 @@
   </style>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
   <meta name="robots" content="noindex,nofollow">
-  <title>میز کار و Trading Dashboard — IBO-TS</title>
-  <meta name="description" content="میز کار و داشبورد مرکزی کاربر در پلتفرم معاملاتی IBO-TS: بررسی شاخص‌های کلیدی حساب، وضعیت اشتراک، موجودی صرافی و ناوبری اختصاصی.">
+  <title>Trading Desk and Dashboard — IBO-TS</title>
+  <meta name="description" content="User's central dashboard and workspace on the IBO-TS trading platform: Review key account metrics, subscription status, exchange balance, and custom navigation.">
   <link rel="canonical" href="https://ibo-ts.com/dashboard">
   <link rel="icon" type="image/png" sizes="32x32" href="/static/assets/icons/favicon.png">
   <link rel="shortcut icon" href="/static/assets/icons/favicon.ico">
@@ -87,12 +87,12 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700;800&display=swap" rel="stylesheet">
   <style>
-    html[dir="rtl"], html[dir="rtl"] body, html[lang="fa"], html[lang="fa"] body {
+    html[dir="ltr"], html[dir="ltr"] body, html[lang="en"], html[lang="en"] body {
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
       direction: ltr !important;
       text-align: left;
     }
-    html[dir="rtl"] .mono, html[lang="fa"] .mono, html[dir="rtl"] code {
+    html[dir="ltr"] .mono, html[lang="en"] .mono, html[dir="ltr"] code {
       font-family: 'JetBrains Mono', monospace !important;
     }
   </style>
@@ -132,6 +132,7 @@
   }
 </style>
 
+  <link rel="stylesheet" href="/static/css/ltr_multidomain.css?v=20261115_v1">
 </head>
 <body>
   <!-- Universal Header injected by template.js -->
@@ -141,18 +142,16 @@
       <!-- Dashboard Top Header Bar -->
       <div class="dash-header-bar">
         <div class="dash-greeting" style="display:flex; align-items:center; gap:0.85rem;">
-          <button type="button" class="btn btn-outline btn-sm tpl-btn-back" onclick="if(window.history.length>1){window.history.back();}else{window.location.href='/';}" title="بازگشت به صفحه قبل" aria-label="بازگشت" style="padding:0.45rem 0.85rem; border-radius:12px; font-weight:700;">
-            <i class="bi bi-arrow-right"></i> بازگشت
-          </button>
+          <button type="button" class="btn btn-outline btn-sm tpl-btn-back" onclick="if(window.history.length>1){window. history. back(); }else{window. location. href='/'; }" title="Back to previous page" aria-label="Back" style="padding:0.45rem 0.85rem; border-radius:12px; font-weight:700;"><i class="bi bi-arrow-right"></i>return</button>
           <div>
-            <h1>میز کار و Trading Dashboard</h1>
-            <p>خوش آمدید | حساب:<span id="dashUserEmailText" class="mono font-bold" style="color:var(--brand-indigo);">در حال تجزیه و تحلیل...</span></p>
+            <h1>Trading Desk and Dashboard</h1>
+            <p>Welcome Account:<span id="dashUserEmailText" class="mono font-bold" style="color:var(--brand-indigo);">Analyzing. ..</span></p>
           </div>
         </div>
         <div style="display:flex; gap:0.75rem; flex-wrap:wrap; align-items:center;">
-          <a href="/settings" class="btn btn-primary btn-sm"><i class="bi bi-gear-fill"></i>Settings ربات و صرافی‌ها</a>
+          <a href="/settings" class="btn btn-primary btn-sm"><i class="bi bi-gear-fill"></i>Bot and exchange settings</a>
           <button id="dashEmergencyStopBtn" class="btn btn-danger btn-sm" onclick="triggerPanicKillSwitch()" style="display:none;">
-            <i class="bi bi-shield-slash-fill"></i>توقف اضطراری</button>
+            <i class="bi bi-shield-slash-fill"></i>Emergency stop</button>
         </div>
       </div>
 
@@ -160,38 +159,38 @@
       <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:1.15rem; margin-bottom:1.5rem;">
         <div class="kpi-card">
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.4rem;">
-            <span style="font-size:0.82rem; color:var(--text-muted); font-weight:700;">وضعیت اشتراک</span>
+            <span style="font-size:0.82rem; color:var(--text-muted); font-weight:700;">Subscription status</span>
             <i class="bi bi-gem" style="color:var(--brand-indigo); font-size:1.2rem;"></i>
           </div>
-          <div id="dashSubPlanName" style="font-size:1.2rem; font-weight:900; color:var(--text-heading);">در حال تجزیه و تحلیل...</div>
+          <div id="dashSubPlanName" style="font-size:1.2rem; font-weight:900; color:var(--text-heading);">Analyzing. ..</div>
           <div id="dashSubExpiryCountdown" style="font-size:0.78rem; color:#10B981; margin-top:0.3rem; font-weight:700;">-</div>
         </div>
 
         <div class="kpi-card">
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.4rem;">
-            <span style="font-size:0.82rem; color:var(--text-muted); font-weight:700;">موجودی صرافی</span>
+            <span style="font-size:0.82rem; color:var(--text-muted); font-weight:700;">Exchange balance</span>
             <i class="bi bi-wallet2" style="color:var(--brand-indigo); font-size:1.2rem;"></i>
           </div>
           <div id="dashTotalBalance" style="font-size:1.45rem; font-weight:900; font-family:'JetBrains Mono',monospace; color:var(--text-heading);">- USDT</div>
-          <div id="dashBalanceSubtext" style="font-size:0.75rem; color:var(--text-muted); margin-top:0.25rem;">ارزش‌گذاری آزاد حساب</div>
+          <div id="dashBalanceSubtext" style="font-size:0.75rem; color:var(--text-muted); margin-top:0.25rem;">Free account valuation</div>
         </div>
 
         <div class="kpi-card">
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.4rem;">
-            <span style="font-size:0.82rem; color:var(--text-muted); font-weight:700;">Signalsی زنده باز</span>
+            <span style="font-size:0.82rem; color:var(--text-muted); font-weight:700;">Open live signals</span>
             <i class="bi bi-broadcast" style="color:#10B981; font-size:1.2rem;"></i>
           </div>
-          <div id="dashActiveSignalsCount" style="font-size:1.45rem; font-weight:900; font-family:'JetBrains Mono',monospace; color:#10B981;">6،517</div>
-          <div style="font-size:0.75rem; color:var(--text-muted); margin-top:0.25rem;">موقعیت فعال الگوریتم</div>
+          <div id="dashActiveSignalsCount" style="font-size:1.45rem; font-weight:900; font-family:'JetBrains Mono',monospace; color:#10B981;">6,517</div>
+          <div style="font-size:0.75rem; color:var(--text-muted); margin-top:0.25rem;">Algorithm active status</div>
         </div>
 
         <div class="kpi-card">
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.4rem;">
-            <span style="font-size:0.82rem; color:var(--text-muted); font-weight:700;">نرخ برد الگوریتم</span>
+            <span style="font-size:0.82rem; color:var(--text-muted); font-weight:700;">Algorithm win rate</span>
             <i class="bi bi-trophy-fill" style="color:#F59E0B; font-size:1.2rem;"></i>
           </div>
           <div id="dashWinRateValue" style="font-size:1.45rem; font-weight:900; font-family:'JetBrains Mono',monospace; color:var(--text-heading);">75.7%</div>
-          <div id="dashWinRateTradesCount" style="font-size:0.75rem; color:var(--text-muted); margin-top:0.25rem;">بر مبنای 28,839 معامله واقعی</div>
+          <div id="dashWinRateTradesCount" style="font-size:0.75rem; color:var(--text-muted); margin-top:0.25rem;">Based on 28,839 real transaction</div>
         </div>
       </div>
 
@@ -203,11 +202,11 @@
               <i class="bi bi-graph-up-arrow"></i>
             </div>
             <div>
-              <h3 style="font-size:1.05rem; font-weight:900; margin:0; color:var(--text-heading);">روند بازدهی تجمعی و رشد سرمایه (منحنی اکوئیتی)</h3>
-              <span style="font-size:0.75rem; color:var(--text-muted);">تحلیل سودآوری الگوریتمی پیوسته</span>
+              <h3 style="font-size:1.05rem; font-weight:900; margin:0; color:var(--text-heading);">Cumulative return trend and capital growth (equity curve)</h3>
+              <span style="font-size:0.75rem; color:var(--text-muted);">Continuous Algorithmic Profitability Analysis</span>
             </div>
           </div>
-          <a href="/performance" class="btn btn-outline btn-sm"><i class="bi bi-trophy-fill"></i>مشاهده کارنامه و 8 نمودار تحلیلی</a>
+          <a href="/performance" class="btn btn-outline btn-sm"><i class="bi bi-trophy-fill"></i>View transcript and 8 analytical chart</a>
         </div>
         <div style="position:relative; width:100%; height:260px;">
           <canvas id="dashEquityChartCanvas"></canvas>
@@ -222,22 +221,22 @@
               <i class="bi bi-shield-lock-fill"></i>
             </div>
             <div>
-              <h4 style="margin:0 0 0.25rem; font-weight:900; color:var(--text-heading);">دسترسی به اجرای زنده معاملات خودکار</h4>
-              <p style="margin:0; font-size:0.85rem; color:var(--text-muted);">جهت اتصال کلید API صرافی و اجرای Signals روی حساب شخصی، اشتراک فعال مورد نیاز است.</p>
+              <h4 style="margin:0 0 0.25rem; font-weight:900; color:var(--text-heading);">Access to live execution of automated trades</h4>
+              <p style="margin:0; font-size:0.85rem; color:var(--text-muted);">An active subscription is required to connect the API key of the exchange and execute signals on the personal account.</p>
             </div>
           </div>
           <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
-            <a href="/pricing" class="btn btn-emerald btn-sm"><i class="bi bi-gem"></i>اکنون مشترک شوید</a>
-            <button id="dashLockLoginBtn" class="btn btn-outline btn-sm" onclick="if(window.openAuthModal){openAuthModal('login');}else{location.href='/#login';}"><i class="bi bi-box-arrow-in-left"></i>ورود به حساب</button>
+            <a href="/pricing" class="btn btn-emerald btn-sm"><i class="bi bi-gem"></i>Subscribe now</a>
+            <button id="dashLockLoginBtn" class="btn btn-outline btn-sm" onclick="if(window.openAuthModal){openAuthModal('login');}else{location.href='/#login';}"><i class="bi bi-box-arrow-in-left"></i>Login to the account</button>
           </div>
         </div>
       </div>
 
       <!-- State 2: Dedicated Sub-Pages Hub Navigation Cards -->
       <div id="dashboardUnlockedContent">
-        <div id="dashAiHealthBar"></div>
+        <div id="dashJevHealthBar"></div>
 
-        <h2 style="font-size:1.25rem; font-weight:900; color:var(--text-heading); margin:0 0 1.25rem;">صفحات اختصاصی و میز کار</h2>
+        <h2 style="font-size:1.25rem; font-weight:900; color:var(--text-heading); margin:0 0 1.25rem;">Dedicated pages and desktops</h2>
         <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(280px, 1fr)); gap:1.25rem;">
           <!-- Card: Signals -->
           <div class="dash-hub-card">
@@ -247,14 +246,14 @@
                   <i class="bi bi-broadcast"></i>
                 </div>
                 <div>
-                  <h3 style="font-size:1.05rem; font-weight:900; margin:0; color:var(--text-heading);">Signalsی معاملاتی زنده</h3>
-                  <span style="font-size:0.75rem; color:var(--text-muted);">استریم لحظه‌ای پوزیشن‌ها</span>
+                  <h3 style="font-size:1.05rem; font-weight:900; margin:0; color:var(--text-heading);">Live trading signals</h3>
+                  <span style="font-size:0.75rem; color:var(--text-muted);">Real time stream of positions</span>
                 </div>
               </div>
-              <p style="font-size:0.85rem; color:var(--text-muted); line-height:1.7; margin-bottom:1.5rem;">مشاهده استریم زنده موقعیت‌های معاملاتی باز، نماد، جهت BUY یا SELL، قیمت ورود، Take Profit و Stop Loss در صفحه اختصاصی Signals.</p>
+              <p style="font-size:0.85rem; color:var(--text-muted); line-height:1.7; margin-bottom:1.5rem;">View live stream of open trading positions, symbol, BUY or SELL direction, entry price, profit limit and loss limit on the dedicated signals page.</p>
             </div>
             <a href="/signals" class="btn btn-emerald" style="width:100%; justify-content:center; font-weight:800;">
-              <i class="bi bi-arrow-left-circle-fill"></i>ورود به صفحه Signals</a>
+              <i class="bi bi-arrow-left-circle-fill"></i>Enter the signals page</a>
           </div>
 
           <!-- Card: Performance -->
@@ -265,14 +264,14 @@
                   <i class="bi bi-trophy-fill"></i>
                 </div>
                 <div>
-                  <h3 style="font-size:1.05rem; font-weight:900; margin:0; color:var(--text-heading);">Performance شفاف</h3>
-                  <span style="font-size:0.75rem; color:var(--text-muted);">تحلیل سود و زیان گذشته</span>
+                  <h3 style="font-size:1.05rem; font-weight:900; margin:0; color:var(--text-heading);">Transparent performance</h3>
+                  <span style="font-size:0.75rem; color:var(--text-muted);">Analysis of past profit and loss</span>
                 </div>
               </div>
-              <p style="font-size:0.85rem; color:var(--text-muted); line-height:1.7; margin-bottom:1.5rem;">بررسی نمودارهای بازدهی، کارنامه معاملات بسته شده، نرخ برد واقعی و گزارش کامل استراتژی در صفحه اختصاصی کارنامه.</p>
+              <p style="font-size:0.85rem; color:var(--text-muted); line-height:1.7; margin-bottom:1.5rem;">Review of yield charts, closed trade record, real win rate and complete strategy report on the dedicated page of the record.</p>
             </div>
             <a href="/performance" class="btn btn-outline" style="width:100%; justify-content:center; font-weight:800;">
-              <i class="bi bi-arrow-left-circle-fill"></i>ورود به صفحه کارنامه</a>
+              <i class="bi bi-arrow-left-circle-fill"></i>Login to the report page</a>
           </div>
 
           <!-- Card: Settings -->
@@ -283,14 +282,14 @@
                   <i class="bi bi-gear-fill"></i>
                 </div>
                 <div>
-                  <h3 style="font-size:1.05rem; font-weight:900; margin:0; color:var(--text-heading);">Settings ربات و صرافی‌ها</h3>
-                  <span style="font-size:0.75rem; color:var(--text-muted);">مدیریت کلیدها و اعلان‌ها</span>
+                  <h3 style="font-size:1.05rem; font-weight:900; margin:0; color:var(--text-heading);">Bot and exchange settings</h3>
+                  <span style="font-size:0.75rem; color:var(--text-muted);">Manage keys and notifications</span>
                 </div>
               </div>
-              <p style="font-size:0.85rem; color:var(--text-muted); line-height:1.7; margin-bottom:1.5rem;">اتصال کلیدهای امنیتی صرافی، روشن یا خاموش کردن دریافت سیگنال در تلگرام، نوتیفیکیشن‌ها و اسلایدر حجم سرمایه در صفحه اختصاصی Settings.</p>
+              <p style="font-size:0.85rem; color:var(--text-muted); line-height:1.7; margin-bottom:1.5rem;">Linking exchange security keys, enabling or disabling signal reception on Telegram, notifications, and the capital volume slider on the dedicated settings page.</p>
             </div>
             <a href="/settings" class="btn btn-primary" style="width:100%; justify-content:center; font-weight:800;">
-              <i class="bi bi-arrow-left-circle-fill"></i>ورود به صفحه Settings</a>
+              <i class="bi bi-arrow-left-circle-fill"></i>Go to the settings page</a>
           </div>
 
           <!-- Card: Profile -->
@@ -301,26 +300,26 @@
                   <i class="bi bi-person-vcard-fill"></i>
                 </div>
                 <div>
-                  <h3 style="font-size:1.05rem; font-weight:900; margin:0; color:var(--text-heading);">Profile و اطلاعات حساب</h3>
-                  <span style="font-size:0.75rem; color:var(--text-muted);">هویت و امنیت حساب</span>
+                  <h3 style="font-size:1.05rem; font-weight:900; margin:0; color:var(--text-heading);">Profile and Account Information</h3>
+                  <span style="font-size:0.75rem; color:var(--text-muted);">Identity and account security</span>
                 </div>
               </div>
-              <p style="font-size:0.85rem; color:var(--text-muted); line-height:1.7; margin-bottom:1.5rem;">مشاهده و ویرایش نام، تغییر رمز عبور، آواتار و مشخصات احراز هویت در صفحه اختصاصی User Profile.</p>
+              <p style="font-size:0.85rem; color:var(--text-muted); line-height:1.7; margin-bottom:1.5rem;">View and edit your name, change your password, avatar, and authentication details on the dedicated user profile page.</p>
             </div>
             <a href="/profile" class="btn btn-outline" style="width:100%; justify-content:center; font-weight:800;">
-              <i class="bi bi-arrow-left-circle-fill"></i>ورود به صفحه Profile</a>
+              <i class="bi bi-arrow-left-circle-fill"></i>Go to profile page</a>
           </div>
         </div>
 
         <!-- AI System-1 Copilot & Risk Shield (Web, PWA & APK) -->
-        <div id="dashAiCopilotPanel"></div>
+        <div id="dashJevCopilotPanel"></div>
       </div>
     </div>
   </main>
 
   <script src="/static/js/template.js?v=20261114_rev12"></script>
   <script src="/static/js/app.js?v=20261114_rev12"></script>
-  
+  <script src="/static/js/jev_copilot.js?v=20261110_jev1"></script>
   <script>
     let _dashChartInstance = null;
 
@@ -360,7 +359,7 @@
         data: {
           labels: labels,
           datasets: [{
-            label: 'سود تجمعی (%)',
+            label: 'Cumulative Profit (%)',
             data: dataValues,
             borderColor: '#6366F1',
             borderWidth: 2.5,
@@ -413,10 +412,10 @@
       const lockBanner = document.getElementById('dashboardLockScreen');
 
       if (!token) {
-        if (emailEl) emailEl.textContent = 'مهمان (جهت اتصال وارد شوید)';
-        if (planEl) planEl.textContent = 'بدون اشتراک';
-        if (expEl) expEl.textContent = 'نیاز به ورود';
-        if (balEl) balEl.textContent = '— (نیاز به ورود)';
+        if (emailEl) emailEl.textContent = 'Guest (Sign in to connect)';
+        if (planEl) planEl.textContent = 'No Active Subscription';
+        if (expEl) expEl.textContent = 'Authentication Required';
+        if (balEl) balEl.textContent = '— (Sign in required)';
         if (lockBanner) lockBanner.style.display = 'block';
       }
 
@@ -431,7 +430,7 @@
             const wr = pData.metrics.win_rate_pct ?? pData.metrics.win_rate;
             const total = Number(pData.metrics.total_trades || 0);
             if (wrEl) wrEl.textContent = (wr !== undefined && wr !== null) ? Number(wr).toFixed(1) + '%' : '75.7%';
-            if (trEl) trEl.textContent = 'بر مبنای ' + total.toLocaleString('en-US') + ' معامله واقعی';
+            if (trEl) trEl.textContent = 'Based on ' + total.toLocaleString('en-US') + ' Live Trading';
           }
           if (pData && pData.equity_curve && Array.isArray(pData.equity_curve)) {
             renderDashEquityChart(pData.equity_curve);
@@ -464,7 +463,7 @@
           if (uRes.ok) {
             const uData = await uRes.json();
             const u = uData.user || uData;
-            if (emailEl) emailEl.textContent = (u.email || u.full_name || 'کاربر گرامی');
+            if (emailEl) emailEl.textContent = (u.email || u.full_name || 'Dear Trader');
           }
 
           const sRes = await fetch('/api/v1/subscriptions/current', { headers: { 'Authorization': 'Bearer ' + token } });
@@ -472,17 +471,17 @@
           const hasSub = sData && sData.has_active_subscription && sData.subscription && sData.subscription.payment_status === 'active';
 
           if (!hasSub) {
-            if (planEl) planEl.textContent = 'بدون اشتراک فعال';
-            if (expEl) expEl.textContent = 'اشتراک تهیه نشده';
+            if (planEl) planEl.textContent = 'No Active Subscription';
+            if (expEl) expEl.textContent = 'No Subscription';
             if (lockBanner) lockBanner.style.display = 'block';
           } else {
             if (lockBanner) lockBanner.style.display = 'none';
-            if (planEl) planEl.textContent = sData.subscription.plan_title || 'اشتراک فعال';
+            if (planEl) planEl.textContent = sData.subscription.plan_title || 'Active Subscription';
             if (expEl) {
               if (sData.subscription.countdown && sData.subscription.countdown.formatted) {
-                expEl.textContent = 'باقی‌مانده: ' + sData.subscription.countdown.formatted;
+                expEl.textContent = 'Remaining: ' + sData.subscription.countdown.formatted;
               } else {
-                expEl.textContent = 'فعال';
+                expEl.textContent = 'Active';
               }
             }
 
@@ -500,7 +499,10 @@
               }
             } catch(e) {}
 
-            
+            if (window.IboJevCopilot) {
+              window.IboJevCopilot.renderHealthBar('dashJevHealthBar');
+              window.IboJevCopilot.mountAuditAndRiskPanel('dashJevCopilotPanel');
+            }
 
             // Balance Fetch
             try {
@@ -529,7 +531,7 @@
                   }
                 }
               } else {
-                if (balEl) balEl.textContent = '— (صرافی متصل نیست)';
+                if (balEl) balEl.textContent = '— (Exchange not connected)';
               }
             } catch(be) {}
           }
