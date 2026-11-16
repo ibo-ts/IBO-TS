@@ -585,12 +585,16 @@
   <div style="background:var(--canvas-card); border:1.5px solid var(--border-light); border-radius:18px; padding:1.5rem; margin-top:1.75rem;">
     <h3 style="font-weight:900; margin-bottom:1rem; font-size:1.05rem;"><i class="bi bi-journal-text" style="color:var(--brand-indigo);"></i>تاریخچه ریزمعاملات بسته‌شده</h3>
     <div style="overflow-x:auto;">
-      <table id="tradesTable" style="width:100%; border-collapse:collapse; font-size:.86rem;">
+      <table id="tradesTable" style="width:100%; border-collapse:separate; border-spacing:0 8px; font-size:.88rem; text-align:center;">
         <thead>
-          <tr style="color:var(--text-muted);">
-            <th style="text-align:right;padding:.6rem .75rem; border-bottom:1.5px solid var(--border-light);">نماد</th>
-            <th style="padding:.6rem .75rem; text-align:right; border-bottom:1.5px solid var(--border-light);">نتیجه</th>
-            <th style="text-align:left;padding:.6rem .75rem; border-bottom:1.5px solid var(--border-light);">بازده درصدی</th>
+          <tr style="color:var(--text-muted); font-size:0.84rem; font-weight:800; border-bottom:2px solid var(--border-light);">
+            <th style="text-align:right; padding:.75rem 1rem;">نماد معاملاتی</th>
+            <th style="padding:.75rem .6rem;">نوع معامله</th>
+            <th style="padding:.75rem .6rem;">قیمت ورود</th>
+            <th style="padding:.75rem .6rem;">Exit Price</th>
+            <th style="padding:.75rem .6rem;">نتیجه نهایی</th>
+            <th style="padding:.75rem .6rem;">سود / زیان</th>
+            <th style="text-align:left; padding:.75rem 1rem;">زمان خروج</th>
           </tr>
         </thead>
         <tbody>
@@ -879,36 +883,73 @@ function renderClosedTradesTable(historyRows) {
     return;
   }
   if (emptyBox) emptyBox.style.display = 'none';
+
+  function formatTimeShamsi(dateStr) {
+    if (!dateStr) return '--';
+    try {
+      const d = new Date(dateStr);
+      return d.toLocaleDateString('fa-IR', { year: 'numeric', month: '2-digit', day: '2-digit' }) + ' ' +
+             d.toLocaleTimeString('fa-IR', { hour: '2-digit', minute: '2-digit' });
+    } catch(e) {
+      return dateStr.slice(0, 16).replace('T', ' ');
+    }
+  }
+
   tbody.innerHTML = rows.slice(0, 60).map(r => {
     const pnl = Number(r.pnl_pct || 0);
     const isPos = pnl >= 0;
-    const pnlColor = isPos ? 'var(--profit-emerald)' : 'var(--risk-red, #EF4444)';
+    const pnlColor = isPos ? 'var(--profit-emerald, #10B981)' : 'var(--risk-red, #EF4444)';
     const isSell = (String(r.direction || '').toUpperCase() === 'SELL');
     const dirTag = isSell ? 'فروش' : 'خرید';
     const badgeBg = isSell ? 'rgba(239, 68, 68, 0.12)' : 'rgba(16, 185, 129, 0.12)';
     const badgeColor = isSell ? '#EF4444' : '#10B981';
-    r.timeframe = escapeHtml(r.timeframe || '');
-    const tfTag = r.timeframe ? ` · ${r.timeframe}` : '';
-    const timeStr = (r.exit_time || r.entry_time || r.time || '').slice(0, 16).replace('T', ' ');
-    const symbolStr = escapeHtml(r.symbol || '--');
+    
+    const entryPrice = r.entry_price != null ? Number(r.entry_price).toLocaleString('en-US', {maximumFractionDigits: 6}) : '--';
+    const exitPrice = r.exit_price != null ? Number(r.exit_price).toLocaleString('en-US', {maximumFractionDigits: 6}) : '--';
+    const exitTimeStr = formatTimeShamsi(r.exit_time || r.time || r.entry_time);
+    const outcomeLabel = r.outcome || r.status || (isPos ? 'تارگت (TP)' : 'استاپ (SL)');
+
     return `
-      <tr style="transition:background 0.2s ease;">
-        <td style="padding:0.75rem 0.85rem; border-bottom:1px solid var(--border-light); font-weight:800; white-space:nowrap;">
+      <tr style="background:var(--canvas-subtle, rgba(255,255,255,0.02)); border-radius:14px; transition:all 0.2s ease;">
+        <!-- 1. نماد معاملاتی -->
+        <td style="text-align:right; padding:0.85rem 1rem; font-weight:800; white-space:nowrap; border-radius: 0 14px 14px 0;">
           <div style="display:inline-flex; align-items:center;">
             ${symLogo(r.symbol)}
             <div>
-              <span class="mono" style="font-size:0.95rem; font-weight:900; color:var(--text-heading); display:block;">${symbolStr}</span>
-              <span class="mono" style="font-size:0.75rem; color:var(--text-muted); font-weight:600;">${tfTag}</span>
+              <span class="mono" style="font-size:0.95rem; font-weight:900; color:var(--text-heading); display:block;">${escapeHtml(r.symbol || '--')}</span>
+              <span class="mono" style="font-size:0.75rem; color:var(--text-muted); font-weight:600;">${escapeHtml(r.timeframe || '15m')}</span>
             </div>
           </div>
         </td>
-        <td style="padding:0.75rem 0.85rem; border-bottom:1px solid var(--border-light); vertical-align:middle;">
-          <span style="display:inline-block; padding:0.25rem 0.65rem; border-radius:8px; font-size:0.78rem; font-weight:800; background:${badgeBg}; color:${badgeColor}; margin-bottom:0.25rem;">${dirTag}</span>
-          <span style="display:block; font-weight:700; color:${pnlColor}; font-size:0.85rem;">${escapeHtml(r.outcome || r.status || '--')}</span>
-          <span class="mono" style="display:block; font-size:0.72rem; color:var(--text-muted); margin-top:2px;">${escapeHtml(timeStr)}</span>
+
+        <!-- 2. نوع معامله -->
+        <td style="padding:0.85rem .6rem; vertical-align:middle; text-align:center;">
+          <span style="display:inline-block; padding:0.3rem 0.75rem; border-radius:10px; font-size:0.8rem; font-weight:800; background:${badgeBg}; color:${badgeColor};">${dirTag}</span>
         </td>
-        <td style="text-align:left; padding:0.75rem 0.85rem; border-bottom:1px solid var(--border-light); vertical-align:middle;">
-          <span class="mono" style="font-weight:900; font-size:1.05rem; color:${pnlColor}; display:inline-block; direction:ltr;">${isPos ? '+' : ''}${pnl.toFixed(2)}%</span>
+
+        <!-- 3. قیمت ورود -->
+        <td style="padding:0.85rem .6rem; vertical-align:middle; text-align:center;">
+          <span class="mono" style="font-weight:700; font-size:0.92rem; color:var(--text-heading);">${entryPrice}</span>
+        </td>
+
+        <!-- 4. قیمت خروج -->
+        <td style="padding:0.85rem .6rem; vertical-align:middle; text-align:center;">
+          <span class="mono" style="font-weight:700; font-size:0.92rem; color:var(--text-heading);">${exitPrice}</span>
+        </td>
+
+        <!-- 5. نتیجه نهایی -->
+        <td style="padding:0.85rem .6rem; vertical-align:middle; text-align:center;">
+          <span style="font-weight:800; font-size:0.82rem; color:${pnlColor};">${escapeHtml(outcomeLabel)}</span>
+        </td>
+
+        <!-- 6. سود / زیان -->
+        <td style="padding:0.85rem .6rem; vertical-align:middle; text-align:center;">
+          <span class="mono" style="font-weight:900; font-size:0.98rem; color:${pnlColor}; direction:ltr; display:inline-block;">${isPos ? '+' : ''}${pnl.toFixed(2)}%</span>
+        </td>
+
+        <!-- 7. زمان خروج -->
+        <td style="text-align:left; padding:0.85rem 1rem; vertical-align:middle; border-radius: 14px 0 0 14px; white-space:nowrap;">
+          <span class="mono" style="font-size:0.78rem; color:var(--text-muted); font-weight:600;">${exitTimeStr}</span>
         </td>
       </tr>
     `;
