@@ -196,7 +196,7 @@
 
           <label for="ticketName" style="display:block; font-size:0.85rem; font-weight:700; margin-bottom:0.4rem;">Name and surname</label>
 
-          <input type="text" id="ticketName" class="form-control" placeholder="Your Name..." style="width:100%; padding:0.75rem 1rem; border-radius:12px; border:1px solid var(--border-light); background:var(--bg-card); color:var(--text-main);" required>
+          <input type="text" id="ticketName" class="form-control" placeholder="Your Name. .." style="width:100%; padding:0.75rem 1rem; border-radius:12px; border:1px solid var(--border-light); background:var(--bg-card); color:var(--text-main);" required>
 
         </div>
 
@@ -254,14 +254,14 @@
 
         <label for="ticketSubject" style="display:block; font-size:0.85rem; font-weight:700; margin-bottom:0.4rem;">Message title</label>
 
-        <input type="text" id="ticketSubject" class="form-control" placeholder="Summary of ticket topic..." style="width:100%; padding:0.75rem 1rem; border-radius:12px; border:1px solid var(--border-light); background:var(--bg-card); color:var(--text-main);" required>
+        <input type="text" id="ticketSubject" class="form-control" placeholder="Summary of ticket topic. .." style="width:100%; padding:0.75rem 1rem; border-radius:12px; border:1px solid var(--border-light); background:var(--bg-card); color:var(--text-main);" required>
 
       </div>
       <div>
 
         <label for="ticketMessage" style="display:block; font-size:0.85rem; font-weight:700; margin-bottom:0.4rem;">Full description of the message/ticket</label>
 
-        <textarea id="ticketMessage" rows="5" class="form-control" placeholder="Write full details of your request or issue..." style="width:100%; padding:0.75rem 1rem; border-radius:12px; border:1px solid var(--border-light); background:var(--bg-card); color:var(--text-main); line-height:1.7;" required></textarea>
+        <textarea id="ticketMessage" rows="5" class="form-control" placeholder="Write full details of your request or issue. .." style="width:100%; padding:0.75rem 1rem; border-radius:12px; border:1px solid var(--border-light); background:var(--bg-card); color:var(--text-main); line-height:1.7;" required></textarea>
 
       </div>
       <div id="ticketAlert" style="display:none; padding:0.85rem 1rem; border-radius:12px; font-size:0.88rem; font-weight:700;"></div>
@@ -295,7 +295,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
     submitBtn.disabled = true;
 
-    submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> در حال ارسال...';
+    submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Sending...';
 
     alertBox.style.display = 'none';
     const payload = {
@@ -341,7 +341,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
         alertBox.style.border = '1px solid rgba(16, 185, 129, 0.3)';
 
-        alertBox.innerHTML = '<i class="bi bi-check-circle-fill"></i> پیام شما با موفقیت ثبت و به تیم پشتیبانی تحویل داده شد. شماره پیگیری شما در سیستم ثبت گردید.';
+        alertBox.innerHTML = '<i class="bi bi-check-circle-fill"></i> پیام شما با Successfulیت ثبت و به تیم پشتیبانی تحویل داده شد. شماره پیگیری شما در سیستم ثبت گردید.';
 
         form.reset();
 
@@ -353,7 +353,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
         alertBox.style.border = '1px solid rgba(239, 68, 68, 0.3)';
 
-        alertBox.innerHTML = '<i class="bi bi-exclamation-triangle-fill"></i> ' + (data.detail || 'خطا در ثبت تیکت. لطفاً دوباره تلاش فرمایید یا از طریق ربات تلگرام پیام دهید.');
+        alertBox.innerHTML = '<i class="bi bi-exclamation-triangle-fill"></i> ' + (data.detail || 'Error submitting ticket. Please try again or reach out via Telegram.');
 
       }
 
@@ -367,7 +367,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
       alertBox.style.border = '1px solid rgba(16, 185, 129, 0.3)';
 
-      alertBox.innerHTML = '<i class="bi bi-check-circle-fill"></i> پیام شما دریافت شد و برای کارشناس پشتیبانی ارسال گردید.';
+      alertBox.innerHTML = '<i class="bi bi-check-circle-fill"></i> Your message has been received and routed to support.';
 
       form.reset();
 
@@ -375,7 +375,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
       submitBtn.disabled = false;
 
-      submitBtn.innerHTML = '<i class="bi bi-send-fill"></i> ثبت تیکت و ارسال به واحد پشتیبانی';
+      submitBtn.innerHTML = '<i class="bi bi-send-fill"></i> Submit Ticket to Support';
 
     }
 

@@ -4101,3 +4101,198 @@ body.tpl-menu-open::after {
   color: #9CA3AF;
 }
 /* ================================================================ */
+
+
+/* ==================== V6 LUXURY ULTRA-PREMIUM NAVIGATION & BUTTONS (HIGH SPECIFICITY) ==================== */
+
+/* 1. Ultra-Luxury Living Animated Header Navbar */
+.site-header.tpl-header,
+header.site-header {
+  position: sticky !important;
+  top: 0 !important;
+  z-index: 1000 !important;
+  background: rgba(15, 23, 42, 0.78) !important;
+  backdrop-filter: blur(20px) saturate(180%) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(180%) !important;
+  border-bottom: 1.5px solid rgba(255, 255, 255, 0.08) !important;
+  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.25) !important;
+  transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1) !important;
+}
+
+[data-theme="light"] .site-header.tpl-header,
+[data-theme="light"] header.site-header {
+  background: rgba(255, 255, 255, 0.82) !important;
+  border-bottom: 1.5px solid rgba(0, 0, 0, 0.06) !important;
+  box-shadow: 0 4px 24px -2px rgba(0, 0, 0, 0.05) !important;
+}
+
+/* Header Top Living Animated RGB Ribbon */
+.site-header.tpl-header::before,
+header.site-header::before {
+  content: '' !important;
+  position: absolute !important;
+  top: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  height: 2.5px !important;
+  background: linear-gradient(90deg, #6366F1, #38BDF8, #10B981, #F59E0B, #EC4899, #6366F1) !important;
+  background-size: 300% 100% !important;
+  animation: v6NavRibbonFlow 4s linear infinite !important;
+  z-index: 1001 !important;
+}
+
+@keyframes v6NavRibbonFlow {
+  0% { background-position: 0% 50%; }
+  100% { background-position: 300% 50%; }
+}
+
+/* Scroll-Aware State for Header */
+.site-header.scrolled {
+  padding-top: 0.25rem !important;
+  padding-bottom: 0.25rem !important;
+  background: rgba(11, 14, 20, 0.92) !important;
+  box-shadow: 0 12px 40px -4px rgba(0, 0, 0, 0.45) !important;
+}
+[data-theme="light"] .site-header.scrolled {
+  background: rgba(255, 255, 255, 0.95) !important;
+  box-shadow: 0 8px 30px -4px rgba(0, 0, 0, 0.08) !important;
+}
+
+/* Modern Glowing Nav Links */
+.tpl-main-nav .nav-link {
+  position: relative !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 0.45rem !important;
+  padding: 0.5rem 0.95rem !important;
+  border-radius: 12px !important;
+  font-weight: 700 !important;
+  font-size: 0.88rem !important;
+  color: var(--text-muted, #94A3B8) !important;
+  text-decoration: none !important;
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1) !important;
+}
+
+.tpl-main-nav .nav-link:hover {
+  color: #FFFFFF !important;
+  background: rgba(99, 102, 241, 0.12) !important;
+  transform: translateY(-1px) !important;
+}
+[data-theme="light"] .tpl-main-nav .nav-link:hover {
+  color: #4F46E5 !important;
+  background: rgba(79, 70, 229, 0.08) !important;
+}
+
+.tpl-main-nav .nav-link.tpl-active {
+  color: #FFFFFF !important;
+  background: var(--brand-indigo, #6366F1) !important;
+  box-shadow: 0 4px 16px rgba(99, 102, 241, 0.35) !important;
+}
+
+/* 2. Full Codebase Ultra-Luxury Buttons (Overriding any previous rules with !important) */
+a.btn, button.btn, .btn {
+  position: relative !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 0.6rem !important;
+  font-family: inherit !important;
+  font-weight: 800 !important;
+  border-radius: 14px !important;
+  border: 1px solid transparent !important;
+  cursor: pointer !important;
+  text-decoration: none !important;
+  transition: all 0.28s cubic-bezier(0.4, 0, 0.2, 1) !important;
+  overflow: hidden !important;
+  user-select: none !important;
+}
+
+a.btn i, button.btn i, .btn i {
+  font-size: 1.15em !important;
+  transition: transform 0.25s ease !important;
+  line-height: 1 !important;
+}
+
+a.btn:hover i, button.btn:hover i, .btn:hover i {
+  transform: scale(1.15) !important;
+}
+
+/* Shimmer Sweep Animation on Hover */
+a.btn::after, button.btn::after, .btn::after {
+  content: '' !important;
+  position: absolute !important;
+  top: 0 !important;
+  left: -120% !important;
+  width: 60% !important;
+  height: 100% !important;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.28), transparent) !important;
+  transform: skewX(-25deg) !important;
+  transition: none !important;
+}
+
+a.btn:hover::after, button.btn:hover::after, .btn:hover::after {
+  left: 150% !important;
+  transition: all 0.75s ease-in-out !important;
+}
+
+/* Luxury Primary Button */
+.btn-primary, a.btn-primary, button.btn-primary {
+  background: linear-gradient(135deg, #6366F1 0%, #4F46E5 50%, #4338CA 100%) !important;
+  color: #FFFFFF !important;
+  border: 1px solid rgba(255, 255, 255, 0.2) !important;
+  box-shadow: 0 4px 18px -2px rgba(79, 70, 229, 0.5), inset 0 1px 1px rgba(255, 255, 255, 0.35) !important;
+}
+.btn-primary:hover, a.btn-primary:hover, button.btn-primary:hover {
+  transform: translateY(-2px) !important;
+  box-shadow: 0 8px 26px -2px rgba(79, 70, 229, 0.7), inset 0 1px 1px rgba(255, 255, 255, 0.45) !important;
+}
+
+/* Luxury Emerald Button */
+.btn-emerald, a.btn-emerald, button.btn-emerald {
+  background: linear-gradient(135deg, #10B981 0%, #059669 60%, #047857 100%) !important;
+  color: #FFFFFF !important;
+  border: 1px solid rgba(255, 255, 255, 0.22) !important;
+  box-shadow: 0 4px 18px -2px rgba(16, 185, 129, 0.48), inset 0 1px 1px rgba(255, 255, 255, 0.35) !important;
+}
+.btn-emerald:hover, a.btn-emerald:hover, button.btn-emerald:hover {
+  transform: translateY(-2px) !important;
+  box-shadow: 0 8px 26px -2px rgba(16, 185, 129, 0.68), inset 0 1px 1px rgba(255, 255, 255, 0.45) !important;
+}
+
+/* Luxury Amber Button */
+.btn-amber, a.btn-amber, button.btn-amber {
+  background: linear-gradient(135deg, #F59E0B 0%, #D97706 60%, #B45309 100%) !important;
+  color: #FFFFFF !important;
+  border: 1px solid rgba(255, 255, 255, 0.22) !important;
+  box-shadow: 0 4px 18px -2px rgba(245, 158, 11, 0.45), inset 0 1px 1px rgba(255, 255, 255, 0.35) !important;
+}
+.btn-amber:hover, a.btn-amber:hover, button.btn-amber:hover {
+  transform: translateY(-2px) !important;
+  box-shadow: 0 8px 26px -2px rgba(245, 158, 11, 0.62), inset 0 1px 1px rgba(255, 255, 255, 0.45) !important;
+}
+
+/* Luxury Outline Button */
+.btn-outline, a.btn-outline, button.btn-outline {
+  background: rgba(255, 255, 255, 0.05) !important;
+  color: var(--text-heading, #F8FAFC) !important;
+  border: 1.5px solid var(--border-light, rgba(255, 255, 255, 0.14)) !important;
+  backdrop-filter: blur(10px) !important;
+  -webkit-backdrop-filter: blur(10px) !important;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04) !important;
+}
+[data-theme="light"] .btn-outline, [data-theme="light"] a.btn-outline, [data-theme="light"] button.btn-outline {
+  background: rgba(255, 255, 255, 0.8) !important;
+  color: #334155 !important;
+  border: 1.5px solid rgba(0, 0, 0, 0.12) !important;
+}
+.btn-outline:hover, a.btn-outline:hover, button.btn-outline:hover {
+  transform: translateY(-2px) !important;
+  border-color: var(--brand-indigo, #6366F1) !important;
+  color: #FFFFFF !important;
+  background: rgba(99, 102, 241, 0.18) !important;
+  box-shadow: 0 6px 20px rgba(99, 102, 241, 0.3) !important;
+}
+[data-theme="light"] .btn-outline:hover, [data-theme="light"] a.btn-outline:hover, [data-theme="light"] button.btn-outline:hover {
+  color: #4F46E5 !important;
+  background: rgba(79, 70, 229, 0.1) !important;
+}

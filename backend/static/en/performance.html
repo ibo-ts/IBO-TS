@@ -13,15 +13,15 @@
   body.ready{opacity:1}
 </style>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
-  <title>Performance واقعی IBO-TS — نرخ برد، PnL و آنالیز 8 گانه کوانتومی</title>
-  <meta name="description" content="کارنامه واقعی و تحلیلی IBO-TS: نرخ برد، سود و زیان، نمودارهای تخصصی کوانتومی و کارنامه عملکرد روزانه.">
-  <meta name="keywords" content="کارنامه IBO-TS, PnL واقعی, نرخ برد استراتژی, نمودارهای کوانتومی, profit factor واقعی, عملکرد 10 روزه">
+  <title>Real IBO-TS Performance — Win Rate, PnL and Quantum 8 Analysis</title>
+  <meta name="description" content="IBO-TS's genuine and analytical track record: win rate, profit and loss, specialized quantum charts, and daily performance track record.">
+  <meta name="keywords" content="IBO-TS performance report, actual PnL, strategy win rate, quantum charts, actual profit factor, 10-day performance">
   <link rel="canonical" href="https://ibo-ts.com/performance">
-  <link rel="alternate" hreflang="fa" href="https://ibo-ts.com/performance">
+  <link rel="alternate" hreflang="en" href="https://ibo-ts.com/performance">
   <link rel="alternate" hreflang="x-default" href="https://ibo-ts.com/performance">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="کارنامه و عملکرد زنده IBO-TS">
-  <meta property="og:description" content="نرخ برد، منحنی اکوئیتی و 8 چارت تخصصی عملکرد — استخراج شده از معاملات واقعی 18 صرافی.">
+  <meta property="og:title" content="IBO-TS Track Record and Live Performance">
+  <meta property="og:description" content="Win rate, equity curve, and 8 specialized performance chart — extracted from real trades on 18 exchange.">
   <meta property="og:url" content="https://ibo-ts.com/performance">
   <meta property="og:image" content="https://ibo-ts.com/static/assets/ibots_logo_transparent.png">
   <meta name="twitter:card" content="summary">
@@ -352,15 +352,16 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700;800&display=swap" rel="stylesheet">
   <style>
-    html[dir="rtl"], html[dir="rtl"] body, html[lang="fa"], html[lang="fa"] body {
+    html[dir="ltr"], html[dir="ltr"] body, html[lang="en"], html[lang="en"] body {
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
       direction: ltr !important;
       text-align: left;
     }
-    html[dir="rtl"] .mono, html[lang="fa"] .mono, html[dir="rtl"] code {
+    html[dir="ltr"] .mono, html[lang="en"] .mono, html[dir="ltr"] code {
       font-family: 'JetBrains Mono', monospace !important;
     }
   </style>
+  <link rel="stylesheet" href="/static/css/ltr_multidomain.css?v=20261115_v1">
 </head>
 <body>
 <main id="appMain">
@@ -369,12 +370,12 @@
   <div class="container" style="text-align:center;">
     <div class="hero-badge-pill" style="margin: 0 auto 1.25rem; text-align:center;">
       <span class="pulse-dot"></span>
-      <span>کارنامه شفاف و حساب‌رسی‌شده — استخراج زنده از هسته معاملاتی 18 صرافی</span>
+      <span>Transparent and audited track record — live mining from the exchange's 18 trading core</span>
       <span class="pulse-dot"></span>
     </div>
-    <h1 class="hero-heading" style="text-align:center;">کارنامه معاملاتی شفاف و<span class="hero-gradient-text">قابل ارزیابی دقیق</span></h1>
-    <h2 class="seo-h2" style="position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;">شاخص‌های عملکرد و کارنامه</h2>
-    <p class="hero-description" style="max-width:760px; margin:0 auto;">داده‌های این گزارش بر مبنای Algorithmic Trading انجام‌شده در 18 صرافی همکار ثبت و محاسبه شده‌اند. کلیه شاخص‌های عملکردی شامل نرخ برد، نسبت سود به زیان و Max Drawdown مستقیماً از ژورنال Signals استخراج شده و بدون هرگونه داده نمایشی یا فرضی ارائه می‌شوند.</p>
+    <h1 class="hero-heading" style="text-align:center;">Clear trading record and<span class="hero-gradient-text">Can be evaluated accurately</span></h1>
+    <h2 class="seo-h2" style="position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;">Performance indicators and portfolio</h2>
+    <p class="hero-description" style="max-width:760px; margin:0 auto;">The data of this report have been registered and calculated based on the algorithmic transactions performed in 18 partner exchange. All performance indicators, including win rate, profit-loss ratio and Max Drawdown, are directly extracted from the signals journal and presented without any representative or hypothetical data.</p>
   </div>
 </section>
 
@@ -382,47 +383,47 @@
   <!-- Timeframe Selector -->
   <div style="display:flex; justify-content:center; margin-bottom:1.75rem;">
     <div id="pnlTimeframe" class="tf-group">
-      <button type="button" class="tf-btn tf-btn-amber" data-tf="1h">1 ساعت اخیر</button>
-      <button type="button" class="tf-btn tf-btn-emerald" data-tf="24h">24 ساعت اخیر</button>
-      <button type="button" class="tf-btn tf-btn-cyan" data-tf="7d">7 روز اخیر</button>
-      <button type="button" class="tf-btn tf-btn-indigo active" data-tf="30d">30 روز اخیر</button>
-      <button type="button" class="tf-btn tf-btn-rose" data-tf="all">کل تاریخچه</button>
+      <button type="button" class="tf-btn tf-btn-amber" data-tf="1h">1 last hour</button>
+      <button type="button" class="tf-btn tf-btn-emerald" data-tf="24h">24 last hour</button>
+      <button type="button" class="tf-btn tf-btn-cyan" data-tf="7d">7 last day</button>
+      <button type="button" class="tf-btn tf-btn-indigo active" data-tf="30d">30 last day</button>
+      <button type="button" class="tf-btn tf-btn-rose" data-tf="all">The whole history</button>
     </div>
   </div>
 
   <!-- Primary Metric KPI Cards with Strict English Digits -->
   <div id="pnlMetrics" style="display:grid; gap:.9rem; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); margin-bottom:2.25rem; transition:opacity .15s;">
     <div class="kpi-card kpi-real" style="padding:1.15rem 1rem; text-align:center;">
-      <span class="kpi-value mono" id="kpiWinrate" dir="rtl" style="unicode-bidi:isolate; color:var(--profit-emerald); font-size:1.6rem; font-weight:900;">75.7%</span>
-      <span class="kpi-label" style="font-weight:800; font-size:0.82rem;">نرخ برد</span>
+      <span class="kpi-value mono" id="kpiWinrate" dir="ltr" style="unicode-bidi:isolate; color:var(--profit-emerald); font-size:1.6rem; font-weight:900;">75.7%</span>
+      <span class="kpi-label" style="font-weight:800; font-size:0.82rem;">win rate</span>
     </div>
     <div class="kpi-card kpi-real" style="padding:1.15rem 1rem; text-align:center;">
-      <span class="kpi-value mono" id="kpiTrades" dir="rtl" style="unicode-bidi:isolate; color:var(--brand-indigo); font-size:1.6rem; font-weight:900;">28،839</span>
-      <span class="kpi-label" style="font-weight:800; font-size:0.82rem;">Total Trades بسته‌شده</span>
+      <span class="kpi-value mono" id="kpiTrades" dir="ltr" style="unicode-bidi:isolate; color:var(--brand-indigo); font-size:1.6rem; font-weight:900;">28,839</span>
+      <span class="kpi-label" style="font-weight:800; font-size:0.82rem;">Total Trades are closed</span>
     </div>
     <div class="kpi-card kpi-real" style="padding:1.15rem 1rem; text-align:center;">
-      <span class="kpi-value mono" id="kpiCum" dir="rtl" style="unicode-bidi:isolate; color:var(--profit-emerald); font-size:1.6rem; font-weight:900;">+8،223.1%</span>
-      <span class="kpi-label" style="font-weight:800; font-size:0.82rem;">Cumulative PnL کل</span>
+      <span class="kpi-value mono" id="kpiCum" dir="ltr" style="unicode-bidi:isolate; color:var(--profit-emerald); font-size:1.6rem; font-weight:900;">+8,223.1%</span>
+      <span class="kpi-label" style="font-weight:800; font-size:0.82rem;">Total Cumulative PnL</span>
     </div>
     <div class="kpi-card kpi-real" style="padding:1.15rem 1rem; text-align:center;">
-      <span class="kpi-value mono" id="kpiPF" dir="rtl" style="unicode-bidi:isolate; color:var(--brand-indigo); font-size:1.6rem; font-weight:900;">1.27</span>
-      <span class="kpi-label" style="font-weight:800; font-size:0.82rem;">پروفیت فاکتور</span>
+      <span class="kpi-value mono" id="kpiPF" dir="ltr" style="unicode-bidi:isolate; color:var(--brand-indigo); font-size:1.6rem; font-weight:900;">1.27</span>
+      <span class="kpi-label" style="font-weight:800; font-size:0.82rem;">Profit factor</span>
     </div>
     <div class="kpi-card kpi-real" style="padding:1.15rem 1rem; text-align:center;">
-      <span class="kpi-value mono" id="kpiMaxDD" dir="rtl" style="unicode-bidi:isolate; color:var(--loss-rose); font-size:1.6rem; font-weight:900;">-1،148.6%</span>
-      <span class="kpi-label" style="font-weight:800; font-size:0.82rem;">حداکثر افت تجمعی</span>
-      <span id="kpiMaxDDRel" class="mono" style="display:block; font-size:0.72rem; color:var(--text-muted); margin-top:0.2rem;">(-77.3% سرمایه)</span>
+      <span class="kpi-value mono" id="kpiMaxDD" dir="ltr" style="unicode-bidi:isolate; color:var(--loss-rose); font-size:1.6rem; font-weight:900;">-1,148.6%</span>
+      <span class="kpi-label" style="font-weight:800; font-size:0.82rem;">Maximum cumulative drop</span>
+      <span id="kpiMaxDDRel" class="mono" style="display:block; font-size:0.72rem; color:var(--text-muted); margin-top:0.2rem;">(-77.3% Capital)</span>
     </div>
     <div class="kpi-card kpi-real" style="padding:1.15rem 1rem; text-align:center;">
-      <span class="kpi-value mono" id="kpiSharpe" dir="rtl" style="unicode-bidi:isolate; color:var(--amber-gold); font-size:1.6rem; font-weight:900;">14.9</span>
-      <span class="kpi-label" style="font-weight:800; font-size:0.82rem;">شاخص شارپ</span>
+      <span class="kpi-value mono" id="kpiSharpe" dir="ltr" style="unicode-bidi:isolate; color:var(--amber-gold); font-size:1.6rem; font-weight:900;">14.9</span>
+      <span class="kpi-label" style="font-weight:800; font-size:0.82rem;">Sharpe index</span>
     </div>
   </div>
 
   <!-- SECTION: 8 ADVANCED QUANTITATIVE CHARTS GRID -->
   <div style="margin-bottom: 1.5rem;">
-    <h2 class="section-title" style="text-align:center;"><i class="bi bi-pie-chart-fill" style="color:var(--brand-indigo);"></i>Dashboard تحلیلی کوانتومی</h2>
-    <p class="section-subtitle" style="text-align:center; max-width:720px; margin:0 auto 1.75rem;">نمودارهای چندبُعدی مبتنی بر ریاضیات مالی، توزیع سود، رفتار دراودان و مارجین معاملات.</p>
+    <h2 class="section-title" style="text-align:center;"><i class="bi bi-pie-chart-fill" style="color:var(--brand-indigo);"></i>Quantum Analytics Dashboard</h2>
+    <p class="section-subtitle" style="text-align:center; max-width:720px; margin:0 auto 1.75rem;">Multidimensional graphs based on financial mathematics, profit distribution, trading behavior and margin trading.</p>
   </div>
 
   <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(340px,1fr)); gap:1.25rem; margin-bottom:2.5rem;">
@@ -430,10 +431,10 @@
     <div class="chart-box-card">
       <div class="chart-box-head">
         <div>
-          <h3 class="chart-box-title"><i class="bi bi-graph-up-arrow" style="color:var(--profit-emerald);"></i>1. منحنی رشد اکوئیتی</h3>
-          <p class="chart-box-sub">روند رشد پیوسته حساب بر مبنای بازده تجمعی درصدی</p>
+          <h3 class="chart-box-title"><i class="bi bi-graph-up-arrow" style="color:var(--profit-emerald);"></i>1. Equity growth curve</h3>
+          <p class="chart-box-sub">The process of continuous growth of the account based on cumulative percentage return</p>
         </div>
-        <span id="badgeChartEquity" class="mono" style="font-size:0.82rem; font-weight:900; color:var(--profit-emerald);">+8،223.1%</span>
+        <span id="badgeChartEquity" class="mono" style="font-size:0.82rem; font-weight:900; color:var(--profit-emerald);">+8,223.1%</span>
       </div>
       <div class="chart-canvas-wrap">
         <canvas id="chartEquity"></canvas>
@@ -445,10 +446,10 @@
     <div class="chart-box-card">
       <div class="chart-box-head">
         <div>
-          <h3 class="chart-box-title"><i class="bi bi-bar-chart-fill" style="color:var(--brand-indigo);"></i>2. سود و زیان معاملات دوره‌ای</h3>
-          <p class="chart-box-sub">تفکیک بازده سود و زیان کنترل‌شده در هر ترید</p>
+          <h3 class="chart-box-title"><i class="bi bi-bar-chart-fill" style="color:var(--brand-indigo);"></i>2. Profit and loss from periodic trades</h3>
+          <p class="chart-box-sub">Breakdown of controlled profit and loss returns for each trade</p>
         </div>
-        <span id="badgeChartTrades" class="mono" style="font-size:0.82rem; font-weight:900; color:var(--brand-indigo);">28،839 معاملات</span>
+        <span id="badgeChartTrades" class="mono" style="font-size:0.82rem; font-weight:900; color:var(--brand-indigo);">28,839 transactions</span>
       </div>
       <div class="chart-canvas-wrap">
         <canvas id="chartBarPnL"></canvas>
@@ -459,10 +460,10 @@
     <div class="chart-box-card">
       <div class="chart-box-head">
         <div>
-          <h3 class="chart-box-title"><i class="bi bi-pie-chart" style="color:var(--amber-gold);"></i>3. توزیع سودده، Stop Loss و باز</h3>
-          <p class="chart-box-sub">سهم واقعی Winning Trades (TP)، Stop Loss (SL) و در جریان</p>
+          <h3 class="chart-box-title"><i class="bi bi-pie-chart" style="color:var(--amber-gold);"></i>3. Take-profit, stop-loss, and open positions</h3>
+          <p class="chart-box-sub">Actual Share of Winning Trades (TP), Stop Loss (SL) and Current</p>
         </div>
-        <span id="badgeChartWinLoss" dir="rtl" class="mono" style="unicode-bidi:isolate; font-size:0.82rem; font-weight:900; color:var(--profit-emerald);">75.7% برنده شوید</span>
+        <span id="badgeChartWinLoss" dir="ltr" class="mono" style="unicode-bidi:isolate; font-size:0.82rem; font-weight:900; color:var(--profit-emerald);">Win 75.7%</span>
       </div>
       <div class="chart-canvas-wrap">
         <canvas id="chartWinLoss"></canvas>
@@ -473,10 +474,10 @@
     <div class="chart-box-card">
       <div class="chart-box-head">
         <div>
-          <h3 class="chart-box-title"><i class="bi bi-shield-shaded" style="color:var(--loss-rose);"></i>4. عمق Max Drawdown</h3>
-          <p class="chart-box-sub">پایش دراودان تجمعی و کنترل سقف ریسک جهت حفظ بقای حساب</p>
+          <h3 class="chart-box-title"><i class="bi bi-shield-shaded" style="color:var(--loss-rose);"></i>4. Max Drawdown Depth</h3>
+          <p class="chart-box-sub">Monitoring cumulative income and controlling the risk ceiling to maintain the survival of the account</p>
         </div>
-        <span id="badgeChartDrawdown" dir="rtl" class="mono" style="unicode-bidi:isolate; font-size:0.82rem; font-weight:900; color:var(--loss-rose);">-1،148.6% حداکثر</span>
+        <span id="badgeChartDrawdown" dir="ltr" class="mono" style="unicode-bidi:isolate; font-size:0.82rem; font-weight:900; color:var(--loss-rose);">-1,148.6% Max</span>
       </div>
       <div class="chart-canvas-wrap">
         <canvas id="chartDrawdown"></canvas>
@@ -487,10 +488,10 @@
     <div class="chart-box-card">
       <div class="chart-box-head">
         <div>
-          <h3 class="chart-box-title"><i class="bi bi-layers-half" style="color:#8B5CF6;"></i>5. عملکرد بر اساس گروه‌های تایم‌فریمی</h3>
-          <p class="chart-box-sub">نرخ برد واقعی به تفکیک بازه‌های اسکالپ، میان‌مدت و چندتایم‌فریمی</p>
+          <h3 class="chart-box-title"><i class="bi bi-layers-half" style="color:#8B5CF6;"></i>5. Performance based on timeframe groups</h3>
+          <p class="chart-box-sub">Real win rate by scalp, mid-term and multi-timeframe intervals</p>
         </div>
-        <span id="badgeChartExchanges" dir="rtl" class="mono" style="unicode-bidi:isolate; font-size:0.82rem; font-weight:900; color:#8B5CF6;">6 گروه های TF</span>
+        <span id="badgeChartExchanges" dir="ltr" class="mono" style="unicode-bidi:isolate; font-size:0.82rem; font-weight:900; color:#8B5CF6;">6 TF groups</span>
       </div>
       <div class="chart-canvas-wrap">
         <canvas id="chartExchanges"></canvas>
@@ -501,10 +502,10 @@
     <div class="chart-box-card">
       <div class="chart-box-head">
         <div>
-          <h3 class="chart-box-title"><i class="bi bi-radar" style="color:#06B6D4;"></i>6. رادار چندوجهی ریسک و پایداری</h3>
-          <p class="chart-box-sub">تعادل ابعاد 6 گانه: ثبات، سود، ریسک/پاداش و بهبودی</p>
+          <h3 class="chart-box-title"><i class="bi bi-radar" style="color:#06B6D4;"></i>6. Multimodal risk and sustainability radar</h3>
+          <p class="chart-box-sub">Balance of 6 dimensions: stability, profit, risk/reward and recovery</p>
         </div>
-        <span id="badgeChartRadar" dir="rtl" class="mono" style="unicode-bidi:isolate; font-size:0.82rem; font-weight:900; color:#06B6D4;">امتیاز: 84/100</span>
+        <span id="badgeChartRadar" dir="ltr" class="mono" style="unicode-bidi:isolate; font-size:0.82rem; font-weight:900; color:#06B6D4;">Points: 84/100</span>
       </div>
       <div class="chart-canvas-wrap">
         <canvas id="chartRadar"></canvas>
@@ -515,10 +516,10 @@
     <div class="chart-box-card">
       <div class="chart-box-head">
         <div>
-          <h3 class="chart-box-title"><i class="bi bi-award-fill" style="color:#EC4899;"></i>7. توزیع کیفیت و گرید Signals</h3>
-          <p class="chart-box-sub">سهم گریدهای الماس (S)، عالی (A)، متوازن (B) و مشکوک (C)</p>
+          <h3 class="chart-box-title"><i class="bi bi-award-fill" style="color:#EC4899;"></i>7. Distribution of quality and grade of signals</h3>
+          <p class="chart-box-sub">The share of diamond grades (S), excellent (A), balanced (B) and doubtful (C)</p>
         </div>
-        <span id="badgeChartMargin" dir="rtl" class="mono" style="unicode-bidi:isolate; font-size:0.82rem; font-weight:900; color:#EC4899;">S+A: 78%</span>
+        <span id="badgeChartMargin" dir="ltr" class="mono" style="unicode-bidi:isolate; font-size:0.82rem; font-weight:900; color:#EC4899;">S+A: 78%</span>
       </div>
       <div class="chart-canvas-wrap">
         <canvas id="chartMargin"></canvas>
@@ -529,10 +530,10 @@
     <div class="chart-box-card">
       <div class="chart-box-head">
         <div>
-          <h3 class="chart-box-title"><i class="bi bi-hourglass-split" style="color:#F59E0B;"></i>8. زمان پوزیشن در برابر بازده</h3>
-          <p class="chart-box-sub">مدت زمان ماندگاری در معامله نسبت به بازده کسب‌شده</p>
+          <h3 class="chart-box-title"><i class="bi bi-hourglass-split" style="color:#F59E0B;"></i>8. Position time vs return</h3>
+          <p class="chart-box-sub">Duration of staying in the transaction compared to the yield obtained</p>
         </div>
-        <span id="badgeChartDuration" class="mono" style="font-size:0.82rem; font-weight:900; color:#F59E0B;">میانگین: 3.2ساعت</span>
+        <span id="badgeChartDuration" class="mono" style="font-size:0.82rem; font-weight:900; color:#F59E0B;">Average: 3.2hours</span>
       </div>
       <div class="chart-canvas-wrap">
         <canvas id="chartDuration"></canvas>
@@ -545,11 +546,11 @@
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1.25rem; flex-wrap:wrap; gap:0.75rem;">
       <div>
         <h3 style="font-size:1.15rem; font-weight:900; color:var(--text-heading); margin:0 0 0.35rem 0; display:flex; align-items:center; gap:0.5rem;">
-          <i class="bi bi-calendar3-range" style="color:var(--brand-indigo);"></i>کارنامه جامع و تفکیک روزانه</h3>
-        <p style="font-size:0.84rem; color:var(--text-muted); margin:0;">تحلیل 24 ساعته سود و کنترل دراودان روزانه.</p>
+          <i class="bi bi-calendar3-range" style="color:var(--brand-indigo);"></i>Comprehensive record and daily breakdown</h3>
+        <p style="font-size:0.84rem; color:var(--text-muted); margin:0;">24 hourly profit analysis and daily revenue control.</p>
       </div>
       <div style="display:flex; align-items:center; gap:0.5rem;">
-        <span class="badge-status-profit"><i class="bi bi-shield-check"></i>گزارش تاییدشده</span>
+        <span class="badge-status-profit"><i class="bi bi-shield-check"></i>Confirmed report</span>
       </div>
     </div>
 
@@ -557,10 +558,10 @@
       <table class="daily-table" id="dailyPerformanceTable">
         <thead>
           <tr>
-            <th>روز / تاریخ</th>
-            <th style="text-align:left;">بازده 24 ساعته</th>
-            <th style="text-align:center;">وضعیت روز</th>
-            <th style="text-align:center;">گزارش تحلیلی</th>
+            <th>day/date</th>
+            <th style="text-align:left;">yield 24 hours</th>
+            <th style="text-align:center;">The status of the day</th>
+            <th style="text-align:center;">Analytical report</th>
           </tr>
         </thead>
         <tbody id="dailyTableBody">
@@ -571,11 +572,11 @@
 
     <!-- Pagination Controls -->
     <div class="pagination-bar">
-      <div style="font-size:0.84rem; color:var(--text-muted); font-weight:700;">نمایش<span id="pagStart" class="mono font-bold" style="color:var(--text-heading);">1</span>تا<span id="pagEnd" class="mono font-bold" style="color:var(--text-heading);">15</span>از<span id="pagTotal" class="mono font-bold" style="color:var(--text-heading);">15</span>روز ثبت‌شده</div>
+      <div style="font-size:0.84rem; color:var(--text-muted); font-weight:700;">show<span id="pagStart" class="mono font-bold" style="color:var(--text-heading);">1</span>until<span id="pagEnd" class="mono font-bold" style="color:var(--text-heading);">15</span>from<span id="pagTotal" class="mono font-bold" style="color:var(--text-heading);">15</span>Registered day</div>
       <div style="display:flex; gap:0.5rem;">
         <button type="button" id="btnPrevPage" class="btn btn-sm btn-outline" style="min-width:110px;" onclick="changeDailyPage(-1)">
-          <i class="bi bi-chevron-right"></i>50 روز جدیدتر</button>
-        <button type="button" id="btnNextPage" class="btn btn-sm btn-outline" style="min-width:110px;" onclick="changeDailyPage(1)">50 روز قبل‌تر<i class="bi bi-chevron-left"></i>
+          <i class="bi bi-chevron-right"></i>50 days newer</button>
+        <button type="button" id="btnNextPage" class="btn btn-sm btn-outline" style="min-width:110px;" onclick="changeDailyPage(1)">50 days ago<i class="bi bi-chevron-left"></i>
         </button>
       </div>
     </div>
@@ -583,18 +584,18 @@
 
   <!-- Detailed Trades History Collapsible Table -->
   <div style="background:var(--canvas-card); border:1.5px solid var(--border-light); border-radius:18px; padding:1.5rem; margin-top:1.75rem;">
-    <h3 style="font-weight:900; margin-bottom:1rem; font-size:1.05rem;"><i class="bi bi-journal-text" style="color:var(--brand-indigo);"></i>تاریخچه ریزمعاملات بسته‌شده</h3>
+    <h3 style="font-weight:900; margin-bottom:1rem; font-size:1.05rem;"><i class="bi bi-journal-text" style="color:var(--brand-indigo);"></i>History of closed microtransactions</h3>
     <div style="overflow-x:auto;">
       <table id="tradesTable" style="width:100%; border-collapse:separate; border-spacing:0 8px; font-size:.88rem; text-align:center;">
         <thead>
           <tr style="color:var(--text-muted); font-size:0.84rem; font-weight:800; border-bottom:2px solid var(--border-light);">
-            <th style="text-align:right; padding:.75rem 1rem;">نماد معاملاتی</th>
-            <th style="padding:.75rem .6rem;">نوع معامله</th>
-            <th style="padding:.75rem .6rem;">قیمت ورود</th>
-            <th style="padding:.75rem .6rem;">Exit Price</th>
-            <th style="padding:.75rem .6rem;">نتیجه نهایی</th>
-            <th style="padding:.75rem .6rem;">سود / زیان</th>
-            <th style="text-align:left; padding:.75rem 1rem;">زمان خروج</th>
+            <th style="text-align:right; padding:.75rem 1rem;">Trading symbol</th>
+            <th style="padding:.75rem .6rem;">Transaction type</th>
+            <th style="padding:.75rem .6rem;">entry price</th>
+            <th style="padding:.75rem .6rem;">exit price</th>
+            <th style="padding:.75rem .6rem;">The final result</th>
+            <th style="padding:.75rem .6rem;">Profit / loss</th>
+            <th style="text-align:left; padding:.75rem 1rem;">departure time</th>
           </tr>
         </thead>
         <tbody>
@@ -604,7 +605,7 @@
     </div>
     <div id="pnlEmpty" style="display:none; padding:1.5rem; text-align:center; color:var(--text-muted);">
       <i class="bi bi-inbox" style="font-size:1.5rem;"></i>
-      <p style="margin:.5rem 0 0;">در بازه انتخابی معامله بسته‌شده‌ای ثبت نشده است.</p>
+      <p style="margin:.5rem 0 0;">No closed transaction has been registered in the selected period.</p>
     </div>
   </div>
 
@@ -618,8 +619,8 @@
             <i class="bi bi-robot"></i>
           </div>
           <div>
-            <h3 id="modalReportTitle" style="font-size:1.15rem; font-weight:900; margin:0; color:var(--text-heading);">ژورنال و گزارش تحلیلی دوره 24 ساعته</h3>
-            <div id="modalReportSubtitle" style="font-size:0.8rem; color:var(--text-muted); font-weight:600; margin-top:2px;">هوش مصنوعی Gemini و راستی‌آزمایی محاسباتی قطعی</div>
+            <h3 id="modalReportTitle" style="font-size:1.15rem; font-weight:900; margin:0; color:var(--text-heading);">Journal and analytical report of 24 hours</h3>
+            <div id="modalReportSubtitle" style="font-size:0.8rem; color:var(--text-muted); font-weight:600; margin-top:2px;">Gemini artificial intelligence and deterministic computational verification</div>
           </div>
         </div>
         <button type="button" onclick="closeDailyReportModal()" style="background:none; border:none; font-size:1.5rem; color:var(--text-muted); cursor:pointer; padding:0.25rem 0.5rem; border-radius:8px; line-height:1;">×</button>
@@ -631,23 +632,23 @@
         <!-- Key Metrics Cards Row -->
         <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(130px, 1fr)); gap:0.75rem;">
           <div style="background:var(--canvas-subtle, rgba(255,255,255,0.03)); border:1px solid var(--border-light); border-radius:14px; padding:0.75rem 1rem; text-align:center;">
-            <div style="font-size:0.75rem; color:var(--text-muted); font-weight:700;">برآیند خالص</div>
+            <div style="font-size:0.75rem; color:var(--text-muted); font-weight:700;">Net result</div>
             <div id="modalPnlPct" class="mono" style="font-size:1.15rem; font-weight:900; margin-top:3px;">--</div>
           </div>
           <div style="background:var(--canvas-subtle, rgba(255,255,255,0.03)); border:1px solid var(--border-light); border-radius:14px; padding:0.75rem 1rem; text-align:center;">
-            <div style="font-size:0.75rem; color:var(--text-muted); font-weight:700;">برآیند دلاری</div>
+            <div style="font-size:0.75rem; color:var(--text-muted); font-weight:700;">Dollar result</div>
             <div id="modalPnlUsdt" class="mono" style="font-size:1.15rem; font-weight:900; margin-top:3px;">--</div>
           </div>
           <div style="background:var(--canvas-subtle, rgba(255,255,255,0.03)); border:1px solid var(--border-light); border-radius:14px; padding:0.75rem 1rem; text-align:center;">
-            <div style="font-size:0.75rem; color:var(--text-muted); font-weight:700;">Total Trades</div>
+            <div style="font-size:0.75rem; color:var(--text-muted); font-weight:700;">Total transactions</div>
             <div id="modalTradesCount" class="mono" style="font-size:1.15rem; font-weight:900; margin-top:3px; color:var(--text-heading);">--</div>
           </div>
           <div style="background:var(--canvas-subtle, rgba(255,255,255,0.03)); border:1px solid var(--border-light); border-radius:14px; padding:0.75rem 1rem; text-align:center;">
-            <div style="font-size:0.75rem; color:var(--text-muted); font-weight:700;">معاملات برنده</div>
+            <div style="font-size:0.75rem; color:var(--text-muted); font-weight:700;">Winning trades</div>
             <div id="modalPosCount" class="mono" style="font-size:1.15rem; font-weight:900; margin-top:3px; color:var(--profit-emerald);">--</div>
           </div>
           <div style="background:var(--canvas-subtle, rgba(255,255,255,0.03)); border:1px solid var(--border-light); border-radius:14px; padding:0.75rem 1rem; text-align:center;">
-            <div style="font-size:0.75rem; color:var(--text-muted); font-weight:700;">حداکثر افت (DD)</div>
+            <div style="font-size:0.75rem; color:var(--text-muted); font-weight:700;">Maximum Drop (DD)</div>
             <div id="modalMaxDD" class="mono" style="font-size:1.15rem; font-weight:900; margin-top:3px; color:var(--risk-red, #EF4444);">--</div>
           </div>
         </div>
@@ -656,10 +657,10 @@
         <div style="display:flex; align-items:center; justify-content:space-between; padding:0.6rem 1rem; background:rgba(99,102,241,0.08); border:1px solid rgba(99,102,241,0.2); border-radius:12px; font-size:0.8rem; font-weight:700;">
           <div style="display:flex; align-items:center; gap:0.5rem; color:var(--brand-indigo);">
             <i class="bi bi-shield-check"></i>
-            <span>وضعیت تایید و پردازش گزارش:</span>
-            <span id="modalGenStatus" style="font-weight:900; color:var(--text-heading);">در حال بارگذاری...</span>
+            <span>Report approval and processing status:</span>
+            <span id="modalGenStatus" style="font-weight:900; color:var(--text-heading);">Loading. ..</span>
           </div>
-          <div id="modalModelBadge" style="font-size:0.75rem; color:var(--text-muted); font-family:var(--font-mono);">موتور: حقیقت پایه قطعی</div>
+          <div id="modalModelBadge" style="font-size:0.75rem; color:var(--text-muted); font-family:var(--font-mono);">Engine: Absolute ground truth</div>
         </div>
 
         <!-- 8 Structured Analytical Sections (A to H) -->
@@ -667,57 +668,57 @@
           
           <div style="background:var(--canvas-subtle, rgba(255,255,255,0.02)); border:1px solid var(--border-light); border-radius:14px; padding:1.1rem;">
             <div style="font-weight:900; color:var(--brand-indigo); font-size:0.92rem; margin-bottom:0.4rem; display:flex; align-items:center; gap:0.4rem;">
-              <i class="bi bi-card-heading"></i>بخش 1: خلاصه مدیریتی دوره 24 ساعته</div>
-            <div id="secA" style="font-size:0.88rem; color:var(--text-body); line-height:1.75; font-weight:600;">در حال فراخوانی...</div>
+              <i class="bi bi-card-heading"></i>Section 1: Administrative summary of the 24 hour course</div>
+            <div id="secA" style="font-size:0.88rem; color:var(--text-body); line-height:1.75; font-weight:600;">Calling. ..</div>
           </div>
 
           <div style="background:var(--canvas-subtle, rgba(255,255,255,0.02)); border:1px solid var(--border-light); border-radius:14px; padding:1.1rem;">
             <div style="font-weight:900; color:var(--brand-indigo); font-size:0.92rem; margin-bottom:0.4rem; display:flex; align-items:center; gap:0.4rem;">
-              <i class="bi bi-calculator"></i>بخش 2: تفکیک و تحلیل عملکرد محاسباتی</div>
-            <div id="secB" style="font-size:0.88rem; color:var(--text-body); line-height:1.75; font-weight:600;">در حال فراخوانی...</div>
+              <i class="bi bi-calculator"></i>Section 2: Breakdown and analysis of computing performance</div>
+            <div id="secB" style="font-size:0.88rem; color:var(--text-body); line-height:1.75; font-weight:600;">Calling. ..</div>
           </div>
 
           <div style="background:var(--canvas-subtle, rgba(255,255,255,0.02)); border:1px solid var(--border-light); border-radius:14px; padding:1.1rem;">
             <div style="font-weight:900; color:var(--brand-indigo); font-size:0.92rem; margin-bottom:0.4rem; display:flex; align-items:center; gap:0.4rem;">
-              <i class="bi bi-pie-chart"></i>بخش 3: تحلیل معاملات مثبت و منفی</div>
-            <div id="secC" style="font-size:0.88rem; color:var(--text-body); line-height:1.75; font-weight:600;">در حال فراخوانی...</div>
+              <i class="bi bi-pie-chart"></i>Section 3: Analysis of positive and negative transactions</div>
+            <div id="secC" style="font-size:0.88rem; color:var(--text-body); line-height:1.75; font-weight:600;">Calling. ..</div>
           </div>
 
           <div style="background:var(--canvas-subtle, rgba(255,255,255,0.02)); border:1px solid var(--border-light); border-radius:14px; padding:1.1rem;">
             <div style="font-weight:900; color:var(--brand-indigo); font-size:0.92rem; margin-bottom:0.4rem; display:flex; align-items:center; gap:0.4rem;">
-              <i class="bi bi-journal-check"></i>بخش 4: ژورنال تفصیلی معاملات و رفتار جریان نقدینگی</div>
-            <div id="secD" style="font-size:0.88rem; color:var(--text-body); line-height:1.75; font-weight:600;">در حال فراخوانی...</div>
+              <i class="bi bi-journal-check"></i>Section 4: Detailed journal of transactions and cash flow behavior</div>
+            <div id="secD" style="font-size:0.88rem; color:var(--text-body); line-height:1.75; font-weight:600;">Calling. ..</div>
           </div>
 
           <div style="background:var(--canvas-subtle, rgba(255,255,255,0.02)); border:1px solid var(--border-light); border-radius:14px; padding:1.1rem;">
             <div style="font-weight:900; color:var(--brand-indigo); font-size:0.92rem; margin-bottom:0.4rem; display:flex; align-items:center; gap:0.4rem;">
-              <i class="bi bi-clock-history"></i>بخش 5: تاریخچه وضعیت روزانه و سقف Max Drawdown</div>
-            <div id="secE" style="font-size:0.88rem; color:var(--text-body); line-height:1.75; font-weight:600;">در حال فراخوانی...</div>
+              <i class="bi bi-clock-history"></i>Section 5: Daily status history and Max Drawdown limit</div>
+            <div id="secE" style="font-size:0.88rem; color:var(--text-body); line-height:1.75; font-weight:600;">Calling. ..</div>
           </div>
 
           <div style="background:var(--canvas-subtle, rgba(255,255,255,0.02)); border:1px solid var(--border-light); border-radius:14px; padding:1.1rem;">
             <div style="font-weight:900; color:var(--brand-indigo); font-size:0.92rem; margin-bottom:0.4rem; display:flex; align-items:center; gap:0.4rem;">
-              <i class="bi bi-cpu"></i>بخش 6: تفسیر تحلیلی الگوریتم کوانتومی</div>
-            <div id="secF" style="font-size:0.88rem; color:var(--text-body); line-height:1.75; font-weight:600;">در حال فراخوانی...</div>
+              <i class="bi bi-cpu"></i>Section 6: Analytical interpretation of the quantum algorithm</div>
+            <div id="secF" style="font-size:0.88rem; color:var(--text-body); line-height:1.75; font-weight:600;">Calling. ..</div>
           </div>
 
           <div style="background:var(--canvas-subtle, rgba(255,255,255,0.02)); border:1px solid var(--border-light); border-radius:14px; padding:1.1rem;">
             <div style="font-weight:900; color:var(--brand-indigo); font-size:0.92rem; margin-bottom:0.4rem; display:flex; align-items:center; gap:0.4rem;">
-              <i class="bi bi-check2-all"></i>بخش 7: ارزیابی کیفیت و راستی‌آزمایی داده‌ها</div>
-            <div id="secG" style="font-size:0.88rem; color:var(--text-body); line-height:1.75; font-weight:600;">در حال فراخوانی...</div>
+              <i class="bi bi-check2-all"></i>Section 7: Quality assessment and data verification</div>
+            <div id="secG" style="font-size:0.88rem; color:var(--text-body); line-height:1.75; font-weight:600;">Calling. ..</div>
           </div>
 
           <div style="background:var(--canvas-subtle, rgba(255,255,255,0.02)); border:1px solid var(--border-light); border-radius:14px; padding:1.1rem;">
             <div style="font-weight:900; color:var(--brand-indigo); font-size:0.92rem; margin-bottom:0.4rem; display:flex; align-items:center; gap:0.4rem;">
-              <i class="bi bi-flag"></i>بخش 8: جمع‌بندی نهایی دوره</div>
-            <div id="secH" style="font-size:0.88rem; color:var(--text-body); line-height:1.75; font-weight:600;">در حال فراخوانی...</div>
+              <i class="bi bi-flag"></i>Section 8: Final summary of the course</div>
+            <div id="secH" style="font-size:0.88rem; color:var(--text-body); line-height:1.75; font-weight:600;">Calling. ..</div>
           </div>
 
           <!-- Comprehensive Persian Financial Story Section -->
           <div style="background:var(--canvas-subtle, rgba(255,255,255,0.02)); border:1.5px solid var(--border-light); border-radius:14px; padding:1.25rem;">
             <div style="font-weight:900; color:var(--brand-indigo); font-size:0.98rem; margin-bottom:0.75rem; border-bottom:1px solid var(--border-light); padding-bottom:0.5rem; display:flex; align-items:center; gap:0.4rem;">
-              <i class="bi bi-book-half"></i>روایت مستند و وقایع‌نگاری تحلیلی بازار 24 ساعته</div>
-            <div id="secEssay" style="font-size:0.86rem; color:var(--text-body); line-height:1.9; white-space:pre-line; max-height:350px; overflow-y:auto; padding-right:0.5rem;">در حال بارگذاری روایت تحلیلی جامع...</div>
+              <i class="bi bi-book-half"></i>Documentary narrative and analytical chronicle of the 24 hourly market</div>
+            <div id="secEssay" style="font-size:0.86rem; color:var(--text-body); line-height:1.9; white-space:pre-line; max-height:350px; overflow-y:auto; padding-right:0.5rem;">Loading comprehensive analytical narrative. ..</div>
           </div>
 
         </div>
@@ -727,8 +728,8 @@
       <!-- Modal Footer -->
       <div style="padding:1rem 1.75rem; border-top:1.5px solid var(--border-light); display:flex; justify-content:space-between; align-items:center; background:var(--canvas-subtle, rgba(255,255,255,0.02));">
         <a id="btnOpenStandaloneArticle" href="#" target="_blank" class="btn btn-outline" style="border-radius:10px; font-weight:800; padding:0.5rem 1.25rem; font-size:0.85rem; color:var(--brand-indigo); border-color:var(--brand-indigo); text-decoration:none;">
-          <i class="bi bi-newspaper"></i>مشاهده صفحه مستقل روزنامه‌ای و داستان‌گونه</a>
-        <button type="button" class="btn btn-primary" onclick="closeDailyReportModal()" style="border-radius:10px; font-weight:800; padding:0.5rem 1.5rem;">بستن گزارش</button>
+          <i class="bi bi-newspaper"></i>View independent newspaper and story page</a>
+        <button type="button" class="btn btn-primary" onclick="closeDailyReportModal()" style="border-radius:10px; font-weight:800; padding:0.5rem 1.5rem;">Close the report</button>
       </div>
     </div>
   </div>
@@ -778,9 +779,9 @@ function formatShamsiDate(dateStr) {
 }
 
 function getDayTitle(daysAgo) {
-  if (daysAgo === 0) return 'امروز';
-  if (daysAgo === 1) return 'دیروز';
-  if (daysAgo === 2) return 'پریروز';
+  if (daysAgo === 0) return 'Today';
+  if (daysAgo === 1) return 'Yesterday';
+  if (daysAgo === 2) return '2 days ago';
   return `${daysAgo} روز پیش`;
 }
 
@@ -806,8 +807,8 @@ function renderDailyTable() {
       const pnlSign = isProfit ? '+' : '';
       const pnlColor = isProfit ? 'var(--profit-emerald)' : 'var(--risk-red, #EF4444)';
       const statusBadge = isProfit
-        ? '<span class="badge-status-profit"><i class="bi bi-check-circle-fill"></i> سودآور</span>'
-        : '<span class="badge-status-loss"><i class="bi bi-shield-x"></i> حد ضرر</span>';
+        ? '<span class="badge-status-profit"><i class="bi bi-check-circle-fill"></i> Profitable</span>'
+        : '<span class="badge-status-loss"><i class="bi bi-shield-x"></i> Stop Loss</span>';
 
       return `
         <tr>
@@ -900,14 +901,14 @@ function renderClosedTradesTable(historyRows) {
     const isPos = pnl >= 0;
     const pnlColor = isPos ? 'var(--profit-emerald, #10B981)' : 'var(--risk-red, #EF4444)';
     const isSell = (String(r.direction || '').toUpperCase() === 'SELL');
-    const dirTag = isSell ? 'فروش' : 'خرید';
+    const dirTag = isSell ? 'SELL' : 'BUY';
     const badgeBg = isSell ? 'rgba(239, 68, 68, 0.12)' : 'rgba(16, 185, 129, 0.12)';
     const badgeColor = isSell ? '#EF4444' : '#10B981';
     
     const entryPrice = r.entry_price != null ? Number(r.entry_price).toLocaleString('en-US', {maximumFractionDigits: 6}) : '--';
     const exitPrice = r.exit_price != null ? Number(r.exit_price).toLocaleString('en-US', {maximumFractionDigits: 6}) : '--';
     const exitTimeStr = formatTimeShamsi(r.exit_time || r.time || r.entry_time);
-    const outcomeLabel = r.outcome || r.status || (isPos ? 'تارگت (TP)' : 'استاپ (SL)');
+    const outcomeLabel = r.outcome || r.status || (isPos ? 'Target (TP)' : 'Stop (SL)');
 
     return `
       <tr style="background:var(--canvas-subtle, rgba(255,255,255,0.02)); border-radius:14px; transition:all 0.2s ease;">
@@ -1322,7 +1323,7 @@ function renderAllCharts(perfData) {
     chartInstances['chartWinLoss'] = new Chart(ctxWL, {
       type: 'doughnut',
       data: {
-        labels: hasAny ? ['سودده', 'حد ضرر', 'در جریان'] : ['بدون معامله در بازه'],
+        labels: hasAny ? ['سودده', 'Stop Loss', 'در جریان'] : ['بدون معامله در بازه'],
         datasets: [{
           data: hasAny ? rawDonut : [1],
           backgroundColor: hasAny ? ['#10B981', '#EF4444', '#3B82F6'] : ['rgba(148, 163, 184, 0.25)'],
@@ -1464,7 +1465,7 @@ function renderAllCharts(perfData) {
     chartInstances['chartRadar'] = new Chart(ctxRadar, {
       type: 'radar',
       data: {
-        labels: ['ثبات', 'سودآوری', 'کنترل افت', 'پایداری', 'شارپ', 'بهبودی'],
+        labels: ['ثبات', 'Profitableی', 'کنترل افت', 'پایداری', 'شارپ', 'بهبودی'],
         datasets: [{
           label: 'Quantitative Score',
           data: radarData,
@@ -1572,7 +1573,7 @@ const BASELINE_PERF_30D = {
     open_signals: 6517
   },
   donut_chart: {
-    labels: ['معاملات سودده', 'معاملات حد ضرر', 'سیگنال‌های باز'],
+    labels: ['معاملات سودده', 'معاملات Stop Loss', 'سیگنال‌های باز'],
     data: [21833, 7006, 6517],
     colors: ['#10B981', '#EF4444', '#3B82F6'],
     win_rate: 75.7
@@ -1614,7 +1615,7 @@ const BASELINE_PERF_30D = {
       const mm = String(d.getMonth() + 1).padStart(2, '0');
       const dd = String(d.getDate()).padStart(2, '0');
       const dateStr = `${yyyy}-${mm}-${dd}`;
-      const title = i === 0 ? 'امروز' : (i === 1 ? 'دیروز' : (i === 2 ? 'پریروز' : `${i} روز پیش`));
+      const title = i === 0 ? 'Today' : (i === 1 ? 'Yesterday' : (i === 2 ? '2 days ago' : `${i} روز پیش`));
       return {
         day_index: i,
         day_title: title,

@@ -128,11 +128,11 @@ window.__IBO_APP_LINKS = {
 (function () {
   const token = (function () { try { return localStorage.getItem('ibots_token'); } catch (e) { return null; } })();
   const STATE_FA = {
-    success: ['st-success', 'موفق'],
-    pending: ['st-pending', 'در انتظار'],
-    expired: ['st-expired', 'منقضی'],
-    failed:  ['st-failed', 'ناموفق'],
-    canceled:['st-canceled', 'لغو شده']
+    success: ['st-success', 'Successful'],
+    pending: ['st-pending', 'Pending'],
+    expired: ['st-expired', 'Expired'],
+    failed:  ['st-failed', 'Failed'],
+    canceled:['st-canceled', 'Cancelled']
   };
   const METHOD_FA = { crypto_usdt: 'USDT', bazaar: 'کافه بازار', myket: 'مایکت', iranapps: 'IranApps' };
 
