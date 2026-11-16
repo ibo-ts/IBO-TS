@@ -30,9 +30,9 @@
 
   <meta name="robots" content="noindex,nofollow">
 
-  <title>User and Trading Bot Settings — IBO-TS</title>
+  <title>Settings کاربر و ربات معامله‌گر — IBO-TS</title>
 
-  <meta name="description" content="IBO-TS User Settings Page: Securely register the exchange's API Key and Secret Key, test the connection, save settings, view the USDT balance, and start the trading bot.">
+  <meta name="description" content="صفحه اختصاصی تنظیمات کاربر IBO-TS: ثبت امن API Key و Secret Key صرافی، آزمایش اتصال، ذخیره تنظیمات، نمایش مانده USDT و شروع ربات معامله‌گر.">
 
   <link rel="canonical" href="https://ibo-ts.com/settings">
 
@@ -162,16 +162,15 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700;800&display=swap" rel="stylesheet">
   <style>
-    html[dir="ltr"], html[dir="ltr"] body, html[lang="en"], html[lang="en"] body {
+    html[dir="rtl"], html[dir="rtl"] body, html[lang="fa"], html[lang="fa"] body {
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
       direction: ltr !important;
       text-align: left;
     }
-    html[dir="ltr"] .mono, html[lang="en"] .mono, html[dir="ltr"] code {
+    html[dir="rtl"] .mono, html[lang="fa"] .mono, html[dir="rtl"] code {
       font-family: 'JetBrains Mono', monospace !important;
     }
   </style>
-  <link rel="stylesheet" href="/static/css/ltr_multidomain.css?v=20261115_v1">
 </head>
 
 <body>
@@ -180,23 +179,23 @@
 
     <section class="settings-hero" style="position:relative;">
       <div style="position:absolute; top:1rem; right:0;">
-        <button type="button" class="btn btn-outline btn-sm tpl-btn-back" onclick="if(window.history.length>1){window. history. back(); }else{window. location. href='/dashboard'; }" title="Back to previous page" aria-label="Back" style="border-radius:12px; font-weight:700;"><i class="bi bi-arrow-right"></i>return</button>
+        <button type="button" class="btn btn-outline btn-sm tpl-btn-back" onclick="if(window.history.length>1){window.history.back();}else{window.location.href='/dashboard';}" title="بازگشت به صفحه قبل" aria-label="بازگشت" style="border-radius:12px; font-weight:700;"><i class="bi bi-arrow-right"></i>بازگشت</button>
       </div>
 
-      <h1><i class="bi bi-gear-fill" style="color:var(--brand-indigo)"></i>User and trading bot settings</h1>
+      <h1><i class="bi bi-gear-fill" style="color:var(--brand-indigo)"></i>Settings کاربر و ربات معامله‌گر</h1>
 
-      <p>Secure exchange connection, test and store keys, view USDT balance and control bot start — all on a dedicated page.</p>
+      <p>اتصال امن صرافی، آزمایش و ذخیره کلیدها، مشاهده مانده USDT و کنترل شروع ربات — همه در یک صفحه اختصاصی.</p>
 
     </section>
     <div id="authGate" class="auth-gate">
 
       <i class="bi bi-person-lock"></i>
 
-      <h2 style="font-weight:900;margin:.75rem 0 .5rem">To access the settings, log in to your account first.</h2>
+      <h2 style="font-weight:900;margin:.75rem 0 .5rem">برای ورود به Settings، ابتدا وارد حساب شوید</h2>
 
-      <p style="color:var(--text-muted);font-size:.9rem;line-height:1.9">This page is only accessible to users with an active subscription. After logging in, you will automatically return to this page.</p>
+      <p style="color:var(--text-muted);font-size:.9rem;line-height:1.9">این صفحه فقط برای کاربران دارای اشتراک فعال باز می‌شود. پس از ورود، به‌صورت خودکار به همین صفحه بازمی‌گردید.</p>
 
-      <a class="btn btn-primary" href="/?auth=login" style="padding:0.75rem 1.6rem; font-weight:800; font-size:0.95rem; display:inline-flex; align-items:center; gap:0.5rem;"><i class="bi bi-box-arrow-in-right"></i>Login to user account</a>
+      <a class="btn btn-primary" href="/?auth=login" style="padding:0.75rem 1.6rem; font-weight:800; font-size:0.95rem; display:inline-flex; align-items:center; gap:0.5rem;"><i class="bi bi-box-arrow-in-right"></i>ورود به حساب کاربری</a>
 
     </div>
     
@@ -204,16 +203,16 @@
     <div class="v6-settings-nav-wrapper" style="margin: 1.5rem 0 2rem; display: flex; justify-content: center;">
       <div class="v6-segmented-tabs" style="display: inline-flex; background: var(--canvas-card, #1e293b); padding: 6px; border-radius: 16px; border: 1.5px solid var(--border-light, rgba(255,255,255,0.08)); gap: 6px; overflow-x: auto; max-width: 100%; box-shadow: var(--shadow-sm);">
         <button type="button" class="v6-tab-btn active" data-tab="tab-exchange" onclick="switchV6Tab('tab-exchange')" style="display: inline-flex; align-items: center; gap: 8px; padding: 10px 18px; border-radius: 12px; font-weight: 800; font-size: 0.92rem; border: none; cursor: pointer; background: var(--brand-indigo, #6366f1); color: #ffffff; transition: all 0.2s;">
-          <i class="bi bi-key-fill"></i><span>Vault keys</span>
+          <i class="bi bi-key-fill"></i><span>Exchange API Keys (Vault)</span>
         </button>
         <button type="button" class="v6-tab-btn" data-tab="tab-bot" onclick="switchV6Tab('tab-bot')" style="display: inline-flex; align-items: center; gap: 8px; padding: 10px 18px; border-radius: 12px; font-weight: 700; font-size: 0.92rem; border: none; cursor: pointer; background: transparent; color: var(--text-muted, #94a3b8); transition: all 0.2s;">
-          <i class="bi bi-robot"></i><span>Trading robot</span>
+          <i class="bi bi-robot"></i><span>ربات معامله‌گر</span>
         </button>
         <button type="button" class="v6-tab-btn" data-tab="tab-account" onclick="switchV6Tab('tab-account')" style="display: inline-flex; align-items: center; gap: 8px; padding: 10px 18px; border-radius: 12px; font-weight: 700; font-size: 0.92rem; border: none; cursor: pointer; background: transparent; color: var(--text-muted, #94a3b8); transition: all 0.2s;">
-          <i class="bi bi-person-vcard-fill"></i><span>User account</span>
+          <i class="bi bi-person-vcard-fill"></i><span>حساب کاربری</span>
         </button>
         <button type="button" class="v6-tab-btn" data-tab="tab-alerts" onclick="switchV6Tab('tab-alerts')" style="display: inline-flex; align-items: center; gap: 8px; padding: 10px 18px; border-radius: 12px; font-weight: 700; font-size: 0.92rem; border: none; cursor: pointer; background: transparent; color: var(--text-muted, #94a3b8); transition: all 0.2s;">
-          <i class="bi bi-bell-fill"></i><span>Information and security</span>
+          <i class="bi bi-bell-fill"></i><span>اطلاع‌رسانی و امنیت</span>
         </button>
       </div>
     </div>
@@ -226,39 +225,39 @@
         <div id="subNoticeBanner" class="settings-addon-alert" style="display:none">
           <i id="subNoticeIcon" class="bi bi-robot" style="font-size:1.6rem;color:#F59E0B;flex-shrink:0;margin-top:2px"></i>
           <div style="flex:1">
-            <h3 id="subNoticeTitle" style="font-size:.98rem;font-weight:900;color:var(--text-heading);margin:0 0 .35rem">Signal subscription is active — Bot plugin activation required</h3>
-            <p id="subNoticeDesc" style="font-size:.85rem;color:var(--text-body);margin:0 0 .75rem;line-height:1.85">You have a subscription to signals and you can receive signals from all platforms [because the subscription fee has been paid]. But in order to connect API Key and Secret Key of the exchange and execute automatic trade by the robot, you must add the robot plugin to the amount<b>15 Tether</b>To Activate</p>
+            <h3 id="subNoticeTitle" style="font-size:.98rem;font-weight:900;color:var(--text-heading);margin:0 0 .35rem">اشتراک سیگنال فعال است — نیازمند فعال‌سازی افزونه ربات</h3>
+            <p id="subNoticeDesc" style="font-size:.85rem;color:var(--text-body);margin:0 0 .75rem;line-height:1.85">شما اشتراک Signals را دارید و می‌توانید Signals را از تمامی بسترها دریافت فرمایید [چون هزینه اشتراک پرداخت شده است]. اما برای اتصال API Key و Secret Key صرافی و اجرای ترید خودکار توسط ربات، باید افزونه ربات را به مبلغ<b>15 تتر</b>فعال نمایید.</p>
             <a id="subNoticeBtn" href="/pricing" class="btn btn-primary btn-sm" style="display:inline-flex;align-items:center;gap:.4rem">
-              <i class="bi bi-robot"></i>BUY and activation of the robot plugin [15 Tether]</a>
+              <i class="bi bi-robot"></i>BUY و فعال‌سازی افزونه ربات [15 تتر]</a>
           </div>
         </div>
 
         <section class="settings-card" id="exchangeCard">
 
-          <span class="section-tag tag-security"><i class="bi bi-shield-lock-fill"></i>AES-256 military standard encrypted wallet</span>
+          <span class="section-tag tag-security"><i class="bi bi-shield-lock-fill"></i>والت رمزنگاری‌شده با استاندارد نظامی AES-256</span>
 
-          <h2><i class="bi bi-key-fill" style="color:var(--brand-indigo)"></i>Connecting the robot to the exchange</h2>
+          <h2><i class="bi bi-key-fill" style="color:var(--brand-indigo)"></i>اتصال ربات به صرافی</h2>
 
-          <p class="sub">API keys with license<b>Trade</b>And make withdrawals without permission. The system first tests the connection, then saves and displays the account balance in USDT.</p>
+          <p class="sub">کلیدهای API را با مجوز<b>معامله (Trade)</b>و بدون مجوز برداشت بسازید. سیستم ابتدا اتصال را آزمایش می‌کند، سپس ذخیره می‌کند و مانده حساب را به USDT نشان می‌دهد.</p>
           <div class="settings-row">
 
             <div>
 
-              <label class="settings-label" for="exchangeSelect">exchange</label>
+              <label class="settings-label" for="exchangeSelect">صرافی</label>
 
               <select id="exchangeSelect" class="settings-select">
 
-                <optgroup label="International Exchanges — Futures">
+                <optgroup label="صرافی‌های بین‌المللی — فیوچرز (Futures)">
 
-                  <option value="binance">Binance</option>
+                  <option value="binance">بایننس</option>
 
-                  <option value="bybit">bye bit</option>
+                  <option value="bybit">بای بیت</option>
 
-                  <option value="bitunix">Beatonics</option>
+                  <option value="bitunix">بیتونیکس</option>
 
                   <option value="bingx">BingX</option>
 
-                  <option value="gateio">Gate. io</option>
+                  <option value="gateio">Gate.io</option>
 
                   <option value="coinex">CoinEx</option>
 
@@ -266,53 +265,53 @@
 
                   <option value="lbank">LBank</option>
 
-                  <option value="toobit">Tobit</option>
+                  <option value="toobit">توبیت</option>
 
                 </optgroup>
 
-                <optgroup label="Domestic Exchanges — Spot">
+                <optgroup label="صرافی‌های ایرانی — اسپات (Spot)">
 
-                  <option value="nobitex">Nobitex</option>
+                  <option value="nobitex">نوبیتکس (Nobitex)</option>
 
-                  <option value="wallex" disabled>Wallex - coming soon</option>
+                  <option value="wallex" disabled>والکس (Wallex) — به‌زودی</option>
 
-                  <option value="ramzinex">Ramzinex</option>
+                  <option value="ramzinex">رمزینکس (Ramzinex)</option>
 
-                  <option value="bitpin">Bitpin</option>
+                  <option value="bitpin">بیت‌پین (Bitpin)</option>
 
-                  <option value="abantether">AbanTether</option>
+                  <option value="abantether">آبان‌تتر (AbanTether)</option>
 
-                  <option value="bit24">Bit24 (Bit24)</option>
+                  <option value="bit24">بیت‌24 (Bit24)</option>
 
-                  <option value="arzplus">ArzPlus</option>
+                  <option value="arzplus">آرزپلاس (ArzPlus)</option>
 
-                  <option value="bitbarg">Bitbarg</option>
+                  <option value="bitbarg">بیت‌بارگ (Bitbarg)</option>
 
                   <option value="okexchange">OK-Exchange</option>
 
-                  <option value="rastin">Rastin</option>
+                  <option value="rastin">راستین (Rastin)</option>
 
                 </optgroup>
 
               </select>
 
-              <div class="balance-meta" id="marketTypeHint" style="color:var(--text-muted);margin-top:.4rem">Execution market: Futures</div>
+              <div class="balance-meta" id="marketTypeHint" style="color:var(--text-muted);margin-top:.4rem">بازار اجرا: فیوچرز (Futures)</div>
               
               <div style="margin-top:0.75rem;">
-                <label class="settings-label" for="envModeSelect">Trading environment (Demo / Real)</label>
+                <label class="settings-label" for="envModeSelect">محیط معاملاتی (Demo / Real)</label>
                 <select id="envModeSelect" class="settings-select" onchange="handleEnvModeChange()">
-                  <option value="real">Real deals</option>
-                  <option value="demo">Trial transactions (Demo / Testnet)</option>
+                  <option value="real">معاملات واقعی (Real)</option>
+                  <option value="demo">معاملات آزمایشی (Demo / Testnet)</option>
                 </select>
                 <div id="demoWarningNotice" style="display:none; margin-top:0.5rem; padding:0.65rem 0.85rem; border-radius:10px; background:rgba(239,68,68,0.12); border:1px solid rgba(239,68,68,0.35); color:#EF4444; font-size:0.82rem; line-height:1.7;">
-                  <i class="bi bi-exclamation-triangle-fill" style="margin-left:0.35rem;"></i>Unfortunately, this exchange currently does not support demo trading. With this connection, only the Real mode can be used.</div>
+                  <i class="bi bi-exclamation-triangle-fill" style="margin-left:0.35rem;"></i>متأسفانه این صرافی در حال حاضر از معاملات آزمایشی (Demo) Support نمی‌کند. در این اتصال فقط امکان استفاده از حالت واقعی (Real) وجود دارد.</div>
               </div>
 
             </div>
 
             <div>
 
-              <label class="settings-label" for="labelInput">Account label</label>
+              <label class="settings-label" for="labelInput">برچسب حساب</label>
 
               <input id="labelInput" class="settings-input" value="Primary" autocomplete="off">
 
@@ -323,17 +322,17 @@
 
             <div>
 
-              <label class="settings-label" for="apiKeyInput">API key</label>
+              <label class="settings-label" for="apiKeyInput">کلید API</label>
 
-              <input id="apiKeyInput" class="settings-input" placeholder="Exchange API Key" autocomplete="off" spellcheck="false">
+              <input id="apiKeyInput" class="settings-input" placeholder="API Key صرافی" autocomplete="off" spellcheck="false">
 
             </div>
 
             <div>
-              <label class="settings-label" for="secretKeyInput">secret key</label>
+              <label class="settings-label" for="secretKeyInput">کلید مخفی</label>
               <div style="position:relative; display:flex; align-items:center;">
-                <input id="secretKeyInput" class="settings-input" type="password" placeholder="Exchange API Secret Key" autocomplete="off" spellcheck="false" style="padding-left:2.5rem;">
-                <button type="button" onclick="toggleInputVisibility('secretKeyInput', this)" aria-label="Show Secret Key" style="position:absolute; left:8px; top:50%; transform:translateY(-50%); background:none; border:none; padding:4px 6px; cursor:pointer; color:var(--text-muted); font-size:1.15rem; display:flex; align-items:center; justify-content:center;">
+                <input id="secretKeyInput" class="settings-input" type="password" placeholder="Secret Key صرافی" autocomplete="off" spellcheck="false" style="padding-left:2.5rem;">
+                <button type="button" onclick="toggleInputVisibility('secretKeyInput', this)" aria-label="نمایش کلید مخفی" style="position:absolute; left:8px; top:50%; transform:translateY(-50%); background:none; border:none; padding:4px 6px; cursor:pointer; color:var(--text-muted); font-size:1.15rem; display:flex; align-items:center; justify-content:center;">
                   <i class="bi bi-eye-fill"></i>
                 </button>
               </div>
@@ -341,56 +340,56 @@
 
           </div>
           <div style="margin-bottom:.85rem">
-            <label class="settings-label" for="passphraseInput">pass phrase<span style="font-weight:500;color:var(--text-muted)">(Optional — Only for exchanges with a Passphrase)</span></label>
+            <label class="settings-label" for="passphraseInput">عبارت عبور<span style="font-weight:500;color:var(--text-muted)">(اختیاری — فقط برای صرافی‌های دارای Passphrase)</span></label>
             <div style="position:relative; display:flex; align-items:center;">
-              <input id="passphraseInput" class="settings-input" type="password" placeholder="If required by exchange (Passphrase)" autocomplete="off" spellcheck="false" style="padding-left:2.5rem;">
-              <button type="button" onclick="toggleInputVisibility('passphraseInput', this)" aria-label="Show Passphrase" style="position:absolute; left:8px; top:50%; transform:translateY(-50%); background:none; border:none; padding:4px 6px; cursor:pointer; color:var(--text-muted); font-size:1.15rem; display:flex; align-items:center; justify-content:center;">
+              <input id="passphraseInput" class="settings-input" type="password" placeholder="در صورت نیاز صرافی" autocomplete="off" spellcheck="false" style="padding-left:2.5rem;">
+              <button type="button" onclick="toggleInputVisibility('passphraseInput', this)" aria-label="نمایش پس‌فریز" style="position:absolute; left:8px; top:50%; transform:translateY(-50%); background:none; border:none; padding:4px 6px; cursor:pointer; color:var(--text-muted); font-size:1.15rem; display:flex; align-items:center; justify-content:center;">
                 <i class="bi bi-eye-fill"></i>
               </button>
             </div>
           </div>
           <div class="indicator-row">
 
-            <span class="indicator" id="testIndicator"><span class="dot"></span><span id="testIndicatorText">Test light: off</span></span>
+            <span class="indicator" id="testIndicator"><span class="dot"></span><span id="testIndicatorText">چراغ آزمایش: خاموش</span></span>
 
-            <span class="indicator" id="saveIndicator"><span class="dot"></span><span id="saveIndicatorText">Storage light: off</span></span>
+            <span class="indicator" id="saveIndicator"><span class="dot"></span><span id="saveIndicatorText">چراغ ذخیره: خاموش</span></span>
 
           </div>
           <div class="settings-actions">
 
-            <button type="button" class="btn btn-outline" id="testBtn" onclick="testConnectionOnly()"><i class="bi bi-check-circle"></i>Connection test</button>
+            <button type="button" class="btn btn-outline" id="testBtn" onclick="testConnectionOnly()"><i class="bi bi-check-circle"></i>آزمایش اتصال</button>
 
-            <button type="button" class="btn btn-primary" id="testSaveBtn" onclick="testAndSave()"><i class="bi bi-shield-check"></i>Test and save</button>
+            <button type="button" class="btn btn-primary" id="testSaveBtn" onclick="testAndSave()"><i class="bi bi-shield-check"></i>آزمایش و ذخیره</button>
 
           </div>
 
-          <p class="bot-state-note" id="exchangeStatusText">Status: Ready. First enter the keys.</p>
+          <p class="bot-state-note" id="exchangeStatusText">وضعیت: آماده. ابتدا کلیدها را وارد کنید.</p>
           <div class="balance-card" id="balanceCard">
 
-            <div class="balance-label" id="balanceLabel">Account balance in USDT<span id="balanceMarketBadge">-</span></div>
+            <div class="balance-label" id="balanceLabel">مانده حساب به USDT<span id="balanceMarketBadge">-</span></div>
 
             <strong class="balance-value" id="balanceValue">-</strong>
 
             <span class="balance-unit">USDT</span>
 
-            <div class="balance-meta" id="balanceMeta">After testing and saving, your actual account balance will be displayed.</div>
+            <div class="balance-meta" id="balanceMeta">پس از آزمایش و ذخیره، مانده واقعی حساب شما نمایش داده می‌شود.</div>
 
           </div>
 
         </section>
         <section class="settings-card" style="margin-top:1.15rem">
 
-          <span class="section-tag tag-quant"><i class="bi bi-cpu-fill"></i>Liquidity conversion core and algorithmic execution</span>
+          <span class="section-tag tag-quant"><i class="bi bi-cpu-fill"></i>هسته تبدیل نقدینگی و اجرای الگوریتمی</span>
 
-          <h2><i class="bi bi-robot" style="color:#10B981"></i>Start trading bot</h2>
+          <h2><i class="bi bi-robot" style="color:#10B981"></i>شروع ربات معامله‌گر</h2>
 
-          <p class="sub">With the start of the robot, all the free assets of the account - be it Tomans or any other coin - in the form of<b>100% to USDT</b>It will be converted, and then the bot will start operating based on your risk settings. Iranian exchanges on<b>point</b>and international currency exchange offices<b>the future</b>are executed</p>
+          <p class="sub">با شروع ربات، تمام دارایی‌های آزاد حساب — چه تومان، چه هر کوین دیگری — به‌صورت<b>100% به USDT</b>تبدیل می‌شود؛ سپس ربات با Settings ریسک شما شروع به کار می‌کند. صرافی‌های ایرانی روی<b>نقطه</b>و صرافی‌های بین‌المللی روی<b>آینده</b>اجرا می‌شوند.</p>
 
-          <button type="button" class="start-bot-btn" id="startBotBtn" onclick="toggleBot(true)"><i class="bi bi-play-fill"></i>Start bot and convert 100% to USDT</button>
+          <button type="button" class="start-bot-btn" id="startBotBtn" onclick="toggleBot(true)"><i class="bi bi-play-fill"></i>شروع ربات و تبدیل 100% به USDT</button>
 
-          <button type="button" class="btn btn-outline btn-sm" id="stopBotBtn" style="margin-top:.7rem;display:none" onclick="toggleBot(false)"><i class="bi bi-stop-fill"></i>Stop the robot</button>
+          <button type="button" class="btn btn-outline btn-sm" id="stopBotBtn" style="margin-top:.7rem;display:none" onclick="toggleBot(false)"><i class="bi bi-stop-fill"></i>توقف ربات</button>
 
-          <p class="bot-state-note" id="botStateNote">Robot Status: Unknown</p>
+          <p class="bot-state-note" id="botStateNote">وضعیت ربات: نامشخص</p>
 
         </section>
 
@@ -399,23 +398,23 @@
 
         <section class="settings-card">
 
-          <h2><i class="bi bi-person-vcard-fill" style="color:var(--brand-indigo)"></i>User account</h2>
+          <h2><i class="bi bi-person-vcard-fill" style="color:var(--brand-indigo)"></i>حساب کاربری</h2>
 
-          <div class="user-line"><span>Email</span><b id="userEmail">-</b></div>
+          <div class="user-line"><span>ایمیل</span><b id="userEmail">-</b></div>
 
-          <div class="user-line"><span>name</span><b id="userName">-</b></div>
+          <div class="user-line"><span>نام</span><b id="userName">-</b></div>
 
-          <div class="user-line"><span>Subscription status</span><b id="subStatus">-</b></div>
+          <div class="user-line"><span>وضعیت اشتراک</span><b id="subStatus">-</b></div>
 
-          <div class="user-line"><span>Your Package</span><b id="subPlan">-</b></div>
+          <div class="user-line"><span>پلن فعال</span><b id="subPlan">-</b></div>
 
-          <div class="user-line"><span>remaining days</span><b id="subDays">-</b></div>
+          <div class="user-line"><span>روزهای باقی‌مانده</span><b id="subDays">-</b></div>
 
-          <div class="user-line"><span>Robot plugin</span><b id="subBot">-</b></div>
+          <div class="user-line"><span>افزونه ربات</span><b id="subBot">-</b></div>
 
           <div class="settings-actions" style="margin-top:1rem">
 
-            <a href="/profile" class="btn btn-outline btn-sm"><i class="bi bi-pencil-square"></i>edit your password and profile</a>
+            <a href="/profile" class="btn btn-outline btn-sm"><i class="bi bi-pencil-square"></i>ویرایش Profile و رمز</a>
 
             <a href="/#dashboard" class="btn btn-primary btn-sm"><i class="bi bi-speedometer2"></i>Trading Dashboard</a>
 
@@ -423,27 +422,27 @@
 
         </section>
         <section class="settings-card" id="notificationsCard" style="margin-top:1.15rem">
-          <span class="section-tag tag-quant"><i class="bi bi-broadcast-pin"></i>Smart messaging and VIP signals</span>
-          <h2><i class="bi bi-bell-fill" style="color:var(--brand-indigo)"></i>Notification settings and sending signals</h2>
-          <p class="sub">Personalize the way to receive algorithmic live signals, instant alerts and access to Telegram's private channel.</p>
+          <span class="section-tag tag-quant"><i class="bi bi-broadcast-pin"></i>پیام‌رسانی هوشمند و Signalsی VIP</span>
+          <h2><i class="bi bi-bell-fill" style="color:var(--brand-indigo)"></i>Settings اطلاع‌رسانی و ارسال Signals</h2>
+          <p class="sub">شخصی‌سازی نحوه دریافت Signalsی زنده الگوریتمی، هشدارهای آنی و دسترسی به کانال خصوصی تلگرام.</p>
 
           <!-- VIP Telegram Private Channel Section -->
           <div style="background:var(--canvas-subtle);border:1.5px solid var(--border-light);border-radius:14px;padding:1.1rem;margin-bottom:1.15rem;">
             <div style="display:flex;align-items:center;justify-content:space-between;gap:.75rem;margin-bottom:.65rem;flex-wrap:wrap;">
               <div style="display:flex;align-items:center;gap:.55rem;">
                 <i class="bi bi-telegram" style="color:#229ED9;font-size:1.35rem;"></i>
-                <strong style="color:var(--text-heading);font-size:.95rem;">Telegram's exclusive VIP channel</strong>
+                <strong style="color:var(--text-heading);font-size:.95rem;">کانال اختصاصی VIP تلگرام</strong>
               </div>
-              <span id="tgChannelBadge" class="indicator"><span class="dot"></span><span id="tgChannelBadgeText">Analyzing. ..</span></span>
+              <span id="tgChannelBadge" class="indicator"><span class="dot"></span><span id="tgChannelBadgeText">در حال تجزیه و تحلیل...</span></span>
             </div>
 
             <!-- Shown only for active subscribers -->
             <div id="tgChannelSubscribedBox" style="display:none;">
-              <p style="font-size:.82rem;color:var(--text-body);line-height:1.8;margin:0 0 .75rem;">Your VIP subscription is active. Real-time and instant signals with the official cryptocurrency logo are sent directly to this private channel:</p>
+              <p style="font-size:.82rem;color:var(--text-body);line-height:1.8;margin:0 0 .75rem;">اشتراک VIP شما فعال است. Signalsی لحظه‌ای و فوری با لوگوی رسمی رمزارزها مستقیماً به این کانال خصوصی ارسال می‌شوند:</p>
               <div style="display:flex;align-items:center;justify-content:space-between;gap:1rem;margin-bottom:.85rem;padding:.65rem .85rem;background:var(--canvas-card);border:1px solid var(--border-light);border-radius:10px;">
                 <div>
-                  <div style="font-weight:800;font-size:.85rem;color:var(--text-heading);">Send a signal to the Telegram channel</div>
-                  <div style="font-size:.75rem;color:var(--text-muted);">Turn off/on receiving Telegram channel signals</div>
+                  <div style="font-weight:800;font-size:.85rem;color:var(--text-heading);">ارسال سیگنال به کانال تلگرام</div>
+                  <div style="font-size:.75rem;color:var(--text-muted);">خاموش/روشن کردن دریافت Signalsی کانال تلگرام</div>
                 </div>
                 <label class="addon-toggle-switch">
                   <input type="checkbox" id="tgChannelToggle" checked onchange="saveNotificationSettings(false)">
@@ -451,17 +450,17 @@
                 </label>
               </div>
               <a id="tgChannelJoinBtn" href="#" target="_blank" class="btn btn-primary btn-sm" style="width:100%;justify-content:center;background:linear-gradient(135deg,#2AABEE 0%,#229ED9 50%,#0088CC 100%);border:none;">
-                <i class="bi bi-telegram"></i>Entering the private VIP Telegram channel</a>
+                <i class="bi bi-telegram"></i>ورود به کانال خصوصی VIP تلگرام</a>
             </div>
 
             <!-- Shown for users without active subscription -->
             <div id="tgChannelLockedBox" style="display:block;">
               <div style="display:flex;align-items:flex-start;gap:.65rem;padding:.75rem;background:rgba(239,68,68,0.06);border:1px dashed rgba(239,68,68,0.3);border-radius:10px;margin-bottom:.75rem;">
                 <i class="bi bi-lock-fill" style="color:#EF4444;font-size:1.15rem;margin-top:2px;"></i>
-                <div style="font-size:.82rem;color:var(--text-body);line-height:1.8;">This channel as<b>completely private</b>It has been created, and membership is only possible after activating a VIP subscription. The channel link will not be displayed before subscribing.</div>
+                <div style="font-size:.82rem;color:var(--text-body);line-height:1.8;">این کانال به‌صورت<b>کاملاً خصوصی (Private)</b>طراحی شده و عضویت در آن صرفاً پس از فعال‌سازی اشتراک VIP امکان‌پذیر است. پیش از اشتراک، لینک کانال نمایش داده نمی‌شود.</div>
               </div>
               <a href="/pricing" class="btn btn-emerald btn-sm" style="width:100%;justify-content:center;">
-                <i class="bi bi-gem"></i>View plans and Subscribe Now VIP</a>
+                <i class="bi bi-gem"></i>مشاهده پلن‌ها و Subscribe Now VIP</a>
             </div>
           </div>
 
@@ -470,8 +469,8 @@
             <div style="display:flex;align-items:center;gap:.75rem;">
               <i class="bi bi-chat-dots-fill" style="color:#8B5CF6;font-size:1.25rem;"></i>
               <div>
-                <div style="font-weight:800;font-size:.88rem;color:var(--text-heading);">Exclusive warning in Telegram bot</div>
-                <div style="font-size:.76rem;color:var(--text-muted);" id="tgBotStatusDesc">Instant sending of signals in private bot chat @IBOTradingsignalsBot</div>
+                <div style="font-weight:800;font-size:.88rem;color:var(--text-heading);">هشدار اختصاصی در ربات تلگرام</div>
+                <div style="font-size:.76rem;color:var(--text-muted);" id="tgBotStatusDesc">ارسال آنی Signals در چت خصوصی بات @IBOTradingSignalsBot</div>
               </div>
             </div>
             <label class="addon-toggle-switch">
@@ -485,8 +484,8 @@
             <div style="display:flex;align-items:center;gap:.75rem;">
               <i class="bi bi-app-indicator" style="color:#10B981;font-size:1.25rem;"></i>
               <div>
-                <div style="font-weight:800;font-size:.88rem;color:var(--text-heading);">Browser and application push notifications</div>
-                <div style="font-size:.76rem;color:var(--text-muted);">Show instant notifications even when the browser is closed</div>
+                <div style="font-weight:800;font-size:.88rem;color:var(--text-heading);">پوش‌نوتیفیکیشن مرورگر و اپلیکیشن</div>
+                <div style="font-size:.76rem;color:var(--text-muted);">نمایش اعلان‌های آنی و فوری حتی زمان بسته بودن مرورگر</div>
               </div>
             </div>
             <label class="addon-toggle-switch">
@@ -498,25 +497,25 @@
           <!-- Professional Optional Filters & Features -->
           <div style="border-top:1.5px solid var(--border-light);padding-top:1rem;margin-top:1rem;">
             <div style="font-size:.82rem;font-weight:900;color:var(--brand-indigo);margin-bottom:.85rem;display:flex;align-items:center;gap:.4rem;">
-              <i class="bi bi-sliders"></i>Professional filters and advanced settings</div>
+              <i class="bi bi-sliders"></i>فیلترهای حرفه‌ای و Settings پیشرفته</div>
 
             <div class="settings-row">
               <div>
-                <label class="settings-label" for="minConfidenceSelect">Minimum signal confidence factor</label>
+                <label class="settings-label" for="minConfidenceSelect">حداقل ضریب اعتماد سیگنال</label>
                 <select id="minConfidenceSelect" class="settings-select" onchange="saveNotificationSettings(false)">
-                  <option value="70">70% — All valid tokens</option>
-                  <option value="75">75% — high quality signals</option>
-                  <option value="80">80% — signals with high win probability</option>
-                  <option value="85">85% — Gold and Diamond signals only</option>
+                  <option value="70">70% — همه Signalsی معتبر</option>
+                  <option value="75">75% — Signalsی باکیفیت بالا</option>
+                  <option value="80">80% — Signalsی با احتمال برد بالا</option>
+                  <option value="85">85% — فقط Signalsی طلایی و الماس</option>
                 </select>
               </div>
 
               <div>
-                <label class="settings-label" for="marketFilterSelect">Trading market filter</label>
+                <label class="settings-label" for="marketFilterSelect">فیلتر بازار معاملاتی</label>
                 <select id="marketFilterSelect" class="settings-select" onchange="saveNotificationSettings(false)">
-                  <option value="all">All markets (futures + spot)</option>
-                  <option value="futures">Futures only</option>
-                  <option value="spot">Spot only</option>
+                  <option value="all">همه بازارها (فیوچرز + اسپات)</option>
+                  <option value="futures">فقط فیوچرز (Futures)</option>
+                  <option value="spot">فقط اسپات (Spot)</option>
                 </select>
               </div>
             </div>
@@ -526,8 +525,8 @@
               <div style="display:flex;align-items:center;gap:.65rem;">
                 <i class="bi bi-volume-up-fill" style="color:#F59E0B;font-size:1.15rem;"></i>
                 <div>
-                  <div style="font-weight:800;font-size:.85rem;color:var(--text-heading);">Chime Alert</div>
-                  <div style="font-size:.74rem;color:var(--text-muted);">Playing a special notification sound at the moment of the signal</div>
+                  <div style="font-weight:800;font-size:.85rem;color:var(--text-heading);">هشدار صوتی زنده (Chime Alert)</div>
+                  <div style="font-size:.74rem;color:var(--text-muted);">پخش صدای اعلان اختصاصی در لحظه صدور سیگنال</div>
                 </div>
               </div>
               <label class="addon-toggle-switch">
@@ -538,32 +537,32 @@
 
             <div style="display:flex;justify-content:flex-end;">
               <button type="button" class="btn btn-primary btn-sm" onclick="saveNotificationSettings(true)">
-                <i class="bi bi-check2-circle"></i>Save notification changes</button>
+                <i class="bi bi-check2-circle"></i>ذخیره تغییرات اطلاع‌رسانی</button>
             </div>
           </div>
         </section>
         <section class="settings-card" style="margin-top:1.15rem">
 
-          <h2><i class="bi bi-shield-lock-fill" style="color:#10B981"></i>Security and exit</h2>
+          <h2><i class="bi bi-shield-lock-fill" style="color:#10B981"></i>امنیت و خروج</h2>
 
-          <p class="sub">Keys are encrypted with AES-256 and are never stored in plain text. Use the button below to end the meeting.</p>
+          <p class="sub">کلیدها با AES-256 رمزنگاری می‌شوند و هرگز به‌صورت متن ساده ذخیره نمی‌شوند. برای پایان نشست از دکمه زیر استفاده کنید.</p>
 
           <button type="button" class="btn btn-outline btn-sm" style="color:#EF4444;border-color:#EF4444" onclick="if(window.handleLogout)window.handleLogout()"><i class="bi bi-box-arrow-right"></i>Sign Out</button>
 
         </section>
         <section class="settings-card" style="margin-top:1.15rem">
 
-          <h2><i class="bi bi-lightbulb-fill" style="color:#F59E0B"></i>Quick guide</h2>
+          <h2><i class="bi bi-lightbulb-fill" style="color:#F59E0B"></i>راهنمای سریع</h2>
 
           <ol style="font-size:.82rem;color:var(--text-body);line-height:2;margin:0;padding-inline-start:1.15rem">
 
-            <li>At the exchange, create an API Key with Trade permission (disable withdrawals).</li>
+            <li>در صرافی، API Key با مجوز Trade بسازید (برداشت را غیرفعال کنید).</li>
 
-            <li>Enter the keys here and hit "Test and Save".</li>
+            <li>کلیدها را اینجا وارد و «آزمایش و ذخیره» را بزنید.</li>
 
-            <li>After both lights turn green, check your USDT balance.</li>
+            <li>پس از سبز شدن هر دو چراغ، مانده USDT را بررسی کنید.</li>
 
-            <li>Press the start button; 3 will flash green and be fixed.</li>
+            <li>دکمه شروع را بزنید؛ 3 بار چشمک سبز می‌زند و ثابت می‌شود.</li>
 
           </ol>
 
@@ -577,16 +576,16 @@
   <!-- Modal Popup for Bot Addon / Subscription Requirement -->
   <div id="botAddonModal" class="addon-modal-backdrop" onclick="if(event.target===this)closeAddonModal()">
     <div class="addon-modal-box" role="dialog" aria-modal="true" style="position:relative;">
-      <button type="button" class="modal-close-btn" onclick="closeAddonModal()" aria-label="Close Window" style="position:absolute; top:1rem; left:1rem; width:34px; height:34px; border-radius:50%; border:1.5px solid var(--border-light); background:var(--canvas-subtle); color:var(--text-muted); display:inline-flex; align-items:center; justify-content:center; font-size:1.3rem; cursor:pointer; line-height:1;">×</button>
+      <button type="button" class="modal-close-btn" onclick="closeAddonModal()" aria-label="بستن پنجره" style="position:absolute; top:1rem; left:1rem; width:34px; height:34px; border-radius:50%; border:1.5px solid var(--border-light); background:var(--canvas-subtle); color:var(--text-muted); display:inline-flex; align-items:center; justify-content:center; font-size:1.3rem; cursor:pointer; line-height:1;">×</button>
       <div style="width:64px;height:64px;border-radius:50%;background:rgba(245,158,11,.14);color:#F59E0B;display:inline-flex;align-items:center;justify-content:center;font-size:2rem;margin:0 auto 1rem">
         <i id="modalIcon" class="bi bi-robot"></i>
       </div>
-      <h3 id="modalTitle" style="font-size:1.15rem;font-weight:900;color:var(--text-heading);margin:0 0 .65rem">Requires activation of the automated trading bot extension</h3>
-      <p id="modalDesc" style="font-size:.88rem;color:var(--text-body);line-height:1.9;margin:0 0 1.35rem">You have a subscription to signals and you can receive signals from all platforms [because the subscription fee has been paid]. But in order to connect API Key and Secret Key of the exchange and execute automatic trade by the robot, you must add the robot plugin to the amount<b>15 Tether</b>To Activate</p>
+      <h3 id="modalTitle" style="font-size:1.15rem;font-weight:900;color:var(--text-heading);margin:0 0 .65rem">نیازمند فعال‌سازی افزونه ربات معامله‌گر خودکار</h3>
+      <p id="modalDesc" style="font-size:.88rem;color:var(--text-body);line-height:1.9;margin:0 0 1.35rem">شما اشتراک Signals را دارید و می‌توانید Signals را از تمامی بسترها دریافت فرمایید [چون هزینه اشتراک پرداخت شده است]. اما برای اتصال API Key و Secret Key صرافی و اجرای ترید خودکار توسط ربات، باید افزونه ربات را به مبلغ<b>15 تتر</b>فعال نمایید.</p>
       <div style="display:flex;gap:.75rem;justify-content:center;flex-wrap:wrap">
         <a id="modalCtaBtn" href="/pricing" class="btn btn-primary" style="padding:.65rem 1.4rem">
-          <i class="bi bi-gem"></i>BUY and activation of the robot plugin [15 Tether]</a>
-        <button type="button" class="btn btn-outline" onclick="closeAddonModal()" style="padding:.65rem 1.2rem">I understand</button>
+          <i class="bi bi-gem"></i>BUY و فعال‌سازی افزونه ربات [15 تتر]</a>
+        <button type="button" class="btn btn-outline" onclick="closeAddonModal()" style="padding:.65rem 1.2rem">متوجه شدم</button>
       </div>
     </div>
   </div>
@@ -679,7 +678,7 @@
       $(textEl).textContent = text;
 
     }
-    function marketLabel(id) { return isIranian(id) ? 'Spot Market' : 'Futures Market'; }
+    function marketLabel(id) { return isIranian(id) ? 'اسپات (Spot)' : 'فیوچرز (Futures)'; }
 
     function marketValue(id) { return isIranian(id) ? 'spot' : 'futures'; }
     function toggleInputVisibility(inputId, btn) {
@@ -713,8 +712,8 @@
       var id = $('exchangeSelect').value;
       state.exchange = id;
 
-      $('marketTypeHint').textContent = 'Execution Market: ' + marketLabel(id);
-      $('balanceMarketBadge').textContent = isIranian(id) ? '— Spot' : '— Futures';
+      $('marketTypeHint').textContent = 'بازار اجرا: ' + marketLabel(id);
+      $('balanceMarketBadge').textContent = isIranian(id) ? '— اسپات' : '— فیوچرز';
 
       // Synchronize credential status & balance for the newly selected exchange
       var saved = (state.savedCreds || []).find(function(c) {
@@ -724,16 +723,16 @@
       if (saved) {
         $('labelInput').value = saved.label || 'Primary';
         if ($('envModeSelect')) $('envModeSelect').value = saved.testnet ? 'demo' : 'real';
-        setIndicator('saveIndicator', 'saveIndicatorText', 'ok', 'Save Status: Saved');
-        setIndicator('testIndicator', 'testIndicatorText', saved.last_verified_at ? 'ok' : '', saved.last_verified_at ? 'Test Status: Verified' : 'Test Status: Saved');
-        $('exchangeStatusText').textContent = 'Status: Key ' + saved.exchange_id + ' Saved in Vault' + (saved.last_verified_at ? ' and the latest test was successful.' : '. Click button to re-test.');
+        setIndicator('saveIndicator', 'saveIndicatorText', 'ok', 'چراغ ذخیره: ذخیره‌شده');
+        setIndicator('testIndicator', 'testIndicatorText', saved.last_verified_at ? 'ok' : '', saved.last_verified_at ? 'چراغ آزمایش: تاییدشده' : 'چراغ آزمایش: ذخیره‌شده');
+        $('exchangeStatusText').textContent = 'وضعیت: کلید ' + saved.exchange_id + ' در Vault ذخیره شده است' + (saved.last_verified_at ? ' و آخرین آزمایش موفق بوده است.' : '. برای آزمایش دوباره دکمه را بزنید.');
         refreshBalance();
       } else {
-        setIndicator('saveIndicator', 'saveIndicatorText', '', 'Save Status: Not Saved');
-        setIndicator('testIndicator', 'testIndicatorText', '', 'Test Status: Requires Test');
-        $('exchangeStatusText').textContent = 'Status: No key for exchange ' + id + ' Not saved in Vault.';
+        setIndicator('saveIndicator', 'saveIndicatorText', '', 'چراغ ذخیره: ذخیره نشده');
+        setIndicator('testIndicator', 'testIndicatorText', '', 'چراغ آزمایش: نیازمند آزمایش');
+        $('exchangeStatusText').textContent = 'وضعیت: کلیدی برای صرافی ' + id + ' در Vault ذخیره نشده است.';
         $('balanceValue').textContent = '—';
-        $('balanceMeta').textContent = 'No key configured for this exchange.';
+        $('balanceMeta').textContent = 'کلیدی برای این صرافی متصل نشده است.';
       }
     }
     function renderBalance(payload) {
@@ -744,11 +743,11 @@
 
       $('balanceValue').textContent = fmt(payload.total_usdt, 2);
 
-      $('balanceMarketBadge').textContent = payload.market_type === 'futures' ? '— Futures' : '— Spot';
+      $('balanceMarketBadge').textContent = payload.market_type === 'futures' ? '— فیوچرز' : '— اسپات';
 
       var count = (payload.assets || []).length;
 
-      $('balanceMeta').textContent = 'Valuation ' + count + ' Assets on ' + (payload.market_type === 'futures' ? 'Futures Account' : 'Spot Account') + ' — Updated: ' + new Date().toLocaleTimeString('en-GB');
+      $('balanceMeta').textContent = 'ارزش‌گذاری ' + count + ' دارایی در ' + (payload.market_type === 'futures' ? 'حساب فیوچرز' : 'حساب اسپات') + ' — به‌روزرسانی: ' + new Date().toLocaleTimeString('en-GB');
 
     }
     async function refreshBalance() {
@@ -771,7 +770,7 @@
 
         $('balanceValue').textContent = '—';
 
-        $('balanceMeta').textContent = 'Balance unreadable: ' + e.message;
+        $('balanceMeta').textContent = 'مانده قابل خواندن نیست: ' + e.message;
 
         return null;
 
@@ -790,7 +789,7 @@
 
         $('userName').textContent = u.full_name || u.first_name || '—';
 
-      } catch (e) { toast('Failed to fetch profile: ' + e.message, 'err'); }
+      } catch (e) { toast('دریافت پروفایل ناموفق بود: ' + e.message, 'err'); }
       try {
         var s = await api('/api/v1/subscriptions/current');
         var sub = s.subscription || null;
@@ -802,30 +801,30 @@
         var bannerIcon = $('subNoticeIcon');
 
         if (sub && sub.payment_status === 'active') {
-          $('subStatus').textContent = 'Active';
+          $('subStatus').textContent = 'فعال';
           $('subPlan').textContent = sub.plan_title || sub.plan_code || '—';
           var daysLeft = (sub.countdown && sub.countdown.days !== undefined) ? sub.countdown.days : '—';
-          $('subDays').textContent = daysLeft + ' days';
+          $('subDays').textContent = daysLeft + ' روز';
 
-          $('subBot').innerHTML = '<span style="color:#047857;font-weight:800;">Active (Included in plan)</span>';
+          $('subBot').innerHTML = '<span style="color:#047857;font-weight:800;">فعال (شامل شده در پلن)</span>';
           if (banner) banner.style.display = 'none';
         } else {
-          $('subStatus').textContent = 'Inactive';
+          $('subStatus').textContent = 'غیرفعال';
           $('subPlan').textContent = '—';
           $('subDays').textContent = '—';
-          $('subBot').innerHTML = '<span style="color:#94A3B8;font-weight:700;">Inactive</span>';
+          $('subBot').innerHTML = '<span style="color:#94A3B8;font-weight:700;">غیرفعال</span>';
           if (banner) {
             banner.className = 'settings-addon-alert alert-no-sub';
             banner.style.display = 'flex';
             bannerIcon.className = 'bi bi-lock-fill';
             bannerIcon.style.color = '#EF4444';
-            bannerTitle.textContent = 'Exchange integration requires an active subscription and bot add-on';
-            bannerDesc.innerHTML = 'To connect exchange keys and enable automated trading, an active subscription with bot add-on is required.';
+            bannerTitle.textContent = 'اتصال صرافی نیازمند اشتراک فعال و افزونه ربات است';
+            bannerDesc.innerHTML = 'برای اتصال کلیدهای صرافی و استفاده از ربات تریدر الگوریتمی خودکار، ابتدا باید اشتراک فعال به همراه افزونه ربات تهیه فرمایید.';
             bannerBtn.href = '/pricing';
-            bannerBtn.innerHTML = '<i class="bi bi-gem"></i> View Plans & Subscribe';
+            bannerBtn.innerHTML = '<i class="bi bi-gem"></i> مشاهده پلن‌ها و خرید اشتراک';
           }
         }
-      } catch (e) { $('subStatus').textContent = 'Unknown'; }
+      } catch (e) { $('subStatus').textContent = 'نامشخص'; }
 
     }
     async function loadSettings() {
@@ -852,11 +851,11 @@
 
           $('startBotBtn').classList.add('running');
 
-          $('startBotBtn').innerHTML = '<i class="bi bi-check-circle-fill"></i> Bot is Active';
+          $('startBotBtn').innerHTML = '<i class="bi bi-check-circle-fill"></i> ربات فعال است';
 
           $('stopBotBtn').style.display = 'inline-flex';
 
-          $('botStateNote').textContent = 'Bot Status: Active — Monitoring market and executing orders.';
+          $('botStateNote').textContent = 'وضعیت ربات: فعال — در حال پایش بازار و اجرای معاملات.';
 
         }
 
@@ -877,10 +876,10 @@
         async function testConnectionOnly() {
       if (!state.sub || state.sub.payment_status !== 'active') {
         showAddonModal(
-          'Requires Active Subscription',
-          'An active subscription is required to connect and test exchange keys.',
+          'نیازمند اشتراک فعال',
+          'برای اتصال کلیدهای صرافی و آزمایش دسترسی، داشتن اشتراک فعال در سامانه الزامی است.',
           '/pricing',
-          'View Plans & Subscribe',
+          'مشاهده پلن‌ها و خرید اشتراک',
           'bi-lock-fill'
         );
         return;
@@ -897,9 +896,9 @@
 
       var label = $('labelInput').value.trim() || 'Primary';
 
-      if (!apiKey || !secret) { toast('Please enter both API Key and Secret Key.', 'err'); return; }
+      if (!apiKey || !secret) { toast('لطفاً API Key و Secret Key را وارد کنید.', 'err'); return; }
 
-      setIndicator('testIndicator', 'testIndicatorText', 'testing', 'Test Status: Testing...');
+      setIndicator('testIndicator', 'testIndicatorText', 'testing', 'چراغ آزمایش: در حال آزمایش...');
 
       $('testBtn').disabled = true;
 
@@ -917,23 +916,23 @@
 
         await api('/api/v1/vault/credentials/' + encodeURIComponent(id) + '/verify?label=' + encodeURIComponent(label), { method: 'POST' });
 
-        setIndicator('testIndicator', 'testIndicatorText', 'ok', 'Test Status: Connection Verified');
+        setIndicator('testIndicator', 'testIndicatorText', 'ok', 'چراغ آزمایش: اتصال تایید شد');
 
-        $('exchangeStatusText').textContent = 'Status: Connected to ' + id + ' Tested successfully. Click 'Test & Save' for final confirmation.';
+        $('exchangeStatusText').textContent = 'وضعیت: اتصال به ' + id + ' با موفقیت آزمایش شد. برای ذخیره نهایی «آزمایش و ذخیره» را بزنید.';
 
-        toast('Exchange connection verified successfully.', 'ok');
+        toast('اتصال به صرافی با موفقیت آزمایش شد.', 'ok');
 
       } catch (e) {
 
-        setIndicator('testIndicator', 'testIndicatorText', 'err', 'Test Status: Error');
+        setIndicator('testIndicator', 'testIndicatorText', 'err', 'چراغ آزمایش: خطا');
 
-        $('exchangeStatusText').textContent = 'Status: Test Failed — ' + e.message;
+        $('exchangeStatusText').textContent = 'وضعیت: آزمایش ناموفق — ' + e.message;
 
-        toast('Test Connection Failed: ' + e.message, 'err');
-        if (e.message && (e.message.indexOf('BOT_ADDON_REQUIRED') !== -1 || e.message.indexOf('Bot Add-on') !== -1)) {
-          showAddonModal('Requires Bot Add-on Activation', 'شما اشتراک سیگنال‌ها را دارید و می‌توانید سیگنال‌ها را از تمامی بسترها دریافت فرمایید [چون هزینه اشتراک پرداخت شده است]. اما برای اتصال API Key و Secret Key صرافی و اجرای ترید خودکار توسط ربات، باید Bot Add-on را به مبلغ <b>15 تتر</b> Active نمایید.', '/pricing', 'Activate Bot Add-on [15 USDT]', 'bi-robot');
-        } else if (e.message && (e.message.indexOf('SUBSCRIPTION_REQUIRED') !== -1 || e.message.indexOf('Active Subscription') !== -1)) {
-          showAddonModal('Requires Active Subscription', 'Connecting exchange API keys requires an active platform subscription.', '/pricing', 'View Plans & Subscribe', 'bi-lock-fill');
+        toast('آزمایش اتصال ناموفق: ' + e.message, 'err');
+        if (e.message && (e.message.indexOf('BOT_ADDON_REQUIRED') !== -1 || e.message.indexOf('افزونه ربات') !== -1)) {
+          showAddonModal('نیازمند فعال‌سازی افزونه ربات', 'شما اشتراک سیگنال‌ها را دارید و می‌توانید سیگنال‌ها را از تمامی بسترها دریافت فرمایید [چون هزینه اشتراک پرداخت شده است]. اما برای اتصال API Key و Secret Key صرافی و اجرای ترید خودکار توسط ربات، باید افزونه ربات را به مبلغ <b>15 تتر</b> فعال نمایید.', '/pricing', 'خرید و فعال‌سازی افزونه ربات [15 تتر]', 'bi-robot');
+        } else if (e.message && (e.message.indexOf('SUBSCRIPTION_REQUIRED') !== -1 || e.message.indexOf('اشتراک فعال') !== -1)) {
+          showAddonModal('نیازمند اشتراک فعال', 'برای اتصال کلیدهای صرافی و فعال‌سازی ربات، تهیه اشتراک فعال در سامانه الزامی است.', '/pricing', 'مشاهده پلن‌ها و خرید اشتراک', 'bi-lock-fill');
         }
 
       } finally { $('testBtn').disabled = false; }
@@ -942,10 +941,10 @@
         async function testAndSave() {
       if (!state.sub || state.sub.payment_status !== 'active') {
         showAddonModal(
-          'Requires Active Subscription',
-          'An active subscription is required to connect and test exchange keys.',
+          'نیازمند اشتراک فعال',
+          'برای اتصال کلیدهای صرافی و آزمایش دسترسی، داشتن اشتراک فعال در سامانه الزامی است.',
           '/pricing',
-          'View Plans & Subscribe',
+          'مشاهده پلن‌ها و خرید اشتراک',
           'bi-lock-fill'
         );
         return;
@@ -962,15 +961,15 @@
 
       var label = $('labelInput').value.trim() || 'Primary';
 
-      if (!apiKey || !secret) { toast('Please enter both API Key and Secret Key.', 'err'); return; }
+      if (!apiKey || !secret) { toast('لطفاً API Key و Secret Key را وارد کنید.', 'err'); return; }
 
       var btn = $('testSaveBtn');
 
       btn.disabled = true;
 
-      setIndicator('testIndicator', 'testIndicatorText', 'testing', 'Test Status: Testing...');
+      setIndicator('testIndicator', 'testIndicatorText', 'testing', 'چراغ آزمایش: در حال آزمایش...');
 
-      setIndicator('saveIndicator', 'saveIndicatorText', '', 'Save Status: Awaiting Test');
+      setIndicator('saveIndicator', 'saveIndicatorText', '', 'چراغ ذخیره: در انتظار آزمایش');
 
       var isDemo = $('envModeSelect') && $('envModeSelect').value === 'demo';
 
@@ -986,11 +985,11 @@
 
         await api('/api/v1/vault/credentials/' + encodeURIComponent(id) + '/verify?label=' + encodeURIComponent(label), { method: 'POST' });
 
-        setIndicator('testIndicator', 'testIndicatorText', 'ok', 'Test Status: Verified');
+        setIndicator('testIndicator', 'testIndicatorText', 'ok', 'چراغ آزمایش: تایید شد');
 
-        setIndicator('saveIndicator', 'saveIndicatorText', 'ok', 'Save Status: Saved');
+        setIndicator('saveIndicator', 'saveIndicatorText', 'ok', 'چراغ ذخیره: ذخیره شد');
 
-        $('exchangeStatusText').textContent = 'Status: Keys verified and securely saved.';
+        $('exchangeStatusText').textContent = 'وضعیت: کلیدها با موفقیت ذخیره و تایید شدند.';
 
         await api('/api/v1/trading/settings', {
 
@@ -1014,21 +1013,21 @@
 
         await loadCreds();
 
-        toast('Keys verified, saved, and USDT balance displayed.', 'ok');
+        toast('کلیدها آزمایش، ذخیره و مانده حساب به USDT نمایش داده شد.', 'ok');
 
       } catch (e) {
 
-        setIndicator('testIndicator', 'testIndicatorText', 'err', 'Test Status: Error');
+        setIndicator('testIndicator', 'testIndicatorText', 'err', 'چراغ آزمایش: خطا');
 
-        setIndicator('saveIndicator', 'saveIndicatorText', 'err', 'Save Status: Failed');
+        setIndicator('saveIndicator', 'saveIndicatorText', 'err', 'چراغ ذخیره: ناموفق');
 
-        $('exchangeStatusText').textContent = 'Status: Error — ' + e.message;
+        $('exchangeStatusText').textContent = 'وضعیت: خطا — ' + e.message;
 
-        toast('Test/Save failed: ' + e.message, 'err');
-        if (e.message && (e.message.indexOf('BOT_ADDON_REQUIRED') !== -1 || e.message.indexOf('Bot Add-on') !== -1)) {
-          showAddonModal('Requires Bot Add-on Activation', 'شما اشتراک سیگنال‌ها را دارید و می‌توانید سیگنال‌ها را از تمامی بسترها دریافت فرمایید [چون هزینه اشتراک پرداخت شده است]. اما برای اتصال API Key و Secret Key صرافی و اجرای ترید خودکار توسط ربات، باید Bot Add-on را به مبلغ <b>15 تتر</b> Active نمایید.', '/pricing', 'Activate Bot Add-on [15 USDT]', 'bi-robot');
-        } else if (e.message && (e.message.indexOf('SUBSCRIPTION_REQUIRED') !== -1 || e.message.indexOf('Active Subscription') !== -1)) {
-          showAddonModal('Requires Active Subscription', 'Connecting exchange API keys requires an active platform subscription.', '/pricing', 'View Plans & Subscribe', 'bi-lock-fill');
+        toast('آزمایش/ذخیره ناموفق: ' + e.message, 'err');
+        if (e.message && (e.message.indexOf('BOT_ADDON_REQUIRED') !== -1 || e.message.indexOf('افزونه ربات') !== -1)) {
+          showAddonModal('نیازمند فعال‌سازی افزونه ربات', 'شما اشتراک سیگنال‌ها را دارید و می‌توانید سیگنال‌ها را از تمامی بسترها دریافت فرمایید [چون هزینه اشتراک پرداخت شده است]. اما برای اتصال API Key و Secret Key صرافی و اجرای ترید خودکار توسط ربات، باید افزونه ربات را به مبلغ <b>15 تتر</b> فعال نمایید.', '/pricing', 'خرید و فعال‌سازی افزونه ربات [15 تتر]', 'bi-robot');
+        } else if (e.message && (e.message.indexOf('SUBSCRIPTION_REQUIRED') !== -1 || e.message.indexOf('اشتراک فعال') !== -1)) {
+          showAddonModal('نیازمند اشتراک فعال', 'برای اتصال کلیدهای صرافی و فعال‌سازی ربات، تهیه اشتراک فعال در سامانه الزامی است.', '/pricing', 'مشاهده پلن‌ها و خرید اشتراک', 'bi-lock-fill');
         }
 
       } finally { btn.disabled = false; }
@@ -1038,20 +1037,20 @@
       if (start) {
         if (!state.sub || state.sub.payment_status !== 'active') {
           showAddonModal(
-            'Requires Active Subscription',
-            'An active subscription is required to run the automated bot.',
+            'نیازمند اشتراک فعال',
+            'برای فعال‌سازی و اجرای ربات معامله‌گر، داشتن اشتراک فعال در سامانه الزامی است.',
             '/pricing',
-            'View Plans & Subscribe',
+            'مشاهده پلن‌ها و خرید اشتراک',
             'bi-lock-fill'
           );
           return;
         }
         if (!state.sub.has_bot_addon) {
           showAddonModal(
-            'Requires Bot Add-on Activation',
-            'شما اشتراک سیگنال‌ها را دارید و می‌توانید سیگنال‌ها را از تمامی بسترها دریافت فرمایید [چون هزینه اشتراک پرداخت شده است]. اما برای اتصال API Key و Secret Key صرافی و اجرای ترید خودکار توسط ربات، باید Bot Add-on را به مبلغ <b>15 تتر</b> Active نمایید.',
+            'نیازمند فعال‌سازی افزونه ربات',
+            'شما اشتراک سیگنال‌ها را دارید و می‌توانید سیگنال‌ها را از تمامی بسترها دریافت فرمایید [چون هزینه اشتراک پرداخت شده است]. اما برای اتصال API Key و Secret Key صرافی و اجرای ترید خودکار توسط ربات، باید افزونه ربات را به مبلغ <b>15 تتر</b> فعال نمایید.',
             '/pricing',
-            'Activate Bot Add-on [15 USDT]',
+            'خرید و فعال‌سازی افزونه ربات [15 تتر]',
             'bi-robot'
           );
           return;
@@ -1068,7 +1067,7 @@
 
         btn.classList.add('flashing');
 
-        btn.innerHTML = '<i class="bi bi-arrow-repeat"></i> Testing & Initializing...';
+        btn.innerHTML = '<i class="bi bi-arrow-repeat"></i> در حال آزمایش و شروع...';
 
       }
 
@@ -1086,7 +1085,7 @@
 
           var convErr = res.usdt_conversion || {};
 
-          throw new Error(res.message || convErr.reason || 'Failed to convert 100% assets to USDT.');
+          throw new Error(res.message || convErr.reason || 'تبدیل 100% دارایی‌ها به USDT ناموفق بود.');
 
         }
 
@@ -1096,27 +1095,27 @@
 
           var conv = res.usdt_conversion || {};
 
-          var note = 'Bot Status: Active. ';
+          var note = 'وضعیت ربات: فعال. ';
 
           if (conv.status === 'ok') {
 
-            note += (conv.conversions || []).length + ' Assets converted to USDT. ';
+            note += (conv.conversions || []).length + ' دارایی به USDT تبدیل شد. ';
 
           } else if (conv.status === 'nothing_to_convert') {
 
-            note += 'All available assets were already held in USDT. ';
+            note += 'همه دارایی‌های آزاد از قبل USDT بودند. ';
 
           } else if (conv.status === 'failed') {
 
-            note += 'Conversion Alert: ' + (conv.reason || 'Exchange Error') + '. ';
+            note += 'هشدار تبدیل: ' + (conv.reason || 'خطای صرافی') + '. ';
 
           } else if (isIranian(id)) {
 
-            note += '100% USDT allocation policy applied. ';
+            note += 'سیاست تبدیل 100% به USDT اجرا شد. ';
 
           } else {
 
-            note += 'Futures account; balance maintained in USDT. ';
+            note += 'حساب فیوچرز؛ مانده به USDT نگهداری می‌شود. ';
 
           }
 
@@ -1128,7 +1127,7 @@
 
             btn.disabled = false;
 
-            btn.innerHTML = '<i class="bi bi-check-circle-fill"></i> Bot is Active';
+            btn.innerHTML = '<i class="bi bi-check-circle-fill"></i> ربات فعال است';
 
             $('stopBotBtn').style.display = 'inline-flex';
 
@@ -1138,7 +1137,7 @@
 
           }, 2700);
 
-          toast('Trading bot successfully activated.', 'ok');
+          toast('ربات با موفقیت فعال شد.', 'ok');
 
         } else {
 
@@ -1148,13 +1147,13 @@
 
           btn.disabled = false;
 
-          btn.innerHTML = '<i class="bi bi-play-fill"></i> Start Bot & Convert 100% to USDT';
+          btn.innerHTML = '<i class="bi bi-play-fill"></i> شروع ربات و تبدیل 100% به USDT';
 
           $('stopBotBtn').style.display = 'none';
 
-          $('botStateNote').textContent = 'Bot Status: Stopped.';
+          $('botStateNote').textContent = 'وضعیت ربات: متوقف.';
 
-          toast('Bot stopped.', 'ok');
+          toast('ربات متوقف شد.', 'ok');
 
         }
 
@@ -1164,15 +1163,15 @@
 
         btn.disabled = false;
 
-        btn.innerHTML = '<i class="bi bi-play-fill"></i> Start Bot & Convert 100% to USDT';
+        btn.innerHTML = '<i class="bi bi-play-fill"></i> شروع ربات و تبدیل 100% به USDT';
 
-        $('botStateNote').textContent = 'Bot Status: Error — ' + e.message;
+        $('botStateNote').textContent = 'وضعیت ربات: خطا — ' + e.message;
 
-        toast('Bot start failed: ' + e.message, 'err');
-        if (e.message && (e.message.indexOf('BOT_ADDON_REQUIRED') !== -1 || e.message.indexOf('Bot Add-on') !== -1)) {
-          showAddonModal('Requires Bot Add-on Activation', 'شما اشتراک سیگنال‌ها را دارید و می‌توانید سیگنال‌ها را از تمامی بسترها دریافت فرمایید [چون هزینه اشتراک پرداخت شده است]. اما برای اتصال API Key و Secret Key صرافی و اجرای ترید خودکار توسط ربات، باید Bot Add-on را به مبلغ <b>15 تتر</b> Active نمایید.', '/pricing', 'Activate Bot Add-on [15 USDT]', 'bi-robot');
-        } else if (e.message && (e.message.indexOf('SUBSCRIPTION_REQUIRED') !== -1 || e.message.indexOf('Active Subscription') !== -1)) {
-          showAddonModal('Requires Active Subscription', 'Connecting exchange API keys requires an active platform subscription.', '/pricing', 'View Plans & Subscribe', 'bi-lock-fill');
+        toast('شروع ربات ناموفق: ' + e.message, 'err');
+        if (e.message && (e.message.indexOf('BOT_ADDON_REQUIRED') !== -1 || e.message.indexOf('افزونه ربات') !== -1)) {
+          showAddonModal('نیازمند فعال‌سازی افزونه ربات', 'شما اشتراک سیگنال‌ها را دارید و می‌توانید سیگنال‌ها را از تمامی بسترها دریافت فرمایید [چون هزینه اشتراک پرداخت شده است]. اما برای اتصال API Key و Secret Key صرافی و اجرای ترید خودکار توسط ربات، باید افزونه ربات را به مبلغ <b>15 تتر</b> فعال نمایید.', '/pricing', 'خرید و فعال‌سازی افزونه ربات [15 تتر]', 'bi-robot');
+        } else if (e.message && (e.message.indexOf('SUBSCRIPTION_REQUIRED') !== -1 || e.message.indexOf('اشتراک فعال') !== -1)) {
+          showAddonModal('نیازمند اشتراک فعال', 'برای اتصال کلیدهای صرافی و فعال‌سازی ربات، تهیه اشتراک فعال در سامانه الزامی است.', '/pricing', 'مشاهده پلن‌ها و خرید اشتراک', 'bi-lock-fill');
         }
 
       }
@@ -1216,7 +1215,7 @@
           if (subBox) subBox.style.display = 'block';
           if (badge) {
             badge.className = 'indicator ok';
-            if (badgeText) badgeText.textContent = 'VIP Subscription Active';
+            if (badgeText) badgeText.textContent = 'اشتراک VIP فعال';
           }
           if (joinBtn) {
             joinBtn.href = res.channel_invite_link || 'https://t.me/IBOTradingSignalsBot';
@@ -1227,7 +1226,7 @@
           if (subBox) subBox.style.display = 'none';
           if (badge) {
             badge.className = 'indicator';
-            if (badgeText) badgeText.textContent = 'Requires VIP Subscription';
+            if (badgeText) badgeText.textContent = 'نیازمند اشتراک VIP';
           }
         }
 
@@ -1241,7 +1240,7 @@
 
         if (res.telegram_connected && res.telegram_username) {
           var desc = $('tgBotStatusDesc');
-          if (desc) desc.textContent = 'Connected to account @' + res.telegram_username;
+          if (desc) desc.textContent = 'متصل به حساب @' + res.telegram_username;
         }
       } catch (e) {
         console.warn('loadNotificationSettings error:', e);
@@ -1263,10 +1262,10 @@
           body: JSON.stringify(payload)
         });
         if (res && res.status === 'success') {
-          if (showToastMsg) toast('Notification settings saved successfully.', 'ok');
+          if (showToastMsg) toast('تنظیمات اطلاع‌رسانی با موفقیت ذخیره شد.', 'ok');
         }
       } catch (e) {
-        toast('Error saving notification settings', 'err');
+        toast('خطا در ذخیره تنظیمات اطلاع‌رسانی', 'err');
       }
     }
 
@@ -1320,16 +1319,16 @@
           if (perm === 'granted') {
             const subSuccess = await subscribeBrowserWebPush();
             if (subSuccess) {
-              toast('Standard PWA push notification active and token registered.', 'ok');
+              toast('پوش‌نوتیفیکیشن استاندارد PWA فعال و توکن با موفقیت در سرور ثبت شد.', 'ok');
             } else {
-              toast('Browser push notifications enabled.', 'ok');
+              toast('پوش‌نوتیفیکیشن مرورگر فعال شد.', 'ok');
             }
           } else {
-            toast('Browser notification permission denied.', 'err');
+            toast('مجوز نوتیفیکیشن مرورگر رد شد.', 'err');
             if ($('pushToggle')) $('pushToggle').checked = false;
           }
         } catch(e) {
-          toast('Notification activation error: ' + e.message, 'err');
+          toast('خطا در فعال‌سازی نوتیفیکیشن: ' + e.message, 'err');
         }
       }
       saveNotificationSettings(false);

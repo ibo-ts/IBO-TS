@@ -14,8 +14,8 @@
   </style>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
   <meta name="robots" content="noindex,nofollow">
-  <title>Profile and Account Management — IBO-TS</title>
-  <meta name="description" content="IBO-TS User Profile Page: Edit your first and last name, change your password, manage your avatar, and access trading sections.">
+  <title>Profile و مدیریت حساب کاربری — IBO-TS</title>
+  <meta name="description" content="صفحه اختصاصی پروفایل کاربری IBO-TS: ویرایش نام و نام خانوادگی، تغییر رمز عبور، مدیریت آواتار و دسترسی به بخش‌های معاملاتی.">
   <link rel="canonical" href="https://ibo-ts.com/profile">
   <link rel="icon" type="image/png" sizes="32x32" href="/static/assets/icons/favicon.png">
   <link rel="shortcut icon" href="/static/assets/icons/favicon.ico">
@@ -98,16 +98,15 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700;800&display=swap" rel="stylesheet">
   <style>
-    html[dir="ltr"], html[dir="ltr"] body, html[lang="en"], html[lang="en"] body {
+    html[dir="rtl"], html[dir="rtl"] body, html[lang="fa"], html[lang="fa"] body {
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
       direction: ltr !important;
       text-align: left;
     }
-    html[dir="ltr"] .mono, html[lang="en"] .mono, html[dir="ltr"] code {
+    html[dir="rtl"] .mono, html[lang="fa"] .mono, html[dir="rtl"] code {
       font-family: 'JetBrains Mono', monospace !important;
     }
   </style>
-  <link rel="stylesheet" href="/static/css/ltr_multidomain.css?v=20261115_v1">
 </head>
 <body>
   <!-- Universal Header injected by template.js -->
@@ -117,15 +116,15 @@
       <!-- Top Bar -->
       <div class="profile-header-bar">
         <div class="profile-greeting" style="display:flex; align-items:center; gap:0.85rem;">
-          <button type="button" class="btn btn-outline btn-sm tpl-btn-back" onclick="if(window.history.length>1){window. history. back(); }else{window. location. href='/dashboard'; }" title="Back to previous page" aria-label="Back" style="padding:0.45rem 0.85rem; border-radius:12px; font-weight:700;"><i class="bi bi-arrow-right"></i>return</button>
+          <button type="button" class="btn btn-outline btn-sm tpl-btn-back" onclick="if(window.history.length>1){window.history.back();}else{window.location.href='/dashboard';}" title="بازگشت به صفحه قبل" aria-label="بازگشت" style="padding:0.45rem 0.85rem; border-radius:12px; font-weight:700;"><i class="bi bi-arrow-right"></i>بازگشت</button>
           <div>
-            <h1>Profile and Account Management</h1>
-            <p>Identity profile management, account security and direct access to facilities</p>
+            <h1>Profile و مدیریت حساب کاربری</h1>
+            <p>مدیریت مشخصات هویتی، امنیت حساب و دسترسی مستقیم به Features</p>
           </div>
         </div>
         <div style="display:flex; gap:0.75rem; flex-wrap:wrap; align-items:center;">
           <a href="/dashboard" class="btn btn-outline btn-sm"><i class="bi bi-speedometer2"></i>Trading Dashboard</a>
-          <a href="/settings" class="btn btn-primary btn-sm"><i class="bi bi-gear-fill"></i>Settings and Exchanges</a>
+          <a href="/settings" class="btn btn-primary btn-sm"><i class="bi bi-gear-fill"></i>Settings و صرافی‌ها</a>
           <button class="btn btn-danger btn-sm" onclick="if(window.handleLogout) handleLogout();">
             <i class="bi bi-box-arrow-right"></i>Sign Out</button>
         </div>
@@ -136,11 +135,11 @@
         <div style="width:72px; height:72px; border-radius:20px; background:rgba(99,102,241,0.12); display:inline-flex; align-items:center; justify-content:center; color:var(--brand-indigo); font-size:2.2rem; margin-bottom:1.25rem;">
           <i class="bi bi-person-lock"></i>
         </div>
-        <h2 style="font-weight:900; font-size:1.35rem; margin:0 0 0.65rem; color:var(--text-heading);">Login is required</h2>
-        <p style="color:var(--text-muted); font-size:0.92rem; line-height:1.9; max-width:540px; margin:0 auto 1.75rem;">Viewing and managing identity information and security settings is possible only for authenticated users. Please login to your account first.</p>
+        <h2 style="font-weight:900; font-size:1.35rem; margin:0 0 0.65rem; color:var(--text-heading);">ورود به حساب کاربری الزامی است</h2>
+        <p style="color:var(--text-muted); font-size:0.92rem; line-height:1.9; max-width:540px; margin:0 auto 1.75rem;">مشاهده و مدیریت مشخصات هویتی و Settings امنیتی تنها برای کاربران احراز هویت شده امکان‌پذیر است. لطفاً ابتدا وارد حساب کاربری خود شوید.</p>
         <div style="display:flex; justify-content:center; gap:0.75rem; flex-wrap:wrap;">
-          <a class="btn btn-primary" href="/?auth=login" style="padding:0.75rem 1.75rem; font-weight:800; display:inline-flex; align-items:center; gap:0.5rem;"><i class="bi bi-box-arrow-in-right"></i>Login or register in the system</a>
-          <a class="btn btn-outline" href="/" style="padding:0.75rem 1.4rem; font-weight:700;"><i class="bi bi-house"></i>Main page</a>
+          <a class="btn btn-primary" href="/?auth=login" style="padding:0.75rem 1.75rem; font-weight:800; display:inline-flex; align-items:center; gap:0.5rem;"><i class="bi bi-box-arrow-in-right"></i>ورود یا Sign Up در سامانه</a>
+          <a class="btn btn-outline" href="/" style="padding:0.75rem 1.4rem; font-weight:700;"><i class="bi bi-house"></i>صفحه اصلی</a>
         </div>
       </div>
 
@@ -149,9 +148,9 @@
       <div class="profile-card">
         <div class="profile-head">
           <div class="profile-avatar-wrap">
-            <img id="profileAvatarImg" alt="Profile Avatar" hidden loading="lazy" decoding="async">
+            <img id="profileAvatarImg" alt="تصویر پروفایل" hidden loading="lazy" decoding="async">
             <span id="profileAvatarInitials" class="profile-avatar-initials">IB</span>
-            <label class="profile-avatar-cam" for="profileAvatarInput" title="Change Profile Avatar" aria-label="Change Profile Avatar">
+            <label class="profile-avatar-cam" for="profileAvatarInput" title="تغییر تصویر پروفایل" aria-label="تغییر تصویر پروفایل">
               <i class="bi bi-camera-fill" aria-hidden="true"></i>
             </label>
             <input type="file" id="profileAvatarInput" accept="image/png,image/jpeg,image/webp" hidden>
@@ -164,7 +163,7 @@
           </div>
 
           <a href="/dashboard" class="btn btn-outline btn-sm profile-back">
-            <i class="bi bi-arrow-right" aria-hidden="true"></i>Back To Dashboard</a>
+            <i class="bi bi-arrow-right" aria-hidden="true"></i>بازگشت به Dashboard</a>
         </div>
 
         <!-- Alert / Feedback Notification -->
@@ -172,58 +171,58 @@
 
         <!-- Form 1: Identity Information -->
         <form id="profileInfoForm" class="profile-form" autocomplete="off">
-          <h3><i class="bi bi-person-badge-fill" aria-hidden="true"></i>Identity information — first and last name</h3>
+          <h3><i class="bi bi-person-badge-fill" aria-hidden="true"></i>اطلاعات هویتی — نام و نام خانوادگی</h3>
           <div class="profile-grid">
-            <label class="profile-field">name<input class="form-input" id="pfFirstName" name="first_name" maxlength="128" placeholder="e. g. Alex" autocomplete="given-name">
+            <label class="profile-field">نام<input class="form-input" id="pfFirstName" name="first_name" maxlength="128" placeholder="مثال: علی" autocomplete="given-name">
             </label>
-            <label class="profile-field">last name<input class="form-input" id="pfLastName" name="last_name" maxlength="128" placeholder="e. g. Smith" autocomplete="family-name">
+            <label class="profile-field">نام خانوادگی<input class="form-input" id="pfLastName" name="last_name" maxlength="128" placeholder="مثال: رضایی" autocomplete="family-name">
             </label>
           </div>
 
-          <label class="profile-field">Email registered in the system — Changing the email is only possible with the assistance of the support team<input class="form-input" id="pfEmail" readonly tabindex="-1">
+          <label class="profile-field">ایمیل ثبت‌شده در سامانه — تغییر ایمیل تنها با هماهنگی تیم Support میسر است<input class="form-input" id="pfEmail" readonly tabindex="-1">
           </label>
 
           <div class="profile-actions">
             <button class="btn btn-emerald" type="submit">
-              <i class="bi bi-check2-circle" aria-hidden="true"></i>Save identity information</button>
+              <i class="bi bi-check2-circle" aria-hidden="true"></i>ذخیره اطلاعات هویتی</button>
           </div>
         </form>
 
         <!-- Form 2: Change Password -->
         <form id="profilePasswordForm" class="profile-form" autocomplete="new-password">
-          <h3><i class="bi bi-shield-lock-fill" aria-hidden="true"></i>change Password</h3>
+          <h3><i class="bi bi-shield-lock-fill" aria-hidden="true"></i>تغییر رمز عبور ورود</h3>
           <div class="profile-grid">
             <label class="profile-field" id="pfCurrentWrap">
-              <span id="pfCurrentLabel">Current Password</span>
+              <span id="pfCurrentLabel">رمز عبور فعلی</span>
               <input class="form-input" type="password" id="pfCurrentPw" autocomplete="current-password">
               <button type="button" class="profile-eye"
                 onclick="var f=this.previousElementSibling; f.type=f.type==='password'?'text':'password'; this.querySelector('i').className=f.type==='text'?'bi bi-eye-slash-fill':'bi bi-eye-fill';"
-                aria-label="Show password"><i class="bi bi-eye-fill" aria-hidden="true"></i></button>
+                aria-label="نمایش رمز عبور"><i class="bi bi-eye-fill" aria-hidden="true"></i></button>
             </label>
 
-            <label class="profile-field">New password — at least 8 characters<input class="form-input" type="password" id="pfNewPw" minlength="8" autocomplete="new-password">
+            <label class="profile-field">رمز عبور جدید — حداقل 8 کاراکتر<input class="form-input" type="password" id="pfNewPw" minlength="8" autocomplete="new-password">
               <button type="button" class="profile-eye"
                 onclick="var f=this.previousElementSibling; f.type=f.type==='password'?'text':'password'; this.querySelector('i').className=f.type==='text'?'bi bi-eye-slash-fill':'bi bi-eye-fill';"
-                aria-label="Show password"><i class="bi bi-eye-fill" aria-hidden="true"></i></button>
+                aria-label="نمایش رمز عبور"><i class="bi bi-eye-fill" aria-hidden="true"></i></button>
             </label>
 
-            <label class="profile-field">Repeat the new password<input class="form-input" type="password" id="pfNewPw2" minlength="8" autocomplete="new-password">
+            <label class="profile-field">تکرار رمز عبور جدید<input class="form-input" type="password" id="pfNewPw2" minlength="8" autocomplete="new-password">
               <button type="button" class="profile-eye"
                 onclick="var f=this.previousElementSibling; f.type=f.type==='password'?'text':'password'; this.querySelector('i').className=f.type==='text'?'bi bi-eye-slash-fill':'bi bi-eye-fill';"
-                aria-label="Show password"><i class="bi bi-eye-fill" aria-hidden="true"></i></button>
+                aria-label="نمایش رمز عبور"><i class="bi bi-eye-fill" aria-hidden="true"></i></button>
             </label>
           </div>
 
           <div class="profile-actions">
             <button class="btn btn-primary" type="submit">
-              <i class="bi bi-key-fill" aria-hidden="true"></i>Update Password</button>
+              <i class="bi bi-key-fill" aria-hidden="true"></i>بروزرسانی رمز عبور</button>
           </div>
         </form>
 
         <!-- Meta Details -->
         <div class="profile-meta">
-          <span><i class="bi bi-calendar-check-fill" aria-hidden="true"></i>Join Date:<b id="profileSince">-</b></span>
-          <span><i class="bi bi-door-open-fill" aria-hidden="true"></i>Log In<b id="profileProvider">-</b></span>
+          <span><i class="bi bi-calendar-check-fill" aria-hidden="true"></i>تاریخ عضویت:<b id="profileSince">-</b></span>
+          <span><i class="bi bi-door-open-fill" aria-hidden="true"></i>روش Sign In:<b id="profileProvider">-</b></span>
         </div>
       </div>
 
@@ -235,12 +234,12 @@
               <div style="width:40px; height:40px; border-radius:12px; background:rgba(99,102,241,0.12); display:flex; align-items:center; justify-content:center; color:var(--brand-indigo); font-size:1.2rem;">
                 <i class="bi bi-speedometer2"></i>
               </div>
-              <h3 style="font-size:1.05rem; font-weight:900; margin:0; color:var(--text-heading);">Dashboard and Workspace</h3>
+              <h3 style="font-size:1.05rem; font-weight:900; margin:0; color:var(--text-heading);">Dashboard و میز کار</h3>
             </div>
-            <p style="font-size:0.85rem; color:var(--text-muted); line-height:1.7; margin-bottom:1.25rem;">View subscription status, key account metrics, total exchange balance, and performance summary on the dedicated dashboard page.</p>
+            <p style="font-size:0.85rem; color:var(--text-muted); line-height:1.7; margin-bottom:1.25rem;">مشاهده وضعیت اشتراک، شاخص‌های کلیدی حساب، موجودی کل صرافی و خلاصه عملکرد در صفحه اختصاصی Dashboard.</p>
           </div>
           <a href="/dashboard" class="btn btn-primary" style="width:100%; justify-content:center; font-weight:800;">
-            <i class="bi bi-arrow-left-circle-fill"></i>Go to Dashboard</a>
+            <i class="bi bi-arrow-left-circle-fill"></i>ورود به Dashboard</a>
         </div>
 
         <div class="hub-card">
@@ -249,12 +248,12 @@
               <div style="width:40px; height:40px; border-radius:12px; background:rgba(16,185,129,0.12); display:flex; align-items:center; justify-content:center; color:#10B981; font-size:1.2rem;">
                 <i class="bi bi-gear-fill"></i>
               </div>
-              <h3 style="font-size:1.05rem; font-weight:900; margin:0; color:var(--text-heading);">Bot and exchange settings</h3>
+              <h3 style="font-size:1.05rem; font-weight:900; margin:0; color:var(--text-heading);">Settings ربات و صرافی</h3>
             </div>
-            <p style="font-size:0.85rem; color:var(--text-muted); line-height:1.7; margin-bottom:1.25rem;">Link exchange security keys, set the capital amount for each trade, and receive Telegram notifications on the dedicated settings page.</p>
+            <p style="font-size:0.85rem; color:var(--text-muted); line-height:1.7; margin-bottom:1.25rem;">اتصال کلیدهای امنیتی صرافی، تنظیم حجم سرمایه هر معامله و دریافت اعلان‌های تلگرام در صفحه اختصاصی Settings.</p>
           </div>
           <a href="/settings" class="btn btn-emerald" style="width:100%; justify-content:center; font-weight:800;">
-            <i class="bi bi-arrow-left-circle-fill"></i>Setup Your Dokan!</a>
+            <i class="bi bi-arrow-left-circle-fill"></i>ورود به Settings</a>
         </div>
 
         <div class="hub-card">
@@ -263,12 +262,12 @@
               <div style="width:40px; height:40px; border-radius:12px; background:rgba(245,158,11,0.12); display:flex; align-items:center; justify-content:center; color:#F59E0B; font-size:1.2rem;">
                 <i class="bi bi-gem"></i>
               </div>
-              <h3 style="font-size:1.05rem; font-weight:900; margin:0; color:var(--text-heading);">Tariff and Subscribe Now</h3>
+              <h3 style="font-size:1.05rem; font-weight:900; margin:0; color:var(--text-heading);">تعرفه و Subscribe Now</h3>
             </div>
-            <p style="font-size:0.85rem; color:var(--text-muted); line-height:1.7; margin-bottom:1.25rem;">Checking Monthly and Annual Pricing to enable receiving real-time signals and connecting the trading robot.</p>
+            <p style="font-size:0.85rem; color:var(--text-muted); line-height:1.7; margin-bottom:1.25rem;">بررسی Pricing Monthly و Annual برای فعال‌سازی دریافت Signalsی لحظه‌ای و اتصال ربات معامله‌گر.</p>
           </div>
           <a href="/pricing" class="btn btn-outline" style="width:100%; justify-content:center; font-weight:800;">
-            <i class="bi bi-arrow-left-circle-fill"></i>View plans</a>
+            <i class="bi bi-arrow-left-circle-fill"></i>مشاهده پلن‌ها</a>
         </div>
       </div>
       </div> <!-- /#profileAuthedContent -->
