@@ -135,3 +135,31 @@ Work in small, reviewable stages:
 9. Windows packaging, installer, and acceptance tests.
 
 At the end of each stage, report what changed, what was tested, remaining issues, and the next approval needed. Never claim an EXE exists until it has been built and tested on Windows.
+## Local-only runtime, live preview, and automatic cleanup
+
+This requirement is mandatory:
+
+- The Studio is a Windows desktop EXE. Its UI is shown in an embedded WebView.
+- Any local web host/API used by the WebView or preview engine must bind exclusively to 127.0.0.1. Never bind to 0.0.0.0, a LAN address, or a public interface.
+- Select an available port dynamically at runtime; do not hard-code a port or assume one is free. Keep the port private to the desktop host and its WebView.
+- The desktop host must own and supervise every child process it starts. On Finish, app close, cancellation, or controlled failure, stop preview/browser workers and the local host, close temporary tabs/contexts, release the port, and verify shutdown. Do not leave orphan processes or a listening port behind.
+- If the user closes the Studio before Finish, save the draft locally, then shut down all temporary services. On the next launch, restore the draft and start a fresh temporary session on a newly selected port.
+- Finish exports the approved handoff, then shuts down the temporary preview host. It does not apply changes to IBO-TS or deploy anything.
+- Show a clear local status in the UI: service running/stopped, preview running/closed, and cleanup result. Do not claim a port is closed until the host verifies it.
+- Provide a safe shutdown path for crashes and forced app termination where technically possible; document any Windows limitation and test cleanup behavior.
+
+## Live browser preview and video
+
+The owner explicitly wants to watch what is being built, not merely read descriptions or see static screenshots.
+
+- Provide a live interactive preview inside the same Studio WebView for generated UI components, pages, responsive layouts, dialogs, scroll behavior, and animation.
+- Use a separate isolated preview runtime/workspace. Do not load or modify the production IBO-TS app to create previews.
+- Evaluate maintained browser automation/preview tools (Playwright is a candidate for controlled browser sessions, screenshots, interaction checks, and video recording; verify current official documentation and Windows support before choosing).
+- Allow the owner to open a preview, interact with it, play/pause a recorded demonstration, and compare variants. Capture video only for the temporary generated preview; store recordings in the Studio draft workspace unless the owner chooses otherwise.
+- Close the preview page/context automatically when the owner closes it or moves to the next preview, while preserving any requested recording.
+- For animation and motion options, provide a real playable demonstration. A still image cannot be presented as proof of animation.
+- Preview controls must never expose unrestricted filesystem, shell, or production credentials to page scripts.
+
+## Explicit scope protection
+
+The Studio may inspect existing IBO-TS files in read-only mode when necessary to understand current page inventory, brand assets, and constraints. It must not write to, run migrations against, deploy, or otherwise change the main application. Any later implementation by Antigravity requires a separate owner instruction after the handoff has been reviewed.
