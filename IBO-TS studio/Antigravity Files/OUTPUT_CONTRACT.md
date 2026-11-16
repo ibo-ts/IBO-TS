@@ -81,7 +81,7 @@ Before writing:
 
 ## 5. Git behavior
 
-The Studio must not automatically commit or push the generated handoff. It should first show the proposed changes and ask the owner. If GitHub integration is enabled, use a dedicated branch or pull request and show the exact repository, branch, and diff. Never commit secrets. A separate explicit owner action is required for any Git write.
+After the owner presses Finish, the Studio should commit the approved handoff package to GitHub if GitHub integration is connected. Before Finish, show the exact file list, repository, target branch, and diff so the owner knows precisely what will be committed. Use a dedicated Studio handoff branch by default; allow a different target branch only when the owner explicitly selects it. The Finish action is the owner's explicit approval for this exact handoff commit. Never commit secrets or modify files outside the Studio directory. If GitHub is not connected, explain that a GitHub connection/token with the minimum required repository permissions is needed for the commit, and offer a local-only export instead. Never claim a commit succeeded until GitHub confirms it.
 
 The current specification files in this repository are documentation only. They do not create a working EXE or activate Antigravity agents, hooks, or tasks.
 ## 6. Live-preview evidence and local cleanup
