@@ -805,7 +805,7 @@
           $('subStatus').textContent = 'Active';
           $('subPlan').textContent = sub.plan_title || sub.plan_code || '—';
           var daysLeft = (sub.countdown && sub.countdown.days !== undefined) ? sub.countdown.days : '—';
-          $('subDays').textContent = daysLeft + ' روز';
+          $('subDays').textContent = daysLeft + ' days';
 
           $('subBot').innerHTML = '<span style="color:#047857;font-weight:800;">Active (Included in plan)</span>';
           if (banner) banner.style.display = 'none';

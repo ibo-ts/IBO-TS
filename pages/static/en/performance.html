@@ -782,7 +782,7 @@ function getDayTitle(daysAgo) {
   if (daysAgo === 0) return 'Today';
   if (daysAgo === 1) return 'Yesterday';
   if (daysAgo === 2) return '2 days ago';
-  return `${daysAgo} روز پیش`;
+  return `${daysAgo} days پیش`;
 }
 
 // Render Daily Table with Strict English Digits
@@ -1431,7 +1431,7 @@ function renderAllCharts(perfData) {
             callbacks: {
               label: ctx => {
                 const i = ctx.dataIndex;
-                const cnt = exCounts[i] != null ? ` | ${Number(exCounts[i]).toLocaleString('en-US')} ترید` : '';
+                const cnt = exCounts[i] != null ? ` | ${Number(exCounts[i]).toLocaleString('en-US')} Trades` : '';
                 const pnl = exPnls[i] != null ? ` | ${Number(exPnls[i]) >= 0 ? '+' : ''}${Number(exPnls[i]).toFixed(1)}%` : '';
                 return ` WR: ${Number(ctx.parsed.y || 0).toFixed(1)}%${cnt}${pnl}`;
               }
@@ -1615,7 +1615,7 @@ const BASELINE_PERF_30D = {
       const mm = String(d.getMonth() + 1).padStart(2, '0');
       const dd = String(d.getDate()).padStart(2, '0');
       const dateStr = `${yyyy}-${mm}-${dd}`;
-      const title = i === 0 ? 'Today' : (i === 1 ? 'Yesterday' : (i === 2 ? '2 days ago' : `${i} روز پیش`));
+      const title = i === 0 ? 'Today' : (i === 1 ? 'Yesterday' : (i === 2 ? '2 days ago' : `${i} days پیش`));
       return {
         day_index: i,
         day_title: title,
