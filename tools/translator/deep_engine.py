@@ -17,6 +17,7 @@ from typing import Dict, List, Optional, Tuple
 
 from .memory import TranslationMemory
 from .engine import BILINGUAL_VOCABULARY
+from .typography import polish_persian_typography, polish_english_typography, inject_living_gradients
 
 PERSIAN_CHAR_REGEX = re.compile(r"[\u0600-\u06FF]")
 
@@ -193,7 +194,13 @@ class DeepHybridTranslator:
             if not in_script and not in_style and part.strip():
                 # Pure DOM user-facing text
                 translated = self.translate_segment(part, source_lang=source_lang, target_lang=target_lang)
+                if target_lang == "en":
+                    translated = polish_english_typography(translated)
+                else:
+                    translated = polish_persian_typography(translated)
                 parts[i] = translated
 
-        return "".join(parts)
+        res_html = "".join(parts)
+        res_html = inject_living_gradients(res_html, lang=target_lang)
+        return res_html
 
