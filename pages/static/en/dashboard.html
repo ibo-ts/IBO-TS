@@ -234,8 +234,6 @@
 
       <!-- State 2: Dedicated Sub-Pages Hub Navigation Cards -->
       <div id="dashboardUnlockedContent">
-        <div id="dashJevHealthBar"></div>
-
         <h2 style="font-size:1.25rem; font-weight:900; color:var(--text-heading); margin:0 0 1.25rem;">Dedicated pages and desktops</h2>
         <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(280px, 1fr)); gap:1.25rem;">
           <!-- Card: Signals -->
@@ -312,14 +310,12 @@
         </div>
 
         <!-- AI System-1 Copilot & Risk Shield (Web, PWA & APK) -->
-        <div id="dashJevCopilotPanel"></div>
-      </div>
+        </div>
     </div>
   </main>
 
   <script src="/static/js/template.js?v=20261114_rev12"></script>
   <script src="/static/js/app.js?v=20261114_rev12"></script>
-  <script src="/static/js/jev_copilot.js?v=20261110_jev1"></script>
   <script>
     let _dashChartInstance = null;
 
@@ -498,11 +494,6 @@
                 }
               }
             } catch(e) {}
-
-            if (window.IboJevCopilot) {
-              window.IboJevCopilot.renderHealthBar('dashJevHealthBar');
-              window.IboJevCopilot.mountAuditAndRiskPanel('dashJevCopilotPanel');
-            }
 
             // Balance Fetch
             try {

@@ -93,14 +93,12 @@ if ($testRoute -and $testRoute.InterfaceAlias -ne "Ethernet") {
     $actions += "restored_cf_routes"
 }
 
-# 1. Ensure the four runtime services are running. Source control is not a
-# runtime service and must never be restarted automatically.
+# 1. Ensure the core runtime services are running.
 $coreServices = @(
     "IBO-TS-Backend",
     "IBO-TS-Scanner",
     "IBO-TS-Nginx",
-    "IBO-TS-Cloudflared",
-    "IBO-TS-MultiDomainSync"
+    "IBO-TS-Cloudflared"
 )
 
 foreach ($svcName in $coreServices) {

@@ -334,8 +334,6 @@
 <!-- ==================== LIVE SIGNALS DESK ==================== -->
 <section class="container" style="padding-top:1rem; padding-bottom:2rem;">
 
-  <div id="signalsJevHealthBar"></div>
-
   <div class="signals-desk-card">
     <div class="signals-toolbar">
       <div style="display:flex; align-items:center; gap:0.75rem; flex-wrap:wrap;">
@@ -372,7 +370,7 @@
 
             <th>status</th>
 
-            <th>Artificial intelligence analysis</th>
+            <th>Advanced Quant Analytics analysis</th>
 
           </tr>
         </thead>
@@ -425,7 +423,6 @@
 </section>
 </main>
 <script src="/static/js/template.js?v=20261109_rev6"></script>
-<script src="/static/js/jev_copilot.js?v=20261110_jev1"></script>
 <script>
 (function() {
   function getToken() {
@@ -511,7 +508,7 @@
 
         '<td><span style="display:inline-flex;align-items:center;gap:4px;font-size:0.78rem;color:var(--profit-emerald);font-weight:800;"><span class="pulse-dot" style="width:6px;height:6px;"></span> Active (OPEN)</span></td>' +
 
-        '<td><button type="button" class="btn btn-sm btn-outline" onclick="inspectSignalWithJev(' + safeIdx + ')" style="font-size:0.72rem; padding:0.25rem 0.55rem; font-weight:800;"><i class="bi bi-cpu"></i> AI Analytics</button></td>' +
+        '<td><button type="button" class="btn btn-sm btn-outline" onclick="void(' + safeIdx + ')" style="font-size:0.72rem; padding:0.25rem 0.55rem; font-weight:800;"><i class="bi bi-cpu"></i> Quant Analytics</button></td>' +
 
       '</tr>';
 
@@ -686,16 +683,8 @@
       console.warn('Failed to fetch history signals:', err);
     });
   }
-  window.inspectSignalWithJev = function(idx) {
-    const s = allOpenSignals[idx];
-    if (s && window.IboJevCopilot) {
-      window.IboJevCopilot.openSignalModal(s);
-    }
+  
   };
-
-  if (window.IboJevCopilot) {
-    window.IboJevCopilot.renderHealthBar('signalsJevHealthBar');
-  }
 
   fetchLiveSignals();
   fetchHistorySignals();
