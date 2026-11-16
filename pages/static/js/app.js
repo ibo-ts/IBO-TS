@@ -258,29 +258,10 @@ let lastToastMsg = '';
 let lastToastTime = 0;
 
 function apiLoader(show) {
+  // Disabled: Clean background updates without intrusive fullscreen glass blur overlay
   clearTimeout(apiLoaderTimer);
-  if (show) {
-    apiLoaderTimer = setTimeout(() => {
-      if (!apiLoaderEl) {
-        apiLoaderEl = document.createElement('div');
-        apiLoaderEl.id = 'ibo-api-loader';
-        apiLoaderEl.setAttribute('aria-label', 'در حال بارگیری');
-        apiLoaderEl.style.cssText = 'position:fixed;inset:0;z-index:2147483646;display:flex;align-items:center;justify-content:center;background:rgba(15,23,42,0.5);backdrop-filter:blur(4px);';
-        apiLoaderEl.innerHTML = '<div style="display:flex;flex-direction:column;align-items:center;gap:10px;color:#fff;font-family:Vazirmatn,Tahoma;"><div style="width:40px;height:40px;border:3px solid rgba(255,255,255,0.35);border-top-color:#fff;border-radius:50%;animation:iboSpin 0.8s linear infinite;"></div><div style="font-weight:700;">در حال بارگیری...</div></div>';
-        if (!document.getElementById('ibo-spin-style')) {
-          const s = document.createElement('style');
-          s.id = 'ibo-spin-style';
-          s.textContent = '@keyframes iboSpin{to{transform:rotate(360deg)}}';
-          document.head.appendChild(s);
-        }
-        document.body.appendChild(apiLoaderEl);
-      }
-    }, 250);
-  } else {
-    clearTimeout(apiLoaderTimer);
-    apiLoaderTimer = null;
-    if (apiLoaderEl) { apiLoaderEl.remove(); apiLoaderEl = null; }
-  }
+  apiLoaderTimer = null;
+  if (apiLoaderEl) { apiLoaderEl.remove(); apiLoaderEl = null; }
 }
 
 function apiToastDeduped(message) {
