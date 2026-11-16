@@ -16,7 +16,7 @@ import threading
 import logging
 from typing import Any, Callable, Dict, Optional, Tuple
 
-logger = logging.getLogger("JevSignalVetter")
+logger = logging.getLogger("AiSignalVetter")
 
 _BACKEND_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "backend"))
 
@@ -64,7 +64,7 @@ DEFAULT_JEV_QUESTIONS: Dict[str, Dict[str, Any]] = {
 }
 
 
-class JevSignalVetter:
+class AiSignalVetter:
     """Thread-safe semantic & tail-risk vetting gate powered by AI + AutoSwitcher."""
 
     def __init__(
@@ -88,7 +88,7 @@ class JevSignalVetter:
             "unavailable": 0,
             "last_provider": None,
             "last_model": None,
-            "last_is_jev_native": False,
+            "last_is_ai_native": False,
         }
 
     def _local_math_verdict(self, state: Dict[str, Any]) -> Dict[str, Any]:
@@ -119,7 +119,7 @@ class JevSignalVetter:
         if self._decision_fn is not None:
             return self._decision_fn(state, questions)
         switcher = _get_auto_switcher()
-        return switcher.execute_jev_decision_sync(
+        return switcher.execute_ai_decision_sync(
             state=state,
             questions=questions,
             timeout=timeout,
@@ -137,7 +137,7 @@ class JevSignalVetter:
                 "provider": "none",
                 "model": "none",
                 "is_live_ai": False,
-                "is_jev_native": False,
+                "is_ai_native": False,
                 "reason": "AI live network check bypassed in unit test",
             }
 
@@ -173,7 +173,7 @@ class JevSignalVetter:
                 "provider": "local_math",
                 "model": "ai-deterministic",
                 "is_live_ai": False,
-                "is_jev_native": False,
+                "is_ai_native": False,
                 "reason": "AI/Cloud AI unavailable; deterministic math policy applied (fail-closed)",
             }
 
@@ -183,8 +183,8 @@ class JevSignalVetter:
         feasibility = self._extract_value(answers, "tp_sl_feasibility", "noul", 0.6)
         tail_risk = self._extract_value(answers, "tail_risk_prob", "noul", 0.3)
 
-        tail_max = float(cfg.get("jev_tail_risk_max", 0.72) or 0.72)
-        min_feas = float(cfg.get("jev_min_feasibility", 0.42) or 0.42)
+        tail_max = float(cfg.get("ai_tail_risk_max", 0.72) or 0.72)
+        min_feas = float(cfg.get("ai_min_feasibility", 0.42) or 0.42)
 
         reject_reasons = []
         if vet_action == "REJECT":
@@ -226,10 +226,10 @@ class JevSignalVetter:
             "suggested_tp_pct": sug_tp,
             "suggested_sl_pct": sug_sl,
             "confidence": conf,
-            "provider": str(res.get("provider", "openrouter_jev")),
+            "provider": str(res.get("provider", "openrouter_ai")),
             "model": str(res.get("model", "typesafe/ai-1.14")),
             "is_live_ai": bool(res.get("is_live_ai", True)),
-            "is_jev_native": bool(res.get("is_jev_native", False)),
+            "is_ai_native": bool(res.get("is_ai_native", False)),
             "regime_fit": regime_fit,
             "tp_sl_feasibility": round(float(feasibility), 3),
             "tail_risk_prob": round(float(tail_risk), 3),
@@ -243,7 +243,7 @@ class JevSignalVetter:
         with self._lock:
             self.stats["last_provider"] = verdict["provider"]
             self.stats["last_model"] = verdict["model"]
-            self.stats["last_is_jev_native"] = verdict["is_jev_native"]
+            self.stats["last_is_ai_native"] = verdict["is_ai_native"]
             if decision == "REJECT":
                 self.stats["rejected"] += 1
             elif decision == "TIGHTEN_TP":

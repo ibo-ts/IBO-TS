@@ -3590,8 +3590,8 @@ print("Latest Alert:", latest_resp.json())</pre>
 
                         const gs = data.gate_stats || {};
                         const btcT = (gs.btc_macro && gs.btc_macro.trend) ? gs.btc_macro.trend : "NEUTRAL";
-                        const jevR = (gs.ai && gs.ai.rejected != null) ? gs.ai.rejected : ((gs.counters && gs.counters.jev_veto) || 0);
-                        threadEl.innerText = `${data.active_threads} Threads Active | BTC: ${btcT} | AI Veto: ${jevR}`;
+                        const aiR = (gs.ai && gs.ai.rejected != null) ? gs.ai.rejected : ((gs.counters && gs.counters.ai_veto) || 0);
+                        threadEl.innerText = `${data.active_threads} Threads Active | BTC: ${btcT} | AI Veto: ${aiR}`;
 
                     }
 

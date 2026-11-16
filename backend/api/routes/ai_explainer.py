@@ -65,7 +65,7 @@ class RiskDashboardResponse(BaseModel):
     safe_leverage_hint: int = 10
 
 
-class JevAuditRequest(BaseModel):
+class AiAuditRequest(BaseModel):
     symbol: str = Field(..., min_length=2, max_length=24, description="Trading symbol (e.g., BTCUSDT)")
     direction: str = Field(default="BUY", description="BUY or SELL")
     entry_price: float = Field(default=0.0, ge=0.0)
@@ -76,7 +76,7 @@ class JevAuditRequest(BaseModel):
     market_context: Optional[str] = Field(default=None)
 
 
-class JevAuditResponse(BaseModel):
+class AiAuditResponse(BaseModel):
     symbol: str
     direction: str
     verdict: str
@@ -92,7 +92,7 @@ class JevAuditResponse(BaseModel):
     generated_at: datetime
 
 
-_JEV_AUDIT_QUESTIONS = {
+_AI_AUDIT_QUESTIONS = {
     "regime_fit": {
         "type": "choice",
         "criteria": {
@@ -342,7 +342,7 @@ async def get_ai_engine_health():
         return {
             "status": "ok",
             "active_engine": engine,
-            "is_jev_configured": int(or_info.get("total", 0)) > 0,
+            "is_ai_configured": int(or_info.get("total", 0)) > 0,
             "providers": {
                 "openrouter": {
                     "active_or_ready": int(or_info.get("active", 0)) + int(or_info.get("untested", 0)),
@@ -355,12 +355,12 @@ async def get_ai_engine_health():
             },
         }
     except Exception as exc:
-        return {"status": "degraded", "is_jev_configured": False, "error": type(exc).__name__}
+        return {"status": "degraded", "is_ai_configured": False, "error": type(exc).__name__}
 
 
-@router.post("/ai-audit", response_model=JevAuditResponse)
-async def run_jev_pretrade_audit(
-    request: JevAuditRequest,
+@router.post("/ai-audit", response_model=AiAuditResponse)
+async def run_ai_pretrade_audit(
+    request: AiAuditRequest,
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
@@ -396,9 +396,9 @@ async def run_jev_pretrade_audit(
                 "safe_max_leverage": safe_lev,
                 "market_context": request.market_context or "web_pretrade_audit",
             }
-            res = await auto_switcher.execute_jev_decision(
+            res = await auto_switcher.execute_ai_decision(
                 state=state,
-                questions=_JEV_AUDIT_QUESTIONS,
+                questions=_AI_AUDIT_QUESTIONS,
                 timeout=8.0,
                 allow_free_llm_fallback=True,
             )
@@ -406,7 +406,7 @@ async def run_jev_pretrade_audit(
                 ans = res["answers"]
                 is_live_ai = True
                 model_used = str(res.get("model") or "typesafe/ai-1.14")
-                data_source = "jev_live" if res.get("is_jev_native") else "free_llm_fallback"
+                data_source = "ai_live" if res.get("is_ai_native") else "free_llm_fallback"
                 verdict = str((ans.get("vet_action") or {}).get("choice") or verdict).upper()
                 regime_fit = str((ans.get("regime_fit") or {}).get("choice") or regime_fit)
                 try:
@@ -426,7 +426,7 @@ async def run_jev_pretrade_audit(
         f"ریسک دم: {round(tail_risk * 100, 1)}% | EV ریاضی: {ev_pct:+.2f}% | سقف اهرم ایمن: {safe_lev}x"
     )
 
-    return JevAuditResponse(
+    return AiAuditResponse(
         symbol=symbol,
         direction=direction,
         verdict=verdict,
@@ -534,7 +534,7 @@ async def get_risk_dashboard(
     if not os.getenv("PYTEST_CURRENT_TEST") and risk_score >= 30.0:
         try:
             from core.ai_switcher import auto_switcher
-            jev_risk = await auto_switcher.execute_jev_decision(
+            ai_risk = await auto_switcher.execute_ai_decision(
                 state={
                     "positions_count": len(positions),
                     "equity_usdt": round(equity, 2),
@@ -545,17 +545,17 @@ async def get_risk_dashboard(
                     "risk_score": round(risk_score, 1),
                 },
                 questions={
-                    "vet_action": _JEV_AUDIT_QUESTIONS["vet_action"],
-                    "tail_risk_prob": _JEV_AUDIT_QUESTIONS["tail_risk_prob"],
+                    "vet_action": _AI_AUDIT_QUESTIONS["vet_action"],
+                    "tail_risk_prob": _AI_AUDIT_QUESTIONS["tail_risk_prob"],
                 },
                 timeout=6.0,
                 allow_free_llm_fallback=True,
             )
-            if jev_risk.get("ok") and jev_risk.get("is_live_ai"):
-                ans = jev_risk.get("answers") or {}
+            if ai_risk.get("ok") and ai_risk.get("is_live_ai"):
+                ans = ai_risk.get("answers") or {}
                 t_prob = float((ans.get("tail_risk_prob") or {}).get("noul", 0.3))
                 recommendations.append(
-                    f"پایش AI ({jev_risk.get('model')}): احتمال ریسک دم پرتفوی {round(t_prob * 100, 1)}% — اهرم پیشنهادی حداکثر {safe_lev_hint}x"
+                    f"پایش AI ({ai_risk.get('model')}): احتمال ریسک دم پرتفوی {round(t_prob * 100, 1)}% — اهرم پیشنهادی حداکثر {safe_lev_hint}x"
                 )
         except Exception:
             pass

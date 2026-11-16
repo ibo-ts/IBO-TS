@@ -11,7 +11,7 @@ const STATIC_ASSETS = [
   '/404.html',
   '/500.html',
   '/static/css/fonts.css',
-  '/static/js/jev_copilot.js?v=20261110_jev1',
+  
   '/static/vendor/chart.umd.min.js',
   '/static/vendor/bootstrap-icons/bootstrap-icons.min.css',
   '/static/vendor/bootstrap-icons/fonts/bootstrap-icons.woff2',

@@ -22,7 +22,7 @@ from datetime import datetime, timezone
 
 from .model_registry import (
     get_ranked_free_models,
-    get_jev_decision_models,
+    get_ai_decision_models,
     refresh_live_catalog,
 )
 from .key_vault import key_vault
@@ -114,7 +114,7 @@ class AIAutoSwitcher:
         self.vault = key_vault
         self.active_provider: str = "gemini"
         self.active_model: str = "gemini-3.5-flash-lite"
-        self.active_jev_model: str = "typesafe/ai-1.14"
+        self.active_ai_model: str = "typesafe/ai-1.14"
         self._catalog_refresh_attempted: bool = False
         # Deep-thinking / speed mode selection.  `mode` is one of:
         #   "speed"       — fastest free tier (gemini-flash-lite-latest, nemotron-lightning:free)
@@ -136,7 +136,7 @@ class AIAutoSwitcher:
         return {
             "provider": self.active_provider,
             "model": self.active_model,
-            "jev_model": self.active_jev_model,
+            "ai_model": self.active_ai_model,
             "mode": self.active_mode,
             "status": "ONLINE",
         }
@@ -170,7 +170,7 @@ class AIAutoSwitcher:
                 "version": "3.0",
                 "active_provider": self.active_provider,
                 "active_model": self.active_model,
-                "active_jev_model": self.active_jev_model,
+                "active_ai_model": self.active_ai_model,
                 "active_mode": self.active_mode,
                 "auto_switch_enabled": True,
                 "free_tier_priority": True,
@@ -191,7 +191,7 @@ class AIAutoSwitcher:
         except Exception as exc:
             logger.debug(f"Live model discovery skipped: {exc}")
 
-    async def execute_jev_decision(
+    async def execute_ai_decision(
         self,
         state: Dict[str, Any],
         questions: Dict[str, Any],
@@ -201,16 +201,16 @@ class AIAutoSwitcher:
     ) -> Dict[str, Any]:
         """Run TypeSafe AI System-1 decision query, rotating keys & falling back cleanly."""
         start_time = time.time()
-        jev_candidates = (
+        ai_candidates = (
             [{"id": model_id, "provider": "openrouter"}]
             if model_id
-            else get_jev_decision_models()
+            else get_ai_decision_models()
         )
         errors: List[str] = []
 
         # 1. Native AI System-1 Endpoint (/api/alpha/decisions) across rotating OpenRouter keys
         async with httpx.AsyncClient(timeout=timeout, verify=_get_ssl_context()) as client:
-            for cand in jev_candidates:
+            for cand in ai_candidates:
                 m_id = cand["id"]
                 tried_keys: Set[str] = set()
                 max_keys = max(1, len(self.vault.get_all_keys_by_provider("openrouter")))
@@ -237,14 +237,14 @@ class AIAutoSwitcher:
                             answers = payload.get("answers")
                             if isinstance(answers, dict) and answers:
                                 self.vault.mark_healthy("openrouter", key)
-                                self.active_jev_model = str(payload.get("model") or m_id)
+                                self.active_ai_model = str(payload.get("model") or m_id)
                                 self._sync_kilo_config()
                                 return {
                                     "ok": True,
                                     "is_live_ai": True,
-                                    "is_jev_native": True,
-                                    "provider": "openrouter_jev",
-                                    "model": self.active_jev_model,
+                                    "is_ai_native": True,
+                                    "provider": "openrouter_ai",
+                                    "model": self.active_ai_model,
                                     "answers": answers,
                                     "usage": payload.get("usage", {}),
                                     "latency_ms": int((time.time() - start_time) * 1000),
@@ -294,7 +294,7 @@ class AIAutoSwitcher:
                     return {
                         "ok": True,
                         "is_live_ai": True,
-                        "is_jev_native": False,
+                        "is_ai_native": False,
                         "provider": fb["provider"],
                         "model": fb["model"],
                         "answers": answers,
@@ -305,7 +305,7 @@ class AIAutoSwitcher:
         return {
             "ok": False,
             "is_live_ai": False,
-            "is_jev_native": False,
+            "is_ai_native": False,
             "provider": "none",
             "model": "none",
             "answers": {},
@@ -313,7 +313,7 @@ class AIAutoSwitcher:
             "latency_ms": int((time.time() - start_time) * 1000),
         }
 
-    def execute_jev_decision_sync(
+    def execute_ai_decision_sync(
         self,
         state: Dict[str, Any],
         questions: Dict[str, Any],
@@ -327,7 +327,7 @@ class AIAutoSwitcher:
 
             def _runner():
                 box["res"] = asyncio.run(
-                    self.execute_jev_decision(
+                    self.execute_ai_decision(
                         state=state,
                         questions=questions,
                         timeout=timeout,
@@ -341,7 +341,7 @@ class AIAutoSwitcher:
             return box.get("res") or {"ok": False, "is_live_ai": False, "answers": {}, "errors": ["sync timeout"]}
         except RuntimeError:
             return asyncio.run(
-                self.execute_jev_decision(
+                self.execute_ai_decision(
                     state=state,
                     questions=questions,
                     timeout=timeout,

@@ -15,7 +15,7 @@ import pytest
 
 from engine.continuous_scanner import ContinuousScannerWheel
 from engine.smart_analyzer import Candle, SmartAnalyzerEngine, SmartSignalAlert
-from engine.ai_vetter import JevSignalVetter
+from engine.ai_vetter import AiSignalVetter
 
 
 def _make_dummy_candles(base_price: float = 100.0, count: int = 30) -> List[Candle]:
@@ -86,7 +86,7 @@ def test_continuous_scanner_wheel_swarm_initialization():
 def test_continuous_scanner_swarm_execution_cycle():
     """Verify swarm workers evaluate discovered symbols concurrently in a cycle."""
     engine = SmartAnalyzerEngine()
-    vetter = JevSignalVetter(fail_open=True)
+    vetter = AiSignalVetter(fail_open=True)
     wheel = ContinuousScannerWheel(
         analyzer=engine,
         ai=vetter,
@@ -111,7 +111,7 @@ def test_continuous_scanner_swarm_execution_cycle():
 def test_continuous_scanner_wheel_high_frequency_burst_stress():
     """Stress test with 16 concurrent workers to ensure no dictionary race conditions."""
     engine = SmartAnalyzerEngine()
-    vetter = JevSignalVetter(fail_open=True)
+    vetter = AiSignalVetter(fail_open=True)
     wheel = ContinuousScannerWheel(
         analyzer=engine,
         ai=vetter,

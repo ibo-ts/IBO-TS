@@ -37,7 +37,7 @@ logger = logging.getLogger(__name__)
 from models import Candle, Ticker, Signal, SignalDirection
 from strategies.bollinger_tip_strategy import BollingerTipStrategy
 from .indicators import calculate_atr
-from .ai_vetter import JevSignalVetter
+from .ai_vetter import AiSignalVetter
 
 SMART_CONFIG_FILE = "smart_analyzer_config.json"
 
@@ -174,10 +174,10 @@ DEFAULT_SMART_CONFIG = {
     "max_24h_drawdown_pct": -15.0,
     "max_consecutive_sl": 6,
     "circuit_breaker_cooldown_seconds": 1800.0,
-    "enable_jev_vetting": False,
-    "jev_fail_open": True,                    # Deterministic gates stay active if AI/cloud is unreachable
-    "jev_tail_risk_max": 0.72,
-    "jev_min_feasibility": 0.42,
+    "enable_ai_vetting": False,
+    "ai_fail_open": True,                    # Deterministic gates stay active if AI/cloud is unreachable
+    "ai_tail_risk_max": 0.72,
+    "ai_min_feasibility": 0.42,
 
     "sound_enabled": True,
     "popup_duration_sec": 30
@@ -240,7 +240,7 @@ class SmartAnalyzerEngine:
                 or _data_dir
             )
         self.strategy = BollingerTipStrategy()
-        self.ai_vetter = JevSignalVetter()
+        self.ai_vetter = AiSignalVetter()
         self.alert_counter = 0
 
         # Macro & circuit-breaker runtime state
@@ -303,7 +303,7 @@ class SmartAnalyzerEngine:
             "ev_gate": 0,
             "portfolio_risk": 0,
             "circuit_breaker": 0,
-            "jev_veto": 0,
+            "ai_veto": 0,
             "anti_stacking": 0,
             "post_close_cooldown": 0,
             "emitted": 0,
@@ -1625,11 +1625,11 @@ class SmartAnalyzerEngine:
             self.gate_stats["ev_gate"] += 1
             return None
 
-        jev_note = ""
-        if bool(self.config.get("enable_jev_vetting", False)):
+        ai_note = ""
+        if bool(self.config.get("enable_ai_vetting", False)):
             open_buy = sum(1 for k in self._open_trade_keys if isinstance(k, tuple) and len(k) >= 2 and k[1] == "BUY")
             open_sell = sum(1 for k in self._open_trade_keys if isinstance(k, tuple) and len(k) >= 2 and k[1] == "SELL")
-            jev_state = {
+            ai_state = {
                 "symbol": symbol,
                 "direction": dominant_dir,
                 "primary_tf": primary_tf,
@@ -1650,15 +1650,15 @@ class SmartAnalyzerEngine:
                 "open_buy_count": open_buy,
                 "open_sell_count": open_sell,
             }
-            jev_verdict = self.ai_vetter.vet_signal(jev_state, self.config)
-            if not jev_verdict.get("approve", True):
-                self.gate_stats["jev_veto"] += 1
+            ai_verdict = self.ai_vetter.vet_signal(ai_state, self.config)
+            if not ai_verdict.get("approve", True):
+                self.gate_stats["ai_veto"] += 1
                 return None
-            tp_scale = float(jev_verdict.get("tp_scale", 1.0) or 1.0)
+            tp_scale = float(ai_verdict.get("tp_scale", 1.0) or 1.0)
             if tp_scale != 1.0:
                 tp_pct = round(max(0.4, min(10.0, tp_pct * tp_scale)), 2)
-            if jev_verdict.get("is_live_ai"):
-                jev_note = f" | AI={jev_verdict.get('model')} ({jev_verdict.get('decision')})"
+            if ai_verdict.get("is_live_ai"):
+                ai_note = f" | AI={ai_verdict.get('model')} ({ai_verdict.get('decision')})"
 
         def _px(x: float) -> float:
             a = abs(x)
@@ -1677,7 +1677,7 @@ class SmartAnalyzerEngine:
         micro_tag = "1m/3m Safe & Aligned" if not micro_counter_trap else "Micro Neutral"
         bg_summary = (
             f"Full Spectrum Vetted: {micro_tag} | Purity: {purity_index}% | "
-            f"EV: {ev_pct:+.2f}% | ATR: {micro['atr_pct']:.2f}%{jev_note}"
+            f"EV: {ev_pct:+.2f}% | ATR: {micro['atr_pct']:.2f}%{ai_note}"
         )
 
         reason_str = (

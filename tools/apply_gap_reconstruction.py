@@ -10,7 +10,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if ROOT not in sys.path:
     sys.path.insert(0, ROOT)
 sys.path.insert(0, os.path.join(ROOT, 'scanner'))
-from tools.calculate_jev_gap_backtest import run_gap_simulation
+# gap backtest simulation removed
 
 SCANNER_DATA_DIR = os.path.abspath("scanner_data")
 JSON_PATH = os.path.join(SCANNER_DATA_DIR, "live_trades.json")

@@ -20,7 +20,7 @@ from typing import Any, Callable, Dict, List, Optional
 
 from .rate_limiter import MultiExchangeRateLimiter
 from .smart_analyzer import ALL_AVAILABLE_TIMEFRAMES, SmartAnalyzerEngine
-from .ai_vetter import JevSignalVetter
+from .ai_vetter import AiSignalVetter
 
 # Ensure backend package is importable when scanner runs standalone
 _BACKEND_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "backend"))
@@ -37,7 +37,7 @@ class ContinuousScannerWheel:
     def __init__(
         self,
         analyzer: Optional[SmartAnalyzerEngine] = None,
-        ai: Optional[JevSignalVetter] = None,
+        ai: Optional[AiSignalVetter] = None,
         cycle_interval_seconds: float = 1.0,
         strictness_percent: int = 1,
         emit_all_grades: bool = True,
@@ -45,7 +45,7 @@ class ContinuousScannerWheel:
         swarm_workers: int = 4,
     ):
         self.analyzer = analyzer or SmartAnalyzerEngine()
-        self.ai = ai or JevSignalVetter(fail_open=fail_open)
+        self.ai = ai or AiSignalVetter(fail_open=fail_open)
         self.swarm_workers = max(1, min(16, int(swarm_workers)))
 
         cfg = self.analyzer.config
@@ -56,8 +56,8 @@ class ContinuousScannerWheel:
             "grade_balanced": True,
             "grade_suspicious": True,
             "required_grade_contains": "",
-            "enable_jev_vetting": False,
-            "jev_fail_open": fail_open,
+            "enable_ai_vetting": False,
+            "ai_fail_open": fail_open,
             "post_close_cooldown_seconds": 0.0,
             "max_open_trades_per_symbol": 0,
         })
@@ -70,8 +70,8 @@ class ContinuousScannerWheel:
             "cycles": 0,
             "symbols_scanned": 0,
             "signals_emitted": 0,
-            "jev_approved": 0,
-            "jev_rejected": 0,
+            "ai_approved": 0,
+            "ai_rejected": 0,
             "last_cycle_ts": 0.0,
             "started_at": time.time(),
         }
@@ -212,39 +212,39 @@ class ContinuousScannerWheel:
         if alert is None:
             return
 
-        if bool(self.analyzer.config.get("enable_jev_vetting", False)):
-            jev_state = self._extract_jev_state(alert, data)
-            jev_verdict = self.ai.vet(jev_state)
+        if bool(self.analyzer.config.get("enable_ai_vetting", False)):
+            ai_state = self._extract_ai_state(alert, data)
+            ai_verdict = self.ai.vet(ai_state)
 
-            if not jev_verdict.get("approve", False):
+            if not ai_verdict.get("approve", False):
                 with self._lock:
-                    self.stats["jev_rejected"] += 1
+                    self.stats["ai_rejected"] += 1
                 logger.info(
                     f"AI REJECT {symbol} {alert.direction} "
-                    f"reason={jev_verdict.get('reason')} tail={jev_verdict.get('tail_risk_prob')} "
-                    f"feas={jev_verdict.get('tp_sl_feasibility')}"
+                    f"reason={ai_verdict.get('reason')} tail={ai_verdict.get('tail_risk_prob')} "
+                    f"feas={ai_verdict.get('tp_sl_feasibility')}"
                 )
                 return
 
-            if jev_verdict.get("suggested_tp_pct"):
+            if ai_verdict.get("suggested_tp_pct"):
                 try:
-                    alert.tp_pct = float(jev_verdict["suggested_tp_pct"])
+                    alert.tp_pct = float(ai_verdict["suggested_tp_pct"])
                 except Exception:
                     pass
-            if jev_verdict.get("suggested_sl_pct"):
+            if ai_verdict.get("suggested_sl_pct"):
                 try:
-                    alert.sl_pct = float(jev_verdict["suggested_sl_pct"])
+                    alert.sl_pct = float(ai_verdict["suggested_sl_pct"])
                 except Exception:
                     pass
 
             alert.background_summary = (
-                f"{alert.background_summary} | AI={jev_verdict.get('decision')} "
-                f"conf={jev_verdict.get('confidence')} TP={jev_verdict.get('suggested_tp_pct')} "
-                f"SL={jev_verdict.get('suggested_sl_pct')}"
+                f"{alert.background_summary} | AI={ai_verdict.get('decision')} "
+                f"conf={ai_verdict.get('confidence')} TP={ai_verdict.get('suggested_tp_pct')} "
+                f"SL={ai_verdict.get('suggested_sl_pct')}"
             )
         else:
             with self._lock:
-                self.stats["jev_approved"] += 1
+                self.stats["ai_approved"] += 1
 
         alert_dict = {
             "id": alert.id,
@@ -259,10 +259,10 @@ class ContinuousScannerWheel:
             "matched_grades": alert.matched_grades,
             "matched_timeframes": alert.matched_timeframes,
             "confidence_score": alert.confidence_score,
-            "jeV_decision": jev_verdict.get("decision"),
-            "jeV_confidence": jev_verdict.get("confidence"),
-            "jeV_tp": jev_verdict.get("suggested_tp_pct"),
-            "jeV_sl": jev_verdict.get("suggested_sl_pct"),
+            "ai_decision": ai_verdict.get("decision"),
+            "ai_confidence": ai_verdict.get("confidence"),
+            "ai_tp": ai_verdict.get("suggested_tp_pct"),
+            "ai_sl": ai_verdict.get("suggested_sl_pct"),
             "cycle": alert.cycle,
             "timestamp": alert.timestamp,
             "reason": alert.reason,
@@ -275,11 +275,11 @@ class ContinuousScannerWheel:
 
         with self._lock:
             self.stats["signals_emitted"] += 1
-            self.stats["jev_approved"] += 1
+            self.stats["ai_approved"] += 1
 
         logger.info(
             f"SIGNAL {symbol} {alert.direction} grade={alert.grade} "
-            f"TP={alert.tp_pct}% SL={alert.sl_pct}% AI={jev_verdict.get('decision')}"
+            f"TP={alert.tp_pct}% SL={alert.sl_pct}% AI={ai_verdict.get('decision')}"
         )
 
     def _refresh_discovered_symbols(self) -> None:
@@ -334,7 +334,7 @@ class ContinuousScannerWheel:
             pass
 
     @staticmethod
-    def _extract_jev_state(alert: SmartSignalAlert, data: Dict[str, Any]) -> Dict[str, Any]:
+    def _extract_ai_state(alert: SmartSignalAlert, data: Dict[str, Any]) -> Dict[str, Any]:
         micro = data.get("micro") or {}
         return {
             "regime_fit": data.get("regime_fit", "mean_reversion_ok"),

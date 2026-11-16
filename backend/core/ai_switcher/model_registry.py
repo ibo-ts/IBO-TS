@@ -26,7 +26,7 @@ FREE_MODELS_CATALOG: List[Dict[str, Any]] = [
     {
         "id": "typesafe/ai-1.14",
         "provider": "openrouter",
-        "endpoint_type": "jev_decisions",
+        "endpoint_type": "ai_decisions",
         "tier": "AI-System1",
         "category": "System-1 Semantic Decision & Tail-Risk Engine",
         "description": "TypeSafe AI 1.14 on OpenRouter /api/alpha/decisions",
@@ -301,7 +301,7 @@ async def refresh_live_catalog(gemini_key: Optional[str] = None, force: bool = F
                         discovered.append({
                             "id": mid,
                             "provider": "openrouter",
-                            "endpoint_type": "jev_decisions",
+                            "endpoint_type": "ai_decisions",
                             "tier": "AI-System1",
                             "category": "Live Discovered AI",
                             "description": item.get("name", mid),
@@ -354,14 +354,14 @@ async def refresh_live_catalog(gemini_key: Optional[str] = None, force: bool = F
 
 def get_ranked_free_models(
     preferred_provider: Optional[str] = None,
-    include_jev_alpha: bool = False,
+    include_ai_alpha: bool = False,
 ) -> List[Dict[str, Any]]:
     """Return ranked free models (optionally including AI decision endpoints first)."""
     combined = _merge_models(FREE_MODELS_CATALOG, _load_cached_discovery())
     models = [
         m for m in combined
         if m.get("is_free", True)
-        and (include_jev_alpha or m.get("endpoint_type") != "jev_decisions")
+        and (include_ai_alpha or m.get("endpoint_type") != "ai_decisions")
     ]
     if preferred_provider:
         models.sort(
@@ -373,16 +373,16 @@ def get_ranked_free_models(
     return models
 
 
-def get_jev_decision_models() -> List[Dict[str, Any]]:
+def get_ai_decision_models() -> List[Dict[str, Any]]:
     """Return all registered/discovered AI /api/alpha/decisions models ranked newest first."""
     combined = _merge_models(FREE_MODELS_CATALOG, _load_cached_discovery())
-    jevs = [m for m in combined if m.get("endpoint_type") == "jev_decisions"]
+    ais = [m for m in combined if m.get("endpoint_type") == "ai_decisions"]
 
     def _ver_key(item: Dict[str, Any]) -> tuple:
         m = re.search(r"(\d+)\.(\d+)", item["id"])
         ver = (int(m.group(1)), int(m.group(2))) if m else (0, 0)
         return (int(item.get("quality_score", 0)), ver)
 
-    jevs.sort(key=_ver_key, reverse=True)
-    return jevs
+    ais.sort(key=_ver_key, reverse=True)
+    return ais
 
