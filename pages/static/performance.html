@@ -852,6 +852,19 @@ function changeDailyPage(dir) {
   renderDailyTable();
 }
 
+
+function symLogo(symbol) {
+  if (!symbol) return '';
+  const cleanSym = String(symbol).replace(/USDT$/i, '').toLowerCase();
+  const initials = cleanSym.substring(0, 3).toUpperCase();
+  return `
+    <span class="symbol-avatar-wrapper" style="display:inline-flex; align-items:center; justify-content:center; width:34px; height:34px; border-radius:50%; background:rgba(99,102,241,0.12); border:1.5px solid var(--border-light, rgba(255,255,255,0.1)); overflow:hidden; flex-shrink:0; vertical-align:middle; margin-inline-end:0.65rem;">
+      <img src="/static/assets/symbols/${cleanSym}.png" alt="${symbol}" style="width:100%; height:100%; object-fit:cover; border-radius:50%;" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-flex';">
+      <span style="display:none; align-items:center; justify-content:center; width:100%; height:100%; font-size:0.75rem; font-weight:900; color:var(--brand-indigo);">${initials}</span>
+    </span>
+  `;
+}
+
 function renderClosedTradesTable(historyRows) {
   const tbody = document.querySelector('#tradesTable tbody');
   const emptyBox = document.getElementById('pnlEmpty');
@@ -870,27 +883,38 @@ function renderClosedTradesTable(historyRows) {
     const pnl = Number(r.pnl_pct || 0);
     const isPos = pnl >= 0;
     const pnlColor = isPos ? 'var(--profit-emerald)' : 'var(--risk-red, #EF4444)';
-    const dirTag = (String(r.direction || '').toUpperCase() === 'SELL') ? 'SELL' : 'BUY';
+    const isSell = (String(r.direction || '').toUpperCase() === 'SELL');
+    const dirTag = isSell ? 'فروش' : 'خرید';
+    const badgeBg = isSell ? 'rgba(239, 68, 68, 0.12)' : 'rgba(16, 185, 129, 0.12)';
+    const badgeColor = isSell ? '#EF4444' : '#10B981';
     r.timeframe = escapeHtml(r.timeframe || '');
     const tfTag = r.timeframe ? ` · ${r.timeframe}` : '';
     const timeStr = (r.exit_time || r.entry_time || r.time || '').slice(0, 16).replace('T', ' ');
+    const symbolStr = escapeHtml(r.symbol || '--');
     return `
-      <tr>
-        <td style="padding:.6rem .75rem; border-bottom:1px solid var(--border-light); font-weight:800;">
-          <span class="mono">${escapeHtml(r.symbol || '--')}</span>
-          <span class="mono" style="font-size:.72rem; color:var(--text-muted); margin-right:.35rem;">${dirTag}${tfTag}</span>
+      <tr style="transition:background 0.2s ease;">
+        <td style="padding:0.75rem 0.85rem; border-bottom:1px solid var(--border-light); font-weight:800; white-space:nowrap;">
+          <div style="display:inline-flex; align-items:center;">
+            ${symLogo(r.symbol)}
+            <div>
+              <span class="mono" style="font-size:0.95rem; font-weight:900; color:var(--text-heading); display:block;">${symbolStr}</span>
+              <span class="mono" style="font-size:0.75rem; color:var(--text-muted); font-weight:600;">${tfTag}</span>
+            </div>
+          </div>
         </td>
-        <td style="padding:.6rem .75rem; border-bottom:1px solid var(--border-light);">
-          <span style="font-weight:700; color:${pnlColor};">${escapeHtml(r.outcome || r.status || '--')}</span>
-          <span class="mono" style="display:block; font-size:.72rem; color:var(--text-muted);">${escapeHtml(timeStr)}</span>
+        <td style="padding:0.75rem 0.85rem; border-bottom:1px solid var(--border-light); vertical-align:middle;">
+          <span style="display:inline-block; padding:0.25rem 0.65rem; border-radius:8px; font-size:0.78rem; font-weight:800; background:${badgeBg}; color:${badgeColor}; margin-bottom:0.25rem;">${dirTag}</span>
+          <span style="display:block; font-weight:700; color:${pnlColor}; font-size:0.85rem;">${escapeHtml(r.outcome || r.status || '--')}</span>
+          <span class="mono" style="display:block; font-size:0.72rem; color:var(--text-muted); margin-top:2px;">${escapeHtml(timeStr)}</span>
         </td>
-        <td style="text-align:left; padding:.6rem .75rem; border-bottom:1px solid var(--border-light);">
-          <span class="mono" style="font-weight:900; color:${pnlColor};">${isPos ? '+' : ''}${pnl.toFixed(2)}%</span>
+        <td style="text-align:left; padding:0.75rem 0.85rem; border-bottom:1px solid var(--border-light); vertical-align:middle;">
+          <span class="mono" style="font-weight:900; font-size:1.05rem; color:${pnlColor}; display:inline-block; direction:ltr;">${isPos ? '+' : ''}${pnl.toFixed(2)}%</span>
         </td>
       </tr>
     `;
   }).join('');
 }
+
 
 // ==================== 24-HOUR REPORT MODAL LOGIC ====================
 async function openDailyReportModal(dateStr, dayTitle, pnlPct, pnlUsdt, tradesCount, posCount, negCount, posPnl, negPnl, maxDD) {

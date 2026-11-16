@@ -387,8 +387,12 @@
 
   function symLogo(symbol) {
     if (!symbol) return '';
-    const base = String(symbol).replace(/USDT$/i, '').toUpperCase();
-    return '<span style="display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;background:rgba(79,70,229,0.1);color:var(--brand-indigo);font-weight:900;font-size:0.75rem;margin-inline-end:0.5rem;">' + escapeHtml(base.substring(0, 3)) + '</span>';
+    const cleanSym = String(symbol).replace(/USDT$/i, '').toLowerCase();
+    const initials = cleanSym.substring(0, 3).toUpperCase();
+    return '<span class="symbol-avatar-wrapper" style="display:inline-flex; align-items:center; justify-content:center; width:34px; height:34px; border-radius:50%; background:rgba(99,102,241,0.12); border:1.5px solid var(--border-light, rgba(255,255,255,0.1)); overflow:hidden; flex-shrink:0; vertical-align:middle; margin-inline-end:0.65rem;">' +
+      '<img src="/static/assets/symbols/' + cleanSym + '.png" alt="' + symbol + '" style="width:100%; height:100%; object-fit:cover; border-radius:50%;" onerror="this.style.display=\'none\'; this.nextElementSibling.style.display=\'inline-flex\';">' +
+      '<span style="display:none; align-items:center; justify-content:center; width:100%; height:100%; font-size:0.75rem; font-weight:900; color:var(--brand-indigo);">' + initials + '</span>' +
+    '</span>';
   }
   function renderTable(signals) {
     const tbody = document.getElementById('liveSignalsTbody');
