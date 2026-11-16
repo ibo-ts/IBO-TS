@@ -20,7 +20,7 @@ from typing import Any, Callable, Dict, List, Optional
 
 from .rate_limiter import MultiExchangeRateLimiter
 from .smart_analyzer import ALL_AVAILABLE_TIMEFRAMES, SmartAnalyzerEngine
-from .jev_vetter import JevSignalVetter
+from .ai_vetter import JevSignalVetter
 
 # Ensure backend package is importable when scanner runs standalone
 _BACKEND_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "backend"))

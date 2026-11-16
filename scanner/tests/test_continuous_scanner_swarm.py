@@ -15,7 +15,7 @@ import pytest
 
 from engine.continuous_scanner import ContinuousScannerWheel
 from engine.smart_analyzer import Candle, SmartAnalyzerEngine, SmartSignalAlert
-from engine.jev_vetter import JevSignalVetter
+from engine.ai_vetter import JevSignalVetter
 
 
 def _make_dummy_candles(base_price: float = 100.0, count: int = 30) -> List[Candle]:

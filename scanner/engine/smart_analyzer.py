@@ -37,7 +37,7 @@ logger = logging.getLogger(__name__)
 from models import Candle, Ticker, Signal, SignalDirection
 from strategies.bollinger_tip_strategy import BollingerTipStrategy
 from .indicators import calculate_atr
-from .jev_vetter import JevSignalVetter
+from .ai_vetter import JevSignalVetter
 
 SMART_CONFIG_FILE = "smart_analyzer_config.json"
 
@@ -240,7 +240,7 @@ class SmartAnalyzerEngine:
                 or _data_dir
             )
         self.strategy = BollingerTipStrategy()
-        self.jev_vetter = JevSignalVetter()
+        self.ai_vetter = JevSignalVetter()
         self.alert_counter = 0
 
         # Macro & circuit-breaker runtime state
@@ -1104,7 +1104,7 @@ class SmartAnalyzerEngine:
             "counters": dict(self.gate_stats),
             "closest": dict(self.gate_closest),
             "btc_macro": dict(self._btc_macro_state),
-            "ai": dict(self.jev_vetter.stats),
+            "ai": dict(self.ai_vetter.stats),
         }
 
     def update_market_regime(
@@ -1650,7 +1650,7 @@ class SmartAnalyzerEngine:
                 "open_buy_count": open_buy,
                 "open_sell_count": open_sell,
             }
-            jev_verdict = self.jev_vetter.vet_signal(jev_state, self.config)
+            jev_verdict = self.ai_vetter.vet_signal(jev_state, self.config)
             if not jev_verdict.get("approve", True):
                 self.gate_stats["jev_veto"] += 1
                 return None
