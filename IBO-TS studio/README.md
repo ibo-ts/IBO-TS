@@ -40,3 +40,8 @@ Do not assume Figma is required. The core studio should work without a Figma acc
 ## Status
 
 Specification only. No executable, app code, production changes, or external integrations are created by these documents.
+## Local-only preview and process lifecycle
+
+The Studio must run its UI and all temporary previews on the owner's Windows computer only. Any local HTTP service must bind to loopback (127.0.0.1), use a dynamically selected free port, and never listen on the LAN or public internet. The desktop host owns the child process and must stop it on Finish, normal close, or controlled shutdown; release the port and close preview/browser sessions. Do not leave a background server running. Save draft choices locally before shutdown so the owner can resume later.
+
+The owner must be able to watch live, interactive previews inside the Studio WebView, including motion and transitions. Provide an embedded preview/recording flow (for example, controlled browser automation and video capture after verifying the suitable maintained tools). It must show the actual generated page running in an isolated preview, not just a static mockup. Preview sessions must be temporary and isolated from the IBO-TS production app.
