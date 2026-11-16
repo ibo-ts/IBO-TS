@@ -1,3 +1,11 @@
+// Multi-Domain Language & UI Locale Detection
+(function(){
+  const isEn = (document.documentElement.lang || '').toLowerCase().startsWith('en') ||
+               /ibo-ts\.com/i.test(window.location.hostname || '') ||
+               window.location.pathname.startsWith('/en');
+  function t(fa, en) { return isEn ? en : fa; }
+  window.__t_purchase = t;
+})();
 /* IBO-TS premium purchase popup (shared: index + /pricing).
    Flow: 1) method tiles (کافه‌بازار / مایکت / ارز دیجیتال) with official logos
          2) robot autotrader included standard in all plans
@@ -33,9 +41,9 @@
   };
 
   const NETWORK_INFO = {
-    USDT_TRC20: { logo: LOGO.tron, title: 'شبکه ترون (TRC-20)', sub: 'USDT روی شبکه TRON — کمترین کارمزد' },
-    USDT_BEP20: { logo: LOGO.bnb,  title: 'شبکه BNB (BEP-20)',  sub: 'USDT روی زنجیره هوشمند BNB' },
-    USDT_TON:   { logo: LOGO.ton,  title: 'شبکه TON',           sub: 'USDT روی The Open Network' }
+    USDT_TRC20: { logo: LOGO.tron, title: window.__t_purchase('شبکه ترون (TRC-20)', 'TRON Network (TRC-20)'), sub: window.__t_purchase('USDT روی شبکه TRON — کمترین کارمزد', 'USDT on TRON Network — Lowest Fees') },
+    USDT_BEP20: { logo: LOGO.bnb,  title: window.__t_purchase('شبکه BNB (BEP-20)', 'BNB Smart Chain (BEP-20)'),  sub: window.__t_purchase('USDT روی زنجیره هوشمند BNB', 'USDT on BNB Smart Chain') },
+    USDT_TON:   { logo: LOGO.ton,  title: window.__t_purchase('شبکه TON', 'TON Network'),           sub: 'USDT روی The Open Network' }
   };
   const METHOD_INFO = {
     bazaar: { logo: LOGO.bazaar, title: 'پرداخت با درگاه کافه‌بازار', sub: 'کارت‌به‌کارت ریالی + درگاه امن بازار' },

@@ -241,8 +241,8 @@
             img.src = d.user.avatar_url;
           }
           if (ini && !d.user.avatar_url) ini.textContent = initials(name);
-          chip.title = 'پروفایل کاربری — ' + name;
-          chip.setAttribute('aria-label', 'پروفایل کاربری — ' + name);
+          chip.title = t('پروفایل کاربری — ', 'User Profile — ') + name;
+          chip.setAttribute('aria-label', t('پروفایل کاربری — ', 'User Profile — ') + name);
         });
       })
       .catch(function () {});
