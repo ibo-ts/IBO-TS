@@ -30,9 +30,9 @@
 
   <meta name="robots" content="noindex,nofollow">
 
-  <title>Settings کاربر و ربات معامله‌گر — IBO-TS</title>
+  <title>User and Trading Bot Settings — IBO-TS</title>
 
-  <meta name="description" content="صفحه اختصاصی تنظیمات کاربر IBO-TS: ثبت امن API Key و Secret Key صرافی، آزمایش اتصال، ذخیره تنظیمات، نمایش مانده USDT و شروع ربات معامله‌گر.">
+  <meta name="description" content="IBO-TS User Settings Page: Securely register the exchange's API Key and Secret Key, test the connection, save settings, view the USDT balance, and start the trading bot.">
 
   <link rel="canonical" href="https://ibo-ts.com/settings">
 
@@ -183,7 +183,7 @@
         <button type="button" class="btn btn-outline btn-sm tpl-btn-back" onclick="if(window.history.length>1){window. history. back(); }else{window. location. href='/dashboard'; }" title="Back to previous page" aria-label="Back" style="border-radius:12px; font-weight:700;"><i class="bi bi-arrow-right"></i>return</button>
       </div>
 
-      <h1><i class="bi bi-gear-fill" style="color:var(--brand-indigo)"></i>Settings کاربر و ربات معامله‌گر</h1>
+      <h1><i class="bi bi-gear-fill" style="color:var(--brand-indigo)"></i>User and trading bot settings</h1>
 
       <p>Secure exchange connection, test and store keys, view USDT balance and control bot start — all on a dedicated page.</p>
 
@@ -192,9 +192,9 @@
 
       <i class="bi bi-person-lock"></i>
 
-      <h2 style="font-weight:900;margin:.75rem 0 .5rem">برای ورود به Settings، ابتدا وارد حساب شوید</h2>
+      <h2 style="font-weight:900;margin:.75rem 0 .5rem">To access the settings, log in to your account first.</h2>
 
-      <p style="color:var(--text-muted);font-size:.9rem;line-height:1.9">این صفحه فقط برای کاربران دارای اشتراک Active باز می‌شود. پس از ورود، به‌صورت خودکار به همین صفحه بازمی‌گردید.</p>
+      <p style="color:var(--text-muted);font-size:.9rem;line-height:1.9">This page is only accessible to users with an active subscription. After logging in, you will automatically return to this page.</p>
 
       <a class="btn btn-primary" href="/?auth=login" style="padding:0.75rem 1.6rem; font-weight:800; font-size:0.95rem; display:inline-flex; align-items:center; gap:0.5rem;"><i class="bi bi-box-arrow-in-right"></i>Login to user account</a>
 
@@ -207,8 +207,8 @@
         <div id="subNoticeBanner" class="settings-addon-alert" style="display:none">
           <i id="subNoticeIcon" class="bi bi-robot" style="font-size:1.6rem;color:#F59E0B;flex-shrink:0;margin-top:2px"></i>
           <div style="flex:1">
-            <h3 id="subNoticeTitle" style="font-size:.98rem;font-weight:900;color:var(--text-heading);margin:0 0 .35rem">اشتراک سیگنال Active است — نیازمند Active‌سازی افزونه ربات</h3>
-            <p id="subNoticeDesc" style="font-size:.85rem;color:var(--text-body);margin:0 0 .75rem;line-height:1.85">You have a subscription to signals and you can receive signals from all platforms [because the subscription fee has been paid]. But in order to connect API Key and Secret Key of the exchange and execute automatic trade by the robot, you must add the robot plugin to the amount<b>15 Tether</b>Active نمایید.</p>
+            <h3 id="subNoticeTitle" style="font-size:.98rem;font-weight:900;color:var(--text-heading);margin:0 0 .35rem">Signal subscription is active — Bot plugin activation required</h3>
+            <p id="subNoticeDesc" style="font-size:.85rem;color:var(--text-body);margin:0 0 .75rem;line-height:1.85">You have a subscription to signals and you can receive signals from all platforms [because the subscription fee has been paid]. But in order to connect API Key and Secret Key of the exchange and execute automatic trade by the robot, you must add the robot plugin to the amount<b>15 Tether</b>To Activate</p>
             <a id="subNoticeBtn" href="/pricing" class="btn btn-primary btn-sm" style="display:inline-flex;align-items:center;gap:.4rem">
               <i class="bi bi-robot"></i>BUY and activation of the robot plugin [15 Tether]</a>
           </div>
@@ -229,7 +229,7 @@
 
               <select id="exchangeSelect" class="settings-select">
 
-                <optgroup label="صرافی‌های بین‌المللی — فیوچرز (Futures)">
+                <optgroup label="International Exchanges — Futures">
 
                   <option value="binance">Binance</option>
 
@@ -251,7 +251,7 @@
 
                 </optgroup>
 
-                <optgroup label="صرافی‌های ایرانی — اسپات (Spot)">
+                <optgroup label="Domestic Exchanges — Spot">
 
                   <option value="nobitex">Nobitex</option>
 
@@ -286,7 +286,7 @@
                   <option value="demo">Trial transactions (Demo / Testnet)</option>
                 </select>
                 <div id="demoWarningNotice" style="display:none; margin-top:0.5rem; padding:0.65rem 0.85rem; border-radius:10px; background:rgba(239,68,68,0.12); border:1px solid rgba(239,68,68,0.35); color:#EF4444; font-size:0.82rem; line-height:1.7;">
-                  <i class="bi bi-exclamation-triangle-fill" style="margin-left:0.35rem;"></i>متأسفانه این صرافی در حال حاضر از معاملات آزمایشی (Demo) Support نمی‌کند. در این اتصال فقط امکان استفاده از حالت واقعی (Real) وجود دارد.</div>
+                  <i class="bi bi-exclamation-triangle-fill" style="margin-left:0.35rem;"></i>Unfortunately, this exchange currently does not support demo trading. With this connection, only the Real mode can be used.</div>
               </div>
 
             </div>
@@ -306,15 +306,15 @@
 
               <label class="settings-label" for="apiKeyInput">API key</label>
 
-              <input id="apiKeyInput" class="settings-input" placeholder="API Key صرافی" autocomplete="off" spellcheck="false">
+              <input id="apiKeyInput" class="settings-input" placeholder="Exchange API Key" autocomplete="off" spellcheck="false">
 
             </div>
 
             <div>
               <label class="settings-label" for="secretKeyInput">secret key</label>
               <div style="position:relative; display:flex; align-items:center;">
-                <input id="secretKeyInput" class="settings-input" type="password" placeholder="Secret Key صرافی" autocomplete="off" spellcheck="false" style="padding-left:2.5rem;">
-                <button type="button" onclick="toggleInputVisibility('secretKeyInput', this)" aria-label="نمایش کلید مخفی" style="position:absolute; left:8px; top:50%; transform:translateY(-50%); background:none; border:none; padding:4px 6px; cursor:pointer; color:var(--text-muted); font-size:1.15rem; display:flex; align-items:center; justify-content:center;">
+                <input id="secretKeyInput" class="settings-input" type="password" placeholder="Exchange API Secret Key" autocomplete="off" spellcheck="false" style="padding-left:2.5rem;">
+                <button type="button" onclick="toggleInputVisibility('secretKeyInput', this)" aria-label="Show Secret Key" style="position:absolute; left:8px; top:50%; transform:translateY(-50%); background:none; border:none; padding:4px 6px; cursor:pointer; color:var(--text-muted); font-size:1.15rem; display:flex; align-items:center; justify-content:center;">
                   <i class="bi bi-eye-fill"></i>
                 </button>
               </div>
@@ -322,10 +322,10 @@
 
           </div>
           <div style="margin-bottom:.85rem">
-            <label class="settings-label" for="passphraseInput">pass phrase<span style="font-weight:500;color:var(--text-muted)">(اختیاری — فقط برای exchangesی دارای Passphrase)</span></label>
+            <label class="settings-label" for="passphraseInput">pass phrase<span style="font-weight:500;color:var(--text-muted)">(Optional — Only for exchanges with a Passphrase)</span></label>
             <div style="position:relative; display:flex; align-items:center;">
-              <input id="passphraseInput" class="settings-input" type="password" placeholder="در صورت نیاز صرافی" autocomplete="off" spellcheck="false" style="padding-left:2.5rem;">
-              <button type="button" onclick="toggleInputVisibility('passphraseInput', this)" aria-label="نمایش پس‌فریز" style="position:absolute; left:8px; top:50%; transform:translateY(-50%); background:none; border:none; padding:4px 6px; cursor:pointer; color:var(--text-muted); font-size:1.15rem; display:flex; align-items:center; justify-content:center;">
+              <input id="passphraseInput" class="settings-input" type="password" placeholder="If required by exchange (Passphrase)" autocomplete="off" spellcheck="false" style="padding-left:2.5rem;">
+              <button type="button" onclick="toggleInputVisibility('passphraseInput', this)" aria-label="Show Passphrase" style="position:absolute; left:8px; top:50%; transform:translateY(-50%); background:none; border:none; padding:4px 6px; cursor:pointer; color:var(--text-muted); font-size:1.15rem; display:flex; align-items:center; justify-content:center;">
                 <i class="bi bi-eye-fill"></i>
               </button>
             </div>
@@ -365,7 +365,7 @@
 
           <h2><i class="bi bi-robot" style="color:#10B981"></i>Start trading bot</h2>
 
-          <p class="sub">With the start of the robot, all the free assets of the account - be it Tomans or any other coin - in the form of<b>100% to USDT</b>تبدیل می‌شود؛ سپس ربات با Settings ریسک شما شروع به کار می‌کند. exchangesی ایرانی روی<b>point</b>و exchangesی بین‌المللی روی<b>the future</b>are executed</p>
+          <p class="sub">With the start of the robot, all the free assets of the account - be it Tomans or any other coin - in the form of<b>100% to USDT</b>It will be converted, and then the bot will start operating based on your risk settings. Iranian exchanges on<b>point</b>and international currency exchange offices<b>the future</b>are executed</p>
 
           <button type="button" class="start-bot-btn" id="startBotBtn" onclick="toggleBot(true)"><i class="bi bi-play-fill"></i>Start bot and convert 100% to USDT</button>
 
@@ -388,7 +388,7 @@
 
           <div class="user-line"><span>Subscription status</span><b id="subStatus">-</b></div>
 
-          <div class="user-line"><span>پلن Active</span><b id="subPlan">-</b></div>
+          <div class="user-line"><span>Your Package</span><b id="subPlan">-</b></div>
 
           <div class="user-line"><span>remaining days</span><b id="subDays">-</b></div>
 
@@ -396,7 +396,7 @@
 
           <div class="settings-actions" style="margin-top:1rem">
 
-            <a href="/profile" class="btn btn-outline btn-sm"><i class="bi bi-pencil-square"></i>ویرایش Profile و رمز</a>
+            <a href="/profile" class="btn btn-outline btn-sm"><i class="bi bi-pencil-square"></i>edit your password and profile</a>
 
             <a href="/#dashboard" class="btn btn-primary btn-sm"><i class="bi bi-speedometer2"></i>Trading Dashboard</a>
 
@@ -415,7 +415,7 @@
                 <i class="bi bi-telegram" style="color:#229ED9;font-size:1.35rem;"></i>
                 <strong style="color:var(--text-heading);font-size:.95rem;">Telegram's exclusive VIP channel</strong>
               </div>
-              <span id="tgChannelBadge" class="indicator"><span class="dot"></span><span id="tgChannelBadgeText">Analyzing. ..</span></span>
+              <span id="tgChannelBadge" class="indicator"><span class="dot"></span><span id="tgChannelBadgeText">Analyzing in progress...</span></span>
             </div>
 
             <!-- Shown only for active subscribers -->
@@ -439,7 +439,7 @@
             <div id="tgChannelLockedBox" style="display:block;">
               <div style="display:flex;align-items:flex-start;gap:.65rem;padding:.75rem;background:rgba(239,68,68,0.06);border:1px dashed rgba(239,68,68,0.3);border-radius:10px;margin-bottom:.75rem;">
                 <i class="bi bi-lock-fill" style="color:#EF4444;font-size:1.15rem;margin-top:2px;"></i>
-                <div style="font-size:.82rem;color:var(--text-body);line-height:1.8;">This channel as<b>completely private</b>طراحی شده و عضویت در آن صرفاً پس از Active‌سازی اشتراک VIP امکان‌پذیر است. پیش از اشتراک، لینک کانال نمایش داده نمی‌شود.</div>
+                <div style="font-size:.82rem;color:var(--text-body);line-height:1.8;">This channel as<b>completely private</b>It has been created, and membership is only possible after activating a VIP subscription. The channel link will not be displayed before subscribing.</div>
               </div>
               <a href="/pricing" class="btn btn-emerald btn-sm" style="width:100%;justify-content:center;">
                 <i class="bi bi-gem"></i>View plans and Subscribe Now VIP</a>
@@ -479,7 +479,7 @@
           <!-- Professional Optional Filters & Features -->
           <div style="border-top:1.5px solid var(--border-light);padding-top:1rem;margin-top:1rem;">
             <div style="font-size:.82rem;font-weight:900;color:var(--brand-indigo);margin-bottom:.85rem;display:flex;align-items:center;gap:.4rem;">
-              <i class="bi bi-sliders"></i>فیلترهای حرفه‌ای و Settings پیشرفته</div>
+              <i class="bi bi-sliders"></i>Professional filters and advanced settings</div>
 
             <div class="settings-row">
               <div>
@@ -538,7 +538,7 @@
 
           <ol style="font-size:.82rem;color:var(--text-body);line-height:2;margin:0;padding-inline-start:1.15rem">
 
-            <li>در صرافی، API Key با مجوز Trade بسازید (برداشت را Inactive کنید).</li>
+            <li>At the exchange, create an API Key with Trade permission (disable withdrawals).</li>
 
             <li>Enter the keys here and hit "Test and Save".</li>
 
@@ -558,12 +558,12 @@
   <!-- Modal Popup for Bot Addon / Subscription Requirement -->
   <div id="botAddonModal" class="addon-modal-backdrop" onclick="if(event.target===this)closeAddonModal()">
     <div class="addon-modal-box" role="dialog" aria-modal="true" style="position:relative;">
-      <button type="button" class="modal-close-btn" onclick="closeAddonModal()" aria-label="بستن پنجره" style="position:absolute; top:1rem; left:1rem; width:34px; height:34px; border-radius:50%; border:1.5px solid var(--border-light); background:var(--canvas-subtle); color:var(--text-muted); display:inline-flex; align-items:center; justify-content:center; font-size:1.3rem; cursor:pointer; line-height:1;">×</button>
+      <button type="button" class="modal-close-btn" onclick="closeAddonModal()" aria-label="Close Window" style="position:absolute; top:1rem; left:1rem; width:34px; height:34px; border-radius:50%; border:1.5px solid var(--border-light); background:var(--canvas-subtle); color:var(--text-muted); display:inline-flex; align-items:center; justify-content:center; font-size:1.3rem; cursor:pointer; line-height:1;">×</button>
       <div style="width:64px;height:64px;border-radius:50%;background:rgba(245,158,11,.14);color:#F59E0B;display:inline-flex;align-items:center;justify-content:center;font-size:2rem;margin:0 auto 1rem">
         <i id="modalIcon" class="bi bi-robot"></i>
       </div>
-      <h3 id="modalTitle" style="font-size:1.15rem;font-weight:900;color:var(--text-heading);margin:0 0 .65rem">نیازمند Active‌سازی افزونه ربات معامله‌گر خودکار</h3>
-      <p id="modalDesc" style="font-size:.88rem;color:var(--text-body);line-height:1.9;margin:0 0 1.35rem">You have a subscription to signals and you can receive signals from all platforms [because the subscription fee has been paid]. But in order to connect API Key and Secret Key of the exchange and execute automatic trade by the robot, you must add the robot plugin to the amount<b>15 Tether</b>Active نمایید.</p>
+      <h3 id="modalTitle" style="font-size:1.15rem;font-weight:900;color:var(--text-heading);margin:0 0 .65rem">Requires activation of the automated trading bot extension</h3>
+      <p id="modalDesc" style="font-size:.88rem;color:var(--text-body);line-height:1.9;margin:0 0 1.35rem">You have a subscription to signals and you can receive signals from all platforms [because the subscription fee has been paid]. But in order to connect API Key and Secret Key of the exchange and execute automatic trade by the robot, you must add the robot plugin to the amount<b>15 Tether</b>To Activate</p>
       <div style="display:flex;gap:.75rem;justify-content:center;flex-wrap:wrap">
         <a id="modalCtaBtn" href="/pricing" class="btn btn-primary" style="padding:.65rem 1.4rem">
           <i class="bi bi-gem"></i>BUY and activation of the robot plugin [15 Tether]</a>

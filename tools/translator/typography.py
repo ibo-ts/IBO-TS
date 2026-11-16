@@ -64,3 +64,4 @@ def inject_living_gradients(html_content: str, lang: str = "en") -> str:
                 html_content = html_content.replace(plain, wrapped, 1)
 
     return html_content
+

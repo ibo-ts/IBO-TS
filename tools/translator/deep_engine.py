@@ -22,7 +22,7 @@ from .typography import polish_persian_typography, polish_english_typography, in
 PERSIAN_CHAR_REGEX = re.compile(r"[\u0600-\u06FF]")
 
 def _online_translate_fallback(text: str, source_lang: str = "fa", target_lang: str = "en") -> str:
-    """Translates arbitrary free-form text using neural translator endpoint with no API key requirement."""
+    """Translates arbitrary free-form text using multi-provider neural fallback (Google + MyMemory)."""
     text_clean = text.strip()
     if not text_clean:
         return text
@@ -34,6 +34,7 @@ def _online_translate_fallback(text: str, source_lang: str = "fa", target_lang: 
     if source_lang == "en" and PERSIAN_CHAR_REGEX.search(text_clean):
         return text
 
+    # Provider 1: Google Translate Endpoint
     try:
         q = urllib.parse.quote(text_clean)
         url = f"https://translate.googleapis.com/translate_a/single?client=gtx&sl={source_lang}&tl={target_lang}&dt=t&q={q}"
@@ -45,7 +46,28 @@ def _online_translate_fallback(text: str, source_lang: str = "fa", target_lang: 
             data = json.loads(resp.read().decode("utf-8"))
             if data and isinstance(data, list) and len(data) > 0 and isinstance(data[0], list):
                 translated_parts = [segment[0] for segment in data[0] if segment and len(segment) > 0 and segment[0]]
-                return "".join(translated_parts)
+                res = "".join(translated_parts)
+                if res and (target_lang != "en" or not PERSIAN_CHAR_REGEX.search(res)):
+                    return res
+    except Exception:
+        pass
+
+    # Provider 2: MyMemory Neural Translation API
+    try:
+        q = urllib.parse.quote(text_clean)
+        pair = f"{source_lang}|{target_lang}"
+        url = f"https://api.mymemory.translated.net/get?q={q}&langpair={pair}"
+        req = urllib.request.Request(
+            url,
+            headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"}
+        )
+        with urllib.request.urlopen(req, timeout=5.0) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+            res_text = data.get("responseData", {}).get("translatedText", "")
+            if res_text and (target_lang != "en" or not PERSIAN_CHAR_REGEX.search(res_text)):
+                # Clean up html entities if returned
+                import html
+                return html.unescape(res_text)
     except Exception:
         pass
 
@@ -189,6 +211,44 @@ class DeepHybridTranslator:
                     in_style = True
                 elif t_lower.startswith('</style'):
                     in_style = False
+
+                # Handle meta tags (description, keywords, og:*, twitter:*) with Persian content
+                if (t_lower.startswith('<meta') or t_lower.startswith('<title')) and PERSIAN_CHAR_REGEX.search(part):
+                    def meta_attr_replacer(m):
+                        attr_quote = m.group(1)
+                        attr_val = m.group(2)
+                        if PERSIAN_CHAR_REGEX.search(attr_val):
+                            trans = self.translate_segment(attr_val, source_lang=source_lang, target_lang=target_lang)
+                            trans = trans.replace(attr_quote, "")
+                            return f'content={attr_quote}{trans}{attr_quote}'
+                        return m.group(0)
+
+                    part = re.sub(r'content=(["\'])(.*?)\1', meta_attr_replacer, part, flags=re.IGNORECASE)
+
+                # Translate user-facing attributes: placeholder, aria-label, alt, title
+                if not in_script and not in_style and PERSIAN_CHAR_REGEX.search(part):
+                    def ui_attr_replacer(m):
+                        attr_name = m.group(1)
+                        attr_quote = m.group(2)
+                        attr_val = m.group(3)
+                        if PERSIAN_CHAR_REGEX.search(attr_val):
+                            trans = self.translate_segment(attr_val, source_lang=source_lang, target_lang=target_lang)
+                            trans = trans.replace(attr_quote, "")
+                            if target_lang == "en":
+                                trans = polish_english_typography(trans)
+                            else:
+                                trans = polish_persian_typography(trans)
+                            return f'{attr_name}={attr_quote}{trans}{attr_quote}'
+                        return m.group(0)
+
+                    part = re.sub(
+                        r'(placeholder|aria-label|alt|title)=(["\'])(.*?)\2',
+                        ui_attr_replacer,
+                        part,
+                        flags=re.IGNORECASE
+                    )
+
+                parts[i] = part
                 continue
 
             if not in_script and not in_style and part.strip():
