@@ -118,8 +118,9 @@ On Finish:
 4. Write files only to the configured Studio output location, defaulting to `IBO-TS studio/Antigravity Files/generated/`.
 5. Show the output paths and a concise summary.
 6. Do not change the main IBO-TS application.
-7. Do not create or activate agents/hooks automatically. Export proposed definitions and instructions for Antigravity to review. The owner then gives Antigravity a separate explicit instruction to implement them.
-8. Keep a backup of the previous generated handoff version.
+7. Do not activate agents/hooks automatically. Export proposed definitions and instructions for Antigravity to review.
+8. If GitHub integration is connected, commit the approved handoff package to the configured repository in a dedicated Studio handoff branch by default. Before Finish, show the exact file list, repository, branch, and diff; the owner's Finish confirmation authorizes this specific commit. Never include secrets and never change application files. If GitHub is not connected, explain the missing prerequisite and offer local export; do not pretend a commit occurred.
+9. Keep a backup of the previous generated handoff version.
 
 ## Delivery stages
 
