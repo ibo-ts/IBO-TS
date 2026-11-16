@@ -724,16 +724,16 @@
       if (saved) {
         $('labelInput').value = saved.label || 'Primary';
         if ($('envModeSelect')) $('envModeSelect').value = saved.testnet ? 'demo' : 'real';
-        setIndicator('saveIndicator', 'saveIndicatorText', 'ok', 'چراغ ذخیره: ذخیره‌شده');
-        setIndicator('testIndicator', 'testIndicatorText', saved.last_verified_at ? 'ok' : '', saved.last_verified_at ? 'چراغ آزمایش: تاییدشده' : 'چراغ آزمایش: ذخیره‌شده');
-        $('exchangeStatusText').textContent = 'وضعیت: کلید ' + saved.exchange_id + ' در Vault ذخیره شده است' + (saved.last_verified_at ? ' و آخرین آزمایش Successful بوده است.' : '. برای آزمایش دوباره دکمه را بزنید.');
+        setIndicator('saveIndicator', 'saveIndicatorText', 'ok', 'Save Status: Saved');
+        setIndicator('testIndicator', 'testIndicatorText', saved.last_verified_at ? 'ok' : '', saved.last_verified_at ? 'Test Status: Verified' : 'Test Status: Saved');
+        $('exchangeStatusText').textContent = 'Status: Key ' + saved.exchange_id + ' Saved in Vault' + (saved.last_verified_at ? ' and the latest test was successful.' : '. Click button to re-test.');
         refreshBalance();
       } else {
-        setIndicator('saveIndicator', 'saveIndicatorText', '', 'چراغ ذخیره: ذخیره نشده');
-        setIndicator('testIndicator', 'testIndicatorText', '', 'چراغ آزمایش: نیازمند آزمایش');
-        $('exchangeStatusText').textContent = 'وضعیت: کلیدی برای صرافی ' + id + ' در Vault ذخیره نشده است.';
+        setIndicator('saveIndicator', 'saveIndicatorText', '', 'Save Status: Not Saved');
+        setIndicator('testIndicator', 'testIndicatorText', '', 'Test Status: Requires Test');
+        $('exchangeStatusText').textContent = 'Status: No key for exchange ' + id + ' Not saved in Vault.';
         $('balanceValue').textContent = '—';
-        $('balanceMeta').textContent = 'کلیدی برای این صرافی متصل نشده است.';
+        $('balanceMeta').textContent = 'No key configured for this exchange.';
       }
     }
     function renderBalance(payload) {
@@ -748,7 +748,7 @@
 
       var count = (payload.assets || []).length;
 
-      $('balanceMeta').textContent = 'ارزش‌گذاری ' + count + ' دارایی در ' + (payload.market_type === 'futures' ? 'حساب فیوچرز' : 'حساب اسپات') + ' — به‌روزرسانی: ' + new Date().toLocaleTimeString('en-GB');
+      $('balanceMeta').textContent = 'Valuation ' + count + ' Assets on ' + (payload.market_type === 'futures' ? 'Futures Account' : 'Spot Account') + ' — Updated: ' + new Date().toLocaleTimeString('en-GB');
 
     }
     async function refreshBalance() {
@@ -771,7 +771,7 @@
 
         $('balanceValue').textContent = '—';
 
-        $('balanceMeta').textContent = 'مانده قابل خواندن نیست: ' + e.message;
+        $('balanceMeta').textContent = 'Balance unreadable: ' + e.message;
 
         return null;
 
@@ -790,7 +790,7 @@
 
         $('userName').textContent = u.full_name || u.first_name || '—';
 
-      } catch (e) { toast('دریافت پروفایل Failed بود: ' + e.message, 'err'); }
+      } catch (e) { toast('Failed to fetch profile: ' + e.message, 'err'); }
       try {
         var s = await api('/api/v1/subscriptions/current');
         var sub = s.subscription || null;
@@ -807,25 +807,25 @@
           var daysLeft = (sub.countdown && sub.countdown.days !== undefined) ? sub.countdown.days : '—';
           $('subDays').textContent = daysLeft + ' روز';
 
-          $('subBot').innerHTML = '<span style="color:#047857;font-weight:800;">Active (شامل شده در پلن)</span>';
+          $('subBot').innerHTML = '<span style="color:#047857;font-weight:800;">Active (Included in plan)</span>';
           if (banner) banner.style.display = 'none';
         } else {
-          $('subStatus').textContent = 'غیرActive';
+          $('subStatus').textContent = 'Inactive';
           $('subPlan').textContent = '—';
           $('subDays').textContent = '—';
-          $('subBot').innerHTML = '<span style="color:#94A3B8;font-weight:700;">غیرActive</span>';
+          $('subBot').innerHTML = '<span style="color:#94A3B8;font-weight:700;">Inactive</span>';
           if (banner) {
             banner.className = 'settings-addon-alert alert-no-sub';
             banner.style.display = 'flex';
             bannerIcon.className = 'bi bi-lock-fill';
             bannerIcon.style.color = '#EF4444';
-            bannerTitle.textContent = 'اتصال صرافی نیازمند Active Subscription و افزونه ربات است';
-            bannerDesc.innerHTML = 'برای اتصال کلیدهای صرافی و استفاده از ربات تریدر الگوریتمی خودکار، ابتدا باید Active Subscription به همراه افزونه ربات تهیه فرمایید.';
+            bannerTitle.textContent = 'Exchange integration requires an active subscription and bot add-on';
+            bannerDesc.innerHTML = 'To connect exchange keys and enable automated trading, an active subscription with bot add-on is required.';
             bannerBtn.href = '/pricing';
-            bannerBtn.innerHTML = '<i class="bi bi-gem"></i> مشاهده پلن‌ها و BUY اشتراک';
+            bannerBtn.innerHTML = '<i class="bi bi-gem"></i> View Plans & Subscribe';
           }
         }
-      } catch (e) { $('subStatus').textContent = 'نامشخص'; }
+      } catch (e) { $('subStatus').textContent = 'Unknown'; }
 
     }
     async function loadSettings() {
@@ -852,11 +852,11 @@
 
           $('startBotBtn').classList.add('running');
 
-          $('startBotBtn').innerHTML = '<i class="bi bi-check-circle-fill"></i> ربات Active است';
+          $('startBotBtn').innerHTML = '<i class="bi bi-check-circle-fill"></i> Bot is Active';
 
           $('stopBotBtn').style.display = 'inline-flex';
 
-          $('botStateNote').textContent = 'وضعیت ربات: Active — در حال پایش بازار و اجرای معاملات.';
+          $('botStateNote').textContent = 'Bot Status: Active — Monitoring market and executing orders.';
 
         }
 
@@ -877,10 +877,10 @@
         async function testConnectionOnly() {
       if (!state.sub || state.sub.payment_status !== 'active') {
         showAddonModal(
-          'نیازمند Active Subscription',
-          'برای اتصال کلیدهای صرافی و آزمایش دسترسی، داشتن Active Subscription در سامانه الزامی است.',
+          'Requires Active Subscription',
+          'An active subscription is required to connect and test exchange keys.',
           '/pricing',
-          'مشاهده پلن‌ها و BUY اشتراک',
+          'View Plans & Subscribe',
           'bi-lock-fill'
         );
         return;
@@ -897,9 +897,9 @@
 
       var label = $('labelInput').value.trim() || 'Primary';
 
-      if (!apiKey || !secret) { toast('لطفاً API Key و Secret Key را وارد کنید.', 'err'); return; }
+      if (!apiKey || !secret) { toast('Please enter both API Key and Secret Key.', 'err'); return; }
 
-      setIndicator('testIndicator', 'testIndicatorText', 'testing', 'چراغ آزمایش: در حال آزمایش...');
+      setIndicator('testIndicator', 'testIndicatorText', 'testing', 'Test Status: Testing...');
 
       $('testBtn').disabled = true;
 
@@ -917,23 +917,23 @@
 
         await api('/api/v1/vault/credentials/' + encodeURIComponent(id) + '/verify?label=' + encodeURIComponent(label), { method: 'POST' });
 
-        setIndicator('testIndicator', 'testIndicatorText', 'ok', 'چراغ آزمایش: اتصال تایید شد');
+        setIndicator('testIndicator', 'testIndicatorText', 'ok', 'Test Status: Connection Verified');
 
-        $('exchangeStatusText').textContent = 'وضعیت: اتصال به ' + id + ' با Successfulیت آزمایش شد. برای ذخیره نهایی «آزمایش و ذخیره» را بزنید.';
+        $('exchangeStatusText').textContent = 'Status: Connected to ' + id + ' Tested successfully. Click 'Test & Save' for final confirmation.';
 
-        toast('اتصال به صرافی با Successfulیت آزمایش شد.', 'ok');
+        toast('Exchange connection verified successfully.', 'ok');
 
       } catch (e) {
 
-        setIndicator('testIndicator', 'testIndicatorText', 'err', 'چراغ آزمایش: خطا');
+        setIndicator('testIndicator', 'testIndicatorText', 'err', 'Test Status: Error');
 
-        $('exchangeStatusText').textContent = 'وضعیت: آزمایش Failed — ' + e.message;
+        $('exchangeStatusText').textContent = 'Status: Test Failed — ' + e.message;
 
         toast('Test Connection Failed: ' + e.message, 'err');
-        if (e.message && (e.message.indexOf('BOT_ADDON_REQUIRED') !== -1 || e.message.indexOf('افزونه ربات') !== -1)) {
-          showAddonModal('نیازمند Active‌سازی افزونه ربات', 'شما اشتراک سیگنال‌ها را دارید و می‌توانید سیگنال‌ها را از تمامی بسترها دریافت فرمایید [چون هزینه اشتراک پرداخت شده است]. اما برای اتصال API Key و Secret Key صرافی و اجرای ترید خودکار توسط ربات، باید افزونه ربات را به مبلغ <b>15 تتر</b> Active نمایید.', '/pricing', 'BUY و Active‌سازی افزونه ربات [15 تتر]', 'bi-robot');
+        if (e.message && (e.message.indexOf('BOT_ADDON_REQUIRED') !== -1 || e.message.indexOf('Bot Add-on') !== -1)) {
+          showAddonModal('Requires Bot Add-on Activation', 'شما اشتراک سیگنال‌ها را دارید و می‌توانید سیگنال‌ها را از تمامی بسترها دریافت فرمایید [چون هزینه اشتراک پرداخت شده است]. اما برای اتصال API Key و Secret Key صرافی و اجرای ترید خودکار توسط ربات، باید Bot Add-on را به مبلغ <b>15 تتر</b> Active نمایید.', '/pricing', 'Activate Bot Add-on [15 USDT]', 'bi-robot');
         } else if (e.message && (e.message.indexOf('SUBSCRIPTION_REQUIRED') !== -1 || e.message.indexOf('Active Subscription') !== -1)) {
-          showAddonModal('نیازمند Active Subscription', 'برای اتصال کلیدهای صرافی و Active‌سازی ربات، تهیه Active Subscription در سامانه الزامی است.', '/pricing', 'مشاهده پلن‌ها و BUY اشتراک', 'bi-lock-fill');
+          showAddonModal('Requires Active Subscription', 'Connecting exchange API keys requires an active platform subscription.', '/pricing', 'View Plans & Subscribe', 'bi-lock-fill');
         }
 
       } finally { $('testBtn').disabled = false; }
@@ -942,10 +942,10 @@
         async function testAndSave() {
       if (!state.sub || state.sub.payment_status !== 'active') {
         showAddonModal(
-          'نیازمند Active Subscription',
-          'برای اتصال کلیدهای صرافی و آزمایش دسترسی، داشتن Active Subscription در سامانه الزامی است.',
+          'Requires Active Subscription',
+          'An active subscription is required to connect and test exchange keys.',
           '/pricing',
-          'مشاهده پلن‌ها و BUY اشتراک',
+          'View Plans & Subscribe',
           'bi-lock-fill'
         );
         return;
@@ -962,15 +962,15 @@
 
       var label = $('labelInput').value.trim() || 'Primary';
 
-      if (!apiKey || !secret) { toast('لطفاً API Key و Secret Key را وارد کنید.', 'err'); return; }
+      if (!apiKey || !secret) { toast('Please enter both API Key and Secret Key.', 'err'); return; }
 
       var btn = $('testSaveBtn');
 
       btn.disabled = true;
 
-      setIndicator('testIndicator', 'testIndicatorText', 'testing', 'چراغ آزمایش: در حال آزمایش...');
+      setIndicator('testIndicator', 'testIndicatorText', 'testing', 'Test Status: Testing...');
 
-      setIndicator('saveIndicator', 'saveIndicatorText', '', 'چراغ ذخیره: Pending آزمایش');
+      setIndicator('saveIndicator', 'saveIndicatorText', '', 'Save Status: Awaiting Test');
 
       var isDemo = $('envModeSelect') && $('envModeSelect').value === 'demo';
 
@@ -986,11 +986,11 @@
 
         await api('/api/v1/vault/credentials/' + encodeURIComponent(id) + '/verify?label=' + encodeURIComponent(label), { method: 'POST' });
 
-        setIndicator('testIndicator', 'testIndicatorText', 'ok', 'چراغ آزمایش: تایید شد');
+        setIndicator('testIndicator', 'testIndicatorText', 'ok', 'Test Status: Verified');
 
-        setIndicator('saveIndicator', 'saveIndicatorText', 'ok', 'چراغ ذخیره: ذخیره شد');
+        setIndicator('saveIndicator', 'saveIndicatorText', 'ok', 'Save Status: Saved');
 
-        $('exchangeStatusText').textContent = 'وضعیت: کلیدها با Successfulیت ذخیره و تایید شدند.';
+        $('exchangeStatusText').textContent = 'Status: Keys verified and securely saved.';
 
         await api('/api/v1/trading/settings', {
 
@@ -1014,21 +1014,21 @@
 
         await loadCreds();
 
-        toast('کلیدها آزمایش، ذخیره و مانده حساب به USDT نمایش داده شد.', 'ok');
+        toast('Keys verified, saved, and USDT balance displayed.', 'ok');
 
       } catch (e) {
 
-        setIndicator('testIndicator', 'testIndicatorText', 'err', 'چراغ آزمایش: خطا');
+        setIndicator('testIndicator', 'testIndicatorText', 'err', 'Test Status: Error');
 
-        setIndicator('saveIndicator', 'saveIndicatorText', 'err', 'چراغ ذخیره: Failed');
+        setIndicator('saveIndicator', 'saveIndicatorText', 'err', 'Save Status: Failed');
 
-        $('exchangeStatusText').textContent = 'وضعیت: خطا — ' + e.message;
+        $('exchangeStatusText').textContent = 'Status: Error — ' + e.message;
 
-        toast('آزمایش/ذخیره Failed: ' + e.message, 'err');
-        if (e.message && (e.message.indexOf('BOT_ADDON_REQUIRED') !== -1 || e.message.indexOf('افزونه ربات') !== -1)) {
-          showAddonModal('نیازمند Active‌سازی افزونه ربات', 'شما اشتراک سیگنال‌ها را دارید و می‌توانید سیگنال‌ها را از تمامی بسترها دریافت فرمایید [چون هزینه اشتراک پرداخت شده است]. اما برای اتصال API Key و Secret Key صرافی و اجرای ترید خودکار توسط ربات، باید افزونه ربات را به مبلغ <b>15 تتر</b> Active نمایید.', '/pricing', 'BUY و Active‌سازی افزونه ربات [15 تتر]', 'bi-robot');
+        toast('Test/Save failed: ' + e.message, 'err');
+        if (e.message && (e.message.indexOf('BOT_ADDON_REQUIRED') !== -1 || e.message.indexOf('Bot Add-on') !== -1)) {
+          showAddonModal('Requires Bot Add-on Activation', 'شما اشتراک سیگنال‌ها را دارید و می‌توانید سیگنال‌ها را از تمامی بسترها دریافت فرمایید [چون هزینه اشتراک پرداخت شده است]. اما برای اتصال API Key و Secret Key صرافی و اجرای ترید خودکار توسط ربات، باید Bot Add-on را به مبلغ <b>15 تتر</b> Active نمایید.', '/pricing', 'Activate Bot Add-on [15 USDT]', 'bi-robot');
         } else if (e.message && (e.message.indexOf('SUBSCRIPTION_REQUIRED') !== -1 || e.message.indexOf('Active Subscription') !== -1)) {
-          showAddonModal('نیازمند Active Subscription', 'برای اتصال کلیدهای صرافی و Active‌سازی ربات، تهیه Active Subscription در سامانه الزامی است.', '/pricing', 'مشاهده پلن‌ها و BUY اشتراک', 'bi-lock-fill');
+          showAddonModal('Requires Active Subscription', 'Connecting exchange API keys requires an active platform subscription.', '/pricing', 'View Plans & Subscribe', 'bi-lock-fill');
         }
 
       } finally { btn.disabled = false; }
@@ -1038,20 +1038,20 @@
       if (start) {
         if (!state.sub || state.sub.payment_status !== 'active') {
           showAddonModal(
-            'نیازمند Active Subscription',
-            'برای Active‌سازی و اجرای ربات معامله‌گر، داشتن Active Subscription در سامانه الزامی است.',
+            'Requires Active Subscription',
+            'An active subscription is required to run the automated bot.',
             '/pricing',
-            'مشاهده پلن‌ها و BUY اشتراک',
+            'View Plans & Subscribe',
             'bi-lock-fill'
           );
           return;
         }
         if (!state.sub.has_bot_addon) {
           showAddonModal(
-            'نیازمند Active‌سازی افزونه ربات',
-            'شما اشتراک سیگنال‌ها را دارید و می‌توانید سیگنال‌ها را از تمامی بسترها دریافت فرمایید [چون هزینه اشتراک پرداخت شده است]. اما برای اتصال API Key و Secret Key صرافی و اجرای ترید خودکار توسط ربات، باید افزونه ربات را به مبلغ <b>15 تتر</b> Active نمایید.',
+            'Requires Bot Add-on Activation',
+            'شما اشتراک سیگنال‌ها را دارید و می‌توانید سیگنال‌ها را از تمامی بسترها دریافت فرمایید [چون هزینه اشتراک پرداخت شده است]. اما برای اتصال API Key و Secret Key صرافی و اجرای ترید خودکار توسط ربات، باید Bot Add-on را به مبلغ <b>15 تتر</b> Active نمایید.',
             '/pricing',
-            'BUY و Active‌سازی افزونه ربات [15 تتر]',
+            'Activate Bot Add-on [15 USDT]',
             'bi-robot'
           );
           return;
@@ -1068,7 +1068,7 @@
 
         btn.classList.add('flashing');
 
-        btn.innerHTML = '<i class="bi bi-arrow-repeat"></i> در حال آزمایش و شروع...';
+        btn.innerHTML = '<i class="bi bi-arrow-repeat"></i> Testing & Initializing...';
 
       }
 
@@ -1086,7 +1086,7 @@
 
           var convErr = res.usdt_conversion || {};
 
-          throw new Error(res.message || convErr.reason || 'تبدیل 100% دارایی‌ها به USDT Failed بود.');
+          throw new Error(res.message || convErr.reason || 'Failed to convert 100% assets to USDT.');
 
         }
 
@@ -1096,27 +1096,27 @@
 
           var conv = res.usdt_conversion || {};
 
-          var note = 'وضعیت ربات: Active. ';
+          var note = 'Bot Status: Active. ';
 
           if (conv.status === 'ok') {
 
-            note += (conv.conversions || []).length + ' دارایی به USDT تبدیل شد. ';
+            note += (conv.conversions || []).length + ' Assets converted to USDT. ';
 
           } else if (conv.status === 'nothing_to_convert') {
 
-            note += 'همه دارایی‌های آزاد از قبل USDT بودند. ';
+            note += 'All available assets were already held in USDT. ';
 
           } else if (conv.status === 'failed') {
 
-            note += 'هشدار تبدیل: ' + (conv.reason || 'خطای صرافی') + '. ';
+            note += 'Conversion Alert: ' + (conv.reason || 'Exchange Error') + '. ';
 
           } else if (isIranian(id)) {
 
-            note += 'سیاست تبدیل 100% به USDT اجرا شد. ';
+            note += '100% USDT allocation policy applied. ';
 
           } else {
 
-            note += 'حساب فیوچرز؛ مانده به USDT نگهداری می‌شود. ';
+            note += 'Futures account; balance maintained in USDT. ';
 
           }
 
@@ -1128,7 +1128,7 @@
 
             btn.disabled = false;
 
-            btn.innerHTML = '<i class="bi bi-check-circle-fill"></i> ربات Active است';
+            btn.innerHTML = '<i class="bi bi-check-circle-fill"></i> Bot is Active';
 
             $('stopBotBtn').style.display = 'inline-flex';
 
@@ -1138,7 +1138,7 @@
 
           }, 2700);
 
-          toast('ربات با Successfulیت Active شد.', 'ok');
+          toast('Trading bot successfully activated.', 'ok');
 
         } else {
 
@@ -1148,13 +1148,13 @@
 
           btn.disabled = false;
 
-          btn.innerHTML = '<i class="bi bi-play-fill"></i> شروع ربات و تبدیل 100% به USDT';
+          btn.innerHTML = '<i class="bi bi-play-fill"></i> Start Bot & Convert 100% to USDT';
 
           $('stopBotBtn').style.display = 'none';
 
-          $('botStateNote').textContent = 'وضعیت ربات: متوقف.';
+          $('botStateNote').textContent = 'Bot Status: Stopped.';
 
-          toast('ربات متوقف شد.', 'ok');
+          toast('Bot stopped.', 'ok');
 
         }
 
@@ -1164,15 +1164,15 @@
 
         btn.disabled = false;
 
-        btn.innerHTML = '<i class="bi bi-play-fill"></i> شروع ربات و تبدیل 100% به USDT';
+        btn.innerHTML = '<i class="bi bi-play-fill"></i> Start Bot & Convert 100% to USDT';
 
-        $('botStateNote').textContent = 'وضعیت ربات: خطا — ' + e.message;
+        $('botStateNote').textContent = 'Bot Status: Error — ' + e.message;
 
-        toast('شروع ربات Failed: ' + e.message, 'err');
-        if (e.message && (e.message.indexOf('BOT_ADDON_REQUIRED') !== -1 || e.message.indexOf('افزونه ربات') !== -1)) {
-          showAddonModal('نیازمند Active‌سازی افزونه ربات', 'شما اشتراک سیگنال‌ها را دارید و می‌توانید سیگنال‌ها را از تمامی بسترها دریافت فرمایید [چون هزینه اشتراک پرداخت شده است]. اما برای اتصال API Key و Secret Key صرافی و اجرای ترید خودکار توسط ربات، باید افزونه ربات را به مبلغ <b>15 تتر</b> Active نمایید.', '/pricing', 'BUY و Active‌سازی افزونه ربات [15 تتر]', 'bi-robot');
+        toast('Bot start failed: ' + e.message, 'err');
+        if (e.message && (e.message.indexOf('BOT_ADDON_REQUIRED') !== -1 || e.message.indexOf('Bot Add-on') !== -1)) {
+          showAddonModal('Requires Bot Add-on Activation', 'شما اشتراک سیگنال‌ها را دارید و می‌توانید سیگنال‌ها را از تمامی بسترها دریافت فرمایید [چون هزینه اشتراک پرداخت شده است]. اما برای اتصال API Key و Secret Key صرافی و اجرای ترید خودکار توسط ربات، باید Bot Add-on را به مبلغ <b>15 تتر</b> Active نمایید.', '/pricing', 'Activate Bot Add-on [15 USDT]', 'bi-robot');
         } else if (e.message && (e.message.indexOf('SUBSCRIPTION_REQUIRED') !== -1 || e.message.indexOf('Active Subscription') !== -1)) {
-          showAddonModal('نیازمند Active Subscription', 'برای اتصال کلیدهای صرافی و Active‌سازی ربات، تهیه Active Subscription در سامانه الزامی است.', '/pricing', 'مشاهده پلن‌ها و BUY اشتراک', 'bi-lock-fill');
+          showAddonModal('Requires Active Subscription', 'Connecting exchange API keys requires an active platform subscription.', '/pricing', 'View Plans & Subscribe', 'bi-lock-fill');
         }
 
       }
@@ -1216,7 +1216,7 @@
           if (subBox) subBox.style.display = 'block';
           if (badge) {
             badge.className = 'indicator ok';
-            if (badgeText) badgeText.textContent = 'اشتراک VIP Active';
+            if (badgeText) badgeText.textContent = 'VIP Subscription Active';
           }
           if (joinBtn) {
             joinBtn.href = res.channel_invite_link || 'https://t.me/IBOTradingSignalsBot';
@@ -1227,7 +1227,7 @@
           if (subBox) subBox.style.display = 'none';
           if (badge) {
             badge.className = 'indicator';
-            if (badgeText) badgeText.textContent = 'نیازمند اشتراک VIP';
+            if (badgeText) badgeText.textContent = 'Requires VIP Subscription';
           }
         }
 
@@ -1241,7 +1241,7 @@
 
         if (res.telegram_connected && res.telegram_username) {
           var desc = $('tgBotStatusDesc');
-          if (desc) desc.textContent = 'متصل به حساب @' + res.telegram_username;
+          if (desc) desc.textContent = 'Connected to account @' + res.telegram_username;
         }
       } catch (e) {
         console.warn('loadNotificationSettings error:', e);
@@ -1263,10 +1263,10 @@
           body: JSON.stringify(payload)
         });
         if (res && res.status === 'success') {
-          if (showToastMsg) toast('تنظیمات اطلاع‌رسانی با Successfulیت ذخیره شد.', 'ok');
+          if (showToastMsg) toast('Notification settings saved successfully.', 'ok');
         }
       } catch (e) {
-        toast('خطا در Save Settings اطلاع‌رسانی', 'err');
+        toast('Error saving notification settings', 'err');
       }
     }
 
@@ -1320,16 +1320,16 @@
           if (perm === 'granted') {
             const subSuccess = await subscribeBrowserWebPush();
             if (subSuccess) {
-              toast('پوش‌نوتیفیکیشن استاندارد PWA Active و توکن با Successfulیت در سرور ثبت شد.', 'ok');
+              toast('Standard PWA push notification active and token registered.', 'ok');
             } else {
-              toast('پوش‌نوتیفیکیشن مرورگر Active شد.', 'ok');
+              toast('Browser push notifications enabled.', 'ok');
             }
           } else {
-            toast('مجوز نوتیفیکیشن مرورگر رد شد.', 'err');
+            toast('Browser notification permission denied.', 'err');
             if ($('pushToggle')) $('pushToggle').checked = false;
           }
         } catch(e) {
-          toast('خطا در Active‌سازی نوتیفیکیشن: ' + e.message, 'err');
+          toast('Notification activation error: ' + e.message, 'err');
         }
       }
       saveNotificationSettings(false);

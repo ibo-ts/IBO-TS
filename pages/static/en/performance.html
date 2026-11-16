@@ -41,7 +41,7 @@
     "@context": "https://schema.org",
     "@type": "FinancialProduct",
     "name": "IBO-TS Quantitative Trading Performance",
-    "description": "IBO-TS کارنامه واقعی و تحلیلی معاملات الگوریتمی کوانتومی پلتفرم IBO-TS با نرخ برد و سود و زیان قطعی",
+    "description": "IBO-TS verified track record and quantitative algorithmic performance with definitive win rate and PnL",
     "provider": {
       "@type": "Organization",
       "name": "IBO-TS",
@@ -828,7 +828,7 @@ function renderDailyTable() {
               <button type="button" class="btn btn-sm btn-outline" style="border-radius:10px; font-size:0.78rem; padding:0.35rem 0.65rem; font-weight:700; color:var(--brand-indigo); border-color:var(--brand-indigo);" onclick="openDailyReportModal('${item.date}', '${item.dayTitle}', ${item.pnlPct}, ${item.pnlUsdt}, ${item.tradesCount}, ${item.posCount}, ${item.negCount}, ${item.posPnlPct}, ${item.negPnlPct}, ${item.maxDD})">
                 خلاصه <i class="bi bi-eye"></i>
               </button>
-              <a class="btn btn-sm btn-outline" style="border-radius:10px; font-size:0.78rem; padding:0.35rem 0.65rem; font-weight:700; color:var(--text-muted); border-color:var(--border-light); text-decoration:none;" href="/performance/journal-article?date=${encodeURIComponent(item.date || '')}" target="_blank" title="مشاهده ژورنال روزنامه‌ای">
+              <a class="btn btn-sm btn-outline" style="border-radius:10px; font-size:0.78rem; padding:0.35rem 0.65rem; font-weight:700; color:var(--text-muted); border-color:var(--border-light); text-decoration:none;" href="/performance/journal-article?date=${encodeURIComponent(item.date || '')}" target="_blank" title="View Daily Journal">
                 ژورنال <i class="bi bi-newspaper"></i>
               </a>
             </div>
@@ -912,7 +912,7 @@ function renderClosedTradesTable(historyRows) {
 
     return `
       <tr style="background:var(--canvas-subtle, rgba(255,255,255,0.02)); border-radius:14px; transition:all 0.2s ease;">
-        <!-- 1. نماد معاملاتی -->
+        <!-- 1. Trading Symbol -->
         <td style="text-align:right; padding:0.85rem 1rem; font-weight:800; white-space:nowrap; border-radius: 0 14px 14px 0;">
           <div style="display:inline-flex; align-items:center;">
             ${symLogo(r.symbol)}
@@ -923,32 +923,32 @@ function renderClosedTradesTable(historyRows) {
           </div>
         </td>
 
-        <!-- 2. نوع معامله -->
+        <!-- 2. Trade Type -->
         <td style="padding:0.85rem .6rem; vertical-align:middle; text-align:center;">
           <span style="display:inline-block; padding:0.3rem 0.75rem; border-radius:10px; font-size:0.8rem; font-weight:800; background:${badgeBg}; color:${badgeColor};">${dirTag}</span>
         </td>
 
-        <!-- 3. قیمت ورود -->
+        <!-- 3. Entry Price -->
         <td style="padding:0.85rem .6rem; vertical-align:middle; text-align:center;">
           <span class="mono" style="font-weight:700; font-size:0.92rem; color:var(--text-heading);">${entryPrice}</span>
         </td>
 
-        <!-- 4. قیمت خروج -->
+        <!-- 4. Exit Price -->
         <td style="padding:0.85rem .6rem; vertical-align:middle; text-align:center;">
           <span class="mono" style="font-weight:700; font-size:0.92rem; color:var(--text-heading);">${exitPrice}</span>
         </td>
 
-        <!-- 5. نتیجه نهایی -->
+        <!-- 5. Outcome -->
         <td style="padding:0.85rem .6rem; vertical-align:middle; text-align:center;">
           <span style="font-weight:800; font-size:0.82rem; color:${pnlColor};">${escapeHtml(outcomeLabel)}</span>
         </td>
 
-        <!-- 6. سود / زیان -->
+        <!-- 6. Profit / Loss -->
         <td style="padding:0.85rem .6rem; vertical-align:middle; text-align:center;">
           <span class="mono" style="font-weight:900; font-size:0.98rem; color:${pnlColor}; direction:ltr; display:inline-block;">${isPos ? '+' : ''}${pnl.toFixed(2)}%</span>
         </td>
 
-        <!-- 7. زمان خروج -->
+        <!-- 7. Exit Time -->
         <td style="text-align:left; padding:0.85rem 1rem; vertical-align:middle; border-radius: 14px 0 0 14px; white-space:nowrap;">
           <span class="mono" style="font-size:0.78rem; color:var(--text-muted); font-weight:600;">${exitTimeStr}</span>
         </td>
@@ -965,7 +965,7 @@ async function openDailyReportModal(dateStr, dayTitle, pnlPct, pnlUsdt, tradesCo
 
   // Set header & basic values
   document.getElementById('modalReportTitle').textContent = `ژورنال و گزارش تحلیلی دوره 24 ساعته (${dayTitle || dateStr})`;
-  document.getElementById('modalReportSubtitle').textContent = `تاریخ دوره: ${dateStr || '--'} | انطباق الگوریتمی و استنتاج کوانتومی`;
+  document.getElementById('modalReportSubtitle').textContent = `Period Date: ${dateStr || '--'} | انطباق الگوریتمی و استنتاج کوانتومی`;
 
   const btnStandalone = document.getElementById('btnOpenStandaloneArticle');
   if (btnStandalone) {
@@ -984,7 +984,7 @@ async function openDailyReportModal(dateStr, dayTitle, pnlPct, pnlUsdt, tradesCo
   document.getElementById('modalPosCount').textContent = Number(posCount).toLocaleString('en-US');
   document.getElementById('modalMaxDD').textContent = Number(maxDD).toFixed(2) + '%';
 
-  document.getElementById('modalGenStatus').textContent = 'در حال ارتباط با موتور گزارش‌گیری...';
+  document.getElementById('modalGenStatus').textContent = 'Connecting to Reporting Engine...';
   document.getElementById('modalModelBadge').textContent = 'Engine: Querying...';
 
   // Open modal
@@ -1015,19 +1015,19 @@ async function openDailyReportModal(dateStr, dayTitle, pnlPct, pnlUsdt, tradesCo
 
       const st = rep.ai_generation_status;
       if (st === 'SUCCESS') {
-        document.getElementById('modalGenStatus').textContent = 'تولید هوش مصنوعی تایید شده (Gemini)';
+        document.getElementById('modalGenStatus').textContent = 'Verified AI Generated (Gemini)';
         document.getElementById('modalGenStatus').style.color = 'var(--profit-emerald)';
         document.getElementById('modalModelBadge').textContent = `Model: ${rep.model_used || 'Gemini'}`;
       } else {
-        document.getElementById('modalGenStatus').textContent = 'گزارش قطعی راستی‌آزمایی‌شده (Ground Truth)';
+        document.getElementById('modalGenStatus').textContent = 'Ground Truth Verified Audit';
         document.getElementById('modalGenStatus').style.color = 'var(--brand-indigo)';
         document.getElementById('modalModelBadge').textContent = 'Engine: Deterministic Engine';
       }
     } else {
-      document.getElementById('modalGenStatus').textContent = 'پاسخ پیش‌فرض محاسباتی';
+      document.getElementById('modalGenStatus').textContent = 'Baseline Quantitative Output';
     }
   } catch (err) {
-    document.getElementById('modalGenStatus').textContent = 'خطا در ارتباط با سرور';
+    document.getElementById('modalGenStatus').textContent = 'Server Connection Error';
     document.getElementById('modalModelBadge').textContent = 'Engine: Offline Fallback';
   }
 }
@@ -1078,7 +1078,7 @@ function mapDailyTableItems(dailyList) {
     dayIndex: item.day_index,
     dayTitle: item.day_title,
     date: item.date,
-    dateShamsi: item.day_title === '1 ساعت اخیر' ? item.date : formatShamsiDate(item.date),
+    dateShamsi: item.day_title === 'Past 1 Hour' ? item.date : formatShamsiDate(item.date),
     pnlPct: item.pnl_pct,
     pnlUsdt: item.pnl_usdt,
     tradesCount: item.trades_count || 0,
@@ -1214,7 +1214,7 @@ function renderAllCharts(perfData) {
       labels = ['Start', labels[0]];
       dataPts = [0, dataPts[0]];
     } else if (labels.length === 0) {
-      labels = ['بدون معامله'];
+      labels = ['No Trades'];
       dataPts = [0];
     }
     const lastEq = dataPts.length ? dataPts[dataPts.length - 1] : 0;
@@ -1225,7 +1225,7 @@ function renderAllCharts(perfData) {
       data: {
         labels: labels,
         datasets: [{
-          label: 'بازده تجمعی',
+          label: 'Cumulative Return',
           data: dataPts,
           borderColor: isProf ? '#10B981' : '#EF4444',
           backgroundColor: isProf ? 'rgba(16, 185, 129, 0.12)' : 'rgba(239, 68, 68, 0.12)',
@@ -1270,7 +1270,7 @@ function renderAllCharts(perfData) {
     let barLabels = Array.isArray(hist.labels) && hist.labels.length ? hist.labels.slice(-30) : [];
     let barValues = Array.isArray(hist.values) && hist.values.length ? hist.values.slice(-30) : [];
     if (barLabels.length === 0) {
-      barLabels = ['بدون معامله'];
+      barLabels = ['No Trades'];
       barValues = [0];
     }
     const bgColors = barValues.map(v => v > 0 ? '#10B981' : (v < 0 ? '#EF4444' : '#94A3B8'));
@@ -1280,7 +1280,7 @@ function renderAllCharts(perfData) {
       data: {
         labels: barLabels,
         datasets: [{
-          label: 'سود و زیان',
+          label: 'Profit & Loss',
           data: barValues,
           backgroundColor: bgColors,
           borderRadius: 6
@@ -1323,7 +1323,7 @@ function renderAllCharts(perfData) {
     chartInstances['chartWinLoss'] = new Chart(ctxWL, {
       type: 'doughnut',
       data: {
-        labels: hasAny ? ['سودده', 'Stop Loss', 'در جریان'] : ['بدون معامله در بازه'],
+        labels: hasAny ? ['Profitable', 'Stop Loss', 'In Progress'] : ['No Trades in Interval'],
         datasets: [{
           data: hasAny ? rawDonut : [1],
           backgroundColor: hasAny ? ['#10B981', '#EF4444', '#3B82F6'] : ['rgba(148, 163, 184, 0.25)'],
@@ -1355,7 +1355,7 @@ function renderAllCharts(perfData) {
       ddLabels = ['Start', ddLabels[0]];
       ddValues = [0, ddValues[0]];
     } else if (ddLabels.length === 0) {
-      ddLabels = ['بدون معامله'];
+      ddLabels = ['No Trades'];
       ddValues = [0];
     }
 
@@ -1364,7 +1364,7 @@ function renderAllCharts(perfData) {
       data: {
         labels: ddLabels,
         datasets: [{
-          label: 'میزان افت',
+          label: 'Drawdown Depth',
           data: ddValues,
           borderColor: '#EF4444',
           backgroundColor: 'rgba(239, 68, 68, 0.14)',
@@ -1416,7 +1416,7 @@ function renderAllCharts(perfData) {
       data: {
         labels: exLabels,
         datasets: [{
-          label: 'نرخ برد',
+          label: 'Win Rate',
           data: exData,
           backgroundColor: ['#F59E0B', '#3B82F6', '#06B6D4', '#8B5CF6', '#10B981', '#EC4899'],
           borderRadius: 6
@@ -1465,7 +1465,7 @@ function renderAllCharts(perfData) {
     chartInstances['chartRadar'] = new Chart(ctxRadar, {
       type: 'radar',
       data: {
-        labels: ['ثبات', 'Profitableی', 'کنترل افت', 'پایداری', 'شارپ', 'بهبودی'],
+        labels: ['Stability', 'Profitable', 'Drawdown Control', 'Consistency', 'Sharpe', 'Recovery'],
         datasets: [{
           label: 'Quantitative Score',
           data: radarData,
@@ -1502,7 +1502,7 @@ function renderAllCharts(perfData) {
     chartInstances['chartMargin'] = new Chart(ctxMargin, {
       type: 'doughnut',
       data: {
-        labels: hasMargin ? ['سطح عالی (A)', 'سطح متوازن (B)', 'سطح مشکوک (C)', 'سطح الماس (S)'] : ['بدون معامله در بازه'],
+        labels: hasMargin ? ['Superior Tier (A)', 'Balanced Tier (B)', 'Caution Tier (C)', 'Diamond Tier (S)'] : ['No Trades in Interval'],
         datasets: [{
           data: hasMargin ? rawMargin : [1],
           backgroundColor: hasMargin ? ['#10B981', '#3B82F6', '#F59E0B', '#EC4899'] : ['rgba(148, 163, 184, 0.25)'],
@@ -1531,7 +1531,7 @@ function renderAllCharts(perfData) {
       data: {
         labels: ['< 1h', '1-4h', '4-12h', '12-24h', '> 24h'],
         datasets: [{
-          label: 'تعداد ترید',
+          label: 'Trade Count',
           data: durData,
           backgroundColor: 'rgba(245, 158, 11, 0.85)',
           borderRadius: 6
@@ -1573,7 +1573,7 @@ const BASELINE_PERF_30D = {
     open_signals: 6517
   },
   donut_chart: {
-    labels: ['معاملات سودده', 'معاملات Stop Loss', 'سیگنال‌های باز'],
+    labels: ['Winning Trades', 'Stop Loss Trades', 'Open Signals'],
     data: [21833, 7006, 6517],
     colors: ['#10B981', '#EF4444', '#3B82F6'],
     win_rate: 75.7

@@ -511,7 +511,7 @@
 
         '<td><span style="display:inline-flex;align-items:center;gap:4px;font-size:0.78rem;color:var(--profit-emerald);font-weight:800;"><span class="pulse-dot" style="width:6px;height:6px;"></span> Active (OPEN)</span></td>' +
 
-        '<td><button type="button" class="btn btn-sm btn-outline" onclick="inspectSignalWithJev(' + safeIdx + ')" style="font-size:0.72rem; padding:0.25rem 0.55rem; font-weight:800;"><i class="bi bi-cpu"></i> تحلیل هوشمند</button></td>' +
+        '<td><button type="button" class="btn btn-sm btn-outline" onclick="inspectSignalWithJev(' + safeIdx + ')" style="font-size:0.72rem; padding:0.25rem 0.55rem; font-weight:800;"><i class="bi bi-cpu"></i> AI Analytics</button></td>' +
 
       '</tr>';
 
@@ -532,12 +532,12 @@
         if (loginBtn) loginBtn.style.display = 'none';
         if (pricingBtn) {
           pricingBtn.className = 'btn btn-emerald btn-lg';
-          pricingBtn.innerHTML = '<i class="bi bi-gem"></i> BUY و Active‌سازی اشتراک';
+          pricingBtn.innerHTML = '<i class="bi bi-gem"></i> Upgrade & Activate Subscription';
         }
         const h3 = overlay.querySelector('h3');
-        if (h3) h3.textContent = 'سیگنال‌های معاملاتی Active مختص مشترکین است';
+        if (h3) h3.textContent = 'Active Trading Signals Reserved for Subscribers';
         const p = overlay.querySelector('p');
-        if (p) p.textContent = 'شما وارد حساب کاربری خود شده‌اید؛ اما مشاهده و دریافت سیگنال‌های Active و باز نیازمند اشتراک معتبر است. کاربران عادی تنها می‌توانند تاریخچه معاملات بسته‌شده را بررسی نمایند.';
+        if (p) p.textContent = 'You are signed in; however, viewing real-time active signals requires an active subscription tier. Free users can audit closed trade history.';
       } else {
         if (loginBtn) loginBtn.style.display = 'inline-flex';
       }
@@ -559,7 +559,7 @@
           '<td class="mono">' + m.tp1 + '</td>' +
           '<td class="mono">' + m.tp2 + '</td>' +
           '<td class="mono">' + m.lev + '</td>' +
-          '<td class="mono">همین حالا</td>' +
+          '<td class="mono">Just now</td>' +
           '<td><span style="color:var(--profit-emerald); font-weight:800;">Active</span></td>' +
         '</tr>';
       }).join('');
@@ -649,7 +649,7 @@
         const outcomeLabel = t.outcome || t.status || (isPos ? 'Target (TP)' : 'Stop (SL)');
 
         return '<tr>' +
-          '<!-- 1. نماد معاملاتی -->' +
+          '<!-- 1. Trading Symbol -->' +
           '<td style="text-align:right; font-weight:800; white-space:nowrap;">' +
             '<div style="display:inline-flex; align-items:center;">' +
               symLogo(t.symbol) +
@@ -660,24 +660,24 @@
             '</div>' +
           '</td>' +
 
-          '<!-- 2. نوع معامله -->' +
+          '<!-- 2. Trade Type -->' +
           '<td style="text-align:center;">' +
             '<span style="display:inline-block; padding:0.3rem 0.75rem; border-radius:10px; font-size:0.8rem; font-weight:800; background:' + badgeBg + '; color:' + badgeColor + ';">' + dirTag + '</span>' +
           '</td>' +
 
-          '<!-- 3. قیمت ورود -->' +
+          '<!-- 3. Entry Price -->' +
           '<td style="text-align:center;"><span class="mono" style="font-weight:700; font-size:0.92rem; color:var(--text-heading);">' + entryPrice + '</span></td>' +
 
-          '<!-- 4. قیمت خروج -->' +
+          '<!-- 4. Exit Price -->' +
           '<td style="text-align:center;"><span class="mono" style="font-weight:700; font-size:0.92rem; color:var(--text-heading);">' + exitPrice + '</span></td>' +
 
-          '<!-- 5. نتیجه نهایی -->' +
+          '<!-- 5. Outcome -->' +
           '<td style="text-align:center;"><span style="font-weight:800; font-size:0.82rem; color:' + pnlColor + ';">' + escapeHtml(outcomeLabel) + '</span></td>' +
 
-          '<!-- 6. سود / زیان -->' +
+          '<!-- 6. Profit / Loss -->' +
           '<td style="text-align:center;"><span class="mono" style="font-weight:900; font-size:0.98rem; color:' + pnlColor + '; direction:ltr; display:inline-block;">' + (isPos ? '+' : '') + pnl.toFixed(2) + '%</span></td>' +
 
-          '<!-- 7. زمان خروج -->' +
+          '<!-- 7. Exit Time -->' +
           '<td style="text-align:left; white-space:nowrap;"><span class="mono" style="font-size:0.78rem; color:var(--text-muted); font-weight:600;">' + exitTimeStr + '</span></td>' +
         '</tr>';
       }).join('');

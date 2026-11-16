@@ -45,6 +45,29 @@
   }
   window.addEventListener('load', syncApkAndMarketFlags);
 
+  // Living Scroll-Aware Dynamic Header & Navbar
+  function initScrollAwareNavbar() {
+    let lastY = 0;
+    const header = document.querySelector('.site-header.tpl-header');
+    if (!header) return;
+    window.addEventListener('scroll', function () {
+      const currentY = window.pageYOffset || document.documentElement.scrollTop;
+      if (currentY > 40) {
+        header.classList.add('scrolled');
+      } else {
+        header.classList.remove('scrolled');
+      }
+      lastY = currentY;
+    }, { passive: true });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initScrollAwareNavbar);
+  } else {
+    initScrollAwareNavbar();
+  }
+
+
   function path() {
     let p = (location.pathname || '/').replace(/\.html$/, '');
     if (p.length > 1 && p.endsWith('/')) p = p.slice(0, -1);
