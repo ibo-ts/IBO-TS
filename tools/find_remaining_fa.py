@@ -29,3 +29,4 @@ with open('remaining_fa.json', 'w', encoding='utf-8') as out:
     json.dump(sorted(list(all_fa_segments)), out, ensure_ascii=False, indent=2)
 
 print("Saved to remaining_fa.json")
+

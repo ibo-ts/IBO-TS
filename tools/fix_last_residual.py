@@ -29,3 +29,4 @@ for base_dir in en_dirs:
         if content != orig:
             p.write_text(content, encoding="utf-8")
             print(f"Fixed residual meta/labels in {p.name}")
+

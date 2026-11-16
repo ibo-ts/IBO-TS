@@ -49,3 +49,4 @@ for p in fa_files:
         fixed += 1
 
 print(f"Successfully cleaned typography spacing in {fixed} Persian HTML files.")
+
