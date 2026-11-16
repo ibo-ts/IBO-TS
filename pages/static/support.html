@@ -66,14 +66,26 @@
 
   <link rel="stylesheet" href="/static/css/template.css?v=20261109_rev6">
 
+
+  <!-- Multi-Domain LTR Global Font Alignment -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <style>
+    html[dir="rtl"], html[dir="rtl"] body, html[lang="fa"], html[lang="fa"] body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
+      direction: ltr !important;
+      text-align: left;
+    }
+    html[dir="rtl"] .mono, html[lang="fa"] .mono, html[dir="rtl"] code {
+      font-family: 'JetBrains Mono', monospace !important;
+    }
+  </style>
 </head>
 
 <body>
 
 <main id="appMain">
-
-
-
 <section class="hero-section" style="padding-top:5.5rem; padding-bottom:1rem;">
 
   <div class="container" style="text-align:center;">
@@ -88,22 +100,15 @@
 
     </div>
 
-    <h1 class="hero-heading" style="text-align:center;">ارتباط مستقیم، <span class="hero-gradient-text">پاسخ‌گویی شفاف</span> و پشتیبانی تخصصی</h1>
+    <h1 class="hero-heading" style="text-align:center;">ارتباط مستقیم،<span class="hero-gradient-text">پاسخ‌گویی شفاف</span>و پشتیبانی تخصصی</h1>
 
     <h2 class="seo-h2" style="position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;">راه‌های ارتباط با پشتیبانی</h2>
 
-    <p class="hero-description" style="max-width:730px; margin:0 auto;">
-
-      پاسخ به سوالات فنی، پیگیری تراکنش‌ها و راهنمایی تنظیمات اتصال به صرافی؛ کارشناسان IBO-TS به صورت مستقیم و شفاف در کنار شما هستند.
-
-    </p>
+    <p class="hero-description" style="max-width:730px; margin:0 auto;">پاسخ به سوالات فنی، پیگیری تراکنش‌ها و راهنمایی تنظیمات اتصال به صرافی؛ کارشناسان IBO-TS به صورت مستقیم و شفاف در کنار شما هستند.</p>
 
   </div>
 
 </section>
-
-
-
 <section class="container" style="padding-top:1rem;">
 
   <div style="display:grid; gap:1rem; grid-template-columns:repeat(auto-fit,minmax(260px,320px)); justify-content:center;">
@@ -116,7 +121,7 @@
 
       <p style="color:var(--text-body); font-size:.9rem; line-height:1.85; margin:0 0 .9rem;">شروع گفتگو، توضیح مسئله و حتی گزارش اسکرین‌شات — مستقیماً به تیم، بدون واسطه.</p>
 
-      <a href="https://t.me/IBOTradingSignalsBot" class="btn btn-primary" style="text-decoration:none;"><i class="bi bi-arrow-left-circle"></i> شروع گفتگو در تلگرام</a>
+      <a href="https://t.me/IBOTradingSignalsBot" class="btn btn-primary" style="text-decoration:none;"><i class="bi bi-arrow-left-circle"></i>شروع گفتگو در تلگرام</a>
 
     </div>
 
@@ -128,7 +133,7 @@
 
       <p style="color:var(--text-body); font-size:.9rem; line-height:1.85; margin:0 0 .9rem;">بعد از ورود، بخش پشتیبانی داشبورد پیام را مستقیماً به مدیران می‌فرستد و در همان حساب قابل‌پیگیری است.</p>
 
-      <a href="#ticketForm" class="btn btn-primary"><i class="bi bi-pencil-square"></i> تکمیل فرم تیکت</a>
+      <a href="#ticketForm" class="btn btn-primary"><i class="bi bi-pencil-square"></i>تکمیل فرم تیکت</a>
 
     </div>
 
@@ -143,41 +148,30 @@
     </div>
 
   </div>
-
-
-
   <div style="max-width:760px; margin:2rem auto 0; background:var(--canvas-subtle); border:1.5px solid var(--border-light); border-radius:16px; padding:1.25rem 1.4rem;">
 
-    <h4 style="font-weight:900; margin-bottom:.5rem;"><i class="bi bi-question-circle"></i> پیش از ارسال پیام، این موارد را بخوانید</h4>
+    <h4 style="font-weight:900; margin-bottom:.5rem;"><i class="bi bi-question-circle"></i>پیش از ارسال پیام، این موارد را بخوانید</h4>
 
     <ul style="font-size:.86rem; color:var(--text-body); line-height:2; margin:0; padding-inline-start:1.3rem;">
 
-      <li class="myket-hide">مشکلات پرتکرار (پرداخت USDT، اتصال صرافی، ربات) در <a href="/faq" style="color:var(--brand-indigo);">پرسش‌های متداول</a> پاسخ قطعی دارند.</li>
+      <li class="myket-hide">مشکلات پرتکرار (پرداخت USDT، Connect Exchange، ربات) در<a href="/faq" style="color:var(--brand-indigo);">سوالات متداول</a>پاسخ قطعی دارند.</li>
 
-      <li class="myket-hide">اگر تراکنش سپرده‌شده تأیید نشده، TxHash و شبکه را از همین صفحه <a href="/pricing" style="color:var(--brand-indigo);">صفحه تعرفه</a> دوباره ثبت کنید؛ سفارش، آنجا قابل مشاهده است.</li>
+      <li class="myket-hide">اگر تراکنش سپرده‌شده تأیید نشده، TxHash و شبکه را از همین صفحه<a href="/pricing" style="color:var(--brand-indigo);">صفحه تعرفه</a>دوباره ثبت کنید؛ سفارش، آنجا قابل مشاهده است.</li>
 
       <li>برای اخبار تخفیف و اطلاعیه‌های سیستم، از ربات تلگرام دنبال کنید.</li>
 
     </ul>
 
   </div>
-
-
-
   <div style="text-align:center; margin:2rem 0 3rem;">
 
-    <a href="/faq" class="btn btn-primary"><i class="bi bi-patch-question"></i> پرسش‌های متداول</a>
+    <a href="/faq" class="btn btn-primary"><i class="bi bi-patch-question"></i>سوالات متداول</a>
 
-    <a href="/terms" class="btn btn-outline" style="margin-inline-start:.6rem;"><i class="bi bi-file-earmark-text"></i> قوانین و حریم خصوصی</a>
+    <a href="/terms" class="btn btn-outline" style="margin-inline-start:.6rem;"><i class="bi bi-file-earmark-text"></i>قوانین و حریم خصوصی</a>
 
   </div>
 
 </section>
-
-
-
-
-
 <section class="container" style="padding-top:1.5rem; padding-bottom:3rem;">
 
   <div style="max-width:760px; margin:0 auto; background:var(--canvas-subtle); border:1.5px solid var(--border-light); border-radius:20px; padding:2rem; box-shadow:0 12px 36px rgba(0,0,0,0.06);">
@@ -186,22 +180,13 @@
 
       <span class="section-tag" style="margin-bottom:0.85rem;">
 
-        <i class="bi bi-headset"></i> فرم رسمی ارسال پیام و تیکت پشتیبانی
-
-      </span>
+        <i class="bi bi-headset"></i>فرم رسمی ارسال پیام و تیکت پشتیبانی</span>
 
       <h3 style="font-weight:900; margin:0 0 0.5rem; font-size:1.4rem;">ارسال درخواست به تیم پشتیبانی فنی IBO-TS</h3>
 
-      <p style="color:var(--text-body); font-size:0.9rem; margin:0; line-height:1.7;">
-
-        کاربر گرامی، پیام‌های ارسالی مستقیماً توسط کارشناسان ارشد فنی و مالی بررسی شده و پاسخ در سریع‌ترین زمان ارسال می‌گردد.
-
-      </p>
+      <p style="color:var(--text-body); font-size:0.9rem; margin:0; line-height:1.7;">کاربر گرامی، پیام‌های ارسالی مستقیماً توسط کارشناسان ارشد فنی و مالی بررسی شده و پاسخ در سریع‌ترین زمان ارسال می‌گردد.</p>
 
     </div>
-
-
-
     <form id="ticketForm" style="display:flex; flex-direction:column; gap:1.2rem;">
 
       <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:1rem;">
@@ -216,16 +201,13 @@
 
         <div>
 
-          <label for="ticketEmail" style="display:block; font-size:0.85rem; font-weight:700; margin-bottom:0.4rem;">پست الکترونیک (Email)</label>
+          <label for="ticketEmail" style="display:block; font-size:0.85rem; font-weight:700; margin-bottom:0.4rem;">پست الکترونیک (ایمیل)</label>
 
           <input type="email" id="ticketEmail" class="form-control" placeholder="name@example.com" style="width:100%; padding:0.75rem 1rem; border-radius:12px; border:1px solid var(--border-light); background:var(--bg-card); color:var(--text-main); direction:ltr; text-align:left;" required>
 
         </div>
 
       </div>
-
-
-
       <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:1rem;">
 
         <div>
@@ -236,9 +218,9 @@
 
             <option value="subscription">امور اشتراک و فعال‌سازی</option>
 
-            <option value="exchange">اتصال صرافی و کلید API</option>
+            <option value="exchange">Connect Exchange و کلید API</option>
 
-            <option value="signals">سیگنال‌ها و عملکرد پلتفرم</option>
+            <option value="signals">سیگنال ها و عملکرد پلتفرم</option>
 
             <option value="technical">گزارش باگ یا اشکال فنی</option>
 
@@ -267,9 +249,6 @@
         </div>
 
       </div>
-
-
-
       <div>
 
         <label for="ticketSubject" style="display:block; font-size:0.85rem; font-weight:700; margin-bottom:0.4rem;">عنوان پیام</label>
@@ -277,9 +256,6 @@
         <input type="text" id="ticketSubject" class="form-control" placeholder="خلاصه موضوع تیکت..." style="width:100%; padding:0.75rem 1rem; border-radius:12px; border:1px solid var(--border-light); background:var(--bg-card); color:var(--text-main);" required>
 
       </div>
-
-
-
       <div>
 
         <label for="ticketMessage" style="display:block; font-size:0.85rem; font-weight:700; margin-bottom:0.4rem;">شرح کامل پیام / تیکت</label>
@@ -287,20 +263,12 @@
         <textarea id="ticketMessage" rows="5" class="form-control" placeholder="توضیحات کامل درخواست یا مسئله خود را بنویسید..." style="width:100%; padding:0.75rem 1rem; border-radius:12px; border:1px solid var(--border-light); background:var(--bg-card); color:var(--text-main); line-height:1.7;" required></textarea>
 
       </div>
-
-
-
       <div id="ticketAlert" style="display:none; padding:0.85rem 1rem; border-radius:12px; font-size:0.88rem; font-weight:700;"></div>
-
-
-
       <div style="text-align:center; margin-top:0.5rem;">
 
         <button type="submit" id="ticketSubmitBtn" class="btn btn-primary" style="padding:0.8rem 2.2rem; font-size:1rem; border-radius:12px; display:inline-flex; align-items:center; gap:0.5rem; justify-content:center;">
 
-          <i class="bi bi-send-fill"></i> ثبت تیکت و ارسال به واحد پشتیبانی
-
-        </button>
+          <i class="bi bi-send-fill"></i>ثبت تیکت و ارسال به واحد پشتیبانی</button>
 
       </div>
 
@@ -309,9 +277,6 @@
   </div>
 
 </section>
-
-
-
 <script>
 
 document.addEventListener('DOMContentLoaded', function() {
@@ -323,9 +288,6 @@ document.addEventListener('DOMContentLoaded', function() {
   const submitBtn = document.getElementById('ticketSubmitBtn');
 
   if (!form) return;
-
-
-
   form.addEventListener('submit', async function(e) {
 
     e.preventDefault();
@@ -335,9 +297,6 @@ document.addEventListener('DOMContentLoaded', function() {
     submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> در حال ارسال...';
 
     alertBox.style.display = 'none';
-
-
-
     const payload = {
 
       name: document.getElementById('ticketName').value.trim(),
@@ -353,9 +312,6 @@ document.addEventListener('DOMContentLoaded', function() {
       message: document.getElementById('ticketMessage').value.trim()
 
     };
-
-
-
     try {
 
       const res = await fetch('/api/v1/support/send', {
@@ -374,9 +330,6 @@ document.addEventListener('DOMContentLoaded', function() {
           return {'&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;'}[char];
         });
       }
-
-      
-
       alertBox.style.display = 'block';
 
       if (res.ok) {
@@ -430,9 +383,6 @@ document.addEventListener('DOMContentLoaded', function() {
 });
 
 </script>
-
-
-
 </main>
 
 <script src="/static/js/template.js?v=20261109_rev6"></script>

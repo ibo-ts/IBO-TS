@@ -46,8 +46,8 @@ const state = {
 
 
 
-  token: null,
-  authenticated: false,
+  token: (function(){ try { return localStorage.getItem('ibots_token'); } catch(e){ return null; } })(),
+  authenticated: !!(function(){ try { return localStorage.getItem('ibots_token'); } catch(e){ return false; } })(),
 
 
 
@@ -71,7 +71,7 @@ const state = {
 
 
 
-  botAddonActive: false,
+  botAddonActive: true,
 
 
 
@@ -1710,10 +1710,10 @@ function renderUnauthedNav(authNav) {
 
 async function checkAuth() {
   const authNav = document.getElementById('authNavContainer');
-  state.token = null;
+  try { state.token = localStorage.getItem('ibots_token'); } catch(e) {}
   state.user = null;
   state.subscription = null;
-  state.authenticated = false;
+  state.authenticated = !!state.token;
   try {
     const res = await apiFetch('/api/v1/auth/me', { silent: true });
     if (res.ok) {
@@ -1785,11 +1785,11 @@ async function fetchCurrentSubscription() {
 
 
 function handleLogout() {
-
   state.token = null;
   state.user = null;
   state.subscription = null;
   state.authenticated = false;
+  try { localStorage.removeItem('ibots_token'); } catch(e) {}
 
   checkAuth();
 
@@ -2584,6 +2584,7 @@ async function handleGoogleCredentialResponse(response) {
 
 
       state.token = data.token;
+      try { localStorage.setItem('ibots_token', data.token); } catch(e) {}
 
 
 
@@ -2780,6 +2781,7 @@ async function handleGoogleRedirectReturn() {
 
 
       state.token = data.token;
+      try { localStorage.setItem('ibots_token', data.token); } catch(e) {}
 
 
 
@@ -3194,6 +3196,7 @@ window.onTelegramAuth = async function (user) {
 
 
       state.token = data.token;
+      try { localStorage.setItem('ibots_token', data.token); } catch(e) {}
 
 
 
@@ -3406,6 +3409,7 @@ async function tryTelegramAutoLogin() {
 
 
       state.token = data.token;
+      try { localStorage.setItem('ibots_token', data.token); } catch(e) {}
 
 
 
@@ -3696,6 +3700,7 @@ async function handleEmailLogin(e) {
     if (res.ok && data.token) {
       // token is stored in httpOnly cookie; kept in memory only
       state.token = data.token;
+      try { localStorage.setItem('ibots_token', data.token); } catch(e) {}
       state.user = data.user;
       closeAuthModal();
       checkAuth();
@@ -3824,6 +3829,7 @@ async function handleVerifyOtp(e) {
 
 
       state.token = data.token;
+      try { localStorage.setItem('ibots_token', data.token); } catch(e) {}
 
 
 
@@ -4148,7 +4154,7 @@ function toggleBotAddon(checked) {
 
 
 
-  const label = checked ? 'افزونه اتوتریدر فعال شد (+مبلغ به پلن‌ها اضافه گردید)' : 'افزونه اتوتریدر غیرفعال شد (حالت فقط سیگنال)';
+  const label = 'ربات اتوتریدر خودکار به صورت استاندارد در تمامی پلن‌ها شامل شده است';
 
 
 
@@ -4184,7 +4190,7 @@ function renderPricingCards() {
 
 
 
-    const totalUsdt = plan.baseUsdt + (state.botAddonActive ? plan.addonUsdt : 0);
+    const totalUsdt = plan.baseUsdt + (plan.addonUsdt || 5);
 
 
 
@@ -4280,7 +4286,7 @@ function renderPricingCards() {
 
 
 
-          ${state.botAddonActive ? `<div style="font-size: 0.74rem; color: var(--brand-indigo); font-weight: 800; margin-top: 4px;"><i class="bi bi-robot"></i> شامل افزونه اتوتریدر +$${escapeHtml(plan.addonUsdt)}</div>` : ''}
+          <div style="font-size: 0.74rem; color: var(--brand-indigo); font-weight: 800; margin-top: 4px;"><i class="bi bi-robot"></i> شامل مستقیم ربات اتوتریدر (+$${escapeHtml(plan.addonUsdt || 5)})</div>
 
 
 
@@ -4312,19 +4318,7 @@ function renderPricingCards() {
 
 
 
-          ${state.botAddonActive 
-
-
-
-            ? `<li style="color: var(--brand-indigo); font-weight: 800;"><i class="bi bi-robot" style="color: var(--brand-indigo);"></i> اتصال مستقیم ربات اتوتریدر با API</li>`
-
-
-
-            : `<li style="color: var(--text-muted);"><i class="bi bi-dash-circle"></i> بدون اتصال ربات معامله‌گر</li>`
-
-
-
-          }
+          <li style="color: var(--brand-indigo); font-weight: 800;"><i class="bi bi-robot" style="color: var(--brand-indigo);"></i> اتصال مستقیم ربات اتوتریدر با API (شامل شده)</li>
 
 
 
@@ -5220,7 +5214,7 @@ function renderKPIValues(m) {
 
 
 
-  const valPnL = `${cumVal >= 0 ? '+' : ''}${cumVal}%`;
+  const valPnL = `${cumVal >= 0 ? '+' : ''}${cumVal.toLocaleString('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}%`;
 
 
 
