@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html dir="ltr" lang="en" lang="fa">
+<html dir="ltr" lang="en" lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
-  <title>IBO-TS Master Admin — Dashboard سیستم و نسخه های زنده</title>
+  <title>IBO-TS Master Admin — System dashboard and live versions</title>
   <link rel="icon" type="image/png" href="/static/assets/icons/favicon.png">
   <style>
     :root {
@@ -454,37 +454,38 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700;800&display=swap" rel="stylesheet">
   <style>
-    html[dir="rtl"], html[dir="rtl"] body, html[lang="fa"], html[lang="fa"] body {
+    html[dir="ltr"], html[dir="ltr"] body, html[lang="en"], html[lang="en"] body {
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
       direction: ltr !important;
       text-align: left;
     }
-    html[dir="rtl"] .mono, html[lang="fa"] .mono, html[dir="rtl"] code {
+    html[dir="ltr"] .mono, html[lang="en"] .mono, html[dir="ltr"] code {
       font-family: 'JetBrains Mono', monospace !important;
     }
   </style>
+  <link rel="stylesheet" href="/static/css/ltr_multidomain.css?v=20261115_v1">
 </head>
 <body>
 
   <!-- Auth Modal Dialog -->
   <div class="modal-overlay" id="authModal" style="display: none;">
     <div class="auth-card">
-      <div class="auth-title">🔐 پایانه اصلی IBO-TS</div>
-      <div class="auth-subtitle">ورود مدیریت (احراز هویت ادمین)<br>لطفن شناسه و رمز عبور را وارد کند:</div>
+      <div class="auth-title">🔐 IBO-TS main terminal</div>
+      <div class="auth-subtitle">Admin login (admin authentication)<br>Please enter ID and password:</div>
 
       <div class="input-group">
-        <label class="input-label" for="authUsername">شناسه (کاربر):</label>
+        <label class="input-label" for="authUsername">ID (user):</label>
         <input class="auth-input" id="authUsername" type="text" placeholder="AliKhani0916@" autocomplete="username" autofocus>
       </div>
 
       <div class="input-group">
-        <label class="input-label" for="authPassword">RAMZ-E OBOOR (رمز عبور):</label>
+        <label class="input-label" for="authPassword">RAMZ-E OBOOR (Password):</label>
         <input class="auth-input" id="authPassword" type="password" placeholder="••••••••••••••••" autocomplete="current-password">
       </div>
 
       <div class="auth-error" id="authErrorMsg"></div>
 
-      <button class="btn-login" id="btnLogin" onclick="handleLogin()">ترمینال Vorood be Live</button>
+      <button class="btn-login" id="btnLogin" onclick="handleLogin()">Vorood be Live terminal</button>
     </div>
   </div>
 
@@ -492,24 +493,24 @@
   <header class="top-header">
     <div class="brand-section">
       <div class="brand-title">IBO-TS MASTER SYSTEM</div>
-      <div class="domain-badge">ibo-ts.com/adminlogs</div>
+      <div class="domain-badge">ibo-ts. com/adminlogs</div>
     </div>
 
     <!-- Live Status LED -->
     <div class="status-badge status-running" id="statusBadge">
       <div class="led-dot"></div>
-      <span id="statusText">دویدن / زنده</span>
+      <span id="statusText">Running / Live</span>
     </div>
 
     <div class="header-actions">
-      <div class="tehran-clock" id="tehranClock">تهران: --:--:-- (+03:30)</div>
+      <div class="tehran-clock" id="tehranClock">Tehran: --: --: -- (+03:30)</div>
 
       <button class="btn-secondary" id="btnToggleAuto" onclick="toggleAutoRefresh()" title="Toggle Auto-Refresh">
         <span id="autoRefreshIcon">⏸️</span>
-        <span id="autoRefreshText">خودکار 5s</span>
+        <span id="autoRefreshText">Auto 5s</span>
       </button>
 
-      <button class="btn-secondary" onclick="handleLogout()" title="Khorooj az session">🚪 خوروج</button>
+      <button class="btn-secondary" onclick="handleLogout()" title="Khorooj az session">Exit</button>
     </div>
   </header>
 
@@ -522,15 +523,15 @@
         <div class="dot dot-green"></div>
       </div>
       <div class="terminal-title">
-        <span>terminal@ibo-ts:~/latest_details.py</span>
+        <span>terminal@ibo-ts: ~/latest_details. py</span>
         <span style="opacity: 0.5;">|</span>
-        <span id="terminalMeta" style="color: var(--cyan);">خروجی زنده</span>
+        <span id="terminalMeta" style="color: var(--cyan);">Live output</span>
       </div>
-      <button class="btn-secondary" onclick="copyTerminalText()" style="padding: 4px 8px; font-size: 0.75rem;">📋 کپی کاردان</button>
+      <button class="btn-secondary" onclick="copyTerminalText()" style="padding: 4px 8px; font-size: 0.75rem;">📋 Copier</button>
     </div>
 
     <div class="terminal-viewport" id="terminalViewport">
-      <pre class="terminal-content" id="terminalOutput">سرور در حال دریاافت آخرین وظیفه از... لطفن صبر کنید...</pre>
+      <pre class="terminal-content" id="terminalOutput">The server is receiving the latest task from. .. Please wait. ..</pre>
     </div>
   </main>
 
@@ -539,15 +540,15 @@
     <button class="btn-rerun" id="btnRerun" onclick="triggerRerun()">
       <div class="spinner" id="rerunSpinner"></div>
       <span id="rerunIcon">🔄</span>
-      <span id="rerunLabel">اجراهای مجداد زنده (اجرای مجدد last_details.py)</span>
+      <span id="rerunLabel">Live reruns (rerun last_details. py)</span>
     </button>
-    <div class="last-update-text" id="lastUpdatedLabel">آخرين برووس رساني: در حال دريافت...</div>
+    <div class="last-update-text" id="lastUpdatedLabel">Last update: Receiving. ..</div>
   </footer>
 
   <!-- Toast Notification -->
   <div class="toast" id="toastBox">
     <span id="toastIcon">✅</span>
-    <span id="toastMsg">آمالیت با موفقیات انجم شد.</span>
+    <span id="toastMsg">The operation was successfully completed.</span>
   </div>
 
   <script>
