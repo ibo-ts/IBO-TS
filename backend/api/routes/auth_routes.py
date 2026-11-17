@@ -131,7 +131,7 @@ async def get_current_user_optional(
     return user
 
 
-async def _issue_email_otp(db: AsyncSession, email: str, full_name: str = "", domain: str = "ibo-ts.ir") -> tuple:
+async def _issue_email_otp(db: AsyncSession, email: str, full_name: str = "", domain: str = "ibo-ts.ir", purpose: str = "signup") -> tuple:
     """Create a fresh email OTP (replacing any prior code) and send it.
     Returns (message, dev_code) — dev_code is only set when SMTP failed."""
     code = generate_otp_code()
@@ -140,7 +140,7 @@ async def _issue_email_otp(db: AsyncSession, email: str, full_name: str = "", do
                    expires_at=get_utc_now() + datetime.timedelta(minutes=15))
     db.add(otp)
     await db.commit()
-    sent = await asyncio.to_thread(send_verification_email, email, code, full_name, domain)
+    sent = await asyncio.to_thread(send_verification_email, email, code, full_name, domain, purpose)
     app_env = os.getenv("APP_ENV", "production").lower()
     allow_dev_otp = (app_env not in ("production", "prod")) and (os.getenv("DEV_DEBUG_OTP", "false").lower() in ("true", "1"))
     if sent:
@@ -148,6 +148,66 @@ async def _issue_email_otp(db: AsyncSession, email: str, full_name: str = "", do
     if allow_dev_otp:
         return f"کد تایید تستی: {code} (تنظیمات سرور SMTP در فایل .env تعریف نشده است)", code
     return f"کد تایید به {email} ارسال شد. لطفاً پوشه اینباکس یا اسپم را بررسی فرمایید.", None
+
+
+class ForgotPasswordRequest(BaseModel):
+    email: str
+
+
+class ResetPasswordRequest(BaseModel):
+    email: str
+    code: str
+    new_password: str
+
+
+@router.post("/forgot-password", response_model=AuthResponse)
+@rate_limit("auth_forgot_password", "3/minute")
+async def forgot_password_request(req: ForgotPasswordRequest, request: Request, db: AsyncSession = Depends(get_db)):
+    clean_email = req.email.lower().strip()
+    result = await db.execute(select(User).where(User.email == clean_email))
+    user = result.scalar_one_or_none()
+    target_domain = "ibo-ts.com" if "com" in (request.headers.get("host") or "").lower() else "ibo-ts.ir"
+    if not user:
+        return AuthResponse(status="pending_verification", message=f"اگر این ایمیل در سامانه ثبت شده باشد، کد تایید ارسال گردید.")
+
+    msg, dev_code = await _issue_email_otp(db, clean_email, user.full_name or "", domain=target_domain, purpose="forgot_password")
+    return AuthResponse(status="pending_verification", message=msg, dev_otp=dev_code)
+
+
+@router.post("/reset-password", response_model=AuthResponse)
+@rate_limit("auth_reset_password", "5/minute")
+async def reset_password_with_otp(req: ResetPasswordRequest, request: Request, db: AsyncSession = Depends(get_db)):
+    clean_email = req.email.lower().strip()
+    if len(req.new_password) < 6:
+        raise HTTPException(status_code=400, detail="رمز عبور باید حداقل 6 کاراکتر باشد.")
+    now = get_utc_now()
+    result = await db.execute(
+        select(EmailOtp).where(and_(
+            EmailOtp.email == clean_email,
+            EmailOtp.code == req.code.strip(),
+            EmailOtp.is_verified == False,
+            EmailOtp.expires_at > now
+        )).order_by(EmailOtp.id.desc()).limit(1)
+    )
+    otp = result.scalars().first()
+    if not otp:
+        raise HTTPException(status_code=400, detail="کد تایید نامعتبر یا منقضی شده است.")
+
+    otp.is_verified = True
+    res_user = await db.execute(select(User).where(User.email == clean_email))
+    user = res_user.scalar_one_or_none()
+    if not user:
+        raise HTTPException(status_code=404, detail="کاربر یافت نشد.")
+
+    user.password_hash = hash_password(req.new_password)
+    user.is_verified = True
+    await db.commit()
+    await db.refresh(user)
+
+    token = create_access_token(user.id, user.email, role=user.role or "user")
+    return AuthResponse(status="success", token=token,
+                        user={"id": user.id, "email": user.email, "full_name": user.full_name, "role": user.role},
+                        message="رمز عبور با موفقیت بازنشانی شد و وارد حساب شدید.")
 
 
 @router.post("/register", response_model=AuthResponse)

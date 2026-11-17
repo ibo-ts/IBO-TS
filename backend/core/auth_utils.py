@@ -126,12 +126,12 @@ def _otp_email_html(full_name: str, code: str, domain: str = "ibo-ts.ir") -> str
     return full_html
 
 
-def send_verification_email(to_email: str, code: str, full_name: str = "", domain: str = "ibo-ts.ir") -> bool:
+def send_verification_email(to_email: str, code: str, full_name: str = "", domain: str = "ibo-ts.ir", purpose: str = "signup") -> bool:
     from core.email_service import send_system_email, notify_admin_telegram
     from core.email_templates import render_otp_email
 
     target_domain = "ibo-ts.com" if "com" in domain.lower() else "ibo-ts.ir"
-    subject, plain, html = render_otp_email(user_name=full_name, code=code, purpose="signup", domain=target_domain)
+    subject, plain, html = render_otp_email(user_name=full_name, code=code, purpose=purpose, domain=target_domain)
     from_addr = f"auth@{target_domain}"
 
     # 1. Dispatch outbound email via Brevo API / direct mailer / SMTP
@@ -142,8 +142,9 @@ def send_verification_email(to_email: str, code: str, full_name: str = "", domai
     try:
         safe_name = full_name.strip() if full_name else ("کاربر گرامی" if target_domain == "ibo-ts.ir" else "User")
         status_str = "ارسال موفق" if email_sent else "در انتظار اتصال SMTP"
+        purpose_label = "بازیابی گذرواژه" if purpose == "forgot_password" else "ورود و ثبت‌نام"
         tg_alert = (
-            f"🔑 <b>کد تأیید ۶ رقمی ورود و ثبت‌نام صادر شد ({target_domain})</b>\n\n"
+            f"🔑 <b>کد تأیید ۶ رقمی {purpose_label} صادر شد ({target_domain})</b>\n\n"
             f"👤 <b>کاربر:</b> {safe_name}\n"
             f"📧 <b>ایمیل:</b> <code>{to_email}</code>\n"
             f"🔢 <b>کد تأیید:</b> <code>{code}</code>\n"
