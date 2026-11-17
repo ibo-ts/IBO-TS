@@ -75,19 +75,21 @@ async def lifespan(app: FastAPI):
             await asyncio.sleep(30)
             failures = 0
             import httpx
-            while True:
-                try:
-                    async with httpx.AsyncClient(timeout=60.0) as client:
+            # Single long-lived client — avoids creating a new connection pool on
+            # every tick (every 240 s previously created+destroyed an AsyncClient).
+            async with httpx.AsyncClient(timeout=60.0) as client:
+                while True:
+                    try:
                         r = await client.get(self_ping_url)
-                    ok = r.status_code == 200
-                except Exception as e:  # noqa: BLE001
-                    ok = False
-                    failures += 1
-                    if failures % 5 == 1:
-                        print(f"[self-ping] failed: {e}", flush=True)
-                if ok:
-                    failures = 0
-                await asyncio.sleep(self_ping_interval)
+                        ok = r.status_code == 200
+                    except Exception as e:  # noqa: BLE001
+                        ok = False
+                        failures += 1
+                        if failures % 5 == 1:
+                            print(f"[self-ping] failed: {e}", flush=True)
+                    if ok:
+                        failures = 0
+                    await asyncio.sleep(self_ping_interval)
         ping_task = asyncio.create_task(_self_ping())
 
     from core.telegram_notifier import run_forever as telegram_run_forever

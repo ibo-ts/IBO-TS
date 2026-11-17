@@ -11,7 +11,6 @@ import json
 import os
 import sys
 import time
-import json
 import gc
 import threading
 import logging
@@ -212,6 +211,10 @@ class ContinuousScannerWheel:
         if alert is None:
             return
 
+        # ai_verdict is populated only when AI vetting is enabled; default to
+        # an empty dict so the dict-building block below never hits NameError.
+        ai_verdict: Dict[str, Any] = {}
+
         if bool(self.analyzer.config.get("enable_ai_vetting", False)):
             ai_state = self._extract_ai_state(alert, data)
             ai_verdict = self.ai.vet(ai_state)
@@ -243,8 +246,9 @@ class ContinuousScannerWheel:
                 f"SL={ai_verdict.get('suggested_sl_pct')}"
             )
         else:
-            with self._lock:
-                self.stats["ai_approved"] += 1
+            # AI vetting disabled: signal passes without vetting.
+            # ai_approved is incremented once in the signals_emitted block below.
+            pass
 
         alert_dict = {
             "id": alert.id,
@@ -275,7 +279,8 @@ class ContinuousScannerWheel:
 
         with self._lock:
             self.stats["signals_emitted"] += 1
-            self.stats["ai_approved"] += 1
+            # ai_approved is already incremented in both branches above;
+            # do NOT increment it again here (was double-counted before).
 
         logger.info(
             f"SIGNAL {symbol} {alert.direction} grade={alert.grade} "

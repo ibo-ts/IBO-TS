@@ -102,6 +102,9 @@ def _safe_print(*args, **kwargs):
 analyzer_engine = SmartAnalyzerEngine()
 client = BitunixClient(request_delay=0.0, timeout=6, max_workers=ACTIVE_THREADS)
 _ticker_watchdog_pool = ThreadPoolExecutor(max_workers=max(8, ACTIVE_THREADS), thread_name_prefix="ticker_eval")
+# Ensure the thread pool is released cleanly when the process exits so zombie
+# threads do not accumulate on the VPS across scanner restarts.
+atexit.register(lambda: _ticker_watchdog_pool.shutdown(wait=False, cancel_futures=True))
 
 # Continuous non-stop scanner wheel (all TFs x all grades x AI -> SignalBus)
 from engine.continuous_scanner import ContinuousScannerWheel  # noqa: E402

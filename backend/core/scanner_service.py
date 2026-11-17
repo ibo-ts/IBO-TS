@@ -59,12 +59,15 @@ class EmbeddedScannerService:
     _client: Optional[Any] = None
     _cycle_count: int = 0
     _last_scan_time: float = 0.0
-    _recent_signals: List[Dict[str, Any]] = []
 
     def __init__(self):
         _default_scanner_data = REPO_ROOT / "scanner_data"
         self.data_dir = os.getenv("SCANNER_DATA_DIR", "").strip() or (str(_default_scanner_data) if _default_scanner_data.is_dir() else str(SCANNER_DIR))
         self.enabled = os.getenv("EMBEDDED_SCANNER_ENABLED", "1").lower() in ("1", "true", "yes")
+
+        # Instance-level (not class-level) so each singleton gets its own buffer
+        # and signals don't accumulate unboundedly across app restarts.
+        self._recent_signals: List[Dict[str, Any]] = []
 
         if not SCANNER_MODULES_AVAILABLE:
             self.enabled = False

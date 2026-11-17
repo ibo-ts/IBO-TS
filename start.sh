@@ -33,6 +33,31 @@ fi
 mkdir -p "$ROOT_DIR/data" "$ROOT_DIR/logs" "$ROOT_DIR/scanner_data"
 export SCANNER_DATA_DIR="$ROOT_DIR/scanner_data"
 
+# ── Duplicate-process guard ───────────────────────────────────────────────────
+# Prevent multiple backend/scanner instances accumulating in memory on the VPS.
+_check_running() {
+    local label="$1"; local pattern="$2"; local pidfile="$3"
+    if pgrep -f "$pattern" > /dev/null 2>&1; then
+        echo "⚠️  $label is already running (pgrep match: $pattern)."
+        echo "    Run ./stop.sh first, or use: pkill -f '$pattern'"
+        exit 1
+    fi
+    # Also guard against stale PID file pointing to a live process
+    if [ -f "$pidfile" ]; then
+        local old_pid
+        old_pid=$(cat "$pidfile" 2>/dev/null || echo "")
+        if [ -n "$old_pid" ] && kill -0 "$old_pid" 2>/dev/null; then
+            echo "⚠️  $label PID $old_pid (from $pidfile) is still alive."
+            echo "    Run ./stop.sh first."
+            exit 1
+        fi
+        rm -f "$pidfile"
+    fi
+}
+_check_running "Backend"  "python3.*backend/main.py"    "$ROOT_DIR/logs/backend.pid"
+_check_running "Scanner"  "python3.*smart_server.py"    "$ROOT_DIR/logs/scanner.pid"
+# ─────────────────────────────────────────────────────────────────────────────
+
 echo "Starting IBO-TS Backend on port 3001..."
 cd "$ROOT_DIR/backend"
 nohup python3 main.py > "$ROOT_DIR/logs/backend.log" 2>&1 &
