@@ -24,3 +24,4 @@ for d in dirs:
                 if any(x in p for x in ['px', 'rem', 'rgb', 'var(', 'calc(']):
                     continue
                 print("   ", p.strip())
+

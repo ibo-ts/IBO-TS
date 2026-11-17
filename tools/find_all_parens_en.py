@@ -25,3 +25,4 @@ for d in dirs:
                 if re.search(r'[\u0600-\u06FF]', p):
                     print(f"=== {fpath} ===")
                     print("   ", p.strip())
+
