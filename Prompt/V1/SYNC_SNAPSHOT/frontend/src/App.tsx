@@ -8,11 +8,12 @@ import { SettingsView } from './components/settings/SettingsView';
 import { PerformanceView } from './components/performance/PerformanceView';
 import { PricingView } from './components/pricing/PricingView';
 import { ProfileView } from './components/profile/ProfileView';
+import { DownloadView } from './components/download/DownloadView';
 import { AuthService, UserMe } from './services/auth';
 import { LogIn, LogOut, User } from 'lucide-react';
 
 export const App: React.FC = () => {
-  const [activeTab, setActiveTab] = useState<'dashboard' | 'signals' | 'performance' | 'settings' | 'pricing' | 'profile'>('dashboard');
+  const [activeTab, setActiveTab] = useState<'dashboard' | 'signals' | 'performance' | 'settings' | 'pricing' | 'profile' | 'download'>('dashboard');
   const [isAuthOpen, setIsAuthOpen] = useState(false);
   const [currentUser, setCurrentUser] = useState<UserMe | null>(null);
 
@@ -37,7 +38,11 @@ export const App: React.FC = () => {
   return (
     <div className="min-h-screen bg-white flex flex-col font-sans pb-20 sm:pb-0">
       {/* Shell Header */}
-      <Header title="IBO-TS Trader" systemStatus="online" />
+      <Header
+        title="IBO-TS Trader"
+        systemStatus="online"
+        onOpenDownload={() => setActiveTab('download')}
+      />
 
       {/* Main Container */}
       <main className="flex-1 mx-auto max-w-7xl w-full px-4 sm:px-6 py-6 space-y-6">
@@ -137,6 +142,12 @@ export const App: React.FC = () => {
             currentUser={currentUser}
             onBackToDashboard={() => setActiveTab('dashboard')}
             onOpenAuth={() => setIsAuthOpen(true)}
+          />
+        )}
+
+        {activeTab === 'download' && (
+          <DownloadView
+            onBackToDashboard={() => setActiveTab('dashboard')}
           />
         )}
       </main>

@@ -4,11 +4,13 @@ import { Download } from 'lucide-react';
 interface HeaderProps {
   systemStatus?: 'online' | 'degraded' | 'offline';
   title?: string;
+  onOpenDownload?: () => void;
 }
 
 export const Header: React.FC<HeaderProps> = ({
   systemStatus = 'online',
   title = 'IBO-TS Trader',
+  onOpenDownload,
 }) => {
   return (
     <header className="sticky top-0 z-40 w-full border-b border-slate-200 bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/80">
@@ -41,13 +43,13 @@ export const Header: React.FC<HeaderProps> = ({
             </span>
           </div>
 
-          <a
-            href="/download.html"
+          <button
+            onClick={onOpenDownload}
             className="hidden sm:flex items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition-colors"
           >
             <Download className="h-3.5 w-3.5 text-slate-500" />
             <span>دریافت نسخه اندروید</span>
-          </a>
+          </button>
         </div>
       </div>
     </header>
