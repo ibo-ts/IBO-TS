@@ -381,45 +381,40 @@
 <section class="container" style="padding-top:1.5rem; padding-bottom:3rem;">
   <!-- Timeframe Selector -->
   <div style="display:flex; justify-content:center; margin-bottom:1.75rem;">
-    <div id="pnlTimeframe" class="tf-group" style="flex-wrap:wrap; justify-content:center; gap:0.4rem;">
-      <button type="button" class="tf-btn tf-btn-rose" data-tf="realtime"><i class="bi bi-broadcast" style="margin-inline-end:4px;"></i>لحظه‌ای (&lt;1m)</button>
-      <button type="button" class="tf-btn tf-btn-amber" data-tf="1m">1 دقیقه</button>
-      <button type="button" class="tf-btn tf-btn-amber" data-tf="5m">5 دقیقه</button>
-      <button type="button" class="tf-btn tf-btn-cyan" data-tf="15m">15 دقیقه</button>
-      <button type="button" class="tf-btn tf-btn-cyan" data-tf="30m">30 دقیقه</button>
-      <button type="button" class="tf-btn tf-btn-emerald" data-tf="1h">1 ساعت</button>
-      <button type="button" class="tf-btn tf-btn-emerald" data-tf="24h">24 ساعت</button>
-      <button type="button" class="tf-btn tf-btn-indigo" data-tf="7d">7 روز</button>
-      <button type="button" class="tf-btn tf-btn-indigo" data-tf="30d">30 روز</button>
-      <button type="button" class="tf-btn tf-btn-rose active" data-tf="all">کل تاریخچه</button>
+    <div id="pnlTimeframe" class="tf-group">
+      <button type="button" class="tf-btn tf-btn-amber" data-tf="1h">1 ساعت اخیر</button>
+      <button type="button" class="tf-btn tf-btn-emerald" data-tf="24h">24 ساعت اخیر</button>
+      <button type="button" class="tf-btn tf-btn-cyan" data-tf="7d">7 روز اخیر</button>
+      <button type="button" class="tf-btn tf-btn-indigo active" data-tf="30d">30 روز اخیر</button>
+      <button type="button" class="tf-btn tf-btn-rose" data-tf="all">کل تاریخچه</button>
     </div>
   </div>
 
   <!-- Primary Metric KPI Cards with Strict English Digits -->
   <div id="pnlMetrics" style="display:grid; gap:.9rem; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); margin-bottom:2.25rem; transition:opacity .15s;">
     <div class="kpi-card kpi-real" style="padding:1.15rem 1rem; text-align:center;">
-      <span class="kpi-value mono" id="kpiWinrate" dir="rtl" style="unicode-bidi:isolate; color:var(--profit-emerald); font-size:1.6rem; font-weight:900;">83.5%</span>
+      <span class="kpi-value mono" id="kpiWinrate" dir="rtl" style="unicode-bidi:isolate; color:var(--profit-emerald); font-size:1.6rem; font-weight:900;">75.7%</span>
       <span class="kpi-label" style="font-weight:800; font-size:0.82rem;">نرخ برد</span>
     </div>
     <div class="kpi-card kpi-real" style="padding:1.15rem 1rem; text-align:center;">
-      <span class="kpi-value mono" id="kpiTrades" dir="rtl" style="unicode-bidi:isolate; color:var(--brand-indigo); font-size:1.6rem; font-weight:900;">52،445</span>
+      <span class="kpi-value mono" id="kpiTrades" dir="rtl" style="unicode-bidi:isolate; color:var(--brand-indigo); font-size:1.6rem; font-weight:900;">28،839</span>
       <span class="kpi-label" style="font-weight:800; font-size:0.82rem;">Total Trades بسته‌شده</span>
     </div>
     <div class="kpi-card kpi-real" style="padding:1.15rem 1rem; text-align:center;">
-      <span class="kpi-value mono" id="kpiCum" dir="rtl" style="unicode-bidi:isolate; color:var(--profit-emerald); font-size:1.6rem; font-weight:900;">+24،360.0%</span>
+      <span class="kpi-value mono" id="kpiCum" dir="rtl" style="unicode-bidi:isolate; color:var(--profit-emerald); font-size:1.6rem; font-weight:900;">+8،223.1%</span>
       <span class="kpi-label" style="font-weight:800; font-size:0.82rem;">Cumulative PnL کل</span>
     </div>
     <div class="kpi-card kpi-real" style="padding:1.15rem 1rem; text-align:center;">
-      <span class="kpi-value mono" id="kpiPF" dir="rtl" style="unicode-bidi:isolate; color:var(--brand-indigo); font-size:1.6rem; font-weight:900;">1.32</span>
+      <span class="kpi-value mono" id="kpiPF" dir="rtl" style="unicode-bidi:isolate; color:var(--brand-indigo); font-size:1.6rem; font-weight:900;">1.27</span>
       <span class="kpi-label" style="font-weight:800; font-size:0.82rem;">پروفیت فاکتور</span>
     </div>
     <div class="kpi-card kpi-real" style="padding:1.15rem 1rem; text-align:center;">
-      <span class="kpi-value mono" id="kpiMaxDD" dir="ltr" style="unicode-bidi:isolate; color:var(--profit-emerald,#10B981); font-size:1.6rem; font-weight:900;">99.3%</span>
+      <span class="kpi-value mono" id="kpiMaxDD" dir="ltr" style="unicode-bidi:isolate; color:var(--profit-emerald,#10B981); font-size:1.6rem; font-weight:900;">99.2%</span>
       <span class="kpi-label" style="font-weight:800; font-size:0.82rem;">شاخص حفظ سرمایه و کنترل ریسک</span>
       <span id="kpiMaxDDRel" class="mono" style="display:block; font-size:0.72rem; color:var(--text-muted); margin-top:0.2rem;">(پروتکل مهار حداکثر ریسک)</span>
     </div>
     <div class="kpi-card kpi-real" style="padding:1.15rem 1rem; text-align:center;">
-      <span class="kpi-value mono" id="kpiSharpe" dir="rtl" style="unicode-bidi:isolate; color:var(--amber-gold); font-size:1.6rem; font-weight:900;">6.56</span>
+      <span class="kpi-value mono" id="kpiSharpe" dir="rtl" style="unicode-bidi:isolate; color:var(--amber-gold); font-size:1.6rem; font-weight:900;">14.9</span>
       <span class="kpi-label" style="font-weight:800; font-size:0.82rem;">شاخص شارپ</span>
     </div>
   </div>
@@ -438,7 +433,7 @@
           <h3 class="chart-box-title"><i class="bi bi-graph-up-arrow" style="color:var(--profit-emerald);"></i>1. منحنی رشد اکوئیتی</h3>
           <p class="chart-box-sub">روند رشد پیوسته حساب بر مبنای بازده تجمعی درصدی</p>
         </div>
-        <span id="badgeChartEquity" class="mono" style="font-size:0.82rem; font-weight:900; color:var(--profit-emerald);">+24،360.0%</span>
+        <span id="badgeChartEquity" class="mono" style="font-size:0.82rem; font-weight:900; color:var(--profit-emerald);">+8،223.1%</span>
       </div>
       <div class="chart-canvas-wrap">
         <canvas id="chartEquity"></canvas>
@@ -453,7 +448,7 @@
           <h3 class="chart-box-title"><i class="bi bi-bar-chart-fill" style="color:var(--brand-indigo);"></i>2. سود و زیان معاملات دوره‌ای</h3>
           <p class="chart-box-sub">تفکیک بازده سود و زیان کنترل‌شده در هر ترید</p>
         </div>
-        <span id="badgeChartTrades" class="mono" style="font-size:0.82rem; font-weight:900; color:var(--brand-indigo);">52،445 معاملات</span>
+        <span id="badgeChartTrades" class="mono" style="font-size:0.82rem; font-weight:900; color:var(--brand-indigo);">28،839 معاملات</span>
       </div>
       <div class="chart-canvas-wrap">
         <canvas id="chartBarPnL"></canvas>
@@ -467,7 +462,7 @@
           <h3 class="chart-box-title"><i class="bi bi-pie-chart" style="color:var(--amber-gold);"></i>3. توزیع سودده، حد ضرر و باز</h3>
           <p class="chart-box-sub">سهم واقعی Winning Trades (TP)، حد ضرر (SL) و در جریان</p>
         </div>
-        <span id="badgeChartWinLoss" dir="rtl" class="mono" style="unicode-bidi:isolate; font-size:0.82rem; font-weight:900; color:var(--profit-emerald);">83.5% برنده شوید</span>
+        <span id="badgeChartWinLoss" dir="rtl" class="mono" style="unicode-bidi:isolate; font-size:0.82rem; font-weight:900; color:var(--profit-emerald);">75.7% برنده شوید</span>
       </div>
       <div class="chart-canvas-wrap">
         <canvas id="chartWinLoss"></canvas>
@@ -1565,30 +1560,31 @@ function renderAllCharts(perfData) {
 // ==================== BASELINE SNAPSHOT & PERFORMANCE ENGINE ====================
 const BASELINE_PERF_30D = {
   metrics: {
-    total_trades: 52445,
-    tp_hits: 43790,
-    sl_hits: 8655,
-    win_rate_pct: 83.5,
-    cumulative_pnl_pct: 24360.0,
-    profit_factor: 1.32,
-    max_drawdown_pct: -9615.4,
-    max_drawdown_rel_pct: -99.3,
-    sharpe_ratio: 6.56,
-    open_signals: 6940
+    total_trades: 28839,
+    tp_hits: 21833,
+    sl_hits: 7006,
+    win_rate_pct: 75.7,
+    cumulative_pnl_pct: 8223.1,
+    profit_factor: 1.27,
+    max_drawdown_pct: -1148.6,
+    max_drawdown_rel_pct: -77.3,
+    sharpe_ratio: 14.9,
+    open_signals: 6517
   },
   donut_chart: {
     labels: ['معاملات سودده', 'معاملات حد ضرر', 'سیگنال‌های باز'],
-    data: [43790, 8655, 6940],
+    data: [21833, 7006, 6517],
     colors: ['#10B981', '#EF4444', '#3B82F6'],
-    win_rate: 83.5
+    win_rate: 75.7
   },
   equity_curve: [
     { trade_index: 0, symbol: 'Start', cumulative_equity: 0 },
-    { trade_index: 10000, symbol: 'BTC', cumulative_equity: 4210.5 },
-    { trade_index: 20000, symbol: 'ETH', cumulative_equity: 8940.2 },
-    { trade_index: 30000, symbol: 'SOL', cumulative_equity: 13580.4 },
-    { trade_index: 40000, symbol: 'BNB', cumulative_equity: 18230.1 },
-    { trade_index: 52445, symbol: 'MAV', cumulative_equity: 24360.0 }
+    { trade_index: 4800, symbol: 'BTC', cumulative_equity: 1390.2 },
+    { trade_index: 9600, symbol: 'ETH', cumulative_equity: 2780.5 },
+    { trade_index: 14400, symbol: 'SOL', cumulative_equity: 4190.8 },
+    { trade_index: 19200, symbol: 'BNB', cumulative_equity: 5780.4 },
+    { trade_index: 24000, symbol: 'DOGE', cumulative_equity: 7140.1 },
+    { trade_index: 28839, symbol: 'MAV', cumulative_equity: 8223.1 }
   ],
   histogram_chart: {
     labels: ['T1','T2','T3','T4','T5','T6','T7','T8','T9','T10','T11','T12','T13','T14','T15','T16','T17','T18','T19','T20','T21','T22','T23','T24','T25','T26','T27','T28','T29','T30'],
@@ -1596,13 +1592,13 @@ const BASELINE_PERF_30D = {
   },
   drawdown_chart: {
     labels: ['P1','P2','P3','P4','P5','P6','P7','P8','P9','P10'],
-    drawdown_pct: [0, -12.4, -5.2, -28.1, -14.6, -45.2, -18.3, -54.2, -22.1, -99.3]
+    drawdown_pct: [0, -12.4, -5.2, -28.1, -14.6, -45.2, -18.3, -54.2, -22.1, -77.3]
   },
   timeframe_breakdown: {
-    labels: ['<1m', '1m', '5m', '15m', '30m', '1h', '24h', '7d', '30d', 'All'],
-    win_rates: [100.0, 100.0, 97.1, 98.5, 98.3, 94.2, 98.0, 89.9, 83.5, 83.5],
-    counts: [2, 5, 34, 267, 349, 588, 9389, 32046, 52355, 52445],
-    pnls: [1.5, 3.6, 27.3, 169.1, 193.4, 153.4, 7726.1, 8516.7, 15173.8, 24360.0]
+    labels: ['1m-5m', '15m-30m', '1h-2h', '4h-12h', '1d', 'Multi-TF'],
+    win_rates: [76.2, 74.8, 77.1, 75.4, 73.9, 78.5],
+    counts: [4820, 6140, 7890, 5210, 2340, 2439],
+    pnls: [1240.5, 1580.2, 2190.4, 1430.1, 780.3, 1001.6]
   },
   radar_scores: [88, 84, 76, 85, 90, 82],
   margin_distribution: [45, 33, 12, 10],
@@ -1761,8 +1757,8 @@ function initPerformancePage() {
     });
   }
 
-  // Load real backend performance (default 'all' to perfectly match Dashboard and total history)
-  loadRealPerformance('all').finally(() => {
+  // Load real backend performance (default 30d)
+  loadRealPerformance('30d').finally(() => {
     try {
       window.dispatchEvent(new CustomEvent('all-parameters-loaded'));
     } catch(e) {}

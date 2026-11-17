@@ -147,16 +147,6 @@ def _config_fallback_targets() -> tuple[float, float]:
 def _cutoff_for_timeframe(timeframe: Any, now_ts: datetime.datetime) -> Optional[datetime.datetime]:
     raw_tf = timeframe if isinstance(timeframe, str) else getattr(timeframe, "default", "all")
     tf = str(raw_tf or "all").strip().lower()
-    if tf in ("realtime", "instant", "live", "30s"):
-        return now_ts - datetime.timedelta(seconds=30)
-    if tf == "1m":
-        return now_ts - datetime.timedelta(minutes=1)
-    if tf == "5m":
-        return now_ts - datetime.timedelta(minutes=5)
-    if tf == "15m":
-        return now_ts - datetime.timedelta(minutes=15)
-    if tf == "30m":
-        return now_ts - datetime.timedelta(minutes=30)
     if tf == "1h":
         return now_ts - datetime.timedelta(hours=1)
     if tf == "24h":
@@ -593,7 +583,7 @@ async def get_latest_signal(
 
 @router.get("/performance")
 async def get_portfolio_performance(
-    timeframe: str = Query("all", description="realtime | 1m | 5m | 15m | 30m | 1h | 24h | 7d | 30d | all"),
+    timeframe: str = Query("all", description="1h | 24h | 7d | 30d | all"),
     no_cache: bool = Query(False, include_in_schema=False)
 ):
 
