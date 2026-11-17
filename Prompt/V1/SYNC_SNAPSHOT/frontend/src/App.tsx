@@ -9,11 +9,12 @@ import { PerformanceView } from './components/performance/PerformanceView';
 import { PricingView } from './components/pricing/PricingView';
 import { ProfileView } from './components/profile/ProfileView';
 import { DownloadView } from './components/download/DownloadView';
+import { SupportView } from './components/support/SupportView';
 import { AuthService, UserMe } from './services/auth';
-import { LogIn, LogOut, User } from 'lucide-react';
+import { LogIn, LogOut, User, Headphones } from 'lucide-react';
 
 export const App: React.FC = () => {
-  const [activeTab, setActiveTab] = useState<'dashboard' | 'signals' | 'performance' | 'settings' | 'pricing' | 'profile' | 'download'>('dashboard');
+  const [activeTab, setActiveTab] = useState<'dashboard' | 'signals' | 'performance' | 'settings' | 'pricing' | 'profile' | 'download' | 'support'>('dashboard');
   const [isAuthOpen, setIsAuthOpen] = useState(false);
   const [currentUser, setCurrentUser] = useState<UserMe | null>(null);
 
@@ -76,6 +77,14 @@ export const App: React.FC = () => {
           </div>
 
           <div className="flex items-center gap-2">
+            <button
+              onClick={() => setActiveTab('support')}
+              className="hidden sm:inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition-colors shadow-sm"
+            >
+              <Headphones className="h-3.5 w-3.5 text-slate-500" />
+              <span>پشتیبانی</span>
+            </button>
+
             <button
               onClick={() => setActiveTab('pricing')}
               className="rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-emerald-500 transition-colors shadow-sm"
@@ -147,6 +156,12 @@ export const App: React.FC = () => {
 
         {activeTab === 'download' && (
           <DownloadView
+            onBackToDashboard={() => setActiveTab('dashboard')}
+          />
+        )}
+
+        {activeTab === 'support' && (
+          <SupportView
             onBackToDashboard={() => setActiveTab('dashboard')}
           />
         )}
