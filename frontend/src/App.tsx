@@ -12,10 +12,15 @@ import { ProfileView } from './components/profile/ProfileView';
 import { DownloadView } from './components/download/DownloadView';
 import { SupportView } from './components/support/SupportView';
 import { FeaturesView } from './components/features/FeaturesView';
+import { AboutView } from './components/info/AboutView';
+import { FaqView } from './components/info/FaqView';
+import { TermsView } from './components/info/TermsView';
+import { PrivacyView } from './components/info/PrivacyView';
+import { AiGuideView } from './components/info/AiGuideView';
 import { AuthService, UserMe } from './services/auth';
 import { LogIn, LogOut, User, Headphones, Zap } from 'lucide-react';
 
-export type AppTab = 'dashboard' | 'signals' | 'performance' | 'settings' | 'pricing' | 'profile' | 'download' | 'support' | 'features' | 'about' | 'faq' | 'terms' | 'privacy';
+export type AppTab = 'dashboard' | 'signals' | 'performance' | 'settings' | 'pricing' | 'profile' | 'download' | 'support' | 'features' | 'about' | 'faq' | 'terms' | 'privacy' | 'ai';
 
 export const App: React.FC = () => {
   const [activeTab, setActiveTab] = useState<AppTab>('dashboard');
@@ -184,6 +189,39 @@ export const App: React.FC = () => {
           <FeaturesView
             onBackToDashboard={() => setActiveTab('dashboard')}
             onNavigateTab={(tab) => setActiveTab(tab as any)}
+          />
+        )}
+
+        {activeTab === 'about' && (
+          <AboutView
+            onNavigateTab={(tab) => setActiveTab(tab as any)}
+          />
+        )}
+
+        {activeTab === 'faq' && (
+          <FaqView
+            onNavigateTab={(tab) => setActiveTab(tab as any)}
+          />
+        )}
+
+        {activeTab === 'terms' && (
+          <TermsView
+            onNavigateTab={(tab) => setActiveTab(tab as any)}
+            onBackToDashboard={() => setActiveTab('dashboard')}
+          />
+        )}
+
+        {activeTab === 'privacy' && (
+          <PrivacyView
+            onNavigateTab={(tab) => setActiveTab(tab as any)}
+            onBackToDashboard={() => setActiveTab('dashboard')}
+          />
+        )}
+
+        {activeTab === 'ai' && (
+          <AiGuideView
+            onNavigateTab={(tab) => setActiveTab(tab as any)}
+            onBackToDashboard={() => setActiveTab('dashboard')}
           />
         )}
       </main>

@@ -25,10 +25,12 @@ Object.defineProperty(globalThis, 'localStorage', {
   configurable: true,
 });
 
-if (typeof window !== 'undefined') {
-  Object.defineProperty(window, 'localStorage', {
-    value: mockStorage,
-    writable: true,
-    configurable: true,
-  });
+if (typeof (globalThis as any).window === 'undefined') {
+  (globalThis as any).window = globalThis;
 }
+
+Object.defineProperty((globalThis as any).window, 'localStorage', {
+  value: mockStorage,
+  writable: true,
+  configurable: true,
+});

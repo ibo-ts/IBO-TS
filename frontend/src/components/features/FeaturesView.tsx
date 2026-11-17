@@ -39,14 +39,14 @@ export const FeaturesView: React.FC<FeaturesViewProps> = ({
       icon: ShieldCheck,
       title: 'خزانه‌دار کلیدها با امنیت نظامی AES-256',
       desc: 'رمزنگاری دو لایه کلیدهای خصوصی API در بک‌اند ایزوله بدون دسترسی انسان؛ معاملات بدون مجوز برداشت وجه.',
-      badge: '100٪ ایمن',
+      badge: '100% ایمن',
       color: 'text-emerald-600 bg-emerald-50',
     },
     {
       icon: TrendingUp,
       title: 'مدیریت ریسک هوشمند و محاسبه EV%',
       desc: 'تعیین اهرم ایمن متناسب با مارجین حساب، پیشنهاد حجم بهینه ورود بر مبنای ارزش انتظاری (Expected Value).',
-      badge: 'کنترل ریسک 1 تا 100٪',
+      badge: 'کنترل ریسک 1 تا 100%',
       color: 'text-indigo-600 bg-indigo-50',
     },
     {

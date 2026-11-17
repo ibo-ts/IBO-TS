@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { PricingService, SubscriptionPlan, UserOrder } from '../../services/pricing';
+import { PricingService, SubscriptionPlan, UserOrder, DepositWallets } from '../../services/pricing';
+import { PurchaseModal } from './PurchaseModal';
 import {
   Check,
   ShieldCheck,
@@ -14,17 +15,25 @@ interface PricingViewProps {
 
 export const PricingView: React.FC<PricingViewProps> = ({ onBackToDashboard }) => {
   const [plans, setPlans] = useState<SubscriptionPlan[]>([]);
+  const [wallets, setWallets] = useState<DepositWallets>({});
   const [orders, setOrders] = useState<UserOrder[]>([]);
   const [loading, setLoading] = useState(true);
+  const [selectedPlan, setSelectedPlan] = useState<SubscriptionPlan | null>(null);
+  const [isPurchaseModalOpen, setIsPurchaseModalOpen] = useState(false);
 
-  useEffect(() => {
-    Promise.all([PricingService.getPlans(), PricingService.getOrders()]).then(
-      ([p, o]) => {
-        setPlans(p);
+  const loadData = () => {
+    Promise.all([PricingService.getPlansWithWallets(), PricingService.getOrders()]).then(
+      ([pData, o]) => {
+        setPlans(pData.plans);
+        setWallets(pData.wallets);
         setOrders(o);
         setLoading(false);
       }
     );
+  };
+
+  useEffect(() => {
+    loadData();
   }, []);
 
   return (
@@ -125,7 +134,10 @@ export const PricingView: React.FC<PricingViewProps> = ({ onBackToDashboard }) =
 
                 <div className="pt-5">
                   <button
-                    onClick={() => PricingService.triggerPurchase(p.code, true)}
+                    onClick={() => {
+                      setSelectedPlan(p);
+                      setIsPurchaseModalOpen(true);
+                    }}
                     className="w-full rounded-xl bg-gradient-to-r from-emerald-600 to-emerald-700 hover:from-emerald-500 hover:to-emerald-600 py-2.5 text-xs font-black text-white shadow-sm transition-all flex items-center justify-center gap-1.5"
                   >
                     <CreditCard className="h-3.5 w-3.5" />
@@ -206,6 +218,17 @@ export const PricingView: React.FC<PricingViewProps> = ({ onBackToDashboard }) =
           </table>
         </div>
       </div>
+
+      {/* Interactive Purchase & Crypto Verification Modal */}
+      <PurchaseModal
+        isOpen={isPurchaseModalOpen}
+        onClose={() => setIsPurchaseModalOpen(false)}
+        plan={selectedPlan}
+        wallets={wallets}
+        onSuccess={() => {
+          loadData();
+        }}
+      />
     </div>
   );
 };

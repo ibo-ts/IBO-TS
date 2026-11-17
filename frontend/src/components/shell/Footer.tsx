@@ -87,6 +87,14 @@ export const Footer: React.FC<FooterProps> = ({ onNavigateTab }) => {
               </li>
               <li>
                 <button
+                  onClick={() => onNavigateTab('ai')}
+                  className="hover:text-brand-600 transition-colors text-right"
+                >
+                  راهنمای هوش مصنوعی (AI)
+                </button>
+              </li>
+              <li>
+                <button
                   onClick={() => onNavigateTab('support')}
                   className="hover:text-brand-600 transition-colors text-right"
                 >
