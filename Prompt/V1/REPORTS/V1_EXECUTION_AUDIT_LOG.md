@@ -2,7 +2,7 @@
 
 - **Log File:** `Prompt/V1/REPORTS/V1_EXECUTION_AUDIT_LOG.md`
 - **Creation Date:** 2026-11-17
-- **Latest Update:** 2026-11-17 13:38 (Automated Sync with Support & Ticket Desk Completion)
+- **Latest Update:** 2026-11-17 13:48 (Automated Sync with Features & Asset Integration Completion)
 - **Base Branch:** `prompt/v1-governance`
 - **Execution Governance Standard:** Strict adherence to `00_V1_EXECUTION_GOVERNANCE.md` (Zero Hallucination, Staged Verification, Verifiable Proof).
 
@@ -17,7 +17,7 @@
 | **03** | **Prompt 02: Design Spec** | Established strict UI guidelines: White background (`#FFFFFF`), English digits only (`0-9`), Persian-first RTL, brand palette, and isolated hybrid build strategy. | `Prompt/V1/REPORTS/02_DESIGN_AND_FOUNDATION_SPEC.md` | **Verified & Approved** |
 | **04** | **MU-01: React Foundation & Shell** | Created isolated `frontend/` package with Vite, React 18, TypeScript, Tailwind CSS. Implemented `Header`, `BottomDock`, `toast` service, and core types (`bridge.ts`, `api.ts`). Compiled successfully to `backend/static/dist/`. | `frontend/`, `backend/static/dist/` | **Verified & Approved** |
 | **05** | **MU-02: Auth & Session Management** | Implemented typed `AuthService` interfacing with FastAPI `/api/v1/auth/*` (register, OTP verify, me, logout). Built two-step `AuthModal` and dynamic user session bar in `App.tsx`. Successfully rebuilt assets. | `frontend/src/services/auth.ts`, `frontend/src/components/auth/AuthModal.tsx` | **Verified & Approved** |
-| **06** | **Live Localhost Deployment & Inspection** | Launched local preview server on `http://localhost:3000` (task-197) per owner request. Gracefully terminated after owner review. Reactivated per subsequent request (task-244). | Active on port 3000 | **Running & Verified** |
+| **06** | **Live Localhost Deployment & Inspection** | Launched local preview server on `http://localhost:3000` (task-197) per owner request. Gracefully terminated after owner review. Reactivated per subsequent request (task-244, task-487). | Active on port 3000 | **Running & Verified** |
 | **07** | **Strict Invariant Lock (Zero Option Drift)** | Acknowledged owner mandate: Exact 1:1 parity with current IBO-TS frontend without adding, deleting, or altering any options, texts, or workflows. | Architecture Enforcement | **Active Invariant** |
 | **08** | **MU-03: Signals Desk Architecture** | Audited `backend/static/signals.html` (705 lines) capturing exact table structure (Pair, Direction, Entry, SL, TP1, TP2, Leverage, EV%, Timestamp, Status, Rationale), filter groups (ALL, BUY, SELL), and Guest Lock Overlay. | `frontend/src/components/signals/` | **Verified & Approved** |
 | **09** | **MU-03 Implementation & Verification** | Implemented `SignalsService` and `SignalsDesk` component with 100% option/content parity, live filter toggles, guest lock modal, and closed history table. Zero build errors (`npm run build` exit code 0). Assets bundled to `backend/static/dist/`. | `frontend/src/components/signals/SignalsDesk.tsx`, `frontend/src/services/signals.ts` | **Compiled & Verified** |
@@ -29,6 +29,8 @@
 | **15** | **Profile & User Account Management** | Audited `backend/static/profile.html` (308 lines). Implemented `ProfileView` with user metadata card (ID, Email, Phone, Subscription badge, Role indicator), password change form interfacing with `/api/v1/auth/me/password`, and session termination button. Zero build errors (`npm run build` exit code 0). Assets bundled to `backend/static/dist/`. | `frontend/src/components/profile/ProfileView.tsx` | **Compiled & Verified** |
 | **16** | **Download & Store Channels** | Audited `backend/static/download.html` (362 lines). Implemented `DownloadView` with 4 distribution channels (Direct APK download `v2.4.1`, Cafe Bazaar official app link, Myket store link, PWA installation banner) and FAQ accordion. Connected to top Header download button. Zero build errors (`npm run build` exit code 0). Assets bundled to `backend/static/dist/`. | `frontend/src/components/download/DownloadView.tsx` | **Compiled & Verified** |
 | **17** | **Support & Ticket Desk** | Audited `backend/static/support.html` (393 lines). Implemented `SupportView` with 24/7 technical status, direct official Telegram bot link (`@IBOTradingSignalsBot`), and live ticket submission form interfacing with `/api/v1/support/ticket`. Zero build errors (`npm run build` exit code 0). Assets bundled to `backend/static/dist/`. | `frontend/src/components/support/SupportView.tsx` | **Compiled & Verified** |
+| **18** | **Branding & Symbol Logos Integration** | Copied official `ibots_logo_transparent.png`, app icons, and crypto coin symbols (`/assets/symbols/*.png`) into `frontend/public/assets/`. Embedded real branding logo into Header and real coin logos into Signals table. Zero build errors (`npm run build` exit code 0). Assets bundled to `backend/static/dist/`. | `frontend/public/assets/` | **Integrated & Verified** |
+| **19** | **Features & Platform Capabilities Tour** | Audited `backend/static/features.html` (358 lines). Implemented `FeaturesView` with 6 core capability cards (18-Exchange scanner, Auto Trader bot, AES-256 Vault, EV% risk management, Terminal settings, Multi-channel alerts). Zero build errors (`npm run build` exit code 0). Assets bundled to `backend/static/dist/`. | `frontend/src/components/features/FeaturesView.tsx` | **Compiled & Verified** |
 
 ---
 
@@ -44,7 +46,7 @@
    - Command: `git diff android/app/src/`
    - Result: `0 changes` (Native Java WebView bridge `window.IboApp` remains fully preserved).
 4. **Content & Option Parity Guarantee:**
-   - All columns, filters, statuses, modal states, emergency triggers, and Persian explanatory texts from `backend/static/dashboard.html`, `signals.html`, `settings.html`, `performance.html`, `pricing.html`, `profile.html`, `download.html`, and `support.html` are mapped 1-to-1 without omissions or modifications.
+   - All columns, filters, statuses, modal states, emergency triggers, and Persian explanatory texts from `backend/static/dashboard.html`, `signals.html`, `settings.html`, `performance.html`, `pricing.html`, `profile.html`, `download.html`, `support.html`, and `features.html` are mapped 1-to-1 without omissions or modifications.
 
 ---
 
@@ -67,10 +69,10 @@
 - [`frontend/src/services/vault.ts`](file:///c:/Users/Administrator/Downloads/IBO-TS/frontend/src/services/vault.ts) — Vault encryption client interfacing with backend AES-256 credential storage.
 - [`frontend/src/services/performance.ts`](file:///c:/Users/Administrator/Downloads/IBO-TS/frontend/src/services/performance.ts) — Quantitative performance history and analytics data layer.
 - [`frontend/src/services/pricing.ts`](file:///c:/Users/Administrator/Downloads/IBO-TS/frontend/src/services/pricing.ts) — Subscription plans, payment triggers, and order history layer.
-- [`frontend/src/components/shell/Header.tsx`](file:///c:/Users/Administrator/Downloads/IBO-TS/frontend/src/components/shell/Header.tsx) — Top navigation bar with live status indicator and download handler.
+- [`frontend/src/components/shell/Header.tsx`](file:///c:/Users/Administrator/Downloads/IBO-TS/frontend/src/components/shell/Header.tsx) — Top navigation bar with real logo, live status indicator and download handler.
 - [`frontend/src/components/shell/BottomDock.tsx`](file:///c:/Users/Administrator/Downloads/IBO-TS/frontend/src/components/shell/BottomDock.tsx) — Mobile/Android WebView bottom dock.
 - [`frontend/src/components/auth/AuthModal.tsx`](file:///c:/Users/Administrator/Downloads/IBO-TS/frontend/src/components/auth/AuthModal.tsx) — Two-step OTP login modal.
-- [`frontend/src/components/signals/SignalsDesk.tsx`](file:///c:/Users/Administrator/Downloads/IBO-TS/frontend/src/components/signals/SignalsDesk.tsx) — 1:1 Live Signals table, filter tabs, guest locked overlay, and closed history table.
+- [`frontend/src/components/signals/SignalsDesk.tsx`](file:///c:/Users/Administrator/Downloads/IBO-TS/frontend/src/components/signals/SignalsDesk.tsx) — 1:1 Live Signals table with real coin logos, filter tabs, guest locked overlay, and closed history table.
 - [`frontend/src/components/dashboard/DashboardView.tsx`](file:///c:/Users/Administrator/Downloads/IBO-TS/frontend/src/components/dashboard/DashboardView.tsx) — 1:1 Dashboard Terminal with 4 KPI cards, panic switch, equity curve, and Bento hub navigation.
 - [`frontend/src/components/settings/SettingsView.tsx`](file:///c:/Users/Administrator/Downloads/IBO-TS/frontend/src/components/settings/SettingsView.tsx) — 1:1 Exchange Vault with connection test, balance display, testnet toggle, and segmented settings tabs.
 - [`frontend/src/components/performance/PerformanceView.tsx`](file:///c:/Users/Administrator/Downloads/IBO-TS/frontend/src/components/performance/PerformanceView.tsx) — 1:1 Performance view with 4 timeframe filters, 4 analytical charts, and daily trade history table.
@@ -78,4 +80,5 @@
 - [`frontend/src/components/profile/ProfileView.tsx`](file:///c:/Users/Administrator/Downloads/IBO-TS/frontend/src/components/profile/ProfileView.tsx) — 1:1 Profile view with user info, role badge, password change form, and logout.
 - [`frontend/src/components/download/DownloadView.tsx`](file:///c:/Users/Administrator/Downloads/IBO-TS/frontend/src/components/download/DownloadView.tsx) — 1:1 Download view with direct APK link, Bazaar, Myket, PWA and FAQ.
 - [`frontend/src/components/support/SupportView.tsx`](file:///c:/Users/Administrator/Downloads/IBO-TS/frontend/src/components/support/SupportView.tsx) — 1:1 Support view with 24/7 hours, Telegram official bot link, and ticket submit form.
+- [`frontend/src/components/features/FeaturesView.tsx`](file:///c:/Users/Administrator/Downloads/IBO-TS/frontend/src/components/features/FeaturesView.tsx) — 1:1 Features view with 6 capability cards and quick navigation to pricing/settings.
 - [`frontend/src/App.tsx`](file:///c:/Users/Administrator/Downloads/IBO-TS/frontend/src/App.tsx) — Root application view integrating all units with tab navigation.

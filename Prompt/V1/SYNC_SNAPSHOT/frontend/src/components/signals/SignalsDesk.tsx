@@ -24,6 +24,34 @@ export const SignalsDesk: React.FC<SignalsDeskProps> = ({ isSubscribed = false, 
     });
   }, []);
 
+  function symLogo(symbol: string) {
+    const cleanSym = symbol.replace(/USDT$/i, '').toLowerCase();
+    const initials = cleanSym.substring(0, 3).toUpperCase();
+    return (
+      <div className="flex items-center gap-2">
+        <div className="relative flex h-7 w-7 items-center justify-center rounded-full bg-slate-100 border border-slate-200 overflow-hidden flex-shrink-0">
+          <img
+            src={`/assets/symbols/${cleanSym}.png`}
+            alt={symbol}
+            className="h-full w-full object-cover"
+            onError={(e) => {
+              e.currentTarget.style.display = 'none';
+              if (e.currentTarget.nextElementSibling) {
+                (e.currentTarget.nextElementSibling as HTMLElement).style.display = 'flex';
+              }
+            }}
+          />
+          <span className="hidden items-center justify-center text-[9px] font-black text-brand-700">
+            {initials}
+          </span>
+        </div>
+        <span className="font-bold text-slate-900 font-mono tracking-tight" dir="ltr">
+          {symbol}
+        </span>
+      </div>
+    );
+  }
+
   const filteredSignals = liveSignals.filter((sig) => {
     if (filter === 'ALL') return true;
     return sig.direction === filter;
@@ -117,8 +145,8 @@ export const SignalsDesk: React.FC<SignalsDeskProps> = ({ isSubscribed = false, 
                 ) : (
                   filteredSignals.map((sig) => (
                     <tr key={sig.id} className="hover:bg-slate-50/70 transition-colors">
-                      <td className="py-3 px-4 font-bold text-slate-900 font-mono tracking-tight" dir="ltr">
-                        {sig.symbol}
+                      <td className="py-3 px-4">
+                        {symLogo(sig.symbol)}
                       </td>
                       <td className="py-3 px-4 text-center">
                         <span
@@ -233,8 +261,8 @@ export const SignalsDesk: React.FC<SignalsDeskProps> = ({ isSubscribed = false, 
               <tbody className="divide-y divide-slate-100 font-sans">
                 {historySignals.map((sig) => (
                   <tr key={sig.id} className="hover:bg-slate-50/70 transition-colors">
-                    <td className="py-3 px-4 font-bold text-slate-900 font-mono tracking-tight" dir="ltr">
-                      {sig.symbol}
+                    <td className="py-3 px-4">
+                      {symLogo(sig.symbol)}
                     </td>
                     <td className="py-3 px-4 text-center">
                       <span

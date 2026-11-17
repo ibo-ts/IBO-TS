@@ -10,11 +10,12 @@ import { PricingView } from './components/pricing/PricingView';
 import { ProfileView } from './components/profile/ProfileView';
 import { DownloadView } from './components/download/DownloadView';
 import { SupportView } from './components/support/SupportView';
+import { FeaturesView } from './components/features/FeaturesView';
 import { AuthService, UserMe } from './services/auth';
-import { LogIn, LogOut, User, Headphones } from 'lucide-react';
+import { LogIn, LogOut, User, Headphones, Zap } from 'lucide-react';
 
 export const App: React.FC = () => {
-  const [activeTab, setActiveTab] = useState<'dashboard' | 'signals' | 'performance' | 'settings' | 'pricing' | 'profile' | 'download' | 'support'>('dashboard');
+  const [activeTab, setActiveTab] = useState<'dashboard' | 'signals' | 'performance' | 'settings' | 'pricing' | 'profile' | 'download' | 'support' | 'features'>('dashboard');
   const [isAuthOpen, setIsAuthOpen] = useState(false);
   const [currentUser, setCurrentUser] = useState<UserMe | null>(null);
 
@@ -77,6 +78,14 @@ export const App: React.FC = () => {
           </div>
 
           <div className="flex items-center gap-2">
+            <button
+              onClick={() => setActiveTab('features')}
+              className="hidden md:inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition-colors shadow-sm"
+            >
+              <Zap className="h-3.5 w-3.5 text-amber-500" />
+              <span>امکانات</span>
+            </button>
+
             <button
               onClick={() => setActiveTab('support')}
               className="hidden sm:inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition-colors shadow-sm"
@@ -163,6 +172,13 @@ export const App: React.FC = () => {
         {activeTab === 'support' && (
           <SupportView
             onBackToDashboard={() => setActiveTab('dashboard')}
+          />
+        )}
+
+        {activeTab === 'features' && (
+          <FeaturesView
+            onBackToDashboard={() => setActiveTab('dashboard')}
+            onNavigateTab={(tab) => setActiveTab(tab as any)}
           />
         )}
       </main>
