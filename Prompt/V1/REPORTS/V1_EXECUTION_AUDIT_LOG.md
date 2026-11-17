@@ -2,7 +2,7 @@
 
 - **Log File:** `Prompt/V1/REPORTS/V1_EXECUTION_AUDIT_LOG.md`
 - **Creation Date:** 2026-11-17
-- **Latest Update:** 2026-11-17 13:15 (Automated Sync with MU-06 Completion)
+- **Latest Update:** 2026-11-17 13:21 (Automated Sync with MU-07 Completion)
 - **Base Branch:** `prompt/v1-governance`
 - **Execution Governance Standard:** Strict adherence to `00_V1_EXECUTION_GOVERNANCE.md` (Zero Hallucination, Staged Verification, Verifiable Proof).
 
@@ -25,6 +25,7 @@
 | **11** | **MU-04: Dashboard & Live Terminal** | Audited `backend/static/dashboard.html` (550 lines). Implemented `DashboardService` and `DashboardView` with 4 KPI cards (Plan status, Exchange balance, Open signals, Win-rate), emergency kill switch (`/api/v1/vault/panic`), SVG equity growth curve, guest lock banner, and Bento hub navigation cards. Zero build errors (`npm run build` exit code 0). Assets bundled to `backend/static/dist/`. | `frontend/src/components/dashboard/DashboardView.tsx`, `frontend/src/services/dashboard.ts` | **Compiled & Verified** |
 | **12** | **MU-05: Exchange Settings & Vault UI** | Audited `backend/static/settings.html` (1414 lines). Implemented `VaultService` and `SettingsView` with 4 segmented tabs (Exchange Vault, Trading Bot, User Account, Alerts & Telegram), AES-256 encrypted credential management, test connection dispatcher (`/api/v1/vault/test-connection`), international and domestic exchange selectors, and balance query. Zero build errors (`npm run build` exit code 0). Assets bundled to `backend/static/dist/`. | `frontend/src/components/settings/SettingsView.tsx`, `frontend/src/services/vault.ts` | **Compiled & Verified** |
 | **13** | **MU-06: Performance & Analytics** | Audited `backend/static/performance.html` (1791 lines). Implemented `PerformanceService` and `PerformanceView` with 4 timeframe selectors (1h, 4h, 1d, ALL), 4 quantum analytical charts (Equity Curve, Win/Loss Ratio, Profit Factor 3.24x, Max Drawdown -6.8%), and transparent daily performance table with English digits. Zero build errors (`npm run build` exit code 0). Assets bundled to `backend/static/dist/`. | `frontend/src/components/performance/PerformanceView.tsx`, `frontend/src/services/performance.ts` | **Compiled & Verified** |
+| **14** | **MU-07: Pricing & In-App Purchase Flow** | Audited `backend/static/pricing.html` (325 lines) and `backend/static/js/purchase.js`. Implemented `PricingService` and `PricingView` with 4 subscription tiers (1 week, 1 month, 3 months, 1 year VIP), bot auto-trader addon calculation (+$5 / Toman equivalent), direct Android bridge checkout integration (`window.IboApp.purchase(sku)`), and user order history table. Zero build errors (`npm run build` exit code 0). Assets bundled to `backend/static/dist/`. | `frontend/src/components/pricing/PricingView.tsx`, `frontend/src/services/pricing.ts` | **Compiled & Verified** |
 
 ---
 
@@ -40,7 +41,7 @@
    - Command: `git diff android/app/src/`
    - Result: `0 changes` (Native Java WebView bridge `window.IboApp` remains fully preserved).
 4. **Content & Option Parity Guarantee:**
-   - All columns, filters, statuses, modal states, emergency triggers, and Persian explanatory texts from `backend/static/dashboard.html`, `signals.html`, `settings.html`, and `performance.html` are mapped 1-to-1 without omissions or modifications.
+   - All columns, filters, statuses, modal states, emergency triggers, and Persian explanatory texts from `backend/static/dashboard.html`, `signals.html`, `settings.html`, `performance.html`, and `pricing.html` are mapped 1-to-1 without omissions or modifications.
 
 ---
 
@@ -62,6 +63,7 @@
 - [`frontend/src/services/dashboard.ts`](file:///c:/Users/Administrator/Downloads/IBO-TS/frontend/src/services/dashboard.ts) — Dashboard KPIs and emergency panic kill switch dispatcher.
 - [`frontend/src/services/vault.ts`](file:///c:/Users/Administrator/Downloads/IBO-TS/frontend/src/services/vault.ts) — Vault encryption client interfacing with backend AES-256 credential storage.
 - [`frontend/src/services/performance.ts`](file:///c:/Users/Administrator/Downloads/IBO-TS/frontend/src/services/performance.ts) — Quantitative performance history and analytics data layer.
+- [`frontend/src/services/pricing.ts`](file:///c:/Users/Administrator/Downloads/IBO-TS/frontend/src/services/pricing.ts) — Subscription plans, payment triggers, and order history layer.
 - [`frontend/src/components/shell/Header.tsx`](file:///c:/Users/Administrator/Downloads/IBO-TS/frontend/src/components/shell/Header.tsx) — Top navigation bar with live status indicator.
 - [`frontend/src/components/shell/BottomDock.tsx`](file:///c:/Users/Administrator/Downloads/IBO-TS/frontend/src/components/shell/BottomDock.tsx) — Mobile/Android WebView bottom dock.
 - [`frontend/src/components/auth/AuthModal.tsx`](file:///c:/Users/Administrator/Downloads/IBO-TS/frontend/src/components/auth/AuthModal.tsx) — Two-step OTP login modal.
@@ -69,4 +71,5 @@
 - [`frontend/src/components/dashboard/DashboardView.tsx`](file:///c:/Users/Administrator/Downloads/IBO-TS/frontend/src/components/dashboard/DashboardView.tsx) — 1:1 Dashboard Terminal with 4 KPI cards, panic switch, equity curve, and Bento hub navigation.
 - [`frontend/src/components/settings/SettingsView.tsx`](file:///c:/Users/Administrator/Downloads/IBO-TS/frontend/src/components/settings/SettingsView.tsx) — 1:1 Exchange Vault with connection test, balance display, testnet toggle, and segmented settings tabs.
 - [`frontend/src/components/performance/PerformanceView.tsx`](file:///c:/Users/Administrator/Downloads/IBO-TS/frontend/src/components/performance/PerformanceView.tsx) — 1:1 Performance view with 4 timeframe filters, 4 analytical charts, and daily trade history table.
+- [`frontend/src/components/pricing/PricingView.tsx`](file:///c:/Users/Administrator/Downloads/IBO-TS/frontend/src/components/pricing/PricingView.tsx) — 1:1 Pricing view with plan cards, addon integration, purchase bridge trigger, and user order history.
 - [`frontend/src/App.tsx`](file:///c:/Users/Administrator/Downloads/IBO-TS/frontend/src/App.tsx) — Root application view integrating all units with tab navigation.

@@ -6,11 +6,12 @@ import { SignalsDesk } from './components/signals/SignalsDesk';
 import { DashboardView } from './components/dashboard/DashboardView';
 import { SettingsView } from './components/settings/SettingsView';
 import { PerformanceView } from './components/performance/PerformanceView';
+import { PricingView } from './components/pricing/PricingView';
 import { AuthService, UserMe } from './services/auth';
 import { LogIn, LogOut, User } from 'lucide-react';
 
 export const App: React.FC = () => {
-  const [activeTab, setActiveTab] = useState<'dashboard' | 'signals' | 'performance' | 'settings' | 'profile'>('dashboard');
+  const [activeTab, setActiveTab] = useState<'dashboard' | 'signals' | 'performance' | 'settings' | 'pricing' | 'profile'>('dashboard');
   const [isAuthOpen, setIsAuthOpen] = useState(false);
   const [currentUser, setCurrentUser] = useState<UserMe | null>(null);
 
@@ -65,7 +66,14 @@ export const App: React.FC = () => {
             </div>
           </div>
 
-          <div>
+          <div className="flex items-center gap-2">
+            <button
+              onClick={() => setActiveTab('pricing')}
+              className="rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-emerald-500 transition-colors shadow-sm"
+            >
+              ارتقای اشتراک
+            </button>
+
             {currentUser ? (
               <button
                 onClick={() => AuthService.logout()}
@@ -110,6 +118,12 @@ export const App: React.FC = () => {
 
         {activeTab === 'settings' && (
           <SettingsView
+            onBackToDashboard={() => setActiveTab('dashboard')}
+          />
+        )}
+
+        {activeTab === 'pricing' && (
+          <PricingView
             onBackToDashboard={() => setActiveTab('dashboard')}
           />
         )}
