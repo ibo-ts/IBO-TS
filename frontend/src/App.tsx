@@ -1,7 +1,9 @@
 import React, { useState, useEffect } from 'react';
+import { I18nProvider, useI18n } from './i18n';
 import { Header } from './components/shell/Header';
 import { BottomDock } from './components/shell/BottomDock';
 import { Footer } from './components/shell/Footer';
+import { NavigationMenuSheet } from './components/shell/NavigationMenuSheet';
 import { AuthModal } from './components/auth/AuthModal';
 import { SignalsDesk } from './components/signals/SignalsDesk';
 import { DashboardView } from './components/dashboard/DashboardView';
@@ -20,11 +22,27 @@ import { AiGuideView } from './components/info/AiGuideView';
 import { AuthService, UserMe } from './services/auth';
 import { LogIn, LogOut, User, Headphones, Zap } from 'lucide-react';
 
-export type AppTab = 'dashboard' | 'signals' | 'performance' | 'settings' | 'pricing' | 'profile' | 'download' | 'support' | 'features' | 'about' | 'faq' | 'terms' | 'privacy' | 'ai';
+export type AppTab =
+  | 'dashboard'
+  | 'signals'
+  | 'performance'
+  | 'settings'
+  | 'pricing'
+  | 'profile'
+  | 'download'
+  | 'support'
+  | 'features'
+  | 'about'
+  | 'faq'
+  | 'terms'
+  | 'privacy'
+  | 'ai';
 
-export const App: React.FC = () => {
-  const [activeTab, setActiveTab] = useState<AppTab>('dashboard');
+const AppContent: React.FC = () => {
+  const { isApk, t } = useI18n();
+  const [activeTab, setActiveTab] = useState<AppTab>(isApk ? 'performance' : 'dashboard');
   const [isAuthOpen, setIsAuthOpen] = useState(false);
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [currentUser, setCurrentUser] = useState<UserMe | null>(null);
 
   useEffect(() => {
@@ -43,27 +61,30 @@ export const App: React.FC = () => {
     });
   };
 
-  const isSubscribed = currentUser?.subscription_status === 'pro' || currentUser?.subscription_status === 'vip';
+  const isSubscribed =
+    currentUser?.subscription_status === 'pro' || currentUser?.subscription_status === 'vip';
 
   return (
-    <div className="min-h-screen bg-white flex flex-col font-sans">
-      {/* Shell Header */}
+    <div className="min-h-screen bg-slate-50/50 flex flex-col font-sans">
+      {/* Elevated Floating RGB Glass Header */}
       <Header
         title="IBO-TS Trader"
         systemStatus="online"
         activeTab={activeTab}
         onNavigateTab={(tab) => setActiveTab(tab as AppTab)}
         onOpenDownload={() => setActiveTab('download')}
+        onOpenMenu={() => setIsMenuOpen(true)}
       />
 
       {/* Main Container */}
-      <main className="flex-1 mx-auto max-w-7xl w-full px-4 sm:px-6 py-6 space-y-6">
-        {/* User Session Bar */}
-        <div className="flex items-center justify-between rounded-xl border border-slate-200 bg-slate-50/70 p-3 sm:p-4">
+      <main className="flex-1 mx-auto max-w-7xl w-full px-4 sm:px-6 py-4 space-y-6">
+        {/* Elevated Floating Glass User Session Bar */}
+        <div className="flex items-center justify-between rounded-3xl border border-slate-200/80 bg-white/85 backdrop-blur-xl p-3 sm:p-4 shadow-sm hover:shadow-md transition-shadow">
           <div className="flex items-center gap-3">
             <button
               onClick={() => setActiveTab('profile')}
-              className="flex h-10 w-10 items-center justify-center rounded-xl bg-white border border-slate-200 text-slate-700 shadow-sm hover:border-brand-500 transition-colors"
+              className="flex h-10 w-10 items-center justify-center rounded-2xl bg-slate-100/80 border border-slate-200 text-slate-700 shadow-sm hover:border-brand-500 hover:text-brand-600 transition-colors"
+              title={t('nav.profile')}
             >
               <User className="h-5 w-5" />
             </button>
@@ -71,17 +92,17 @@ export const App: React.FC = () => {
               {currentUser ? (
                 <div>
                   <div className="text-xs font-bold text-slate-900 flex items-center gap-2">
-                    <span>{currentUser.email || currentUser.phone || 'کاربر احراز شده'}</span>
-                    <span className="rounded-md bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-600">
+                    <span>{currentUser.email || currentUser.phone || t('common.verifiedUser')}</span>
+                    <span className="rounded-md bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-600 border border-emerald-200">
                       {currentUser.subscription_status?.toUpperCase() || 'FREE'}
                     </span>
                   </div>
-                  <span className="text-[11px] text-slate-500 font-sans">حساب معاملاتی فعال</span>
+                  <span className="text-[11px] text-slate-500">{t('common.activeAccount')}</span>
                 </div>
               ) : (
                 <div>
-                  <h3 className="text-xs font-bold text-slate-900">حساب مهمان</h3>
-                  <span className="text-[11px] text-slate-500">برای اتصال صرافی و مشاهده سیگنال‌ها وارد شوید</span>
+                  <h3 className="text-xs font-bold text-slate-900">{t('common.guest')}</h3>
+                  <span className="text-[11px] text-slate-500">{t('common.guestSubtitle')}</span>
                 </div>
               )}
             </div>
@@ -90,42 +111,42 @@ export const App: React.FC = () => {
           <div className="flex items-center gap-2">
             <button
               onClick={() => setActiveTab('features')}
-              className="hidden md:inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition-colors shadow-sm"
+              className="hidden md:inline-flex items-center gap-1.5 rounded-2xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition-colors shadow-sm"
             >
               <Zap className="h-3.5 w-3.5 text-amber-500" />
-              <span>امکانات</span>
+              <span>{t('common.features')}</span>
             </button>
 
             <button
               onClick={() => setActiveTab('support')}
-              className="hidden sm:inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition-colors shadow-sm"
+              className="hidden sm:inline-flex items-center gap-1.5 rounded-2xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition-colors shadow-sm"
             >
               <Headphones className="h-3.5 w-3.5 text-slate-500" />
-              <span>پشتیبانی</span>
+              <span>{t('common.support')}</span>
             </button>
 
             <button
               onClick={() => setActiveTab('pricing')}
-              className="rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-emerald-500 transition-colors shadow-sm"
+              className="rounded-2xl bg-gradient-to-r from-emerald-600 to-emerald-700 hover:from-emerald-500 hover:to-emerald-600 px-3.5 py-1.5 text-xs font-black text-white shadow-sm transition-all"
             >
-              ارتقای اشتراک
+              {t('common.upgrade')}
             </button>
 
             {currentUser ? (
               <button
                 onClick={() => AuthService.logout()}
-                className="flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-red-600 hover:bg-red-50 transition-colors shadow-sm"
+                className="flex items-center gap-1.5 rounded-2xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-rose-600 hover:bg-rose-50 transition-colors shadow-sm"
               >
                 <LogOut className="h-3.5 w-3.5" />
-                <span>خروج</span>
+                <span>{t('common.logout')}</span>
               </button>
             ) : (
               <button
                 onClick={() => setIsAuthOpen(true)}
-                className="flex items-center gap-1.5 rounded-lg bg-brand-600 px-3.5 py-1.5 text-xs font-bold text-white hover:bg-brand-500 transition-colors shadow-sm"
+                className="flex items-center gap-1.5 rounded-2xl bg-brand-600 px-3.5 py-1.5 text-xs font-bold text-white hover:bg-brand-500 transition-colors shadow-sm"
               >
                 <LogIn className="h-3.5 w-3.5" />
-                <span>ورود / ثبت‌نام</span>
+                <span>{t('common.loginRegister')}</span>
               </button>
             )}
           </div>
@@ -236,14 +257,34 @@ export const App: React.FC = () => {
         onSuccess={handleAuthSuccess}
       />
 
-      {/* Floating Bottom Dock (RGB Glass Anchors: Performance, Dashboard, Signals, Pricing, App) */}
+      {/* Categorized Sliding Frosted Glass Menu Drawer */}
+      <NavigationMenuSheet
+        isOpen={isMenuOpen}
+        onClose={() => setIsMenuOpen(false)}
+        activeTab={activeTab}
+        onNavigateTab={(tab) => setActiveTab(tab as AppTab)}
+        currentUser={currentUser}
+        onOpenAuth={() => setIsAuthOpen(true)}
+      />
+
+      {/* Floating Bottom Dock (RGB Glass Anchors: Performance, Dashboard, Signals, Pricing, Menu) */}
       <BottomDock
         activeTab={activeTab}
         onNavigateTab={(tab) => setActiveTab(tab as any)}
         isLoggedIn={Boolean(currentUser)}
         onLogout={() => AuthService.logout()}
+        onOpenMenu={() => setIsMenuOpen(true)}
       />
     </div>
   );
 };
+
+export const App: React.FC = () => {
+  return (
+    <I18nProvider>
+      <AppContent />
+    </I18nProvider>
+  );
+};
+
 export default App;
