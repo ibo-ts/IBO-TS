@@ -7,6 +7,7 @@ import { DashboardView } from './components/dashboard/DashboardView';
 import { SettingsView } from './components/settings/SettingsView';
 import { PerformanceView } from './components/performance/PerformanceView';
 import { PricingView } from './components/pricing/PricingView';
+import { ProfileView } from './components/profile/ProfileView';
 import { AuthService, UserMe } from './services/auth';
 import { LogIn, LogOut, User } from 'lucide-react';
 
@@ -43,9 +44,12 @@ export const App: React.FC = () => {
         {/* User Session Bar */}
         <div className="flex items-center justify-between rounded-xl border border-slate-200 bg-slate-50/70 p-3 sm:p-4">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-white border border-slate-200 text-slate-700 shadow-sm">
+            <button
+              onClick={() => setActiveTab('profile')}
+              className="flex h-10 w-10 items-center justify-center rounded-xl bg-white border border-slate-200 text-slate-700 shadow-sm hover:border-brand-500 transition-colors"
+            >
               <User className="h-5 w-5" />
-            </div>
+            </button>
             <div>
               {currentUser ? (
                 <div>
@@ -125,6 +129,14 @@ export const App: React.FC = () => {
         {activeTab === 'pricing' && (
           <PricingView
             onBackToDashboard={() => setActiveTab('dashboard')}
+          />
+        )}
+
+        {activeTab === 'profile' && (
+          <ProfileView
+            currentUser={currentUser}
+            onBackToDashboard={() => setActiveTab('dashboard')}
+            onOpenAuth={() => setIsAuthOpen(true)}
           />
         )}
       </main>
