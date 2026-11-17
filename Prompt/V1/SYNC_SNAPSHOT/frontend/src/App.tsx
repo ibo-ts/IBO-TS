@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Header } from './components/shell/Header';
 import { BottomDock } from './components/shell/BottomDock';
+import { Footer } from './components/shell/Footer';
 import { AuthModal } from './components/auth/AuthModal';
 import { SignalsDesk } from './components/signals/SignalsDesk';
 import { DashboardView } from './components/dashboard/DashboardView';
@@ -38,7 +39,7 @@ export const App: React.FC = () => {
   const isSubscribed = currentUser?.subscription_status === 'pro' || currentUser?.subscription_status === 'vip';
 
   return (
-    <div className="min-h-screen bg-white flex flex-col font-sans pb-20 sm:pb-0">
+    <div className="min-h-screen bg-white flex flex-col font-sans">
       {/* Shell Header */}
       <Header
         title="IBO-TS Trader"
@@ -183,15 +184,23 @@ export const App: React.FC = () => {
         )}
       </main>
 
-      {/* Auth Modal */}
+      {/* Shared Site Footer with Risk Disclaimer */}
+      <Footer onNavigateTab={(tab) => setActiveTab(tab as any)} />
+
+      {/* Auth Modal with Real Email + Password and Verify OTP */}
       <AuthModal
         isOpen={isAuthOpen}
         onClose={() => setIsAuthOpen(false)}
         onSuccess={handleAuthSuccess}
       />
 
-      {/* Mobile Shell Navigation Dock */}
-      <BottomDock activeTab={activeTab} />
+      {/* Floating Bottom Dock (RGB Glass Anchors: Performance, Dashboard, Signals, Pricing, App) */}
+      <BottomDock
+        activeTab={activeTab}
+        onNavigateTab={(tab) => setActiveTab(tab as any)}
+        isLoggedIn={Boolean(currentUser)}
+        onLogout={() => AuthService.logout()}
+      />
     </div>
   );
 };

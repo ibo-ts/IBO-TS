@@ -2,7 +2,7 @@
 
 - **Log File:** `Prompt/V1/REPORTS/V1_EXECUTION_AUDIT_LOG.md`
 - **Creation Date:** 2026-11-17
-- **Latest Update:** 2026-11-17 13:48 (Automated Sync with Features & Asset Integration Completion)
+- **Latest Update:** 2026-11-17 14:02 (Automated Sync with Strict Parity Audit Completion)
 - **Base Branch:** `prompt/v1-governance`
 - **Execution Governance Standard:** Strict adherence to `00_V1_EXECUTION_GOVERNANCE.md` (Zero Hallucination, Staged Verification, Verifiable Proof).
 
@@ -31,6 +31,7 @@
 | **17** | **Support & Ticket Desk** | Audited `backend/static/support.html` (393 lines). Implemented `SupportView` with 24/7 technical status, direct official Telegram bot link (`@IBOTradingSignalsBot`), and live ticket submission form interfacing with `/api/v1/support/ticket`. Zero build errors (`npm run build` exit code 0). Assets bundled to `backend/static/dist/`. | `frontend/src/components/support/SupportView.tsx` | **Compiled & Verified** |
 | **18** | **Branding & Symbol Logos Integration** | Copied official `ibots_logo_transparent.png`, app icons, and crypto coin symbols (`/assets/symbols/*.png`) into `frontend/public/assets/`. Embedded real branding logo into Header and real coin logos into Signals table. Zero build errors (`npm run build` exit code 0). Assets bundled to `backend/static/dist/`. | `frontend/public/assets/` | **Integrated & Verified** |
 | **19** | **Features & Platform Capabilities Tour** | Audited `backend/static/features.html` (358 lines). Implemented `FeaturesView` with 6 core capability cards (18-Exchange scanner, Auto Trader bot, AES-256 Vault, EV% risk management, Terminal settings, Multi-channel alerts). Zero build errors (`npm run build` exit code 0). Assets bundled to `backend/static/dist/`. | `frontend/src/components/features/FeaturesView.tsx` | **Compiled & Verified** |
+| **20** | **Strict Parity Audit & Architecture Hardening** | Re-aligned components to match exact legacy architecture: (1) Replaced mobile-only auth with real Email + Password login (`/api/v1/auth/login`) with dev_otp notification support; (2) Expanded Performance from 4 charts to all 8 Quantum analytical charts (`chartEquity`, `chartBarPnL`, `chartWinLoss`, `chartDrawdown`, `chartExchanges`, `chartRadar`, `chartMargin`, `chartDuration`); (3) Re-anchored BottomDock to exact 5 slots (کارنامه, داشبورد, خانه, اشتراک, اپلیکیشن/خروج); (4) Added complete shared `Footer` with legal links and official Risk Disclaimer card. Zero build errors (`npm run build` exit code 0). Assets bundled to `backend/static/dist/`. | `frontend/src/components/shell/Footer.tsx`, `frontend/src/components/shell/BottomDock.tsx`, `frontend/src/components/auth/AuthModal.tsx`, `frontend/src/components/performance/PerformanceView.tsx` | **Compiled & Verified** |
 
 ---
 
@@ -70,12 +71,13 @@
 - [`frontend/src/services/performance.ts`](file:///c:/Users/Administrator/Downloads/IBO-TS/frontend/src/services/performance.ts) — Quantitative performance history and analytics data layer.
 - [`frontend/src/services/pricing.ts`](file:///c:/Users/Administrator/Downloads/IBO-TS/frontend/src/services/pricing.ts) — Subscription plans, payment triggers, and order history layer.
 - [`frontend/src/components/shell/Header.tsx`](file:///c:/Users/Administrator/Downloads/IBO-TS/frontend/src/components/shell/Header.tsx) — Top navigation bar with real logo, live status indicator and download handler.
-- [`frontend/src/components/shell/BottomDock.tsx`](file:///c:/Users/Administrator/Downloads/IBO-TS/frontend/src/components/shell/BottomDock.tsx) — Mobile/Android WebView bottom dock.
-- [`frontend/src/components/auth/AuthModal.tsx`](file:///c:/Users/Administrator/Downloads/IBO-TS/frontend/src/components/auth/AuthModal.tsx) — Two-step OTP login modal.
+- [`frontend/src/components/shell/BottomDock.tsx`](file:///c:/Users/Administrator/Downloads/IBO-TS/frontend/src/components/shell/BottomDock.tsx) — Mobile/Android WebView bottom dock with 5 exact anchors.
+- [`frontend/src/components/shell/Footer.tsx`](file:///c:/Users/Administrator/Downloads/IBO-TS/frontend/src/components/shell/Footer.tsx) — Shared site footer with links, Telegram bot and Risk Disclaimer.
+- [`frontend/src/components/auth/AuthModal.tsx`](file:///c:/Users/Administrator/Downloads/IBO-TS/frontend/src/components/auth/AuthModal.tsx) — Real Email + Password login, registration, and OTP verification with dev_otp notification.
 - [`frontend/src/components/signals/SignalsDesk.tsx`](file:///c:/Users/Administrator/Downloads/IBO-TS/frontend/src/components/signals/SignalsDesk.tsx) — 1:1 Live Signals table with real coin logos, filter tabs, guest locked overlay, and closed history table.
 - [`frontend/src/components/dashboard/DashboardView.tsx`](file:///c:/Users/Administrator/Downloads/IBO-TS/frontend/src/components/dashboard/DashboardView.tsx) — 1:1 Dashboard Terminal with 4 KPI cards, panic switch, equity curve, and Bento hub navigation.
 - [`frontend/src/components/settings/SettingsView.tsx`](file:///c:/Users/Administrator/Downloads/IBO-TS/frontend/src/components/settings/SettingsView.tsx) — 1:1 Exchange Vault with connection test, balance display, testnet toggle, and segmented settings tabs.
-- [`frontend/src/components/performance/PerformanceView.tsx`](file:///c:/Users/Administrator/Downloads/IBO-TS/frontend/src/components/performance/PerformanceView.tsx) — 1:1 Performance view with 4 timeframe filters, 4 analytical charts, and daily trade history table.
+- [`frontend/src/components/performance/PerformanceView.tsx`](file:///c:/Users/Administrator/Downloads/IBO-TS/frontend/src/components/performance/PerformanceView.tsx) — Complete 8 Quantum analytical charts matching legacy performance.html.
 - [`frontend/src/components/pricing/PricingView.tsx`](file:///c:/Users/Administrator/Downloads/IBO-TS/frontend/src/components/pricing/PricingView.tsx) — 1:1 Pricing view with plan cards, addon integration, purchase bridge trigger, and user order history.
 - [`frontend/src/components/profile/ProfileView.tsx`](file:///c:/Users/Administrator/Downloads/IBO-TS/frontend/src/components/profile/ProfileView.tsx) — 1:1 Profile view with user info, role badge, password change form, and logout.
 - [`frontend/src/components/download/DownloadView.tsx`](file:///c:/Users/Administrator/Downloads/IBO-TS/frontend/src/components/download/DownloadView.tsx) — 1:1 Download view with direct APK link, Bazaar, Myket, PWA and FAQ.
