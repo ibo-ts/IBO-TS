@@ -5,6 +5,7 @@ import { AuthModal } from './components/auth/AuthModal';
 import { SignalsDesk } from './components/signals/SignalsDesk';
 import { DashboardView } from './components/dashboard/DashboardView';
 import { SettingsView } from './components/settings/SettingsView';
+import { PerformanceView } from './components/performance/PerformanceView';
 import { AuthService, UserMe } from './services/auth';
 import { LogIn, LogOut, User } from 'lucide-react';
 
@@ -98,6 +99,12 @@ export const App: React.FC = () => {
           <SignalsDesk
             isSubscribed={isSubscribed}
             onOpenAuth={() => setIsAuthOpen(true)}
+          />
+        )}
+
+        {activeTab === 'performance' && (
+          <PerformanceView
+            onBackToDashboard={() => setActiveTab('dashboard')}
           />
         )}
 
