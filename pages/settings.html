@@ -203,7 +203,7 @@
     <div class="v6-settings-nav-wrapper" style="margin: 1.5rem 0 2rem; display: flex; justify-content: center;">
       <div class="v6-segmented-tabs" style="display: inline-flex; background: var(--canvas-card, #1e293b); padding: 6px; border-radius: 16px; border: 1.5px solid var(--border-light, rgba(255,255,255,0.08)); gap: 6px; overflow-x: auto; max-width: 100%; box-shadow: var(--shadow-sm);">
         <button type="button" class="v6-tab-btn active" data-tab="tab-exchange" onclick="switchV6Tab('tab-exchange')" style="display: inline-flex; align-items: center; gap: 8px; padding: 10px 18px; border-radius: 12px; font-weight: 800; font-size: 0.92rem; border: none; cursor: pointer; background: var(--brand-indigo, #6366f1); color: #ffffff; transition: all 0.2s;">
-          <i class="bi bi-key-fill"></i><span>کلیدهای صرافی (Vault)</span>
+          <i class="bi bi-key-fill"></i><span>گاوصندوق امن کلیدها</span>
         </button>
         <button type="button" class="v6-tab-btn" data-tab="tab-bot" onclick="switchV6Tab('tab-bot')" style="display: inline-flex; align-items: center; gap: 8px; padding: 10px 18px; border-radius: 12px; font-weight: 700; font-size: 0.92rem; border: none; cursor: pointer; background: transparent; color: var(--text-muted, #94a3b8); transition: all 0.2s;">
           <i class="bi bi-robot"></i><span>ربات معامله‌گر</span>
@@ -238,7 +238,7 @@
 
           <h2><i class="bi bi-key-fill" style="color:var(--brand-indigo)"></i>اتصال ربات به صرافی</h2>
 
-          <p class="sub">کلیدهای API را با مجوز<b>معامله (Trade)</b>و بدون مجوز برداشت بسازید. سیستم ابتدا اتصال را آزمایش می‌کند، سپس ذخیره می‌کند و مانده حساب را به USDT نشان می‌دهد.</p>
+          <p class="sub">کلیدهای API را با مجوز<b>معامله</b>و بدون مجوز برداشت بسازید. سیستم ابتدا اتصال را آزمایش می‌کند، سپس ذخیره می‌کند و مانده حساب را به USDT نشان می‌دهد.</p>
           <div class="settings-row">
 
             <div>
@@ -247,7 +247,7 @@
 
               <select id="exchangeSelect" class="settings-select">
 
-                <optgroup label="صرافی‌های بین‌المللی — فیوچرز (Futures)">
+                <optgroup label="صرافی‌های بین‌المللی — معاملات تعهدی و مشتقه">
 
                   <option value="binance">بایننس</option>
 
@@ -269,42 +269,42 @@
 
                 </optgroup>
 
-                <optgroup label="صرافی‌های ایرانی — اسپات (Spot)">
+                <optgroup label="صرافی‌های ایرانی — معاملات اسپات و نقدی">
 
-                  <option value="nobitex">نوبیتکس (Nobitex)</option>
+                  <option value="nobitex">صرافی نوبیتکس</option>
 
-                  <option value="wallex" disabled>والکس (Wallex) — به‌زودی</option>
+                  <option value="wallex" disabled>صرافی والکس — به‌زودی</option>
 
-                  <option value="ramzinex">رمزینکس (Ramzinex)</option>
+                  <option value="ramzinex">صرافی رمزینکس</option>
 
-                  <option value="bitpin">بیت‌پین (Bitpin)</option>
+                  <option value="bitpin">صرافی بیت‌پین</option>
 
-                  <option value="abantether">آبان‌تتر (AbanTether)</option>
+                  <option value="abantether">صرافی آبان‌تتر</option>
 
-                  <option value="bit24">بیت‌24 (Bit24)</option>
+                  <option value="bit24">صرافی بیت ۲۴</option>
 
-                  <option value="arzplus">آرزپلاس (ArzPlus)</option>
+                  <option value="arzplus">صرافی ارزپلاس</option>
 
-                  <option value="bitbarg">بیت‌بارگ (Bitbarg)</option>
+                  <option value="bitbarg">صرافی بیت‌برگ</option>
 
                   <option value="okexchange">OK-Exchange</option>
 
-                  <option value="rastin">راستین (Rastin)</option>
+                  <option value="rastin">صرافی راستین</option>
 
                 </optgroup>
 
               </select>
 
-              <div class="balance-meta" id="marketTypeHint" style="color:var(--text-muted);margin-top:.4rem">بازار اجرا: فیوچرز (Futures)</div>
+              <div class="balance-meta" id="marketTypeHint" style="color:var(--text-muted);margin-top:.4rem">بازار اجرا: معاملات تعهدی و مشتقه</div>
               
               <div style="margin-top:0.75rem;">
-                <label class="settings-label" for="envModeSelect">محیط معاملاتی (Demo / Real)</label>
+                <label class="settings-label" for="envModeSelect">محیط معاملاتی واقعی یا شبیه‌ساز</label>
                 <select id="envModeSelect" class="settings-select" onchange="handleEnvModeChange()">
-                  <option value="real">معاملات واقعی (Real)</option>
-                  <option value="demo">معاملات آزمایشی (Demo / Testnet)</option>
+                  <option value="real">معاملات واقعی در بازار</option>
+                  <option value="demo">معاملات آزمایشی شبیه‌سازی</option>
                 </select>
                 <div id="demoWarningNotice" style="display:none; margin-top:0.5rem; padding:0.65rem 0.85rem; border-radius:10px; background:rgba(239,68,68,0.12); border:1px solid rgba(239,68,68,0.35); color:#EF4444; font-size:0.82rem; line-height:1.7;">
-                  <i class="bi bi-exclamation-triangle-fill" style="margin-left:0.35rem;"></i>متأسفانه این صرافی در حال حاضر از معاملات آزمایشی (Demo) پشتیبانی نمی‌کند. در این اتصال فقط امکان استفاده از حالت واقعی (Real) وجود دارد.</div>
+                  <i class="bi bi-exclamation-triangle-fill" style="margin-left:0.35rem;"></i>متأسفانه این صرافی در حال حاضر از معاملات آزمایشی پشتیبانی نمی‌کند. در این اتصال فقط امکان استفاده از حالت واقعی وجود دارد.</div>
               </div>
 
             </div>
@@ -457,7 +457,7 @@
             <div id="tgChannelLockedBox" style="display:block;">
               <div style="display:flex;align-items:flex-start;gap:.65rem;padding:.75rem;background:rgba(239,68,68,0.06);border:1px dashed rgba(239,68,68,0.3);border-radius:10px;margin-bottom:.75rem;">
                 <i class="bi bi-lock-fill" style="color:#EF4444;font-size:1.15rem;margin-top:2px;"></i>
-                <div style="font-size:.82rem;color:var(--text-body);line-height:1.8;">این کانال به‌صورت<b>کاملاً خصوصی (Private)</b>طراحی شده و عضویت در آن صرفاً پس از فعال‌سازی اشتراک VIP امکان‌پذیر است. پیش از اشتراک، لینک کانال نمایش داده نمی‌شود.</div>
+                <div style="font-size:.82rem;color:var(--text-body);line-height:1.8;">این کانال به‌صورت<b>کاملاً اختصاصی و محافظت‌شده</b>طراحی شده و عضویت در آن صرفاً پس از فعال‌سازی اشتراک VIP امکان‌پذیر است. پیش از اشتراک، لینک کانال نمایش داده نمی‌شود.</div>
               </div>
               <a href="/pricing" class="btn btn-emerald btn-sm" style="width:100%;justify-content:center;">
                 <i class="bi bi-gem"></i>مشاهده پلن‌ها و Subscribe Now VIP</a>
@@ -514,8 +514,8 @@
                 <label class="settings-label" for="marketFilterSelect">فیلتر بازار معاملاتی</label>
                 <select id="marketFilterSelect" class="settings-select" onchange="saveNotificationSettings(false)">
                   <option value="all">همه بازارها (فیوچرز + اسپات)</option>
-                  <option value="futures">فقط فیوچرز (Futures)</option>
-                  <option value="spot">فقط اسپات (Spot)</option>
+                  <option value="futures">فقط معاملات تعهدی و مشتقه</option>
+                  <option value="spot">فقط معاملات اسپات و نقدی</option>
                 </select>
               </div>
             </div>
@@ -525,7 +525,7 @@
               <div style="display:flex;align-items:center;gap:.65rem;">
                 <i class="bi bi-volume-up-fill" style="color:#F59E0B;font-size:1.15rem;"></i>
                 <div>
-                  <div style="font-weight:800;font-size:.85rem;color:var(--text-heading);">هشدار صوتی زنده (Chime Alert)</div>
+                  <div style="font-weight:800;font-size:.85rem;color:var(--text-heading);">هشدار صوتی زنده لحظه‌ای</div>
                   <div style="font-size:.74rem;color:var(--text-muted);">پخش صدای اعلان اختصاصی در لحظه صدور سیگنال</div>
                 </div>
               </div>
@@ -678,7 +678,7 @@
       $(textEl).textContent = text;
 
     }
-    function marketLabel(id) { return isIranian(id) ? 'اسپات (Spot)' : 'فیوچرز (Futures)'; }
+    function marketLabel(id) { return isIranian(id) ? 'معاملات اسپات و نقدی' : 'معاملات تعهدی و مشتقه'; }
 
     function marketValue(id) { return isIranian(id) ? 'spot' : 'futures'; }
     function toggleInputVisibility(inputId, btn) {

@@ -460,7 +460,7 @@
       <div class="chart-box-head">
         <div>
           <h3 class="chart-box-title"><i class="bi bi-pie-chart" style="color:var(--amber-gold);"></i>3. توزیع سودده، حد ضرر و باز</h3>
-          <p class="chart-box-sub">سهم واقعی Winning Trades (TP)، حد ضرر (SL) و در جریان</p>
+          <p class="chart-box-sub">سهم واقعی معاملات موفق حد سود، حد ضرر قطعی و در جریان</p>
         </div>
         <span id="badgeChartWinLoss" dir="rtl" class="mono" style="unicode-bidi:isolate; font-size:0.82rem; font-weight:900; color:var(--profit-emerald);">75.7% برنده شوید</span>
       </div>
@@ -516,7 +516,7 @@
       <div class="chart-box-head">
         <div>
           <h3 class="chart-box-title"><i class="bi bi-award-fill" style="color:#EC4899;"></i>7. توزیع کیفیت و گرید سیگنال ها</h3>
-          <p class="chart-box-sub">سهم گریدهای الماس (S)، عالی (A)، متوازن (B) و مشکوک (C)</p>
+          <p class="chart-box-sub">سهم گریدهای سطح الماس، سطح ممتاز، سطح پایدار و سطح نیازمند احتیاط</p>
         </div>
         <span id="badgeChartMargin" dir="rtl" class="mono" style="unicode-bidi:isolate; font-size:0.82rem; font-weight:900; color:#EC4899;">S+A: 78%</span>
       </div>
@@ -647,7 +647,7 @@
             <div id="modalPosCount" class="mono" style="font-size:1.15rem; font-weight:900; margin-top:3px; color:var(--profit-emerald);">--</div>
           </div>
           <div style="background:var(--canvas-subtle, rgba(255,255,255,0.03)); border:1px solid var(--border-light); border-radius:14px; padding:0.75rem 1rem; text-align:center;">
-            <div style="font-size:0.75rem; color:var(--text-muted); font-weight:700;">حداکثر افت (DD)</div>
+            <div style="font-size:0.75rem; color:var(--text-muted); font-weight:700;">مهار نوسان نزولی</div>
             <div id="modalMaxDD" class="mono" style="font-size:1.15rem; font-weight:900; margin-top:3px; color:var(--risk-red, #EF4444);">--</div>
           </div>
         </div>
@@ -1501,7 +1501,7 @@ function renderAllCharts(perfData) {
     chartInstances['chartMargin'] = new Chart(ctxMargin, {
       type: 'doughnut',
       data: {
-        labels: hasMargin ? ['سطح عالی (A)', 'سطح متوازن (B)', 'سطح مشکوک (C)', 'سطح الماس (S)'] : ['بدون معامله در بازه'],
+        labels: hasMargin ? ['سطح سطح ممتاز', 'سطح سطح پایدار', 'سطح سطح نیازمند احتیاط', 'سطح سطح الماس'] : ['بدون معامله در بازه'],
         datasets: [{
           data: hasMargin ? rawMargin : [1],
           backgroundColor: hasMargin ? ['#10B981', '#3B82F6', '#F59E0B', '#EC4899'] : ['rgba(148, 163, 184, 0.25)'],
