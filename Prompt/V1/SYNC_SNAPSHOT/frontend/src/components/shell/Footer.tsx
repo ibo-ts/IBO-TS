@@ -54,24 +54,41 @@ export const Footer: React.FC<FooterProps> = ({ onNavigateTab }) => {
             <h3 className="font-bold text-slate-900 text-sm">قوانین و امنیت</h3>
             <ul className="space-y-2">
               <li>
-                <a href="/privacy.html" className="hover:text-brand-600 transition-colors">
+                <button
+                  onClick={() => onNavigateTab('privacy')}
+                  className="hover:text-brand-600 transition-colors text-right"
+                >
                   حریم خصوصی داده‌ها
-                </a>
+                </button>
               </li>
               <li>
-                <a href="/terms.html" className="hover:text-brand-600 transition-colors">
+                <button
+                  onClick={() => onNavigateTab('terms')}
+                  className="hover:text-brand-600 transition-colors text-right"
+                >
                   شرایط استفاده و قوانین
-                </a>
+                </button>
               </li>
               <li>
-                <a href="/about.html" className="hover:text-brand-600 transition-colors">
+                <button
+                  onClick={() => onNavigateTab('about')}
+                  className="hover:text-brand-600 transition-colors text-right"
+                >
                   درباره ما
-                </a>
+                </button>
+              </li>
+              <li>
+                <button
+                  onClick={() => onNavigateTab('faq')}
+                  className="hover:text-brand-600 transition-colors text-right"
+                >
+                  سوالات متداول (FAQ)
+                </button>
               </li>
               <li>
                 <button
                   onClick={() => onNavigateTab('support')}
-                  className="hover:text-brand-600 transition-colors"
+                  className="hover:text-brand-600 transition-colors text-right"
                 >
                   ارتباط با پشتیبانی
                 </button>

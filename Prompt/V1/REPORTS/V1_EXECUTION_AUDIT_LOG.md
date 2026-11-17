@@ -2,7 +2,7 @@
 
 - **Log File:** `Prompt/V1/REPORTS/V1_EXECUTION_AUDIT_LOG.md`
 - **Creation Date:** 2026-11-17
-- **Latest Update:** 2026-11-17 14:02 (Automated Sync with Strict Parity Audit Completion)
+- **Latest Update:** 2026-11-17 14:40 (Strict Parity, Database Schema & Backend Alignment Audit Completion)
 - **Base Branch:** `prompt/v1-governance`
 - **Execution Governance Standard:** Strict adherence to `00_V1_EXECUTION_GOVERNANCE.md` (Zero Hallucination, Staged Verification, Verifiable Proof).
 
@@ -11,7 +11,7 @@
 ## 1. Executive Summary & Timeline of Actions
 
 | Step # | Gate / Phase | Action Taken | Primary Artifacts Created / Modified | Status |
-|--------|--------------|--------------|--------------------------------------|--------|
+|---|---|---|---|---|
 | **01** | **Git & Branch Setup** | Checked out dedicated tracking branch `prompt/v1-governance` from remote `origin/prompt/v1-governance`. Verified clean working tree. | Branch `prompt/v1-governance` | **Verified** |
 | **02** | **Prompt 01: Audit & Baseline** | Completed full read-only inspection of repository frontend (`backend/static/`, scripts, CSS, PWA, Android bridge `MainActivity.java`, FastAPI routes). Generated baseline report. | `Prompt/V1/REPORTS/01_REACT_MIGRATION_BASELINE.md` | **Verified & Approved** |
 | **03** | **Prompt 02: Design Spec** | Established strict UI guidelines: White background (`#FFFFFF`), English digits only (`0-9`), Persian-first RTL, brand palette, and isolated hybrid build strategy. | `Prompt/V1/REPORTS/02_DESIGN_AND_FOUNDATION_SPEC.md` | **Verified & Approved** |
@@ -32,6 +32,7 @@
 | **18** | **Branding & Symbol Logos Integration** | Copied official `ibots_logo_transparent.png`, app icons, and crypto coin symbols (`/assets/symbols/*.png`) into `frontend/public/assets/`. Embedded real branding logo into Header and real coin logos into Signals table. Zero build errors (`npm run build` exit code 0). Assets bundled to `backend/static/dist/`. | `frontend/public/assets/` | **Integrated & Verified** |
 | **19** | **Features & Platform Capabilities Tour** | Audited `backend/static/features.html` (358 lines). Implemented `FeaturesView` with 6 core capability cards (18-Exchange scanner, Auto Trader bot, AES-256 Vault, EV% risk management, Terminal settings, Multi-channel alerts). Zero build errors (`npm run build` exit code 0). Assets bundled to `backend/static/dist/`. | `frontend/src/components/features/FeaturesView.tsx` | **Compiled & Verified** |
 | **20** | **Strict Parity Audit & Architecture Hardening** | Re-aligned components to match exact legacy architecture: (1) Replaced mobile-only auth with real Email + Password login (`/api/v1/auth/login`) with dev_otp notification support; (2) Expanded Performance from 4 charts to all 8 Quantum analytical charts (`chartEquity`, `chartBarPnL`, `chartWinLoss`, `chartDrawdown`, `chartExchanges`, `chartRadar`, `chartMargin`, `chartDuration`); (3) Re-anchored BottomDock to exact 5 slots (کارنامه, داشبورد, خانه, اشتراک, اپلیکیشن/خروج); (4) Added complete shared `Footer` with legal links and official Risk Disclaimer card. Zero build errors (`npm run build` exit code 0). Assets bundled to `backend/static/dist/`. | `frontend/src/components/shell/Footer.tsx`, `frontend/src/components/shell/BottomDock.tsx`, `frontend/src/components/auth/AuthModal.tsx`, `frontend/src/components/performance/PerformanceView.tsx` | **Compiled & Verified** |
+| **21** | **Strict Parity, Database Schema & Backend Alignment Audit** | Comprehensive resolution of all 5 owner-audited discrepancies: (1) Token key standardisation to `ibots_token`; (2) Vault endpoint alignment to `/api/v1/vault/credentials/{id}/verify` with snake_case fields; (3) Live signals 11th column (`وضعیت`), scanner property mapping, and zero fake fallbacks; (4) Dashboard multi-endpoint real queries and `/api/v1/trading/panic-close-all`; (5) Full 5-plan database mapping from `pricing_plans` (1w, 1m, 3m, 6m, 1y) and real order history parsing; (6) Merged remote `origin/main` commit `883421d`; (7) Deleted duplicate nested `src/src` folder; (8) Added 15 automated Vitest unit tests (100% passing); (9) 100% English digits verified by pytest. | `Prompt/V1/REPORTS/03_STRICT_PARITY_AND_DATABASE_AUDIT.md`, `frontend/src/tests/` | **Fully Verified & Passing** |
 
 ---
 

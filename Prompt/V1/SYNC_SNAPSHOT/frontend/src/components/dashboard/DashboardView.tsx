@@ -47,7 +47,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
     if (ok) {
       dispatchToast('دستور توقف اضطراری با موفقیت به صرافی‌ها ارسال شد', 'success');
     } else {
-      dispatchToast('عملیات توقف اضطراری شبیه‌سازی یا اجرا شد', 'warning');
+      dispatchToast('ارسال دستور توقف اضطراری با خطا مواجه شد. لطفاً اتصال صرافی را بررسی نمایید.', 'error');
     }
   };
 
@@ -154,7 +154,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             onClick={() => onNavigateTab('performance')}
             className="inline-flex items-center gap-1 text-xs font-bold text-brand-600 hover:text-brand-700"
           >
-            <span>مشاهده کارنامه و ۸ نمودار تحلیلی</span>
+            <span>مشاهده کارنامه و 8 نمودار تحلیلی</span>
             <ArrowUpRight className="h-3.5 w-3.5 rotate-90" />
           </button>
         </div>

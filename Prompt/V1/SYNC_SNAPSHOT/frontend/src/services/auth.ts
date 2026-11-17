@@ -16,15 +16,22 @@ export interface UserMe {
 }
 
 export class AuthService {
-  private static TOKEN_KEY = 'token';
+  private static TOKEN_KEY = 'ibots_token';
+  private static LEGACY_TOKEN_KEY = 'token';
   private static REFRESH_KEY = 'refresh_token';
 
   static getToken(): string | null {
-    return localStorage.getItem(this.TOKEN_KEY);
+    return localStorage.getItem(this.TOKEN_KEY) || localStorage.getItem(this.LEGACY_TOKEN_KEY);
+  }
+
+  static getAuthHeaders(): Record<string, string> {
+    const token = this.getToken();
+    return token ? { Authorization: `Bearer ${token}` } : {};
   }
 
   static setToken(token: string, refreshToken?: string): void {
     localStorage.setItem(this.TOKEN_KEY, token);
+    localStorage.setItem(this.LEGACY_TOKEN_KEY, token);
     if (refreshToken) {
       localStorage.setItem(this.REFRESH_KEY, refreshToken);
     }
@@ -35,10 +42,11 @@ export class AuthService {
     if (token) {
       fetch(`${API_BASE}/auth/logout`, {
         method: 'POST',
-        headers: { Authorization: `Bearer ${token}` },
+        headers: this.getAuthHeaders(),
       }).catch(() => {});
     }
     localStorage.removeItem(this.TOKEN_KEY);
+    localStorage.removeItem(this.LEGACY_TOKEN_KEY);
     localStorage.removeItem(this.REFRESH_KEY);
     window.location.reload();
   }
@@ -93,6 +101,7 @@ export class AuthService {
       if (!res.ok) {
         if (res.status === 401) {
           localStorage.removeItem(this.TOKEN_KEY);
+          localStorage.removeItem(this.LEGACY_TOKEN_KEY);
         }
         return null;
       }

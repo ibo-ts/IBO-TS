@@ -5,20 +5,23 @@ import { Lock, TrendingUp, TrendingDown, ArrowUpRight } from 'lucide-react';
 interface SignalsDeskProps {
   isSubscribed?: boolean;
   onOpenAuth: () => void;
+  onNavigateTab?: (tab: string) => void;
 }
 
-export const SignalsDesk: React.FC<SignalsDeskProps> = ({ isSubscribed = false, onOpenAuth }) => {
+export const SignalsDesk: React.FC<SignalsDeskProps> = ({ isSubscribed = false, onOpenAuth, onNavigateTab }) => {
   const [filter, setFilter] = useState<'ALL' | 'BUY' | 'SELL'>('ALL');
   const [liveSignals, setLiveSignals] = useState<SignalData[]>([]);
   const [historySignals, setHistorySignals] = useState<SignalData[]>([]);
+  const [isLockedByApi, setIsLockedByApi] = useState(false);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     Promise.all([
       SignalsService.getLiveSignals(),
       SignalsService.getHistorySignals(),
-    ]).then(([live, hist]) => {
-      setLiveSignals(live);
+    ]).then(([liveRes, hist]) => {
+      setLiveSignals(liveRes.signals);
+      setIsLockedByApi(liveRes.is_locked);
       setHistorySignals(hist);
       setLoading(false);
     });
@@ -126,20 +129,21 @@ export const SignalsDesk: React.FC<SignalsDeskProps> = ({ isSubscribed = false, 
                   <th className="py-3 px-4 text-center">اهرم ایمن</th>
                   <th className="py-3 px-4 text-center">گرید و EV%</th>
                   <th className="py-3 px-4">زمان صدور</th>
-                  <th className="py-3 px-4">تحلیل سیستم</th>
+                  <th className="py-3 px-4 text-center">وضعیت</th>
+                  <th className="py-3 px-4">تحلیل سیستم تحلیلی</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 font-sans">
                 {loading ? (
                   <tr>
-                    <td colSpan={10} className="py-8 text-center text-slate-400">
-                      در حال بارگذاری سیگنال‌های لحظه‌ای...
+                    <td colSpan={11} className="py-8 text-center text-slate-400">
+                      در حال دریافت آخرین سیگنال‌های زنده از موتور پردازش الگوریتمی...
                     </td>
                   </tr>
                 ) : filteredSignals.length === 0 ? (
                   <tr>
-                    <td colSpan={10} className="py-8 text-center text-slate-400">
-                      موقعیتی با فیلتر انتخاب شده یافت نشد.
+                    <td colSpan={11} className="py-8 text-center text-slate-400">
+                      در حال حاضر هیچ موقعیت باز معاملاتی از اسکنر دریافت نشده است.
                     </td>
                   </tr>
                 ) : (
@@ -174,7 +178,7 @@ export const SignalsDesk: React.FC<SignalsDeskProps> = ({ isSubscribed = false, 
                         ${sig.tp1.toLocaleString('en-US', { minimumFractionDigits: 2 })}
                       </td>
                       <td className="py-3 px-4 font-semibold text-emerald-600 font-mono" dir="ltr">
-                        ${sig.tp2.toLocaleString('en-US', { minimumFractionDigits: 2 })}
+                        {sig.tp2 ? `$${sig.tp2.toLocaleString('en-US', { minimumFractionDigits: 2 })}` : '—'}
                       </td>
                       <td className="py-3 px-4 text-center font-bold text-slate-700 font-mono" dir="ltr">
                         {sig.safe_leverage}
@@ -184,6 +188,11 @@ export const SignalsDesk: React.FC<SignalsDeskProps> = ({ isSubscribed = false, 
                       </td>
                       <td className="py-3 px-4 text-slate-500 font-mono text-[11px]" dir="ltr">
                         {sig.timestamp}
+                      </td>
+                      <td className="py-3 px-4 text-center">
+                        <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-black bg-emerald-50 text-emerald-700 border border-emerald-200">
+                          {sig.status}
+                        </span>
                       </td>
                       <td className="py-3 px-4 text-slate-600 text-[11px] max-w-xs truncate">
                         {sig.analysis_summary}
@@ -196,7 +205,7 @@ export const SignalsDesk: React.FC<SignalsDeskProps> = ({ isSubscribed = false, 
           </div>
 
           {/* Guest Lock Overlay (Shown when user has no active subscription) */}
-          {!isSubscribed && (
+          {(!isSubscribed || isLockedByApi) && (
             <div className="absolute inset-0 z-20 flex flex-col items-center justify-center p-6 text-center bg-white/70 backdrop-blur-md">
               <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-50 text-brand-600 mb-3 shadow-sm">
                 <Lock className="h-6 w-6" />
@@ -214,12 +223,12 @@ export const SignalsDesk: React.FC<SignalsDeskProps> = ({ isSubscribed = false, 
                 >
                   ورود به حساب کاربری
                 </button>
-                <a
-                  href="/pricing.html"
+                <button
+                  onClick={() => onNavigateTab ? onNavigateTab('pricing') : undefined}
                   className="rounded-xl bg-brand-600 px-4 py-2 text-xs font-bold text-white shadow-sm hover:bg-brand-500 transition-colors"
                 >
                   مشاهده پلن‌ها و ارتقای اشتراک
-                </a>
+                </button>
               </div>
             </div>
           )}

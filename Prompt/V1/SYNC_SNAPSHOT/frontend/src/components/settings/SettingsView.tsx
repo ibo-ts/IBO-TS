@@ -39,22 +39,35 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
     setTesting(true);
     setStatus('idle');
     const config: ExchangeConfig = {
-      exchange,
-      apiKey: apiKey.trim(),
-      secretKey: secretKey.trim(),
+      exchange_id: exchange,
+      api_key: apiKey.trim(),
+      secret_key: secretKey.trim(),
       passphrase: passphrase.trim() || undefined,
-      isTestnet: testnet,
+      testnet: testnet,
     };
 
-    const res = await VaultService.testConnection(config);
-    setTesting(false);
-    if (res.success) {
-      setStatus('ok');
-      setBalance(res.balance || 'موفق');
-      dispatchToast(res.message, 'success');
-    } else {
+    // 1. Save or replace credential in vault
+    const saveRes = await VaultService.saveCredentials(config);
+    if (!saveRes.success) {
+      setTesting(false);
       setStatus('err');
-      dispatchToast(res.message, 'error');
+      dispatchToast(saveRes.message, 'error');
+      return;
+    }
+
+    // 2. Verify with exchange live via CCXT
+    const verifyRes = await VaultService.verifyConnection(config.exchange_id);
+    if (verifyRes.success) {
+      // 3. Fetch real live balance
+      const balRes = await VaultService.fetchBalance(config.exchange_id);
+      setTesting(false);
+      setStatus('ok');
+      setBalance(balRes.balance || 'اتصال تایید شد (موجودی صفر یا غیرقابل خواندن)');
+      dispatchToast(verifyRes.message, 'success');
+    } else {
+      setTesting(false);
+      setStatus('err');
+      dispatchToast(verifyRes.message, 'error');
     }
   };
 
@@ -65,11 +78,11 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
     }
 
     const config: ExchangeConfig = {
-      exchange,
-      apiKey: apiKey.trim(),
-      secretKey: secretKey.trim(),
+      exchange_id: exchange,
+      api_key: apiKey.trim(),
+      secret_key: secretKey.trim(),
       passphrase: passphrase.trim() || undefined,
-      isTestnet: testnet,
+      testnet: testnet,
     };
 
     const res = await VaultService.saveCredentials(config);

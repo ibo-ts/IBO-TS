@@ -73,7 +73,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
       return;
     }
     if (password.length < 6) {
-      dispatchToast('طول کلمه عبور باید حداقل ۶ کاراکتر باشد', 'warning');
+      dispatchToast('طول کلمه عبور باید حداقل 6 کاراکتر باشد', 'warning');
       return;
     }
 
@@ -108,7 +108,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
   const handleVerifyOtp = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!otpCode.trim() || otpCode.length < 4) {
-      dispatchToast('کد تایید معتبر ۴ الی ۶ رقمی را وارد فرمایید', 'warning');
+      dispatchToast('کد تایید معتبر 4 الی 6 رقمی را وارد فرمایید', 'warning');
       return;
     }
 
@@ -253,7 +253,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
 
             <div>
               <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-                تعیین کلمه عبور (حداقل ۶ کاراکتر)
+                تعیین کلمه عبور (حداقل 6 کاراکتر)
               </label>
               <div className="relative">
                 <input

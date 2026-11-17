@@ -76,7 +76,7 @@ export const SupportView: React.FC<SupportViewProps> = ({ onBackToDashboard }) =
       <div className="text-center space-y-2 max-w-xl mx-auto">
         <div className="inline-flex items-center gap-1.5 rounded-full bg-brand-50 px-3 py-1 text-xs font-bold text-brand-700 border border-brand-200">
           <ShieldCheck className="h-4 w-4" />
-          <span>پاسخگویی سریع ۲۴/۷</span>
+          <span>پاسخگویی سریع 24/7</span>
         </div>
         <h2 className="text-2xl font-black text-slate-900 tracking-tight">
           چگونه می‌توانیم به شما کمک کنیم؟
@@ -115,7 +115,7 @@ export const SupportView: React.FC<SupportViewProps> = ({ onBackToDashboard }) =
               <h4 className="text-xs font-bold text-slate-900">ساعات پاسخگویی فنی</h4>
             </div>
             <p className="text-[11px] text-slate-500 leading-relaxed">
-              پایش سرورها و اسکنر سیگنال به صورت ۲۴ ساعته در تمام روزهای هفته فعال است؛ تیکت‌های پشتیبانی عمومی ظرف حداکثر ۲ ساعت پاسخ داده می‌شوند.
+              پایش سرورها و اسکنر سیگنال به صورت 24 ساعته در تمام روزهای هفته فعال است؛ تیکت‌های پشتیبانی عمومی ظرف حداکثر 2 ساعت پاسخ داده می‌شوند.
             </p>
           </div>
         </div>

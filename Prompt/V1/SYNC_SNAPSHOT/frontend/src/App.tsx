@@ -15,8 +15,10 @@ import { FeaturesView } from './components/features/FeaturesView';
 import { AuthService, UserMe } from './services/auth';
 import { LogIn, LogOut, User, Headphones, Zap } from 'lucide-react';
 
+export type AppTab = 'dashboard' | 'signals' | 'performance' | 'settings' | 'pricing' | 'profile' | 'download' | 'support' | 'features' | 'about' | 'faq' | 'terms' | 'privacy';
+
 export const App: React.FC = () => {
-  const [activeTab, setActiveTab] = useState<'dashboard' | 'signals' | 'performance' | 'settings' | 'pricing' | 'profile' | 'download' | 'support' | 'features'>('dashboard');
+  const [activeTab, setActiveTab] = useState<AppTab>('dashboard');
   const [isAuthOpen, setIsAuthOpen] = useState(false);
   const [currentUser, setCurrentUser] = useState<UserMe | null>(null);
 
@@ -44,6 +46,8 @@ export const App: React.FC = () => {
       <Header
         title="IBO-TS Trader"
         systemStatus="online"
+        activeTab={activeTab}
+        onNavigateTab={(tab) => setActiveTab(tab as AppTab)}
         onOpenDownload={() => setActiveTab('download')}
       />
 

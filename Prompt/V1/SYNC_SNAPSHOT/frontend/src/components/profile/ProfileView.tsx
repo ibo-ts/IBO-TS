@@ -39,7 +39,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
       return;
     }
     if (newPassword.length < 6) {
-      dispatchToast('طول رمز عبور جدید باید حداقل ۶ کاراکتر باشد', 'warning');
+      dispatchToast('طول رمز عبور جدید باید حداقل 6 کاراکتر باشد', 'warning');
       return;
     }
 
