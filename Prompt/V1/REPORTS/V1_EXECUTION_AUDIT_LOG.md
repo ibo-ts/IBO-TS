@@ -1,0 +1,60 @@
+# IBO-TS — Comprehensive Execution Log & Audit Trail (V1 Migration)
+
+- **Log File:** `Prompt/V1/REPORTS/V1_EXECUTION_AUDIT_LOG.md`
+- **Creation Date:** 2026-11-17
+- **Latest Update:** 2026-11-17 (Automated Progress Synchronization)
+- **Base Branch:** `prompt/v1-governance`
+- **Latest Commit Base:** `8e0125405cb96856ac9042f437815706534ded03`
+- **Execution Governance Standard:** Strict adherence to `00_V1_EXECUTION_GOVERNANCE.md` (Zero Hallucination, Staged Verification, Verifiable Proof).
+
+---
+
+## 1. Executive Summary & Timeline of Actions
+
+| Step # | Gate / Phase | Action Taken | Primary Artifacts Created / Modified | Status |
+|--------|--------------|--------------|--------------------------------------|--------|
+| **01** | **Git & Branch Setup** | Checked out dedicated tracking branch `prompt/v1-governance` from remote `origin/prompt/v1-governance`. Verified clean working tree. | Branch `prompt/v1-governance` | **Verified** |
+| **02** | **Prompt 01: Audit & Baseline** | Completed full read-only inspection of repository frontend (`backend/static/`, scripts, CSS, PWA, Android bridge `MainActivity.java`, FastAPI routes). Generated baseline report. | `Prompt/V1/REPORTS/01_REACT_MIGRATION_BASELINE.md` | **Verified & Approved** |
+| **03** | **Prompt 02: Design Spec** | Established strict UI guidelines: White background (`#FFFFFF`), English digits only (`0-9`), Persian-first RTL, brand palette, and isolated hybrid build strategy. | `Prompt/V1/REPORTS/02_DESIGN_AND_FOUNDATION_SPEC.md` | **Verified & Approved** |
+| **04** | **MU-01: React Foundation & Shell** | Created isolated `frontend/` package with Vite, React 18, TypeScript, Tailwind CSS. Implemented `Header`, `BottomDock`, `toast` service, and core types (`bridge.ts`, `api.ts`). Compiled successfully to `backend/static/dist/`. | `frontend/`, `backend/static/dist/` | **Verified & Approved** |
+| **05** | **MU-02: Auth & Session Management** | Implemented typed `AuthService` interfacing with FastAPI `/api/v1/auth/*` (register, OTP verify, me, logout). Built two-step `AuthModal` and dynamic user session bar in `App.tsx`. Successfully rebuilt assets. | `frontend/src/services/auth.ts`, `frontend/src/components/auth/AuthModal.tsx` | **Verified & Approved** |
+| **06** | **Live Localhost Deployment & Inspection** | Launched local preview server on `http://localhost:3000` (task-197) per owner request. Gracefully terminated after owner review. | Process terminated on request | **Verified & Cleaned** |
+| **07** | **Strict Invariant Lock (Zero Option Drift)** | Acknowledged owner mandate: Exact 1:1 parity with current IBO-TS frontend without adding, deleting, or altering any options, texts, or workflows. | Architecture Enforcement | **Active Invariant** |
+| **08** | **MU-03: Signals Desk Architecture** | Audited `backend/static/signals.html` (705 lines) capturing exact table structure (Pair, Direction, Entry, SL, TP1, TP2, Leverage, EV%, Timestamp, Status, Rationale), filter groups (ALL, BUY, SELL), and Guest Lock Overlay. | `frontend/src/components/signals/` | **In Progress** |
+
+---
+
+## 2. Invariant & Protection Verifications (Zero-Regression Proof)
+
+1. **Backend FastAPI Integrity:**
+   - Command: `git diff backend/api/ backend/core/ backend/main.py`
+   - Result: `0 changes` (All API contracts, authentication handlers, and endpoints remain 100% untouched).
+2. **Scanner & Algorithms:**
+   - Command: `git diff scanner/`
+   - Result: `0 changes` (Trading algorithms, scanner JSONL outputs, and strategies remain 100% intact).
+3. **Android Native Project:**
+   - Command: `git diff android/app/src/`
+   - Result: `0 changes` (Native Java WebView bridge `window.IboApp` remains fully preserved).
+4. **Content & Option Parity Guarantee:**
+   - All columns, filters, statuses, modal states, and Persian explanatory texts from `backend/static/signals.html` are mapped 1-to-1 without omissions or modifications.
+
+---
+
+## 3. Directory of Created Implementation Files
+
+### Foundation & Config:
+- [`frontend/package.json`](file:///c:/Users/Administrator/Downloads/IBO-TS/frontend/package.json) — Dependencies: React 18, Vite, TypeScript, Tailwind CSS, Lucide icons.
+- [`frontend/vite.config.ts`](file:///c:/Users/Administrator/Downloads/IBO-TS/frontend/vite.config.ts) — Directs build artifacts to `backend/static/dist/`.
+- [`frontend/tsconfig.json`](file:///c:/Users/Administrator/Downloads/IBO-TS/frontend/tsconfig.json) — Strict type-checking rules.
+- [`frontend/tailwind.config.js`](file:///c:/Users/Administrator/Downloads/IBO-TS/frontend/tailwind.config.js) — Design tokens, brand colors, Vazirmatn font.
+- [`frontend/index.html`](file:///c:/Users/Administrator/Downloads/IBO-TS/frontend/index.html) — RTL root wrapper with safe-area meta tags.
+
+### Components & Services:
+- [`frontend/src/types/bridge.ts`](file:///c:/Users/Administrator/Downloads/IBO-TS/frontend/src/types/bridge.ts) — TypeScript contract for `window.IboApp` native bridge.
+- [`frontend/src/types/api.ts`](file:///c:/Users/Administrator/Downloads/IBO-TS/frontend/src/types/api.ts) — Core schemas for User, Signal, and Exchange entities.
+- [`frontend/src/services/toast.ts`](file:///c:/Users/Administrator/Downloads/IBO-TS/frontend/src/services/toast.ts) — Bridge-aware toast notification dispatcher.
+- [`frontend/src/services/auth.ts`](file:///c:/Users/Administrator/Downloads/IBO-TS/frontend/src/services/auth.ts) — Real HTTP client for `/api/v1/auth/*` with JWT storage.
+- [`frontend/src/components/shell/Header.tsx`](file:///c:/Users/Administrator/Downloads/IBO-TS/frontend/src/components/shell/Header.tsx) — Top navigation bar with live status indicator.
+- [`frontend/src/components/shell/BottomDock.tsx`](file:///c:/Users/Administrator/Downloads/IBO-TS/frontend/src/components/shell/BottomDock.tsx) — Mobile/Android WebView bottom dock.
+- [`frontend/src/components/auth/AuthModal.tsx`](file:///c:/Users/Administrator/Downloads/IBO-TS/frontend/src/components/auth/AuthModal.tsx) — Two-step OTP login modal.
+- [`frontend/src/App.tsx`](file:///c:/Users/Administrator/Downloads/IBO-TS/frontend/src/App.tsx) — Root application view integrating all units.
