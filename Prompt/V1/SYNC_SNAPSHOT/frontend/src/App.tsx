@@ -3,11 +3,12 @@ import { Header } from './components/shell/Header';
 import { BottomDock } from './components/shell/BottomDock';
 import { AuthModal } from './components/auth/AuthModal';
 import { SignalsDesk } from './components/signals/SignalsDesk';
+import { DashboardView } from './components/dashboard/DashboardView';
 import { AuthService, UserMe } from './services/auth';
 import { LogIn, LogOut, User } from 'lucide-react';
 
 export const App: React.FC = () => {
-  const [activeTab] = useState('signals');
+  const [activeTab, setActiveTab] = useState<'dashboard' | 'signals' | 'performance' | 'settings' | 'profile'>('dashboard');
   const [isAuthOpen, setIsAuthOpen] = useState(false);
   const [currentUser, setCurrentUser] = useState<UserMe | null>(null);
 
@@ -83,11 +84,21 @@ export const App: React.FC = () => {
           </div>
         </div>
 
-        {/* Signals Desk Component (Exact 1:1 Parity with legacy signals.html) */}
-        <SignalsDesk
-          isSubscribed={isSubscribed}
-          onOpenAuth={() => setIsAuthOpen(true)}
-        />
+        {/* Tab Navigation Views */}
+        {activeTab === 'dashboard' && (
+          <DashboardView
+            isSubscribed={isSubscribed}
+            onOpenAuth={() => setIsAuthOpen(true)}
+            onNavigateTab={(tab) => setActiveTab(tab as any)}
+          />
+        )}
+
+        {activeTab === 'signals' && (
+          <SignalsDesk
+            isSubscribed={isSubscribed}
+            onOpenAuth={() => setIsAuthOpen(true)}
+          />
+        )}
       </main>
 
       {/* Auth Modal */}
