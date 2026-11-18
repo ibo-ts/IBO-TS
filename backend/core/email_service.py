@@ -7,11 +7,6 @@ import os
 import json
 import html
 import urllib.request
-import smtplib
-from email.mime.multipart import MIMEMultipart
-from email.mime.text import MIMEText
-from email.header import Header
-from email.utils import formatdate, make_msgid
 from typing import Optional, Dict, Any
 from pathlib import Path
 
@@ -30,7 +25,12 @@ from core.email_templates import (
     render_payment_failed_email,
     render_expiration_warning_email
 )
-from core.direct_mailer import deliver_mail_directly
+from core.cloudflare_email import send_transactional_email
+from core.cloudflare_email_templates import (
+    render_verification,
+    render_password_reset,
+    render_password_changed,
+)
 
 BOT_TOKEN = os.getenv("TELEGRAM_BOT_TOKEN", "").strip()
 ADMIN_CHAT_ID = os.getenv("TELEGRAM_ADMIN_CHAT_ID", "").strip()
@@ -60,127 +60,26 @@ def notify_admin_telegram(text: str, reply_markup: Optional[Dict[str, Any]] = No
         return False
 
 
-def send_via_brevo_api(
-    to_email: str,
-    subject: str,
-    plain_text: str,
-    html_text: str,
-    from_name: str = "IBO-TS Official",
-    from_email: str = "auth@ibo-ts.com"
-) -> bool:
-    """Sends outbound transactional email using Brevo REST API with custom domain."""
-    brevo_key = os.getenv("BREVO_API_KEY", "").strip()
-    if not brevo_key:
-        return False
-    try:
-        url = "https://api.brevo.com/v3/smtp/email"
-        payload = {
-            "sender": {"name": from_name, "email": from_email},
-            "to": [{"email": to_email}],
-            "subject": subject,
-            "htmlContent": html_text,
-            "textContent": plain_text
-        }
-        data = json.dumps(payload).encode("utf-8")
-        req = urllib.request.Request(
-            url,
-            data=data,
-            headers={
-                "api-key": brevo_key,
-                "Content-Type": "application/json",
-                "accept": "application/json",
-                "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"
-            }
-        )
-        with urllib.request.urlopen(req, timeout=12) as resp:
-            body = json.loads(resp.read().decode("utf-8"))
-            msg_id = body.get("messageId")
-            print(f"[BREVO EMAIL SUCCESS] Sent to {to_email} | MessageID: {msg_id}")
-            return True
-    except urllib.error.HTTPError as e:
-        err_msg = e.read().decode("utf-8", errors="ignore")
-        print(f"[BREVO HTTP ERROR] Status {e.code}: {err_msg}")
-        return False
-    except Exception as e:
-        print(f"[BREVO EMAIL ERROR] {e}")
-        return False
-
-
 def send_system_email(
     to_email: str,
     subject: str,
     plain_text: str,
     html_text: str,
-    from_address: Optional[str] = None
+    from_address: Optional[str] = None,
 ) -> bool:
-    """Dispatches transactional email via Brevo REST API, autonomous direct mailer, or fallback SMTP."""
-    sender_addr = from_address or "auth@ibo-ts.ir"
+    """Dispatches a transactional email through Cloudflare Email Sending only.
 
-    # 1. Primary High-Reliability: Brevo Outbound REST API (Port 443 HTTPS)
-    try:
-        if send_via_brevo_api(
-            to_email=to_email,
-            subject=subject,
-            plain_text=plain_text,
-            html_text=html_text,
-            from_name="IBO-TS Official",
-            from_email=sender_addr
-        ):
-            print(f"[BREVO EMAIL SUCCESS] Dispatched to {to_email} via Brevo API ({sender_addr})")
-            return True
-    except Exception as e:
-        print(f"[BREVO DISPATCH ATTEMPT FAILED] {e}")
-
-    # 2. Secondary: Autonomous Dedicated Direct Mailer (Port 25 from IP 107.181.112.47)
-    delivered, detail = deliver_mail_directly(
+    No third-party provider (Brevo, SendGrid, SMTP2Go, Mailgun, ...) and no
+    external SMTP relay is used. A disabled transport returns False and is
+    logged as a local draft — never reported as delivered.
+    """
+    return send_transactional_email(
         to_email=to_email,
         subject=subject,
         plain_text=plain_text,
         html_text=html_text,
-        from_address=sender_addr,
-        from_name="IBO Trading System"
+        from_email=from_address,
     )
-    if delivered:
-        print(f"[AUTONOMOUS EMAIL SUCCESS] Dispatched to {to_email} via dedicated IP 107.181.112.47 ({detail})")
-        return True
-
-    # 3. Tertiary: SMTP relay (if explicitly configured)
-    smtp_host = os.getenv("SMTP_HOST", "").strip()
-    smtp_port = int(os.getenv("SMTP_PORT", "587"))
-    smtp_user = os.getenv("SMTP_USER", "").strip()
-    smtp_pass = os.getenv("SMTP_PASS", "").strip()
-    smtp_from = sender_addr
-
-    if smtp_host and smtp_user and smtp_pass:
-        try:
-            msg = MIMEMultipart("alternative")
-            msg["Subject"] = Header(subject, "utf-8").encode()
-            msg["From"] = f"IBO-TS <{smtp_from}>"
-            msg["To"] = to_email
-            msg["Date"] = formatdate(localtime=True)
-            domain_part = sender_addr.split("@")[-1] if "@" in sender_addr else "ibo-ts.ir"
-            msg["Message-ID"] = make_msgid(domain=domain_part)
-            msg["List-Unsubscribe"] = f"<mailto:unsubscribe@{domain_part}?subject=unsubscribe>"
-            msg.attach(MIMEText(plain_text, "plain", "utf-8"))
-            msg.attach(MIMEText(html_text, "html", "utf-8"))
-
-            if smtp_port == 465:
-                with smtplib.SMTP_SSL(smtp_host, smtp_port, timeout=12) as srv:
-                    srv.login(smtp_user, smtp_pass)
-                    srv.sendmail(smtp_from, [to_email], msg.as_string())
-            else:
-                with smtplib.SMTP(smtp_host, smtp_port, timeout=12) as srv:
-                    srv.starttls()
-                    srv.login(smtp_user, smtp_pass)
-                    srv.sendmail(smtp_from, [to_email], msg.as_string())
-            print(f"[EMAIL SUCCESS] Dispatched to {to_email} via SMTP relay")
-            return True
-        except Exception as e:
-            print(f"[SMTP DISPATCH ERROR] {e}")
-
-    # Fallback log for development / simulated queue
-    print(f"[EMAIL DEV QUEUE] To: {to_email} | Subject: {subject} | Sender: {smtp_from} | Reason: {detail}")
-    return False
 
 
 # ==============================================================================
@@ -364,3 +263,55 @@ def dispatch_support_inquiry(
     )
     notify_admin_telegram(tg_alert)
     return True
+
+
+def dispatch_email_verification(
+    to_email: str,
+    verification_link: str,
+    full_name: str = "",
+    domain: str = "ibo-ts.ir",
+) -> bool:
+    """Sends the signup email-verification message via Cloudflare."""
+    target_domain = "ibo-ts.com" if "com" in (domain or "").lower() else "ibo-ts.ir"
+    subject, plain, markup = render_verification(verification_link, target_domain)
+    return send_system_email(
+        to_email, subject, plain, markup,
+        from_address=f"auth@{target_domain}",
+    )
+
+
+def dispatch_password_reset(
+    to_email: str,
+    reset_link: str,
+    full_name: str = "",
+    domain: str = "ibo-ts.ir",
+) -> bool:
+    """Sends the forgot/reset password message via Cloudflare."""
+    target_domain = "ibo-ts.com" if "com" in (domain or "").lower() else "ibo-ts.ir"
+    subject, plain, markup = render_password_reset(reset_link, target_domain)
+    return send_system_email(
+        to_email, subject, plain, markup,
+        from_address=f"auth@{target_domain}",
+    )
+
+
+def dispatch_password_change_alert(
+    to_email: str,
+    full_name: str = "",
+    domain: str = "ibo-ts.ir",
+    when: str = "",
+) -> bool:
+    """Sends the password-change / security-alert message via Cloudflare."""
+    target_domain = "ibo-ts.com" if "com" in (domain or "").lower() else "ibo-ts.ir"
+    subject, plain, markup = render_password_changed(target_domain, when)
+    sent = send_system_email(
+        to_email, subject, plain, markup,
+        from_address=f"auth@{target_domain}",
+    )
+    notify_admin_telegram(
+        "🔐 <b>هشدار امنیتی: تغییر رمز عبور</b>\n"
+        f"👤 {html.escape(full_name or 'کاربر')}\n"
+        f"📧 <code>{html.escape(to_email)}</code>\n"
+        f"✅ ارسال ایمیل: {'موفق' if sent else 'ناموفق / تنظیم نشده'}"
+    )
+    return sent

@@ -1,0 +1,11 @@
+{brand}
+
+{greeting}
+
+{body}
+
+{link}
+
+{note}
+
+{footer}

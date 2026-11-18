@@ -533,6 +533,19 @@ async def change_my_password(
     current_user.password_hash = hash_password(new_pw)
     await db.commit()
 
+    # Security notification is sent through the Cloudflare-native transport.
+    # A failure never blocks the password change itself.
+    try:
+        from core.email_service import dispatch_password_change_alert
+
+        dispatch_password_change_alert(
+            current_user.email,
+            full_name=current_user.full_name or "",
+            domain=os.getenv("SITE_DOMAIN", "ibo-ts.ir"),
+        )
+    except Exception:
+        pass
+
     # Invalidate every token issued with the old password, then issue a fresh
     # pair so the caller that performed the change stays signed in.
     revoke_user_tokens(current_user.id)

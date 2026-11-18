@@ -1,0 +1,17 @@
+name = "ibo-ts-email-sender"
+main = "src/index.ts"
+compatibility_date = "2026-01-01"
+
+# Cloudflare-native transactional email sending.
+# The binding name below must match the Send Email binding created in the
+# Cloudflare dashboard. "SEB" follows the project prompt; rename it in both
+# this file and src/index.ts if your dashboard uses a different name.
+[[send_email]]
+name = "SEB"
+
+[vars]
+ALLOWED_SENDER = "noreply@ibo-ts.com"
+
+# Set the shared secret as a secret (never commit it):
+#   wrangler secret put EMAIL_API_TOKEN
+# Optional: wrangler secret put ALLOWED_SENDER
