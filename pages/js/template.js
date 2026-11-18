@@ -932,7 +932,7 @@
     try { if (opts.dock) buildDock(); } catch (e) { console.error('TPL Dock error:', e); }
     try { if (typeof bindBurst === 'function') bindBurst(); } catch (e) {}
     try { initOfflineIndicator(); } catch (e) {}
-    try { if ('serviceWorker' in navigator) { navigator.serviceWorker.register('/sw.js').catch(function(){}); } } catch (e) {}
+    try { if ('serviceWorker' in navigator) { navigator.serviceWorker.register('/static/sw.js').catch(function(){}); } } catch (e) {}
     try {
       if (opts.header) {
         // Google OAuth redirect-flow fallback link (added by app.js on home)

@@ -861,7 +861,7 @@ window.handleTelegramLoginManual = startTelegramLoginFlow;
     // PWA Service Worker Registration
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('/sw.js').then(reg => {
+        navigator.serviceWorker.register('/static/sw.js').then(reg => {
 
           // Auto-update: detect a new service worker on every load and activate
           // it immediately, so users never get stuck on a stale cached build.
