@@ -4529,7 +4529,7 @@ async function fetchEngineStatus() {
 
 
 
-          heroBadge.innerText = `موتور اسکن و اجرای الگوریتمی فعال بر روی ${sc.total_markets} بازار بلادرنگ`;
+          heroBadge.innerText = `${document.documentElement.lang === 'en' ? "Real-time algorithmic scanner and execution engine active across " : "موتور اسکن و اجرای الگوریتمی فعال بر روی "}${sc.total_markets}${document.documentElement.lang === 'en' ? " markets" : " بازار بلادرنگ"}`;
 
 
 
@@ -4773,7 +4773,7 @@ async function checkSystemHealth() {
 
 
 
-        heroBadge.innerText = `موتور اسکن و اجرای الگوریتمی فعال بر روی ${sc.total_markets} بازار بلادرنگ`;
+        heroBadge.innerText = `${document.documentElement.lang === 'en' ? "Real-time algorithmic scanner and execution engine active across " : "موتور اسکن و اجرای الگوریتمی فعال بر روی "}${sc.total_markets}${document.documentElement.lang === 'en' ? " markets" : " بازار بلادرنگ"}`;
 
 
 

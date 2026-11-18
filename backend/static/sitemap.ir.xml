@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <url>
+    <loc>https://ibo-ts.ir/</loc>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://ibo-ts.ir/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://ibo-ts.com/" />
+    <changefreq>weekly</changefreq>
+  </url>
+  <url>
+    <loc>https://ibo-ts.ir/features</loc>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://ibo-ts.ir/features" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://ibo-ts.com/features" />
+    <changefreq>weekly</changefreq>
+  </url>
+  <url>
+    <loc>https://ibo-ts.ir/signals</loc>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://ibo-ts.ir/signals" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://ibo-ts.com/signals" />
+    <changefreq>weekly</changefreq>
+  </url>
+  <url>
+    <loc>https://ibo-ts.ir/performance</loc>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://ibo-ts.ir/performance" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://ibo-ts.com/performance" />
+    <changefreq>weekly</changefreq>
+  </url>
+  <url>
+    <loc>https://ibo-ts.ir/pricing</loc>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://ibo-ts.ir/pricing" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://ibo-ts.com/pricing" />
+    <changefreq>weekly</changefreq>
+  </url>
+  <url>
+    <loc>https://ibo-ts.ir/faq</loc>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://ibo-ts.ir/faq" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://ibo-ts.com/faq" />
+    <changefreq>weekly</changefreq>
+  </url>
+  <url>
+    <loc>https://ibo-ts.ir/support</loc>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://ibo-ts.ir/support" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://ibo-ts.com/support" />
+    <changefreq>weekly</changefreq>
+  </url>
+  <url>
+    <loc>https://ibo-ts.ir/download</loc>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://ibo-ts.ir/download" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://ibo-ts.com/download" />
+    <changefreq>weekly</changefreq>
+  </url>
+  <url>
+    <loc>https://ibo-ts.ir/about</loc>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://ibo-ts.ir/about" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://ibo-ts.com/about" />
+    <changefreq>weekly</changefreq>
+  </url>
+  <url>
+    <loc>https://ibo-ts.ir/ai</loc>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://ibo-ts.ir/ai" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://ibo-ts.com/ai" />
+    <changefreq>weekly</changefreq>
+  </url>
+  <url>
+    <loc>https://ibo-ts.ir/terms</loc>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://ibo-ts.ir/terms" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://ibo-ts.com/terms" />
+    <changefreq>weekly</changefreq>
+  </url>
+  <url>
+    <loc>https://ibo-ts.ir/privacy</loc>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://ibo-ts.ir/privacy" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://ibo-ts.com/privacy" />
+    <changefreq>weekly</changefreq>
+  </url>
+  <url>
+    <loc>https://ibo-ts.ir/features/ai-analysis</loc>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://ibo-ts.ir/features/ai-analysis" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://ibo-ts.com/features/ai-analysis" />
+    <changefreq>weekly</changefreq>
+  </url>
+  <url>
+    <loc>https://ibo-ts.ir/features/risk-management</loc>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://ibo-ts.ir/features/risk-management" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://ibo-ts.com/features/risk-management" />
+    <changefreq>weekly</changefreq>
+  </url>
+  <url>
+    <loc>https://ibo-ts.ir/features/signals</loc>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://ibo-ts.ir/features/signals" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://ibo-ts.com/features/signals" />
+    <changefreq>weekly</changefreq>
+  </url>
+  <url>
+    <loc>https://ibo-ts.ir/features/trading-bot</loc>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://ibo-ts.ir/features/trading-bot" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://ibo-ts.com/features/trading-bot" />
+    <changefreq>weekly</changefreq>
+  </url>
+  <url>
+    <loc>https://ibo-ts.ir/features/exchange-integration</loc>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://ibo-ts.ir/features/exchange-integration" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://ibo-ts.com/features/exchange-integration" />
+    <changefreq>weekly</changefreq>
+  </url>
+</urlset>

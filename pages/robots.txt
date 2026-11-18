@@ -5,3 +5,4 @@ Disallow: /settings
 Disallow: /settings.html
 
 Sitemap: https://ibo-ts.com/sitemap.xml
+Sitemap: https://ibo-ts.ir/sitemap.xml

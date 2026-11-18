@@ -210,5 +210,40 @@
 
 ---
 
+---
+
+## 10. حسابرسی و اصلاحات SEO / GEO / AEO و ریشهایابی UI
+
+### 10.1 شواهد بهدستآمده از صفحات زنده (مرورگر واقعی، خواندنی)
+
+- `https://ibo-ts.com/` (انگلیسی) و `https://ibo-ts.ir/` (فارسی) هر دو HTTP 200 برگرداندند.
+- در `.com` عنوان صفحه حاوی تگ HTML خام `<span class="hero-gradient-text">` بود؛ در `.ir` عنوان فارسی سالم بود.
+- `.ir` دارای `lang=fa` و `dir=rtl` و `.com` دارای `lang=en` و `dir=ltr` بودند — یعنی نگاشت دامنه→زبان در کد کار میکند.
+- **canonical نادرست**: صفحه `.ir` به `https://ibo-ts.com/` canonical میداد (خودکانونیکال نبود) و `.com` در hreflang، زبان انگلیسی را به `.ir` نسبت میداد.
+- **نشت زبان**: متن badge قهرمانی در صفحه انگلیسی توسط `backend/static/js/app.js` با رشته فارسی بازنویسی میشد.
+- **خطاهای Service Worker**: `sw.js` سعی میکرد درخواستهای `chrome-extension://` را در CacheStorage ذخیره کند و خطاهای `Request scheme 'chrome-extension' is unsupported` در کنسول ایجاد میشد.
+- JSON-LD صفحه انگلیسی دارای `inLanguage: fa-IR` و یک پاسخ FAQ فارسی بود.
+
+### 10.2 اصلاحات انجامشده
+
+| اولویت | اصلاح | فایلها |
+|--------|-------|--------|
+| P0 | canonical/hreflang وابسته به دامنه: `.ir`→فارسی/خودکانونیکال، `.com`→انگلیسی/خودکانونیکال، بههمراه `og:locale` و تعویض عنوان/توضیحات انگلیسی | `frontend/index.html` + خروجی بیلد |
+| P0 | اصلاح عنوان شکسته انگلیسی و حذف تگ HTML از `<title>` | `backend/static/en/index.html`, `pages/en/index.html` |
+| P0 | رشتهای badge قهرمانی بسته به زبان سند | `backend/static/js/app.js`, `pages/static/js/app.js` |
+| P0 | عدم کشهمایی درخواستهای غیر http(s) و cross-origin در Service Worker | `backend/static/sw.js`, `pages/sw.js` |
+| P0 | نقشه site دوم (`sitemap.ir.xml`) و اعلام آن در `robots.txt` | `backend/static/`, `pages/` |
+| P0 | استانداردسازی hreflang در کلیه صفحات فارسی و انگلیسی ( fa-IR / en / x-default ) | ۱۳۱ فایل HTML در دو آینه |
+| P1 | `inLanguage`، پاسخ FAQ انگلیسی، و مرجع `llms.txt`/`llms-full.txt` در JSON-LD | `backend/static/en/index.html`, `pages/en/index.html` |
+| P1 | تصحیح فاصلهها و گرامر عنوان انگلیسی ("with IBO-TS", "platform IBO-TS.") | همان فایلها |
+
+> تمامی صفحات تحت تأثیر با `tools/seo_check.py` (۸ نوع schema در ۶۳ صفحه)، `node --check` و اعتبارسنجی XML نقشه سایت بررسی شدند و موفق بودند.
+
+### 10.3 موارد مشاهدهشده ولی بدون تغییر
+
+- صفحه اصلی SPA نمای dashboard است تا یک landing بازاریابی؛ این رفتار محصولی است و خارج از محدوده «تغییر استراتژی/سیگنال» نبود، بنابراین دستنخورده ماند.
+- هشدار `cloudflareinsights.com` توسط افزونه مرورگر مسدود میشود؛ خطای سمت سایت نیست.
+- اعداد عملکرد در صفحات مختلف پویا هستند و از ژورنال معاملات میآیند؛ رقم ساختگی حذف شد (بخش ۱.۵).
+
 **پایان گزارش**
 

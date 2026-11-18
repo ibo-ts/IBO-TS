@@ -65,6 +65,11 @@ self.addEventListener('message', (event) => {
 self.addEventListener('fetch', (event) => {
   const requestUrl = new URL(event.request.url);
 
+  // CacheStorage only accepts same-origin http(s) requests. Extension and
+  // third-party schemes throw and flood the console with page errors.
+  if (requestUrl.protocol !== "http:" && requestUrl.protocol !== "https:") return;
+  if (requestUrl.origin !== self.location.origin) return;
+
   // Bypass cache completely for API endpoints, WebSocket, and APK downloads
   // DO NOT call event.respondWith — allow native network stack to handle directly
   if (
@@ -82,7 +87,7 @@ self.addEventListener('fetch', (event) => {
       fetch(event.request).then((networkResponse) => {
         if (networkResponse && networkResponse.status === 200) {
           const clone = networkResponse.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
+          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone)).catch(() => {});
         }
         return networkResponse;
       }).catch(() => caches.match(event.request).then((c) => c || caches.match('/offline.html') || caches.match('/')))
@@ -96,7 +101,7 @@ self.addEventListener('fetch', (event) => {
       fetch(event.request).then((networkResponse) => {
         if (networkResponse && networkResponse.status === 200) {
           const clone = networkResponse.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
+          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone)).catch(() => {});
         }
         return networkResponse;
       }).catch(() => caches.match(event.request))
@@ -113,7 +118,7 @@ self.addEventListener('fetch', (event) => {
       return fetch(event.request).then((networkResponse) => {
         if (networkResponse && networkResponse.status === 200) {
           const clone = networkResponse.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
+          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone)).catch(() => {});
         }
         return networkResponse;
       });

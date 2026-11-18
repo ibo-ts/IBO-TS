@@ -3,10 +3,65 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <link rel="canonical" href="https://ibo-ts.com/" />
-    <link rel="alternate" hreflang="fa-IR" href="https://ibo-ts.ir/" />
-    <link rel="alternate" hreflang="en" href="https://ibo-ts.com/en/" />
-    <link rel="alternate" hreflang="x-default" href="https://ibo-ts.com/" />
+    <link id="seo-canonical" rel="canonical" href="https://ibo-ts.com/" />
+    <link id="seo-alt-self" rel="alternate" hreflang="en" href="https://ibo-ts.com/" />
+    <link id="seo-alt-other" rel="alternate" hreflang="fa-IR" href="https://ibo-ts.ir/" />
+    <link id="seo-alt-default" rel="alternate" hreflang="x-default" href="https://ibo-ts.com/" />
+    <script>
+      // The same SPA shell is served on both domains. Keep the static tags above
+      // as a crawler-visible fallback, then make them domain-correct here.
+      (function () {
+        var host = (location.hostname || '').toLowerCase();
+        var isIr = host.indexOf('ibo-ts.ir') !== -1;
+        var selfUrl = isIr ? 'https://ibo-ts.ir/' : 'https://ibo-ts.com/';
+        var otherUrl = isIr ? 'https://ibo-ts.com/' : 'https://ibo-ts.ir/';
+        var c = document.getElementById('seo-canonical');
+        var s = document.getElementById('seo-alt-self');
+        var o = document.getElementById('seo-alt-other');
+        if (c) c.href = selfUrl;
+        if (s) { s.href = selfUrl; s.hreflang = isIr ? 'fa-IR' : 'en'; }
+        if (o) { o.href = otherUrl; o.hreflang = isIr ? 'en' : 'fa-IR'; }
+        var ou = document.querySelector('meta[property="og:url"]');
+        if (ou) ou.content = selfUrl;
+        var ol = document.querySelector('meta[property="og:locale"]');
+        if (ol) ol.content = isIr ? 'fa_IR' : 'en_US';
+
+        // Persian is the fallback text in the shell. On the English domain,
+        // replace the localized metadata before crawlers snapshot the page.
+        if (!isIr) {
+          var enTitle = 'IBO-TS — AI Auto-Trading Bot & Algorithmic Signals on 18 Exchanges';
+          var enDesc = 'IBO-TS is a quantitative algorithmic trading platform with smart auto-trading, real-time signals and AES-256 encrypted exchange API keys across 18 global and Iranian exchanges.';
+          var enKeywords = 'algorithmic trading, trading bot, crypto signals, automated trading, Binance, Bybit, Nobitex, IBO-TS';
+          document.title = enTitle;
+          var setMeta = function (sel, value) { var m = document.querySelector(sel); if (m) m.content = value; };
+          setMeta('meta[name="title"]', enTitle);
+          setMeta('meta[name="description"]', enDesc);
+          setMeta('meta[name="keywords"]', enKeywords);
+          setMeta('meta[property="og:title"]', enTitle);
+          setMeta('meta[property="og:description"]', enDesc);
+          setMeta('meta[property="twitter:title"]', enTitle);
+          setMeta('meta[property="twitter:description"]', enDesc);
+        }
+
+        // Keep structured-data entity IDs and language aligned with the host.
+        document.querySelectorAll('script[type="application/ld+json"]').forEach(function (el) {
+          try {
+            var data = JSON.parse(el.textContent);
+            var replaced = JSON.parse(JSON.stringify(data).replace(/https:\/\/ibo-ts\.com/g, selfUrl.replace(/\/$/, '')));
+            var nodes = replaced['@graph'] || [replaced];
+            nodes.forEach(function (n) {
+              if (n && typeof n === 'object' && /^(WebSite|SoftwareApplication|Article|WebPage|FAQPage|AboutPage)$/.test(n['@type'] || '')) {
+                n.inLanguage = isIr ? 'fa-IR' : 'en-US';
+              }
+            });
+            el.textContent = JSON.stringify(replaced);
+          } catch (e) { /* leave malformed blocks untouched */ }
+        });
+
+        document.documentElement.lang = isIr ? 'fa' : 'en';
+        document.documentElement.dir = isIr ? 'rtl' : 'ltr';
+      })();
+    </script>
     
     <!-- Primary Meta Tags -->
     <title>IBO-TS — ربات اتوتریدر و معاملات هوشمند الگوریتمی 18 صرافی | Quantitative Auto-Trader</title>
