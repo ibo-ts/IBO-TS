@@ -932,7 +932,19 @@
     try { if (opts.dock) buildDock(); } catch (e) { console.error('TPL Dock error:', e); }
     try { if (typeof bindBurst === 'function') bindBurst(); } catch (e) {}
     try { initOfflineIndicator(); } catch (e) {}
-    try { if ('serviceWorker' in navigator) { navigator.serviceWorker.register('/static/sw.js').catch(function(){}); } } catch (e) {}
+    try {
+      if ('serviceWorker' in navigator) {
+        // Unregister the legacy root-scope worker; it still intercepts pages
+        // and throws when it tries to cache chrome-extension requests.
+        navigator.serviceWorker.getRegistrations().then(function (regs) {
+          regs.forEach(function (r) {
+            var url = (r.active && r.active.scriptURL) || '';
+            if (url.indexOf('/static/sw.js') === -1 && /\/sw\.js$/.test(url)) r.unregister();
+          });
+        }).catch(function () {});
+        navigator.serviceWorker.register('/static/sw.js').catch(function(){});
+      }
+    } catch (e) {}
     try {
       if (opts.header) {
         // Google OAuth redirect-flow fallback link (added by app.js on home)

@@ -63,7 +63,7 @@
   <meta name="twitter:description" content="Smart and algorithmic trading system connected to 18 cryptocurrency exchange.">
   <meta name="twitter:image" content="https://ibo-ts.com/static/assets/ibots_logo_transparent.png">
   <!-- PWA & Mobile Web App Meta -->
-  <link rel="manifest" href="/manifest.json">
+  <link rel="manifest" href="/static/manifest.json">
   <meta name="theme-color" content="#4F46E5">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -861,6 +861,13 @@ window.handleTelegramLoginManual = startTelegramLoginFlow;
     // PWA Service Worker Registration
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
+        // Drop the stale root-scope service worker before registering the fixed one.
+        navigator.serviceWorker.getRegistrations().then(function (regs) {
+          regs.forEach(function (r) {
+            var url = (r.active && r.active.scriptURL) || '';
+            if (url.indexOf('/static/sw.js') === -1 && /\/sw\.js$/.test(url)) r.unregister();
+          });
+        }).catch(function () {});
         navigator.serviceWorker.register('/static/sw.js').then(reg => {
 
           // Auto-update: detect a new service worker on every load and activate
