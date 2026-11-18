@@ -24,19 +24,9 @@ function detectInitialLocale(): Locale {
     // ignore
   }
 
-  // 3. Check localStorage override
-  try {
-    const saved = localStorage.getItem('ibo_lang')?.toLowerCase();
-    if (saved === 'en' || saved === 'fa') {
-      return saved as Locale;
-    }
-  } catch {
-    // ignore
-  }
-
-  // 4. Domain-based detection:
-  //    ibo-ts.com -> English (en)
-  //    ibo-ts.ir  -> Persian (fa)
+  // 3. Domain-based detection takes precedence over any stale localStorage
+  //    value: ibo-ts.com -> English, ibo-ts.ir -> Persian.
+  //    This guarantees the global edition never renders Persian.
   try {
     const host = window.location.hostname.toLowerCase();
     if (host.includes('ibo-ts.com')) {
@@ -44,6 +34,16 @@ function detectInitialLocale(): Locale {
     }
     if (host.includes('ibo-ts.ir')) {
       return 'fa';
+    }
+  } catch {
+    // ignore
+  }
+
+  // 4. localStorage override only for localhost / unknown hosts
+  try {
+    const saved = localStorage.getItem('ibo_lang')?.toLowerCase();
+    if (saved === 'en' || saved === 'fa') {
+      return saved as Locale;
     }
   } catch {
     // ignore

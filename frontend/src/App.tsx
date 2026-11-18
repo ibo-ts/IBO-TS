@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { I18nProvider, useI18n } from './i18n';
+import { EnglishOverlay } from './i18n/EnglishOverlay';
 import { Header } from './components/shell/Header';
 import { BottomDock } from './components/shell/BottomDock';
 import { Footer } from './components/shell/Footer';
@@ -288,6 +289,7 @@ const AppContent: React.FC = () => {
 export const App: React.FC = () => {
   return (
     <I18nProvider>
+      <EnglishOverlay />
       <AppContent />
     </I18nProvider>
   );
