@@ -61,9 +61,7 @@ export class PerformanceService {
       const url = new URL(`${origin}${this.API_URL}/performance`);
       url.searchParams.set('timeframe', timeframe);
 
-      const res = await fetch(url.toString(), {
-        headers: AuthService.getAuthHeaders(),
-      });
+      const res = await AuthService.authFetch(url.toString());
       if (!res.ok) return null;
 
       const data = await res.json();

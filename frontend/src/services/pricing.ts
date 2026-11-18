@@ -152,9 +152,7 @@ export class PricingService {
     if (!token) return [];
 
     try {
-      const res = await fetch(`${this.API_URL}/orders`, {
-        headers: AuthService.getAuthHeaders(),
-      });
+      const res = await AuthService.authFetch(`${this.API_URL}/orders`);
       if (!res.ok) return [];
 
       const data = await res.json();
@@ -249,15 +247,12 @@ export class PricingService {
     }
 
     try {
-      const res = await fetch(`${this.API_URL}/crypto-verify`, {
+      const res = await AuthService.authFetch(`${this.API_URL}/crypto-verify`, {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`,
-        },
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           plan_code: req.plan_code,
-          has_bot_addon: req.has_bot_addon ?? true,
+          has_bot_addon: req.has_bot_addon ?? false,
           network: req.network,
           tx_hash: req.tx_hash.trim(),
         }),
@@ -289,16 +284,13 @@ export class PricingService {
 
     try {
       const sku = `ibo_plan_${req.plan_code}${req.has_bot_addon ? '_bot' : ''}`;
-      const res = await fetch(`${this.API_URL}/store-purchase-intent`, {
+      const res = await AuthService.authFetch(`${this.API_URL}/store-purchase-intent`, {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`,
-        },
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           plan_code: req.plan_code,
           store: req.store,
-          has_bot_addon: req.has_bot_addon ?? true,
+          has_bot_addon: req.has_bot_addon ?? false,
           sku_id: sku,
         }),
       });

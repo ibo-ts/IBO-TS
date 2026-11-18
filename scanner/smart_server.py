@@ -24,6 +24,17 @@ logger = logging.getLogger(__name__)
 current_dir = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, current_dir)
 
+# Load scanner/.env before any engine/config import reads environment variables.
+# Real environment variables always win (override=False), so systemd/docker
+# deployments keep full control.
+try:
+    from dotenv import load_dotenv
+    _env_path = os.path.join(current_dir, ".env")
+    if os.path.isfile(_env_path):
+        load_dotenv(dotenv_path=_env_path, override=False)
+except Exception:
+    pass
+
 try:
     import winsound
     HAS_SOUND = True
@@ -754,14 +765,16 @@ def api_health():
 def require_scanner_admin(f):
     @wraps(f)
     def decorated(*args, **kwargs):
-        admin_key = os.getenv("SCANNER_ADMIN_KEY") or os.getenv("ADMIN_PASSWORD")
+        admin_key = (os.getenv("SCANNER_ADMIN_KEY") or os.getenv("ADMIN_PASSWORD")
+                     or SCANNER_ADMIN_PASS)
         client_ip = request.remote_addr or ""
         is_local = client_ip in ("127.0.0.1", "::1", "localhost")
-        
+
+        # Credentials are accepted from headers only.  Query-string keys leak
+        # into proxy/access logs and browser history.
         req_key = (
             request.headers.get("X-Scanner-Admin-Key")
             or request.headers.get("X-Admin-Secret")
-            or request.args.get("admin_key")
         )
         auth_header = request.headers.get("Authorization", "")
         if auth_header.startswith("Bearer "):
@@ -1349,8 +1362,22 @@ SCANNER_ADMIN_USER = os.getenv("SCANNER_ADMIN_USER", "admin")
 SCANNER_ADMIN_PASS = os.getenv("SCANNER_ADMIN_PASS", "")
 if not SCANNER_ADMIN_PASS:
     SCANNER_ADMIN_PASS = _secrets_mod.token_hex(16)
-    print(f"[scanner] WARNING: SCANNER_ADMIN_PASS not set — one-time admin password "
-          f"for this boot ({SCANNER_ADMIN_USER}:{SCANNER_ADMIN_PASS})")
+    # Never print the credential. Persist it in the private data directory so
+    # the operator can retrieve it, with owner-only permissions where possible.
+    _pass_file = os.path.join(_data_dir, ".scanner_admin_pass")
+    try:
+        os.makedirs(_data_dir, exist_ok=True)
+        with open(_pass_file, "w", encoding="utf-8") as _pf:
+            _pf.write(f"{SCANNER_ADMIN_USER}:{SCANNER_ADMIN_PASS}\n")
+        try:
+            os.chmod(_pass_file, 0o600)
+        except OSError:
+            pass
+        print(f"[scanner] WARNING: SCANNER_ADMIN_PASS not set; generated a per-boot "
+              f"password and wrote it to {_pass_file}")
+    except OSError as _exc:
+        print(f"[scanner] WARNING: SCANNER_ADMIN_PASS not set and the password file "
+              f"could not be written ({_exc})")
 
 _AUTH_EXEMPT_PREFIXES = ("/api/v1/", "/api/status", "/api/health", "/static/", "/favicon")
 
@@ -1369,7 +1396,6 @@ def _scanner_admin_basic_auth():
     req_key = (
         request.headers.get("X-Scanner-Admin-Key")
         or request.headers.get("X-Admin-Secret")
-        or request.args.get("admin_key")
     )
     admin_key = os.getenv("SCANNER_ADMIN_KEY") or os.getenv("ADMIN_PASSWORD") or SCANNER_ADMIN_PASS
     if req_key and admin_key and _hmac_lib.compare_digest(req_key, admin_key):
@@ -1459,7 +1485,9 @@ def require_ibo_auth(f):
 
 @app.route("/api/keys/list")
 def api_keys_list():
-    keys = api_auth_manager.list_keys(hide_secret=False)
+    # Secrets are never returned by list endpoints.  The one-time plaintext
+    # secret is shown only in the creation response.
+    keys = api_auth_manager.list_keys(hide_secret=True)
     return jsonify({"status": "success", "keys": keys})
 
 
@@ -1794,11 +1822,11 @@ def api_documentation_page():
     # signing SECRET is always masked in the HTML (copy it from the keys panel).
     master_key = ""
     master_sec = ""
-    keys = api_auth_manager.list_keys()
+    keys = api_auth_manager.list_keys(hide_secret=True)
     if keys:
-        master_key = keys[0].get("api_key", "")
-        raw_sec = keys[0].get("secret_key", "")
-        master_sec = (raw_sec[:8] + "\u2026" + raw_sec[-4:]) if len(raw_sec) > 14 else ""
+        raw_key = keys[0].get("api_key", "")
+        master_key = (raw_key[:8] + "\u2026" + raw_key[-4:]) if len(raw_key) > 14 else ""
+        master_sec = keys[0].get("secret_key_masked", "") or ""
 
     docs_html = """<!DOCTYPE html>
 <html lang="fa" dir="rtl">

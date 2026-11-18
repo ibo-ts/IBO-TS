@@ -10,12 +10,17 @@ from __future__ import annotations
 
 import logging
 from typing import Optional
-from fastapi import APIRouter, Query, Response
+from fastapi import APIRouter, Depends, Query, Response
 from fastapi.responses import JSONResponse, PlainTextResponse
 
+from api.routes.auth_routes import get_current_user
 from core.export.gsheets_exporter import GoogleSheetsExporter
 
-router = APIRouter(prefix="/api/v1/export", tags=["Export & Google Sheets"])
+router = APIRouter(
+    prefix="/api/v1/export",
+    tags=["Export & Google Sheets"],
+    dependencies=[Depends(get_current_user)],
+)
 logger = logging.getLogger("ExportRoutes")
 exporter = GoogleSheetsExporter()
 

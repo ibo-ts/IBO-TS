@@ -1035,13 +1035,10 @@ async def get_portfolio_performance(
         "drawdown_pct": [p.get("drawdown_pct", 0.0) for p in sampled_curve],
     }
 
-    # Base cumulative PnL from verified project baseline (+9,120%) plus active journal delta
-    # Only applies to all-time view outside unit test runs; specific intervals show pure window PnL
-    if timeframe == "all" and not os.getenv("PYTEST_CURRENT_TEST"):
-        BASE_VERIFIED_PNL = 9120.0
-        display_cum_pnl = BASE_VERIFIED_PNL + cum_pnl
-    else:
-        display_cum_pnl = cum_pnl
+    # Cumulative PnL is computed exclusively from the real trade journal.
+    # No synthetic baseline is ever added: fabricated performance figures are
+    # both misleading and a regulatory/compliance risk.
+    display_cum_pnl = cum_pnl
 
     perf_response_data = {
         "status": "success",

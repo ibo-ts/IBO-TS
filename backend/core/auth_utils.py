@@ -35,70 +35,60 @@ def verify_password(stored_hash: str, password: str) -> bool:
         return False
 
 
-def create_access_token(user_id: str, email: str, role: str = "user", expires_in: int = 86400 * 30) -> str:
-    header = {"alg": "HS256", "typ": "JWT"}
-    payload = {"sub": user_id, "email": email, "role": role,
-               "iat": int(time.time()), "exp": int(time.time()) + expires_in}
-    h = base64.urlsafe_b64encode(json.dumps(header).encode()).decode().rstrip("=")
-    p = base64.urlsafe_b64encode(json.dumps(payload).encode()).decode().rstrip("=")
-    sig = hmac.new(AUTH_SECRET.encode(), f"{h}.{p}".encode(), hashlib.sha256).digest()
-    s = base64.urlsafe_b64encode(sig).decode().rstrip("=")
-    return f"{h}.{p}.{s}"
-
-
-# In-memory refresh-token registry (revocation list).  In production this should
-# be backed by Redis/DB; the in-process set is sufficient for single-node dev
-# and is thread-safe via the module-level lock below.
+# --------------------------------------------------------------------------- #
+# Token state
+# --------------------------------------------------------------------------- #
+# Access tokens are short-lived and typed.  Refresh tokens are long-lived and
+# can never be used as access tokens (the `type` claim is enforced below).
+# Revocation lists are in-process: sufficient for the default single-worker
+# uvicorn deployment.  Move to Redis/DB before running multiple workers.
 import threading
+
 _REVOKED_REFRESH_TOKENS: Set[str] = set()
+_REVOKED_ACCESS_TOKENS: Dict[str, float] = {}   # token -> exp (unix ts)
 _REFRESH_LOCK = threading.RLock()
+_USER_TOKEN_EPOCH: Dict[str, int] = {}          # user_id -> password/token epoch
+
+ACCESS_TOKEN_TTL_SECONDS = int(os.getenv("ACCESS_TOKEN_TTL_SECONDS", "86400"))      # 24h
+REFRESH_TOKEN_TTL_SECONDS = int(os.getenv("REFRESH_TOKEN_TTL_SECONDS", "2592000"))  # 30d
 
 
-def create_refresh_token(user_id: str, email: str, role: str = "user",
-                         expires_in: int = 86400 * 7) -> str:
-    """Issues a long-lived refresh token (7 days) used to mint new access tokens."""
-    header = {"alg": "HS256", "typ": "JWT"}
-    payload = {
-        "sub": user_id, "email": email, "role": role,
-        "iat": int(time.time()), "exp": int(time.time()) + expires_in,
-        "type": "refresh",
-    }
-    h = base64.urlsafe_b64encode(json.dumps(header).encode()).decode().rstrip("=")
-    p = base64.urlsafe_b64encode(json.dumps(payload).encode()).decode().rstrip("=")
-    sig = hmac.new(AUTH_SECRET.encode(), f"{h}.{p}".encode(), hashlib.sha256).digest()
-    s = base64.urlsafe_b64encode(sig).decode().rstrip("=")
-    return f"{h}.{p}.{s}"
+def _prune_revoked_access() -> None:
+    now = time.time()
+    for token in [t for t, exp in _REVOKED_ACCESS_TOKENS.items() if exp <= now]:
+        _REVOKED_ACCESS_TOKENS.pop(token, None)
 
 
-def verify_refresh_token(token: str) -> Optional[Dict[str, Any]]:
-    """Verifies a refresh token and ensures it has not been revoked."""
-    payload = verify_access_token(token)
-    if not payload:
-        return None
-    if payload.get("type") != "refresh":
-        return None
+def get_user_token_epoch(user_id: str) -> int:
     with _REFRESH_LOCK:
-        if token in _REVOKED_REFRESH_TOKENS:
-            return None
-    return payload
+        return int(_USER_TOKEN_EPOCH.get(user_id, 0))
 
 
-def revoke_refresh_token(token: str) -> bool:
-    """Marks a refresh token as revoked so it can no longer mint access tokens."""
-    payload = verify_access_token(token)
-    if not payload or payload.get("type") != "refresh":
+def revoke_user_tokens(user_id: str) -> int:
+    """Invalidates every token previously issued for this user (password change)."""
+    with _REFRESH_LOCK:
+        _USER_TOKEN_EPOCH[user_id] = int(_USER_TOKEN_EPOCH.get(user_id, 0)) + 1
+        return _USER_TOKEN_EPOCH[user_id]
+
+
+def revoke_access_token(token: str) -> bool:
+    payload = _decode_token(token)
+    if not payload or payload.get("type") == "refresh":
         return False
     with _REFRESH_LOCK:
-        _REVOKED_REFRESH_TOKENS.add(token)
+        _prune_revoked_access()
+        _REVOKED_ACCESS_TOKENS[token] = float(payload.get("exp", 0) or 0)
     return True
 
 
-def is_refresh_token_revoked(token: str) -> bool:
+def is_access_token_revoked(token: str) -> bool:
     with _REFRESH_LOCK:
-        return token in _REVOKED_REFRESH_TOKENS
+        _prune_revoked_access()
+        return token in _REVOKED_ACCESS_TOKENS
 
 
-def verify_access_token(token: str) -> Optional[Dict[str, Any]]:
+def _decode_token(token: str) -> Optional[Dict[str, Any]]:
+    """Signature + expiry verification only.  Type/epoch checks live in callers."""
     try:
         parts = token.strip().split(".")
         if len(parts) != 3:
@@ -114,6 +104,81 @@ def verify_access_token(token: str) -> Optional[Dict[str, Any]]:
         return payload
     except Exception:
         return None
+
+
+def create_access_token(user_id: str, email: str, role: str = "user",
+                         expires_in: Optional[int] = None) -> str:
+    ttl = ACCESS_TOKEN_TTL_SECONDS if expires_in is None else int(expires_in)
+    header = {"alg": "HS256", "typ": "JWT"}
+    payload = {
+        "sub": user_id, "email": email, "role": role,
+        "type": "access", "ver": get_user_token_epoch(user_id),
+        "iat": int(time.time()), "exp": int(time.time()) + ttl,
+    }
+    h = base64.urlsafe_b64encode(json.dumps(header).encode()).decode().rstrip("=")
+    p = base64.urlsafe_b64encode(json.dumps(payload).encode()).decode().rstrip("=")
+    sig = hmac.new(AUTH_SECRET.encode(), f"{h}.{p}".encode(), hashlib.sha256).digest()
+    s = base64.urlsafe_b64encode(sig).decode().rstrip("=")
+    return f"{h}.{p}.{s}"
+
+
+def create_refresh_token(user_id: str, email: str, role: str = "user",
+                         expires_in: Optional[int] = None) -> str:
+    """Issues a refresh token used to mint new access tokens."""
+    ttl = REFRESH_TOKEN_TTL_SECONDS if expires_in is None else int(expires_in)
+    header = {"alg": "HS256", "typ": "JWT"}
+    payload = {
+        "sub": user_id, "email": email, "role": role,
+        "type": "refresh", "ver": get_user_token_epoch(user_id),
+        "iat": int(time.time()), "exp": int(time.time()) + ttl,
+    }
+    h = base64.urlsafe_b64encode(json.dumps(header).encode()).decode().rstrip("=")
+    p = base64.urlsafe_b64encode(json.dumps(payload).encode()).decode().rstrip("=")
+    sig = hmac.new(AUTH_SECRET.encode(), f"{h}.{p}".encode(), hashlib.sha256).digest()
+    s = base64.urlsafe_b64encode(sig).decode().rstrip("=")
+    return f"{h}.{p}.{s}"
+
+
+def verify_refresh_token(token: str) -> Optional[Dict[str, Any]]:
+    """Verifies a refresh token and ensures it has not been revoked."""
+    payload = _decode_token(token)
+    if not payload or payload.get("type") != "refresh":
+        return None
+    if is_refresh_token_revoked(token):
+        return None
+    if payload.get("ver", 0) < get_user_token_epoch(str(payload.get("sub") or "")):
+        return None
+    return payload
+
+
+def revoke_refresh_token(token: str) -> bool:
+    """Marks a refresh token as revoked so it can no longer mint access tokens."""
+    payload = _decode_token(token)
+    if not payload or payload.get("type") != "refresh":
+        return False
+    with _REFRESH_LOCK:
+        _REVOKED_REFRESH_TOKENS.add(token)
+    return True
+
+
+def is_refresh_token_revoked(token: str) -> bool:
+    with _REFRESH_LOCK:
+        return token in _REVOKED_REFRESH_TOKENS
+
+
+def verify_access_token(token: str) -> Optional[Dict[str, Any]]:
+    """Validates an access token.  Refresh tokens are explicitly rejected."""
+    payload = _decode_token(token)
+    if not payload:
+        return None
+    token_type = payload.get("type")
+    if token_type not in (None, "access"):
+        return None
+    if is_access_token_revoked(token):
+        return None
+    if payload.get("ver", 0) < get_user_token_epoch(str(payload.get("sub") or "")):
+        return None
+    return payload
 
 
 def generate_otp_code() -> str:

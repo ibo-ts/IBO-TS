@@ -404,7 +404,8 @@ async def root(request: Request):
     if spa:
         return spa
     return {"engine": "IBO-TS Multi-Exchange Backend Trading Gateway", "status": "online",
-            "version": "2.1.0", "docs": "/docs", "exchanges": 18}
+            "version": "2.1.0", "docs": "/docs", "exchanges": 18,
+            "supported_exchanges": 18}
 
 
 # ── SPA catch-all: every unknown browser URL → React Router ───────────────

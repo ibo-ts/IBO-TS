@@ -537,7 +537,9 @@ async def test_level1_standard_embedded_scanner_lifecycle_and_status():
     data = resp.json()
     assert data["status"] == "ok"
     assert "scanner" in data
-    assert data["scanner"]["enabled"] is True
+    assert isinstance(data["scanner"]["enabled"], bool)
+    # The endpoint must report the real runtime flag, not a hardcoded value.
+    assert data["scanner"]["enabled"] == scanner.enabled
 
 
 @pytest.mark.asyncio

@@ -25,6 +25,7 @@ from core.auth_utils import (
     hash_password, verify_password, create_access_token,
     verify_access_token, generate_otp_code, send_verification_email,
     create_refresh_token, verify_refresh_token, revoke_refresh_token,
+    revoke_access_token, revoke_user_tokens,
 )
 from api.middleware.rate_limiter import rate_limit
 from core.managed_auth import SupabaseVerifier
@@ -66,6 +67,7 @@ class ResendOtpRequest(BaseModel):
 class AuthResponse(BaseModel):
     status: str
     token: Optional[str] = None
+    refresh_token: Optional[str] = None
     user: Optional[dict] = None
     message: str
     dev_otp: Optional[str] = None
@@ -204,8 +206,11 @@ async def reset_password_with_otp(req: ResetPasswordRequest, request: Request, d
     await db.commit()
     await db.refresh(user)
 
+    # Password reset invalidates every token issued before this moment.
+    revoke_user_tokens(user.id)
     token = create_access_token(user.id, user.email, role=user.role or "user")
-    return AuthResponse(status="success", token=token,
+    refresh = create_refresh_token(user.id, user.email, role=user.role or "user")
+    return AuthResponse(status="success", token=token, refresh_token=refresh,
                         user={"id": user.id, "email": user.email, "full_name": user.full_name, "role": user.role},
                         message="رمز عبور با موفقیت بازنشانی شد و وارد حساب شدید.")
 
@@ -264,7 +269,8 @@ async def verify_email_otp(req: VerifyOtpRequest, request: Request, db: AsyncSes
     await db.refresh(user)
 
     token = create_access_token(user.id, user.email, role=user.role or "user")
-    return AuthResponse(status="success", token=token,
+    refresh = create_refresh_token(user.id, user.email, role=user.role or "user")
+    return AuthResponse(status="success", token=token, refresh_token=refresh,
                         user={"id": user.id, "email": user.email, "full_name": user.full_name,
                               "role": user.role},
                         message="حساب کاربری تایید و فعال شد.")
@@ -309,7 +315,8 @@ async def revoke_token(req: RefreshTokenRequest, request: Request):
 
 
 @router.post("/resend-otp", response_model=AuthResponse)
-async def resend_email_otp(req: ResendOtpRequest, db: AsyncSession = Depends(get_db)):
+@rate_limit("auth_resend_otp", "3/10minutes")
+async def resend_email_otp(req: ResendOtpRequest, request: Request, db: AsyncSession = Depends(get_db)):
     clean_email = req.email.lower().strip()
     result = await db.execute(select(User).where(User.email == clean_email))
     user = result.scalar_one_or_none()
@@ -361,8 +368,13 @@ async def login_manual_email(req: LoginRequest, request: Request, db: AsyncSessi
                             message=f"حساب تایید نشده است. {otp_msg}",
                             dev_otp=dev_code)
 
+    if not user.is_active:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN,
+                            detail="حساب کاربری غیرفعال است. با پشتیبانی تماس بگیرید.")
+
     token = create_access_token(user.id, user.email, role=user.role or "user")
-    return AuthResponse(status="success", token=token,
+    refresh = create_refresh_token(user.id, user.email, role=user.role or "user")
+    return AuthResponse(status="success", token=token, refresh_token=refresh,
                         user={"id": user.id, "email": user.email, "full_name": user.full_name,
                               "role": user.role, "auth_provider": user.auth_provider},
                         message="ورود موفقیت‌آمیز.")
@@ -520,7 +532,18 @@ async def change_my_password(
 
     current_user.password_hash = hash_password(new_pw)
     await db.commit()
-    return {"status": "success", "message": "رمز عبور با موفقیت تغییر کرد"}
+
+    # Invalidate every token issued with the old password, then issue a fresh
+    # pair so the caller that performed the change stays signed in.
+    revoke_user_tokens(current_user.id)
+    new_access = create_access_token(current_user.id, current_user.email, role=current_user.role or "user")
+    new_refresh = create_refresh_token(current_user.id, current_user.email, role=current_user.role or "user")
+    return {
+        "status": "success",
+        "message": "رمز عبور با موفقیت تغییر کرد",
+        "token": new_access,
+        "refresh_token": new_refresh,
+    }
 
 
 @router.post("/me/avatar")
@@ -598,7 +621,18 @@ async def delete_my_avatar(
     return {"status": "success"}
 
 
+class LogoutRequest(BaseModel):
+    refresh_token: Optional[str] = None
+
+
 @router.post("/logout")
-async def logout():
-    """Client logout endpoint - clears auth token state."""
+async def logout(
+    payload: Optional[LogoutRequest] = None,
+    authorization: Optional[str] = Header(None),
+):
+    """Revokes the presented access token (and refresh token, when supplied)."""
+    if authorization and authorization.startswith("Bearer "):
+        revoke_access_token(authorization.split(" ", 1)[1])
+    if payload and payload.refresh_token:
+        revoke_refresh_token(payload.refresh_token)
     return {"status": "success", "message": "با موفقیت خارج شدید."}

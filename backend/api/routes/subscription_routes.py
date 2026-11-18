@@ -114,14 +114,14 @@ OFFICIAL_DEPOSIT_WALLETS = {
 
 class CryptoPaymentRequest(BaseModel):
     plan_code: str
-    has_bot_addon: bool = True
+    has_bot_addon: bool = False
     network: str = "USDT_TRC20"
     tx_hash: str
 
 
 class StorePaymentCallbackRequest(BaseModel):
     plan_code: str
-    has_bot_addon: bool = True
+    has_bot_addon: bool = False
     store_name: str
     purchase_token: str
     order_id: Optional[str] = None
@@ -482,7 +482,11 @@ async def verify_crypto_payment(
     if not plan:
         raise HTTPException(status_code=404, detail="پلن اشتراک پیدا نشد.")
 
-    total_usdt = plan.base_price_usdt + (plan.bot_addon_price_usdt or 5)
+    # Charge the add-on only when it was actually requested.  Zero is a valid
+    # price and must never be silently replaced by a default (the old `or 5`
+    # charged 5 USDT for free add-ons).
+    addon_usdt = float(plan.bot_addon_price_usdt or 0) if req.has_bot_addon else 0.0
+    total_usdt = float(plan.base_price_usdt) + addon_usdt
     wallet = OFFICIAL_DEPOSIT_WALLETS.get(req.network, "")
 
     # FIXED: Verify on blockchain — protected by commit lock to prevent double-spend race
@@ -497,13 +501,15 @@ async def verify_crypto_payment(
             raise HTTPException(status_code=400, detail=f"تراکنش تایید نشد: {reason}")
 
         now = get_utc_now()
+        addon_toman = int(plan.bot_addon_price_toman or 0) if req.has_bot_addon else 0
+        plan_title = f"{plan.title_fa} + ربات اتوتریدر خودکار" if req.has_bot_addon else plan.title_fa
         new_sub = Subscription(
             user_id=current_user.id,
             plan_code=plan.code,
-            plan_title=f"{plan.title_fa} + ربات اتوتریدر خودکار",
-            has_bot_addon=True,
+            plan_title=plan_title,
+            has_bot_addon=req.has_bot_addon,
             price_usdt=str(total_usdt),
-            price_toman=plan.base_price_toman + (plan.bot_addon_price_toman or 0),
+            price_toman=int(plan.base_price_toman or 0) + addon_toman,
             payment_method="crypto_usdt",
             tx_hash=clean_hash,
             payment_status="active",
@@ -555,7 +561,7 @@ class StorePurchaseIntentRequest(BaseModel):
     plan_code: str
     store: str
     amount_toman: Optional[float] = None
-    has_bot_addon: bool = True
+    has_bot_addon: bool = False
     sku_id: Optional[str] = None
     callback_url: Optional[str] = None
 
@@ -564,7 +570,7 @@ class StoreVerifyTokenRequest(BaseModel):
     plan_code: str
     store: str
     purchase_token: str
-    has_bot_addon: bool = True
+    has_bot_addon: bool = False
     sku_id: Optional[str] = None
 
 
@@ -582,7 +588,8 @@ async def store_purchase_intent(
     if store_key == "myket":
         myket_key = os.getenv("MYKET_API_KEY", "").strip()
         package_name = os.getenv("MYKET_PACKAGE_NAME", "com.ibots.trading").strip()
-        sku = (req.sku_id or f"ibo_plan_{req.plan_code.lower()}_bot").strip()
+        sku_suffix = "_bot" if req.has_bot_addon else ""
+        sku = (req.sku_id or f"ibo_plan_{req.plan_code.lower()}{sku_suffix}").strip()
 
         if myket_key:
             try:
@@ -663,17 +670,20 @@ async def _process_store_purchase(
     plan_code = req.plan_code
     addon = req.has_bot_addon
     sku_id = (req.sku_id or "").strip()
-    if store_key == "myket" and sku_id:
+    if sku_id:
         m = re.match(r"^ibo_plan_([a-z0-9]+)(_bot)?$", sku_id, re.IGNORECASE)
-        if not m:
+        if m:
+            sku_plan_code = m.group(1).lower()
+            sku_addon = bool(m.group(2))
+            if sku_plan_code != req.plan_code:
+                raise HTTPException(status_code=400,
+                                    detail="محصول خریداری‌شده با پلن انتخابی هم‌خوانی ندارد.")
+            plan_code = sku_plan_code
+            addon = sku_addon
+            req.sku_id = sku_id
+        elif store_key == "myket":
+            # Myket SKUs are the billing truth; an unknown SKU is rejected.
             raise HTTPException(status_code=400, detail="شناسه محصول خرید مایکت نامعتبر است.")
-        sku_plan_code = m.group(1).lower()
-        sku_addon = bool(m.group(2))
-        if sku_plan_code != req.plan_code:
-            raise HTTPException(status_code=400, detail="محصول خریداری‌شده با پلن انتخابی هم‌خوانی ندارد.")
-        plan_code = sku_plan_code
-        addon = sku_addon
-        req.sku_id = sku_id
 
     plan_result = await db.execute(select(PricingPlan).where(PricingPlan.code == plan_code))
     plan = plan_result.scalar_one_or_none()
@@ -699,8 +709,12 @@ async def _process_store_purchase(
                     )
                     if token_res.status_code == 200:
                         access_token = token_res.json().get("access_token", "")
+                        # Bazaar validates against the purchased SKU, not the
+                        # internal plan code.  Derive the exact SKU that the
+                        # client bought and put it in the validation path.
+                        bazaar_sku = (req.sku_id or f"ibo_plan_{plan_code}{'_bot' if addon else ''}").strip()
                         verify_res = await client.get(
-                            f"https://pardakht.cafebazaar.ir/devapi/v2/api/validate/{package_name}/inapp/{req.plan_code}/purchases/{req.purchase_token}/",
+                            f"https://pardakht.cafebazaar.ir/devapi/v2/api/validate/{package_name}/inapp/{bazaar_sku}/purchases/{req.purchase_token}/",
                             headers={"Authorization": f"Bearer {access_token}"}
                         )
                         if verify_res.status_code == 200:
@@ -780,11 +794,14 @@ async def _process_store_purchase(
             raise HTTPException(status_code=400, detail="این کد خرید قبلاً استفاده شده است.")
 
         now = get_utc_now()
+        store_title = f"{plan.title_fa} ({store_key.title()})"
+        if addon:
+            store_title += " + ربات اتوتریدر"
         new_sub = Subscription(
             user_id=current_user.id,
             plan_code=plan.code,
-            plan_title=f"{plan.title_fa} ({store_key.title()})",
-            has_bot_addon=True,
+            plan_title=store_title,
+            has_bot_addon=addon,
             price_usdt=str(plan.base_price_usdt),
             price_toman=plan.base_price_toman,
             payment_method=store_key,

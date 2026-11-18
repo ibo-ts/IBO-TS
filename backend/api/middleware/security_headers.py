@@ -44,7 +44,6 @@ class SecurityHeadersMiddleware(BaseHTTPMiddleware):
         script_src = [
             "'self'",
             "'unsafe-inline'",
-            "'unsafe-eval'",
             "https://cdn.jsdelivr.net",
             "https://accounts.google.com",
             "https://telegram.org",
@@ -137,8 +136,14 @@ class SecurityHeadersMiddleware(BaseHTTPMiddleware):
         csp_header = "Content-Security-Policy-Report-Only" if self.csp_report_only else "Content-Security-Policy"
         response.headers[csp_header] = self._build_csp(nonce)
         
-        # HSTS - 1 year, include subdomains, preload eligible
-        response.headers["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains; preload"
+        # HSTS must only be sent over HTTPS.  Sending it on plain HTTP is
+        # ignored by browsers at best and breaks local/HTTP-only deployments.
+        forwarded_proto = (request.headers.get("x-forwarded-proto") or "").split(",")[0].strip().lower()
+        is_https = forwarded_proto == "https" or request.url.scheme == "https"
+        if is_https:
+            response.headers["Strict-Transport-Security"] = (
+                "max-age=31536000; includeSubDomains; preload"
+            )
         
         # Frame protection
         response.headers["X-Frame-Options"] = "DENY"

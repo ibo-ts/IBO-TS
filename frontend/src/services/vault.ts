@@ -32,13 +32,13 @@ export class VaultService {
     label: string = 'Primary'
   ): Promise<{ success: boolean; data?: unknown; message: string }> {
     try {
-      const res = await fetch(
+      const res = await AuthService.authFetch(
         `${this.API_URL}/credentials/${encodeURIComponent(exchangeId)}/verify?label=${encodeURIComponent(label)}`,
         {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
-            ...AuthService.getAuthHeaders(),
+
           },
         }
       );
@@ -73,11 +73,11 @@ export class VaultService {
         additional_headers: config.additional_headers || {},
       };
 
-      const res = await fetch(`${this.API_URL}/credentials`, {
+      const res = await AuthService.authFetch(`${this.API_URL}/credentials`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          ...AuthService.getAuthHeaders(),
+
         },
         body: JSON.stringify(payload),
       });
@@ -104,11 +104,11 @@ export class VaultService {
     label: string = 'Primary'
   ): Promise<{ success: boolean; balance?: string; data?: unknown; message: string }> {
     try {
-      const res = await fetch(`${this.API_URL}/balance`, {
+      const res = await AuthService.authFetch(`${this.API_URL}/balance`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          ...AuthService.getAuthHeaders(),
+
         },
         body: JSON.stringify({
           exchange_id: exchangeId,
@@ -140,9 +140,7 @@ export class VaultService {
    */
   static async listCredentials(): Promise<UserCredentialItem[]> {
     try {
-      const res = await fetch(`${this.API_URL}/credentials`, {
-        headers: AuthService.getAuthHeaders(),
-      });
+      const res = await AuthService.authFetch(`${this.API_URL}/credentials`);
       if (!res.ok) return [];
       const data = await res.json();
       return Array.isArray(data.data) ? data.data : [];
@@ -157,11 +155,10 @@ export class VaultService {
    */
   static async deleteCredential(exchangeId: string, label: string = 'Primary'): Promise<boolean> {
     try {
-      const res = await fetch(
+      const res = await AuthService.authFetch(
         `${this.API_URL}/credentials/${encodeURIComponent(exchangeId)}?label=${encodeURIComponent(label)}`,
         {
           method: 'DELETE',
-          headers: AuthService.getAuthHeaders(),
         }
       );
       return res.ok;

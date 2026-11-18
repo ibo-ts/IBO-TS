@@ -20,7 +20,6 @@ export class DashboardService {
    * 4. Balance: POST /api/v1/vault/balance
    */
   static async getKpiData(): Promise<DashboardKpi> {
-    const authHeaders = AuthService.getAuthHeaders();
     const token = AuthService.getToken();
 
     let planName = token ? 'بدون اشتراک' : 'مهمان (جهت اتصال وارد شوید)';
@@ -34,7 +33,7 @@ export class DashboardService {
     // 1. Fetch Subscription Info
     if (token) {
       try {
-        const subRes = await fetch('/api/v1/subscriptions/current', { headers: authHeaders });
+        const subRes = await AuthService.authFetch('/api/v1/subscriptions/current');
         if (subRes.ok) {
           const subData = await subRes.json();
           if (subData && subData.is_active) {
@@ -48,15 +47,15 @@ export class DashboardService {
 
       // 2. Fetch Exchange Balance
       try {
-        const credRes = await fetch('/api/v1/vault/credentials', { headers: authHeaders });
+        const credRes = await AuthService.authFetch('/api/v1/vault/credentials');
         if (credRes.ok) {
           const credData = await credRes.json();
           const creds = Array.isArray(credData.data) ? credData.data : [];
           if (creds.length > 0) {
             const firstEx = creds[0].exchange_id;
-            const balRes = await fetch('/api/v1/vault/balance', {
+            const balRes = await AuthService.authFetch('/api/v1/vault/balance', {
               method: 'POST',
-              headers: { 'Content-Type': 'application/json', ...authHeaders },
+              headers: { 'Content-Type': 'application/json' },
               body: JSON.stringify({ exchange_id: firstEx, label: creds[0].label || 'Primary' }),
             });
             if (balRes.ok) {
@@ -102,7 +101,7 @@ export class DashboardService {
 
     // 4. Fetch Active Signals Count
     try {
-      const sigRes = await fetch('/api/v1/signals/live?limit=100', { headers: authHeaders });
+      const sigRes = await AuthService.authFetch('/api/v1/signals/live?limit=100');
       if (sigRes.ok) {
         const sData = await sigRes.json();
         if (sData) {
@@ -132,12 +131,9 @@ export class DashboardService {
    */
   static async triggerEmergencyStop(): Promise<boolean> {
     try {
-      const res = await fetch('/api/v1/trading/panic-close-all', {
+      const res = await AuthService.authFetch('/api/v1/trading/panic-close-all', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          ...AuthService.getAuthHeaders(),
-        },
+        headers: { 'Content-Type': 'application/json' },
       });
       return res.ok;
     } catch {

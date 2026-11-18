@@ -38,27 +38,25 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
       dispatchToast('رمز عبور جدید با تکرار آن یکسان نیست', 'error');
       return;
     }
-    if (newPassword.length < 6) {
-      dispatchToast('طول رمز عبور جدید باید حداقل 6 کاراکتر باشد', 'warning');
+    if (newPassword.length < 8) {
+      dispatchToast('طول رمز عبور جدید باید حداقل 8 کاراکتر باشد', 'warning');
       return;
     }
 
     setLoading(true);
     try {
-      const token = AuthService.getToken();
-      const res = await fetch('/api/v1/auth/me/password', {
+      const res = await AuthService.authFetch('/api/v1/auth/me/password', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          ...(token ? { Authorization: `Bearer ${token}` } : {}),
-        },
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          old_password: oldPassword,
+          current_password: oldPassword,
           new_password: newPassword,
         }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.detail || 'خطا در تغییر رمز عبور');
+      // The backend rotates every session on password change; adopt the new pair.
+      if (data.token) AuthService.setToken(data.token, data.refresh_token);
       dispatchToast('رمز عبور با موفقیت به‌روزرسانی شد', 'success');
       setOldPassword('');
       setNewPassword('');

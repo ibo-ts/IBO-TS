@@ -37,17 +37,92 @@ export class AuthService {
     }
   }
 
-  static logout(): void {
-    const token = this.getToken();
-    if (token) {
-      fetch(`${API_BASE}/auth/logout`, {
-        method: 'POST',
-        headers: this.getAuthHeaders(),
-      }).catch(() => {});
-    }
+  static getRefreshToken(): string | null {
+    return localStorage.getItem(this.REFRESH_KEY);
+  }
+
+  static clearTokens(): void {
     localStorage.removeItem(this.TOKEN_KEY);
     localStorage.removeItem(this.LEGACY_TOKEN_KEY);
     localStorage.removeItem(this.REFRESH_KEY);
+  }
+
+  private static refreshInFlight: Promise<string | null> | null = null;
+
+  /**
+   * Exchanges the stored refresh token for a new access token.
+   * Concurrent callers share a single in-flight request so a burst of 401s
+   * cannot trigger a refresh storm.
+   */
+  static async refreshAccessToken(): Promise<string | null> {
+    const refresh = this.getRefreshToken();
+    if (!refresh) return null;
+
+    if (!this.refreshInFlight) {
+      this.refreshInFlight = (async () => {
+        try {
+          const res = await fetch(`${API_BASE}/auth/refresh`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ refresh_token: refresh }),
+          });
+          if (!res.ok) return null;
+          const data = await res.json();
+          const next = data.token || data.access_token;
+          if (!next) return null;
+          this.setToken(next, data.refresh_token || refresh);
+          return next as string;
+        } catch {
+          return null;
+        } finally {
+          this.refreshInFlight = null;
+        }
+      })();
+    }
+    return this.refreshInFlight;
+  }
+
+  /**
+   * `fetch` with automatic bearer auth and one transparent retry after a
+   * successful refresh. Access tokens are short-lived, so every authenticated
+   * call should go through here instead of reading the token manually.
+   */
+  static async authFetch(input: RequestInfo | URL, init: RequestInit = {}): Promise<Response> {
+    const buildInit = (token: string | null): RequestInit => {
+      // Preserve plain-object headers so callers (and their tests) keep the
+      // exact shape they supplied; only add the bearer token when present.
+      if (init.headers instanceof Headers) {
+        const headers = new Headers(init.headers);
+        if (token) headers.set('Authorization', `Bearer ${token}`);
+        return { ...init, headers };
+      }
+      const headers: Record<string, string> = { ...(init.headers as Record<string, string> | undefined) };
+      if (token) headers['Authorization'] = `Bearer ${token}`;
+      return { ...init, headers };
+    };
+
+    const first = await fetch(input, buildInit(this.getToken()));
+    if (first.status !== 401) return first;
+
+    const fresh = await this.refreshAccessToken();
+    if (!fresh) {
+      this.clearTokens();
+      return first;
+    }
+    return fetch(input, buildInit(fresh));
+  }
+
+  static logout(): void {
+    const token = this.getToken();
+    const refreshToken = this.getRefreshToken();
+    if (token) {
+      fetch(`${API_BASE}/auth/logout`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', ...this.getAuthHeaders() },
+        body: JSON.stringify(refreshToken ? { refresh_token: refreshToken } : {}),
+      }).catch(() => {});
+    }
+    this.clearTokens();
     window.location.reload();
   }
 
@@ -83,11 +158,13 @@ export class AuthService {
       throw new Error(data.detail || 'کد وارد شده نامعتبر است');
     }
 
-    if (data.access_token) {
-      this.setToken(data.access_token, data.refresh_token);
+    // The backend returns `token`; accept `access_token` too for compatibility.
+    const accessToken = data.token || data.access_token;
+    if (accessToken) {
+      this.setToken(accessToken, data.refresh_token);
     }
 
-    return data;
+    return { ...data, access_token: accessToken };
   }
 
   static async getMe(): Promise<UserMe | null> {
@@ -95,13 +172,10 @@ export class AuthService {
     if (!token) return null;
 
     try {
-      const res = await fetch(`${API_BASE}/auth/me`, {
-        headers: { Authorization: `Bearer ${token}` },
-      });
+      const res = await this.authFetch(`${API_BASE}/auth/me`);
       if (!res.ok) {
         if (res.status === 401) {
-          localStorage.removeItem(this.TOKEN_KEY);
-          localStorage.removeItem(this.LEGACY_TOKEN_KEY);
+          this.clearTokens();
         }
         return null;
       }

@@ -4,13 +4,36 @@ Coordinates market fetching, volatility ranking, multi-timeframe analysis,
 signal detection, and continuous non-stop scanning cycles.
 """
 
+import sys
 import time
 import json
 import logging
+import importlib.util
+from pathlib import Path
 from typing import List, Dict, Optional
 from datetime import datetime
 
-from config import REQUEST_DELAY_SECONDS, SIGNALS_FILE_PATH, LOG_FILE_PATH
+
+def _load_scanner_config():
+    """Loads the scanner's own config.py even if another package injected a
+    different top-level `config` module (the Myket guardian does exactly that).
+    """
+    current = sys.modules.get("config")
+    if current is not None and hasattr(current, "REQUEST_DELAY_SECONDS"):
+        return current
+
+    config_path = Path(__file__).resolve().parent.parent / "config.py"
+    spec = importlib.util.spec_from_file_location("_ibo_scanner_config", config_path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    sys.modules["config"] = module
+    return module
+
+
+_cfg = _load_scanner_config()
+REQUEST_DELAY_SECONDS = _cfg.REQUEST_DELAY_SECONDS
+SIGNALS_FILE_PATH = _cfg.SIGNALS_FILE_PATH
+LOG_FILE_PATH = _cfg.LOG_FILE_PATH
 from models import Ticker, Candle, Signal, SignalDirection, MultiTimeframeSignal
 try:
     from scanner.api.bitunix_client import BitunixClient

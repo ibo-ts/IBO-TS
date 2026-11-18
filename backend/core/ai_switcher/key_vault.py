@@ -39,8 +39,11 @@ def _infer_provider(token: str) -> Optional[str]:
 
 
 def _collect_external_keys() -> Dict[str, List[str]]:
-    """Collect extra API keys from gitignored key files (ai_keys_override.txt / xxx.txt)
-    or env vars.  Also scans the operator's desktop key file if present."""
+    """Collect extra API keys from env vars or explicit, gitignored key files.
+
+    Never reads files outside the project tree: a service must not silently
+    depend on an operator's personal Desktop contents.
+    """
     collected: Dict[str, List[str]] = {"gemini": [], "openrouter": [], "huggingface": []}
     for env_var, prov in (
         ("GEMINI_API_KEYS", "gemini"),
@@ -58,11 +61,6 @@ def _collect_external_keys() -> Dict[str, List[str]]:
         PROJECT_ROOT / "xxx.txt",
         BASE_DIR / "ai_keys_override.txt",
     ]
-    # Operator desktop key file (C:\Users\Administrator\Desktop\api keys.txt)
-    desktop = Path(os.path.expanduser("~")) / "Desktop" / "api keys.txt"
-    if desktop.is_file():
-        candidate_files.insert(0, desktop)
-
     custom_path = os.getenv("AI_KEYS_FILE", "").strip()
     if custom_path:
         candidate_files.insert(0, Path(custom_path))

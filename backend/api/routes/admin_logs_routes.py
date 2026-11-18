@@ -24,14 +24,23 @@ router = APIRouter(tags=["Admin Live Logs"])
 security = HTTPBasic(auto_error=False)
 
 # Configured Master Credentials for Admin Logs — env vars ONLY, no fallbacks.
-MASTER_ADMIN_USER = os.getenv("ADMIN_LOGS_USER")
-MASTER_ADMIN_PASS = os.getenv("ADMIN_LOGS_PASS")
-if not MASTER_ADMIN_USER or not MASTER_ADMIN_PASS:
-    raise RuntimeError("ADMIN_LOGS_USER and ADMIN_LOGS_PASS must be set in .env")
+# Validation is lazy: a missing configuration disables this router (503) instead
+# of crashing the whole backend at import time.
+MASTER_ADMIN_USER = os.getenv("ADMIN_LOGS_USER", "")
+MASTER_ADMIN_PASS = os.getenv("ADMIN_LOGS_PASS", "")
+SECRET_SALT = os.getenv("AUTH_SECRET_KEY", "")
 
-SECRET_SALT = os.getenv("AUTH_SECRET_KEY")
-if not SECRET_SALT:
-    raise RuntimeError("AUTH_SECRET_KEY must be set in .env")
+
+def _admin_config_ready() -> bool:
+    return bool(MASTER_ADMIN_USER and MASTER_ADMIN_PASS and SECRET_SALT)
+
+
+def _require_admin_config() -> None:
+    if not _admin_config_ready():
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Admin logs are not configured (ADMIN_LOGS_USER/ADMIN_LOGS_PASS/AUTH_SECRET_KEY).",
+        )
 
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
 STATIC_DIR = BASE_DIR / "static"
@@ -39,6 +48,7 @@ STATIC_DIR = BASE_DIR / "static"
 
 def generate_admin_token() -> str:
     """Generates a secure HMAC authentication token for adminlogs session."""
+    _require_admin_config()
     payload = f"{MASTER_ADMIN_USER}:{MASTER_ADMIN_PASS}"
     sig = hmac.new(SECRET_SALT.encode("utf-8"), payload.encode("utf-8"), hashlib.sha256).hexdigest()
     raw = f"{MASTER_ADMIN_USER}|{sig}"
@@ -47,6 +57,8 @@ def generate_admin_token() -> str:
 
 def verify_admin_token(token: str) -> bool:
     """Verifies HMAC authentication token."""
+    if not _admin_config_ready():
+        return False
     try:
         raw = base64.urlsafe_b64decode(token.encode("utf-8")).decode("utf-8")
         parts = raw.split("|")
@@ -73,6 +85,8 @@ def verify_credentials(
     """
     Validates either HTTP Basic Auth or Bearer / X-Admin-Token against MASTER_ADMIN_USER & PASS.
     """
+    _require_admin_config()
+
     # 1. Check HTTP Basic
     if credentials:
         user_ok = secrets.compare_digest(credentials.username, MASTER_ADMIN_USER)

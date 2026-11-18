@@ -25,6 +25,11 @@ KEYS_FILE_PATH = os.path.join(os.environ.get("SCANNER_DATA_DIR") or current_dir,
 # NOTE: All legacy hardcoded master keys have been removed from source code.
 # Any previously committed public credentials are invalid and must not be used.
 # Keys are generated randomly at first run and stored in api_keys.json only.
+#
+# Optional cleanup hook: set LEGACY_MASTER_API_KEY only if a previously
+# committed public key must be purged from an existing key store.  When unset
+# (the normal case) no key is ever filtered out.
+_LEGACY_MASTER_API_KEY = os.getenv("LEGACY_MASTER_API_KEY", "").strip()
 
 
 class APIKeyManager:
@@ -39,19 +44,33 @@ class APIKeyManager:
             if os.path.exists(self.file_path):
                 try:
                     with open(self.file_path, "r", encoding="utf-8") as f:
-                        self.keys = json.load(f)
-                    if isinstance(self.keys, list) and len(self.keys) > 0:
-                        # Drop the public legacy credentials if present.
+                        loaded = json.load(f)
+                    if not isinstance(loaded, list):
+                        raise ValueError("api_keys.json must contain a JSON list")
+                    self.keys = loaded
+
+                    # Only filter when an explicit legacy key is configured.
+                    if _LEGACY_MASTER_API_KEY:
                         before = len(self.keys)
                         self.keys = [k for k in self.keys
                                      if k.get("api_key") != _LEGACY_MASTER_API_KEY]
                         if len(self.keys) != before:
                             self._save_to_disk()
-                            print("[APIKeyManager] removed legacy hardcoded master key from store")
-                        if self.keys:
-                            return
-                except Exception:
-                    self.keys = []
+                            print("[APIKeyManager] removed configured legacy master key from store")
+
+                    if self.keys:
+                        return
+                except Exception as exc:
+                    # Never silently destroy an unreadable key store: keep a
+                    # timestamped backup so the operator can recover it.
+                    backup = f"{self.file_path}.corrupt-{int(time.time())}"
+                    try:
+                        os.replace(self.file_path, backup)
+                        print(f"[APIKeyManager] WARNING: unreadable key store ({exc}); "
+                              f"backed up to {backup}")
+                    except OSError:
+                        print(f"[APIKeyManager] WARNING: unreadable key store ({exc}); "
+                              f"backup failed")
 
             # First run: seed a RANDOM master key (never a public constant).
             default_key = {
@@ -67,8 +86,9 @@ class APIKeyManager:
             }
             self.keys = [default_key]
             self._save_to_disk()
-            print(f"[APIKeyManager] generated new master key {default_key['api_key']} "
-                  f"(secret stored in {self.file_path})")
+            masked = default_key["api_key"][:12] + "..." + default_key["api_key"][-4:]
+            print(f"[APIKeyManager] generated new master key {masked} "
+                  f"(full key stored in {self.file_path})")
 
     def _save_to_disk(self):
         try:
@@ -86,8 +106,10 @@ class APIKeyManager:
             for k in self.keys:
                 item = dict(k)
                 if hide_secret:
-                    sec = item.get("secret_key", "")
-                    item["secret_key_masked"] = sec[:8] + "..." + sec[-6:] if len(sec) > 14 else "********"
+                    sec = str(item.get("secret_key") or "")
+                    item["secret_key_masked"] = (sec[:8] + "..." + sec[-6:]) if len(sec) > 14 else "********"
+                    # Never return the signing secret from a list endpoint.
+                    item.pop("secret_key", None)
                 result.append(item)
             return result
 

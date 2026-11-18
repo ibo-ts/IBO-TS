@@ -45,9 +45,7 @@ export class SignalsService {
       }
       url.searchParams.set('limit', '50');
 
-      const res = await fetch(url.toString(), {
-        headers: AuthService.getAuthHeaders(),
-      });
+      const res = await AuthService.authFetch(url.toString());
 
       if (!res.ok) {
         return {
@@ -132,9 +130,7 @@ export class SignalsService {
       url.searchParams.set('limit', '50');
       url.searchParams.set('timeframe', timeframe);
 
-      const res = await fetch(url.toString(), {
-        headers: AuthService.getAuthHeaders(),
-      });
+      const res = await AuthService.authFetch(url.toString());
       if (!res.ok) return [];
 
       const data = await res.json();

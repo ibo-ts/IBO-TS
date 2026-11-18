@@ -1,10 +1,11 @@
 """Vector database API routes — semantic search over signals & AI context."""
 from typing import Any, Dict, List, Optional
-from fastapi import APIRouter, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, status
 from pydantic import BaseModel, Field
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
 
+from api.routes.auth_routes import get_current_user
 from core.vault.database import get_db
 from core.vault.models import VectorDocument
 from core.vector_db import (
@@ -16,7 +17,11 @@ from core.vector_db import (
     get_or_create_collection,
 )
 
-router = APIRouter(prefix="/api/v1/vector", tags=["Vector Database"])
+router = APIRouter(
+    prefix="/api/v1/vector",
+    tags=["Vector Database"],
+    dependencies=[Depends(get_current_user)],
+)
 
 
 class DocumentIn(BaseModel):

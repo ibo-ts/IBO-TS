@@ -23,14 +23,42 @@ else
     fi
 fi
 
-# Reconcile dependencies on every start. A pre-existing virtual environment
-# must not leave newly declared runtime packages absent.
-pip install -r "$ROOT_DIR/backend/requirements.txt"
-if [ -f "$ROOT_DIR/scanner/requirements.txt" ]; then
-    pip install -r "$ROOT_DIR/scanner/requirements.txt"
+# Install dependencies only when the requirement files changed since the last
+# successful install.  Reinstalling the (large) dependency set on every boot
+# made startup take minutes and could break a running deployment on a network
+# hiccup.
+_req_marker="$ROOT_DIR/.venv/.requirements.sha256"
+_req_hash="$(cat "$ROOT_DIR/backend/requirements.txt" "$ROOT_DIR/scanner/requirements.txt" 2>/dev/null | sha256sum | cut -d' ' -f1)"
+if [ "$(cat "$_req_marker" 2>/dev/null || true)" != "$_req_hash" ]; then
+    echo "Installing/updating Python dependencies..."
+    pip install -r "$ROOT_DIR/backend/requirements.txt"
+    if [ -f "$ROOT_DIR/scanner/requirements.txt" ]; then
+        pip install -r "$ROOT_DIR/scanner/requirements.txt"
+    fi
+    printf '%s\n' "$_req_hash" > "$_req_marker"
+else
+    echo "Python dependencies unchanged; skipping pip install."
 fi
 
 mkdir -p "$ROOT_DIR/data" "$ROOT_DIR/logs" "$ROOT_DIR/scanner_data"
+
+# Rotate oversized logs at boot so a long-running deployment cannot fill the
+# disk.  Keeps one previous generation (app.log -> app.log.1).
+_rotate_logs() {
+    local max_bytes=$((50 * 1024 * 1024))
+    local f
+    for f in "$ROOT_DIR"/logs/*.log "$ROOT_DIR"/scanner_data/*.log; do
+        [ -f "$f" ] || continue
+        local size
+        size=$(wc -c < "$f" 2>/dev/null || echo 0)
+        if [ "$size" -gt "$max_bytes" ]; then
+            mv -f "$f" "$f.1"
+            echo "Rotated $(basename "$f") ($((size / 1024 / 1024)) MB) -> $(basename "$f").1"
+        fi
+    done
+}
+_rotate_logs
+
 export SCANNER_DATA_DIR="$ROOT_DIR/scanner_data"
 
 # ── Duplicate-process guard ───────────────────────────────────────────────────

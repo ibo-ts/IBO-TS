@@ -18,33 +18,50 @@ from tools.manage_dependencies import check_declared_packages, is_venv_active
 @pytest.mark.asyncio
 async def test_gsheets_export_endpoints_all_formats():
     """Verify /api/v1/export/gsheets returns valid JSON, CSV, and TSV."""
+    from types import SimpleNamespace
+    from api.routes.auth_routes import get_current_user
+
     transport = ASGITransport(app=app)
     async with AsyncClient(transport=transport, base_url="http://test") as client:
-        # 1. Test JSON format (Google Sheets API 2D Matrix)
-        res_json = await client.get("/api/v1/export/gsheets?tab=all&format=json")
-        assert res_json.status_code == 200
-        data = res_json.json()
-        assert data["status"] == "success"
-        assert "values" in data
-        assert isinstance(data["values"], list)
-        assert "kpis" in data
+        # 0. Export endpoints must never be publicly readable.
+        res_anon = await client.get("/api/v1/export/gsheets?tab=all&format=json")
+        assert res_anon.status_code == 401
 
-        # 2. Test CSV format
-        res_csv = await client.get("/api/v1/export/gsheets?tab=kpis&format=csv")
-        assert res_csv.status_code == 200
-        assert "text/csv" in res_csv.headers["content-type"]
-        assert "Win Rate (%)" in res_csv.text
+        app.dependency_overrides[get_current_user] = lambda: SimpleNamespace(
+            id="test-user", email="test@example.com", role="user", is_active=True
+        )
+        try:
+            await _assert_export_formats(client)
+        finally:
+            app.dependency_overrides.pop(get_current_user, None)
 
-        # 3. Test TSV format
-        res_tsv = await client.get("/api/v1/export/gsheets?tab=kpis&format=tsv")
-        assert res_tsv.status_code == 200
-        assert "text/tab-separated-values" in res_tsv.headers["content-type"]
-        assert "\t" in res_tsv.text
 
-        # 4. Test Trades direct download
-        res_trades = await client.get("/api/v1/export/trades?format=csv")
-        assert res_trades.status_code == 200
-        assert "ID,Symbol,Direction" in res_trades.text
+async def _assert_export_formats(client):
+    # 1. Test JSON format (Google Sheets API 2D Matrix)
+    res_json = await client.get("/api/v1/export/gsheets?tab=all&format=json")
+    assert res_json.status_code == 200
+    data = res_json.json()
+    assert data["status"] == "success"
+    assert "values" in data
+    assert isinstance(data["values"], list)
+    assert "kpis" in data
+
+    # 2. Test CSV format
+    res_csv = await client.get("/api/v1/export/gsheets?tab=kpis&format=csv")
+    assert res_csv.status_code == 200
+    assert "text/csv" in res_csv.headers["content-type"]
+    assert "Win Rate (%)" in res_csv.text
+
+    # 3. Test TSV format
+    res_tsv = await client.get("/api/v1/export/gsheets?tab=kpis&format=tsv")
+    assert res_tsv.status_code == 200
+    assert "text/tab-separated-values" in res_tsv.headers["content-type"]
+    assert "\t" in res_tsv.text
+
+    # 4. Test Trades direct download
+    res_trades = await client.get("/api/v1/export/trades?format=csv")
+    assert res_trades.status_code == 200
+    assert "ID,Symbol,Direction" in res_trades.text
 
 
 def test_gsheets_exporter_handles_corrupt_files_and_empty_dirs():

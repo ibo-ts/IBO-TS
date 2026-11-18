@@ -25,9 +25,12 @@ export default defineConfig({
         main: path.resolve(__dirname, 'index.html'),
       },
       output: {
-        entryFileNames: 'assets/[name].js',
+        // Content-hashed filenames are mandatory: nginx serves this directory
+        // with `immutable` for one year, so a stable name would pin users to
+        // the first build they ever received.
+        entryFileNames: 'assets/[name]-[hash].js',
         chunkFileNames: 'assets/[name]-[hash].js',
-        assetFileNames: 'assets/[name].[ext]',
+        assetFileNames: 'assets/[name]-[hash].[ext]',
       },
     },
   },
