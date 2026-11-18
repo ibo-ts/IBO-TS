@@ -280,7 +280,13 @@ export class PricingService {
     has_bot_addon?: boolean;
   }): Promise<{ intent_url: string; is_direct_gateway?: boolean } | null> {
     const token = AuthService.getToken();
-    if (!token) return null;
+    // A guest cannot create a server-side intent (that endpoint requires a
+    // session), but they can still be sent to the official store listing.
+    // Never show a payment error for a normal guest click.
+    const storeFallback = 'https://myket.ir/app/com.ibots.trading';
+    if (!token) {
+      return { intent_url: storeFallback, is_direct_gateway: false };
+    }
 
     try {
       const sku = `ibo_plan_${req.plan_code}${req.has_bot_addon ? '_bot' : ''}`;
@@ -299,9 +305,12 @@ export class PricingService {
         return await res.json();
       }
     } catch {
-      // ignore
+      // Network/backend failure must not break the store button either.
+      return { intent_url: storeFallback, is_direct_gateway: false };
     }
-    return null;
+    // Authenticated but the backend could not create a direct intent; the
+    // regular store listing is still a valid destination.
+    return { intent_url: storeFallback, is_direct_gateway: false };
   }
 
   /**
