@@ -6,7 +6,7 @@ arriving through the cloudflared tunnel is outbound-only from the host's point
 of view, so an external pinger is required. Workers cron is free and reliable.
 
 Usage:
-  python3 tools/deploy/cf_ping_worker.py https://ibo-ts.onrender.com
+  python3 tools/deploy/cf_ping_worker.py https://ibo-ts.ir
 """
 from __future__ import annotations
 

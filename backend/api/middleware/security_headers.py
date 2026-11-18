@@ -82,8 +82,7 @@ class SecurityHeadersMiddleware(BaseHTTPMiddleware):
             "https://www.ibo-ts.com",
             "https://landing.ibo-ts.com",
             "https://api.ibo-ts.com",
-            "https://api.render.com",
-            "https://api.cloudflare.com",
+                "https://api.cloudflare.com",
             "https://accounts.google.com",
             "https://telegram.org",
             "wss:",  # WebSocket for real-time signals

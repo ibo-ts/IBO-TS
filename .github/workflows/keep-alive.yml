@@ -32,7 +32,7 @@ jobs:
           # Wake Render FIRST — a sleeping free instance kills the tunnel
           # (users see CF 530/1033) and nothing can wake it via ibo-ts.com.
           for i in 1 2 3; do
-            rc=$(curl -s -m 25 -o /dev/null -w '%{http_code}' https://ibo-ts.onrender.com/api/v1/telegram/health || true)
+            rc=$(curl -s -m 25 -o /dev/null -w '%{http_code}' https://ibo-ts.com/api/v1/telegram/health || true)
             echo "render-wake try$i -> $rc"
             [ "$rc" = "200" ] && break
             sleep 8
@@ -46,7 +46,7 @@ jobs:
           echo "site-down=1" >> "$GITHUB_OUTPUT"
           rc=000
           for i in 1 2 3; do
-            rc=$(curl -s -m 25 -o /dev/null -w '%{http_code}' https://ibo-ts.onrender.com/ || true)
+            rc=$(curl -s -m 25 -o /dev/null -w '%{http_code}' https://ibo-ts.ir/ || true)
             echo "render try$i -> $rc"
             [ "$rc" = "200" ] && break
             sleep 15
@@ -62,7 +62,7 @@ jobs:
           RENDER_CODE: ${{ steps.ping.outputs.render-code }}
         run: |
           if [ -z "$HAVITO_API_TOKEN" ]; then echo "no havito secret"; exit 0; fi
-          body=$(printf '{"to":"inbox@ibo-ts.com","subject":"IBO-TS ALERT: site down (render=%s)","text":"ibo-ts.com did not return 200 x3. Render onrender code: %s. Check tunnel/DNS. If render also down, failover may have run."}' "$RENDER_CODE" "$RENDER_CODE")
+          body=$(printf '{"to":"inbox@ibo-ts.com","subject":"IBO-TS ALERT: site down (edge=%s)","text":"ibo-ts.com did not return 200 x3. Edge response code: %s. Check tunnel/DNS. If render also down, failover may have run."}' "$RENDER_CODE" "$RENDER_CODE")
           curl -s -m 25 -X POST "https://havitomail.com/api/v1/inboxes/$HAVITO_INBOX_ID/messages" \
             -H "Authorization: Bearer $HAVITO_API_TOKEN" -H "Content-Type: application/json" \
             --data "$body" || true
