@@ -365,21 +365,64 @@ class CachedStaticFiles(StaticFiles):
 
 
 if STATIC_DIR.exists():
+    # Mount built React SPA assets under /dist (Vite outputs to backend/static/dist/)
+    _dist_dir = STATIC_DIR / "dist"
+    if _dist_dir.exists():
+        app.mount("/dist", CachedStaticFiles(directory=str(_dist_dir)), name="spa_dist")
+    # Legacy HTML/CSS/JS static assets (old pages, downloads, etc.)
     app.mount("/static", CachedStaticFiles(directory=str(STATIC_DIR)), name="static")
+
+
+# ── SPA entry point ────────────────────────────────────────────────────────
+# Always serve the new React SPA (backend/static/dist/index.html) for all
+# browser navigation requests on both ibo-ts.ir and ibo-ts.com.
+_SPA_INDEX = STATIC_DIR / "dist" / "index.html"
+_LEGACY_INDEX = STATIC_DIR / "index.html"
+
+def _serve_spa(request: Request):
+    """Return the React SPA shell; fall back to legacy index if dist is not built."""
+    accept = request.headers.get("accept", "").lower()
+    host = request.headers.get("host", "").lower()
+    # Pure API clients get JSON
+    if host.startswith("api.") or ("application/json" in accept and "text/html" not in accept):
+        return None
+    if _SPA_INDEX.exists():
+        return FileResponse(
+            str(_SPA_INDEX),
+            media_type="text/html; charset=utf-8",
+            headers={"Cache-Control": "no-cache, no-store, must-revalidate"},
+        )
+    if _LEGACY_INDEX.exists():
+        return FileResponse(str(_LEGACY_INDEX), media_type="text/html; charset=utf-8",
+                            headers={"Cache-Control": "public, max-age=300"})
+    return None
 
 
 @app.get("/", include_in_schema=False)
 async def root(request: Request):
-    host = request.headers.get("host", "").lower()
-    accept = request.headers.get("accept", "").lower()
-    if host.startswith("api.") or ("application/json" in accept and "text/html" not in accept):
-        return {"engine": "IBO-TS Multi-Exchange Backend Trading Gateway", "status": "online",
-                "version": "2.1.0", "docs": "/docs", "exchanges": 18,
-                "supported_exchanges": 18}
-    idx = STATIC_DIR / "index.html"
-    if idx.exists():
-        return FileResponse(str(idx), media_type="text/html; charset=utf-8", headers={"Cache-Control": "public, max-age=300, stale-while-revalidate=86400"})
-    return {"engine": "IBO-TS", "status": "online"}
+    spa = _serve_spa(request)
+    if spa:
+        return spa
+    return {"engine": "IBO-TS Multi-Exchange Backend Trading Gateway", "status": "online",
+            "version": "2.1.0", "docs": "/docs", "exchanges": 18}
+
+
+# ── SPA catch-all: every unknown browser URL → React Router ───────────────
+# Placed AFTER all explicit /api/, /static/, /dist/ mounts so it only fires
+# for unmatched paths that a browser navigates to directly.
+@app.get("/{full_path:path}", include_in_schema=False)
+async def spa_catchall(request: Request, full_path: str):
+    # Let /api/, /static/, /dist/ and /docs pass through (they're mounted above)
+    skip_prefixes = ("api/", "static/", "dist/", "docs", "openapi", "redoc",
+                     "adminlogs", "download", "ws/")
+    if any(full_path.startswith(p) for p in skip_prefixes):
+        # Return 404 JSON for explicit API misses
+        return JSONResponse(status_code=404, content={"error": "Not Found"})
+    # For all SPA routes (dashboard, pricing, profile, …) → serve React shell
+    spa = _serve_spa(request)
+    if spa:
+        return spa
+    return JSONResponse(status_code=404, content={"error": "Not Found"})
 
 
 @app.exception_handler(404)

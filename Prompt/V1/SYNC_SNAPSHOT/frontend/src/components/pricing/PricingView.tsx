@@ -68,7 +68,7 @@ export const PricingView: React.FC<PricingViewProps> = ({ onBackToDashboard }) =
           اشتراک خود را چند دقیقه‌ای فعال کنید
         </h2>
         <p className="text-xs text-slate-500 leading-relaxed">
-          پلن موردنظر را انتخاب فرمایید؛ بلافاصله پس از پرداخت، دسترسی به سیگنال‌ها و قابلیت اجرای ترید خودکار توسط ربات برای حساب شما آزاد خواهد شد.
+          پلن موردنظر را انتخاب فرمایید؛ بلافاصله پس از پرداخت، ربات اتوتریدر برای اجرای خودکار معاملات روی حساب صرافی شما فعال می‌شود.
         </p>
       </div>
 
@@ -119,7 +119,7 @@ export const PricingView: React.FC<PricingViewProps> = ({ onBackToDashboard }) =
                   <ul className="space-y-2 text-xs text-slate-600 font-medium">
                     <li className="flex items-center gap-1.5">
                       <Check className="h-4 w-4 text-emerald-600 flex-shrink-0" />
-                      <span>دسترسی کامل به فید سیگنال‌ها</span>
+                      <span>اجرای خودکار معاملات توسط ربات</span>
                     </li>
                     <li className="flex items-center gap-1.5">
                       <Check className="h-4 w-4 text-emerald-600 flex-shrink-0" />
@@ -127,7 +127,7 @@ export const PricingView: React.FC<PricingViewProps> = ({ onBackToDashboard }) =
                     </li>
                     <li className="flex items-center gap-1.5 text-brand-700 font-black">
                       <Check className="h-4 w-4 text-brand-600 flex-shrink-0" />
-                      <span>اتصال ربات اتوتریدر (+{botAddonUsdt}$ Addon)</span>
+                      <span>اشتراک کامل پلتفرم + ربات اتوتریدر</span>
                     </li>
                   </ul>
                 </div>
