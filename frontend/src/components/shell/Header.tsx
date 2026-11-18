@@ -1,13 +1,6 @@
 import React from 'react';
 import {
   Download,
-  Trophy,
-  LayoutDashboard,
-  Radio,
-  Gem,
-  Zap,
-  Sliders,
-  Headphones,
   Menu,
   Globe
 } from 'lucide-react';
@@ -25,22 +18,11 @@ export interface HeaderProps {
 export const Header: React.FC<HeaderProps> = ({
   systemStatus = 'online',
   title = 'IBO-TS',
-  activeTab,
   onNavigateTab,
   onOpenDownload,
   onOpenMenu,
 }) => {
   const { locale, setLocale, isApk, t } = useI18n();
-
-  const desktopNavItems = [
-    ...(isApk ? [] : [{ id: 'signals', label: t('nav.signals'), icon: Radio }]),
-    { id: 'performance', label: t('nav.performance'), icon: Trophy },
-    { id: 'dashboard', label: t('nav.dashboard'), icon: LayoutDashboard },
-    { id: 'pricing', label: t('nav.pricing'), icon: Gem },
-    { id: 'features', label: t('nav.features'), icon: Zap },
-    { id: 'settings', label: t('nav.settings'), icon: Sliders },
-    { id: 'support', label: t('nav.support'), icon: Headphones },
-  ];
 
   return (
     <div className="sticky top-3 z-40 w-full px-3 sm:px-6 transition-all duration-300">
@@ -48,7 +30,7 @@ export const Header: React.FC<HeaderProps> = ({
         <div className="flex h-16 items-center justify-between px-4 sm:px-6">
           {/* Brand & Identity */}
           <div
-            onClick={() => onNavigateTab(isApk ? 'performance' : 'signals')}
+            onClick={() => onNavigateTab('dashboard')}
             className="flex items-center gap-3 cursor-pointer group"
           >
             <div className="relative">
@@ -82,39 +64,13 @@ export const Header: React.FC<HeaderProps> = ({
             </div>
           </div>
 
-          {/* Unified Integrated Desktop Navigation Bar */}
-          <nav className="hidden lg:flex items-center gap-1 bg-slate-100/70 p-1 rounded-2xl border border-slate-200/50 shadow-inner">
-            {desktopNavItems.map((item) => {
-              const Icon = item.icon;
-              const isActive = activeTab === item.id;
-              return (
-                <button
-                  key={item.id}
-                  onClick={() => onNavigateTab(item.id)}
-                  className={`relative flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-black transition-all duration-200 overflow-hidden ${
-                    isActive
-                      ? 'bg-white text-slate-900 shadow-sm ring-1 ring-slate-200/80 glow-active-pill'
-                      : 'text-slate-600 hover:text-slate-900 hover:bg-white/60'
-                  }`}
-                >
-                  {isActive && (
-                    <span className="absolute bottom-0 inset-x-2 h-0.5 bg-gradient-to-r from-brand-600 via-indigo-600 to-purple-600 animate-gradient-flow rounded-full" />
-                  )}
-                  <Icon
-                    className={`h-4 w-4 ${
-                      isActive ? 'text-brand-600 stroke-[2.5px]' : 'text-slate-400 stroke-2'
-                    }`}
-                  />
-                  <span>{item.label}</span>
-                </button>
-              );
-            })}
-          </nav>
+          {/* Wide Navigation Bar Hidden - Full Minimalist Focus with Menu drawer */}
+          <div className="hidden" />
 
           {/* Actions: Status, Language Switch, Download, Menu Button */}
           <div className="flex items-center gap-2 sm:gap-3">
             {/* Live System Indicator */}
-            <div className="hidden md:flex items-center gap-2 rounded-full bg-slate-50 border border-slate-200/80 px-3 py-1 shadow-sm">
+            <div className="hidden sm:flex items-center gap-2 rounded-full bg-slate-50 border border-slate-200/80 px-3 py-1 shadow-sm">
               <span
                 className={`h-2.5 w-2.5 rounded-full ${
                   systemStatus === 'online' ? 'bg-emerald-500 animate-pulse' : 'bg-amber-500'
@@ -125,21 +81,21 @@ export const Header: React.FC<HeaderProps> = ({
               </span>
             </div>
 
-            {/* Language Switch Button (FA | EN) */}
+            {/* Language Switch Button (FA | EN) with Automatic Domain Redirect */}
             <button
               onClick={() => setLocale(locale === 'fa' ? 'en' : 'fa')}
-              className="flex items-center gap-1.5 rounded-2xl border border-slate-200/90 bg-white/90 px-3 py-2 text-xs font-black text-slate-700 shadow-sm hover:border-brand-500 hover:text-brand-600 transition-all"
+              className="flex items-center gap-1.5 rounded-2xl border border-slate-200/90 bg-gradient-to-r from-white to-slate-50 px-3 py-2 text-xs font-black text-slate-800 shadow-sm hover:border-brand-500 hover:text-brand-600 transition-all cursor-pointer"
               title={locale === 'fa' ? 'Switch to English (ibo-ts.com)' : 'تغییر به فارسی (ibo-ts.ir)'}
             >
-              <Globe className="h-3.5 w-3.5 text-slate-400" />
-              <span className="font-mono">{locale === 'fa' ? 'EN' : 'FA'}</span>
+              <Globe className="h-4 w-4 text-brand-600" />
+              <span className="font-mono font-black">{locale === 'fa' ? 'EN' : 'FA'}</span>
             </button>
 
             {/* Android APK Download Button (hidden inside APK) */}
             {!isApk && (
               <button
                 onClick={() => (onOpenDownload ? onOpenDownload() : onNavigateTab('download'))}
-                className="hidden xl:inline-flex items-center gap-2 rounded-2xl bg-gradient-to-r from-brand-600 via-indigo-600 to-brand-700 animate-gradient-flow text-white px-4 py-2 text-xs font-black shadow-md hover:shadow-lg transition-all transform hover:-translate-y-0.5"
+                className="hidden sm:inline-flex items-center gap-2 rounded-2xl bg-gradient-to-r from-brand-600 via-indigo-600 to-purple-600 animate-gradient-flow text-white px-4 py-2 text-xs font-black shadow-md hover:shadow-lg transition-all transform hover:-translate-y-0.5 cursor-pointer"
               >
                 <Download className="h-4 w-4" />
                 <span>{t('nav.download')}</span>
@@ -149,7 +105,7 @@ export const Header: React.FC<HeaderProps> = ({
             {/* Menu Hamburger Button */}
             <button
               onClick={onOpenMenu}
-              className="flex items-center justify-center h-10 w-10 rounded-2xl border border-slate-200/90 bg-white/90 text-slate-700 shadow-sm hover:border-brand-500 hover:text-brand-600 hover:bg-slate-50 transition-all transform active:scale-95"
+              className="flex items-center justify-center h-10 w-10 rounded-2xl border border-slate-200/90 bg-white text-slate-800 shadow-sm hover:border-brand-500 hover:text-brand-600 hover:bg-slate-50 transition-all transform active:scale-95 cursor-pointer"
               aria-label="Navigation Menu"
               title="Menu"
             >

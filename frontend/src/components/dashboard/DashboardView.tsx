@@ -86,53 +86,63 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       {/* KPI Overview Cards Grid (4 Cards matching legacy dashboard.html) */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {/* Card 1: Subscription Status */}
-        <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm space-y-1">
+        <div className="rounded-2xl border border-slate-200/90 bg-gradient-to-br from-white via-slate-50/50 to-white p-5 shadow-sm space-y-2 hover:shadow-md transition-shadow">
           <div className="flex items-center justify-between text-slate-400">
-            <span className="text-xs font-semibold text-slate-500">وضعیت اشتراک</span>
-            <Gem className="h-5 w-5 text-brand-600" />
+            <span className="text-xs font-black text-slate-600">وضعیت اشتراک</span>
+            <div className="p-2 rounded-xl bg-brand-50 text-brand-600">
+              <Gem className="h-5 w-5" />
+            </div>
           </div>
-          <div className="text-base font-bold text-slate-900">
+          <div className="text-base font-black text-slate-900">
             {loading ? '...' : kpi?.subscriptionPlan}
           </div>
-          <div className="text-[11px] font-bold text-emerald-600">
+          <div className="text-xs font-black text-emerald-600">
             {kpi?.subscriptionCountdown}
           </div>
         </div>
 
         {/* Card 2: Exchange Balance */}
-        <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm space-y-1">
+        <div className="rounded-2xl border border-slate-200/90 bg-gradient-to-br from-white via-slate-50/50 to-white p-5 shadow-sm space-y-2 hover:shadow-md transition-shadow">
           <div className="flex items-center justify-between text-slate-400">
-            <span className="text-xs font-semibold text-slate-500">موجودی صرافی</span>
-            <Wallet className="h-5 w-5 text-brand-600" />
+            <span className="text-xs font-black text-slate-600">موجودی صرافی</span>
+            <div className="p-2 rounded-xl bg-brand-50 text-brand-600">
+              <Wallet className="h-5 w-5" />
+            </div>
           </div>
           <div className="text-lg font-black text-slate-900 font-mono" dir="ltr">
-            {loading ? '...' : kpi?.exchangeBalance}
+            {loading ? '...' : isSubscribed ? kpi?.exchangeBalance : '— (نیاز به اشتراک فعال)'}
           </div>
-          <div className="text-[11px] text-slate-400">ارزش‌گذاری آزاد حساب</div>
+          <div className="text-xs font-bold text-slate-500">ارزش‌گذاری آزاد حساب</div>
         </div>
 
         {/* Card 3: Active Bot Positions */}
-        <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm space-y-1">
+        <div className="rounded-2xl border border-slate-200/90 bg-gradient-to-br from-white via-slate-50/50 to-white p-5 shadow-sm space-y-2 hover:shadow-md transition-shadow">
           <div className="flex items-center justify-between text-slate-400">
-            <span className="text-xs font-semibold text-slate-500">موقعیت‌های باز ربات</span>
-            <Radio className="h-5 w-5 text-emerald-600 animate-pulse" />
+            <span className="text-xs font-black text-slate-600">موقعیت‌های باز ربات</span>
+            <div className="p-2 rounded-xl bg-emerald-50 text-emerald-600">
+              <Radio className="h-5 w-5 animate-pulse" />
+            </div>
           </div>
           <div className="text-lg font-black text-emerald-600 font-mono" dir="ltr">
-            {loading ? '...' : kpi?.activeSignalsCount}
+            {loading ? '...' : isSubscribed ? kpi?.activeSignalsCount : '0'}
           </div>
-          <div className="text-[11px] text-slate-400">موقعیت فعال اتوتریدر</div>
+          <div className="text-xs font-bold text-slate-500">موقعیت فعال اتوتریدر</div>
         </div>
 
         {/* Card 4: Win Rate */}
-        <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm space-y-1">
+        <div className="rounded-2xl border border-slate-200/90 bg-gradient-to-br from-white via-slate-50/50 to-white p-5 shadow-sm space-y-2 hover:shadow-md transition-shadow">
           <div className="flex items-center justify-between text-slate-400">
-            <span className="text-xs font-semibold text-slate-500">نرخ برد الگوریتم</span>
-            <Trophy className="h-5 w-5 text-amber-500" />
+            <span className="text-xs font-black text-slate-600">نرخ برد الگوریتم</span>
+            <div className="p-2 rounded-xl bg-amber-50 text-amber-600">
+              <Trophy className="h-5 w-5" />
+            </div>
           </div>
           <div className="text-lg font-black text-slate-900 font-mono" dir="ltr">
-            {loading ? '...' : kpi?.winRate}
+            {loading ? '...' : isSubscribed ? kpi?.winRate : '—'}
           </div>
-          <div className="text-[11px] text-slate-400">{kpi?.totalTradesCount}</div>
+          <div className="text-xs font-bold text-slate-500">
+            {isSubscribed ? kpi?.totalTradesCount : 'پس از فعال‌سازی پلن ربات نمایش داده می‌شود'}
+          </div>
         </div>
       </div>
 

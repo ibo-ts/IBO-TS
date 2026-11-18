@@ -69,10 +69,19 @@
   50% { box-shadow: 0 0 30px rgba(99, 102, 241, 0.6); }
 }
 
-@keyframes borderRotate {
-  0% { background-position: 0% 50%; }
-  50% { background-position: 100% 50%; }
-  100% { background-position: 0% 50%; }
+@keyframes infiniteMarquee {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+
+.animate-infinite-marquee {
+  display: flex;
+  width: max-content;
+  animation: infiniteMarquee 38s linear infinite;
+}
+
+.animate-infinite-marquee:hover {
+  animation-play-state: paused;
 }
 
 .animate-gradient-flow {

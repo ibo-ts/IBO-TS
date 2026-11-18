@@ -20,7 +20,6 @@ interface BottomDockProps {
 export const BottomDock: React.FC<BottomDockProps> = ({
   activeTab = 'dashboard',
   onNavigateTab,
-  isApk = false,
   onOpenMenu,
 }) => {
   const { locale, t } = useI18n();
@@ -80,28 +79,28 @@ export const BottomDock: React.FC<BottomDockProps> = ({
           </span>
         </button>
 
-        {/* 3. سیگنال‌ها (Signals / Prominent Center) */}
+        {/* 3. ربات اتوتریدر (Bot Trader / Prominent Center) */}
         <button
-          onClick={() => onNavigateTab(isApk ? 'performance' : 'signals')}
+          onClick={() => onNavigateTab('settings')}
           className={`flex flex-col items-center justify-center gap-1 w-full h-full text-center transition-all duration-200 relative ${
-            activeTab === 'signals'
+            activeTab === 'settings'
               ? 'text-slate-900 font-black'
               : 'text-slate-500 hover:text-slate-800'
           }`}
         >
-          {activeTab === 'signals' && (
+          {activeTab === 'settings' && (
             <span className="absolute -top-1 inset-x-3 h-1 bg-gradient-to-r from-brand-600 via-indigo-600 to-purple-600 animate-gradient-flow rounded-full shadow-sm shadow-brand-500/50" />
           )}
           <div
             className={`flex items-center justify-center ${
-              activeTab === 'signals'
+              activeTab === 'settings'
                 ? 'p-1 rounded-xl bg-gradient-to-br from-brand-50 to-indigo-50 border border-brand-200/80 shadow-sm'
                 : ''
             }`}
           >
             <Radio
               className={`h-5 w-5 ${
-                activeTab === 'signals'
+                activeTab === 'settings'
                   ? 'stroke-[2.5px] text-brand-600 animate-pulse'
                   : 'stroke-2 text-slate-400'
               }`}
@@ -109,10 +108,10 @@ export const BottomDock: React.FC<BottomDockProps> = ({
           </div>
           <span
             className={`text-[10px] leading-none tracking-tight ${
-              activeTab === 'signals' ? 'font-black text-slate-900' : 'font-bold'
+              activeTab === 'settings' ? 'font-black text-slate-900' : 'font-bold'
             }`}
           >
-            {t('dock.signals')}
+            {locale === 'fa' ? 'ربات اتوتریدر' : 'Auto Bot'}
           </span>
         </button>
 

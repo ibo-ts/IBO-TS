@@ -1,7 +1,6 @@
 import React, { useEffect } from 'react';
 import {
   X,
-  Radio,
   Trophy,
   LayoutDashboard,
   Gem,
@@ -63,12 +62,11 @@ export const NavigationMenuSheet: React.FC<NavigationMenuSheetProps> = ({
   const menuGroups = [
     {
       id: 'trading',
-      title: locale === 'fa' ? 'معاملات و اسکنر' : 'Trading & Scanner',
+      title: locale === 'fa' ? 'معاملات خودکار و ربات' : 'Auto Trading & Bot',
       iconBadge: 'from-blue-600 via-indigo-600 to-purple-600',
       items: [
-        ...(isApk ? [] : [{ id: 'signals', label: t('nav.signals'), icon: Radio }]),
-        { id: 'performance', label: t('nav.performance'), icon: Trophy },
         { id: 'dashboard', label: t('nav.dashboard'), icon: LayoutDashboard },
+        { id: 'performance', label: t('nav.performance'), icon: Trophy },
         { id: 'settings', label: t('nav.settings'), icon: Sliders },
         { id: 'features', label: t('nav.features'), icon: Zap },
       ],

@@ -78,6 +78,20 @@ export const I18nProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setLocaleState(newLocale);
     try {
       localStorage.setItem('ibo_lang', newLocale);
+      
+      // Auto-redirect between domains if applicable and not running in APK
+      if (typeof window !== 'undefined' && !isApk) {
+        const host = window.location.hostname.toLowerCase();
+        if (newLocale === 'fa' && host.includes('ibo-ts.com')) {
+          const targetUrl = window.location.href.replace('ibo-ts.com', 'ibo-ts.ir');
+          window.location.href = targetUrl;
+          return;
+        } else if (newLocale === 'en' && host.includes('ibo-ts.ir')) {
+          const targetUrl = window.location.href.replace('ibo-ts.ir', 'ibo-ts.com');
+          window.location.href = targetUrl;
+          return;
+        }
+      }
     } catch {
       // ignore
     }

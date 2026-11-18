@@ -4,6 +4,7 @@ import { Header } from './components/shell/Header';
 import { BottomDock } from './components/shell/BottomDock';
 import { Footer } from './components/shell/Footer';
 import { NavigationMenuSheet } from './components/shell/NavigationMenuSheet';
+import { ExchangeMarquee } from './components/shell/ExchangeMarquee';
 import { AuthModal } from './components/auth/AuthModal';
 import { SignalsDesk } from './components/signals/SignalsDesk';
 import { DashboardView } from './components/dashboard/DashboardView';
@@ -65,7 +66,7 @@ const AppContent: React.FC = () => {
     currentUser?.subscription_status === 'pro' || currentUser?.subscription_status === 'vip';
 
   return (
-    <div className="min-h-screen bg-slate-50/50 flex flex-col font-sans">
+    <div className="min-h-screen bg-white text-slate-900 flex flex-col font-sans">
       {/* Elevated Floating RGB Glass Header */}
       <Header
         title="IBO-TS Trader"
@@ -76,10 +77,15 @@ const AppContent: React.FC = () => {
         onOpenMenu={() => setIsMenuOpen(true)}
       />
 
+      {/* 18 Official Exchanges Live Logo Motion Marquee */}
+      <div className="my-2">
+        <ExchangeMarquee />
+      </div>
+
       {/* Main Container */}
       <main className="flex-1 mx-auto max-w-7xl w-full px-4 sm:px-6 py-4 space-y-6">
         {/* Elevated Floating Glass User Session Bar */}
-        <div className="flex items-center justify-between rounded-3xl border border-slate-200/80 bg-white/85 backdrop-blur-xl p-3 sm:p-4 shadow-sm hover:shadow-md transition-shadow">
+        <div className="flex items-center justify-between rounded-3xl border border-slate-200/90 bg-gradient-to-r from-white via-slate-50 to-white p-3.5 sm:p-4 shadow-sm hover:shadow-md transition-shadow">
           <div className="flex items-center gap-3">
             <button
               onClick={() => setActiveTab('profile')}
