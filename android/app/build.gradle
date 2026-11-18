@@ -10,8 +10,8 @@ android {
         applicationId "com.ibots.trading"
         minSdk 24
         targetSdk 34
-        versionCode Integer.parseInt(System.getenv("VERSION_CODE") ?: "20400")
-        versionName System.getenv("VERSION_NAME") ?: "2.4.0"
+        versionCode Integer.parseInt(System.getenv("VERSION_CODE") ?: "20500")
+        versionName System.getenv("VERSION_NAME") ?: "2.5.0"
     }
 
     flavorDimensions = ["market"]
@@ -36,9 +36,9 @@ android {
         variant.outputs.all { output ->
             def fName = variant.flavorName
             if (fName == "ir") {
-                outputFileName = "IBO-TS_IR.apk"
+                outputFileName = "ibo-ts_myket.apk"
             } else if (fName == "com") {
-                outputFileName = "IBO-TS_COM.apk"
+                outputFileName = "ibo-ts_global.apk"
             }
         }
     }

@@ -482,7 +482,7 @@ public class MainActivity extends Activity {
         if (usingMirror) {
             if (!returningToPrimary) {
                 returningToPrimary = true;
-                webView.loadUrl(TARGET_URL);
+                webView.loadUrl(getTargetUrl());
                 return;
             }
         }
