@@ -22,7 +22,7 @@ import { TermsView } from './components/info/TermsView';
 import { PrivacyView } from './components/info/PrivacyView';
 import { AiGuideView } from './components/info/AiGuideView';
 import { AuthService, UserMe } from './services/auth';
-import { LogIn, LogOut, User, Headphones, Zap } from 'lucide-react';
+import { LogIn, LogOut, User, Headphones, Zap } from './components/common/TailwindIcons';
 
 export type AppTab =
   | 'dashboard'
@@ -42,7 +42,7 @@ export type AppTab =
 
 const AppContent: React.FC = () => {
   const { isApk, t } = useI18n();
-  const [activeTab, setActiveTab] = useState<AppTab>('dashboard');
+  const [activeTab, setActiveTab] = useState<AppTab>(isApk ? 'performance' : 'dashboard');
   const [isAuthOpen, setIsAuthOpen] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [currentUser, setCurrentUser] = useState<UserMe | null>(null);

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { HelpCircle, ChevronDown, Headphones } from 'lucide-react';
+import { HelpCircle, ChevronDown, Headphones } from '../common/TailwindIcons';
 
 interface FaqViewProps {
   onNavigateTab: (tab: string) => void;

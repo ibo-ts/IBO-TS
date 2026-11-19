@@ -9,7 +9,7 @@ import {
   TrendingUp,
   Sliders,
   CheckCircle2
-} from 'lucide-react';
+} from '../common/TailwindIcons';
 
 interface FeaturesViewProps {
   onBackToDashboard: () => void;

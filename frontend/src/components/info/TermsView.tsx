@@ -1,5 +1,5 @@
 import React from 'react';
-import { ShieldAlert, FileText, CheckCircle2, Lock, Scale, AlertTriangle, Headphones } from 'lucide-react';
+import { ShieldAlert, FileText, CheckCircle2, Lock, Scale, AlertTriangle, Headphones } from '../common/TailwindIcons';
 
 interface TermsViewProps {
   onNavigateTab: (tab: string) => void;

@@ -7,7 +7,7 @@ import {
   ShieldCheck,
   ArrowRight,
   ExternalLink
-} from 'lucide-react';
+} from '../common/TailwindIcons';
 
 interface SupportViewProps {
   onBackToDashboard: () => void;

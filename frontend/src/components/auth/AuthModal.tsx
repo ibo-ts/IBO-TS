@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { AuthService } from '../../services/auth';
 import { PricingService } from '../../services/pricing';
 import { dispatchToast } from '../../services/toast';
-import { X, Lock, ArrowRight, ShieldCheck, Mail, Send, KeyRound, RotateCcw } from 'lucide-react';
+import { X, Lock, ArrowRight, ShieldCheck, Mail, Send, KeyRound, RotateCcw } from '../common/TailwindIcons';
 
 export const isGoogleAuthAllowed = (overrideHost?: string): boolean => {
   if (typeof window === 'undefined') return false;

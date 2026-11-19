@@ -1,5 +1,5 @@
 import React from 'react';
-import { ShieldAlert, ExternalLink, Globe } from 'lucide-react';
+import { ShieldAlert, ExternalLink, Globe } from '../common/TailwindIcons';
 import { useI18n } from '../../i18n';
 
 interface FooterProps {

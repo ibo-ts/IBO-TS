@@ -1,5 +1,5 @@
 import React from 'react';
-import { ShieldCheck, Key, Database, UserCheck, MessageSquare, Headphones, FileText } from 'lucide-react';
+import { ShieldCheck, Key, Database, UserCheck, MessageSquare, Headphones, FileText } from '../common/TailwindIcons';
 
 interface PrivacyViewProps {
   onNavigateTab: (tab: string) => void;

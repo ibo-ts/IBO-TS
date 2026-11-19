@@ -18,7 +18,7 @@ import {
   LogIn,
   Globe,
   ExternalLink
-} from 'lucide-react';
+} from '../common/TailwindIcons';
 import { useI18n } from '../../i18n';
 import { UserMe, AuthService } from '../../services/auth';
 

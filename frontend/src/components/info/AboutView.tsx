@@ -1,5 +1,5 @@
 import React from 'react';
-import { ShieldCheck, Trophy, Sparkles, Building, Gem, TrendingUp, Cpu } from 'lucide-react';
+import { ShieldCheck, Trophy, Sparkles, Building, Gem, TrendingUp, Cpu } from '../common/TailwindIcons';
 
 interface AboutViewProps {
   onNavigateTab: (tab: string) => void;

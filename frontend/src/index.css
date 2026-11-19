@@ -59,97 +59,121 @@
 }
 
 @keyframes gradientShift {
-  0% { background-position: 0% 50%; }
-  50% { background-position: 100% 50%; }
-  100% { background-position: 0% 50%; }
+  0% {
+    background-position: 0% 50%;
+  }
+
+  50% {
+    background-position: 100% 50%;
+  }
+
+  100% {
+    background-position: 0% 50%;
+  }
 }
 
 @keyframes pulseGlow {
-  0%, 100% { box-shadow: 0 0 15px rgba(2, 132, 199, 0.35); }
-  50% { box-shadow: 0 0 30px rgba(99, 102, 241, 0.6); }
+
+  0%,
+  100% {
+    box-shadow: 0 0 15px rgba(2, 132, 199, 0.35);
+  }
+
+  50% {
+    box-shadow: 0 0 30px rgba(99, 102, 241, 0.6);
+  }
 }
 
 @keyframes infiniteMarquee {
-  0% { transform: translateX(0); }
-  100% { transform: translateX(-50%); }
-}
-
-.animate-infinite-marquee {
-  display: flex;
-  width: max-content;
-  animation: infiniteMarquee 38s linear infinite;
-}
-
-.animate-infinite-marquee:hover {
-  animation-play-state: paused;
-}
-
-.animate-gradient-flow {
-  background-size: 250% 250%;
-  animation: gradientShift 5s ease infinite;
-}
-
-.animate-gradient-fast {
-  background-size: 200% 200%;
-  animation: gradientShift 3s ease infinite;
-}
-
-.glow-active-pill {
-  animation: pulseGlow 3s infinite;
-}
-
-.animated-gradient-border {
-  position: relative;
-  background: white;
-  border-radius: 1rem;
-}
-
-.animated-gradient-border::before {
-  content: '';
-  position: absolute;
-  inset: -2px;
-  border-radius: inherit;
-  padding: 2px;
-  background: linear-gradient(135deg, #0284c7, #6366f1, #8b5cf6, #0284c7);
-  background-size: 300% 300%;
-  animation: gradientShift 6s ease infinite;
-  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-  -webkit-mask-composite: xor;
-  mask-composite: exclude;
-  pointer-events: none;
-}
-
-.animated-gradient-text {
-  background: linear-gradient(135deg, #0369a1, #4f46e5, #7c3aed, #0284c7);
-  background-size: 200% auto;
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  animation: gradientShift 4s ease infinite;
-}
-
-@keyframes fadeIn {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
-
-.animate-fadeIn {
-  animation: fadeIn 0.25s ease-out forwards;
-}
-
-@layer base {
-  body {
-    -webkit-tap-highlight-color: transparent;
+  0% {
+    transform: translateX(0);
   }
 
-  html[dir="rtl"] body, html[lang="fa"] body {
-    font-family: 'Vazirmatn', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-    direction: rtl;
-    text-align: right;
-  }
-
-  html[dir="ltr"] body, html[lang="en"] body {
-    font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-    direction: ltr;
-    text-align: left;
+  100% {
+    transform: translateX(-50%);
   }
 }
+
+
+@layer utilities {
+  .animate-infinite-marquee {
+    display: flex;
+    width: max-content;
+    animation: infiniteMarquee 38s linear infinite;
+  }
+
+
+  .animate-infinite-marquee:hover {
+    animation-play-state: paused;
+  }
+
+
+  .animate-gradient-flow {
+    background-size: 250% 250%;
+    animation: gradientShift 5s ease infinite;
+  }
+
+  .animate-gradient-fast {
+    background-size: 200% 200%;
+    animation: gradientShift 3s ease infinite;
+  }
+
+  .glow-active-pill {
+    animation: pulseGlow 3s infinite;
+  }
+
+  .animated-gradient-border {
+    position: relative;
+    background: white;
+    border-radius: 1rem;
+  }
+
+  .animated-gradient-border::before {
+    content: '';
+    position: absolute;
+    inset: -2px;
+    border-radius: inherit;
+    padding: 2px;
+    background: linear-gradient(135deg, #0284c7, #6366f1, #8b5cf6, #0284c7);
+    background-size: 300% 300%;
+    animation: gradientShift 6s ease infinite;
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
+  }
+
+
+  .animated-gradient-text {
+    background: linear-gradient(135deg, #0369a1, #4f46e5, #7c3aed, #0284c7);
+    background-size: 200% auto;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: gradientShift 4s ease infinite;
+  }
+
+
+    .animate-fadeIn {
+      animation: fadeIn 0.25s ease-out forwards;
+    }
+  }
+
+  @layer base {
+    body {
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html[dir="rtl"] body,
+    html[lang="fa"] body {
+      font-family: 'Vazirmatn', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      direction: rtl;
+      text-align: right;
+    }
+
+    html[dir="ltr"] body,
+    html[lang="en"] body {
+      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      direction: ltr;
+      text-align: left;
+    }
+  }

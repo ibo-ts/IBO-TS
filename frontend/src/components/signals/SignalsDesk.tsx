@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { SignalsService, SignalData } from '../../services/signals';
-import { Lock, TrendingUp, TrendingDown, ArrowUpRight, ArrowRight } from 'lucide-react';
+import { Lock, TrendingUp, TrendingDown, ArrowUpRight, ArrowRight } from '../common/TailwindIcons';
 
 interface SignalsDeskProps {
   isSubscribed?: boolean;

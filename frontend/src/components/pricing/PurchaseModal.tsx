@@ -8,7 +8,7 @@ import {
   ExternalLink,
   ShieldCheck,
   Smartphone
-} from 'lucide-react';
+} from '../common/TailwindIcons';
 import { PricingService, SubscriptionPlan, DepositWallets } from '../../services/pricing';
 
 interface PurchaseModalProps {

@@ -15,7 +15,7 @@ import {
   ArrowUpRight,
   BarChart3,
   Bot
-} from 'lucide-react';
+} from '../common/TailwindIcons';
 
 interface DashboardViewProps {
   isSubscribed?: boolean;

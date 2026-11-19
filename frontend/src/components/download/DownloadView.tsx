@@ -8,7 +8,7 @@ import {
   ArrowRight,
   ExternalLink,
   HelpCircle
-} from 'lucide-react';
+} from '../common/TailwindIcons';
 
 interface DownloadViewProps {
   onBackToDashboard: () => void;

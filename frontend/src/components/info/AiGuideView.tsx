@@ -1,5 +1,5 @@
 import React from 'react';
-import { Bot, CheckCircle2, FileCode, Building, BookOpen, ExternalLink } from 'lucide-react';
+import { Bot, CheckCircle2, FileCode, Building, BookOpen, ExternalLink } from '../common/TailwindIcons';
 
 interface AiGuideViewProps {
   onNavigateTab: (tab: string) => void;

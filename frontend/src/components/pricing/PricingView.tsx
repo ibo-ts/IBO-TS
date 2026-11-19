@@ -7,7 +7,7 @@ import {
   CreditCard,
   History,
   ArrowRight
-} from 'lucide-react';
+} from '../common/TailwindIcons';
 
 interface PricingViewProps {
   onBackToDashboard: () => void;

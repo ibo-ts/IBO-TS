@@ -10,7 +10,7 @@ import {
   Mail,
   ArrowRight,
   LogOut
-} from 'lucide-react';
+} from '../common/TailwindIcons';
 
 interface ProfileViewProps {
   currentUser: UserMe | null;

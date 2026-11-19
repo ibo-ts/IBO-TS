@@ -3,7 +3,7 @@ import {
   Download,
   Menu,
   Globe
-} from 'lucide-react';
+} from '../common/TailwindIcons';
 import { useI18n } from '../../i18n';
 
 export interface HeaderProps {

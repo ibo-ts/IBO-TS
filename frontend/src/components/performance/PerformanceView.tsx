@@ -12,7 +12,7 @@ import {
   Calendar,
   CheckCircle2,
   XCircle
-} from 'lucide-react';
+} from '../common/TailwindIcons';
 import { PerformanceService, PerformanceDataResponse, DailyPerformanceItem } from '../../services/performance';
 import { SignalsService, SignalData } from '../../services/signals';
 import { RealChart } from '../common/RealChart';

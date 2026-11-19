@@ -11,7 +11,7 @@ import {
   XCircle,
   Lock,
   ArrowRight
-} from 'lucide-react';
+} from '../common/TailwindIcons';
 
 interface SettingsViewProps {
   onBackToDashboard: () => void;
