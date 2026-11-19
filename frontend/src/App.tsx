@@ -22,6 +22,7 @@ import { TermsView } from './components/info/TermsView';
 import { PrivacyView } from './components/info/PrivacyView';
 import { AiGuideView } from './components/info/AiGuideView';
 import { AuthService, UserMe } from './services/auth';
+import { dispatchToast } from './services/toast';
 import { LogIn, LogOut, User, Headphones, Zap, ShieldCheck } from './components/common/TailwindIcons';
 
 export type AppTab =
@@ -144,12 +145,34 @@ const AppContent: React.FC = () => {
   }, []);
 
   useEffect(() => {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('auth') === 'ok') {
+        window.history.replaceState({}, '', window.location.pathname);
+        AuthService.getMe().then((user) => {
+          if (user) {
+            setCurrentUser(user);
+            dispatchToast(locale === 'fa' ? 'ورود موفقیت‌آمیز به حساب کاربری.' : 'Signed in successfully.', 'success');
+          }
+        });
+        return;
+      } else if (params.get('auth_error')) {
+        const err = params.get('auth_error');
+        window.history.replaceState({}, '', window.location.pathname);
+        const errMsg = err === 'github_unconfigured'
+          ? (locale === 'fa' ? 'سرویس گیت‌هاب در حال حاضر روی سرور فعال نیست.' : 'GitHub OAuth is not configured on this server.')
+          : (locale === 'fa' ? 'ورود با حساب متصل با خطا مواجه شد.' : `Sign in failed: ${err}`);
+        dispatchToast(errMsg, 'error');
+        return;
+      }
+    } catch {}
+
     AuthService.getMe().then((user) => {
       if (user) {
         setCurrentUser(user);
       }
     });
-  }, []);
+  }, [locale]);
 
   const handleAuthSuccess = () => {
     AuthService.getMe().then((user) => {
