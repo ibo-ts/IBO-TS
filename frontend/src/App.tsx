@@ -62,6 +62,7 @@ const AppContent: React.FC = () => {
   // Navigate to a new tab and push history state so Android & browser back buttons
   // step back through visited screens one by one.
   const navigateToTab = useCallback((newTab: AppTab) => {
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
     setActiveTab((prev) => {
       if (prev === newTab) return prev;
       try {
@@ -179,7 +180,7 @@ const AppContent: React.FC = () => {
 
       {/* 18 Official Exchanges Live Logo Motion Marquee */}
       <div className="my-2">
-        <ExchangeMarquee />
+        <ExchangeMarquee onNavigateTab={(tab) => navigateToTab(tab as any)} />
       </div>
 
       {/* Main Container */}

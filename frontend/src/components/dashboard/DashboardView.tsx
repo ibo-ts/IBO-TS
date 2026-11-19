@@ -159,7 +159,10 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         {/* 4 Active Desk Cards */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {/* Card 1: Subscription Status */}
-          <div className="rounded-3xl border border-blue-200/90 bg-gradient-to-br from-blue-50/80 via-white to-indigo-50/60 p-5 shadow-sm space-y-2 hover:shadow-md transition-shadow">
+          <div
+            onClick={() => onNavigateTab('pricing')}
+            className="cursor-pointer rounded-3xl border border-blue-200/90 bg-gradient-to-br from-blue-50/80 via-white to-indigo-50/60 p-5 shadow-sm space-y-2 hover:shadow-md hover:border-blue-400 transition-all"
+          >
             <div className="flex items-center justify-between text-slate-400">
               <span className="text-xs font-black text-slate-700">
                 {locale === 'fa' ? 'وضعیت اشتراک' : 'Subscription Status'}
@@ -177,7 +180,10 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           </div>
 
           {/* Card 2: Exchange Balance */}
-          <div className="rounded-3xl border border-sky-200/90 bg-gradient-to-br from-sky-50/80 via-white to-cyan-50/60 p-5 shadow-sm space-y-2 hover:shadow-md transition-shadow">
+          <div
+            onClick={() => onNavigateTab('settings')}
+            className="cursor-pointer rounded-3xl border border-sky-200/90 bg-gradient-to-br from-sky-50/80 via-white to-cyan-50/60 p-5 shadow-sm space-y-2 hover:shadow-md hover:border-sky-400 transition-all"
+          >
             <div className="flex items-center justify-between text-slate-400">
               <span className="text-xs font-black text-slate-700">
                 {t('dashboard.kpiBalance')}
@@ -218,7 +224,10 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           </div>
 
           {/* Card 4: Strategy Success Rate */}
-          <div className="rounded-3xl border border-amber-200/90 bg-gradient-to-br from-amber-50/80 via-white to-indigo-50/60 p-5 shadow-sm space-y-2 hover:shadow-md transition-shadow">
+          <div
+            onClick={() => onNavigateTab('performance')}
+            className="cursor-pointer rounded-3xl border border-amber-200/90 bg-gradient-to-br from-amber-50/80 via-white to-indigo-50/60 p-5 shadow-sm space-y-2 hover:shadow-md hover:border-amber-400 transition-all"
+          >
             <div className="flex items-center justify-between text-slate-400">
               <span className="text-xs font-black text-slate-700">
                 {t('dashboard.kpiWinRate')}
@@ -422,7 +431,10 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       {/* 4 Proven Value Metrics Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {/* Metric 1: Cumulative Return */}
-        <div className="rounded-3xl border border-blue-200/90 bg-gradient-to-br from-blue-500/10 via-indigo-500/5 to-cyan-500/15 p-5 shadow-sm space-y-2 hover:shadow-md transition-all">
+        <div
+          onClick={() => onNavigateTab('performance')}
+          className="cursor-pointer rounded-3xl border border-blue-200/90 bg-gradient-to-br from-blue-500/10 via-indigo-500/5 to-cyan-500/15 p-5 shadow-sm space-y-2 hover:shadow-md hover:border-blue-400 transition-all"
+        >
           <div className="flex items-center justify-between text-slate-400">
             <span className="text-xs font-black text-slate-700">
               {t('dashboard.kpiCumGrowth')}
@@ -440,7 +452,10 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         </div>
 
         {/* Metric 2: Capital Protection Rate */}
-        <div className="rounded-3xl border border-emerald-200/90 bg-gradient-to-br from-emerald-500/10 via-teal-500/5 to-green-500/15 p-5 shadow-sm space-y-2 hover:shadow-md transition-all">
+        <div
+          onClick={() => onNavigateTab('performance')}
+          className="cursor-pointer rounded-3xl border border-emerald-200/90 bg-gradient-to-br from-emerald-500/10 via-teal-500/5 to-green-500/15 p-5 shadow-sm space-y-2 hover:shadow-md hover:border-emerald-400 transition-all"
+        >
           <div className="flex items-center justify-between text-slate-400">
             <span className="text-xs font-black text-slate-700">
               {t('dashboard.kpiProtection')}
@@ -458,7 +473,10 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         </div>
 
         {/* Metric 3: Strategy Win Rate */}
-        <div className="rounded-3xl border border-amber-200/90 bg-gradient-to-br from-amber-500/10 via-orange-500/5 to-yellow-500/15 p-5 shadow-sm space-y-2 hover:shadow-md transition-all">
+        <div
+          onClick={() => onNavigateTab('performance')}
+          className="cursor-pointer rounded-3xl border border-amber-200/90 bg-gradient-to-br from-amber-500/10 via-orange-500/5 to-yellow-500/15 p-5 shadow-sm space-y-2 hover:shadow-md hover:border-amber-400 transition-all"
+        >
           <div className="flex items-center justify-between text-slate-400">
             <span className="text-xs font-black text-slate-700">
               {t('dashboard.kpiWinRatePillar')}
@@ -476,7 +494,10 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         </div>
 
         {/* Metric 4: Supported Exchanges */}
-        <div className="rounded-3xl border border-indigo-200/90 bg-gradient-to-br from-indigo-500/10 via-purple-500/5 to-pink-500/15 p-5 shadow-sm space-y-2 hover:shadow-md transition-all">
+        <div
+          onClick={() => onNavigateTab('features')}
+          className="cursor-pointer rounded-3xl border border-indigo-200/90 bg-gradient-to-br from-indigo-500/10 via-purple-500/5 to-pink-500/15 p-5 shadow-sm space-y-2 hover:shadow-md hover:border-indigo-400 transition-all"
+        >
           <div className="flex items-center justify-between text-slate-400">
             <span className="text-xs font-black text-slate-700">
               {t('dashboard.kpiExchanges')}
@@ -558,7 +579,10 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
           {/* Pillar 1: No Emotion */}
-          <div className="rounded-3xl border border-sky-200/80 bg-gradient-to-br from-sky-50/70 via-white to-blue-50/50 p-6 shadow-sm space-y-3 hover:shadow-md transition-shadow">
+          <div
+            onClick={() => onNavigateTab('features')}
+            className="cursor-pointer rounded-3xl border border-sky-200/80 bg-gradient-to-br from-sky-50/70 via-white to-blue-50/50 p-6 shadow-sm space-y-3 hover:shadow-md hover:border-sky-400 hover:scale-[1.01] transition-all"
+          >
             <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-sky-500 to-blue-600 text-white shadow-md shadow-sky-500/20">
               <Zap className="h-6 w-6" />
             </div>
@@ -571,7 +595,10 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           </div>
 
           {/* Pillar 2: Security & Non-Custodial */}
-          <div className="rounded-3xl border border-emerald-200/80 bg-gradient-to-br from-emerald-50/70 via-white to-teal-50/50 p-6 shadow-sm space-y-3 hover:shadow-md transition-shadow">
+          <div
+            onClick={() => onNavigateTab('settings')}
+            className="cursor-pointer rounded-3xl border border-emerald-200/80 bg-gradient-to-br from-emerald-50/70 via-white to-teal-50/50 p-6 shadow-sm space-y-3 hover:shadow-md hover:border-emerald-400 hover:scale-[1.01] transition-all"
+          >
             <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white shadow-md shadow-emerald-500/20">
               <ShieldCheck className="h-6 w-6" />
             </div>
@@ -584,7 +611,10 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           </div>
 
           {/* Pillar 3: Compound Growth */}
-          <div className="rounded-3xl border border-indigo-200/80 bg-gradient-to-br from-indigo-50/70 via-white to-purple-50/50 p-6 shadow-sm space-y-3 hover:shadow-md transition-shadow">
+          <div
+            onClick={() => onNavigateTab('pricing')}
+            className="cursor-pointer rounded-3xl border border-indigo-200/80 bg-gradient-to-br from-indigo-50/70 via-white to-purple-50/50 p-6 shadow-sm space-y-3 hover:shadow-md hover:border-indigo-400 hover:scale-[1.01] transition-all"
+          >
             <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-500 to-purple-600 text-white shadow-md shadow-indigo-500/20">
               <Sparkles className="h-6 w-6" />
             </div>

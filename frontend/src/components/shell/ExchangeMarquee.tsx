@@ -28,7 +28,11 @@ const EXCHANGES: ExchangeItem[] = [
   { nameFa: 'اوام‌پی فینکس', nameEn: 'Ompfinex', logo: '/assets/logos/ompfinex.png' },
 ];
 
-export const ExchangeMarquee: React.FC = () => {
+interface ExchangeMarqueeProps {
+  onNavigateTab?: (tab: string) => void;
+}
+
+export const ExchangeMarquee: React.FC<ExchangeMarqueeProps> = ({ onNavigateTab }) => {
   const { locale } = useI18n();
 
   return (
@@ -40,7 +44,8 @@ export const ExchangeMarquee: React.FC = () => {
             {EXCHANGES.map((ex, idx) => (
               <div
                 key={`ex-1-${idx}`}
-                className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200/70 shadow-xs hover:border-brand-500 hover:shadow-sm transition-all"
+                onClick={() => onNavigateTab?.('features')}
+                className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200/70 shadow-xs hover:border-brand-500 hover:shadow-sm hover:scale-105 cursor-pointer transition-all"
               >
                 <img
                   src={ex.logo}
@@ -62,7 +67,8 @@ export const ExchangeMarquee: React.FC = () => {
             {EXCHANGES.map((ex, idx) => (
               <div
                 key={`ex-2-${idx}`}
-                className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200/70 shadow-xs hover:border-brand-500 hover:shadow-sm transition-all"
+                onClick={() => onNavigateTab?.('features')}
+                className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200/70 shadow-xs hover:border-brand-500 hover:shadow-sm hover:scale-105 cursor-pointer transition-all"
               >
                 <img
                   src={ex.logo}
