@@ -12,9 +12,6 @@ const STATIC_ASSETS = [
   '/500.html',
   '/static/css/fonts.css',
   
-  '/static/vendor/chart.umd.min.js',
-  '/static/vendor/bootstrap-icons/bootstrap-icons.min.css',
-  '/static/vendor/bootstrap-icons/fonts/bootstrap-icons.woff2',
   '/static/assets/fonts/Vazirmatn-Regular.woff2',
   '/static/assets/fonts/Vazirmatn-Bold.woff2',
   '/static/assets/fonts/Amiri-Regular.woff2',

@@ -15,11 +15,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>خطای موقت در سرور | سامانه معاملاتی IBO-TS</title>
   <link rel="icon" type="image/png" href="/static/assets/icons/favicon.png">
-  <link rel="stylesheet" href="/static/vendor/bootstrap-icons/bootstrap-icons.min.css">
-  <link rel="preload" href="/static/assets/fonts/Vazirmatn-Regular.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="/static/assets/fonts/Vazirmatn-Bold.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="/static/assets/fonts/JetBrainsMono-700.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="/static/vendor/bootstrap-icons/fonts/bootstrap-icons.woff2" as="font" type="font/woff2" crossorigin>
+  <!-- Tailwind Heroicons UI Standard (Zero external non-Tailwind dependencies) -->
   <link rel="stylesheet" href="/static/css/fonts.css?v=20261103completev4">
   <link rel="stylesheet" href="/static/css/template.css?v=20261109_rev6">
   <style>
@@ -195,9 +191,13 @@
 
     <div class="actions-cluster">
       <button type="button" class="btn-action btn-primary" onclick="window.location.reload()">
-        <i class="bi bi-arrow-clockwise"></i>تلاش مجدد</button>
+        <svg class="w-5 h-5 inline-block -mt-0.5" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" width="20" height="20"><path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0 3.181 3.183a8.25 8.25 0 0 0 13.803-3.7M4.031 9.865a8.25 8.25 0 0 1 13.803-3.7l3.181 3.182m0-4.991v4.99" /></svg>
+        <span>تلاش مجدد</span>
+      </button>
       <a href="/" class="btn-action btn-secondary">
-        <i class="bi bi-house-door-fill"></i>بازگشت به خانه</a>
+        <svg class="w-5 h-5 inline-block -mt-0.5" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" width="20" height="20"><path stroke-linecap="round" stroke-linejoin="round" d="m2.25 12 8.954-8.955c.44-.439 1.152-.439 1.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75M8.25 21h8.25" /></svg>
+        <span>بازگشت به خانه</span>
+      </a>
     </div>
   </div>
 
