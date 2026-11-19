@@ -358,6 +358,9 @@ if STATIC_DIR.exists():
     _dist_dir = STATIC_DIR / "dist"
     if _dist_dir.exists():
         app.mount("/dist", CachedStaticFiles(directory=str(_dist_dir)), name="spa_dist")
+    _assets_dir = STATIC_DIR / "assets"
+    if _assets_dir.exists():
+        app.mount("/assets", CachedStaticFiles(directory=str(_assets_dir)), name="assets")
     # Legacy HTML/CSS/JS static assets (old pages, downloads, etc.)
     app.mount("/static", CachedStaticFiles(directory=str(STATIC_DIR)), name="static")
 
@@ -403,7 +406,7 @@ async def root(request: Request):
 @app.get("/{full_path:path}", include_in_schema=False)
 async def spa_catchall(request: Request, full_path: str):
     # Let /api/, /static/, /dist/ and /docs pass through (they're mounted above)
-    skip_prefixes = ("api/", "static/", "dist/", "docs", "openapi", "redoc",
+    skip_prefixes = ("api/", "static/", "dist/", "assets/", "docs", "openapi", "redoc",
                      "download", "ws/")
     if any(full_path.startswith(p) for p in skip_prefixes):
         # Return 404 JSON for explicit API misses

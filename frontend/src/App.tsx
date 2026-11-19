@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { I18nProvider, useI18n } from './i18n';
 import { EnglishOverlay } from './i18n/EnglishOverlay';
 import { Header } from './components/shell/Header';
@@ -41,11 +41,106 @@ export type AppTab =
   | 'ai';
 
 const AppContent: React.FC = () => {
-  const { isApk, t } = useI18n();
-  const [activeTab, setActiveTab] = useState<AppTab>(isApk ? 'performance' : 'dashboard');
+  const { t } = useI18n();
+  // Default tab upon entering APK / Web is strictly 'dashboard' (the centerpiece icon)
+  const [activeTab, setActiveTab] = useState<AppTab>('dashboard');
   const [isAuthOpen, setIsAuthOpen] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [currentUser, setCurrentUser] = useState<UserMe | null>(null);
+
+  const isMenuOpenRef = useRef(false);
+  const isAuthOpenRef = useRef(false);
+
+  useEffect(() => {
+    isMenuOpenRef.current = isMenuOpen;
+  }, [isMenuOpen]);
+
+  useEffect(() => {
+    isAuthOpenRef.current = isAuthOpen;
+  }, [isAuthOpen]);
+
+  // Navigate to a new tab and push history state so Android & browser back buttons
+  // step back through visited screens one by one.
+  const navigateToTab = useCallback((newTab: AppTab) => {
+    setActiveTab((prev) => {
+      if (prev === newTab) return prev;
+      try {
+        if (window.history.state?.modal) {
+          window.history.replaceState({ tab: newTab }, '', window.location.pathname);
+        } else {
+          window.history.pushState({ tab: newTab }, '', window.location.pathname);
+        }
+      } catch {}
+      return newTab;
+    });
+    setIsMenuOpen(false);
+  }, []);
+
+  const openMenu = useCallback(() => {
+    try {
+      window.history.pushState({ modal: 'menu', tab: activeTab }, '', window.location.pathname);
+    } catch {}
+    setIsMenuOpen(true);
+  }, [activeTab]);
+
+  const closeMenu = useCallback(() => {
+    setIsMenuOpen(false);
+    try {
+      if (window.history.state?.modal === 'menu') {
+        window.history.back();
+      }
+    } catch {}
+  }, []);
+
+  const openAuth = useCallback(() => {
+    try {
+      window.history.pushState({ modal: 'auth', tab: activeTab }, '', window.location.pathname);
+    } catch {}
+    setIsAuthOpen(true);
+  }, [activeTab]);
+
+  const closeAuth = useCallback(() => {
+    setIsAuthOpen(false);
+    try {
+      if (window.history.state?.modal === 'auth') {
+        window.history.back();
+      }
+    } catch {}
+  }, []);
+
+  useEffect(() => {
+    // Initialize session history with dashboard as root entry
+    try {
+      if (!window.history.state || !window.history.state.tab) {
+        window.history.replaceState({ tab: 'dashboard' }, '', window.location.pathname);
+      }
+    } catch {}
+
+    const handlePopState = (event: PopStateEvent) => {
+      // 1. If menu drawer is open, back button dismisses the drawer
+      if (isMenuOpenRef.current) {
+        setIsMenuOpen(false);
+        return;
+      }
+
+      // 2. If auth modal is open, back button dismisses modal
+      if (isAuthOpenRef.current) {
+        setIsAuthOpen(false);
+        return;
+      }
+
+      // 3. Step backward through visited screens until reaching dashboard
+      const stateTab = event.state?.tab as AppTab | undefined;
+      if (stateTab) {
+        setActiveTab(stateTab);
+      } else {
+        setActiveTab('dashboard');
+      }
+    };
+
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, []);
 
   useEffect(() => {
     AuthService.getMe().then((user) => {
@@ -73,9 +168,9 @@ const AppContent: React.FC = () => {
         title="IBO-TS Trader"
         systemStatus="online"
         activeTab={activeTab}
-        onNavigateTab={(tab) => setActiveTab(tab as AppTab)}
-        onOpenDownload={() => setActiveTab('download')}
-        onOpenMenu={() => setIsMenuOpen(true)}
+        onNavigateTab={(tab) => navigateToTab(tab as AppTab)}
+        onOpenDownload={() => navigateToTab('download')}
+        onOpenMenu={openMenu}
       />
 
       {/* 18 Official Exchanges Live Logo Motion Marquee */}
@@ -89,7 +184,7 @@ const AppContent: React.FC = () => {
         <div className="flex items-center justify-between rounded-3xl border border-slate-200/90 bg-gradient-to-r from-white via-slate-50 to-white p-3.5 sm:p-4 shadow-sm hover:shadow-md transition-shadow">
           <div className="flex items-center gap-3">
             <button
-              onClick={() => setActiveTab('profile')}
+              onClick={() => navigateToTab('profile')}
               className="flex h-10 w-10 items-center justify-center rounded-2xl bg-slate-100/80 border border-slate-200 text-slate-700 shadow-sm hover:border-brand-500 hover:text-brand-600 transition-colors"
               title={t('nav.profile')}
             >
@@ -117,7 +212,7 @@ const AppContent: React.FC = () => {
 
           <div className="flex items-center gap-2">
             <button
-              onClick={() => setActiveTab('features')}
+              onClick={() => navigateToTab('features')}
               className="hidden md:inline-flex items-center gap-1.5 rounded-2xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition-colors shadow-sm"
             >
               <Zap className="h-3.5 w-3.5 text-amber-500" />
@@ -125,7 +220,7 @@ const AppContent: React.FC = () => {
             </button>
 
             <button
-              onClick={() => setActiveTab('support')}
+              onClick={() => navigateToTab('support')}
               className="hidden sm:inline-flex items-center gap-1.5 rounded-2xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition-colors shadow-sm"
             >
               <Headphones className="h-3.5 w-3.5 text-slate-500" />
@@ -133,7 +228,7 @@ const AppContent: React.FC = () => {
             </button>
 
             <button
-              onClick={() => setActiveTab('pricing')}
+              onClick={() => navigateToTab('pricing')}
               className="rounded-2xl bg-gradient-to-r from-emerald-600 to-emerald-700 hover:from-emerald-500 hover:to-emerald-600 px-3.5 py-1.5 text-xs font-black text-white shadow-sm transition-all"
             >
               {t('common.upgrade')}
@@ -149,7 +244,7 @@ const AppContent: React.FC = () => {
               </button>
             ) : (
               <button
-                onClick={() => setIsAuthOpen(true)}
+                onClick={openAuth}
                 className="flex items-center gap-1.5 rounded-2xl bg-brand-600 px-3.5 py-1.5 text-xs font-bold text-white hover:bg-brand-500 transition-colors shadow-sm"
               >
                 <LogIn className="h-3.5 w-3.5" />
@@ -163,125 +258,125 @@ const AppContent: React.FC = () => {
         {activeTab === 'dashboard' && (
           <DashboardView
             isSubscribed={isSubscribed}
-            onOpenAuth={() => setIsAuthOpen(true)}
-            onNavigateTab={(tab) => setActiveTab(tab as any)}
+            onOpenAuth={openAuth}
+            onNavigateTab={(tab) => navigateToTab(tab as any)}
           />
         )}
 
         {activeTab === 'signals' && (
           <SignalsDesk
             isSubscribed={isSubscribed}
-            onOpenAuth={() => setIsAuthOpen(true)}
-            onNavigateTab={(tab) => setActiveTab(tab as any)}
+            onOpenAuth={openAuth}
+            onNavigateTab={(tab) => navigateToTab(tab as any)}
           />
         )}
 
         {activeTab === 'performance' && (
           <PerformanceView
-            onBackToDashboard={() => setActiveTab('dashboard')}
+            onBackToDashboard={() => navigateToTab('dashboard')}
           />
         )}
 
         {activeTab === 'settings' && (
           <SettingsView
-            onBackToDashboard={() => setActiveTab('dashboard')}
+            onBackToDashboard={() => navigateToTab('dashboard')}
           />
         )}
 
         {activeTab === 'pricing' && (
           <PricingView
-            onBackToDashboard={() => setActiveTab('dashboard')}
+            onBackToDashboard={() => navigateToTab('dashboard')}
           />
         )}
 
         {activeTab === 'profile' && (
           <ProfileView
             currentUser={currentUser}
-            onBackToDashboard={() => setActiveTab('dashboard')}
-            onOpenAuth={() => setIsAuthOpen(true)}
+            onBackToDashboard={() => navigateToTab('dashboard')}
+            onOpenAuth={openAuth}
           />
         )}
 
         {activeTab === 'download' && (
           <DownloadView
-            onBackToDashboard={() => setActiveTab('dashboard')}
+            onBackToDashboard={() => navigateToTab('dashboard')}
           />
         )}
 
         {activeTab === 'support' && (
           <SupportView
-            onBackToDashboard={() => setActiveTab('dashboard')}
+            onBackToDashboard={() => navigateToTab('dashboard')}
           />
         )}
 
         {activeTab === 'features' && (
           <FeaturesView
-            onBackToDashboard={() => setActiveTab('dashboard')}
-            onNavigateTab={(tab) => setActiveTab(tab as any)}
+            onBackToDashboard={() => navigateToTab('dashboard')}
+            onNavigateTab={(tab) => navigateToTab(tab as any)}
           />
         )}
 
         {activeTab === 'about' && (
           <AboutView
-            onNavigateTab={(tab) => setActiveTab(tab as any)}
+            onNavigateTab={(tab) => navigateToTab(tab as any)}
           />
         )}
 
         {activeTab === 'faq' && (
           <FaqView
-            onNavigateTab={(tab) => setActiveTab(tab as any)}
+            onNavigateTab={(tab) => navigateToTab(tab as any)}
           />
         )}
 
         {activeTab === 'terms' && (
           <TermsView
-            onNavigateTab={(tab) => setActiveTab(tab as any)}
-            onBackToDashboard={() => setActiveTab('dashboard')}
+            onNavigateTab={(tab) => navigateToTab(tab as any)}
+            onBackToDashboard={() => navigateToTab('dashboard')}
           />
         )}
 
         {activeTab === 'privacy' && (
           <PrivacyView
-            onNavigateTab={(tab) => setActiveTab(tab as any)}
-            onBackToDashboard={() => setActiveTab('dashboard')}
+            onNavigateTab={(tab) => navigateToTab(tab as any)}
+            onBackToDashboard={() => navigateToTab('dashboard')}
           />
         )}
 
         {activeTab === 'ai' && (
           <AiGuideView
-            onNavigateTab={(tab) => setActiveTab(tab as any)}
-            onBackToDashboard={() => setActiveTab('dashboard')}
+            onNavigateTab={(tab) => navigateToTab(tab as any)}
+            onBackToDashboard={() => navigateToTab('dashboard')}
           />
         )}
       </main>
 
       {/* Shared Site Footer with Risk Disclaimer */}
-      <Footer onNavigateTab={(tab) => setActiveTab(tab as any)} />
+      <Footer onNavigateTab={(tab) => navigateToTab(tab as any)} />
 
       {/* Auth Modal with Real Email + Password and Verify OTP */}
       <AuthModal
         isOpen={isAuthOpen}
-        onClose={() => setIsAuthOpen(false)}
+        onClose={closeAuth}
         onSuccess={handleAuthSuccess}
       />
 
       {/* Categorized Sliding Frosted Glass Menu Drawer */}
       <NavigationMenuSheet
         isOpen={isMenuOpen}
-        onClose={() => setIsMenuOpen(false)}
+        onClose={closeMenu}
         activeTab={activeTab}
-        onNavigateTab={(tab) => setActiveTab(tab as AppTab)}
+        onNavigateTab={(tab) => navigateToTab(tab as AppTab)}
         currentUser={currentUser}
-        onOpenAuth={() => setIsAuthOpen(true)}
+        onOpenAuth={openAuth}
       />
 
-      {/* Floating Bottom Dock (RGB Glass Anchors: Performance, Dashboard, Signals, Pricing, Menu) */}
+      {/* Floating Bottom Dock (RGB Glass Anchors: Performance, Settings/Bot, Dashboard, Pricing, Menu) */}
       <BottomDock
         activeTab={activeTab}
-        onNavigateTab={(tab) => setActiveTab(tab as any)}
+        onNavigateTab={(tab) => navigateToTab(tab as any)}
         isLoggedIn={Boolean(currentUser)}
         onLogout={() => AuthService.logout()}
-        onOpenMenu={() => setIsMenuOpen(true)}
+        onOpenMenu={openMenu}
       />
     </div>
   );

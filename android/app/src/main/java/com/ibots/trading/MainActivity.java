@@ -24,6 +24,7 @@ import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.FrameLayout;
 import android.widget.RelativeLayout;
+import android.widget.Toast;
 
 /**
  * IBO-TS Trader — native WebView shell (production).
@@ -278,6 +279,11 @@ public class MainActivity extends Activity {
         public String getAppCapabilities() {
             return "{\"platform\":\"android\",\"market\":\"myket\",\"jev_copilot\":true,\"bridge_version\":2}";
         }
+
+        @android.webkit.JavascriptInterface
+        public void closeApp() {
+            runOnUiThread(MainActivity.this::finishAffinity);
+        }
     }
 
     // ── WebViewClient ────────────────────────────────────────
@@ -523,6 +529,9 @@ public class MainActivity extends Activity {
     }
 
     // ── Back button & gesture navigation ───────────────────────
+    private long lastBackPressedTime = 0;
+    private Toast exitToast = null;
+
     @Override
     public void onBackPressed() {
         if (offlineView.getVisibility() == View.VISIBLE) {
@@ -543,7 +552,22 @@ public class MainActivity extends Activity {
                 return;
             }
         }
-        super.onBackPressed();
+
+        long currentTime = System.currentTimeMillis();
+        if (currentTime - lastBackPressedTime < 2000) {
+            if (exitToast != null) {
+                exitToast.cancel();
+            }
+            super.onBackPressed();
+            finishAffinity();
+        } else {
+            lastBackPressedTime = currentTime;
+            String msg = (webView.getUrl() != null && webView.getUrl().contains("ibo-ts.com"))
+                    ? "Press back again to exit"
+                    : "برای خروج از برنامه، دوباره دکمه بازگشت را بزنید";
+            exitToast = Toast.makeText(this, msg, Toast.LENGTH_SHORT);
+            exitToast.show();
+        }
     }
 
     @Override
