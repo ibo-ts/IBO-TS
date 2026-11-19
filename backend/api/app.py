@@ -334,14 +334,8 @@ def _register_static_pages():
                 )
                 if is_apk and ("signals" in target_path):
                     return RedirectResponse("/performance", status_code=302)
-                # Serve the unified React SPA shell for all primary routes
-                spa = _serve_spa(request)
-                if spa:
-                    return spa
-                p = STATIC_DIR / fname
-                if p.exists():
-                    return FileResponse(str(p), media_type="text/html; charset=utf-8")
-                return RedirectResponse("/", status_code=302)
+                # 100% Unified React SPA Architecture
+                return _serve_spa(request)
             return handler
         app.get(path, include_in_schema=False)(_make())
         if path != "/":
