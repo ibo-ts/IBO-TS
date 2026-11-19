@@ -143,13 +143,13 @@ export const FeaturesView: React.FC<FeaturesViewProps> = ({
         <div className="flex items-center gap-3">
           <button
             onClick={() => onNavigateTab('pricing')}
-            className="rounded-xl bg-white px-4 py-2 text-xs font-bold text-brand-800 shadow hover:bg-slate-50 transition-colors"
+            className="rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-900 px-4 py-2 text-xs font-black shadow transition-colors"
           >
             مشاهده پلن‌های اشتراک
           </button>
           <button
             onClick={() => onNavigateTab('settings')}
-            className="rounded-xl border border-white/30 bg-white/10 px-4 py-2 text-xs font-bold text-white hover:bg-white/20 transition-colors"
+            className="rounded-xl border border-brand-400 bg-brand-800/80 px-4 py-2 text-xs font-bold text-white hover:bg-brand-800 transition-colors"
           >
             تنظیمات صرافی (Vault)
           </button>

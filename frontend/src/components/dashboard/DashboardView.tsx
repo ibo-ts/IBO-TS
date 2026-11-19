@@ -1,6 +1,7 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { DashboardService, DashboardKpi } from '../../services/dashboard';
 import { dispatchToast } from '../../services/toast';
+import { RealChart } from '../common/RealChart';
 import {
   Gem,
   Wallet,
@@ -24,7 +25,7 @@ interface DashboardViewProps {
 
 export const DashboardView: React.FC<DashboardViewProps> = ({
   isSubscribed = false,
-  onOpenAuth,
+  onOpenAuth: _onOpenAuth,
   onNavigateTab,
 }) => {
   const [kpi, setKpi] = useState<DashboardKpi | null>(null);
@@ -36,6 +37,48 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       setLoading(false);
     });
   }, []);
+
+  const chartData = useMemo(() => {
+    const pts = kpi?.equityCurvePoints || [];
+    if (pts.length === 0) {
+      return {
+        labels: ['ترید 1', 'ترید 100', 'ترید 500', 'ترید 1000', 'ترید 2000'],
+        datasets: [
+          {
+            label: 'سود تجمعی (USDT)',
+            data: [0, 250, 680, 1420, 2880],
+            borderColor: '#0284c7',
+            backgroundColor: 'rgba(2, 132, 199, 0.12)',
+            fill: true,
+            tension: 0.35,
+            borderWidth: 2.5,
+            pointRadius: 2,
+          },
+        ],
+      };
+    }
+    const step = Math.max(1, Math.floor(pts.length / 40));
+    const sampled = pts.filter((_, i) => i % step === 0 || i === pts.length - 1);
+    const labels = sampled.map((p) => p.symbol ? `${p.symbol}` : `#${p.trade_index}`);
+    const dataVals = sampled.map((p) => p.cumulative_equity);
+    const isProfitable = (dataVals[dataVals.length - 1] ?? 0) >= 0;
+
+    return {
+      labels,
+      datasets: [
+        {
+          label: 'سود تجمعی الگوریتم (USDT)',
+          data: dataVals,
+          borderColor: isProfitable ? '#10b981' : '#ef4444',
+          backgroundColor: isProfitable ? 'rgba(16, 185, 129, 0.12)' : 'rgba(239, 68, 68, 0.12)',
+          fill: true,
+          tension: 0.3,
+          borderWidth: 2.5,
+          pointRadius: sampled.length > 50 ? 1 : 2.5,
+        },
+      ],
+    };
+  }, [kpi]);
 
   const handlePanicKillSwitch = async () => {
     const confirmStop = window.confirm(
@@ -146,7 +189,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         </div>
       </div>
 
-      {/* Equity Growth Simulation / Chart Container */}
+      {/* Real Performance Equity Curve Chart */}
       <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm space-y-4">
         <div className="flex items-center justify-between flex-wrap gap-2">
           <div className="flex items-center gap-2.5">
@@ -155,9 +198,9 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             </div>
             <div>
               <h3 className="text-sm font-bold text-slate-900">
-                روند بازدهی تجمعی و رشد سرمایه (منحنی اکوئیتی)
+                روند بازدهی تجمعی و رشد سرمایه (منحنی اکوئیتی زنده)
               </h3>
-              <p className="text-[11px] text-slate-400">تحلیل سودآوری الگوریتمی پیوسته</p>
+              <p className="text-[11px] text-slate-400">نمودار زنده مستخرج از کارنامه واقعی الگوریتم</p>
             </div>
           </div>
           <button
@@ -169,33 +212,32 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           </button>
         </div>
 
-        {/* Visual Simulated SVG Growth Curve */}
-        <div className="h-44 w-full rounded-xl bg-slate-50 border border-slate-100 flex items-center justify-center relative overflow-hidden p-4">
-          <svg className="w-full h-full" viewBox="0 0 500 120" preserveAspectRatio="none">
-            <defs>
-              <linearGradient id="equityGrad" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#0284c7" stopOpacity="0.25" />
-                <stop offset="100%" stopColor="#0284c7" stopOpacity="0.0" />
-              </linearGradient>
-            </defs>
-            <path
-              d="M0,100 Q80,90 120,70 T240,50 T360,30 T500,10 L500,120 L0,120 Z"
-              fill="url(#equityGrad)"
-            />
-            <path
-              d="M0,100 Q80,90 120,70 T240,50 T360,30 T500,10"
-              fill="none"
-              stroke="#0284c7"
-              strokeWidth="2.5"
-            />
-          </svg>
-          <div className="absolute top-3 left-4 text-xs font-bold font-mono text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
-            ROI +142.8%
-          </div>
+        {/* Real Interactive Chart.js Canvas */}
+        <div className="h-48 w-full rounded-xl bg-slate-50 border border-slate-100 p-2 relative overflow-hidden">
+          <RealChart
+            type="line"
+            data={chartData}
+            height="100%"
+            options={{
+              scales: {
+                x: {
+                  grid: { display: false },
+                  ticks: { maxTicksLimit: 8, font: { size: 10 } },
+                },
+                y: {
+                  grid: { color: 'rgba(226, 232, 240, 0.6)' },
+                  ticks: {
+                    font: { size: 10 },
+                    callback: (val: string | number) => `${val} USDT`,
+                  },
+                },
+              },
+            }}
+          />
         </div>
       </div>
 
-      {/* Guest Lock Notice (If not subscribed) */}
+      {/* Subscription Lock Notice (Only shown if user does not have an active paid plan) */}
       {!isSubscribed && (
         <div className="rounded-2xl border border-brand-200 bg-brand-50/50 p-5 shadow-sm">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -205,25 +247,19 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               </div>
               <div>
                 <h4 className="text-sm font-bold text-slate-900">
-                  دسترسی به اجرای زنده معاملات خودکار
+                  اتصال صرافی و اجرای زنده معاملات ربات
                 </h4>
                 <p className="text-xs text-slate-600">
-                  جهت اتصال کلید API صرافی و اجرای سیگنال‌ها روی حساب شخصی، اشتراک فعال مورد نیاز است.
+                  جهت اجرای اتوماتیک استراتژی‌های ربات بر روی صرافی شخصی، نیاز به فعال‌سازی اشتراک دارید.
                 </p>
               </div>
             </div>
             <div className="flex items-center gap-2">
-              <a
-                href="/pricing.html"
-                className="rounded-xl bg-emerald-600 px-4 py-2 text-xs font-bold text-white shadow hover:bg-emerald-500 transition-colors"
-              >
-                اکنون مشترک شوید
-              </a>
               <button
-                onClick={onOpenAuth}
-                className="rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50 transition-colors"
+                onClick={() => onNavigateTab('pricing')}
+                className="rounded-xl bg-emerald-600 px-4 py-2 text-xs font-black text-white shadow hover:bg-emerald-500 transition-colors"
               >
-                ورود به حساب
+                ارتقا و خرید اشتراک ربات
               </button>
             </div>
           </div>

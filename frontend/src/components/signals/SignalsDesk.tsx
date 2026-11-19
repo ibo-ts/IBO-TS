@@ -244,13 +244,13 @@ export const SignalsDesk: React.FC<SignalsDeskProps> = ({ isSubscribed = false, 
               شفافیت کامل در ثبت نتایج؛ هیچ معامله‌ای حذف یا ویرایش نمی‌شود.
             </p>
           </div>
-          <a
-            href="/performance.html"
+          <button
+            onClick={() => onNavigateTab ? onNavigateTab('performance') : undefined}
             className="inline-flex items-center gap-1.5 text-xs font-bold text-brand-600 hover:text-brand-700"
           >
             <span>کارنامه کامل و منحنی سود</span>
             <ArrowUpRight className="h-3.5 w-3.5 rotate-90" />
-          </a>
+          </button>
         </div>
 
         <div className="rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden">

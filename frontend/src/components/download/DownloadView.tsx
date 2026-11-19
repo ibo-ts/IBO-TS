@@ -60,7 +60,7 @@ export const DownloadView: React.FC<DownloadViewProps> = ({ onBackToDashboard })
           className="flex items-center justify-between p-4 rounded-2xl bg-gradient-to-l from-brand-600 to-brand-700 text-white shadow-md hover:shadow-lg transition-all transform hover:-translate-y-0.5"
         >
           <div className="flex items-center gap-3.5">
-            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-white/20 text-white">
+            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-brand-800 text-amber-300">
               <Download className="h-6 w-6" />
             </div>
             <div>
@@ -79,7 +79,7 @@ export const DownloadView: React.FC<DownloadViewProps> = ({ onBackToDashboard })
           className="flex items-center justify-between p-4 rounded-2xl bg-gradient-to-l from-emerald-600 to-emerald-700 text-white shadow-md hover:shadow-lg transition-all transform hover:-translate-y-0.5"
         >
           <div className="flex items-center gap-3.5">
-            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-white/20 text-white">
+            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-800 text-emerald-200">
               <Smartphone className="h-6 w-6" />
             </div>
             <div>
@@ -98,7 +98,7 @@ export const DownloadView: React.FC<DownloadViewProps> = ({ onBackToDashboard })
           className="flex items-center justify-between p-4 rounded-2xl bg-gradient-to-l from-indigo-600 to-indigo-700 text-white shadow-md hover:shadow-lg transition-all transform hover:-translate-y-0.5"
         >
           <div className="flex items-center gap-3.5">
-            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-white/20 text-white">
+            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-indigo-800 text-indigo-200">
               <Smartphone className="h-6 w-6" />
             </div>
             <div>

@@ -18,6 +18,7 @@ export interface SignalData {
   confidence?: number;
   exit_price?: number;
   pnl?: string;
+  pnl_pct?: number;
   exit_time?: string;
 }
 
