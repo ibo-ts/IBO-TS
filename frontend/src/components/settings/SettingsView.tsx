@@ -336,18 +336,18 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                   className="w-full rounded-2xl border border-blue-200 bg-slate-50/70 px-4 py-3 text-xs font-black text-slate-900 focus:border-blue-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 transition-all"
                 >
                   <optgroup label={locale === 'fa' ? 'صرافی‌های بین‌المللی' : 'Global Exchanges'}>
-                    <option value="coinex">کوینکس CoinEx</option>
-                    <option value="bingx">بینگ‌ایکس BingX</option>
-                    <option value="toobit">توبیت Toobit</option>
-                    <option value="lbank">ال‌بانک LBank</option>
-                    <option value="bitunix">بیت‌یونیکس Bitunix</option>
-                    <option value="kucoin">کوکوین KuCoin</option>
-                    <option value="bybit">بای‌بیت Bybit</option>
+                    <option value="coinex">{locale === 'fa' ? 'کوینکس CoinEx' : 'CoinEx'}</option>
+                    <option value="bingx">{locale === 'fa' ? 'بینگ‌ایکس BingX' : 'BingX'}</option>
+                    <option value="toobit">{locale === 'fa' ? 'توبیت Toobit' : 'Toobit'}</option>
+                    <option value="lbank">{locale === 'fa' ? 'ال‌بانک LBank' : 'LBank'}</option>
+                    <option value="bitunix">{locale === 'fa' ? 'بیت‌یونیکس Bitunix' : 'Bitunix'}</option>
+                    <option value="kucoin">{locale === 'fa' ? 'کوکوین KuCoin' : 'KuCoin'}</option>
+                    <option value="bybit">{locale === 'fa' ? 'بای‌بیت Bybit' : 'Bybit'}</option>
                   </optgroup>
                   <optgroup label={locale === 'fa' ? 'صرافی‌های داخلی' : 'Regional Exchanges'}>
-                    <option value="nobitex">نوبیتکس Nobitex</option>
-                    <option value="abantether">آبان‌تتر AbanTether</option>
-                    <option value="bitpin">بیت‌پین Bitpin</option>
+                    <option value="nobitex">{locale === 'fa' ? 'نوبیتکس Nobitex' : 'Nobitex'}</option>
+                    <option value="abantether">{locale === 'fa' ? 'آبان‌تتر AbanTether' : 'AbanTether'}</option>
+                    <option value="bitpin">{locale === 'fa' ? 'بیت‌پین Bitpin' : 'Bitpin'}</option>
                   </optgroup>
                 </select>
               </div>

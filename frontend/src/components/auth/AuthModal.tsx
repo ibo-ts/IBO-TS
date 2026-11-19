@@ -398,7 +398,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
         {/* Close */}
         <button
           onClick={onClose}
-          className="absolute left-4 top-4 rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-600 transition-colors"
+          className="absolute rtl:left-4 ltr:right-4 top-4 rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-600 transition-colors"
           aria-label="Close"
         >
           <X className="h-5 w-5" />

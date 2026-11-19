@@ -10,6 +10,7 @@ import {
   Smartphone
 } from '../common/TailwindIcons';
 import { PricingService, SubscriptionPlan, DepositWallets } from '../../services/pricing';
+import { useI18n } from '../../i18n';
 
 interface PurchaseModalProps {
   isOpen: boolean;
@@ -19,6 +20,14 @@ interface PurchaseModalProps {
   onSuccess: () => void;
 }
 
+const PLAN_TITLES_EN: Record<string, string> = {
+  '1w': 'Weekly Starter Plan (Launch)',
+  '1m': 'Monthly Standard Plan',
+  '3m': 'Quarterly Pro Plan',
+  '6m': 'Semi-Annual Premium Plan',
+  '1y': 'Annual VIP Exclusive Plan',
+};
+
 export const PurchaseModal: React.FC<PurchaseModalProps> = ({
   isOpen,
   onClose,
@@ -26,6 +35,8 @@ export const PurchaseModal: React.FC<PurchaseModalProps> = ({
   wallets,
   onSuccess,
 }) => {
+  const { locale, t } = useI18n();
+  const isEn = locale === 'en';
   const isApk = PricingService.isMyketApp();
   const [method, setMethod] = useState<'crypto' | 'store'>(isApk ? 'store' : 'crypto');
   const [network, setNetwork] = useState<'USDT_TRC20' | 'USDT_BEP20' | 'USDT_TON'>('USDT_TRC20');
@@ -58,7 +69,8 @@ export const PurchaseModal: React.FC<PurchaseModalProps> = ({
 
   const botAddonUsdt = plan.bot_addon_price_usdt || 15;
   const totalUsdt = plan.base_price_usdt + botAddonUsdt;
-  const currentWallet = wallets[network] || 'در حال دریافت آدرس کیف‌پول...';
+  const currentWallet = wallets[network] || t('modal.fetchingWallet');
+  const planTitle = isEn ? (plan as any).title_en || PLAN_TITLES_EN[plan.code] || plan.title_fa : plan.title_fa;
 
   const handleCopyWallet = () => {
     if (currentWallet && navigator.clipboard) {
@@ -71,7 +83,7 @@ export const PurchaseModal: React.FC<PurchaseModalProps> = ({
   const handleCryptoSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!txHash.trim() || txHash.trim().length < 16) {
-      setFeedback({ type: 'error', message: 'لطفاً هش تراکنش (TxID) را به صورت کامل و معتبر وارد کنید.' });
+      setFeedback({ type: 'error', message: t('modal.txidRequired') });
       return;
     }
 
@@ -101,9 +113,9 @@ export const PurchaseModal: React.FC<PurchaseModalProps> = ({
     if (isApk) {
       const dispatched = PricingService.triggerNativePurchase(plan.code, true);
       if (dispatched) {
-        setFeedback({ type: 'success', message: 'در حال باز کردن درگاه پرداخت مایکت...' });
+        setFeedback({ type: 'success', message: t('modal.myketOpening') });
       } else {
-        setFeedback({ type: 'error', message: 'خطا در فراخوانی درگاه درون‌برنامه‌ای مایکت.' });
+        setFeedback({ type: 'error', message: t('modal.myketError') });
       }
     } else {
       setIsSubmitting(true);
@@ -119,10 +131,10 @@ export const PurchaseModal: React.FC<PurchaseModalProps> = ({
           window.location.href = res.intent_url;
         } else {
           window.open(res.intent_url, '_blank');
-          setFeedback({ type: 'success', message: 'پیوند درگاه مایکت در تب جدید باز شد.' });
+          setFeedback({ type: 'success', message: t('modal.myketOpenedTab') });
         }
       } else {
-        setFeedback({ type: 'error', message: 'خطا در دریافت پیوند درگاه پرداخت مایکت.' });
+        setFeedback({ type: 'error', message: t('modal.myketLinkError') });
       }
     }
   };
@@ -134,7 +146,7 @@ export const PurchaseModal: React.FC<PurchaseModalProps> = ({
         <div className="flex items-center justify-between border-b border-slate-100 pb-4">
           <div className="flex items-center gap-2">
             <CreditCard className="h-5 w-5 text-brand-600" />
-            <h2 className="text-base font-black text-slate-900">پرداخت و فعال‌سازی اشتراک</h2>
+            <h2 className="text-base font-black text-slate-900">{t('modal.title')}</h2>
           </div>
           <button
             onClick={onClose}
@@ -147,23 +159,23 @@ export const PurchaseModal: React.FC<PurchaseModalProps> = ({
         {/* Plan Summary Card */}
         <div className="mt-4 rounded-2xl border border-slate-200/80 bg-slate-50/70 p-4 space-y-2">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-slate-600">{plan.title_fa}</span>
+            <span className="text-xs font-bold text-slate-600">{planTitle}</span>
             <span className="rounded-md bg-emerald-50 px-2 py-0.5 text-[10px] font-black text-emerald-700 border border-emerald-200">
-              اعتبار {plan.duration_days} روزه
+              {t('modal.durationDays', { days: plan.duration_days })}
             </span>
           </div>
           <div className="flex items-baseline justify-between pt-1 border-t border-slate-200/60">
-            <span className="text-xs text-slate-500 font-medium">مبلغ قابل پرداخت:</span>
+            <span className="text-xs text-slate-500 font-medium">{t('modal.payableAmount')}</span>
             <div className="text-left font-mono" dir="ltr">
               {isApk ? (
                 <span className="text-lg font-black text-slate-900 font-sans">
-                  {plan.base_price_toman.toLocaleString('en-US')} تومان
+                  {plan.base_price_toman.toLocaleString('en-US')} {t('common.toman')}
                 </span>
               ) : (
                 <>
                   <span className="text-lg font-black text-slate-900">${totalUsdt} USDT</span>
                   <span className="text-[11px] font-bold text-slate-400 ml-2">
-                    ({plan.base_price_toman.toLocaleString('en-US')} تومان)
+                    ({plan.base_price_toman.toLocaleString('en-US')} {t('common.toman')})
                   </span>
                 </>
               )}
@@ -183,7 +195,7 @@ export const PurchaseModal: React.FC<PurchaseModalProps> = ({
                   : 'text-slate-500 hover:text-slate-900'
               }`}
             >
-              <span>ارز دیجیتال (تتر USDT)</span>
+              <span>{t('modal.cryptoTab')}</span>
             </button>
             <button
               type="button"
@@ -194,7 +206,7 @@ export const PurchaseModal: React.FC<PurchaseModalProps> = ({
                   : 'text-slate-500 hover:text-slate-900'
               }`}
             >
-              <span>درگاه مایکت / تومانی</span>
+              <span>{t('modal.storeTab')}</span>
             </button>
           </div>
         )}
@@ -222,12 +234,12 @@ export const PurchaseModal: React.FC<PurchaseModalProps> = ({
           <form onSubmit={handleCryptoSubmit} className="mt-5 space-y-4">
             {/* Network Selector */}
             <div className="space-y-1.5">
-              <label className="text-xs font-bold text-slate-700">انتخاب شبکه بلاک‌چین:</label>
+              <label className="text-xs font-bold text-slate-700">{t('modal.selectNetwork')}</label>
               <div className="grid grid-cols-3 gap-2">
                 {[
-                  { id: 'USDT_TRC20', label: 'TRON (TRC20)', fee: 'کمترین کارمزد' },
-                  { id: 'USDT_BEP20', label: 'BNB (BEP20)', fee: 'شبکه BSC' },
-                  { id: 'USDT_TON', label: 'TON (USDT)', fee: 'The Open Network' },
+                  { id: 'USDT_TRC20', label: 'TRON (TRC20)', fee: t('modal.networkTronFee') },
+                  { id: 'USDT_BEP20', label: 'BNB (BEP20)', fee: t('modal.networkBscFee') },
+                  { id: 'USDT_TON', label: 'TON (USDT)', fee: t('modal.networkTonFee') },
                 ].map((net) => (
                   <button
                     key={net.id}
@@ -249,8 +261,10 @@ export const PurchaseModal: React.FC<PurchaseModalProps> = ({
             {/* Deposit Address Box */}
             <div className="space-y-1.5">
               <div className="flex items-center justify-between">
-                <label className="text-xs font-bold text-slate-700">آدرس کیف‌پول رسمی واریز:</label>
-                <span className="text-[10px] text-slate-400 font-mono">دقیقاً {totalUsdt} USDT واریز شود</span>
+                <label className="text-xs font-bold text-slate-700">{t('modal.depositAddress')}</label>
+                <span className="text-[10px] text-slate-400 font-mono">
+                  {t('modal.depositExact', { amount: totalUsdt })}
+                </span>
               </div>
               <div className="flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 p-2.5">
                 <span className="flex-1 font-mono text-[11px] font-bold text-slate-800 break-all select-all" dir="ltr">
@@ -264,12 +278,12 @@ export const PurchaseModal: React.FC<PurchaseModalProps> = ({
                   {isCopied ? (
                     <>
                       <Check className="h-3.5 w-3.5 text-emerald-600" />
-                      <span className="text-emerald-600">کپی شد</span>
+                      <span className="text-emerald-600">{t('modal.copied')}</span>
                     </>
                   ) : (
                     <>
                       <Copy className="h-3.5 w-3.5 text-slate-500" />
-                      <span>کپی</span>
+                      <span>{t('modal.copy')}</span>
                     </>
                   )}
                 </button>
@@ -279,12 +293,12 @@ export const PurchaseModal: React.FC<PurchaseModalProps> = ({
             {/* TxID Input */}
             <div className="space-y-1.5">
               <label className="text-xs font-bold text-slate-700">
-                هش تراکنش واریزی (TxID / Transaction Hash):
+                {t('modal.txidLabel')}
               </label>
               <input
                 type="text"
                 dir="ltr"
-                placeholder="e.g. 8f6b1a2e3d4c... یا هش تراکنش صرافی/کیف‌پول"
+                placeholder={t('modal.txidPlaceholder')}
                 value={txHash}
                 onChange={(e) => setTxHash(e.target.value)}
                 className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs font-mono font-medium text-slate-900 placeholder:text-slate-400 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
@@ -298,11 +312,11 @@ export const PurchaseModal: React.FC<PurchaseModalProps> = ({
               className="w-full rounded-xl bg-gradient-to-r from-emerald-600 to-emerald-700 hover:from-emerald-500 hover:to-emerald-600 py-3 text-xs font-black text-white shadow-md transition-all flex items-center justify-center gap-2 disabled:opacity-50"
             >
               {isSubmitting ? (
-                <span>در حال استعلام و راستی‌آزمایی در بلاک‌چین...</span>
+                <span>{t('modal.verifying')}</span>
               ) : (
                 <>
                   <ShieldCheck className="h-4 w-4" />
-                  <span>ثبت و راستی‌آزمایی واریز در شبکه</span>
+                  <span>{t('modal.verifyBtn')}</span>
                 </>
               )}
             </button>
@@ -312,14 +326,10 @@ export const PurchaseModal: React.FC<PurchaseModalProps> = ({
             <div className="rounded-2xl border border-sky-100 bg-sky-50/50 p-4 space-y-2">
               <div className="flex items-center gap-2 text-sky-900 font-bold text-xs">
                 <Smartphone className="h-4 w-4 text-sky-600" />
-                <span>پرداخت از طریق درگاه امن مایکت</span>
+                <span>{t('modal.myketTitle')}</span>
               </div>
               <p className="text-xs text-slate-600 leading-relaxed">
-                مبلغ ریالی معادل این پلن{' '}
-                <strong className="text-slate-900 font-mono">
-                  {plan.base_price_toman.toLocaleString('en-US')} تومان
-                </strong>{' '}
-                می‌باشد. در صورت نصب اپلیکیشن روی گوشی، درگاه درون‌برنامه‌ای مایکت مستقیماً باز خواهد شد.
+                {t('modal.myketDesc', { amount: plan.base_price_toman.toLocaleString('en-US') })}
               </p>
             </div>
 
@@ -331,7 +341,7 @@ export const PurchaseModal: React.FC<PurchaseModalProps> = ({
             >
               <CreditCard className="h-4 w-4" />
               <span>
-                {isApk ? 'پرداخت با درگاه درون‌برنامه‌ای مایکت' : 'ورود به درگاه اینترنتی پرداخت مایکت'}
+                {isApk ? t('modal.myketBtnApk') : t('modal.myketBtnWeb')}
               </span>
               <ExternalLink className="h-3.5 w-3.5" />
             </button>

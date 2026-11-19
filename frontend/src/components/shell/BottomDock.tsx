@@ -74,7 +74,7 @@ export const BottomDock: React.FC<BottomDockProps> = ({
               activeTab === 'signals' ? 'font-black text-slate-900' : 'font-bold'
             }`}
           >
-            {locale === 'fa' ? 'ربات خودکار' : 'Auto Bot'}
+            {t('dock.signals')}
           </span>
         </button>
 
@@ -160,7 +160,7 @@ export const BottomDock: React.FC<BottomDockProps> = ({
               activeTab === 'support' ? 'font-black text-slate-900' : 'font-bold'
             }`}
           >
-            {locale === 'fa' ? 'پشتیبانی' : 'Support'}
+            {t('common.support')}
           </span>
         </button>
       </div>

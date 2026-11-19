@@ -14,6 +14,21 @@ interface PricingViewProps {
   onBackToDashboard: () => void;
 }
 
+const PLAN_TITLES_EN: Record<string, string> = {
+  '1w': 'Weekly Starter Plan (Launch)',
+  '1m': 'Monthly Standard Plan',
+  '3m': 'Quarterly Pro Plan',
+  '6m': 'Semi-Annual Premium Plan',
+  '1y': 'Annual VIP Exclusive Plan',
+};
+
+const PLAN_DISCOUNTS_EN: Record<string, string> = {
+  '1w': 'Launch Promo — 7 Days',
+  '3m': '20% Seasonal Discount',
+  '6m': '35% Special Discount',
+  '1y': '50% Maximum Savings',
+};
+
 export const PricingView: React.FC<PricingViewProps> = ({ onBackToDashboard }) => {
   const { locale } = useI18n();
   const isEn = locale === 'en';
@@ -116,10 +131,12 @@ export const PricingView: React.FC<PricingViewProps> = ({ onBackToDashboard }) =
 
                 <div className="space-y-4">
                   <div className="flex items-center justify-between">
-                    <h3 className="text-sm font-black text-slate-900">{isEn ? (p as any).title_en || p.title_fa : p.title_fa}</h3>
+                    <h3 className="text-sm font-black text-slate-900">
+                      {isEn ? (p as any).title_en || PLAN_TITLES_EN[p.code] || p.title_fa : p.title_fa}
+                    </h3>
                     {p.discount_label && (
                       <span className="rounded-full bg-amber-50 px-2.5 py-0.5 text-[10px] font-black text-amber-700 border border-amber-200">
-                        {p.discount_label}
+                        {isEn ? PLAN_DISCOUNTS_EN[p.code] || p.discount_label : p.discount_label}
                       </span>
                     )}
                   </div>

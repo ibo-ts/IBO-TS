@@ -71,9 +71,9 @@ export const PerformanceView: React.FC<PerformanceViewProps> = ({ onBackToDashbo
     const pts = analytics?.equity_curve || [];
     if (!pts.length) {
       return {
-        labels: ['بدون معامله'],
+        labels: [locale === 'fa' ? 'بدون معامله' : 'No Trades'],
         datasets: [{
-          label: 'بازده تجمعی',
+          label: locale === 'fa' ? 'بازده تجمعی' : 'Cumulative Return',
           data: [0],
           borderColor: '#10B981',
           backgroundColor: 'rgba(16, 185, 129, 0.12)',
@@ -199,9 +199,11 @@ export const PerformanceView: React.FC<PerformanceViewProps> = ({ onBackToDashbo
       ? analytics.radar_scores
       : [88, 92, 85, 87, 84, 89];
     return {
-      labels: ['ثبات', 'سودآوری', 'کنترل افت', 'پایداری', 'شارپ', 'بهبودی'],
+      labels: locale === 'fa'
+        ? ['ثبات', 'سودآوری', 'کنترل افت', 'پایداری', 'شارپ', 'بهبودی']
+        : ['Stability', 'Profitability', 'Drawdown Control', 'Consistency', 'Sharpe', 'Recovery'],
       datasets: [{
-        label: 'نمره کوانتومی',
+        label: locale === 'fa' ? 'نمره کوانتومی' : 'Quantum Score',
         data: scores,
         borderColor: '#8B5CF6',
         backgroundColor: 'rgba(139, 92, 246, 0.22)',
@@ -210,7 +212,7 @@ export const PerformanceView: React.FC<PerformanceViewProps> = ({ onBackToDashbo
         pointRadius: 3,
       }],
     };
-  }, [analytics]);
+  }, [analytics, locale]);
 
   // Chart 7: Margin Allocation Doughnut
   const chartMarginData = useMemo(() => {
@@ -234,13 +236,13 @@ export const PerformanceView: React.FC<PerformanceViewProps> = ({ onBackToDashbo
     return {
       labels: ['< 1h', '1-4h', '4-12h', '12-24h', '> 24h'],
       datasets: [{
-        label: 'تعداد معاملات',
+        label: locale === 'fa' ? 'تعداد معاملات' : 'Trade Count',
         data: counts,
         backgroundColor: '#0D9488',
         borderRadius: 4,
       }],
     };
-  }, [analytics]);
+  }, [analytics, locale]);
 
   return (
     <div className="space-y-8 font-sans">
@@ -326,7 +328,13 @@ export const PerformanceView: React.FC<PerformanceViewProps> = ({ onBackToDashbo
             {metrics ? `${metrics.win_rate_pct.toFixed(1)}%` : '94.2%'}
           </div>
           <span className="text-[10px] text-slate-500 font-bold mt-1 block">
-            {metrics ? `${metrics.tp_hits} معامله سودآور از ${metrics.total_trades} ترید` : 'محاسبه‌شده بر اساس 78,628 معامله'}
+            {metrics
+              ? (locale === 'fa'
+                  ? `${metrics.tp_hits} معامله سودآور از ${metrics.total_trades} ترید`
+                  : `${metrics.tp_hits} profitable of ${metrics.total_trades} trades`)
+              : (locale === 'fa'
+                  ? 'محاسبه‌شده بر اساس 78,628 معامله'
+                  : 'Calculated from 78,628 verified trades')}
           </span>
         </div>
 
@@ -675,29 +683,29 @@ export const PerformanceView: React.FC<PerformanceViewProps> = ({ onBackToDashbo
 
         <div className="rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden">
           <div className="overflow-x-auto">
-            <table className="w-full text-right text-xs">
+            <table className="w-full text-start text-xs">
               <thead className="bg-slate-50 text-slate-600 font-bold border-b border-slate-200">
                 <tr>
-                  <th className="py-3 px-4">نماد معاملاتی</th>
-                  <th className="py-3 px-4 text-center">نوع</th>
-                  <th className="py-3 px-4">قیمت ورود</th>
-                  <th className="py-3 px-4">قیمت خروج</th>
-                  <th className="py-3 px-4 text-center">نتیجه نهایی</th>
-                  <th className="py-3 px-4 text-left">سود / زیان</th>
-                  <th className="py-3 px-4 text-left">زمان خروج</th>
+                  <th className="py-3 px-4">{locale === 'fa' ? 'نماد معاملاتی' : 'Symbol'}</th>
+                  <th className="py-3 px-4 text-center">{locale === 'fa' ? 'نوع' : 'Side'}</th>
+                  <th className="py-3 px-4">{locale === 'fa' ? 'قیمت ورود' : 'Entry Price'}</th>
+                  <th className="py-3 px-4">{locale === 'fa' ? 'قیمت خروج' : 'Exit Price'}</th>
+                  <th className="py-3 px-4 text-center">{locale === 'fa' ? 'نتیجه نهایی' : 'Outcome'}</th>
+                  <th className="py-3 px-4 text-start">{locale === 'fa' ? 'سود / زیان' : 'PnL'}</th>
+                  <th className="py-3 px-4 text-start">{locale === 'fa' ? 'زمان خروج' : 'Exit Time'}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 font-sans">
                 {loading ? (
                   <tr>
                     <td colSpan={7} className="py-8 text-center text-slate-400">
-                      در حال بارگذاری لیست معاملات بسته‌شده...
+                      {locale === 'fa' ? 'در حال بارگذاری لیست معاملات بسته‌شده...' : 'Loading closed trades records...'}
                     </td>
                   </tr>
                 ) : trades.length === 0 ? (
                   <tr>
                     <td colSpan={7} className="py-8 text-center text-slate-400">
-                      هیچ معامله بسته‌شده‌ای در این بازه زمانی یافت نشد.
+                      {locale === 'fa' ? 'هیچ معامله بسته‌شده‌ای در این بازه زمانی یافت نشد.' : 'No closed trades recorded in this timeframe.'}
                     </td>
                   </tr>
                 ) : (

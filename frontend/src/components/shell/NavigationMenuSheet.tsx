@@ -115,10 +115,8 @@ export const NavigationMenuSheet: React.FC<NavigationMenuSheetProps> = ({
       {/* Glass Floating Drawer Container */}
       <div
         className={`fixed inset-y-0 ${
-          dir === 'rtl' ? 'right-0' : 'left-0'
-        } max-w-sm w-full bg-white/95 backdrop-blur-2xl border-${
-          dir === 'rtl' ? 'l' : 'r'
-        } border-slate-200/90 shadow-[0_25px_60px_rgba(0,0,0,0.2)] flex flex-col justify-between transition-transform duration-300 z-50`}
+          dir === 'rtl' ? 'right-0 border-l' : 'left-0 border-r'
+        } max-w-sm w-full bg-white/95 backdrop-blur-2xl border-slate-200/90 shadow-[0_25px_60px_rgba(0,0,0,0.2)] flex flex-col justify-between transition-transform duration-300 z-50`}
       >
         {/* Drawer Header with Logo & Close */}
         <div className="flex items-center justify-between p-5 border-b border-slate-100 bg-slate-50/60 backdrop-blur-lg">
@@ -131,11 +129,11 @@ export const NavigationMenuSheet: React.FC<NavigationMenuSheetProps> = ({
             <div>
               <div className="flex items-center gap-1.5">
                 <span className="text-sm font-black text-slate-900 tracking-tight">IBO-TS</span>
-                <span className="rounded bg-gradient-to-r from-brand-600 to-indigo-600 px-1.5 py-0.2 text-[9px] font-black text-white">
+                <span className="rounded bg-gradient-to-r from-brand-600 to-indigo-600 px-1.5 py-0.5 text-[9px] font-black text-white">
                   V2.4
                 </span>
               </div>
-              <span className="text-[9px] text-slate-400 font-extrabold font-mono tracking-tight block">
+              <span className="text-[9px] text-slate-500 font-extrabold font-mono tracking-tight block">
                 QUANTITATIVE TRADING PLATFORM
               </span>
             </div>
@@ -170,7 +168,7 @@ export const NavigationMenuSheet: React.FC<NavigationMenuSheetProps> = ({
                 <div
                   className={`h-2 w-2 rounded-full bg-gradient-to-tr ${group.iconBadge} shadow-sm`}
                 />
-                <span className="text-[11px] font-black tracking-wider uppercase text-slate-400">
+                <span className="text-[11px] font-black tracking-wider uppercase text-slate-500">
                   {group.title}
                 </span>
               </div>

@@ -342,7 +342,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                 <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-600 border border-emerald-100">
                   <Bot className="h-6 w-6" />
                 </div>
-                <ChevronLeft className="h-5 w-5 text-slate-400 group-hover:-translate-x-1 transition-transform" />
+                <ChevronLeft className="h-5 w-5 text-slate-400 rtl:rotate-0 ltr:rotate-180 rtl:group-hover:-translate-x-1 ltr:group-hover:translate-x-1 transition-transform" />
               </div>
               <div>
                 <h3 className="text-sm font-black text-slate-900">
@@ -365,7 +365,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                 <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-sky-50 text-sky-600 border border-sky-100">
                   <BarChart3 className="h-6 w-6" />
                 </div>
-                <ChevronLeft className="h-5 w-5 text-slate-400 group-hover:-translate-x-1 transition-transform" />
+                <ChevronLeft className="h-5 w-5 text-slate-400 rtl:rotate-0 ltr:rotate-180 rtl:group-hover:-translate-x-1 ltr:group-hover:translate-x-1 transition-transform" />
               </div>
               <div>
                 <h3 className="text-sm font-black text-slate-900">
@@ -388,7 +388,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                 <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-600 border border-indigo-100">
                   <Sliders className="h-6 w-6" />
                 </div>
-                <ChevronLeft className="h-5 w-5 text-slate-400 group-hover:-translate-x-1 transition-transform" />
+                <ChevronLeft className="h-5 w-5 text-slate-400 rtl:rotate-0 ltr:rotate-180 rtl:group-hover:-translate-x-1 ltr:group-hover:translate-x-1 transition-transform" />
               </div>
               <div>
                 <h3 className="text-sm font-black text-slate-900">

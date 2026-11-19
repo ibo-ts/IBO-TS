@@ -54,11 +54,11 @@ export const Header: React.FC<HeaderProps> = ({
                 <span className="text-base font-black text-slate-900 tracking-tight leading-none">
                   {title}
                 </span>
-                <span className="rounded bg-gradient-to-r from-brand-600 via-indigo-600 to-purple-600 px-1.5 py-0.2 text-[9px] font-black text-white uppercase tracking-wider shadow-sm animate-gradient-flow">
+                <span className="rounded bg-gradient-to-r from-brand-600 via-indigo-600 to-purple-600 px-1.5 py-0.5 text-[9px] font-black text-white uppercase tracking-wider shadow-sm animate-gradient-flow">
                   V2.4
                 </span>
               </div>
-              <span className="text-[10px] text-slate-400 font-extrabold font-mono tracking-tight block mt-0.5">
+              <span className="text-[10px] text-slate-500 font-extrabold font-mono tracking-tight block mt-0.5">
                 QUANTITATIVE TRADING PLATFORM
               </span>
             </div>

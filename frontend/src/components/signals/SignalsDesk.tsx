@@ -146,7 +146,7 @@ export const SignalsDesk: React.FC<SignalsDeskProps> = ({
         {/* Live Bot Positions Table Card */}
         <div className="relative rounded-3xl border border-blue-200/90 bg-white shadow-sm overflow-hidden">
           <div className="overflow-x-auto">
-            <table className="w-full text-right text-xs">
+            <table className="w-full text-start text-xs">
               <thead className="bg-slate-50/80 text-slate-700 font-black border-b border-slate-200">
                 <tr>
                   <th className="py-3.5 px-4">{locale === 'fa' ? 'نماد معاملاتی' : 'Symbol'}</th>
@@ -305,7 +305,7 @@ export const SignalsDesk: React.FC<SignalsDeskProps> = ({
 
         <div className="rounded-3xl border border-blue-200/90 bg-white shadow-sm overflow-hidden">
           <div className="overflow-x-auto">
-            <table className="w-full text-right text-xs">
+            <table className="w-full text-start text-xs">
               <thead className="bg-slate-50/80 text-slate-700 font-black border-b border-slate-200">
                 <tr>
                   <th className="py-3.5 px-4">{locale === 'fa' ? 'نماد معاملاتی' : 'Symbol'}</th>
@@ -350,7 +350,9 @@ export const SignalsDesk: React.FC<SignalsDeskProps> = ({
                       ${sig.exit_price?.toLocaleString('en-US', { minimumFractionDigits: 2 })}
                     </td>
                     <td className="py-3.5 px-4 text-slate-700 font-bold">
-                      {sig.analysis_summary}
+                      {locale === 'en' && sig.analysis_summary === 'معامله بسته‌شده'
+                        ? 'Closed Position'
+                        : sig.analysis_summary}
                     </td>
                     <td className="py-3.5 px-4 text-center font-black text-emerald-600 font-mono" dir="ltr">
                       {sig.pnl}

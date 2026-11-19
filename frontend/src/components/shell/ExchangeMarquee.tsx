@@ -45,7 +45,7 @@ export const ExchangeMarquee: React.FC<ExchangeMarqueeProps> = ({ onNavigateTab 
               <div
                 key={`ex-1-${idx}`}
                 onClick={() => onNavigateTab?.('features')}
-                className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200/70 shadow-xs hover:border-brand-500 hover:shadow-sm hover:scale-105 cursor-pointer transition-all"
+                className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200/70 shadow-sm hover:border-brand-500 hover:shadow-md hover:scale-105 cursor-pointer transition-all"
               >
                 <img
                   src={ex.logo}
@@ -68,7 +68,7 @@ export const ExchangeMarquee: React.FC<ExchangeMarqueeProps> = ({ onNavigateTab 
               <div
                 key={`ex-2-${idx}`}
                 onClick={() => onNavigateTab?.('features')}
-                className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200/70 shadow-xs hover:border-brand-500 hover:shadow-sm hover:scale-105 cursor-pointer transition-all"
+                className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200/70 shadow-sm hover:border-brand-500 hover:shadow-md hover:scale-105 cursor-pointer transition-all"
               >
                 <img
                   src={ex.logo}

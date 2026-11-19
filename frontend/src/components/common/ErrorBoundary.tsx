@@ -29,6 +29,7 @@ export class ErrorBoundary extends Component<Props, State> {
 
   public render() {
     if (this.state.hasError) {
+      const isEn = typeof document !== 'undefined' && (document.documentElement.lang === 'en' || document.documentElement.dir === 'ltr');
       return (
         <div style={{
           minHeight: '100vh',
@@ -38,8 +39,10 @@ export class ErrorBoundary extends Component<Props, State> {
           background: '#0b0f19',
           color: '#f8fafc',
           padding: '24px',
-          fontFamily: "'Vazirmatn', 'Vazir', 'Inter', 'Outfit', -apple-system, sans-serif",
-          direction: 'rtl',
+          fontFamily: isEn
+            ? "'Inter', 'Outfit', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif"
+            : "'Vazirmatn', 'Vazir', system-ui, -apple-system, sans-serif",
+          direction: isEn ? 'ltr' : 'rtl',
           textAlign: 'center',
         }}>
           <div style={{
@@ -65,10 +68,12 @@ export class ErrorBoundary extends Component<Props, State> {
               ⚠️
             </div>
             <h2 style={{ fontSize: '18px', fontWeight: 'bold', marginBottom: '8px' }}>
-              خطا در بارگذاری بخش‌هایی از برنامه
+              {isEn ? 'Application Loading Error' : 'خطا در بارگذاری بخش‌هایی از برنامه'}
             </h2>
             <p style={{ fontSize: '13px', color: '#94a3b8', lineHeight: 1.6, marginBottom: '20px' }}>
-              IBO-TS با مشکل موقت در پردازش مواجه شد. لطفاً یک‌بار صفحه را تازه‌سازی کنید.
+              {isEn
+                ? 'IBO-TS encountered a temporary rendering issue. Please reload the page.'
+                : 'IBO-TS با مشکل موقت در پردازش مواجه شد. لطفاً یک‌بار صفحه را تازه‌سازی کنید.'}
             </p>
             <button
               onClick={this.handleReload}
@@ -83,7 +88,7 @@ export class ErrorBoundary extends Component<Props, State> {
                 cursor: 'pointer',
               }}
             >
-              بارگذاری مجدد صفحه
+              {isEn ? 'Reload Page' : 'بارگذاری مجدد صفحه'}
             </button>
           </div>
         </div>
