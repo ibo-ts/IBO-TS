@@ -198,16 +198,20 @@ public class MainActivity extends Activity {
 
     // Check if the URI belongs to our verified app hosts (no substring match vulnerabilities)
     private boolean isAppHost(Uri uri) {
-        if (uri == null || uri.getHost() == null) return false;
-        String host = uri.getHost().toLowerCase();
+        if (uri == null) return false;
+        String host = uri.getHost();
+        if (host == null || host.trim().isEmpty()) {
+            // Local file/asset/data/blob schemes used internally
+            String scheme = uri.getScheme();
+            return scheme != null && (scheme.equals("file") || scheme.equals("data") || scheme.equals("blob") || scheme.equals("about"));
+        }
+        host = host.toLowerCase();
         return host.equals("ibo-ts.ir")
-                || host.equals("www.ibo-ts.ir")
-                || host.equals("landing.ibo-ts.ir")
-                || host.equals("api.ibo-ts.ir")
+                || host.endsWith(".ibo-ts.ir")
                 || host.equals("ibo-ts.com")
-                || host.equals("www.ibo-ts.com")
-                || host.equals("landing.ibo-ts.com")
-                || host.equals("api.ibo-ts.com");
+                || host.endsWith(".ibo-ts.com")
+                || host.equals("localhost")
+                || host.equals("127.0.0.1");
     }
 
     // Auth providers must stay in-app so their cookies land in the same jar as the site.
@@ -272,11 +276,13 @@ public class MainActivity extends Activity {
     // ── WebViewClient ────────────────────────────────────────
     private class IboWebViewClient extends WebViewClient {
 
-        @Override
-        public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest req) {
-            Uri uri = req.getUrl();
-            String url = uri.toString();
+        private boolean handleUrl(WebView view, Uri uri) {
+            if (uri == null) return false;
             String scheme = uri.getScheme() != null ? uri.getScheme().toLowerCase() : "";
+            // Internal schemes and safe web hosts stay inside WebView
+            if (scheme.equals("javascript") || scheme.equals("data") || scheme.equals("blob") || scheme.equals("about")) {
+                return false;
+            }
             // Keep the site and OAuth providers inside the app: the login callback sets
             // an HttpOnly cookie in this WebView's cookie jar, then /session-resolve
             // exchanges it for the app JWT. Opening them externally would lose the cookie.
@@ -295,6 +301,18 @@ public class MainActivity extends Activity {
                 startActivity(new Intent(Intent.ACTION_VIEW, uri));
             } catch (Exception ignored) {}
             return true;
+        }
+
+        @Override
+        public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest req) {
+            return handleUrl(view, req.getUrl());
+        }
+
+        @SuppressWarnings("deprecation")
+        @Override
+        public boolean shouldOverrideUrlLoading(WebView view, String url) {
+            if (url == null) return false;
+            return handleUrl(view, Uri.parse(url));
         }
 
         @Override
@@ -415,15 +433,28 @@ public class MainActivity extends Activity {
 
     // Popup windows stay in-app (OAuth cookies); non-web schemes go to the OS.
     private class PopupWebViewClient extends WebViewClient {
-        @Override
-        public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest req) {
-            Uri uri = req.getUrl();
+        private boolean handlePopupUrl(WebView v, Uri uri) {
+            if (uri == null) return false;
             String scheme = uri.getScheme() != null ? uri.getScheme().toLowerCase() : "";
-            if (scheme.equals("http") || scheme.equals("https")) return false;
+            if (scheme.equals("http") || scheme.equals("https") || scheme.equals("about") || scheme.equals("javascript") || scheme.equals("data")) {
+                return false;
+            }
             try {
                 startActivity(new Intent(Intent.ACTION_VIEW, uri));
             } catch (Exception ignored) {}
             return true;
+        }
+
+        @Override
+        public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest req) {
+            return handlePopupUrl(v, req.getUrl());
+        }
+
+        @SuppressWarnings("deprecation")
+        @Override
+        public boolean shouldOverrideUrlLoading(WebView v, String url) {
+            if (url == null) return false;
+            return handlePopupUrl(v, Uri.parse(url));
         }
 
         @Override
