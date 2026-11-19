@@ -66,6 +66,7 @@ export class PerformanceService {
 
       const data = await res.json();
       const m = data.metrics || {};
+      const rawDaily = Array.isArray(data.daily_table) ? data.daily_table : [];
 
       // Map raw daily table items
       const mappedDaily: DailyPerformanceItem[] = rawDaily.map((row: Record<string, unknown>) => {

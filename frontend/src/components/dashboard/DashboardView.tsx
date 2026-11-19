@@ -54,10 +54,10 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       return {
         labels: [
           locale === 'fa' ? 'نقطه آغاز' : 'Start',
-          locale === 'fa' ? '۵۰۰ معامله' : 'Trade 500',
-          locale === 'fa' ? '۱,۰۰۰ معامله' : 'Trade 1K',
-          locale === 'fa' ? '۱,۸۰۰ معامله' : 'Trade 1.8K',
-          locale === 'fa' ? '۲,۸۰۰ معامله' : 'Trade 2.8K',
+          locale === 'fa' ? '500 معامله' : 'Trade 500',
+          locale === 'fa' ? '1,000 معامله' : 'Trade 1K',
+          locale === 'fa' ? '1,800 معامله' : 'Trade 1.8K',
+          locale === 'fa' ? '2,800 معامله' : 'Trade 2.8K',
         ],
         datasets: [
           {
@@ -231,7 +231,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               {loading ? '...' : kpi?.winRate}
             </div>
             <div className="text-xs font-semibold text-slate-500">
-              {kpi?.totalTradesCount || (locale === 'fa' ? 'بیش از ۲,۸۰۰ معامله' : '2,800+ trades')}
+              {kpi?.totalTradesCount || (locale === 'fa' ? 'بیش از 2,800 معامله' : '2,800+ trades')}
             </div>
           </div>
         </div>
@@ -329,7 +329,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               </div>
               <div>
                 <h3 className="text-sm font-black text-slate-900">
-                  {locale === 'fa' ? 'کارنامه و ۸ نمودار کوانتومی' : 'Audited Performance & 8 Charts'}
+                  {locale === 'fa' ? 'کارنامه و 8 نمودار کوانتومی' : 'Audited Performance & 8 Charts'}
                 </h3>
                 <p className="text-xs font-semibold text-slate-500 mt-1">
                   {locale === 'fa'
@@ -486,7 +486,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             </div>
           </div>
           <div className="text-2xl font-black text-indigo-700 font-mono" dir="ltr">
-            {locale === 'fa' ? '۱۸ صرافی' : '18 Exchanges'}
+            {locale === 'fa' ? '18 صرافی' : '18 Exchanges'}
           </div>
           <div className="text-xs font-semibold text-slate-500">
             {t('dashboard.kpiExchangesSub')}

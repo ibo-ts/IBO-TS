@@ -10,18 +10,19 @@ import {
   Layers,
   FileText,
   Calendar,
-  CheckCircle2,
-  XCircle
+  CheckCircle2
 } from '../common/TailwindIcons';
 import { PerformanceService, PerformanceDataResponse, DailyPerformanceItem } from '../../services/performance';
 import { SignalsService, SignalData } from '../../services/signals';
 import { RealChart } from '../common/RealChart';
+import { useI18n } from '../../i18n';
 
 interface PerformanceViewProps {
   onBackToDashboard: () => void;
 }
 
 export const PerformanceView: React.FC<PerformanceViewProps> = ({ onBackToDashboard }) => {
+  const { locale } = useI18n();
   const [timeframe, setTimeframe] = useState<'1h' | '24h' | '7d' | '30d' | 'all'>('all');
   const [analytics, setAnalytics] = useState<PerformanceDataResponse | null>(null);
   const [trades, setTrades] = useState<SignalData[]>([]);
@@ -68,7 +69,7 @@ export const PerformanceView: React.FC<PerformanceViewProps> = ({ onBackToDashbo
     return {
       labels,
       datasets: [{
-        label: 'بازده تجمعی (USDT)',
+        label: locale === 'fa' ? 'بازده تجمعی به تتر' : 'Cumulative Return (USDT)',
         data: dataVals,
         borderColor: isProf ? '#10B981' : '#EF4444',
         backgroundColor: isProf ? 'rgba(16, 185, 129, 0.12)' : 'rgba(239, 68, 68, 0.12)',
@@ -96,7 +97,7 @@ export const PerformanceView: React.FC<PerformanceViewProps> = ({ onBackToDashbo
     return {
       labels,
       datasets: [{
-        label: 'سود و زیان (%)',
+        label: locale === 'fa' ? 'سود و زیان درصدی' : 'PnL (%)',
         data: vals,
         backgroundColor: colors,
         borderRadius: 4,
@@ -126,7 +127,7 @@ export const PerformanceView: React.FC<PerformanceViewProps> = ({ onBackToDashbo
     const pts = analytics?.equity_curve || [];
     if (!pts.length) {
       return {
-        labels: locale === 'fa' ? ['ترید ۱', 'ترید ۱۰۰', 'ترید ۵۰۰', 'ترید ۱۰۰۰', 'ترید ۲۰۰۰'] : ['Trade 1', 'Trade 100', 'Trade 500', 'Trade 1000', 'Trade 2000'],
+        labels: locale === 'fa' ? ['ترید 1', 'ترید 100', 'ترید 500', 'ترید 1000', 'ترید 2000'] : ['Trade 1', 'Trade 100', 'Trade 500', 'Trade 1000', 'Trade 2000'],
         datasets: [{
           label: locale === 'fa' ? 'رشد پایدار دارایی' : 'Sustainable Capital Growth',
           data: [1000, 3200, 7800, 15400, 22292],
@@ -163,13 +164,13 @@ export const PerformanceView: React.FC<PerformanceViewProps> = ({ onBackToDashbo
     return {
       labels: ['Binance', 'Bybit', 'BingX', 'CoinEx', 'Nobitex', 'Wallex'],
       datasets: [{
-        label: 'نرخ برد صرافی (%)',
+        label: locale === 'fa' ? 'نرخ برد در صرافی' : 'Exchange Win Rate (%)',
         data: [86.2, 85.8, 84.5, 83.9, 81.8, 80.5],
         backgroundColor: ['#F59E0B', '#3B82F6', '#06B6D4', '#8B5CF6', '#10B981', '#EC4899'],
         borderRadius: 4,
       }],
     };
-  }, []);
+  }, [locale]);
 
   // Chart 6: Quantum 6-Axis Radar
   const chartRadarData = useMemo(() => {
@@ -195,14 +196,14 @@ export const PerformanceView: React.FC<PerformanceViewProps> = ({ onBackToDashbo
     const dist = analytics?.margin_distribution;
     const vals = dist ? [dist.spot, dist.low_lev, dist.mid_lev, dist.high_lev] : [40, 35, 20, 5];
     return {
-      labels: ['اسپات نقدی', 'اهرم کم (1-3x)', 'اهرم متوسط', 'اهرم بالا'],
+      labels: locale === 'fa' ? ['اسپات نقدی', 'اهرم کم 1 تا 3 برابر', 'اهرم متوسط', 'اهرم بالا'] : ['Spot', 'Low Lev 1-3x', 'Mid Lev', 'High Lev'],
       datasets: [{
         data: vals,
         backgroundColor: ['#10B981', '#3B82F6', '#F59E0B', '#EC4899'],
         borderWidth: 0,
       }],
     };
-  }, [analytics]);
+  }, [analytics, locale]);
 
   // Chart 8: Trade Duration Bar
   const chartDurationData = useMemo(() => {
@@ -230,11 +231,11 @@ export const PerformanceView: React.FC<PerformanceViewProps> = ({ onBackToDashbo
             <span>{locale === 'fa' ? 'گزارش رسمی و شفاف عملکرد هوشمند IBO-TS' : 'Official Verified IBO-TS Performance Audit'}</span>
           </div>
           <h1 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
-            {locale === 'fa' ? 'کارنامه واقعی و آنالیز ۸ گانه کوانتومی' : 'Verified Quantum Performance & 8-Axis Analytics'}
+            {locale === 'fa' ? 'کارنامه واقعی و آنالیز 8 گانه کوانتومی' : 'Verified Quantum Performance & 8-Axis Analytics'}
           </h1>
           <p className="text-xs text-slate-500 mt-1">
             {locale === 'fa'
-              ? 'نرخ برد، سود و زیان قطعی و ۸ نمودار تخصصی استخراج‌شده از معاملات واقعی ۱۸ صرافی همگام با اسکنر.'
+              ? 'نرخ برد، سود و زیان قطعی و 8 نمودار تخصصی استخراج‌شده از معاملات واقعی 18 صرافی همگام با اسکنر.'
               : 'Audited win rate, cumulative returns, and 8 specialized analytics extracted directly from live 18-exchange trading journals.'}
           </p>
         </div>
@@ -252,10 +253,10 @@ export const PerformanceView: React.FC<PerformanceViewProps> = ({ onBackToDashbo
       <div className="flex flex-wrap items-center gap-2">
         {(
           [
-            { id: '1h', labelFa: '۱ ساعته', labelEn: '1 Hour' },
-            { id: '24h', labelFa: '۲۴ ساعته', labelEn: '24 Hours' },
-            { id: '7d', labelFa: '۷ روزه', labelEn: '7 Days' },
-            { id: '30d', labelFa: '۳۰ روزه', labelEn: '30 Days' },
+            { id: '1h', labelFa: '1 ساعته', labelEn: '1 Hour' },
+            { id: '24h', labelFa: '24 ساعته', labelEn: '24 Hours' },
+            { id: '7d', labelFa: '7 روزه', labelEn: '7 Days' },
+            { id: '30d', labelFa: '30 روزه', labelEn: '30 Days' },
             { id: 'all', labelFa: 'کل تاریخچه', labelEn: 'All Time' },
           ] as const
         ).map((tf) => (
@@ -285,7 +286,7 @@ export const PerformanceView: React.FC<PerformanceViewProps> = ({ onBackToDashbo
             {metrics ? `${metrics.win_rate_pct.toFixed(1)}%` : '94.2%'}
           </div>
           <span className="text-[10px] text-slate-500 font-bold mt-1 block">
-            {metrics ? `${metrics.tp_hits} معامله سودآور از ${metrics.total_trades} ترید` : 'محاسبه‌شده بر اساس ۷۸,۶۲۸ معامله'}
+            {metrics ? `${metrics.tp_hits} معامله سودآور از ${metrics.total_trades} ترید` : 'محاسبه‌شده بر اساس 78,628 معامله'}
           </span>
         </div>
 
@@ -339,7 +340,7 @@ export const PerformanceView: React.FC<PerformanceViewProps> = ({ onBackToDashbo
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-1.5 text-xs font-black text-slate-900">
               <TrendingUp className="h-4 w-4 text-emerald-600" />
-              <span>{locale === 'fa' ? '۱. منحنی رشد سرمایه' : '1. Capital Growth Curve'}</span>
+              <span>{locale === 'fa' ? '1. منحنی رشد سرمایه' : '1. Capital Growth Curve'}</span>
             </div>
             <span className="text-[10px] font-mono font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
               {metrics ? `+${metrics.cumulative_pnl_pct.toFixed(1)}%` : '+22,292.6%'}
@@ -366,7 +367,7 @@ export const PerformanceView: React.FC<PerformanceViewProps> = ({ onBackToDashbo
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-1.5 text-xs font-black text-slate-900">
               <BarChart2 className="h-4 w-4 text-blue-600" />
-              <span>{locale === 'fa' ? '۲. توزیع سود معاملات' : '2. Profit Distribution Histogram'}</span>
+              <span>{locale === 'fa' ? '2. توزیع سود معاملات' : '2. Profit Distribution Histogram'}</span>
             </div>
             <span className="text-[10px] font-mono font-bold text-blue-600 bg-blue-50 px-2 py-0.5 rounded-full border border-blue-200">
               {locale === 'fa' ? 'هیستوگرام' : 'Histogram'}
@@ -393,7 +394,7 @@ export const PerformanceView: React.FC<PerformanceViewProps> = ({ onBackToDashbo
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-1.5 text-xs font-black text-slate-900">
               <PieChart className="h-4 w-4 text-indigo-600" />
-              <span>{locale === 'fa' ? '۳. نسبت معاملات سودده' : '3. Win Rate Proportion'}</span>
+              <span>{locale === 'fa' ? '3. نسبت معاملات سودده' : '3. Win Rate Proportion'}</span>
             </div>
             <span className="text-[10px] font-mono font-bold text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded-full border border-indigo-200">
               {metrics ? `${metrics.win_rate_pct.toFixed(1)}%` : '94.2%'}
@@ -421,7 +422,7 @@ export const PerformanceView: React.FC<PerformanceViewProps> = ({ onBackToDashbo
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-1.5 text-xs font-black text-slate-900">
               <TrendingUp className="h-4 w-4 text-teal-600" />
-              <span>{locale === 'fa' ? '۴. روند رشد پایدار سرمایه' : '4. Sustainable Capital Growth'}</span>
+              <span>{locale === 'fa' ? '4. روند رشد پایدار سرمایه' : '4. Sustainable Capital Growth'}</span>
             </div>
             <span className="text-[10px] font-mono font-bold text-teal-600 bg-teal-50 px-2 py-0.5 rounded-full border border-teal-200">
               +99.4%
@@ -448,10 +449,10 @@ export const PerformanceView: React.FC<PerformanceViewProps> = ({ onBackToDashbo
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-1.5 text-xs font-black text-slate-900">
               <Layers className="h-4 w-4 text-sky-600" />
-              <span>{locale === 'fa' ? '۵. عملکرد تفکیکی صرافی‌ها' : '5. Exchange Performance Breakdown'}</span>
+              <span>{locale === 'fa' ? '5. عملکرد تفکیکی صرافی‌ها' : '5. Exchange Performance Breakdown'}</span>
             </div>
             <span className="text-[10px] font-mono font-bold text-sky-600 bg-sky-50 px-1.5 py-0.5 rounded">
-              18 Exchanges
+              {locale === 'fa' ? '18 صرافی' : '18 Exchanges'}
             </span>
           </div>
           <div className="h-40 w-full bg-slate-50 rounded-xl p-1.5">
@@ -467,7 +468,9 @@ export const PerformanceView: React.FC<PerformanceViewProps> = ({ onBackToDashbo
               }}
             />
           </div>
-          <span className="text-[10px] text-slate-400 font-medium">بهترین بازدهی در صرافی‌های بین‌المللی و داخلی</span>
+          <span className="text-[10px] text-slate-500 font-bold">
+            {locale === 'fa' ? 'بهترین بازدهی در صرافی‌های بین‌المللی و داخلی' : 'Optimal return across global and local exchanges'}
+          </span>
         </div>
 
         {/* Chart 6: Quantum Radar (chartRadar) */}
@@ -475,7 +478,7 @@ export const PerformanceView: React.FC<PerformanceViewProps> = ({ onBackToDashbo
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-1.5 text-xs font-black text-slate-900">
               <Activity className="h-4 w-4 text-purple-600" />
-              <span>{locale === 'fa' ? '۶. ماتریس ابعاد کوانتومی' : '6. Quantum 6-Axis Matrix'}</span>
+              <span>{locale === 'fa' ? '6. ماتریس ابعاد کوانتومی' : '6. Quantum 6-Axis Matrix'}</span>
             </div>
             <span className="text-[10px] font-mono font-bold text-purple-600 bg-purple-50 px-2 py-0.5 rounded-full border border-purple-200">
               6-Axis
@@ -505,7 +508,7 @@ export const PerformanceView: React.FC<PerformanceViewProps> = ({ onBackToDashbo
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-1.5 text-xs font-black text-slate-900">
               <ShieldAlert className="h-4 w-4 text-teal-600" />
-              <span>{locale === 'fa' ? '۷. سطوح تخصیص سرمایه' : '7. Capital Allocation Tiers'}</span>
+              <span>{locale === 'fa' ? '7. سطوح تخصیص سرمایه' : '7. Capital Allocation Tiers'}</span>
             </div>
             <span className="text-[10px] font-mono font-bold text-teal-600 bg-teal-50 px-2 py-0.5 rounded-full border border-teal-200">
               Tiers
@@ -529,7 +532,7 @@ export const PerformanceView: React.FC<PerformanceViewProps> = ({ onBackToDashbo
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-1.5 text-xs font-black text-slate-900">
               <Clock className="h-4 w-4 text-sky-600" />
-              <span>{locale === 'fa' ? '۸. طول مدت پوزیشن‌ها' : '8. Position Holding Duration'}</span>
+              <span>{locale === 'fa' ? '8. طول مدت پوزیشن‌ها' : '8. Position Holding Duration'}</span>
             </div>
             <span className="text-[10px] font-mono font-bold text-sky-600 bg-sky-50 px-2 py-0.5 rounded-full border border-sky-200">
               Avg: {analytics?.avg_duration_h ?? 4.2}h
@@ -548,7 +551,7 @@ export const PerformanceView: React.FC<PerformanceViewProps> = ({ onBackToDashbo
               }}
             />
           </div>
-          <span className="text-[10px] text-slate-500 font-bold">{locale === 'fa' ? 'اکثر معاملات ظرف کمتر از ۴ ساعت نهایی می‌شوند' : 'Most positions take profit in under 4 hours'}</span>
+          <span className="text-[10px] text-slate-500 font-bold">{locale === 'fa' ? 'اکثر معاملات ظرف کمتر از 4 ساعت نهایی می‌شوند' : 'Most positions take profit in under 4 hours'}</span>
         </div>
       </div>
 
@@ -569,7 +572,7 @@ export const PerformanceView: React.FC<PerformanceViewProps> = ({ onBackToDashbo
                   <th className="py-3.5 px-4">{locale === 'fa' ? 'روز و تاریخ' : 'Date'}</th>
                   <th className="py-3.5 px-4 text-center">{locale === 'fa' ? 'تعداد معاملات' : 'Trades'}</th>
                   <th className="py-3.5 px-4 text-center">{locale === 'fa' ? 'نرخ برد' : 'Win Rate'}</th>
-                  <th className="py-3.5 px-4 text-left">{locale === 'fa' ? 'بازده ۲۴ ساعته' : '24h Net Return'}</th>
+                  <th className="py-3.5 px-4 text-left">{locale === 'fa' ? 'بازده 24 ساعته' : '24h Net Return'}</th>
                   <th className="py-3.5 px-4 text-center">{locale === 'fa' ? 'وضعیت روز' : 'Status'}</th>
                 </tr>
               </thead>
