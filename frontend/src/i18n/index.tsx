@@ -67,7 +67,7 @@ export const I18nProvider: React.FC<{ children: React.ReactNode }> = ({ children
       document.body.style.direction = 'ltr';
       document.body.style.textAlign = 'left';
     } else {
-      document.body.style.fontFamily = "'Readex Pro', 'Peyda', 'Dana', 'Yekan Bakh', 'Rubik', system-ui, -apple-system, sans-serif";
+      document.body.style.fontFamily = "'Amiri', 'Amiri2', 'Vazir', 'Vazirmatn', system-ui, -apple-system, sans-serif";
       document.body.style.direction = 'rtl';
       document.body.style.textAlign = 'right';
     }

@@ -270,6 +270,7 @@ async def google_sso_login(req: GoogleAuthRequest, db: AsyncSession = Depends(ge
 # ==================== OAUTH 2.0 AUTHORIZATION CODE FLOW (with client secret) ====================
 
 @router.get("/google/start", include_in_schema=False)
+@router.get("/google/login", include_in_schema=False)
 async def google_auth_start(request: Request):
     """Begin the OAuth2 Authorization Code flow: 302 -> accounts.google.com.
     State (nonce) is HMAC-signed and also mirrored into an HttpOnly cookie so
