@@ -10,8 +10,8 @@ android {
         applicationId "com.ibots.trading"
         minSdk 24
         targetSdk 34
-        versionCode Integer.parseInt(System.getenv("VERSION_CODE") ?: "20500")
-        versionName System.getenv("VERSION_NAME") ?: "2.5.0"
+        versionCode Integer.parseInt(System.getenv("VERSION_CODE") ?: "20600")
+        versionName System.getenv("VERSION_NAME") ?: "2.6.0"
     }
 
     flavorDimensions = ["market"]
