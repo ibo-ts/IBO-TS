@@ -646,11 +646,14 @@ atexit.register(_shutdown_scanner_runtime)
 
 @app.route("/")
 def index_page():
-    # The dashboard is a single-file template whose inline JS must never be
-    # served from a stale browser cache after a deploy.
-    resp = make_response(render_template("smart_dashboard.html"))
-    resp.headers["Cache-Control"] = "no-store, max-age=0"
-    return resp
+    return jsonify({
+        "service": "IBO-TS Smart Scanner Engine",
+        "status": "online",
+        "version": "2.6.0",
+        "api_docs": "/api/v1/docs",
+        "signals_endpoint": "/api/v1/signals/live",
+        "frontend": "Unified React SPA Desk"
+    })
 
 
 @app.route("/api/telemetry")
