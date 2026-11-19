@@ -5,7 +5,7 @@ export const translations: Record<'fa' | 'en', Record<string, string>> = {
     'app.subtitle': 'QUANTITATIVE TRADING PLATFORM',
     'common.online': 'آنلاین',
     'common.guest': 'حساب مهمان',
-    'common.guestSubtitle': 'برای اتصال صرافی و اجرای معاملات ربات وارد شوید',
+    'common.guestSubtitle': 'سامانه هوشمند معاملات خودکار و مدیریت سرمایه',
     'common.activeAccount': 'حساب معاملاتی فعال',
     'common.verifiedUser': 'کاربر احراز شده',
     'common.loginRegister': 'ورود / ثبت‌نام',
