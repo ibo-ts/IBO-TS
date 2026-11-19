@@ -11,8 +11,8 @@ describe('i18n & Domain Localization', () => {
     expect(translations.en).toBeDefined();
 
     // Check key common navigation strings
-    expect(translations.fa['nav.signals']).toBe('سیگنال‌ها');
-    expect(translations.en['nav.signals']).toBe('Signals');
+    expect(translations.fa['nav.signals']).toBe('مانیتورینگ ربات');
+    expect(translations.en['nav.signals']).toBe('Bot Monitor');
 
     expect(translations.fa['nav.performance']).toBe('کارنامه و عملکرد');
     expect(translations.en['nav.performance']).toBe('Performance');

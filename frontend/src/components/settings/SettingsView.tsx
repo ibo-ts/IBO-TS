@@ -338,7 +338,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
           <Bell className="h-10 w-10 text-brand-600 mx-auto" />
           <h3 className="text-sm font-bold text-slate-900">کانال تلگرام و پیامک اعلان</h3>
           <p className="text-xs text-slate-500 max-w-md mx-auto">
-            دریافت آنی سیگنال‌ها روی ربات تلگرامی اختصاصی و هشدار حد سود/ضرر.
+            دریافت آنی تغییرات پوزیشن‌ها روی ربات تلگرامی اختصاصی و هشدار حد سود/ضرر خودکار.
           </p>
         </div>
       )}

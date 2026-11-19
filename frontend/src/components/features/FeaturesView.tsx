@@ -59,7 +59,7 @@ export const FeaturesView: React.FC<FeaturesViewProps> = ({
     {
       icon: Layers,
       title: 'اعلان‌های آنی روی وب، اپلیکیشن و تلگرام',
-      desc: 'دریافت فوری سیگنال‌ها روی ربات اختصاصی تلگرام، نوتیفیکیشن اندروید و وب‌اپلیکیشن بدون کوچک‌ترین تاخیر.',
+      desc: 'دریافت فوری تغییرات پوزیشن‌ها روی ربات اختصاصی تلگرام، نوتیفیکیشن اندروید و وب‌اپلیکیشن بدون کوچک‌ترین تاخیر.',
       badge: 'پوش نوتیفیکیشن 24/7',
       color: 'text-rose-600 bg-rose-50',
     },
@@ -135,7 +135,7 @@ export const FeaturesView: React.FC<FeaturesViewProps> = ({
       {/* Call to Action Banner */}
       <div className="rounded-2xl bg-gradient-to-l from-brand-700 to-brand-900 text-white p-6 shadow-md flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="space-y-1">
-          <h3 className="text-base font-bold">آماده اتصال و دریافت سیگنال‌ها هستید؟</h3>
+          <h3 className="text-base font-bold">آماده اتصال و فعال‌سازی ربات معامله‌گر هستید؟</h3>
           <p className="text-xs text-brand-100">
             همین حالا اشتراک خود را فعال کرده یا تنظیمات صرافی را تکمیل فرمایید.
           </p>

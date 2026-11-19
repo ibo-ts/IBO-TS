@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { AuthService } from '../services/auth';
+import { isGoogleAuthAllowed } from '../components/auth/AuthModal';
 
 describe('AuthService — Exact Token & Authentication Parity', () => {
   beforeEach(() => {
@@ -33,5 +34,19 @@ describe('AuthService — Exact Token & Authentication Parity', () => {
   it('returns empty headers when user is not logged in', () => {
     const headers = AuthService.getAuthHeaders();
     expect(headers).toEqual({});
+  });
+
+  it('isGoogleAuthAllowed restricts Google Sign-In on .ir and allows on .com and localhost', () => {
+    // 1. localhost -> allowed
+    expect(isGoogleAuthAllowed('localhost')).toBe(true);
+    expect(isGoogleAuthAllowed('127.0.0.1')).toBe(true);
+
+    // 2. .ir domain -> blocked (per user requirement for Iran domain block)
+    expect(isGoogleAuthAllowed('ibo-ts.ir')).toBe(false);
+    expect(isGoogleAuthAllowed('app.ibo-ts.ir')).toBe(false);
+
+    // 3. .com domain -> allowed
+    expect(isGoogleAuthAllowed('ibo-ts.com')).toBe(true);
+    expect(isGoogleAuthAllowed('app.ibo-ts.com')).toBe(true);
   });
 });

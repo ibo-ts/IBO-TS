@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { SignalsService, SignalData } from '../../services/signals';
-import { Lock, TrendingUp, TrendingDown, ArrowUpRight } from 'lucide-react';
+import { Lock, TrendingUp, TrendingDown, ArrowUpRight, ArrowRight } from 'lucide-react';
 
 interface SignalsDeskProps {
   isSubscribed?: boolean;
@@ -62,59 +62,71 @@ export const SignalsDesk: React.FC<SignalsDeskProps> = ({ isSubscribed = false, 
 
   return (
     <div className="space-y-8 font-sans">
-      {/* ================= LIVE SIGNALS SECTION ================= */}
+      {/* ================= LIVE BOT POSITIONS SECTION ================= */}
       <section className="space-y-4">
         {/* Toolbar & Filters */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 pb-4">
           <div>
             <div className="flex items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-700 border border-emerald-200">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-700 border border-emerald-200 shadow-sm">
                 <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
-                اسکنر هوشمند لحظه‌ای فعال
+                موتور معاملات الگوریتمی خودکار فعال
               </span>
             </div>
-            <h2 className="text-lg font-bold text-slate-900 mt-2">میز سیگنال‌های معاملاتی زنده</h2>
+            <h2 className="text-lg font-bold text-slate-900 mt-2">میز مانیتورینگ زنده معاملات ربات خودکار</h2>
             <p className="text-xs text-slate-500">
-              سیگنال‌های الگوریتمی همزمان با بازارهای جهانی به همراه حد سود و ضرر دقیق.
+              پوزیشن‌های باز معامله‌گر خودکار با استراتژی انحصاری به همراه حد سود و ضرر پویا.
             </p>
           </div>
 
-          {/* Filter Buttons */}
-          <div className="inline-flex rounded-xl border border-slate-200 bg-slate-100 p-1">
-            <button
-              onClick={() => setFilter('ALL')}
-              className={`rounded-lg px-3 py-1.5 text-xs font-bold transition-all ${
-                filter === 'ALL'
-                  ? 'bg-white text-slate-900 shadow-sm'
-                  : 'text-slate-600 hover:text-slate-900'
-              }`}
-            >
-              همه موقعیت‌ها
-            </button>
-            <button
-              onClick={() => setFilter('BUY')}
-              className={`rounded-lg px-3 py-1.5 text-xs font-bold transition-all ${
-                filter === 'BUY'
-                  ? 'bg-emerald-600 text-white shadow-sm'
-                  : 'text-slate-600 hover:text-slate-900'
-              }`}
-            >
-              خرید (BUY)
-            </button>
-            <button
-              onClick={() => setFilter('SELL')}
-              className={`rounded-lg px-3 py-1.5 text-xs font-bold transition-all ${
-                filter === 'SELL'
-                  ? 'bg-red-600 text-white shadow-sm'
-                  : 'text-slate-600 hover:text-slate-900'
-              }`}
-            >
-              فروش (SELL)
-            </button>
+          <div className="flex items-center gap-3 flex-wrap">
+            {/* Filter Buttons */}
+            <div className="inline-flex rounded-xl border border-slate-200 bg-slate-100 p-1">
+              <button
+                onClick={() => setFilter('ALL')}
+                className={`rounded-lg px-3 py-1.5 text-xs font-bold transition-all ${
+                  filter === 'ALL'
+                    ? 'bg-white text-slate-900 shadow-sm'
+                    : 'text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                همه پوزیشن‌ها
+              </button>
+              <button
+                onClick={() => setFilter('BUY')}
+                className={`rounded-lg px-3 py-1.5 text-xs font-bold transition-all ${
+                  filter === 'BUY'
+                    ? 'bg-emerald-600 text-white shadow-sm'
+                    : 'text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                خرید (BUY)
+              </button>
+              <button
+                onClick={() => setFilter('SELL')}
+                className={`rounded-lg px-3 py-1.5 text-xs font-bold transition-all ${
+                  filter === 'SELL'
+                    ? 'bg-red-600 text-white shadow-sm'
+                    : 'text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                فروش (SELL)
+              </button>
+            </div>
+
+            {onNavigateTab && (
+              <button
+                onClick={() => onNavigateTab('dashboard')}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-700 shadow-sm hover:bg-slate-50 transition-colors"
+              >
+                <span>بازگشت به داشبورد</span>
+                <ArrowRight className="h-3.5 w-3.5" />
+              </button>
+            )}
           </div>
         </div>
 
-        {/* Live Signals Table Card */}
+        {/* Live Bot Positions Table Card */}
         <div className="relative rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-right text-xs">
@@ -128,22 +140,22 @@ export const SignalsDesk: React.FC<SignalsDeskProps> = ({ isSubscribed = false, 
                   <th className="py-3 px-4 text-emerald-600">Target 2</th>
                   <th className="py-3 px-4 text-center">اهرم ایمن</th>
                   <th className="py-3 px-4 text-center">گرید و EV%</th>
-                  <th className="py-3 px-4">زمان صدور</th>
+                  <th className="py-3 px-4">زمان ثبت</th>
                   <th className="py-3 px-4 text-center">وضعیت</th>
-                  <th className="py-3 px-4">تحلیل سیستم تحلیلی</th>
+                  <th className="py-3 px-4">استراتژی و تحلیل الگوریتم</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 font-sans">
                 {loading ? (
                   <tr>
                     <td colSpan={11} className="py-8 text-center text-slate-400">
-                      در حال دریافت آخرین سیگنال‌های زنده از موتور پردازش الگوریتمی...
+                      در حال دریافت آخرین موقعیت‌های زنده از موتور پردازش الگوریتمی...
                     </td>
                   </tr>
                 ) : filteredSignals.length === 0 ? (
                   <tr>
                     <td colSpan={11} className="py-8 text-center text-slate-400">
-                      در حال حاضر هیچ موقعیت باز معاملاتی از اسکنر دریافت نشده است.
+                      در حال حاضر هیچ موقعیت باز معاملاتی از ربات ثبت نشده است.
                     </td>
                   </tr>
                 ) : (
@@ -206,15 +218,15 @@ export const SignalsDesk: React.FC<SignalsDeskProps> = ({ isSubscribed = false, 
 
           {/* Guest Lock Overlay (Shown when user has no active subscription) */}
           {(!isSubscribed || isLockedByApi) && (
-            <div className="absolute inset-0 z-20 flex flex-col items-center justify-center p-6 text-center bg-white/70 backdrop-blur-md">
-              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-50 text-brand-600 mb-3 shadow-sm">
+            <div className="absolute inset-0 z-20 flex flex-col items-center justify-center p-6 text-center bg-white/80 backdrop-blur-md">
+              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-50 text-brand-600 mb-3 shadow-sm border border-brand-100">
                 <Lock className="h-6 w-6" />
               </div>
               <h3 className="text-base font-bold text-slate-900 mb-1">
-                سیگنال‌های زنده و نقاط ورود مختص مشترکین فعال است
+                پوزیشن‌های زنده و نقاط ورود مختص مشترکین فعال ربات است
               </h3>
               <p className="max-w-md text-xs text-slate-500 leading-relaxed mb-4">
-                برای مشاهده تمامی موقعیت‌های معاملاتی باز به همراه تارگت‌ها، حد ضرر و امکان اتصال ربات تریدر، وارد حساب کاربری خود شوید یا اشتراک را فعال کنید.
+                برای مشاهده تمامی موقعیت‌های معاملاتی باز به همراه تارگت‌ها، حد ضرر و اجرای خودکار ربات روی حساب صرافی، وارد حساب کاربری خود شوید یا اشتراک را فعال کنید.
               </p>
               <div className="flex flex-wrap items-center justify-center gap-3">
                 <button
@@ -227,7 +239,7 @@ export const SignalsDesk: React.FC<SignalsDeskProps> = ({ isSubscribed = false, 
                   onClick={() => onNavigateTab ? onNavigateTab('pricing') : undefined}
                   className="rounded-xl bg-brand-600 px-4 py-2 text-xs font-bold text-white shadow-sm hover:bg-brand-500 transition-colors"
                 >
-                  مشاهده پلن‌ها و ارتقای اشتراک
+                  مشاهده پلن‌ها و فعال‌سازی ربات
                 </button>
               </div>
             </div>
@@ -235,11 +247,11 @@ export const SignalsDesk: React.FC<SignalsDeskProps> = ({ isSubscribed = false, 
         </div>
       </section>
 
-      {/* ================= CLOSED SIGNALS HISTORY ================= */}
+      {/* ================= CLOSED BOT POSITIONS HISTORY ================= */}
       <section className="space-y-4 pt-4 pb-6">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-200 pb-3">
           <div>
-            <h3 className="text-base font-bold text-slate-900">تاریخچه و کارنامه سیگنال‌های بسته‌شده</h3>
+            <h3 className="text-base font-bold text-slate-900">تاریخچه و کارنامه موقعیت‌های بسته‌شده ربات</h3>
             <p className="text-xs text-slate-500">
               شفافیت کامل در ثبت نتایج؛ هیچ معامله‌ای حذف یا ویرایش نمی‌شود.
             </p>

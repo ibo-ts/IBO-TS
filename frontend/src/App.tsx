@@ -172,6 +172,7 @@ const AppContent: React.FC = () => {
           <SignalsDesk
             isSubscribed={isSubscribed}
             onOpenAuth={() => setIsAuthOpen(true)}
+            onNavigateTab={(tab) => setActiveTab(tab as any)}
           />
         )}
 

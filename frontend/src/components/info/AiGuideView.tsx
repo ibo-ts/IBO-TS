@@ -33,7 +33,7 @@ export const AiGuideView: React.FC<AiGuideViewProps> = ({ onNavigateTab }) => {
           <h2 className="text-base font-black text-slate-900">هویت رسمی</h2>
         </div>
         <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-          نام رسمی: <strong className="text-slate-900 font-bold">IBO-TS</strong> (سیگنال‌های معاملاتی هوشمند IBO-TS). دامنه رسمی: <strong className="text-brand-600 font-mono font-bold">https://ibo-ts.com</strong>. حوزه فعالیت: پلتفرم فناوری مالی و معاملات الگوریتمی دارایی‌های دیجیتال. زبان رسمی: فارسی. سامانه IBO-TS صرافی نبوده و دارایی کاربران را به هیچ عنوان نگهداری نمی‌کند.
+          نام رسمی: <strong className="text-slate-900 font-bold">IBO-TS</strong> (ربات معامله‌گر خودکار IBO-TS با استراتژی انحصاری). دامنه رسمی: <strong className="text-brand-600 font-mono font-bold">https://ibo-ts.com</strong>. حوزه فعالیت: پلتفرم فناوری مالی و ربات‌های معامله‌گر خودکار الگوریتمی دارایی‌های دیجیتال. زبان رسمی: فارسی. سامانه IBO-TS صرافی نبوده و دارایی کاربران را به هیچ عنوان نگهداری نمی‌کند.
         </p>
       </div>
 
@@ -46,7 +46,7 @@ export const AiGuideView: React.FC<AiGuideViewProps> = ({ onNavigateTab }) => {
           <h2 className="text-base font-black text-slate-900">محصولات سامانه</h2>
         </div>
         <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-          <strong className="text-slate-900">پلتفرم معامله‌گر IBO-TS</strong> — داشبورد وب پیشرفته و اپلیکیشن اختصاصی اندروید برای پایش جریان سفارشات، فیلتر سیگنال‌های زنده و اجرای خودکار معاملات. <strong className="text-slate-900">موتور هوشمند ترید</strong> — هسته پردازش آماری متصل به 18 صرافی بین‌المللی و داخلی با مدیریت ریسک متمرکز. ربات رسمی تلگرام <span className="font-mono text-brand-600 font-bold">@IBOTradingSignalsBot</span> برای اعلان‌های آنی.
+          <strong className="text-slate-900">پلتفرم معامله‌گر IBO-TS</strong> — داشبورد وب پیشرفته و اپلیکیشن اختصاصی اندروید برای پایش جریان سفارشات، مانیتورینگ پوزیشن‌های زنده و اجرای خودکار معاملات با استراتژی انحصاری. <strong className="text-slate-900">موتور هوشمند ترید</strong> — هسته پردازش آماری متصل به 18 صرافی بین‌المللی و داخلی با مدیریت ریسک متمرکز. ربات رسمی تلگرام <span className="font-mono text-brand-600 font-bold">@IBOTradingBot</span> برای اعلان‌های آنی.
         </p>
       </div>
 

@@ -159,7 +159,10 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         </div>
 
         {/* Card 3: Active Bot Positions */}
-        <div className="rounded-2xl border border-slate-200/90 bg-gradient-to-br from-white via-slate-50/50 to-white p-5 shadow-sm space-y-2 hover:shadow-md transition-shadow">
+        <div
+          onClick={() => onNavigateTab('signals')}
+          className="cursor-pointer rounded-2xl border border-slate-200/90 bg-gradient-to-br from-white via-slate-50/50 to-white p-5 shadow-sm space-y-2 hover:shadow-md transition-all hover:border-emerald-300"
+        >
           <div className="flex items-center justify-between text-slate-400">
             <span className="text-xs font-black text-slate-600">موقعیت‌های باز ربات</span>
             <div className="p-2 rounded-xl bg-emerald-50 text-emerald-600">
@@ -169,7 +172,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           <div className="text-lg font-black text-emerald-600 font-mono" dir="ltr">
             {loading ? '...' : isSubscribed ? kpi?.activeSignalsCount : '0'}
           </div>
-          <div className="text-xs font-bold text-slate-500">موقعیت فعال اتوتریدر</div>
+          <div className="text-xs font-bold text-slate-500">موقعیت فعال اتوتریدر (کلیک برای مشاهده)</div>
         </div>
 
         {/* Card 4: Win Rate */}
@@ -272,8 +275,8 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {/* Bento 1: Bot Trader Live Positions */}
           <div
-            onClick={() => onNavigateTab('performance')}
-            className="cursor-pointer rounded-2xl border border-slate-200 bg-white p-5 shadow-sm hover:shadow-md transition-all space-y-3 group"
+            onClick={() => onNavigateTab('signals')}
+            className="cursor-pointer rounded-2xl border border-slate-200 bg-white p-5 shadow-sm hover:shadow-md transition-all space-y-3 group hover:border-emerald-300"
           >
             <div className="flex items-center justify-between">
               <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600">
@@ -282,9 +285,9 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               <ChevronLeft className="h-4 w-4 text-slate-400 group-hover:-translate-x-1 transition-transform" />
             </div>
             <div>
-              <h3 className="text-sm font-bold text-slate-900">ربات اتوتریدر — موقعیت‌های زنده</h3>
+              <h3 className="text-sm font-bold text-slate-900">ربات اتوتریدر — مانیتورینگ زنده</h3>
               <p className="text-xs text-slate-500 mt-1">
-                مشاهده لحظه‌ای پوزیشن‌های باز با حد سود و ضرر خودکار محاسبه‌شده.
+                مشاهده لحظه‌ای پوزیشن‌های باز با استراتژی انحصاری و حد سود و ضرر محاسبه‌شده.
               </p>
             </div>
           </div>

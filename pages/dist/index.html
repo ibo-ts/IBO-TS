@@ -26,9 +26,9 @@
         var ol = document.querySelector('meta[property="og:locale"]');
         if (ol) ol.content = isIr ? 'fa_IR' : 'en_US';
 
-        // Persian is the fallback text in the shell. On the English domain,
-        // replace the localized metadata before crawlers snapshot the page.
-        if (!isIr) {
+        var userLang = (localStorage.getItem('ibo_lang') || '').toLowerCase();
+        var isEn = userLang === 'en';
+        if (isEn) {
           var enTitle = 'IBO-TS — AI Auto-Trading Bot & Algorithmic Signals on 18 Exchanges';
           var enDesc = 'IBO-TS is a quantitative algorithmic trading platform with smart auto-trading, real-time signals and AES-256 encrypted exchange API keys across 18 global and Iranian exchanges.';
           var enKeywords = 'algorithmic trading, trading bot, crypto signals, automated trading, Binance, Bybit, Nobitex, IBO-TS';
@@ -43,23 +43,8 @@
           setMeta('meta[property="twitter:description"]', enDesc);
         }
 
-        // Keep structured-data entity IDs and language aligned with the host.
-        document.querySelectorAll('script[type="application/ld+json"]').forEach(function (el) {
-          try {
-            var data = JSON.parse(el.textContent);
-            var replaced = JSON.parse(JSON.stringify(data).replace(/https:\/\/ibo-ts\.com/g, selfUrl.replace(/\/$/, '')));
-            var nodes = replaced['@graph'] || [replaced];
-            nodes.forEach(function (n) {
-              if (n && typeof n === 'object' && /^(WebSite|SoftwareApplication|Article|WebPage|FAQPage|AboutPage)$/.test(n['@type'] || '')) {
-                n.inLanguage = isIr ? 'fa-IR' : 'en-US';
-              }
-            });
-            el.textContent = JSON.stringify(replaced);
-          } catch (e) { /* leave malformed blocks untouched */ }
-        });
-
-        document.documentElement.lang = isIr ? 'fa' : 'en';
-        document.documentElement.dir = isIr ? 'rtl' : 'ltr';
+        document.documentElement.lang = isEn ? 'en' : 'fa';
+        document.documentElement.dir = isEn ? 'ltr' : 'rtl';
       })();
     </script>
     
@@ -132,8 +117,8 @@
       ]
     }
     </script>
-    <script type="module" crossorigin src="/dist/assets/main-xNhstU5V.js"></script>
-    <link rel="stylesheet" crossorigin href="/dist/assets/main-DNIV8NCm.css">
+    <script type="module" crossorigin src="/dist/assets/main-BmHhc2b7.js"></script>
+    <link rel="stylesheet" crossorigin href="/dist/assets/main-C6X18H3O.css">
   </head>
   <body class="bg-white text-slate-900 antialiased selection:bg-brand-500 selection:text-white">
     <div id="root"></div>

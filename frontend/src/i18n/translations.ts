@@ -5,7 +5,7 @@ export const translations: Record<'fa' | 'en', Record<string, string>> = {
     'app.subtitle': 'QUANTITATIVE TRADING PLATFORM',
     'common.online': 'آنلاین',
     'common.guest': 'حساب مهمان',
-    'common.guestSubtitle': 'برای اتصال صرافی و مشاهده سیگنال‌ها وارد شوید',
+    'common.guestSubtitle': 'برای اتصال صرافی و اجرای معاملات ربات وارد شوید',
     'common.activeAccount': 'حساب معاملاتی فعال',
     'common.verifiedUser': 'کاربر احراز شده',
     'common.loginRegister': 'ورود / ثبت‌نام',
@@ -19,7 +19,7 @@ export const translations: Record<'fa' | 'en', Record<string, string>> = {
     'common.usdt': 'USDT',
 
     // Navigation
-    'nav.signals': 'سیگنال‌ها',
+    'nav.signals': 'مانیتورینگ ربات',
     'nav.performance': 'کارنامه و عملکرد',
     'nav.dashboard': 'داشبورد',
     'nav.pricing': 'پلن‌های اشتراک',
@@ -32,14 +32,14 @@ export const translations: Record<'fa' | 'en', Record<string, string>> = {
     // Bottom Dock
     'dock.performance': 'کارنامه',
     'dock.dashboard': 'داشبورد',
-    'dock.signals': 'سیگنال‌ها',
+    'dock.signals': 'ربات خودکار',
     'dock.pricing': 'اشتراک',
     'dock.app': 'اپلیکیشن',
     'dock.logout': 'خروج',
 
-    // Signals Desk
-    'signals.title': 'میز اختصاصی سیگنال‌های معاملاتی',
-    'signals.subtitle': 'سیگنال‌های تولیدشده توسط هوش مصنوعی بر اساس تلاقی اندیکاتورها و تحلیل تکنیکال',
+    // Bot Execution Desk
+    'signals.title': 'میز مانیتورینگ زنده معاملات ربات خودکار',
+    'signals.subtitle': 'پوزیشن‌های لحظه‌ای تولیدشده توسط استراتژی انحصاری ربات به همراه مدیریت ریسک هوشمند',
     'signals.filterAll': 'همه',
     'signals.filterLong': 'خرید (LONG)',
     'signals.filterShort': 'فروش (SHORT)',
@@ -60,17 +60,17 @@ export const translations: Record<'fa' | 'en', Record<string, string>> = {
     'signals.statusActive': 'در جریان',
     'signals.statusTarget': 'تارگت خورد',
     'signals.statusStop': 'استاپ شد',
-    'signals.lockedTitle': 'دسترسی به سیگنال‌های زنده قفل است',
-    'signals.lockedDesc': 'برای مشاهده نقاط ورود، اهرم بهینه و اجرای خودکار، اشتراک خود را ارتقا دهید.',
-    'signals.unlockBtn': 'ارتقای اشتراک و بازگشایی',
+    'signals.lockedTitle': 'دسترسی به موقعیت‌های زنده ربات قفل است',
+    'signals.lockedDesc': 'برای مشاهده نقاط ورود، اهرم بهینه و اجرای خودکار ربات، اشتراک خود را فعال کنید.',
+    'signals.unlockBtn': 'فعال‌سازی اشتراک ربات و بازگشایی',
     'signals.loginBtn': 'ورود به حساب',
     'signals.closedHistory': 'تاریخچه معاملات بسته‌شده',
 
     // Dashboard
     'dashboard.title': 'میز کاربری و مرکز کنترل معاملات',
-    'dashboard.subtitle': 'نمای کلی وضعیت اشتراک، پایش آنی سیگنال‌ها و مدیریت ریسک صرافی‌ها',
+    'dashboard.subtitle': 'نمای کلی وضعیت اشتراک، پایش آنی موقعیت‌های ربات و مدیریت ریسک صرافی‌ها',
     'dashboard.kpiBalance': 'موجودی کل صرافی',
-    'dashboard.kpiActiveSignals': 'سیگنال‌های باز',
+    'dashboard.kpiActiveSignals': 'پوزیشن‌های باز ربات',
     'dashboard.kpiWinRate': 'نرخ برد الگوریتم',
     'dashboard.kpiClosedTrades': 'معاملات بسته‌شده',
     'dashboard.panicKill': 'کلید اضطراری توقف (Panic Switch)',
@@ -152,7 +152,7 @@ export const translations: Record<'fa' | 'en', Record<string, string>> = {
     'app.subtitle': 'QUANTITATIVE TRADING PLATFORM',
     'common.online': 'Online',
     'common.guest': 'Guest Account',
-    'common.guestSubtitle': 'Log in to connect exchange & view live signals',
+    'common.guestSubtitle': 'Log in to connect exchange & run automated bot',
     'common.activeAccount': 'Active Trading Account',
     'common.verifiedUser': 'Authenticated User',
     'common.loginRegister': 'Log In / Sign Up',
@@ -166,7 +166,7 @@ export const translations: Record<'fa' | 'en', Record<string, string>> = {
     'common.usdt': 'USDT',
 
     // Navigation
-    'nav.signals': 'Signals',
+    'nav.signals': 'Bot Monitor',
     'nav.performance': 'Performance',
     'nav.dashboard': 'Dashboard',
     'nav.pricing': 'Pricing Plans',
@@ -179,14 +179,14 @@ export const translations: Record<'fa' | 'en', Record<string, string>> = {
     // Bottom Dock
     'dock.performance': 'Performance',
     'dock.dashboard': 'Dashboard',
-    'dock.signals': 'Signals',
+    'dock.signals': 'Auto Bot',
     'dock.pricing': 'Pricing',
     'dock.app': 'App',
     'dock.logout': 'Log Out',
 
-    // Signals Desk
-    'signals.title': 'Algorithmic Trading Signals Desk',
-    'signals.subtitle': 'AI-generated quantitative signals backed by multi-indicator confluence',
+    // Bot Execution Desk
+    'signals.title': 'Automated Trading Bot Execution Desk',
+    'signals.subtitle': 'Real-time execution positions powered by proprietary trading strategies',
     'signals.filterAll': 'All',
     'signals.filterLong': 'Buy (LONG)',
     'signals.filterShort': 'Sell (SHORT)',
@@ -207,17 +207,17 @@ export const translations: Record<'fa' | 'en', Record<string, string>> = {
     'signals.statusActive': 'Active',
     'signals.statusTarget': 'Target Hit',
     'signals.statusStop': 'Stopped Out',
-    'signals.lockedTitle': 'Live Signals Locked',
-    'signals.lockedDesc': 'Upgrade your subscription to unlock real-time entry points, optimal leverage, and automated bot execution.',
-    'signals.unlockBtn': 'Upgrade & Unlock Now',
+    'signals.lockedTitle': 'Live Bot Positions Locked',
+    'signals.lockedDesc': 'Upgrade your subscription to unlock real-time positions, leverage optimization, and automated bot execution.',
+    'signals.unlockBtn': 'Activate Bot Subscription',
     'signals.loginBtn': 'Log In',
     'signals.closedHistory': 'Closed Trades History',
 
     // Dashboard
     'dashboard.title': 'Trading Terminal & Command Center',
-    'dashboard.subtitle': 'Real-time subscription status, signal monitoring, and exchange risk controls',
+    'dashboard.subtitle': 'Real-time subscription status, bot position monitoring, and exchange risk controls',
     'dashboard.kpiBalance': 'Total Exchange Balance',
-    'dashboard.kpiActiveSignals': 'Active Signals',
+    'dashboard.kpiActiveSignals': 'Active Bot Positions',
     'dashboard.kpiWinRate': 'Algorithm Win Rate',
     'dashboard.kpiClosedTrades': 'Closed Trades',
     'dashboard.panicKill': 'Emergency Kill Switch (Panic)',

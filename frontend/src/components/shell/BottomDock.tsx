@@ -53,33 +53,7 @@ export const BottomDock: React.FC<BottomDockProps> = ({
           </span>
         </button>
 
-        {/* 2. داشبورد (Dashboard) */}
-        <button
-          onClick={() => onNavigateTab('dashboard')}
-          className={`flex flex-col items-center justify-center gap-1 w-full h-full text-center transition-all duration-200 relative ${
-            activeTab === 'dashboard'
-              ? 'text-slate-900 font-black'
-              : 'text-slate-500 hover:text-slate-800'
-          }`}
-        >
-          {activeTab === 'dashboard' && (
-            <span className="absolute -top-1 inset-x-3 h-1 bg-gradient-to-r from-brand-600 via-indigo-600 to-purple-600 animate-gradient-flow rounded-full shadow-sm shadow-brand-500/50" />
-          )}
-          <LayoutDashboard
-            className={`h-5 w-5 ${
-              activeTab === 'dashboard' ? 'stroke-[2.5px] text-brand-600' : 'stroke-2 text-slate-400'
-            }`}
-          />
-          <span
-            className={`text-[10px] leading-none tracking-tight ${
-              activeTab === 'dashboard' ? 'font-black text-slate-900' : 'font-bold'
-            }`}
-          >
-            {t('dock.dashboard')}
-          </span>
-        </button>
-
-        {/* 3. ربات اتوتریدر (Bot Trader / Prominent Center) */}
+        {/* 2. ربات اتوتریدر (Bot Trader) */}
         <button
           onClick={() => onNavigateTab('settings')}
           className={`flex flex-col items-center justify-center gap-1 w-full h-full text-center transition-all duration-200 relative ${
@@ -91,27 +65,51 @@ export const BottomDock: React.FC<BottomDockProps> = ({
           {activeTab === 'settings' && (
             <span className="absolute -top-1 inset-x-3 h-1 bg-gradient-to-r from-brand-600 via-indigo-600 to-purple-600 animate-gradient-flow rounded-full shadow-sm shadow-brand-500/50" />
           )}
-          <div
-            className={`flex items-center justify-center ${
-              activeTab === 'settings'
-                ? 'p-1 rounded-xl bg-gradient-to-br from-brand-50 to-indigo-50 border border-brand-200/80 shadow-sm'
-                : ''
+          <Radio
+            className={`h-5 w-5 ${
+              activeTab === 'settings' ? 'stroke-[2.5px] text-brand-600' : 'stroke-2 text-slate-400'
             }`}
-          >
-            <Radio
-              className={`h-5 w-5 ${
-                activeTab === 'settings'
-                  ? 'stroke-[2.5px] text-brand-600 animate-pulse'
-                  : 'stroke-2 text-slate-400'
-              }`}
-            />
-          </div>
+          />
           <span
             className={`text-[10px] leading-none tracking-tight ${
               activeTab === 'settings' ? 'font-black text-slate-900' : 'font-bold'
             }`}
           >
             {locale === 'fa' ? 'ربات اتوتریدر' : 'Auto Bot'}
+          </span>
+        </button>
+
+        {/* 3. داشبورد (Dashboard / Prominent Center) */}
+        <button
+          onClick={() => onNavigateTab('dashboard')}
+          className={`flex flex-col items-center justify-center gap-1 w-full h-full text-center transition-all duration-200 relative ${
+            activeTab === 'dashboard'
+              ? 'text-slate-900 font-black'
+              : 'text-slate-500 hover:text-slate-800'
+          }`}
+        >
+          {activeTab === 'dashboard' && (
+            <span className="absolute -top-1 inset-x-3 h-1 bg-gradient-to-r from-brand-600 via-indigo-600 to-purple-600 animate-gradient-flow rounded-full shadow-sm shadow-brand-500/50" />
+          )}
+          <div
+            className={`flex items-center justify-center ${
+              activeTab === 'dashboard'
+                ? 'p-1 rounded-xl bg-gradient-to-br from-brand-50 to-indigo-50 border border-brand-200/80 shadow-sm'
+                : ''
+            }`}
+          >
+            <LayoutDashboard
+              className={`h-5 w-5 ${
+                activeTab === 'dashboard' ? 'stroke-[2.5px] text-brand-600' : 'stroke-2 text-slate-400'
+              }`}
+            />
+          </div>
+          <span
+            className={`text-[10px] leading-none tracking-tight ${
+              activeTab === 'dashboard' ? 'font-black text-slate-900' : 'font-bold'
+            }`}
+          >
+            {t('dock.dashboard')}
           </span>
         </button>
 

@@ -144,7 +144,12 @@ public class MainActivity extends Activity {
         if (savedInstanceState != null) {
             webView.restoreState(savedInstanceState);
         } else {
-            webView.loadUrl(getTargetUrl());
+            Uri data = getIntent() != null ? getIntent().getData() : null;
+            if (data != null && isAppHost(data)) {
+                webView.loadUrl(data.toString());
+            } else {
+                webView.loadUrl(getTargetUrl());
+            }
         }
     }
 
@@ -201,9 +206,11 @@ public class MainActivity extends Activity {
         if (uri == null) return false;
         String host = uri.getHost();
         if (host == null || host.trim().isEmpty()) {
-            // Local file/asset/data/blob schemes used internally
+            // Local file/asset/data/blob schemes used internally, or relative paths
             String scheme = uri.getScheme();
-            return scheme != null && (scheme.equals("file") || scheme.equals("data") || scheme.equals("blob") || scheme.equals("about"));
+            return scheme == null || scheme.isEmpty()
+                    || scheme.equals("file") || scheme.equals("data")
+                    || scheme.equals("blob") || scheme.equals("about");
         }
         host = host.toLowerCase();
         return host.equals("ibo-ts.ir")
@@ -280,7 +287,12 @@ public class MainActivity extends Activity {
             if (uri == null) return false;
             String scheme = uri.getScheme() != null ? uri.getScheme().toLowerCase() : "";
             // Internal schemes and safe web hosts stay inside WebView
-            if (scheme.equals("javascript") || scheme.equals("data") || scheme.equals("blob") || scheme.equals("about")) {
+            if (scheme.equals("javascript") || scheme.equals("data") || scheme.equals("blob") || scheme.equals("about") || scheme.equals("file")) {
+                return false;
+            }
+            // Relative URIs (no host or empty scheme) belong to the current page / webview
+            String host = uri.getHost();
+            if (host == null || host.trim().isEmpty() || scheme.isEmpty()) {
                 return false;
             }
             // Keep the site and OAuth providers inside the app: the login callback sets
@@ -342,12 +354,13 @@ public class MainActivity extends Activity {
             String cur = req.getUrl() != null ? req.getUrl().toString() : "";
 
             // Auto-fallback: if the primary host fails on a fresh attempt,
-            // silently retry the mirror. Only once.
-            if (!mirrorTried && (cur.startsWith("https://ibo-ts.ir") || cur.startsWith("https://ibo-ts.com") || cur.equals("about:blank"))) {
+            // silently retry the alternative host or mirror. Only once.
+            if (!mirrorTried && (cur.contains("ibo-ts.ir") || cur.contains("ibo-ts.com") || cur.equals("about:blank"))) {
                 mirrorTried = true;
                 usingMirror = true;
                 returningToPrimary = false;
-                view.loadUrl(getMirrorUrl());
+                String fallback = cur.contains("ibo-ts.ir") ? "https://ibo-ts.com" : getMirrorUrl();
+                view.loadUrl(fallback);
                 return;
             }
 
@@ -436,8 +449,21 @@ public class MainActivity extends Activity {
         private boolean handlePopupUrl(WebView v, Uri uri) {
             if (uri == null) return false;
             String scheme = uri.getScheme() != null ? uri.getScheme().toLowerCase() : "";
-            if (scheme.equals("http") || scheme.equals("https") || scheme.equals("about") || scheme.equals("javascript") || scheme.equals("data")) {
+            if (scheme.equals("javascript") || scheme.equals("data") || scheme.equals("blob") || scheme.equals("about") || scheme.equals("file")) {
                 return false;
+            }
+            String host = uri.getHost();
+            if (host == null || host.trim().isEmpty() || scheme.isEmpty()) {
+                return false;
+            }
+            if (isAppHost(uri) || isAuthHost(uri)) {
+                return false;
+            }
+            if (!scheme.equals("http") && !scheme.equals("https")) {
+                try {
+                    startActivity(new Intent(Intent.ACTION_VIEW, uri));
+                } catch (Exception ignored) {}
+                return true;
             }
             try {
                 startActivity(new Intent(Intent.ACTION_VIEW, uri));
@@ -530,6 +556,18 @@ public class MainActivity extends Activity {
     }
 
     // ── Myket purchase result ────────────────────────────────
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        if (intent != null && intent.getData() != null && webView != null) {
+            Uri data = intent.getData();
+            if (isAppHost(data)) {
+                webView.loadUrl(data.toString());
+            }
+        }
+    }
+
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         if (billing != null && billing.handleActivityResult(requestCode, resultCode, data)) {

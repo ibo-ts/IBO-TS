@@ -4,11 +4,12 @@ import { PricingService } from '../../services/pricing';
 import { dispatchToast } from '../../services/toast';
 import { X, Lock, ArrowRight, ShieldCheck, Mail, Send, KeyRound, RotateCcw } from 'lucide-react';
 
-export const isGoogleAuthAllowed = (): boolean => {
+export const isGoogleAuthAllowed = (overrideHost?: string): boolean => {
   if (typeof window === 'undefined') return false;
   // Disallow inside Myket APK
   if (PricingService.isMyketApp()) return false;
-  const host = window.location.hostname.toLowerCase();
+  const host = (overrideHost || (typeof window.location !== 'undefined' && window.location.hostname) || '').toLowerCase();
+  if (!host) return false;
   // Google Sign-In is only allowed on .com and local development environments (not .ir where Google blocks)
   return host.endsWith('.com') || host === 'localhost' || host === '127.0.0.1';
 };

@@ -8,37 +8,47 @@ const I18nContext = createContext<I18nContextType | undefined>(undefined);
 function detectInitialLocale(): Locale {
   if (typeof window === 'undefined') return 'fa';
 
-  // 1. Check if running inside APK — Always Persian for APK
+  // 1. In APK mode:
   if (PricingService.isMyketApp()) {
+    // Check if user manually changed language within the current session:
+    try {
+      const sess = sessionStorage.getItem('ibo_apk_lang')?.toLowerCase();
+      if (sess === 'en' || sess === 'fa') {
+        return sess as Locale;
+      }
+    } catch {}
+    // Whenever APK is opened afresh (closed & reopened), ALWAYS start in Persian (fa):
     return 'fa';
   }
 
-  // 2. Check query param: ?lang=en or ?lang=fa
+  // 2. Query param ?lang=en or ?lang=fa (for testing / direct links)
   try {
     const params = new URLSearchParams(window.location.search);
     const qLang = params.get('lang')?.toLowerCase();
     if (qLang === 'en' || qLang === 'fa') {
       return qLang as Locale;
     }
-  } catch {
-    // ignore
-  }
+  } catch {}
 
-  // 3. User explicit choice saved in localStorage or cookie
+  // 3. Web mode: Domain strictly determines language (ibo-ts.ir -> fa, ibo-ts.com -> en)
+  try {
+    const host = window.location.hostname.toLowerCase();
+    if (host.includes('ibo-ts.com')) {
+      return 'en';
+    }
+    if (host.includes('ibo-ts.ir')) {
+      return 'fa';
+    }
+  } catch {}
+
+  // 4. Fallback for localhost / local dev: respect localStorage if set, else fa
   try {
     const saved = localStorage.getItem('ibo_lang')?.toLowerCase();
     if (saved === 'en' || saved === 'fa') {
       return saved as Locale;
     }
-    const cookieMatch = document.cookie.match(/(?:^|;\s*)ibo_lang=(en|fa)/);
-    if (cookieMatch && (cookieMatch[1] === 'en' || cookieMatch[1] === 'fa')) {
-      return cookieMatch[1] as Locale;
-    }
-  } catch {
-    // ignore
-  }
+  } catch {}
 
-  // Default for all domains and platforms is Persian (fa)
   return 'fa';
 }
 
@@ -64,13 +74,34 @@ export const I18nProvider: React.FC<{ children: React.ReactNode }> = ({ children
   }, [locale, dir]);
 
   const setLocale = (newLocale: Locale) => {
+    // 1. In APK mode: toggle in-place and save to sessionStorage only,
+    // so when user closes and re-opens APK, it resets to Persian (fa).
+    if (PricingService.isMyketApp()) {
+      setLocaleState(newLocale);
+      try {
+        sessionStorage.setItem('ibo_apk_lang', newLocale);
+      } catch {}
+      return;
+    }
+
+    // 2. In Web mode: the only action is switching domains between .ir and .com
+    if (typeof window !== 'undefined') {
+      const host = window.location.hostname.toLowerCase();
+      if (host.includes('ibo-ts.ir') && newLocale === 'en') {
+        window.location.href = window.location.href.replace('ibo-ts.ir', 'ibo-ts.com');
+        return;
+      }
+      if (host.includes('ibo-ts.com') && newLocale === 'fa') {
+        window.location.href = window.location.href.replace('ibo-ts.com', 'ibo-ts.ir');
+        return;
+      }
+    }
+
+    // 3. Localhost / local dev fallback:
     setLocaleState(newLocale);
     try {
       localStorage.setItem('ibo_lang', newLocale);
-      document.cookie = `ibo_lang=${newLocale}; path=/; max-age=31536000; SameSite=Lax; Secure`;
-    } catch {
-      // ignore
-    }
+    } catch {}
   };
 
   const t = (key: string, params?: Record<string, string | number>): string => {

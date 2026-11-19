@@ -52,7 +52,7 @@ export class SignalsService {
         return {
           is_locked: res.status === 401 || res.status === 403,
           is_subscribed: false,
-          message: 'خطا در برقراری ارتباط با سامانه سیگنال',
+          message: 'خطا در برقراری ارتباط با سامانه معاملات ربات',
           total: 0,
           signals: [],
         };
@@ -64,7 +64,7 @@ export class SignalsService {
         return {
           is_locked: true,
           is_subscribed: false,
-          message: data.message || 'مشاهده سیگنال‌های لحظه‌ای نیازمند اشتراک فعال است.',
+          message: data.message || 'مشاهده موقعیت‌های لحظه‌ای نیازمند اشتراک فعال ربات است.',
           total: data.total_open_signals || 0,
           signals: [],
         };
@@ -94,7 +94,7 @@ export class SignalsService {
           grid_ev: evVal,
           timestamp: String(raw.timestamp || raw.entry_time || new Date().toISOString().replace('T', ' ').slice(0, 16)),
           status: displayStatus,
-          analysis_summary: String(raw.rationale || raw.analysis_summary || raw.background_summary || 'سیگنال مبتنی بر الگوریتم چندعاملی IBO-TS'),
+          analysis_summary: String(raw.rationale || raw.analysis_summary || raw.background_summary || 'پوزیشن خودکار مبتنی بر استراتژی انحصاری IBO-TS'),
           grade: raw.grade ? String(raw.grade) : undefined,
           confidence: raw.confidence ? Number(raw.confidence) : undefined,
           exit_price: raw.exit_price ? Number(raw.exit_price) : undefined,
@@ -113,7 +113,7 @@ export class SignalsService {
       return {
         is_locked: false,
         is_subscribed: false,
-        message: 'خطا در ارتباط با سرور سیگنال‌ها',
+        message: 'خطا در ارتباط با سرور معاملات ربات',
         total: 0,
         signals: [],
       };

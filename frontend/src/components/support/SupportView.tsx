@@ -59,7 +59,7 @@ export const SupportView: React.FC<SupportViewProps> = ({ onBackToDashboard }) =
             پشتیبانی و ارتباط با کارشناسان
           </h1>
           <p className="text-xs text-slate-500">
-            پاسخ‌گویی شفاف و مستقیم درباره حساب، پرداخت، اتصال صرافی‌ها و سیگنال‌ها.
+            پاسخ‌گویی شفاف و مستقیم درباره حساب، پرداخت، اتصال صرافی‌ها و ربات‌های خودکار.
           </p>
         </div>
 
@@ -115,7 +115,7 @@ export const SupportView: React.FC<SupportViewProps> = ({ onBackToDashboard }) =
               <h4 className="text-xs font-bold text-slate-900">ساعات پاسخگویی فنی</h4>
             </div>
             <p className="text-[11px] text-slate-500 leading-relaxed">
-              پایش سرورها و اسکنر سیگنال به صورت 24 ساعته در تمام روزهای هفته فعال است؛ تیکت‌های پشتیبانی عمومی ظرف حداکثر 2 ساعت پاسخ داده می‌شوند.
+              پایش سرورها و موتور معاملات الگوریتمی به صورت 24 ساعته در تمام روزهای هفته فعال است؛ تیکت‌های پشتیبانی عمومی ظرف حداکثر 2 ساعت پاسخ داده می‌شوند.
             </p>
           </div>
         </div>
