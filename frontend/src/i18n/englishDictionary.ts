@@ -181,6 +181,7 @@ const PHRASES: Record<string, string> = {
   'آدرس ایمیل ثبت‌شده': 'Registered Email Address',
   'کد بازیابی دریافتی': 'Received Reset Code',
   'کلمه عبور جدید (حداقل 6 کاراکتر)': 'New Password (min 6 chars)',
+  'بر مبنای 2,800 معامله واقعی': 'Based on 2,800 live trades',
 };
 
 const WORDS: Array<[RegExp, string]> = [
@@ -192,7 +193,10 @@ const WORDS: Array<[RegExp, string]> = [
   [/اشتراک/g, 'Subscription'],
   [/ربات/g, 'Bot'],
   [/صرافی/g, 'Exchange'],
+  [/معامله واقعی/g, 'live trades'],
   [/معامله/g, 'Trade'],
+  [/بر مبنای/g, 'Based on'],
+  [/واقعی/g, 'real'],
   [/سود/g, 'Profit'],
   [/ ضرر/g, ' Loss'],
 ];

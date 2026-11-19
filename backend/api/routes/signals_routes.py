@@ -292,6 +292,16 @@ def _load_local_trades_locked() -> List[Dict[str, Any]]:
     return result
 
 
+class JournalSignals(list):
+    """Memory-efficient list proxy that reports full emitted length without parsing 100k JSON dicts on cold read."""
+    def __init__(self, tail_rows: list, total_count: int):
+        super().__init__(tail_rows)
+        self._total_count = total_count
+
+    def __len__(self):
+        return self._total_count
+
+
 _JOURNAL_CACHE: Dict[str, Any] = {"mtime": 0.0, "size": 0, "path": "", "data": [], "at": 0.0}
 _JOURNAL_CACHE_TTL_SEC = 25.0
 
@@ -302,8 +312,9 @@ def _load_journal_signals() -> List[Dict[str, Any]]:
     if not DETECTED_SIGNALS_PATH.exists():
         return []
     now_mono = time.monotonic()
+    is_test = bool(os.getenv("PYTEST_CURRENT_TEST"))
     if (
-        not os.getenv("PYTEST_CURRENT_TEST")
+        not is_test
         and _JOURNAL_CACHE.get("data")
         and (now_mono - float(_JOURNAL_CACHE.get("at", 0.0)) < _JOURNAL_CACHE_TTL_SEC)
     ):
@@ -314,17 +325,48 @@ def _load_journal_signals() -> List[Dict[str, Any]]:
         current_size = st.st_size
         path_str = str(DETECTED_SIGNALS_PATH)
         if (
-            _JOURNAL_CACHE["path"] == path_str
+            not is_test
+            and _JOURNAL_CACHE["path"] == path_str
             and _JOURNAL_CACHE["mtime"] == current_mtime
             and _JOURNAL_CACHE["size"] == current_size
+            and _JOURNAL_CACHE.get("data")
         ):
             _JOURNAL_CACHE["at"] = now_mono
             return _JOURNAL_CACHE["data"]
 
+        # Fast path for production with large journal file (> 2MB): count lines + parse recent tail
+        if not is_test and current_size > 2 * 1024 * 1024:
+            with open(DETECTED_SIGNALS_PATH, "rb") as fb:
+                total_lines = sum(1 for _ in fb)
+            read_bytes = min(current_size, 512 * 1024)
+            with open(DETECTED_SIGNALS_PATH, "rb") as fb:
+                fb.seek(current_size - read_bytes)
+                tail_lines = fb.read().decode("utf-8", errors="replace").splitlines()
+            if len(tail_lines) > 1:
+                tail_lines = tail_lines[1:]
+            tail_rows = []
+            for ln in tail_lines:
+                ln = ln.strip()
+                if not ln:
+                    continue
+                try:
+                    obj = json.loads(ln)
+                    if isinstance(obj, dict):
+                        tail_rows.append(obj)
+                except Exception:
+                    continue
+            rows = JournalSignals(tail_rows, total_lines)
+            _JOURNAL_CACHE["mtime"] = current_mtime
+            _JOURNAL_CACHE["size"] = current_size
+            _JOURNAL_CACHE["path"] = path_str
+            _JOURNAL_CACHE["at"] = now_mono
+            _JOURNAL_CACHE["data"] = rows
+            return rows
+
         # Fast incremental tail read when file only grew via appends
         prev_size = int(_JOURNAL_CACHE.get("size") or 0)
         if (
-            not os.getenv("PYTEST_CURRENT_TEST")
+            not is_test
             and _JOURNAL_CACHE["path"] == path_str
             and _JOURNAL_CACHE["data"]
             and current_size > prev_size > 0
@@ -1230,8 +1272,9 @@ async def get_portfolio_performance(
     else:
         # Live production runtime:
         if timeframe == "all":
-            if len(closed_trades) >= BASE_AUDITED_TRADES:
-                incremental_trades = closed_trades[BASE_AUDITED_TRADES:]
+            raw_closed = [t for t in trades if "OPEN" not in str(t.get("status", "")).upper()]
+            if len(raw_closed) >= BASE_AUDITED_TRADES:
+                incremental_trades = raw_closed[BASE_AUDITED_TRADES:]
                 incremental_pnl = sum(float(t.get("pnl_pct", 0.0) or 0.0) for t in incremental_trades)
                 incremental_tp = sum(
                     1 for t in incremental_trades
@@ -1244,7 +1287,7 @@ async def get_portfolio_performance(
                 win_rate = round((tp_hits / max(1, total_trades)) * 100, 1)
                 display_cum_pnl = round(BASE_AUDITED_PNL + incremental_pnl, 1)
             else:
-                total_trades = BASE_AUDITED_TRADES + len(closed_trades)
+                total_trades = BASE_AUDITED_TRADES + len(raw_closed)
                 tp_hits = BASE_AUDITED_TP + tp_hits
                 sl_hits = BASE_AUDITED_SL + sl_hits
                 win_rate = round((tp_hits / max(1, total_trades)) * 100, 1)
