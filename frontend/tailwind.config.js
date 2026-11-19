@@ -23,9 +23,9 @@ export default {
         }
       },
       fontFamily: {
-        sans: ['Vazirmatn', 'system-ui', '-apple-system', 'sans-serif'],
+        sans: ['Readex Pro', 'Outfit', 'Plus Jakarta Sans', 'system-ui', '-apple-system', 'sans-serif'],
         mono: ['JetBrains Mono', 'monospace'],
-    },
+      },
     keyframes: {
       gradientShift: {
         '0%': { backgroundPosition: '0% 50%' },

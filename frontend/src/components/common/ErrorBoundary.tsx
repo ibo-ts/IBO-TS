@@ -38,7 +38,7 @@ export class ErrorBoundary extends Component<Props, State> {
           background: '#0b0f19',
           color: '#f8fafc',
           padding: '24px',
-          fontFamily: "'Vazirmatn', -apple-system, sans-serif",
+          fontFamily: "'Readex Pro', 'Outfit', -apple-system, sans-serif",
           direction: 'rtl',
           textAlign: 'center',
         }}>
