@@ -31,7 +31,7 @@ from api.routes import (
     trade_otc, bot_connector, vault, central, websocket_stream,
     auth_routes, auth_google, auth_telegram, trading_settings, subscription_routes,
     signals_routes, support_routes, admin_routes, push_routes,
-    market_routes, telegram_routes, ai_explainer, admin_logs_routes,
+    market_routes, telegram_routes, ai_explainer,
     export_routes,
 )
 
@@ -202,7 +202,6 @@ app.include_router(websocket_stream.router)
 app.include_router(bot_connector.router)
 app.include_router(telegram_routes.router)
 app.include_router(ai_explainer.router)
-app.include_router(admin_logs_routes.router)
 app.include_router(export_routes.router)
 if vector_routes is not None:
     app.include_router(vector_routes.router)
@@ -317,7 +316,6 @@ _STATIC_PAGES = {
     "/ai": "ai.html",
     "/dashboard": "dashboard.html",
     "/profile": "profile.html",
-    "/adminlogs": "adminlogs.html",
 }
 
 
@@ -415,7 +413,7 @@ async def root(request: Request):
 async def spa_catchall(request: Request, full_path: str):
     # Let /api/, /static/, /dist/ and /docs pass through (they're mounted above)
     skip_prefixes = ("api/", "static/", "dist/", "docs", "openapi", "redoc",
-                     "adminlogs", "download", "ws/")
+                     "download", "ws/")
     if any(full_path.startswith(p) for p in skip_prefixes):
         # Return 404 JSON for explicit API misses
         return JSONResponse(status_code=404, content={"error": "Not Found"})
