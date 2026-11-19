@@ -110,12 +110,12 @@ export const Footer: React.FC<FooterProps> = ({ onNavigateTab }) => {
           </div>
 
           {/* Col 3 & 4: Risk Disclaimer Card (Span 2) */}
-          <div className="sm:col-span-2 rounded-2xl border border-amber-200 bg-amber-50/60 p-4 space-y-2 shadow-sm">
-            <div className="flex items-center gap-2 text-amber-800 font-bold text-xs">
-              <ShieldAlert className="h-4 w-4" />
+          <div className="sm:col-span-2 rounded-2xl border border-amber-200/80 bg-gradient-to-br from-amber-50/70 via-white to-amber-50/40 p-4 space-y-2 shadow-sm">
+            <div className="flex items-center gap-2 text-amber-900 font-black text-xs">
+              <ShieldAlert className="h-4 w-4 text-amber-600" />
               <span>{t('footer.riskTitle')}</span>
             </div>
-            <p className="text-slate-600 leading-relaxed text-[11px]">
+            <p className="text-slate-700 font-semibold leading-relaxed text-[11px]">
               {t('footer.riskText')}
             </p>
           </div>
@@ -123,7 +123,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigateTab }) => {
 
         {/* Bottom Bar */}
         <div className="border-t border-slate-200 pt-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-[11px] text-slate-500">
-          <div>{t('footer.copyright')}</div>
+          <div className="font-medium">{t('footer.copyright')}</div>
 
           <div className="flex flex-wrap items-center gap-3">
             {/* Telegram Bot */}
@@ -137,39 +137,43 @@ export const Footer: React.FC<FooterProps> = ({ onNavigateTab }) => {
               <ExternalLink className="h-3 w-3" />
             </a>
 
-            <span className="text-slate-300">|</span>
+            {!isApk && (
+              <>
+                <span className="text-slate-300">|</span>
 
-            {/* Language Switch */}
-            <button
-              onClick={() => setLocale(locale === 'fa' ? 'en' : 'fa')}
-              className="inline-flex items-center gap-1 font-bold text-brand-600 hover:text-brand-800 transition-colors"
-            >
-              <Globe className="h-3.5 w-3.5" />
-              <span>{t('common.switchLang')}</span>
-            </button>
+                {/* Language Switch */}
+                <button
+                  onClick={() => setLocale(locale === 'fa' ? 'en' : 'fa')}
+                  className="inline-flex items-center gap-1 font-bold text-brand-600 hover:text-brand-800 transition-colors"
+                >
+                  <Globe className="h-3.5 w-3.5" />
+                  <span>{t('common.switchLang')}</span>
+                </button>
 
-            <span className="text-slate-300">|</span>
+                <span className="text-slate-300">|</span>
 
-            {/* Domain Links */}
-            <div className="flex items-center gap-2">
-              <a
-                href="https://ibo-ts.ir"
-                target="_blank"
-                rel="noopener"
-                className="hover:text-slate-900 font-mono font-bold"
-              >
-                ibo-ts.ir ({t('footer.iranEdition')})
-              </a>
-              <span className="text-slate-300">|</span>
-              <a
-                href="https://ibo-ts.com"
-                target="_blank"
-                rel="noopener"
-                className="hover:text-slate-900 font-mono font-bold"
-              >
-                ibo-ts.com ({t('footer.intlEdition')})
-              </a>
-            </div>
+                {/* Domain Links */}
+                <div className="flex items-center gap-2">
+                  <a
+                    href="https://ibo-ts.ir"
+                    target="_blank"
+                    rel="noopener"
+                    className="hover:text-slate-900 font-mono font-bold"
+                  >
+                    ibo-ts.ir
+                  </a>
+                  <span className="text-slate-300">/</span>
+                  <a
+                    href="https://ibo-ts.com"
+                    target="_blank"
+                    rel="noopener"
+                    className="hover:text-slate-900 font-mono font-bold"
+                  >
+                    ibo-ts.com
+                  </a>
+                </div>
+              </>
+            )}
           </div>
         </div>
       </div>
