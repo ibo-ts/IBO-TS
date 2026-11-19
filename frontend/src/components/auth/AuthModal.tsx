@@ -147,9 +147,28 @@ const GitHubSignInButton: React.FC<{
   setLoading: (v: boolean) => void;
   isEn: boolean;
 }> = ({ loading, setLoading, isEn }) => {
-  const handleGitHubClick = () => {
+  const handleGitHubClick = async () => {
     setLoading(true);
-    window.location.href = '/api/v1/auth/github/start';
+    try {
+      const res = await fetch('/api/v1/auth/github/config');
+      if (res.ok) {
+        const data = await res.json();
+        if (data.configured) {
+          window.location.href = '/api/v1/auth/github/start';
+          return;
+        }
+      }
+      dispatchToast(
+        isEn
+          ? 'GitHub sign-in is not configured on this server yet.'
+          : 'ورود با گیت‌هاب هنوز روی این سرور پیکربندی نشده است.',
+        'warning'
+      );
+    } catch {
+      dispatchToast(isEn ? 'Network error' : 'خطای ارتباط با سرور', 'error');
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
