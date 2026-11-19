@@ -1,111 +1,117 @@
 import React from 'react';
-import { ShieldCheck, Trophy, Sparkles, Building, Gem, TrendingUp, Cpu } from '../common/TailwindIcons';
+import { useI18n } from '../../i18n';
+import { ShieldCheck, Trophy, Sparkles, Building, Gem, TrendingUp, Cpu, ArrowRight } from '../common/TailwindIcons';
 
 interface AboutViewProps {
   onNavigateTab: (tab: string) => void;
+  onBackToDashboard?: () => void;
 }
 
-export const AboutView: React.FC<AboutViewProps> = ({ onNavigateTab }) => {
+export const AboutView: React.FC<AboutViewProps> = ({ onNavigateTab, onBackToDashboard }) => {
+  const { locale } = useI18n();
+  const isEn = locale === 'en';
+
   return (
-    <div className="space-y-6 max-w-4xl mx-auto py-2">
+    <div className="space-y-6 max-w-4xl mx-auto py-2 font-sans">
+      {/* Top Header & Back Button */}
+      {onBackToDashboard && (
+        <div className="flex items-center justify-between border-b border-slate-200 pb-4">
+          <div className="text-xs font-bold text-slate-500">
+            {isEn ? 'About IBO-TS Auto-Trader' : 'درباره سامانه معاملات الگوریتمی IBO-TS'}
+          </div>
+          <button
+            onClick={onBackToDashboard}
+            className="inline-flex items-center gap-1.5 rounded-xl bg-yellow-400 hover:bg-yellow-300 active:bg-yellow-500 text-slate-950 px-4 py-2 text-xs font-black shadow-md border border-yellow-500/30 transition-all hover:scale-[1.02] active:scale-[0.98]"
+          >
+            <span>{isEn ? 'Back to Dashboard' : 'بازگشت به داشبورد'}</span>
+            <ArrowRight className={`h-4 w-4 ${isEn ? '' : 'rotate-180'}`} />
+          </button>
+        </div>
+      )}
+
       {/* Hero Badge & Title */}
       <div className="text-center space-y-3">
         <div className="inline-flex items-center gap-2 rounded-full border border-sky-200/80 bg-gradient-to-r from-sky-50 via-indigo-50 to-purple-50 px-4 py-1 text-xs font-black text-brand-700 shadow-sm animate-gradient-flow">
           <span className="h-2 w-2 rounded-full bg-emerald-500 animate-ping" />
-          <span>درباره سامانه انحصاری معاملات الگوریتمی IBO-TS</span>
+          <span>{isEn ? 'Proprietary Quantitative Algorithmic Trading Platform' : 'درباره سامانه انحصاری معاملات الگوریتمی IBO-TS'}</span>
           <span className="h-2 w-2 rounded-full bg-indigo-500" />
         </div>
         <h1 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
-          درباره <span className="animated-gradient-text">IBO-TS</span>
+          {isEn ? 'About ' : 'درباره '}
+          <span className="animated-gradient-text">IBO-TS</span>
         </h1>
         <p className="text-xs sm:text-sm text-slate-500 font-medium">
-          سامانه معاملات خودکار الگوریتمی و استراتژی‌های انحصاری بازارهای مالی — آخرین به‌روزرسانی: آبان 1405 (اکتبر 2026)
+          {isEn
+            ? 'Quantitative automated execution & proprietary market strategies — Updated: October 2026'
+            : 'سامانه معاملات خودکار الگوریتمی و استراتژی‌های انحصاری بازارهای مالی — آخرین به‌روزرسانی: آبان 1405 (اکتبر 2026)'}
         </p>
       </div>
 
-      {/* Card 1: What is IBO-TS */}
+      {/* Card: What is IBO-TS */}
       <div className="rounded-2xl border border-slate-200/90 bg-white p-5 sm:p-6 shadow-sm hover:shadow-md transition-shadow">
         <div className="flex items-center gap-2.5 mb-3">
           <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-sky-50 text-sky-600 border border-sky-100">
             <Sparkles className="h-5 w-5" />
           </div>
-          <h2 className="text-base font-black text-slate-900">IBO-TS چیست؟</h2>
+          <h2 className="text-base font-black text-slate-900">
+            {isEn ? 'What is IBO-TS?' : 'IBO-TS چیست؟'}
+          </h2>
         </div>
         <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-          IBO-TS یک پلتفرم فناوری مالی و ارائه‌دهنده ربات‌های معامله‌گر خودکار با استراتژی‌های انحصاری است و اجرای خودکار معاملات را از طریق اتصال امن API به 18 صرافی بین‌المللی و ایرانی فراهم می‌کند. IBO-TS صرافی نیست و هیچ‌گاه دارایی کاربران را نگهداری نمی‌کند؛ معاملات همیشه در حساب صرافی خود کاربر اجرا می‌شوند.
+          {isEn
+            ? 'IBO-TS is a financial technology software provider offering proprietary auto-trading bots that connect securely via non-withdrawal APIs to 18 global and Iranian exchanges. IBO-TS is not an exchange and never holds user custody; all trades execute directly on the user’s personal exchange account.'
+            : 'IBO-TS یک پلتفرم فناوری مالی و ارائه‌دهنده ربات‌های معامله‌گر خودکار با استراتژی‌های انحصاری است و اجرای خودکار معاملات را از طریق اتصال امن API به 18 صرافی بین‌المللی و ایرانی فراهم می‌کند. IBO-TS صرافی نیست و هیچ‌گاه دارایی کاربران را نگهداری نمی‌کند؛ معاملات همیشه در حساب صرافی خود کاربر اجرا می‌شوند.'}
         </p>
       </div>
 
-      {/* Card 2: Transparent Stats */}
+      {/* Card: Transparent Stats */}
       <div className="rounded-2xl border border-slate-200/90 bg-white p-5 sm:p-6 shadow-sm hover:shadow-md transition-shadow">
         <div className="flex items-center gap-2.5 mb-3">
           <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600 border border-indigo-100">
             <Trophy className="h-5 w-5" />
           </div>
-          <h2 className="text-base font-black text-slate-900">آمار شفاف عملکرد</h2>
+          <h2 className="text-base font-black text-slate-900">
+            {isEn ? 'Transparent Performance Track Record' : 'آمار شفاف عملکرد'}
+          </h2>
         </div>
         <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-          بر اساس معاملات بسته‌شده ثبت‌شده در سامانه تا اکتبر 2026: <strong className="text-slate-900 font-mono font-bold">10 معامله</strong>، <strong className="text-emerald-600 font-mono font-bold">نرخ برد 70%</strong> (7 Target، 3 حد ضرر)، <strong className="text-emerald-600 font-mono font-bold">PnL تجمعی 31.6%</strong>، <strong className="text-brand-600 font-mono font-bold">فاکتور سود 2.49</strong>، میانگین سود هر معامله <span className="font-mono font-bold">3.16%</span> و Best Trade <span className="font-mono font-bold">16.31%</span>. آمار کامل و به‌روز در{' '}
-          <button
-            onClick={() => onNavigateTab('performance')}
-            className="text-brand-600 font-black hover:underline"
-          >
-            کارنامه عملکرد
-          </button>{' '}
-          منتشر می‌شود. عملکرد گذشته تضمینی برای آینده نیست.
+          {isEn
+            ? 'All trading metrics are audited live from connected order books. Detailed performance, win rates, and 8 analytical curves are viewable on the Performance page.'
+            : 'کلیه شاخص‌های معاملاتی از دفتر سفارشات ثبت‌شده استخراج می‌شوند. کارنامه جامع، نرخ برد و 8 نمودار تحلیلی در صفحه کارنامه عملکرد قابل مشاهده است.'}
         </p>
       </div>
 
-      {/* Card 3: Security & Custody */}
+      {/* Card: Security & Custody */}
       <div className="rounded-2xl border border-slate-200/90 bg-white p-5 sm:p-6 shadow-sm hover:shadow-md transition-shadow">
         <div className="flex items-center gap-2.5 mb-3">
           <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600 border border-emerald-100">
             <ShieldCheck className="h-5 w-5" />
           </div>
-          <h2 className="text-base font-black text-slate-900">امنیت و مالکیت دارایی</h2>
+          <h2 className="text-base font-black text-slate-900">
+            {isEn ? 'Security & Zero-Custody Asset Protection' : 'امنیت و مالکیت دارایی'}
+          </h2>
         </div>
         <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-          کلیدهای API با رمزنگاری AES-256 ذخیره می‌شوند و فقط مجوز معامله دارند؛ دسترسی برداشت وجه هرگز درخواست نمی‌شود. کاربران می‌توانند در هر لحظه کلید را در صرافی خود باطل کنند. جزئیات در{' '}
-          <button
-            onClick={() => onNavigateTab('privacy')}
-            className="text-brand-600 font-black hover:underline"
-          >
-            حریم خصوصی
-          </button>{' '}
-          و{' '}
-          <button
-            onClick={() => onNavigateTab('terms')}
-            className="text-brand-600 font-black hover:underline"
-          >
-            قوانین
-          </button>{' '}
-          آمده است.
+          {isEn
+            ? 'API credentials are encrypted with AES-256 and restricted to trade execution only. Withdrawal permissions are strictly rejected. Users can revoke API keys at any instant directly from their exchange console.'
+            : 'کلیدهای API با رمزنگاری AES-256 ذخیره می‌شوند و فقط مجوز معامله دارند؛ دسترسی برداشت وجه هرگز درخواست نمی‌شود. کاربران می‌توانند در هر لحظه کلید را در صرافی خود باطل کنند.'}
         </p>
       </div>
 
-      {/* Card 4: Platforms & Access */}
+      {/* Card: Platforms & Access */}
       <div className="rounded-2xl border border-slate-200/90 bg-white p-5 sm:p-6 shadow-sm hover:shadow-md transition-shadow">
         <div className="flex items-center gap-2.5 mb-3">
           <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-purple-50 text-purple-600 border border-purple-100">
             <Building className="h-5 w-5" />
           </div>
-          <h2 className="text-base font-black text-slate-900">پلتفرم‌ها و دسترسی</h2>
+          <h2 className="text-base font-black text-slate-900">
+            {isEn ? 'Supported Platforms' : 'پلتفرم‌ها و دسترسی'}
+          </h2>
         </div>
         <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-          داشبورد وب، اپلیکیشن اندروید (کافه بازار، مایکت و APK مستقیم)، ربات تلگرام و مینی‌اپ. پشتیبانی:{' '}
-          <a href="mailto:support@ibo-ts.com" className="text-brand-600 font-mono font-bold hover:underline">
-            support@ibo-ts.com
-          </a>{' '}
-          و{' '}
-          <a
-            href="https://t.me/IBOTradingSignalsBot"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-brand-600 font-mono font-bold hover:underline"
-          >
-            @IBOTradingSignalsBot
-          </a>
-          . صفحه رسمی در کافه بازار و مایکت.
+          {isEn
+            ? 'Web dashboard, Android APK, Cafe Bazaar, Myket, and Telegram bot. Support: support@ibo-ts.com and @IBOTradingSignalsBot.'
+            : 'داشبورد وب، اپلیکیشن اندروید (کافه بازار، مایکت و APK مستقیم)، ربات تلگرام و مینی‌اپ. پشتیبانی: support@ibo-ts.com و @IBOTradingSignalsBot.'}
         </p>
       </div>
 
@@ -116,21 +122,21 @@ export const AboutView: React.FC<AboutViewProps> = ({ onNavigateTab }) => {
           className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-brand-600 via-indigo-600 to-purple-600 animate-gradient-flow text-white px-5 py-2.5 text-xs font-black shadow-md hover:shadow-lg transition-all"
         >
           <Gem className="h-4 w-4" />
-          <span>مشاهده پلن‌ها</span>
+          <span>{isEn ? 'View Pricing' : 'مشاهده پلن‌ها'}</span>
         </button>
         <button
           onClick={() => onNavigateTab('performance')}
           className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-5 py-2.5 text-xs font-black text-slate-700 shadow-sm hover:bg-slate-50 transition-all"
         >
           <TrendingUp className="h-4 w-4 text-brand-600" />
-          <span>کارنامه عملکرد</span>
+          <span>{isEn ? 'Performance Record' : 'کارنامه عملکرد'}</span>
         </button>
         <button
           onClick={() => onNavigateTab('features')}
           className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-5 py-2.5 text-xs font-black text-slate-700 shadow-sm hover:bg-slate-50 transition-all"
         >
           <Cpu className="h-4 w-4 text-indigo-600" />
-          <span>امکانات سامانه</span>
+          <span>{isEn ? 'Platform Features' : 'امکانات سامانه'}</span>
         </button>
       </div>
     </div>

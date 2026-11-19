@@ -121,18 +121,70 @@ const PHRASES: Record<string, string> = {
   'قوانین و شرایط استفاده': 'Terms & Conditions',
   'پشتیبانی': 'Support',
   'ویژگیها': 'Features',
+  'ویژگی‌ها': 'Features',
+  'امکانات': 'Features',
+  'امکانات و قابلیت‌های سامانه IBO-TS': 'IBO-TS Features & Architecture',
   'عملکرد': 'Performance',
+  'کارنامه و عملکرد': 'Track Record & Performance',
   'مانیتورینگ ربات': 'Bot Monitor',
+  'میز مانیتورینگ زنده معاملات ربات خودکار': 'Live Automated Trading Bot Monitor',
   'تعرفه': 'Pricing',
   'دانلود': 'Download',
+  'دانلود اپلیکیشن': 'Download App',
+  'دریافت اپلیکیشن IBO-TS': 'Get the IBO-TS Application',
   'ارتباط با پشتیبانی': 'Contact Support',
+  'مرکز پشتیبانی مستقیم IBO-TS': 'Direct Support Center',
   'نسخه رسمی و تایید شده v2.4.1': 'Official verified version v2.4.1',
   'اسکنر هوشمند لحظهای فعال': 'Real-time smart scanner active',
+  'اسکنر هوشمند لحظه‌ای فعال': 'Real-time smart scanner active',
   'اسکنر هوشمند چند صرافی (18 صرافی)': 'Smart multi-exchange scanner (18 exchanges)',
+  'موتور هوشمند ترید فعال': 'Smart Trading Engine Active',
+  'موقعیت‌های باز ربات': 'Open Bot Positions',
+  'پروفایل کاربری': 'User Profile',
+  'پروفایل و مدیریت حساب کاربری': 'Account Profile & Security Management',
+  'تنظیمات': 'Settings',
+  'تنظیمات کاربر و ربات معامله‌گر': 'User & Trading Bot Settings',
+  'هویت رسمی': 'Official Entity & Identity',
+  'محصولات سامانه': 'Platform Offerings',
+  'حقایق قابل استناد': 'Verifiable Platform Facts',
+  'راهنمای استناد': 'Citation Guidelines',
+  'شمول خدمات': 'Scope of Services',
+  'پرداخت، اشتراک و تمدید': 'Payments, Subscriptions & Renewals',
+  'بیانیه ریسک (مهم)': 'Risk Disclaimer (Important)',
+  'ممنوعیت‌ها': 'Prohibitions',
+  'وقفه در سرویس': 'Service Continuity',
+  'قطع همکاری و حذف حساب': 'Account Termination & Data Removal',
+  'چه داده‌هایی جمع می‌شود؟': 'What Data We Collect',
+  'چطور محافظت می‌شوند؟': 'How Your Data Is Protected',
+  'چرا از داده استفاده می‌کنیم؟': 'Purpose of Data Processing',
+  'حقوق شما': 'Your Rights',
+  'ارتباطات و کانال تلگرام': 'Official Communication Channels',
+  'سوالات متداول دانلود و نصب': 'Download & Setup FAQ',
+  'سوال دیگری دارید؟ صفحه پشتیبانی': 'Need More Help? Contact Support',
+  'پاسخ‌های قطعی به سوال‌های واقعی کاربران': 'Frequently Asked Questions',
+  'همه': 'All',
+  'تارگت‌خورده': 'Target Hit',
+  'حد ضرر خورده': 'Stop Loss Hit',
+  'ورود / ثبت‌نام': 'Sign In / Register',
+  'ورود با Google': 'Sign in with Google',
+  'ورود با GitHub': 'Sign in with GitHub',
+  'یا با ایمیل و رمز': 'or with email & password',
+  'ایمیل': 'Email',
+  'کلمه عبور': 'Password',
+  'فراموشی کلمه عبور؟': 'Forgot Password?',
+  'حساب کاربری ندارید؟': "Don't have an account?",
+  'ثبت‌نام کنید': 'Sign Up',
+  'قبلاً ثبت‌نام کرده‌اید؟': 'Already registered?',
+  'کد تایید ایمیل شده': 'Verification Code from Email',
+  'تایید و ورود به سامانه': 'Verify & Continue',
+  'بازگشت به فرم ورود': 'Back to Sign In',
+  'آدرس ایمیل ثبت‌شده': 'Registered Email Address',
+  'کد بازیابی دریافتی': 'Received Reset Code',
+  'کلمه عبور جدید (حداقل 6 کاراکتر)': 'New Password (min 6 chars)',
 };
 
 const WORDS: Array<[RegExp, string]> = [
-  [/تومان/g, 'TOMAN'],
+  [/تومان/g, 'Toman'],
   [/روز/g, 'days'],
   [/ماهه/g, 'month'],
   [/هفتگی/g, 'weekly'],
@@ -140,7 +192,6 @@ const WORDS: Array<[RegExp, string]> = [
   [/اشتراک/g, 'Subscription'],
   [/ربات/g, 'Bot'],
   [/صرافی/g, 'Exchange'],
-  [/سیگنال/g, 'Position'],
   [/معامله/g, 'Trade'],
   [/سود/g, 'Profit'],
   [/ ضرر/g, ' Loss'],
@@ -151,8 +202,17 @@ const FA_RE = /[\u0600-\u06ff\u0750-\u077f\u08a0-\u08ff]/g;
 export function englishText(value: string): string {
   if (!value || !FA_RE.test(value)) return value;
   FA_RE.lastIndex = 0;
-  let out = value.trim();
-  if (PHRASES[out]) return PHRASES[out];
-  for (const [re, replacement] of WORDS) out = out.replace(re, replacement);
-  return out.replace(FA_RE, '').replace(/\s{2,}/g, ' ').trim();
+  const trimmed = value.trim();
+  if (PHRASES[trimmed]) return PHRASES[trimmed];
+
+  // Try normalized match (remove zero-width non-joiner, etc.)
+  const normalized = trimmed.replace(/\u200c/g, ' ').replace(/\s+/g, ' ');
+  if (PHRASES[normalized]) return PHRASES[normalized];
+
+  let out = trimmed;
+  for (const [re, replacement] of WORDS) {
+    out = out.replace(re, replacement);
+  }
+  // Return translated words without destructively deleting arbitrary characters
+  return out;
 }

@@ -1,4 +1,5 @@
 import React from 'react';
+import { useI18n } from '../../i18n';
 import {
   Download,
   Smartphone,
@@ -15,25 +16,31 @@ interface DownloadViewProps {
 }
 
 export const DownloadView: React.FC<DownloadViewProps> = ({ onBackToDashboard }) => {
+  const { locale } = useI18n();
+  const isEn = locale === 'en';
+
   return (
     <div className="space-y-8 font-sans">
       {/* Header & Back */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 pb-4">
         <div>
           <h1 className="text-xl font-black text-slate-900 tracking-tight">
-            دریافت اپلیکیشن IBO-TS
+            {isEn ? 'Get the IBO-TS Application' : 'دریافت اپلیکیشن IBO-TS'}
           </h1>
           <p className="text-xs text-slate-500">
-            دانلود نسخه بومی اندروید (APK)، استورهای معتبر مایکت و بازار، یا نصب نسخه تحت وب (PWA).
+            {isEn
+              ? 'Download the native Android APK, install from app stores, or install the Progressive Web App (PWA).'
+              : 'دانلود نسخه بومی اندروید (APK)، استورهای معتبر مایکت و بازار، یا نصب نسخه تحت وب (PWA).'}
           </p>
         </div>
 
+        {/* Canary Yellow Back Button with Bold Black Font */}
         <button
           onClick={onBackToDashboard}
-          className="inline-flex items-center gap-1.5 self-start sm:self-auto rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-bold text-slate-700 shadow-sm hover:bg-slate-50 transition-colors"
+          className="inline-flex items-center gap-1.5 self-start sm:self-auto rounded-xl bg-yellow-400 hover:bg-yellow-300 active:bg-yellow-500 text-slate-950 px-4 py-2 text-xs font-black shadow-md border border-yellow-500/30 transition-all hover:scale-[1.02] active:scale-[0.98]"
         >
-          <span>بازگشت به داشبورد</span>
-          <ArrowRight className="h-4 w-4" />
+          <span>{isEn ? 'Back to Dashboard' : 'بازگشت به داشبورد'}</span>
+          <ArrowRight className={`h-4 w-4 ${isEn ? '' : 'rotate-180'}`} />
         </button>
       </div>
 
@@ -41,13 +48,15 @@ export const DownloadView: React.FC<DownloadViewProps> = ({ onBackToDashboard })
       <div className="text-center space-y-2 max-w-xl mx-auto">
         <div className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-700 border border-emerald-200">
           <ShieldCheck className="h-4 w-4" />
-          <span>نسخه رسمی و تایید شده v2.4.1</span>
+          <span>{isEn ? 'Official Verified Version v2.4.1' : 'نسخه رسمی و تایید شده v2.4.1'}</span>
         </div>
         <h2 className="text-2xl font-black text-slate-900 tracking-tight">
-          ترید هوشمند در جیب شما
+          {isEn ? 'Smart Trading in Your Pocket' : 'ترید هوشمند در جیب شما'}
         </h2>
         <p className="text-xs text-slate-500 leading-relaxed">
-          معاملات خودکار الگوریتمی، هشدارهای صوتی حد سود و ضرر، و قابلیت اتصال فوق‌سریع به 18 صرافی را بر روی گوشی موبایل خود تجربه کنید.
+          {isEn
+            ? 'Experience automated algorithmic trading, real-time push alerts, and ultra-fast connections across 18 exchanges on your mobile device.'
+            : 'معاملات خودکار الگوریتمی، هشدارهای صوتی حد سود و ضرر، و قابلیت اتصال فوق‌سریع به 18 صرافی را بر روی گوشی موبایل خود تجربه کنید.'}
         </p>
       </div>
 
@@ -64,8 +73,8 @@ export const DownloadView: React.FC<DownloadViewProps> = ({ onBackToDashboard })
               <Download className="h-6 w-6" />
             </div>
             <div>
-              <div className="text-sm font-bold">دانلود مستقیم فایل اندروید (APK)</div>
-              <div className="text-[11px] text-white/80 font-mono">v2.4.1 (سرور رسمی IBO-TS)</div>
+              <div className="text-sm font-bold">{isEn ? 'Direct Android APK Download' : 'دانلود مستقیم فایل اندروید (APK)'}</div>
+              <div className="text-[11px] text-white/80 font-mono">v2.4.1 (IBO-TS Official Server)</div>
             </div>
           </div>
           <ExternalLink className="h-4 w-4 text-white/70" />
@@ -83,8 +92,8 @@ export const DownloadView: React.FC<DownloadViewProps> = ({ onBackToDashboard })
               <Smartphone className="h-6 w-6" />
             </div>
             <div>
-              <div className="text-sm font-bold">دریافت از کافه‌بازار</div>
-              <div className="text-[11px] text-white/80">نصب خودکار و پرداخت شتابی</div>
+              <div className="text-sm font-bold">{isEn ? 'Download from Cafe Bazaar' : 'دریافت از کافه‌بازار'}</div>
+              <div className="text-[11px] text-white/80">{isEn ? 'Automatic installation & verified package' : 'نصب خودکار و پرداخت شتابی'}</div>
             </div>
           </div>
           <ExternalLink className="h-4 w-4 text-white/70" />
@@ -102,8 +111,8 @@ export const DownloadView: React.FC<DownloadViewProps> = ({ onBackToDashboard })
               <Smartphone className="h-6 w-6" />
             </div>
             <div>
-              <div className="text-sm font-bold">دریافت از مایکت</div>
-              <div className="text-[11px] text-white/80">نصب آسان و به‌روزرسانی لحظه‌ای</div>
+              <div className="text-sm font-bold">{isEn ? 'Download from Myket Store' : 'دریافت از مایکت'}</div>
+              <div className="text-[11px] text-white/80">{isEn ? 'Fast updates & store installation' : 'نصب آسان و به‌روزرسانی لحظه‌ای'}</div>
             </div>
           </div>
           <ExternalLink className="h-4 w-4 text-white/70" />
@@ -116,8 +125,8 @@ export const DownloadView: React.FC<DownloadViewProps> = ({ onBackToDashboard })
               <Globe className="h-6 w-6" />
             </div>
             <div>
-              <div className="text-sm font-bold">نسخه تحت وب (PWA)</div>
-              <div className="text-[11px] text-slate-400">بدون نیاز به نصب فایل — افزودن به صفحه اصلی</div>
+              <div className="text-sm font-bold">{isEn ? 'Web App (PWA)' : 'نسخه تحت وب (PWA)'}</div>
+              <div className="text-[11px] text-slate-400">{isEn ? 'No app store required — Add to Home Screen' : 'بدون نیاز به نصب فایل — افزودن به صفحه اصلی'}</div>
             </div>
           </div>
           <CheckCircle2 className="h-4 w-4 text-emerald-600" />
@@ -128,21 +137,25 @@ export const DownloadView: React.FC<DownloadViewProps> = ({ onBackToDashboard })
       <div className="max-w-2xl mx-auto rounded-2xl border border-slate-200 bg-white p-6 shadow-sm space-y-4">
         <div className="flex items-center gap-2 border-b border-slate-100 pb-3">
           <HelpCircle className="h-4 w-4 text-brand-600" />
-          <h3 className="text-sm font-bold text-slate-900">سوالات متداول دانلود و نصب</h3>
+          <h3 className="text-sm font-bold text-slate-900">{isEn ? 'Download & Setup FAQ' : 'سوالات متداول دانلود و نصب'}</h3>
         </div>
 
         <div className="space-y-3 text-xs leading-relaxed">
           <div className="space-y-1">
-            <h4 className="font-bold text-slate-800">آیا دانلود و استفاده از اپلیکیشن رایگان است؟</h4>
+            <h4 className="font-bold text-slate-800">{isEn ? 'Is downloading and using the app free?' : 'آیا دانلود و استفاده از اپلیکیشن رایگان است؟'}</h4>
             <p className="text-slate-500">
-              بله، دانلود، نصب و بررسی نمودارها و قابلیت‌های داشبورد کاملاً رایگان است؛ اتصال به ربات اتوتریدر و اجرای خودکار استراتژی‌ها نیازمند اشتراک فعال می‌باشد.
+              {isEn
+                ? 'Yes, downloading, installing, and reviewing charts and the dashboard is completely free. Connecting to the auto-trader bot and executing trades requires an active subscription.'
+                : 'بله، دانلود، نصب و بررسی نمودارها و قابلیت‌های داشبورد کاملاً رایگان است؛ اتصال به ربات اتوتریدر و اجرای خودکار استراتژی‌ها نیازمند اشتراک فعال می‌باشد.'}
             </p>
           </div>
 
           <div className="space-y-1">
-            <h4 className="font-bold text-slate-800">برای نصب مستقیم APK چه کاری باید انجام دهم؟</h4>
+            <h4 className="font-bold text-slate-800">{isEn ? 'What is required for direct APK installation?' : 'برای نصب مستقیم APK چه کاری باید انجام دهم؟'}</h4>
             <p className="text-slate-500">
-              کافی است پس از دانلود، یک بار اجازه «نصب برنامه‌های ناشناس» را در تنظیمات مرورگر خود تایید کنید. تمامی فایل‌ها دارای امضای امنیتی دیجیتال اختصاصی IBO-TS هستند.
+              {isEn
+                ? 'Simply permit "Install unknown apps" once in your Android browser settings. All packages are cryptographically signed with the official IBO-TS key.'
+                : 'کافی است پس از دانلود، یک بار اجازه «نصب برنامه‌های ناشناس» را در تنظیمات مرورگر خود تایید کنید. تمامی فایل‌ها دارای امضای امنیتی دیجیتال اختصاصی IBO-TS هستند.'}
             </p>
           </div>
         </div>

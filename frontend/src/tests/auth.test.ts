@@ -36,14 +36,14 @@ describe('AuthService — Exact Token & Authentication Parity', () => {
     expect(headers).toEqual({});
   });
 
-  it('isGoogleAuthAllowed restricts Google Sign-In on .ir and allows on .com and localhost', () => {
+  it('isGoogleAuthAllowed enables Google Sign-In across all domains (.ir, .com, and localhost)', () => {
     // 1. localhost -> allowed
     expect(isGoogleAuthAllowed('localhost')).toBe(true);
     expect(isGoogleAuthAllowed('127.0.0.1')).toBe(true);
 
-    // 2. .ir domain -> blocked (per user requirement for Iran domain block)
-    expect(isGoogleAuthAllowed('ibo-ts.ir')).toBe(false);
-    expect(isGoogleAuthAllowed('app.ibo-ts.ir')).toBe(false);
+    // 2. .ir domain -> allowed (per user requirement to support Google Sign-In on .ir)
+    expect(isGoogleAuthAllowed('ibo-ts.ir')).toBe(true);
+    expect(isGoogleAuthAllowed('app.ibo-ts.ir')).toBe(true);
 
     // 3. .com domain -> allowed
     expect(isGoogleAuthAllowed('ibo-ts.com')).toBe(true);

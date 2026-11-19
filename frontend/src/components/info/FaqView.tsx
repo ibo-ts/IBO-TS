@@ -1,8 +1,10 @@
 import React, { useState } from 'react';
-import { HelpCircle, ChevronDown, Headphones } from '../common/TailwindIcons';
+import { useI18n } from '../../i18n';
+import { HelpCircle, ChevronDown, Headphones, ArrowRight } from '../common/TailwindIcons';
 
 interface FaqViewProps {
   onNavigateTab: (tab: string) => void;
+  onBackToDashboard?: () => void;
 }
 
 interface FaqItem {
@@ -10,50 +12,97 @@ interface FaqItem {
   answer: string;
 }
 
-export const FaqView: React.FC<FaqViewProps> = ({ onNavigateTab }) => {
-  const faqs: FaqItem[] = [
+export const FaqView: React.FC<FaqViewProps> = ({ onNavigateTab, onBackToDashboard }) => {
+  const { locale } = useI18n();
+  const isEn = locale === 'en';
+
+  const faqsFa: FaqItem[] = [
     {
       question: 'چطور در IBO-TS ثبت‌نام کنم؟',
-      answer: 'دو مسیر سریع: حساب گوگل (در دامنه .com) یا ثبت ایمیل با کد یکبار مصرف (OTP). ثبت‌نام رایگان است و همان لحظه داشبورد آزاد می‌شود؛ برای اجرای خودکار معاملات ربات به اشتراک فعال نیاز دارید.'
+      answer: 'دو مسیر سریع: حساب گوگل و گیت‌هاب یا ثبت ایمیل با کد یکبار مصرف (OTP). ثبت‌نام رایگان است و همان لحظه داشبورد باز می‌شود؛ برای اجرای خودکار معاملات ربات به اشتراک فعال نیاز دارید.'
     },
     {
       question: 'اشتراک‌ها چه پلن‌هایی دارند و قیمت آن‌ها دقیق چقدر است؟',
-      answer: 'پلن‌های 1 هفته، 1 ماه، 3 ماه، 6 ماه و 1 سال. قیمت‌ها دقیقاً از سرور (رویداد واحد) خوانده می‌شود و در صفحه تعرفه نمایش داده می‌شود؛ اعداد نمایشی و کش‌شده وجود ندارد.'
+      answer: 'پلن‌های 7 روزه، 30 روزه، 90 روزه، 180 روزه و 365 روزه. قیمت‌ها مستقیماً از سرور استعلام می‌شود و در صفحه تعرفه نمایش داده می‌شود.'
     },
     {
       question: 'پرداخت کریپتو چطور تأیید می‌شود و چقدر طول می‌کشد؟',
-      answer: 'آدرس‌های رسمی USDT در صفحه تعرفه؛ بعد از واریز، فقط tx_hash را در صفحه اشتراک ثبت کنید. تعداد تأییدهای شبکه بررسی می‌شود و در صورت درستی، اشتراک به‌طور خودکار فعال می‌شود. اگر تراکنش شناسایی نشد، سفارش در حالت «در انتظار» می‌ماند و پشتیبانی آن را پیگیری می‌کند.'
+      answer: 'آدرس‌های رسمی USDT در صفحه تعرفه در دسترس است؛ پس از واریز، فقط هش تراکنش (TxID) را ثبت کنید. پس از بررسی تعداد تاییدهای شبکه، اشتراک به‌طور خودکار فعال می‌شود.'
     },
     {
       question: 'چطور صرافی خود را به IBO-TS وصل کنم؟',
-      answer: 'در اپ/داشبورد گزینه «Connect Exchange» را باز کنید؛ کلید API را از صرافی خود بسازید — فقط مجوز خواندن و معامله، بدون مجوز برداشت — و در Vault ثبت کنید. حداقل بستگی به صرافی دارد و کلیدها رمزنگاری‌شده ذخیره می‌شوند.'
+      answer: 'در بخش تنظیمات گزینه اتصال صرافی (Vault) را باز کنید؛ کلید API را از صرافی خود بسازید — فقط مجوز خواندن و معامله، بدون مجوز برداشت — و در خزانه‌دار رمزنگاری‌شده ثبت کنید.'
     },
     {
       question: 'آیا ربات بدون اجازه معامله می‌کند؟',
-      answer: 'نه؛ فعال‌سازی و مدیریت ریسک در اختیار شماست و هر تغییر مهم، دو-مرحله‌ای تأیید می‌شود. در هر لحظه می‌توانید ربات را متوقف، محدوده ریسک را تغییر داده یا صرافی را قطع کنید.'
+      answer: 'خیر؛ فعال‌سازی، انتخاب جفت‌ارزها و مدیریت ریسک تماماً در اختیار شماست. در هر لحظه می‌توانید ربات را متوقف یا صرافی را قطع کنید.'
     },
     {
-      question: 'اپلیکیشن اندروید از کجا بگیرم؟',
-      answer: 'از صفحه «دانلود اپلیکیشن» همین لیست: کافه بازار، مایکت یا فایل رسمی مستقیم. فقط همین منابع رسمی معتبرند.'
+      question: 'اپلیکیشن اندروید را از کجا دانلود کنم؟',
+      answer: 'از صفحه «دانلود اپلیکیشن»: فایل رسمی مستقیم APK، کافه بازار یا مایکت.'
     },
     {
       question: 'اگر اشتراکم تمام شود چه اتفاقی می‌افتد؟',
-      answer: 'اجرای خودکار معاملات ربات متوقف می‌شود اما حساب، اطلاعات و کارنامه‌ها حذف نمی‌شوند؛ به‌محض تمدید، از همان‌جا ادامه می‌دهید.'
+      answer: 'اجرای خودکار معاملات ربات متوقف می‌شود اما حساب، اطلاعات و سوابق شما حذف نمی‌شوند؛ به‌محض تمدید اشتراک، دسترسی فعال می‌گردد.'
     },
     {
-      question: 'چرا در میز مانیتورینگ پوزیشن بازی نمی‌بینم؟',
-      answer: 'دو دلیل کاملاً صادقانه: اشتراک فعال ندارید، یا در حال حاضر استراتژی انحصاری ربات پوزیشن باز جدیدی با شروط مدیریت ریسک شناسایی نکرده است. به‌جای باز کردن موقعیت‌های پرریسک یا داده نمایشی، وضعیت واقعی بازار را نشانتان می‌دهیم — این اصل ما است.'
+      question: 'چرا در میز مانیتورینگ موقعیت بازی نمی‌بینم؟',
+      answer: 'یا اشتراک فعال ندارید، یا در حال حاضر شرایط استراتژی کم‌ریسک ربات با فیلترهای ورود بازار همخوان نبوده است. سیستم داده‌های ساختگی نمایش نمی‌دهد.'
     },
     {
-      question: 'حریم خصوصی و داده‌ها چطور؟',
-      answer: 'داده حساب، اتصالات صرافی و سوابق، فقط برای ارائه سرویس و مقابله با سوءاستفاده استفاده می‌شوند؛ رمزنگاری‌شده ذخیره می‌شوند و به شخص ثالث فروخته نمی‌شوند. جزئیات در صفحه حریم خصوصی.'
+      question: 'امنیت کلیدها چگونه تامین می‌شود؟',
+      answer: 'کلیدهای صرافی با الگوریتم نظامی AES-256 در خزانه‌دار ایزوله سرور رمزنگاری شده و دسترسی برداشت وجه تحت هیچ شرایطی پذیرفته نمی‌شود.'
     },
     {
-      question: 'به چه کسی و چطور پشتیبانی را اینجا پیگیری کنم؟',
-      answer: 'از ربات تلگرام @IBOTradingBot یا بخش تیکت پشتیبانی مسیر پیگیری داشته‌اید؛ حتی پس از خرید اشتراک، روش پشتیبانی فعال است. جزئیات در صفحه پشتیبانی.'
+      question: 'پشتیبانی را از چه طریقی پیگیری کنم؟',
+      answer: 'از طریق فرم ارسال تیکت در صفحه پشتیبانی و همچنین ربات تلگرام @IBOTradingSignalsBot.'
     }
   ];
 
+  const faqsEn: FaqItem[] = [
+    {
+      question: 'How do I create an account on IBO-TS?',
+      answer: 'Two instant options: One-click sign-in via Google and GitHub, or email verification with a one-time OTP code. Registration is free and grants immediate access to the analytical dashboard.'
+    },
+    {
+      question: 'What subscription plans are available?',
+      answer: 'We provide 7-day, 30-day, 90-day, 180-day, and 365-day access tiers. Pricing is synchronized in real time with the backend server on the Pricing page.'
+    },
+    {
+      question: 'How are USDT crypto payments verified?',
+      answer: 'Official deposit addresses are listed on the Pricing checkout. After transferring USDT on TRC20 or BEP20, submit your TxID for instant automated on-chain verification.'
+    },
+    {
+      question: 'How do I connect my exchange account?',
+      answer: 'Navigate to Settings -> Exchange Vault. Generate API keys from your exchange console with trade-only permissions (withdrawals disabled) and save them to the encrypted Vault.'
+    },
+    {
+      question: 'Does the bot execute trades without my permission?',
+      answer: 'No. Execution is strictly bound by your chosen risk limits, trading pairs, and active toggles. You retain complete control to pause the bot or revoke API access at any moment.'
+    },
+    {
+      question: 'Where can I download the mobile application?',
+      answer: 'Visit the Download page to get the verified Android APK, or install our Progressive Web App (PWA) directly to your home screen.'
+    },
+    {
+      question: 'What happens when my subscription period expires?',
+      answer: 'Automated order dispatch pauses, but your account history, key vault settings, and performance data remain intact for immediate continuation upon renewal.'
+    },
+    {
+      question: 'Why are there no open positions right now?',
+      answer: 'Either your subscription is inactive, or the algorithm has not identified an entry setup meeting our strict risk-reward criteria. We never synthesize mock positions.'
+    },
+    {
+      question: 'How are my API keys secured?',
+      answer: 'All credentials are encrypted with AES-256 within an isolated database vault. We never request and strictly refuse API keys enabled with withdrawal permissions.'
+    },
+    {
+      question: 'How do I contact customer support?',
+      answer: 'Open a support ticket on the Support page or message our official Telegram bot @IBOTradingSignalsBot for responsive assistance.'
+    }
+  ];
+
+  const faqs = isEn ? faqsEn : faqsFa;
   const [openIndexes, setOpenIndexes] = useState<number[]>([0]);
 
   const toggleFaq = (index: number) => {
@@ -63,19 +112,37 @@ export const FaqView: React.FC<FaqViewProps> = ({ onNavigateTab }) => {
   };
 
   return (
-    <div className="space-y-6 max-w-4xl mx-auto py-2">
+    <div className="space-y-6 max-w-4xl mx-auto py-2 font-sans">
+      {/* Top Header & Back Button */}
+      {onBackToDashboard && (
+        <div className="flex items-center justify-between border-b border-slate-200 pb-4">
+          <div className="text-xs font-bold text-slate-500">
+            {isEn ? 'Frequently Asked Questions' : 'سوالات متداول و پاسخ‌های رسمی'}
+          </div>
+          <button
+            onClick={onBackToDashboard}
+            className="inline-flex items-center gap-1.5 rounded-xl bg-yellow-400 hover:bg-yellow-300 active:bg-yellow-500 text-slate-950 px-4 py-2 text-xs font-black shadow-md border border-yellow-500/30 transition-all hover:scale-[1.02] active:scale-[0.98]"
+          >
+            <span>{isEn ? 'Back to Dashboard' : 'بازگشت به داشبورد'}</span>
+            <ArrowRight className={`h-4 w-4 ${isEn ? '' : 'rotate-180'}`} />
+          </button>
+        </div>
+      )}
+
       {/* Hero Badge & Title */}
       <div className="text-center space-y-3">
         <div className="inline-flex items-center gap-2 rounded-full border border-sky-200/80 bg-gradient-to-r from-sky-50 via-indigo-50 to-purple-50 px-4 py-1 text-xs font-black text-brand-700 shadow-sm animate-gradient-flow">
           <span className="h-2 w-2 rounded-full bg-emerald-500 animate-ping" />
-          <span>پاسخ‌های شفاف و رسمی — راهنمای جامع کاربران IBO-TS</span>
+          <span>{isEn ? 'Clear & Authoritative Answers — IBO-TS User Guide' : 'پاسخ‌های شفاف و رسمی — راهنمای جامع کاربران IBO-TS'}</span>
           <span className="h-2 w-2 rounded-full bg-indigo-500" />
         </div>
         <h1 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
-          پاسخ‌های <span className="animated-gradient-text">قطعی</span> به سوال‌های واقعی کاربران
+          {isEn ? 'Frequently Asked Questions' : 'پاسخ‌های قطعی به سوال‌های واقعی کاربران'}
         </h1>
         <p className="text-xs sm:text-sm text-slate-500 font-medium max-w-2xl mx-auto">
-          قبل از تماس با پشتیبانی، این بخش را بررسی کنید — مهم‌ترین سوال‌ها درباره حساب، پرداخت، امنیت و عملکرد خودکار ربات؛ دقیق، واضح و بدون عبارات مبهم بازاریابی.
+          {isEn
+            ? 'Key answers regarding account access, crypto payments, API security, and automated bot execution.'
+            : 'مهم‌ترین سوال‌ها درباره حساب، پرداخت، امنیت و عملکرد خودکار ربات؛ دقیق، واضح و شفاف.'}
         </p>
       </div>
 
@@ -90,7 +157,9 @@ export const FaqView: React.FC<FaqViewProps> = ({ onNavigateTab }) => {
             >
               <button
                 onClick={() => toggleFaq(idx)}
-                className="w-full flex items-center justify-between p-4 sm:p-5 text-right font-black text-xs sm:text-sm text-slate-800 hover:text-brand-600 transition-colors"
+                className={`w-full flex items-center justify-between p-4 sm:p-5 font-black text-xs sm:text-sm text-slate-800 hover:text-brand-600 transition-colors ${
+                  isEn ? 'text-left' : 'text-right'
+                }`}
               >
                 <div className="flex items-center gap-2.5">
                   <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-sky-50 text-brand-600">
@@ -121,7 +190,7 @@ export const FaqView: React.FC<FaqViewProps> = ({ onNavigateTab }) => {
           className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-brand-600 via-indigo-600 to-purple-600 animate-gradient-flow text-white px-5 py-2.5 text-xs font-black shadow-md hover:shadow-lg transition-all"
         >
           <Headphones className="h-4 w-4" />
-          <span>سوال دیگری دارید؟ صفحه پشتیبانی</span>
+          <span>{isEn ? 'Need More Help? Contact Support' : 'سوال دیگری دارید؟ صفحه پشتیبانی'}</span>
         </button>
       </div>
     </div>

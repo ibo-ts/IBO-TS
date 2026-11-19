@@ -355,12 +355,14 @@ const AppContent: React.FC = () => {
         {activeTab === 'about' && (
           <AboutView
             onNavigateTab={(tab) => navigateToTab(tab as any)}
+            onBackToDashboard={() => navigateToTab('dashboard')}
           />
         )}
 
         {activeTab === 'faq' && (
           <FaqView
             onNavigateTab={(tab) => navigateToTab(tab as any)}
+            onBackToDashboard={() => navigateToTab('dashboard')}
           />
         )}
 

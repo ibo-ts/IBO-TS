@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useI18n } from '../../i18n';
 import { PricingService, SubscriptionPlan, UserOrder, DepositWallets } from '../../services/pricing';
 import { PurchaseModal } from './PurchaseModal';
 import {
@@ -14,7 +15,10 @@ interface PricingViewProps {
 }
 
 export const PricingView: React.FC<PricingViewProps> = ({ onBackToDashboard }) => {
+  const { locale } = useI18n();
+  const isEn = locale === 'en';
   const isApk = PricingService.isMyketApp();
+
   const [plans, setPlans] = useState<SubscriptionPlan[]>([]);
   const [wallets, setWallets] = useState<DepositWallets>({});
   const [orders, setOrders] = useState<UserOrder[]>([]);
@@ -43,21 +47,22 @@ export const PricingView: React.FC<PricingViewProps> = ({ onBackToDashboard }) =
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 pb-4">
         <div>
           <h1 className="text-xl font-black text-slate-900 tracking-tight">
-            تعرفه اشتراک و اتصال مستقیم به ربات
+            {isEn ? 'Subscription Plans & Direct Bot Connection' : 'تعرفه اشتراک و اتصال مستقیم به ربات'}
           </h1>
           <p className="text-xs text-slate-500">
             {isApk
-              ? 'فعال‌سازی سریع و امن اشتراک از طریق درگاه رسمی درون‌برنامه‌ای مایکت.'
-              : 'پرداخت مستقیم با تتر (USDT) روی شبکه‌های TRC20/BEP20 و درگاه درون‌برنامه‌ای مایکت و کافه‌بازار.'}
+              ? (isEn ? 'Fast, secure activation through Myket in-app store billing.' : 'فعال‌سازی سریع و امن اشتراک از طریق درگاه رسمی درون‌برنامه‌ای مایکت.')
+              : (isEn ? 'Direct USDT payment on TRC20/BEP20 or secure store payment with instant activation.' : 'پرداخت مستقیم با تتر (USDT) روی شبکه‌های TRC20/BEP20 و درگاه درون‌برنامه‌ای مایکت و کافه‌بازار.')}
           </p>
         </div>
 
+        {/* Canary Yellow Back Button with Bold Black Font */}
         <button
           onClick={onBackToDashboard}
-          className="inline-flex items-center gap-1.5 self-start sm:self-auto rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-bold text-slate-700 shadow-sm hover:bg-slate-50 transition-colors"
+          className="inline-flex items-center gap-1.5 self-start sm:self-auto rounded-xl bg-yellow-400 hover:bg-yellow-300 active:bg-yellow-500 text-slate-950 px-4 py-2 text-xs font-black shadow-md border border-yellow-500/30 transition-all hover:scale-[1.02] active:scale-[0.98]"
         >
-          <span>بازگشت به داشبورد</span>
-          <ArrowRight className="h-4 w-4" />
+          <span>{isEn ? 'Back to Dashboard' : 'بازگشت به داشبورد'}</span>
+          <ArrowRight className={`h-4 w-4 ${isEn ? '' : 'rotate-180'}`} />
         </button>
       </div>
 
@@ -65,13 +70,15 @@ export const PricingView: React.FC<PricingViewProps> = ({ onBackToDashboard }) =
       <div className="text-center space-y-2 max-w-xl mx-auto">
         <div className="inline-flex items-center gap-1.5 rounded-full bg-brand-50 px-3 py-1 text-xs font-bold text-brand-700 border border-brand-200">
           <ShieldCheck className="h-4 w-4" />
-          <span>نرخ‌های رسمی — همگام‌سازی مستقیم با سرور</span>
+          <span>{isEn ? 'Official Pricing — Directly Synced with Server' : 'نرخ‌های رسمی — همگام‌سازی مستقیم با سرور'}</span>
         </div>
         <h2 className="text-2xl font-black text-slate-900 tracking-tight">
-          اشتراک خود را چند دقیقه‌ای فعال کنید
+          {isEn ? 'Activate Your Subscription in Minutes' : 'اشتراک خود را چند دقیقه‌ای فعال کنید'}
         </h2>
         <p className="text-xs text-slate-500 leading-relaxed">
-          پلن موردنظر را انتخاب فرمایید؛ بلافاصله پس از پرداخت، ربات اتوتریدر برای اجرای خودکار معاملات روی حساب صرافی شما فعال می‌شود.
+          {isEn
+            ? 'Select your preferred plan. Immediately after payment, the auto-trader bot activates to execute trades on your linked exchange.'
+            : 'پلن موردنظر را انتخاب فرمایید؛ بلافاصله پس از پرداخت، ربات اتوتریدر برای اجرای خودکار معاملات روی حساب صرافی شما فعال می‌شود.'}
         </p>
       </div>
 
@@ -79,7 +86,7 @@ export const PricingView: React.FC<PricingViewProps> = ({ onBackToDashboard }) =
       <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
         {loading ? (
           <div className="col-span-full py-12 text-center text-xs text-slate-400">
-            در حال دریافت 5 پلن رسمی از پایگاه داده...
+            {isEn ? 'Loading 5 official plans from server...' : 'در حال دریافت 5 پلن رسمی از پایگاه داده...'}
           </div>
         ) : (
           plans.map((p, idx) => {
@@ -103,13 +110,13 @@ export const PricingView: React.FC<PricingViewProps> = ({ onBackToDashboard }) =
               >
                 {p.is_popular && (
                   <span className="absolute -top-3.5 right-4 rounded-full bg-gradient-to-r from-blue-600 to-indigo-600 px-3.5 py-1 text-[10px] font-black text-white shadow-md shadow-blue-500/25 animate-gradient-flow">
-                    محبوب‌ترین پلن
+                    {isEn ? 'Most Popular' : 'محبوب‌ترین پلن'}
                   </span>
                 )}
 
                 <div className="space-y-4">
                   <div className="flex items-center justify-between">
-                    <h3 className="text-sm font-black text-slate-900">{p.title_fa}</h3>
+                    <h3 className="text-sm font-black text-slate-900">{isEn ? (p as any).title_en || p.title_fa : p.title_fa}</h3>
                     {p.discount_label && (
                       <span className="rounded-full bg-amber-50 px-2.5 py-0.5 text-[10px] font-black text-amber-700 border border-amber-200">
                         {p.discount_label}
@@ -120,7 +127,7 @@ export const PricingView: React.FC<PricingViewProps> = ({ onBackToDashboard }) =
                   <div className="border-y border-slate-200/60 py-3.5 text-center space-y-1">
                     {isApk ? (
                       <div className="text-xl font-black text-slate-900 font-sans">
-                        {p.base_price_toman.toLocaleString('en-US')} تومان
+                        {p.base_price_toman.toLocaleString('en-US')} {isEn ? 'Toman' : 'تومان'}
                       </div>
                     ) : (
                       <>
@@ -128,7 +135,7 @@ export const PricingView: React.FC<PricingViewProps> = ({ onBackToDashboard }) =
                           ${finalUsdt} <span className="text-xs font-bold text-slate-500">USDT</span>
                         </div>
                         <div className="text-[11px] font-bold text-slate-400 font-mono" dir="ltr">
-                          {p.base_price_toman.toLocaleString('en-US')} تومان
+                          {p.base_price_toman.toLocaleString('en-US')} {isEn ? 'Toman' : 'تومان'}
                         </div>
                       </>
                     )}
@@ -137,15 +144,17 @@ export const PricingView: React.FC<PricingViewProps> = ({ onBackToDashboard }) =
                   <ul className="space-y-2.5 text-xs text-slate-600 font-bold">
                     <li className="flex items-center gap-2">
                       <Check className="h-4 w-4 text-emerald-600 flex-shrink-0" />
-                      <span>اجرای خودکار معاملات توسط ربات</span>
+                      <span>{isEn ? 'Automated bot execution' : 'اجرای خودکار معاملات توسط ربات'}</span>
                     </li>
                     <li className="flex items-center gap-2">
                       <Check className="h-4 w-4 text-emerald-600 flex-shrink-0" />
-                      <span className="font-black text-slate-800">مدت {p.duration_days} روز اعتبار</span>
+                      <span className="font-black text-slate-800">
+                        {isEn ? `${p.duration_days} Days Full Access` : `مدت ${p.duration_days} روز اعتبار`}
+                      </span>
                     </li>
                     <li className="flex items-center gap-2 text-blue-700 font-black">
                       <Check className="h-4 w-4 text-blue-600 flex-shrink-0" />
-                      <span>اشتراک کامل پلتفرم + ربات اتوتریدر</span>
+                      <span>{isEn ? 'Full Platform + Auto-Trader Bot' : 'اشتراک کامل پلتفرم + ربات اتوتریدر'}</span>
                     </li>
                   </ul>
                 </div>
@@ -159,7 +168,7 @@ export const PricingView: React.FC<PricingViewProps> = ({ onBackToDashboard }) =
                     className="w-full rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 py-3 text-xs font-black text-white shadow-md shadow-emerald-500/20 transition-all flex items-center justify-center gap-2 hover:scale-[1.02]"
                   >
                     <CreditCard className="h-4 w-4" />
-                    <span>انتخاب و پرداخت</span>
+                    <span>{isEn ? 'Select & Pay' : 'انتخاب و پرداخت'}</span>
                   </button>
                 </div>
               </div>
@@ -172,27 +181,27 @@ export const PricingView: React.FC<PricingViewProps> = ({ onBackToDashboard }) =
       <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm space-y-4">
         <div className="flex items-center gap-2 border-b border-slate-100 pb-3">
           <History className="h-4 w-4 text-slate-500" />
-          <h3 className="text-sm font-bold text-slate-900">تاریخچه سفارش‌های من</h3>
+          <h3 className="text-sm font-bold text-slate-900">{isEn ? 'Order History' : 'تاریخچه سفارش‌های من'}</h3>
         </div>
 
         <div className="overflow-x-auto">
-          <table className="w-full text-right text-xs">
+          <table className={`w-full text-xs ${isEn ? 'text-left' : 'text-right'}`}>
             <thead className="bg-slate-50 text-slate-600 font-bold border-b border-slate-200">
               <tr>
-                <th className="py-3 px-4">شناسه سفارش</th>
-                <th className="py-3 px-4">پلن خریداری‌شده</th>
-                <th className="py-3 px-4">مبلغ</th>
-                <th className="py-3 px-4">روش پرداخت</th>
-                <th className="py-3 px-4 text-center">وضعیت</th>
-                <th className="py-3 px-4">تاریخ ثبت</th>
-                <th className="py-3 px-4">اعتبار تا</th>
+                <th className="py-3 px-4">{isEn ? 'Order ID' : 'شناسه سفارش'}</th>
+                <th className="py-3 px-4">{isEn ? 'Purchased Plan' : 'پلن خریداری‌شده'}</th>
+                <th className="py-3 px-4">{isEn ? 'Amount' : 'مبلغ'}</th>
+                <th className="py-3 px-4">{isEn ? 'Method' : 'روش پرداخت'}</th>
+                <th className="py-3 px-4 text-center">{isEn ? 'Status' : 'وضعیت'}</th>
+                <th className="py-3 px-4">{isEn ? 'Date' : 'تاریخ ثبت'}</th>
+                <th className="py-3 px-4">{isEn ? 'Valid Until' : 'اعتبار تا'}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 font-sans">
               {orders.length === 0 ? (
                 <tr>
                   <td colSpan={7} className="py-8 text-center text-slate-400">
-                    هیچ سفارشی برای این حساب کاربری ثبت نشده است.
+                    {isEn ? 'No orders registered for this account.' : 'هیچ سفارشی برای این حساب کاربری ثبت نشده است.'}
                   </td>
                 </tr>
               ) : (
@@ -217,9 +226,9 @@ export const PricingView: React.FC<PricingViewProps> = ({ onBackToDashboard }) =
                         }`}
                       >
                         {ord.status === 'success'
-                          ? 'موفق'
+                          ? (isEn ? 'Success' : 'موفق')
                           : ord.status === 'pending'
-                          ? 'در انتظار تایید'
+                          ? (isEn ? 'Pending' : 'در انتظار تایید')
                           : ord.status}
                       </span>
                     </td>

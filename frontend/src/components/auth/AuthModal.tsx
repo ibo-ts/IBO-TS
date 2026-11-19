@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useCallback } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { AuthService } from '../../services/auth';
 import { dispatchToast } from '../../services/toast';
 import { useI18n } from '../../i18n';
@@ -42,19 +42,15 @@ const GoogleSignInButton: React.FC<{
   setLoading: (v: boolean) => void;
   isEn: boolean;
 }> = ({ onSuccess, onClose, loading, setLoading, isEn }) => {
-  const btnRef = useRef<HTMLDivElement>(null);
   const [clientId, setClientId] = useState('');
-  const [gsiReady, setGsiReady] = useState(false);
-  const [gsiError, setGsiError] = useState(false);
 
   useEffect(() => {
     fetch('/api/v1/auth/google/config')
       .then((r) => r.json())
       .then((d) => {
         if (d.client_id) setClientId(d.client_id);
-        else setGsiError(true);
       })
-      .catch(() => setGsiError(true));
+      .catch(() => {});
   }, []);
 
   const handleCredentialResponse = useCallback(
@@ -102,10 +98,7 @@ const GoogleSignInButton: React.FC<{
           ux_mode: 'popup',
           cancel_on_tap_outside: true,
         });
-        setGsiReady(true);
-      } catch {
-        setGsiError(true);
-      }
+      } catch {}
     };
 
     if (window.google?.accounts?.id) {
@@ -121,7 +114,6 @@ const GoogleSignInButton: React.FC<{
       script.async = true;
       script.defer = true;
       script.onload = initGSI;
-      script.onerror = () => setGsiError(true);
       document.head.appendChild(script);
     }
   }, [clientId, handleCredentialResponse]);
@@ -605,7 +597,11 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               {loading ? (isEn ? 'Sending code...' : 'در حال ارسال کد بازیابی...') : (isEn ? 'Send Reset Code' : 'ارسال کد بازیابی')}
               <RotateCcw className="h-4 w-4" />
             </button>
-            <button type="button" onClick={() => setMode('login')} className="w-full text-center text-xs text-slate-500 hover:text-slate-800 transition-colors">
+            <button
+              type="button"
+              onClick={() => setMode('login')}
+              className="w-full inline-flex items-center justify-center gap-1.5 rounded-xl bg-yellow-400 hover:bg-yellow-300 active:bg-yellow-500 text-slate-950 px-4 py-2 text-xs font-black shadow-md border border-yellow-500/30 transition-all hover:scale-[1.01] active:scale-[0.99]"
+            >
               {isEn ? 'Back to Sign In' : 'بازگشت به صفحه ورود'}
             </button>
           </form>

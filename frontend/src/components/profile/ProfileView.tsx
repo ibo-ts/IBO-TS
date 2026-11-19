@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useI18n } from '../../i18n';
 import { UserMe, AuthService } from '../../services/auth';
 import { dispatchToast } from '../../services/toast';
 import {
@@ -23,6 +24,9 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
   onBackToDashboard,
   onOpenAuth,
 }) => {
+  const { locale } = useI18n();
+  const isEn = locale === 'en';
+
   const [oldPassword, setOldPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
@@ -31,15 +35,15 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
   const handleChangePassword = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!oldPassword || !newPassword) {
-      dispatchToast('لطفاً همه فیلدهای رمز عبور را پر فرمایید', 'warning');
+      dispatchToast(isEn ? 'Please fill in all password fields.' : 'لطفاً همه فیلدهای رمز عبور را پر فرمایید', 'warning');
       return;
     }
     if (newPassword !== confirmPassword) {
-      dispatchToast('رمز عبور جدید با تکرار آن یکسان نیست', 'error');
+      dispatchToast(isEn ? 'New password and confirmation do not match.' : 'رمز عبور جدید با تکرار آن یکسان نیست', 'error');
       return;
     }
     if (newPassword.length < 8) {
-      dispatchToast('طول رمز عبور جدید باید حداقل 8 کاراکتر باشد', 'warning');
+      dispatchToast(isEn ? 'New password must be at least 8 characters.' : 'طول رمز عبور جدید باید حداقل 8 کاراکتر باشد', 'warning');
       return;
     }
 
@@ -54,15 +58,14 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
         }),
       });
       const data = await res.json();
-      if (!res.ok) throw new Error(data.detail || 'خطا در تغییر رمز عبور');
-      // The backend rotates every session on password change; adopt the new pair.
+      if (!res.ok) throw new Error(data.detail || (isEn ? 'Failed to update password' : 'خطا در تغییر رمز عبور'));
       if (data.token) AuthService.setToken(data.token, data.refresh_token);
-      dispatchToast('رمز عبور با موفقیت به‌روزرسانی شد', 'success');
+      dispatchToast(isEn ? 'Password updated successfully' : 'رمز عبور با موفقیت به‌روزرسانی شد', 'success');
       setOldPassword('');
       setNewPassword('');
       setConfirmPassword('');
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : 'خطا در عملیات';
+      const msg = err instanceof Error ? err.message : (isEn ? 'Operation error' : 'خطا در عملیات');
       dispatchToast(msg, 'error');
     } finally {
       setLoading(false);
@@ -73,29 +76,32 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
     return (
       <div className="space-y-6 font-sans">
         <div className="flex items-center justify-between border-b border-slate-200 pb-4">
-          <h1 className="text-xl font-black text-slate-900 tracking-tight">پروفایل کاربری</h1>
+          <h1 className="text-xl font-black text-slate-900 tracking-tight">
+            {isEn ? 'User Profile' : 'پروفایل کاربری'}
+          </h1>
+          {/* Canary Yellow Back Button with Bold Black Font */}
           <button
             onClick={onBackToDashboard}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-bold text-slate-700 shadow-sm hover:bg-slate-50 transition-colors"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-yellow-400 hover:bg-yellow-300 active:bg-yellow-500 text-slate-950 px-4 py-2 text-xs font-black shadow-md border border-yellow-500/30 transition-all hover:scale-[1.02] active:scale-[0.98]"
           >
-            <span>بازگشت به داشبورد</span>
-            <ArrowRight className="h-4 w-4" />
+            <span>{isEn ? 'Back to Dashboard' : 'بازگشت به داشبورد'}</span>
+            <ArrowRight className={`h-4 w-4 ${isEn ? '' : 'rotate-180'}`} />
           </button>
         </div>
 
         <div className="rounded-2xl border border-slate-200 bg-white p-12 text-center shadow-sm space-y-4">
           <User className="h-12 w-12 text-slate-400 mx-auto" />
           <h2 className="text-base font-bold text-slate-900">
-            برای مشاهده و مدیریت پروفایل ابتدا وارد حساب شوید
+            {isEn ? 'Sign In to View Your Account Profile' : 'برای مشاهده و مدیریت پروفایل ابتدا وارد حساب شوید'}
           </h2>
           <p className="text-xs text-slate-500 max-w-sm mx-auto">
-            دسترسی به اطلاعات امنیتی، رمز عبور و اشتراک نیازمند ورود به حساب کاربری است.
+            {isEn ? 'Access to security settings, passwords, and active subscriptions requires sign-in.' : 'دسترسی به اطلاعات امنیتی، رمز عبور و اشتراک نیازمند ورود به حساب کاربری است.'}
           </p>
           <button
             onClick={onOpenAuth}
             className="rounded-xl bg-brand-600 px-6 py-2.5 text-xs font-bold text-white shadow-sm hover:bg-brand-500 transition-colors"
           >
-            ورود به حساب کاربری
+            {isEn ? 'Sign In to Account' : 'ورود به حساب کاربری'}
           </button>
         </div>
       </div>
@@ -108,19 +114,20 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 pb-4">
         <div>
           <h1 className="text-xl font-black text-slate-900 tracking-tight">
-            پروفایل و مدیریت حساب کاربری
+            {isEn ? 'Account Profile & Security Management' : 'پروفایل و مدیریت حساب کاربری'}
           </h1>
           <p className="text-xs text-slate-500">
-            بررسی مشخصات کاربری، تغییر رمز عبور و کنترل دسترسی‌های امنیتی.
+            {isEn ? 'Review credentials, change password, and manage security authorizations.' : 'بررسی مشخصات کاربری، تغییر رمز عبور و کنترل دسترسی‌های امنیتی.'}
           </p>
         </div>
 
+        {/* Canary Yellow Back Button with Bold Black Font */}
         <button
           onClick={onBackToDashboard}
-          className="inline-flex items-center gap-1.5 self-start sm:self-auto rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-bold text-slate-700 shadow-sm hover:bg-slate-50 transition-colors"
+          className="inline-flex items-center gap-1.5 self-start sm:self-auto rounded-xl bg-yellow-400 hover:bg-yellow-300 active:bg-yellow-500 text-slate-950 px-4 py-2 text-xs font-black shadow-md border border-yellow-500/30 transition-all hover:scale-[1.02] active:scale-[0.98]"
         >
-          <span>بازگشت به داشبورد</span>
-          <ArrowRight className="h-4 w-4" />
+          <span>{isEn ? 'Back to Dashboard' : 'بازگشت به داشبورد'}</span>
+          <ArrowRight className={`h-4 w-4 ${isEn ? '' : 'rotate-180'}`} />
         </button>
       </div>
 
@@ -133,7 +140,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
             </div>
             <div>
               <h2 className="text-sm font-bold text-slate-900">
-                {currentUser.email || currentUser.phone || 'کاربر معامله‌گر'}
+                {currentUser.email || currentUser.phone || (isEn ? 'Trader Account' : 'کاربر معامله‌گر')}
               </h2>
               <span className="text-[11px] text-slate-400 font-mono" dir="ltr">
                 ID: {currentUser.id.substring(0, 8)}...
@@ -141,7 +148,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
             </div>
             <div className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-700 border border-emerald-200">
               <Gem className="h-3.5 w-3.5" />
-              <span>اشتراک: {currentUser.subscription_status?.toUpperCase() || 'FREE'}</span>
+              <span>{isEn ? 'Plan: ' : 'اشتراک: '}{currentUser.subscription_status?.toUpperCase() || 'FREE'}</span>
             </div>
           </div>
 
@@ -149,7 +156,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
             <div className="flex items-center justify-between text-slate-600">
               <span className="flex items-center gap-1.5">
                 <Mail className="h-3.5 w-3.5 text-slate-400" />
-                <span>ایمیل ثبت‌شده:</span>
+                <span>{isEn ? 'Registered Email:' : 'ایمیل ثبت‌شده:'}</span>
               </span>
               <span className="font-mono text-slate-800" dir="ltr">
                 {currentUser.email || '—'}
@@ -158,7 +165,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
             <div className="flex items-center justify-between text-slate-600">
               <span className="flex items-center gap-1.5">
                 <Smartphone className="h-3.5 w-3.5 text-slate-400" />
-                <span>شماره همراه:</span>
+                <span>{isEn ? 'Mobile Number:' : 'شماره همراه:'}</span>
               </span>
               <span className="font-mono text-slate-800" dir="ltr">
                 {currentUser.phone || '—'}
@@ -167,10 +174,10 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
             <div className="flex items-center justify-between text-slate-600">
               <span className="flex items-center gap-1.5">
                 <Shield className="h-3.5 w-3.5 text-slate-400" />
-                <span>نقش کاربری:</span>
+                <span>{isEn ? 'Role:' : 'نقش کاربری:'}</span>
               </span>
               <span className="font-bold text-brand-700">
-                {currentUser.role === 'admin' ? 'مدیر سیستم' : 'معامله‌گر عادی'}
+                {currentUser.role === 'admin' ? (isEn ? 'Admin' : 'مدیر سیستم') : (isEn ? 'Standard Trader' : 'معامله‌گر عادی')}
               </span>
             </div>
           </div>
@@ -180,7 +187,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
             className="w-full flex items-center justify-center gap-1.5 rounded-xl border border-red-200 bg-red-50 py-2.5 text-xs font-bold text-red-600 hover:bg-red-100 transition-colors"
           >
             <LogOut className="h-3.5 w-3.5" />
-            <span>خروج از حساب کاربری</span>
+            <span>{isEn ? 'Sign Out' : 'خروج از حساب کاربری'}</span>
           </button>
         </div>
 
@@ -188,12 +195,14 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
         <div className="md:col-span-2 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm space-y-5">
           <div className="flex items-center gap-2.5 border-b border-slate-100 pb-3">
             <KeyRound className="h-5 w-5 text-brand-600" />
-            <h3 className="text-sm font-bold text-slate-900">تغییر رمز عبور حساب کاربری</h3>
+            <h3 className="text-sm font-bold text-slate-900">{isEn ? 'Update Account Password' : 'تغییر رمز عبور حساب کاربری'}</h3>
           </div>
 
           <form onSubmit={handleChangePassword} className="space-y-4">
             <div>
-              <label className="block text-xs font-bold text-slate-700 mb-1.5">رمز عبور فعلی</label>
+              <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                {isEn ? 'Current Password' : 'رمز عبور فعلی'}
+              </label>
               <input
                 type="password"
                 dir="ltr"
@@ -207,7 +216,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label className="block text-xs font-bold text-slate-700 mb-1.5">
-                  رمز عبور جدید
+                  {isEn ? 'New Password' : 'رمز عبور جدید'}
                 </label>
                 <input
                   type="password"
@@ -221,7 +230,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
 
               <div>
                 <label className="block text-xs font-bold text-slate-700 mb-1.5">
-                  تکرار رمز عبور جدید
+                  {isEn ? 'Confirm New Password' : 'تکرار رمز عبور جدید'}
                 </label>
                 <input
                   type="password"
@@ -239,7 +248,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
               disabled={loading}
               className="rounded-xl bg-brand-600 px-6 py-2.5 text-xs font-bold text-white shadow-sm hover:bg-brand-500 transition-colors disabled:opacity-50"
             >
-              {loading ? 'در حال ثبت...' : 'به‌روزرسانی رمز عبور'}
+              {loading ? (isEn ? 'Saving...' : 'در حال ثبت...') : (isEn ? 'Update Password' : 'به‌روزرسانی رمز عبور')}
             </button>
           </form>
         </div>

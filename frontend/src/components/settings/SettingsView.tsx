@@ -221,10 +221,10 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
 
         <button
           onClick={onBackToDashboard}
-          className="inline-flex items-center gap-1.5 self-start sm:self-auto rounded-2xl border border-blue-200 bg-white px-4 py-2.5 text-xs font-black text-blue-700 shadow-sm hover:bg-blue-50 transition-all"
+          className="inline-flex items-center gap-1.5 self-start sm:self-auto rounded-xl bg-yellow-400 hover:bg-yellow-300 active:bg-yellow-500 text-slate-950 px-4 py-2.5 text-xs font-black shadow-md border border-yellow-500/30 transition-all hover:scale-[1.02] active:scale-[0.98]"
         >
           <span>{locale === 'fa' ? 'بازگشت به داشبورد' : 'Back to Dashboard'}</span>
-          <ArrowRight className="h-4 w-4" />
+          <ArrowRight className={`h-4 w-4 ${locale === 'fa' ? '' : 'rotate-180'}`} />
         </button>
       </div>
 

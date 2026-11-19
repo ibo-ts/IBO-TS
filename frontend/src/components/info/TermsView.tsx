@@ -1,124 +1,167 @@
 import React from 'react';
-import { ShieldAlert, FileText, CheckCircle2, Lock, Scale, AlertTriangle, Headphones } from '../common/TailwindIcons';
+import { useI18n } from '../../i18n';
+import { ShieldAlert, FileText, CheckCircle2, Lock, Scale, AlertTriangle, Headphones, ArrowRight } from '../common/TailwindIcons';
 
 interface TermsViewProps {
   onNavigateTab: (tab: string) => void;
   onBackToDashboard?: () => void;
 }
 
-export const TermsView: React.FC<TermsViewProps> = ({ onNavigateTab }) => {
+export const TermsView: React.FC<TermsViewProps> = ({ onNavigateTab, onBackToDashboard }) => {
+  const { locale } = useI18n();
+  const isEn = locale === 'en';
+
   return (
-    <div className="space-y-6 max-w-4xl mx-auto py-2">
+    <div className="space-y-6 max-w-4xl mx-auto py-2 font-sans">
+      {/* Top Header & Back Button */}
+      {onBackToDashboard && (
+        <div className="flex items-center justify-between border-b border-slate-200 pb-4">
+          <div className="text-xs font-bold text-slate-500">
+            {isEn ? 'IBO-TS Legal Documentation' : 'اسناد قانونی و ضوابط رسمی IBO-TS'}
+          </div>
+          <button
+            onClick={onBackToDashboard}
+            className="inline-flex items-center gap-1.5 rounded-xl bg-yellow-400 hover:bg-yellow-300 active:bg-yellow-500 text-slate-950 px-4 py-2 text-xs font-black shadow-md border border-yellow-500/30 transition-all hover:scale-[1.02] active:scale-[0.98]"
+          >
+            <span>{isEn ? 'Back to Dashboard' : 'بازگشت به داشبورد'}</span>
+            <ArrowRight className={`h-4 w-4 ${isEn ? '' : 'rotate-180'}`} />
+          </button>
+        </div>
+      )}
+
       {/* Hero Badge & Title */}
       <div className="text-center space-y-3">
         <div className="inline-flex items-center gap-2 rounded-full border border-sky-200/80 bg-gradient-to-r from-sky-50 via-indigo-50 to-purple-50 px-4 py-1 text-xs font-black text-brand-700 shadow-sm animate-gradient-flow">
           <span className="h-2 w-2 rounded-full bg-emerald-500 animate-ping" />
-          <span>قوانین شفاف و شرایط استفاده از خدمات معاملاتی الگوریتمی IBO-TS</span>
+          <span>{isEn ? 'Transparent Terms & Algorithmic Trading Rules' : 'قوانین شفاف و شرایط استفاده از خدمات معاملاتی الگوریتمی IBO-TS'}</span>
           <span className="h-2 w-2 rounded-full bg-indigo-500" />
         </div>
         <h1 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
-          قوانین و شرایط استفاده
+          {isEn ? 'Terms & Conditions' : 'قوانین و شرایط استفاده'}
         </h1>
         <p className="text-xs sm:text-sm text-slate-500 font-medium">
-          آخرین بازنگری: مهر 1405 (اکتبر 2026) — با ثبت‌نام یا استفاده از سرویس، این شرایط را می‌پذیرید.
+          {isEn
+            ? 'Last revised: October 2026 — By registering or using the service, you agree to these terms.'
+            : 'آخرین بازنگری: مهر 1405 (اکتبر 2026) — با ثبت‌نام یا استفاده از سرویس، این شرایط را می‌پذیرید.'}
         </p>
       </div>
 
-      {/* Section 1: Scope of Services */}
+      {/* Section: Scope of Services */}
       <div className="rounded-2xl border border-slate-200/90 bg-white p-5 sm:p-6 shadow-sm hover:shadow-md transition-shadow">
         <div className="flex items-center gap-2.5 mb-3">
           <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-sky-50 text-sky-600 border border-sky-100">
             <FileText className="h-5 w-5" />
           </div>
-          <h2 className="text-base font-black text-slate-900">1) شمول خدمات</h2>
+          <h2 className="text-base font-black text-slate-900">
+            {isEn ? 'Scope of Services' : 'شمول خدمات'}
+          </h2>
         </div>
         <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-          IBO-TS یک سرویس فناوری‌محور برای اجرای خودکار معاملات و ارائه ربات‌های تریدر با استراتژی‌های انحصاری در صرافی‌های متصل است: داشبورد وب/اپ اندروید، مانیتورینگ زنده موقعیت‌ها، ربات تلگرام، اتصال ایمن صرافی و ابزارهای مدیریت ریسک. IBO-TS صرافی نیست؛ وجوه شما به‌هیچ‌وجه نزد ما نگهداری نمی‌شود و معامله همیشه مستقیماً در حساب صرافی خودتان انجام می‌گیرد.
+          {isEn
+            ? 'IBO-TS is a financial technology software provider offering automated algorithmic trading bot execution across connected exchanges: Web and Android dashboards, live position monitoring, Telegram alerts, encrypted API vault connections, and risk parameters. IBO-TS is NOT an exchange or custodian; your funds are never deposited with us and trades are executed directly in your exchange account.'
+            : 'IBO-TS یک سرویس فناوری‌محور برای اجرای خودکار معاملات و ارائه ربات‌های تریدر با استراتژی‌های انحصاری در صرافی‌های متصل است: داشبورد وب/اپ اندروید، مانیتورینگ زنده موقعیت‌ها، ربات تلگرام، اتصال ایمن صرافی و ابزارهای مدیریت ریسک. IBO-TS صرافی نیست؛ وجوه شما به‌هیچ‌وجه نزد ما نگهداری نمی‌شود و معامله همیشه مستقیماً در حساب صرافی خودتان انجام می‌گیرد.'}
         </p>
       </div>
 
-      {/* Section 2: Account */}
+      {/* Section: Account Responsibilities */}
       <div className="rounded-2xl border border-slate-200/90 bg-white p-5 sm:p-6 shadow-sm hover:shadow-md transition-shadow">
         <div className="flex items-center gap-2.5 mb-3">
           <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600 border border-indigo-100">
             <CheckCircle2 className="h-5 w-5" />
           </div>
-          <h2 className="text-base font-black text-slate-900">2) حساب کاربری</h2>
+          <h2 className="text-base font-black text-slate-900">
+            {isEn ? 'User Account Responsibilities' : 'حساب کاربری'}
+          </h2>
         </div>
         <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-          مسئولیت حفظ ایمنی حساب (رمز، نشست‌ها و کلید API صرافی) با شماست. ثبت اطلاعات نادرست، استفاده بدون مجوز از حساب دیگران یا دورزدن محدودیت‌های سیستمی، مبنای تعلیق حساب است. حداقل سن استفاده، همان حد مقرر در قوانین محل سکونت شماست.
+          {isEn
+            ? 'You are solely responsible for securing your login credentials, active sessions, and exchange API keys. Submitting fraudulent info or attempting to bypass restrictions will result in immediate suspension.'
+            : 'مسئولیت حفظ ایمنی حساب (رمز، نشست‌ها و کلید API صرافی) با شماست. ثبت اطلاعات نادرست، استفاده بدون مجوز از حساب دیگران یا دورزدن محدودیت‌های سیستمی، مبنای تعلیق حساب است. حداقل سن استفاده، همان حد مقرر در قوانین محل سکونت شماست.'}
         </p>
       </div>
 
-      {/* Section 3: Payments & Subscriptions */}
+      {/* Section: Payments & Subscriptions */}
       <div className="rounded-2xl border border-slate-200/90 bg-white p-5 sm:p-6 shadow-sm hover:shadow-md transition-shadow">
         <div className="flex items-center gap-2.5 mb-3">
           <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600 border border-emerald-100">
             <Lock className="h-5 w-5" />
           </div>
-          <h2 className="text-base font-black text-slate-900">3) پرداخت، اشتراک و تمدید</h2>
+          <h2 className="text-base font-black text-slate-900">
+            {isEn ? 'Payments, Subscriptions & Renewals' : 'پرداخت، اشتراک و تمدید'}
+          </h2>
         </div>
         <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-          قیمت‌ها همیشه در صفحه{' '}
-          <button
-            onClick={() => onNavigateTab('pricing')}
-            className="text-brand-600 font-black hover:underline"
-          >
-            تعرفه
-          </button>{' '}
-          مستقیماً از سرور خوانده می‌شود. اشتراک با تأیید پرداخت از طریق درگاه‌های مجاز (مایکت در اندروید، تتر و درگاه در وب) فعال می‌شود و تا پایان دوره اعتبار دارد. تمدید خودکار انجام نمی‌شود؛ پس از پایان دوره اجرای خودکار ربات متوقف می‌شود اما داده‌های شما حذف نمی‌شود.
+          {isEn
+            ? 'Official rates are synced directly from the backend server. Subscriptions are activated upon confirmed payment (USDT or approved store billing) and remain active throughout the term. There are no surprise automatic recurring charges.'
+            : 'قیمت‌ها همیشه در صفحه تعرفه مستقیماً از سرور خوانده می‌شود. اشتراک با تأیید پرداخت از طریق درگاه‌های مجاز (مایکت در اندروید، تتر و درگاه در وب) فعال می‌شود و تا پایان دوره اعتبار دارد. تمدید خودکار انجام نمی‌شود.'}
         </p>
       </div>
 
-      {/* Section 4: Risk Disclaimer */}
+      {/* Section: Risk Disclaimer */}
       <div className="rounded-2xl border border-amber-200 bg-amber-50/40 p-5 sm:p-6 shadow-sm">
         <div className="flex items-center gap-2.5 mb-3">
           <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-amber-100 text-amber-700 border border-amber-200">
             <AlertTriangle className="h-5 w-5" />
           </div>
-          <h2 className="text-base font-black text-amber-900">4) بیانیه ریسک (مهم)</h2>
+          <h2 className="text-base font-black text-amber-900">
+            {isEn ? 'Risk Disclaimer (Important)' : 'بیانیه ریسک (مهم)'}
+          </h2>
         </div>
         <p className="text-xs sm:text-sm text-amber-950/80 leading-relaxed">
-          معامله در بازارهای مالی و دارایی‌های دیجیتال، چه در بازار نقدی (اسپات) و چه در قراردادهای مشتقه (فیوچرز) با اهرم معاملاتی، همراه با ریسک نوسان بازار است. خروجی‌های تحلیلی سامانه IBO-TS ابزارهای محاسباتی و الگوریتمی جهت دستیابی به تصمیم‌های منضبط معاملاتی هستند و جنبه مشاوره مالی اختصاصی ندارند. عملکرد ثبت‌شده در گذشته هیچ‌گونه تضمینی برای سودآوری آتی ایجاد نمی‌کند. کنترل اندازه پوزیشن و مدیریت ریسک نهایی همواره بر عهده کاربر است.
+          {isEn
+            ? 'Trading in digital assets and financial derivatives involves inherent market volatility. IBO-TS algorithmic tools are designed to facilitate disciplined quantitative execution and do not constitute individualized financial advice. Past performance is not a guarantee of future outcomes.'
+            : 'معامله در بازارهای مالی و دارایی‌های دیجیتال، چه در بازار نقدی (اسپات) و چه در قراردادهای مشتقه (فیوچرز) با اهرم معاملاتی، همراه با ریسک نوسان بازار است. خروجی‌های تحلیلی سامانه IBO-TS ابزارهای محاسباتی و الگوریتمی جهت دستیابی به تصمیم‌های منضبط معاملاتی هستند و جنبه مشاوره مالی اختصاصی ندارند.'}
         </p>
       </div>
 
-      {/* Section 5: Prohibitions */}
+      {/* Section: Prohibitions */}
       <div className="rounded-2xl border border-slate-200/90 bg-white p-5 sm:p-6 shadow-sm hover:shadow-md transition-shadow">
         <div className="flex items-center gap-2.5 mb-3">
           <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-red-50 text-red-600 border border-red-100">
             <ShieldAlert className="h-5 w-5" />
           </div>
-          <h2 className="text-base font-black text-slate-900">5) ممنوعیت‌ها</h2>
+          <h2 className="text-base font-black text-slate-900">
+            {isEn ? 'Prohibitions' : 'ممنوعیت‌ها'}
+          </h2>
         </div>
         <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-          تلاش برای دسترسی غیرمجاز، فروش یا اجاره دسترسی، سوءاستفاده از تخفیف‌ها، ثبت داده جعلی و دورزدن درگاه پرداخت ممنوع است و منجر به تعلیق یا قطع دائم سرویس می‌شود.
+          {isEn
+            ? 'Unauthorized account sharing, exploiting bugs, and attempting to bypass payment gateways are strictly prohibited.'
+            : 'تلاش برای دسترسی غیرمجاز، فروش یا اجاره دسترسی، سوءاستفاده از تخفیف‌ها، ثبت داده جعلی و دورزدن درگاه پرداخت ممنوع است و منجر به تعلیق یا قطع دائم سرویس می‌شود.'}
         </p>
       </div>
 
-      {/* Section 6: Service Interruption */}
+      {/* Section: Service Continuity */}
       <div className="rounded-2xl border border-slate-200/90 bg-white p-5 sm:p-6 shadow-sm hover:shadow-md transition-shadow">
         <div className="flex items-center gap-2.5 mb-3">
           <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-purple-50 text-purple-600 border border-purple-100">
             <Scale className="h-5 w-5" />
           </div>
-          <h2 className="text-base font-black text-slate-900">6) وقفه در سرویس</h2>
+          <h2 className="text-base font-black text-slate-900">
+            {isEn ? 'Service Continuity' : 'وقفه در سرویس'}
+          </h2>
         </div>
         <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-          پایداری سرویس با مانیتورینگ دائمی و سیستم Always-On حفظ می‌شود؛ با این حال اختلال‌های شبکه (از جمله خطاهای ابر‌سرویس‌ها) ممکن است رخ دهد. در موارد مکرر یا طولانی، اعتبار دوره ازدست‌رفته به‌صورت منصفانه بررسی می‌شود.
+          {isEn
+            ? 'Platform stability is maintained 24/7 with active watchdog monitors. In the rare event of cloud infrastructure disruption, lost subscription time is credited fairly.'
+            : 'پایداری سرویس با مانیتورینگ دائمی و سیستم Always-On حفظ می‌شود؛ با این حال اختلال‌های شبکه ممکن است رخ دهد. در موارد مکرر یا طولانی، اعتبار دوره ازدست‌رفته به‌صورت منصفانه بررسی می‌شود.'}
         </p>
       </div>
 
-      {/* Section 7: Account Termination */}
+      {/* Section: Account Termination */}
       <div className="rounded-2xl border border-slate-200/90 bg-white p-5 sm:p-6 shadow-sm hover:shadow-md transition-shadow">
         <div className="flex items-center gap-2.5 mb-3">
           <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-slate-100 text-slate-700 border border-slate-200">
             <CheckCircle2 className="h-5 w-5" />
           </div>
-          <h2 className="text-base font-black text-slate-900">7) قطع همکاری و حذف حساب</h2>
+          <h2 className="text-base font-black text-slate-900">
+            {isEn ? 'Account Termination & Data Removal' : 'قطع همکاری و حذف حساب'}
+          </h2>
         </div>
         <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-          شما هر زمان می‌توانید از پشتیبانی، حذف کامل حساب و داده‌های مرتبط را درخواست کنید. ما نیز حق تعلیق حساب‌های مغایر با این قوانین را داریم.
+          {isEn
+            ? 'You may request permanent deletion of your account and credentials through support at any time.'
+            : 'شما هر زمان می‌توانید از پشتیبانی، حذف کامل حساب و داده‌های مرتبط را درخواست کنید. ما نیز حق تعلیق حساب‌های مغایر با این قوانین را داریم.'}
         </p>
       </div>
 
@@ -129,14 +172,14 @@ export const TermsView: React.FC<TermsViewProps> = ({ onNavigateTab }) => {
           className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-5 py-2.5 text-xs sm:text-sm font-bold text-slate-700 hover:bg-slate-50 transition-colors shadow-sm"
         >
           <Lock className="h-4 w-4 text-slate-500" />
-          <span>سیاست حریم خصوصی</span>
+          <span>{isEn ? 'Privacy Policy' : 'سیاست حریم خصوصی'}</span>
         </button>
         <button
           onClick={() => onNavigateTab('support')}
           className="inline-flex items-center gap-2 rounded-xl bg-brand-600 px-5 py-2.5 text-xs sm:text-sm font-bold text-white hover:bg-brand-500 transition-colors shadow-sm"
         >
           <Headphones className="h-4 w-4" />
-          <span>تماس با پشتیبانی</span>
+          <span>{isEn ? 'Contact Support' : 'تماس با پشتیبانی'}</span>
         </button>
       </div>
     </div>
