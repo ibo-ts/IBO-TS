@@ -140,14 +140,16 @@ export const NavigationMenuSheet: React.FC<NavigationMenuSheetProps> = ({
           </div>
 
           <div className="flex items-center gap-2">
-            {/* Language Switch Pill in Drawer */}
-            <button
-              onClick={() => setLocale(locale === 'fa' ? 'en' : 'fa')}
-              className="flex items-center gap-1 rounded-full border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-black text-slate-700 shadow-sm hover:border-brand-500 hover:text-brand-600 transition-colors"
-            >
-              <Globe className="h-3.5 w-3.5 text-slate-400" />
-              <span>{locale === 'fa' ? 'EN' : 'FA'}</span>
-            </button>
+            {/* Language Switch Pill in Drawer (strictly hidden in APK) */}
+            {!isApk && (
+              <button
+                onClick={() => setLocale(locale === 'fa' ? 'en' : 'fa')}
+                className="flex items-center gap-1 rounded-full border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-black text-slate-700 shadow-sm hover:border-brand-500 hover:text-brand-600 transition-colors"
+              >
+                <Globe className="h-3.5 w-3.5 text-slate-400" />
+                <span>{locale === 'fa' ? 'EN' : 'FA'}</span>
+              </button>
+            )}
 
             <button
               onClick={onClose}
