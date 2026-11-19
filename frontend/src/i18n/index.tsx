@@ -84,7 +84,7 @@ export const I18nProvider: React.FC<{ children: React.ReactNode }> = ({ children
       // redirected to the Persian domain).
       document.cookie = `ibo_lang=${newLocale}; path=/; max-age=31536000; SameSite=Lax; Secure`;
 
-      if (typeof window !== 'undefined') {
+      if (typeof window !== 'undefined' && !PricingService.isMyketApp()) {
         const host = window.location.hostname.toLowerCase();
         if (newLocale === 'fa' && host.includes('ibo-ts.com')) {
           window.location.href = window.location.href.replace('ibo-ts.com', 'ibo-ts.ir');

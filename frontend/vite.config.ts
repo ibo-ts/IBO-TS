@@ -18,7 +18,7 @@ export default defineConfig({
   },
   build: {
     outDir: '../backend/static/dist',
-    emptyOutDir: true,
+    emptyOutDir: false,
     manifest: true,
     rollupOptions: {
       input: {
