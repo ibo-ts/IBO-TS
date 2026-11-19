@@ -182,6 +182,28 @@ const PHRASES: Record<string, string> = {
   'کد بازیابی دریافتی': 'Received Reset Code',
   'کلمه عبور جدید (حداقل 6 کاراکتر)': 'New Password (min 6 chars)',
   'بر مبنای 2,800 معامله واقعی': 'Based on 2,800 live trades',
+  'نسبت شارپ استراتژی': 'Strategy Sharpe Ratio',
+  'کیفیت بازدهی تعدیل‌شده بر اساس ریسک فوق‌العاده': 'Superior risk-adjusted return metric',
+  'همگام‌سازی زنده کوانتومی (10 ثانیه)': 'Live Quantum Sync (10s)',
+  'همگام‌سازی زنده کوانتومی': 'Live Quantum Sync',
+  'در حال بارگذاری لیست معاملات بسته‌شده...': 'Loading closed positions history...',
+  'در حال بارگذاری لیست معاملات...': 'Loading trades list...',
+  'در حال راستی‌آزمایی...': 'Verifying...',
+  'ورود با گیت‌هاب هنوز روی این سرور پیکربندی نشده است.': 'GitHub sign-in is not configured on this server yet.',
+  'ورود با Google با موفقیت انجام شد.': 'Signed in with Google successfully.',
+  'ورود موفقیت‌آمیز به حساب کاربری.': 'Signed in successfully.',
+  'ورود با حساب متصل با خطا مواجه شد.': 'Sign in failed.',
+  'تغییر رمز عبور حساب کاربری': 'Update Account Password',
+  'ارسال تیکت مستقیم به پشتیبانی': 'Open a Direct Support Ticket',
+  'شرح کامل پیام یا مشکل': 'Message Details',
+  'موضوع درخواست': 'Subject',
+  'انتخاب صرافی مقصد': 'Target Exchange',
+  'اتصال به محیط تست‌نت و حساب آزمایشی': 'Connect to Testnet Sandbox',
+  'عبارت عبور API (در صورت نیاز صرافی‌هایی مانند کوکوین)': 'API Passphrase (KuCoin/OKX)',
+  'درصد ورود به هر پوزیشن': 'Capital Allocation per Trade',
+  'سقف اهرم مجاز': 'Maximum Leverage Cap',
+  'رمزنگاری نظامی فعال': 'Military-Grade Encryption Active',
+  '— (نیاز به ورود)': '— (Login Required)',
 };
 
 const WORDS: Array<[RegExp, string]> = [
@@ -214,9 +236,14 @@ export function englishText(value: string): string {
   if (PHRASES[normalized]) return PHRASES[normalized];
 
   let out = trimmed;
+  // Dynamic trade counts: e.g. "بر مبنای 79,676 معامله واقعی" -> "Based on 79,676 live trades"
+  out = out.replace(/بر مبنای ([\d,]+) معامله واقعی/g, 'Based on $1 live trades');
+  out = out.replace(/بر مبنای ([\d,]+) معامله/g, 'Based on $1 trades');
+  out = out.replace(/محاسبه‌شده بر اساس ([\d,]+) معامله/g, 'Calculated based on $1 trades');
+  out = out.replace(/([\d,]+) معامله سودآور از ([\d,]+) ترید/g, '$1 profitable trades out of $2 total');
+
   for (const [re, replacement] of WORDS) {
     out = out.replace(re, replacement);
   }
-  // Return translated words without destructively deleting arbitrary characters
   return out;
 }

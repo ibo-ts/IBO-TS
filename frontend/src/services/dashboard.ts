@@ -24,12 +24,14 @@ export class DashboardService {
   static async getKpiData(): Promise<DashboardKpi> {
     const token = AuthService.getToken();
 
-    let planName = token ? 'بدون اشتراک' : 'مهمان (جهت اتصال وارد شوید)';
-    let countdown = token ? 'نیازمند فعال‌سازی' : 'نیاز به ورود';
-    let balance = token ? 'بدون صرافی متصل' : '— (نیاز به ورود)';
+    const isEn = typeof document !== 'undefined' && document.documentElement.lang === 'en';
+
+    let planName = token ? (isEn ? 'No Subscription' : 'بدون اشتراک') : (isEn ? 'Guest (Log in to connect)' : 'مهمان (جهت اتصال وارد شوید)');
+    let countdown = token ? (isEn ? 'Activation Required' : 'نیازمند فعال‌سازی') : (isEn ? 'Login Required' : 'نیاز به ورود');
+    let balance = token ? (isEn ? 'No Connected Exchange' : 'بدون صرافی متصل') : (isEn ? '— (Login Required)' : '— (نیاز به ورود)');
     let activeSignals = '0';
     let winRate = '94.2%';
-    let tradesCount = 'بر مبنای 2,800 معامله واقعی';
+    let tradesCount = isEn ? 'Based on 2,800 live trades' : 'بر مبنای 2,800 معامله واقعی';
     let cumulativePnl = '+45,403.4%';
     let sharpeRatio = '12.82';
     let equityPoints: Array<{ trade_index: number; cumulative_equity: number; symbol?: string }> = [];
@@ -100,7 +102,9 @@ export class DashboardService {
             winRate = `${Number(wr).toFixed(1)}%`;
           }
           if (total > 0) {
-            tradesCount = `بر مبنای ${total.toLocaleString('en-US')} معامله واقعی`;
+            tradesCount = isEn
+              ? `Based on ${total.toLocaleString('en-US')} live trades`
+              : `بر مبنای ${total.toLocaleString('en-US')} معامله واقعی`;
           }
         }
         if (pData && Array.isArray(pData.equity_curve)) {

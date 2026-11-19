@@ -57,6 +57,7 @@ class SecurityHeadersMiddleware(BaseHTTPMiddleware):
             "'unsafe-inline'",
             "https://cdn.jsdelivr.net",
             "https://fonts.googleapis.com",
+            "https://accounts.google.com",
         ]
         
         font_src = [

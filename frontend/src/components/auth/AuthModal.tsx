@@ -477,28 +477,29 @@ export const AuthModal: React.FC<AuthModalProps> = ({
         {mode === 'login' && (
           <form onSubmit={handlePasswordLogin} className="space-y-4">
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-                {isEn ? 'Email' : 'ایمیل'}
+              <label className="flex items-center justify-between text-xs font-semibold text-slate-700 mb-1.5">
+                <span>{isEn ? 'Email' : 'ایمیل'}</span>
+                <span className="text-[11px] font-mono text-slate-400">name@example.com</span>
               </label>
               <div className="relative">
                 <input
                   type="email" dir="ltr" placeholder="name@example.com"
                   value={email} onChange={(e) => setEmail(e.target.value)}
-                  className="w-full rounded-xl border border-slate-200 pl-10 pr-4 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500 font-sans"
+                  className="w-full rounded-xl border border-slate-200 pl-11 pr-4 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500 font-sans text-left"
                   required
                 />
                 <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400 pointer-events-none" />
               </div>
             </div>
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-                {isEn ? 'Password' : 'کلمه عبور'}
+              <label className="flex items-center justify-between text-xs font-semibold text-slate-700 mb-1.5">
+                <span>{isEn ? 'Password' : 'کلمه عبور'}</span>
               </label>
               <div className="relative">
                 <input
                   type="password" dir="ltr" placeholder="••••••••"
                   value={password} onChange={(e) => setPassword(e.target.value)}
-                  className="w-full rounded-xl border border-slate-200 pl-10 pr-4 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500 font-sans"
+                  className="w-full rounded-xl border border-slate-200 pl-11 pr-4 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500 font-sans text-left"
                   required
                 />
                 <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400 pointer-events-none" />
@@ -533,28 +534,30 @@ export const AuthModal: React.FC<AuthModalProps> = ({
         {mode === 'register' && (
           <form onSubmit={handleRegister} className="space-y-4">
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-                {isEn ? 'Valid Email' : 'ایمیل معتبر'}
+              <label className="flex items-center justify-between text-xs font-semibold text-slate-700 mb-1.5">
+                <span>{isEn ? 'Valid Email' : 'ایمیل معتبر'}</span>
+                <span className="text-[11px] font-mono text-slate-400">name@example.com</span>
               </label>
               <div className="relative">
                 <input
                   type="email" dir="ltr" placeholder="name@example.com"
                   value={email} onChange={(e) => setEmail(e.target.value)}
-                  className="w-full rounded-xl border border-slate-200 pl-10 pr-4 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500 font-sans"
+                  className="w-full rounded-xl border border-slate-200 pl-11 pr-4 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500 font-sans text-left"
                   required
                 />
                 <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400 pointer-events-none" />
               </div>
             </div>
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-                {isEn ? 'Set Password (min 6 chars)' : 'تعیین کلمه عبور (حداقل 6 کاراکتر)'}
+              <label className="flex items-center justify-between text-xs font-semibold text-slate-700 mb-1.5">
+                <span>{isEn ? 'Set Password' : 'تعیین کلمه عبور'}</span>
+                <span className="text-[11px] text-slate-400">{isEn ? '(min 6 chars)' : '(حداقل 6 کاراکتر)'}</span>
               </label>
               <div className="relative">
                 <input
                   type="password" dir="ltr" placeholder="••••••••"
                   value={password} onChange={(e) => setPassword(e.target.value)}
-                  className="w-full rounded-xl border border-slate-200 pl-10 pr-4 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500 font-sans"
+                  className="w-full rounded-xl border border-slate-200 pl-11 pr-4 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500 font-sans text-left"
                   required
                 />
                 <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400 pointer-events-none" />
@@ -608,14 +611,15 @@ export const AuthModal: React.FC<AuthModalProps> = ({
         {mode === 'forgot' && (
           <form onSubmit={handleForgotPassword} className="space-y-4">
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-                {isEn ? 'Registered Email Address' : 'آدرس ایمیل ثبت‌شده'}
+              <label className="flex items-center justify-between text-xs font-semibold text-slate-700 mb-1.5">
+                <span>{isEn ? 'Registered Email Address' : 'آدرس ایمیل ثبت‌شده'}</span>
+                <span className="text-[11px] font-mono text-slate-400">name@example.com</span>
               </label>
               <div className="relative">
                 <input
                   type="email" dir="ltr" placeholder="name@example.com"
                   value={email} onChange={(e) => setEmail(e.target.value)}
-                  className="w-full rounded-xl border border-slate-200 pl-10 pr-4 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500 font-sans"
+                  className="w-full rounded-xl border border-slate-200 pl-11 pr-4 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500 font-sans text-left"
                   required autoFocus
                 />
                 <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400 pointer-events-none" />
@@ -653,14 +657,15 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-                {isEn ? 'New Password (min 6 chars)' : 'کلمه عبور جدید (حداقل 6 کاراکتر)'}
+              <label className="flex items-center justify-between text-xs font-semibold text-slate-700 mb-1.5">
+                <span>{isEn ? 'New Password' : 'کلمه عبور جدید'}</span>
+                <span className="text-[11px] text-slate-400">{isEn ? '(min 6 chars)' : '(حداقل 6 کاراکتر)'}</span>
               </label>
               <div className="relative">
                 <input
                   type="password" dir="ltr" placeholder="••••••••"
                   value={newPassword} onChange={(e) => setNewPassword(e.target.value)}
-                  className="w-full rounded-xl border border-slate-200 pl-10 pr-4 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500 font-sans"
+                  className="w-full rounded-xl border border-slate-200 pl-11 pr-4 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500 font-sans text-left"
                   required
                 />
                 <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400 pointer-events-none" />

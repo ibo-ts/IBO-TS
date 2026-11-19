@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { useI18n } from './index';
 import { englishText } from './englishDictionary';
 
 const ATTRS = ['placeholder', 'title', 'aria-label', 'alt'];
@@ -9,8 +10,10 @@ const ATTRS = ['placeholder', 'title', 'aria-label', 'alt'];
  * never modified because the effect only runs when lang === 'en'.
  */
 export const EnglishOverlay = () => {
+  const { locale } = useI18n();
+
   useEffect(() => {
-    if (document.documentElement.lang !== 'en') return;
+    if (locale !== 'en' && document.documentElement.lang !== 'en') return;
 
     const translateNode = (node: Node) => {
       const walker = document.createTreeWalker(node, NodeFilter.SHOW_TEXT);
@@ -66,7 +69,7 @@ export const EnglishOverlay = () => {
     });
 
     return () => observer.disconnect();
-  }, []);
+  }, [locale]);
 
   return null;
 };
