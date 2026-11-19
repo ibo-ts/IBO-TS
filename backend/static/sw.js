@@ -14,8 +14,8 @@ const STATIC_ASSETS = [
   
   '/static/assets/fonts/Vazirmatn-Regular.woff2',
   '/static/assets/fonts/Vazirmatn-Bold.woff2',
-  '/static/assets/fonts/Amiri-Regular.woff2',
-  '/static/assets/fonts/Amiri-Bold.woff2',
+  '/static/assets/fonts/Vazirmatn-Regular.woff2',
+  '/static/assets/fonts/Vazirmatn-Bold.woff2',
   '/static/assets/fonts/JetBrainsMono-700.woff2',
   '/static/assets/ibots_logo_transparent.png',
   '/static/assets/icons/icon-192.png',

@@ -23,7 +23,7 @@ export default {
         }
       },
       fontFamily: {
-        sans: ['Amiri', 'Amiri2', 'Vazir', 'Vazirmatn', 'Outfit', 'Plus Jakarta Sans', 'system-ui', '-apple-system', 'sans-serif'],
+        sans: ['Vazirmatn', 'Vazir', 'Inter', 'Outfit', 'Plus Jakarta Sans', 'system-ui', '-apple-system', 'sans-serif'],
         mono: ['JetBrains Mono', 'monospace'],
       },
     keyframes: {

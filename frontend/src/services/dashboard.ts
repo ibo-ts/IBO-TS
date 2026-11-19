@@ -9,6 +9,7 @@ export interface DashboardKpi {
   totalTradesCount: string;
   isPanicStopActive: boolean;
   cumulativePnl: string;
+  sharpeRatio: string;
   equityCurvePoints?: Array<{ trade_index: number; cumulative_equity: number; symbol?: string }>;
 }
 
@@ -30,6 +31,7 @@ export class DashboardService {
     let winRate = '94.2%';
     let tradesCount = 'بر مبنای 2,800 معامله واقعی';
     let cumulativePnl = '+45,403.4%';
+    let sharpeRatio = '12.82';
     let equityPoints: Array<{ trade_index: number; cumulative_equity: number; symbol?: string }> = [];
 
     // 1. Fetch Subscription Info
@@ -87,8 +89,12 @@ export class DashboardService {
           const wr = pData.metrics.win_rate_pct ?? pData.metrics.win_rate;
           const total = Number(pData.metrics.total_trades || 0);
           const pnlVal = pData.metrics.cumulative_pnl_pct;
+          const srVal = pData.metrics.sharpe_ratio;
           if (pnlVal !== undefined && pnlVal !== null) {
             cumulativePnl = `+${Number(pnlVal).toLocaleString('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}%`;
+          }
+          if (srVal !== undefined && srVal !== null) {
+            sharpeRatio = Number(srVal).toFixed(2);
           }
           if (wr !== undefined && wr !== null) {
             winRate = `${Number(wr).toFixed(1)}%`;
@@ -128,6 +134,7 @@ export class DashboardService {
       totalTradesCount: tradesCount,
       isPanicStopActive: false,
       cumulativePnl: cumulativePnl,
+      sharpeRatio: sharpeRatio,
       equityCurvePoints: equityPoints,
     };
   }

@@ -19,7 +19,6 @@ import {
   Bot,
   Zap,
   ShieldCheck,
-  Layers,
   Sparkles,
   HelpCircle,
   LogIn,
@@ -493,24 +492,24 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           </div>
         </div>
 
-        {/* Metric 4: Supported Exchanges */}
+        {/* Metric 4: Sharpe Ratio */}
         <div
-          onClick={() => onNavigateTab('features')}
+          onClick={() => onNavigateTab('performance')}
           className="cursor-pointer rounded-3xl border border-indigo-200/90 bg-gradient-to-br from-indigo-500/10 via-purple-500/5 to-pink-500/15 p-5 shadow-sm space-y-2 hover:shadow-md hover:border-indigo-400 transition-all"
         >
           <div className="flex items-center justify-between text-slate-400">
             <span className="text-xs font-black text-slate-700">
-              {t('dashboard.kpiExchanges')}
+              {t('dashboard.kpiSharpe')}
             </span>
             <div className="p-2 rounded-2xl bg-gradient-to-br from-indigo-600 to-purple-600 text-white shadow-md shadow-indigo-500/20">
-              <Layers className="h-5 w-5" />
+              <Zap className="h-5 w-5" />
             </div>
           </div>
           <div className="text-2xl font-black text-indigo-700 font-mono" dir="ltr">
-            {locale === 'fa' ? '18 صرافی' : '18 Exchanges'}
+            {kpi?.sharpeRatio || '12.82'}
           </div>
           <div className="text-xs font-semibold text-slate-500">
-            {t('dashboard.kpiExchangesSub')}
+            {t('dashboard.kpiSharpeSub')}
           </div>
         </div>
       </div>

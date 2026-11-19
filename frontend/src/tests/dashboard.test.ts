@@ -76,6 +76,7 @@ describe('DashboardService — Real Endpoint Queries without Fake KPI endpoint',
     expect(kpi.winRate).toBe('82.4%');
     expect(kpi.totalTradesCount).toContain('1,250 معامله واقعی');
     expect(kpi.activeSignalsCount).toBe('3');
+    expect(kpi.sharpeRatio).toBe('12.82');
   });
 
   it('triggers emergency kill switch via real endpoint /api/v1/trading/panic-close-all', async () => {

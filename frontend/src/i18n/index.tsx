@@ -63,11 +63,11 @@ export const I18nProvider: React.FC<{ children: React.ReactNode }> = ({ children
     document.documentElement.dir = dir;
 
     if (locale === 'en') {
-      document.body.style.fontFamily = "'Outfit', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif";
+      document.body.style.fontFamily = "'Inter', 'Outfit', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif";
       document.body.style.direction = 'ltr';
       document.body.style.textAlign = 'left';
     } else {
-      document.body.style.fontFamily = "'Amiri', 'Amiri2', 'Vazir', 'Vazirmatn', system-ui, -apple-system, sans-serif";
+      document.body.style.fontFamily = "'Vazirmatn', 'Vazir', system-ui, -apple-system, sans-serif";
       document.body.style.direction = 'rtl';
       document.body.style.textAlign = 'right';
     }

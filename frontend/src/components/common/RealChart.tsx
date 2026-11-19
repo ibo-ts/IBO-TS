@@ -36,7 +36,7 @@ export const RealChart: React.FC<RealChartProps> = ({
     }
 
     const defaultFont = {
-      family: "'JetBrains Mono', 'Amiri', 'Amiri2', 'Vazir', 'Vazirmatn', 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif",
+      family: "'JetBrains Mono', 'Vazirmatn', 'Vazir', 'Inter', 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif",
       size: 11,
       weight: 600 as const,
     };
