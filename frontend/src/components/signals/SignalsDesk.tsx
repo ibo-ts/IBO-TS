@@ -84,31 +84,28 @@ export const SignalsDesk: React.FC<SignalsDeskProps> = ({ isSubscribed = false, 
             <div className="inline-flex rounded-xl border border-slate-200 bg-slate-100 p-1">
               <button
                 onClick={() => setFilter('ALL')}
-                className={`rounded-lg px-3 py-1.5 text-xs font-bold transition-all ${
-                  filter === 'ALL'
+                className={`rounded-lg px-3 py-1.5 text-xs font-bold transition-all ${filter === 'ALL'
                     ? 'bg-white text-slate-900 shadow-sm'
                     : 'text-slate-600 hover:text-slate-900'
-                }`}
+                  }`}
               >
                 همه پوزیشن‌ها
               </button>
               <button
                 onClick={() => setFilter('BUY')}
-                className={`rounded-lg px-3 py-1.5 text-xs font-bold transition-all ${
-                  filter === 'BUY'
+                className={`rounded-lg px-3 py-1.5 text-xs font-bold transition-all ${filter === 'BUY'
                     ? 'bg-emerald-600 text-white shadow-sm'
                     : 'text-slate-600 hover:text-slate-900'
-                }`}
+                  }`}
               >
                 خرید (BUY)
               </button>
               <button
                 onClick={() => setFilter('SELL')}
-                className={`rounded-lg px-3 py-1.5 text-xs font-bold transition-all ${
-                  filter === 'SELL'
+                className={`rounded-lg px-3 py-1.5 text-xs font-bold transition-all ${filter === 'SELL'
                     ? 'bg-red-600 text-white shadow-sm'
                     : 'text-slate-600 hover:text-slate-900'
-                }`}
+                  }`}
               >
                 فروش (SELL)
               </button>
@@ -166,11 +163,10 @@ export const SignalsDesk: React.FC<SignalsDeskProps> = ({ isSubscribed = false, 
                       </td>
                       <td className="py-3 px-4 text-center">
                         <span
-                          className={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 font-bold text-[11px] ${
-                            sig.direction === 'BUY'
+                          className={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 font-bold text-[11px] ${sig.direction === 'BUY'
                               ? 'bg-emerald-50 text-emerald-700'
                               : 'bg-red-50 text-red-700'
-                          }`}
+                            }`}
                         >
                           {sig.direction === 'BUY' ? (
                             <TrendingUp className="h-3 w-3" />
@@ -287,11 +283,10 @@ export const SignalsDesk: React.FC<SignalsDeskProps> = ({ isSubscribed = false, 
                     </td>
                     <td className="py-3 px-4 text-center">
                       <span
-                        className={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 font-bold text-[11px] ${
-                          sig.direction === 'BUY'
+                        className={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 font-bold text-[11px] ${sig.direction === 'BUY'
                             ? 'bg-emerald-50 text-emerald-700'
                             : 'bg-red-50 text-red-700'
-                        }`}
+                          }`}
                       >
                         {sig.direction}
                       </span>

@@ -42,7 +42,7 @@ export type AppTab =
 
 const AppContent: React.FC = () => {
   const { isApk, t } = useI18n();
-  const [activeTab, setActiveTab] = useState<AppTab>(isApk ? 'performance' : 'dashboard');
+  const [activeTab, setActiveTab] = useState<AppTab>('dashboard');
   const [isAuthOpen, setIsAuthOpen] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [currentUser, setCurrentUser] = useState<UserMe | null>(null);
