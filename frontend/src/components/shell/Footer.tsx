@@ -10,7 +10,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigateTab }) => {
   const { locale, setLocale, isApk, t } = useI18n();
 
   return (
-    <footer className="w-full border-t border-slate-200/80 bg-slate-50/80 backdrop-blur-md text-slate-600 text-xs mt-12 pb-24 sm:pb-8 font-sans">
+    <footer className="w-full border-t border-slate-200/80 bg-slate-50/80 backdrop-blur-md text-slate-600 text-xs mt-12 pb-28 sm:pb-28 font-sans">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 py-10 space-y-8">
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-8">
           {/* Col 1: Platform Quick Links */}

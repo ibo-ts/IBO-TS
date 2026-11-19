@@ -62,7 +62,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         datasets: [
           {
             label: locale === 'fa' ? 'رشد تجمعی سرمایه (USDT)' : 'Cumulative Equity (USDT)',
-            data: [1000, 2850, 6420, 14200, 22292],
+            data: [1000, 5850, 14420, 28200, 45403],
             borderColor: '#0284c7',
             backgroundColor: 'rgba(2, 132, 199, 0.14)',
             fill: true,
