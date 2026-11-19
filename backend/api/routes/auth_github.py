@@ -164,6 +164,9 @@ async def github_auth_start(request: Request, db: AsyncSession = Depends(get_db)
             resp = Response(status_code=303, headers={"Location": "/?auth=ok", "Cache-Control": "no-store"})
             resp.set_cookie("ibots_session_jwt", jwt, max_age=86400 * 30, samesite="lax", path="/", httponly=True, secure=is_secure)
             return resp
+        accept_header = request.headers.get("accept", "")
+        if "text/html" in accept_header and not ("application/json" in accept_header):
+            return Response(status_code=303, headers={"Location": "/?auth_error=github_unconfigured", "Cache-Control": "no-store"})
         raise HTTPException(status_code=503, detail="ورود با گیت‌هاب در سرور هنوز پیکربندی نشده است.")
 
     host = _request_host(request)
