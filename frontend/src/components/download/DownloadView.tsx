@@ -1,5 +1,6 @@
 import React from 'react';
 import { useI18n } from '../../i18n';
+import { PricingService } from '../../services/pricing';
 import {
   Download,
   Smartphone,
@@ -18,6 +19,7 @@ interface DownloadViewProps {
 export const DownloadView: React.FC<DownloadViewProps> = ({ onBackToDashboard }) => {
   const { locale } = useI18n();
   const isEn = locale === 'en';
+  const isApk = PricingService.isMyketApp();
 
   return (
     <div className="space-y-8 font-sans">
@@ -62,23 +64,26 @@ export const DownloadView: React.FC<DownloadViewProps> = ({ onBackToDashboard })
 
       {/* Download Channels Stack */}
       <div className="max-w-md mx-auto space-y-3">
-        {/* Channel 1: Direct APK Download */}
-        <a
-          href="/downloads/ibo-ts-trader.apk"
-          download
-          className="flex items-center justify-between p-4 rounded-2xl bg-gradient-to-l from-brand-600 to-brand-700 text-white shadow-md hover:shadow-lg transition-all transform hover:-translate-y-0.5"
-        >
-          <div className="flex items-center gap-3.5">
-            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-brand-800 text-amber-300">
-              <Download className="h-6 w-6" />
+        {/* Channel 1: Direct APK Download (hidden in APK) */}
+        {!isApk && (
+          <a
+            id="directApkBtn"
+            href="/downloads/ibo-ts-trader.apk"
+            download
+            className="flex items-center justify-between p-4 rounded-2xl bg-gradient-to-l from-brand-600 to-brand-700 text-white shadow-md hover:shadow-lg transition-all transform hover:-translate-y-0.5"
+          >
+            <div className="flex items-center gap-3.5">
+              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-brand-800 text-amber-300">
+                <Download className="h-6 w-6" />
+              </div>
+              <div>
+                <div className="text-sm font-bold">{isEn ? 'Direct Android APK Download' : 'دانلود مستقیم فایل اندروید (APK)'}</div>
+                <div className="text-[11px] text-white/80 font-mono">v2.4.1 (IBO-TS Official Server)</div>
+              </div>
             </div>
-            <div>
-              <div className="text-sm font-bold">{isEn ? 'Direct Android APK Download' : 'دانلود مستقیم فایل اندروید (APK)'}</div>
-              <div className="text-[11px] text-white/80 font-mono">v2.4.1 (IBO-TS Official Server)</div>
-            </div>
-          </div>
-          <ExternalLink className="h-4 w-4 text-white/70" />
-        </a>
+            <ExternalLink className="h-4 w-4 text-white/70" />
+          </a>
+        )}
 
         {/* Channel 2: Cafe Bazaar */}
         <a

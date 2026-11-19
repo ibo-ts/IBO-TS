@@ -574,9 +574,14 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                       : 'Real-time entry, target hits, and position updates.'}
                   </p>
                 </div>
-                <span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-black text-emerald-700 border border-emerald-200">
-                  {locale === 'fa' ? 'فعال' : 'Active'}
-                </span>
+                <a
+                  href="https://t.me/IBOTradingSignalsBot"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-black text-emerald-700 border border-emerald-200 hover:bg-emerald-100 transition-colors"
+                >
+                  {locale === 'fa' ? 'عضویت در ربات' : 'Join Bot'}
+                </a>
               </div>
             </div>
           </div>

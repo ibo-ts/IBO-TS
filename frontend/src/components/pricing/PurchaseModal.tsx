@@ -41,6 +41,19 @@ export const PurchaseModal: React.FC<PurchaseModalProps> = ({
     }
   }, [isApk, method]);
 
+  // Universal Escape key dismissal
+  React.useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        onClose();
+      }
+    };
+    if (isOpen) {
+      window.addEventListener('keydown', handleKeyDown);
+    }
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen, onClose]);
+
   if (!isOpen || !plan) return null;
 
   const botAddonUsdt = plan.bot_addon_price_usdt || 15;

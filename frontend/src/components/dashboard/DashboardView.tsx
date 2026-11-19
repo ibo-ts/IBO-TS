@@ -41,10 +41,33 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   const [openFaq, setOpenFaq] = useState<number | null>(0);
 
   useEffect(() => {
-    DashboardService.getKpiData().then((data) => {
-      setKpi(data);
-      setLoading(false);
-    });
+    let isMounted = true;
+
+    const fetchKpi = async (isInitial = false) => {
+      try {
+        const data = await DashboardService.getKpiData();
+        if (isMounted) {
+          setKpi(data);
+          if (isInitial) {
+            setLoading(false);
+          }
+        }
+      } catch {
+        if (isMounted && isInitial) {
+          setLoading(false);
+        }
+      }
+    };
+
+    fetchKpi(true);
+    const interval = setInterval(() => {
+      fetchKpi(false);
+    }, 10000);
+
+    return () => {
+      isMounted = false;
+      clearInterval(interval);
+    };
   }, []);
 
   const chartData = useMemo(() => {
@@ -128,9 +151,18 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         {/* Top Action Bar */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200/80 pb-4">
           <div>
-            <h1 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
-              {t('dashboard.title')}
-            </h1>
+            <div className="flex items-center gap-2.5 flex-wrap">
+              <h1 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
+                {t('dashboard.title')}
+              </h1>
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 border border-emerald-200/80 px-2.5 py-0.5 text-[11px] font-black text-emerald-700 shadow-sm">
+                <span className="relative flex h-2 w-2">
+                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                  <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+                </span>
+                <span>{locale === 'fa' ? 'همگام‌سازی زنده' : 'Live Sync'}</span>
+              </span>
+            </div>
             <p className="text-xs sm:text-sm font-semibold text-slate-500 mt-1">
               {t('dashboard.subtitle')}
             </p>
@@ -383,9 +415,18 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       {/* Hero Showcase Banner */}
       <div className="rounded-3xl border border-blue-200/90 bg-gradient-to-br from-blue-50/90 via-white to-indigo-50/70 p-6 sm:p-8 shadow-sm relative overflow-hidden">
         <div className="relative z-10 space-y-4">
-          <div className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-blue-600 to-indigo-600 px-4 py-1.5 text-xs font-black text-white shadow-md shadow-blue-500/20 animate-gradient-flow">
-            <Sparkles className="h-4 w-4" />
-            <span>{t('dashboard.guestHeroBadge')}</span>
+          <div className="flex items-center gap-2 flex-wrap">
+            <div className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-blue-600 to-indigo-600 px-4 py-1.5 text-xs font-black text-white shadow-md shadow-blue-500/20 animate-gradient-flow">
+              <Sparkles className="h-4 w-4" />
+              <span>{t('dashboard.guestHeroBadge')}</span>
+            </div>
+            <div className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 border border-emerald-200/80 px-3 py-1 text-xs font-black text-emerald-700 shadow-sm">
+              <span className="relative flex h-2 w-2">
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+              </span>
+              <span>{locale === 'fa' ? 'جریان زنده داده‌های کوانتومی' : 'Live Quantum Stream (10s)'}</span>
+            </div>
           </div>
 
           <h1 className="text-2xl sm:text-3xl lg:text-4xl font-black text-slate-900 tracking-tight leading-snug">
@@ -485,10 +526,10 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             </div>
           </div>
           <div className="text-2xl font-black text-amber-700 font-mono" dir="ltr">
-            94.2%
+            {kpi?.winRate || '94.2%'}
           </div>
           <div className="text-xs font-semibold text-slate-500">
-            {t('dashboard.kpiWinRateSub')}
+            {kpi?.totalTradesCount || t('dashboard.kpiWinRateSub')}
           </div>
         </div>
 

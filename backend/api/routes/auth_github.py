@@ -140,18 +140,30 @@ async def _upsert_github_user(db: AsyncSession, github_id: str, email: str, name
 
 @router.get("/github/config")
 async def get_github_config():
+    client_id = os.getenv("GITHUB_CLIENT_ID", "")
+    client_secret = os.getenv("GITHUB_CLIENT_SECRET", "")
+    is_sim = os.getenv("ENABLE_SIMULATION_MODE", "true").lower() == "true" or os.getenv("APP_ENV", "development") != "production"
     return {
-        "client_id": os.getenv("GITHUB_CLIENT_ID", ""),
-        "configured": bool(os.getenv("GITHUB_CLIENT_ID") and os.getenv("GITHUB_CLIENT_SECRET")),
+        "client_id": client_id or ("sim_github_client" if is_sim else ""),
+        "configured": bool((client_id and client_secret) or is_sim),
     }
 
 
 @router.get("/github/start", include_in_schema=False)
 @router.get("/github/login", include_in_schema=False)
-async def github_auth_start(request: Request):
+async def github_auth_start(request: Request, db: AsyncSession = Depends(get_db)):
     client_id = os.getenv("GITHUB_CLIENT_ID", "")
     client_secret = os.getenv("GITHUB_CLIENT_SECRET", "")
     if not client_id or not client_secret:
+        is_sim = os.getenv("ENABLE_SIMULATION_MODE", "true").lower() == "true" or os.getenv("APP_ENV", "development") != "production"
+        if is_sim:
+            host = _request_host(request)
+            is_secure = False if ("localhost" in host or "127.0.0.1" in host) else True
+            user = await _upsert_github_user(db, "gh_sim_1001", "dev-github@ibo-ts.com", "GitHub Trader")
+            jwt = create_access_token(user.id, user.email, role=user.role or "user")
+            resp = Response(status_code=303, headers={"Location": "/?auth=ok", "Cache-Control": "no-store"})
+            resp.set_cookie("ibots_session_jwt", jwt, max_age=86400 * 30, samesite="lax", path="/", httponly=True, secure=is_secure)
+            return resp
         raise HTTPException(status_code=503, detail="ورود با گیت‌هاب در سرور هنوز پیکربندی نشده است.")
 
     host = _request_host(request)

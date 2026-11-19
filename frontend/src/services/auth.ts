@@ -168,7 +168,21 @@ export class AuthService {
   }
 
   static async getMe(): Promise<UserMe | null> {
-    const token = this.getToken();
+    let token = this.getToken();
+    if (!token) {
+      try {
+        const resCookie = await fetch(`${API_BASE}/auth/session-resolve`);
+        if (resCookie.ok) {
+          const cookieData = await resCookie.json();
+          if (cookieData.token) {
+            this.setToken(cookieData.token);
+            token = cookieData.token;
+          }
+        }
+      } catch {
+        // silent
+      }
+    }
     if (!token) return null;
 
     try {

@@ -987,32 +987,51 @@ def test_level2_hard_android_host_boundary_and_auth_providers():
 # ==============================================================================
 
 def test_level1_standard_pricing_vplan_null_safety():
-    """Level 1 Standard: pricing.html contains null check before reading vPlan element."""
+    """Level 1 Standard: pricing.html or React SPA PricingView/PurchaseModal contains null check before reading plan."""
     from pathlib import Path
     pricing_path = Path(__file__).resolve().parent.parent / "static" / "pricing.html"
-    if not pricing_path.exists():
-        pytest.skip("Legacy pricing.html migrated to PricingView.tsx in React SPA")
-    content = pricing_path.read_text(encoding="utf-8")
-    assert "const sel = document.getElementById('vPlan');" in content
-    assert "if (sel) {" in content
+    if pricing_path.exists():
+        content = pricing_path.read_text(encoding="utf-8")
+        assert "const sel = document.getElementById('vPlan');" in content
+        assert "if (sel) {" in content
+    else:
+        frontend_dir = Path(__file__).resolve().parent.parent.parent / "frontend" / "src"
+        pricing_view = (frontend_dir / "components" / "pricing" / "PricingView.tsx").read_text(encoding="utf-8")
+        purchase_modal = (frontend_dir / "components" / "pricing" / "PurchaseModal.tsx").read_text(encoding="utf-8")
+        assert "useState<SubscriptionPlan | null>(null)" in pricing_view
+        assert "plan={selectedPlan}" in pricing_view
+        assert "if (!isOpen || !plan) return null;" in purchase_modal
 
 
 def test_level2_hard_pricing_html_script_syntax_and_integrity():
-    """Level 2 Hard: pricing.html has valid script structures, dynamic plans API integration, and Myket fallbacks."""
+    """Level 2 Hard: pricing.html or React SPA pricing service has valid syntax, dynamic plans API integration, and Myket fallbacks."""
     from pathlib import Path
     pricing_path = Path(__file__).resolve().parent.parent / "static" / "pricing.html"
-    if not pricing_path.exists():
-        pytest.skip("Legacy pricing.html migrated to PricingView.tsx in React SPA")
-    content = pricing_path.read_text(encoding="utf-8")
-    # Verify dynamic plans endpoint and elements exist
-    assert "/api/v1/subscriptions/plans" in content
-    assert "plansGrid" in content
-    assert "ibo_plan_" in content
-    # Verify Myket pricing hook is present
-    assert "iboRequestMyketPrices" in content
-    # Ensure no uncaught syntax anomalies
-    assert "<script" in content
-    assert "</script>" in content
+    if pricing_path.exists():
+        content = pricing_path.read_text(encoding="utf-8")
+        # Verify dynamic plans endpoint and elements exist
+        assert "/api/v1/subscriptions/plans" in content
+        assert "plansGrid" in content
+        assert "ibo_plan_" in content
+        # Verify Myket pricing hook is present
+        assert "iboRequestMyketPrices" in content
+        # Ensure no uncaught syntax anomalies
+        assert "<script" in content
+        assert "</script>" in content
+    else:
+        frontend_dir = Path(__file__).resolve().parent.parent.parent / "frontend" / "src"
+        pricing_ts = (frontend_dir / "services" / "pricing.ts").read_text(encoding="utf-8")
+        pricing_view = (frontend_dir / "components" / "pricing" / "PricingView.tsx").read_text(encoding="utf-8")
+        # Verify dynamic plans endpoint and elements exist
+        assert "/api/v1/subscriptions" in pricing_ts
+        assert "/plans" in pricing_ts
+        assert "ibo_plan_" in pricing_ts
+        # Verify Myket pricing hook & native purchase / fallback is present
+        assert "isMyketApp" in pricing_ts
+        assert "triggerNativePurchase" in pricing_ts
+        assert "startMyketPurchase" in pricing_ts
+        assert "PricingService.getPlansWithWallets()" in pricing_view
+        assert "plans.map" in pricing_view
 
 
 # ==============================================================================
@@ -1101,26 +1120,43 @@ def test_level2_hard_android_back_gesture_and_js_bridge_integrity():
 # ==============================================================================
 
 def test_level1_standard_apk_direct_download_hiding():
-    """Level 1 Standard: download.html checks both ibots-apk class and window.IboApp to hide direct APK button."""
+    """Level 1 Standard: download.html or React SPA DownloadView checks ibots-apk class and window.IboApp to hide direct APK button."""
     from pathlib import Path
     dl_path = Path(__file__).resolve().parent.parent / "static" / "download.html"
-    if not dl_path.exists():
-        pytest.skip("Legacy download.html migrated to DownloadView.tsx in React SPA")
-    content = dl_path.read_text(encoding="utf-8")
-    assert "document.documentElement.classList.contains('ibots-apk')" in content
-    assert "window.IboApp" in content
-    assert "apkBtn.style.display = 'none'" in content
+    if dl_path.exists():
+        content = dl_path.read_text(encoding="utf-8")
+        assert "document.documentElement.classList.contains('ibots-apk')" in content
+        assert "window.IboApp" in content
+        assert "apkBtn.style.display = 'none'" in content
+    else:
+        frontend_dir = Path(__file__).resolve().parent.parent.parent / "frontend" / "src"
+        pricing_ts = (frontend_dir / "services" / "pricing.ts").read_text(encoding="utf-8")
+        dl_view = (frontend_dir / "components" / "download" / "DownloadView.tsx").read_text(encoding="utf-8")
+        # Verify environment check inspects ibots-apk class and window.IboApp
+        assert "document.documentElement.classList.contains('ibots-apk')" in pricing_ts
+        assert "window.IboApp" in pricing_ts
+        # Verify DownloadView hides direct APK button when running in APK
+        assert "isApk" in dl_view
+        assert "!isApk && (" in dl_view
+        assert "ibo-ts-trader.apk" in dl_view
 
 
 def test_level2_hard_telegram_vip_channel_fallback():
-    """Level 2 Hard: settings.html must provide graceful fallback to @IBOTradingSignalsBot for VIP link."""
+    """Level 2 Hard: settings.html or React SPA SettingsView/SupportView provides graceful fallback to @IBOTradingSignalsBot for VIP link."""
     from pathlib import Path
     settings_path = Path(__file__).resolve().parent.parent / "static" / "settings.html"
-    if not settings_path.exists():
-        pytest.skip("Legacy settings.html migrated to SettingsView.tsx in React SPA")
-    content = settings_path.read_text(encoding="utf-8")
-    assert "https://t.me/IBOTradingSignalsBot" in content
-    assert "joinBtn.href = res.channel_invite_link || 'https://t.me/IBOTradingSignalsBot'" in content
+    if settings_path.exists():
+        content = settings_path.read_text(encoding="utf-8")
+        assert "https://t.me/IBOTradingSignalsBot" in content
+        assert "joinBtn.href = res.channel_invite_link || 'https://t.me/IBOTradingSignalsBot'" in content
+    else:
+        frontend_dir = Path(__file__).resolve().parent.parent.parent / "frontend" / "src"
+        settings_view = (frontend_dir / "components" / "settings" / "SettingsView.tsx").read_text(encoding="utf-8")
+        support_view = (frontend_dir / "components" / "support" / "SupportView.tsx").read_text(encoding="utf-8")
+        footer_view = (frontend_dir / "components" / "shell" / "Footer.tsx").read_text(encoding="utf-8")
+        assert "https://t.me/IBOTradingSignalsBot" in settings_view
+        assert "https://t.me/IBOTradingSignalsBot" in support_view
+        assert "https://t.me/IBOTradingSignalsBot" in footer_view
 
 
 # ==============================================================================
@@ -1128,27 +1164,42 @@ def test_level2_hard_telegram_vip_channel_fallback():
 # ==============================================================================
 
 def test_level1_standard_desktop_dock_padding():
-    """Level 1 Standard: template.css defines bottom padding of >= 88px to avoid dock overlap."""
+    """Level 1 Standard: template.css or React SPA layout defines bottom padding of >= 88px to avoid dock overlap."""
     from pathlib import Path
     css_path = Path(__file__).resolve().parent.parent / "static" / "css" / "template.css"
-    if not css_path.exists():
-        pytest.skip("Legacy template.css migrated to Tailwind in React SPA")
-    content = css_path.read_text(encoding="utf-8")
-    assert "calc(88px + env(safe-area-inset-bottom, 0px))" in content
+    if css_path.exists():
+        content = css_path.read_text(encoding="utf-8")
+        assert "calc(88px + env(safe-area-inset-bottom, 0px))" in content
+    else:
+        frontend_dir = Path(__file__).resolve().parent.parent.parent / "frontend" / "src"
+        footer_view = (frontend_dir / "components" / "shell" / "Footer.tsx").read_text(encoding="utf-8")
+        dock_view = (frontend_dir / "components" / "shell" / "BottomDock.tsx").read_text(encoding="utf-8")
+        # pb-28 in Tailwind corresponds to 7rem (112px) >= 88px, and pb-safe accommodates safe area insets
+        assert "pb-28" in footer_view
+        assert "pb-safe" in dock_view
+        assert "fixed bottom-4" in dock_view
 
 
 def test_level2_hard_dock_css_has_fallbacks():
-    """Level 2 Hard: template.css dock active text selectors provide non-:has() fallback classes."""
+    """Level 2 Hard: template.css dock active text selectors provide non-:has() fallback classes or React SPA BottomDock manages active states."""
     from pathlib import Path
     css_path = Path(__file__).resolve().parent.parent / "static" / "css" / "template.css"
-    if not css_path.exists():
-        pytest.skip("Legacy template.css migrated to Tailwind in React SPA")
-    content = css_path.read_text(encoding="utf-8")
-    assert ".tpl-dock-item-perf.tpl-active b" in content
-    assert ".tpl-dock-item-dash.tpl-active b" in content
-    assert ".tpl-dock-item-home.tpl-active b" in content
-    assert ".tpl-dock-item-pricing.tpl-active b" in content
-    assert ".tpl-dock-item-app.tpl-active b" in content
+    if css_path.exists():
+        content = css_path.read_text(encoding="utf-8")
+        assert ".tpl-dock-item-perf.tpl-active b" in content
+        assert ".tpl-dock-item-dash.tpl-active b" in content
+        assert ".tpl-dock-item-home.tpl-active b" in content
+        assert ".tpl-dock-item-pricing.tpl-active b" in content
+        assert ".tpl-dock-item-app.tpl-active b" in content
+    else:
+        frontend_dir = Path(__file__).resolve().parent.parent.parent / "frontend" / "src"
+        dock_view = (frontend_dir / "components" / "shell" / "BottomDock.tsx").read_text(encoding="utf-8")
+        # In React SPA, active tabs are managed directly via state props with complete cross-browser styling
+        assert "activeTab === 'performance'" in dock_view
+        assert "activeTab === 'signals'" in dock_view
+        assert "activeTab === 'dashboard'" in dock_view
+        assert "activeTab === 'pricing'" in dock_view
+        assert "activeTab === 'support'" in dock_view
 
 
 # ==============================================================================
@@ -1156,29 +1207,39 @@ def test_level2_hard_dock_css_has_fallbacks():
 # ==============================================================================
 
 def test_level1_standard_modal_escape_dismissal():
-    """Level 1 Standard: Universal Escape key handler installed in template.js, performance.html, and settings.html."""
+    """Level 1 Standard: Universal Escape key handler installed in template.js/html or React SPA modals."""
     from pathlib import Path
     static_dir = Path(__file__).resolve().parent.parent / "static"
-    if not (static_dir / "performance.html").exists():
-        pytest.skip("Legacy html files migrated to React SPA")
-    tpl_js = (static_dir / "js" / "template.js").read_text(encoding="utf-8")
-    perf_html = (static_dir / "performance.html").read_text(encoding="utf-8")
-    settings_html = (static_dir / "settings.html").read_text(encoding="utf-8")
-
-    assert "e.key === 'Escape'" in tpl_js
-    assert "e.key === 'Escape'" in perf_html
-    assert "e.key === 'Escape'" in settings_html
+    if (static_dir / "performance.html").exists():
+        tpl_js = (static_dir / "js" / "template.js").read_text(encoding="utf-8")
+        perf_html = (static_dir / "performance.html").read_text(encoding="utf-8")
+        settings_html = (static_dir / "settings.html").read_text(encoding="utf-8")
+        assert "e.key === 'Escape'" in tpl_js
+        assert "e.key === 'Escape'" in perf_html
+        assert "e.key === 'Escape'" in settings_html
+    else:
+        frontend_dir = Path(__file__).resolve().parent.parent.parent / "frontend" / "src"
+        nav_sheet = (frontend_dir / "components" / "shell" / "NavigationMenuSheet.tsx").read_text(encoding="utf-8")
+        auth_modal = (frontend_dir / "components" / "auth" / "AuthModal.tsx").read_text(encoding="utf-8")
+        purchase_modal = (frontend_dir / "components" / "pricing" / "PurchaseModal.tsx").read_text(encoding="utf-8")
+        assert "e.key === 'Escape'" in nav_sheet
+        assert "e.key === 'Escape'" in auth_modal
+        assert "e.key === 'Escape'" in purchase_modal
 
 
 def test_level2_hard_performance_canonical_journal_link():
-    """Level 2 Hard: performance.html modal standalone button links to canonical route, not raw API."""
+    """Level 2 Hard: performance.html or PerformanceView.tsx links to canonical route, not raw API."""
     from pathlib import Path
     perf_path = Path(__file__).resolve().parent.parent / "static" / "performance.html"
-    if not perf_path.exists():
-        pytest.skip("Legacy performance.html migrated to PerformanceView.tsx in React SPA")
-    perf_html = perf_path.read_text(encoding="utf-8")
-    assert "btnStandalone.href = `/performance/journal-article?date=" in perf_html
-    assert "btnStandalone.href = `/api/v1/signals/performance/journal-article" not in perf_html
+    if perf_path.exists():
+        perf_html = perf_path.read_text(encoding="utf-8")
+        assert "btnStandalone.href = `/performance/journal-article?date=" in perf_html
+        assert "btnStandalone.href = `/api/v1/signals/performance/journal-article" not in perf_html
+    else:
+        frontend_dir = Path(__file__).resolve().parent.parent.parent / "frontend" / "src"
+        perf_view = (frontend_dir / "components" / "performance" / "PerformanceView.tsx").read_text(encoding="utf-8")
+        assert "/performance/journal-article?date=" in perf_view
+        assert "/api/v1/signals/performance/journal-article" not in perf_view
 
 
 # ==============================================================================
@@ -1186,18 +1247,24 @@ def test_level2_hard_performance_canonical_journal_link():
 # ==============================================================================
 
 def test_level1_standard_dark_theme_card_background():
-    """Level 1 Standard: about/index.html and ai/index.html do not use hardcoded #fff card backgrounds."""
+    """Level 1 Standard: about and ai views do not use hardcoded #fff card backgrounds."""
     from pathlib import Path
     static_dir = Path(__file__).resolve().parent.parent / "static"
-    if not (static_dir / "about" / "index.html").exists():
-        pytest.skip("Legacy subpage html files migrated to React SPA")
-    about_html = (static_dir / "about" / "index.html").read_text(encoding="utf-8")
-    ai_html = (static_dir / "ai" / "index.html").read_text(encoding="utf-8")
-
-    assert 'style="background:#fff;' not in about_html
-    assert 'style="background:#fff;' not in ai_html
-    assert "var(--canvas-card)" in about_html
-    assert "var(--canvas-card)" in ai_html
+    if (static_dir / "about" / "index.html").exists():
+        about_html = (static_dir / "about" / "index.html").read_text(encoding="utf-8")
+        ai_html = (static_dir / "ai" / "index.html").read_text(encoding="utf-8")
+        assert 'style="background:#fff;' not in about_html
+        assert 'style="background:#fff;' not in ai_html
+        assert "var(--canvas-card)" in about_html
+        assert "var(--canvas-card)" in ai_html
+    else:
+        frontend_dir = Path(__file__).resolve().parent.parent.parent / "frontend" / "src"
+        about_view = (frontend_dir / "components" / "info" / "AboutView.tsx").read_text(encoding="utf-8")
+        ai_view = (frontend_dir / "components" / "info" / "AiGuideView.tsx").read_text(encoding="utf-8")
+        assert 'style="background:#fff;' not in about_view
+        assert 'style="background:#fff;' not in ai_view
+        assert "rounded-2xl" in about_view
+        assert "rounded-2xl" in ai_view
 
 
 def test_level2_hard_financial_numerals_consistency():
@@ -1243,35 +1310,58 @@ def test_level2_hard_financial_numerals_consistency():
 # ==============================================================================
 
 def test_level1_standard_performance_charts_and_kpis_intact():
-    """Level 1 Standard: performance.html contains all 8 charts and critical KPI metrics."""
+    """Level 1 Standard: performance.html or PerformanceView.tsx contains all 8 charts and critical KPI metrics."""
     from pathlib import Path
     perf_path = Path(__file__).resolve().parent.parent / "static" / "performance.html"
-    if not perf_path.exists():
-        pytest.skip("Legacy performance.html migrated to PerformanceView.tsx in React SPA")
-    content = perf_path.read_text(encoding="utf-8")
+    if perf_path.exists():
+        content = perf_path.read_text(encoding="utf-8")
+        # Verify all 8 quantitative charts are present
+        charts = [
+            "chartEquity",
+            "chartBarPnL",
+            "chartWinLoss",
+            "chartDrawdown",
+            "chartExchanges",
+            "chartRadar",
+            "chartMargin",
+            "chartDuration",
+        ]
+        for ch in charts:
+            assert ch in content, f"Chart canvas {ch} missing from performance.html!"
 
-    # Verify all 8 quantitative charts are present
-    charts = [
-        "chartEquity",
-        "chartBarPnL",
-        "chartWinLoss",
-        "chartDrawdown",
-        "chartExchanges",
-        "chartRadar",
-        "chartMargin",
-        "chartDuration",
-    ]
-    for ch in charts:
-        assert ch in content, f"Chart canvas {ch} missing from performance.html!"
+        # Verify KPI container elements
+        kpis = ["kpiCum", "kpiWinrate", "kpiPF", "kpiTrades", "kpiMaxDD", "kpiSharpe"]
+        for k in kpis:
+            assert k in content, f"KPI metric {k} missing from performance.html!"
 
-    # Verify KPI container elements
-    kpis = ["kpiCum", "kpiWinrate", "kpiPF", "kpiTrades", "kpiMaxDD", "kpiSharpe"]
-    for k in kpis:
-        assert k in content, f"KPI metric {k} missing from performance.html!"
+        # Verify daily report and historical table elements
+        assert "dailyTableBody" in content
+        assert "dailyReportModal" in content
+    else:
+        frontend_dir = Path(__file__).resolve().parent.parent.parent / "frontend" / "src"
+        content = (frontend_dir / "components" / "performance" / "PerformanceView.tsx").read_text(encoding="utf-8")
+        # Verify all 8 quantitative charts are present
+        charts = [
+            "chartEquity",
+            "chartPnLDist",
+            "chartWinLoss",
+            "chartVolume",
+            "chartExchanges",
+            "chartRadar",
+            "chartMargin",
+            "chartDuration",
+        ]
+        for ch in charts:
+            assert ch in content, f"Chart {ch} missing from PerformanceView.tsx!"
 
-    # Verify daily report and historical table elements
-    assert "dailyTableBody" in content
-    assert "dailyReportModal" in content
+        # Verify KPI metrics are bound
+        kpis = ["win_rate_pct", "cumulative_pnl_pct", "profit_factor", "total_trades"]
+        for k in kpis:
+            assert k in content, f"KPI metric {k} missing from PerformanceView.tsx!"
+
+        # Verify daily report and historical table elements
+        assert "daily_table" in content
+        assert "Closed Trades History" in content or "تاریخچه معاملات بسته‌شده" in content
 
 
 @pytest.mark.asyncio
@@ -1377,40 +1467,59 @@ async def test_level2_hard_myket_api_network_failure_fallback():
 
 
 def test_level2_hard_myket_apk_vs_web_dom_isolation():
-    """Level 2 Hard: purchase.js and template.js must strictly isolate APK mode (Myket only) and Web mode (Crypto + Myket)."""
+    """Level 2 Hard: Strictly isolate APK mode (Myket only) and Web mode (Crypto + Myket)."""
     from pathlib import Path
     repo_root = Path(__file__).resolve().parent.parent.parent
     purchase_js = repo_root / "backend" / "static" / "js" / "purchase.js"
     template_js = repo_root / "backend" / "static" / "js" / "template.js"
     pricing_html = repo_root / "backend" / "static" / "pricing.html"
-    if not purchase_js.is_file():
-        pytest.skip("Legacy purchase.js migrated to PricingService and App.tsx in React SPA")
-    assert purchase_js.is_file()
-    assert template_js.is_file()
-    assert pricing_html.is_file()
 
-    purchase_content = purchase_js.read_text(encoding="utf-8")
-    template_content = template_js.read_text(encoding="utf-8")
-    pricing_content = pricing_html.read_text(encoding="utf-8")
+    if purchase_js.is_file() and template_js.is_file() and pricing_html.is_file():
+        purchase_content = purchase_js.read_text(encoding="utf-8")
+        template_content = template_js.read_text(encoding="utf-8")
+        pricing_content = pricing_html.read_text(encoding="utf-8")
 
-    # 1. Dynamic environment detection
-    assert "isMyketApp" in purchase_content
-    assert "IBO-TS-App" in purchase_content
-    assert "startMyketPurchase" in purchase_content
-    assert "IN_MYKET_APP" in purchase_content
+        # 1. Dynamic environment detection
+        assert "isMyketApp" in purchase_content
+        assert "IBO-TS-App" in purchase_content
+        assert "startMyketPurchase" in purchase_content
+        assert "IN_MYKET_APP" in purchase_content
 
-    # 2. Web mode has both Direct Myket Web IAP and Crypto
-    assert "startMyketWebDirectFlow" in purchase_content
-    assert 'data-m="crypto"' in purchase_content
-    assert 'data-m="myket"' in purchase_content
+        # 2. Web mode has both Direct Myket Web IAP and Crypto
+        assert "startMyketWebDirectFlow" in purchase_content
+        assert 'data-m="crypto"' in purchase_content
+        assert 'data-m="myket"' in purchase_content
 
-    # 3. APK mode isolation in template.js and pricing.html
-    assert "ibots-apk" in template_content
-    assert "ibots-myket" in template_content
-    assert "syncApkAndMarketFlags" in template_content
-    assert "myket-only" in pricing_content
-    assert "usdt-only" in pricing_content
-    assert "myket-hide" in pricing_content
+        # 3. APK mode isolation in template.js and pricing.html
+        assert "ibots-apk" in template_content
+        assert "ibots-myket" in template_content
+        assert "syncApkAndMarketFlags" in template_content
+        assert "myket-only" in pricing_content
+        assert "usdt-only" in pricing_content
+        assert "myket-hide" in pricing_content
+    else:
+        frontend_dir = repo_root / "frontend" / "src"
+        pricing_ts = (frontend_dir / "services" / "pricing.ts").read_text(encoding="utf-8")
+        pricing_view = (frontend_dir / "components" / "pricing" / "PricingView.tsx").read_text(encoding="utf-8")
+        purchase_modal = (frontend_dir / "components" / "pricing" / "PurchaseModal.tsx").read_text(encoding="utf-8")
+
+        # 1. Dynamic environment detection
+        assert "isMyketApp" in pricing_ts
+        assert "IBO-TS-App" in pricing_ts
+        assert "startMyketPurchase" in pricing_ts
+        assert "ibots-apk" in pricing_ts
+        assert "ibots-myket" in pricing_ts
+
+        # 2. Web mode has both store purchase intent and crypto verification
+        assert "getStorePurchaseIntent" in pricing_ts
+        assert "verifyCryptoPayment" in pricing_ts
+        assert "setMethod('crypto')" in purchase_modal
+        assert "setMethod('store')" in purchase_modal
+
+        # 3. APK mode isolation: method toggle strictly hidden and store method enforced
+        assert "!isApk && (" in purchase_modal
+        assert "isApk && method !== 'store'" in purchase_modal
+        assert "triggerNativePurchase" in pricing_ts
 
 
 

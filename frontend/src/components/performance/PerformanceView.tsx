@@ -29,15 +29,39 @@ export const PerformanceView: React.FC<PerformanceViewProps> = ({ onBackToDashbo
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    setLoading(true);
-    Promise.all([
-      PerformanceService.getPerformanceAnalytics(timeframe),
-      SignalsService.getHistorySignals(timeframe),
-    ]).then(([perfData, historyTrades]) => {
-      setAnalytics(perfData);
-      setTrades(historyTrades);
-      setLoading(false);
-    });
+    let isMounted = true;
+
+    const fetchData = async (isInitial = false) => {
+      if (isInitial) {
+        setLoading(true);
+      }
+      try {
+        const [perfData, historyTrades] = await Promise.all([
+          PerformanceService.getPerformanceAnalytics(timeframe),
+          SignalsService.getHistorySignals(timeframe),
+        ]);
+        if (isMounted) {
+          if (perfData) setAnalytics(perfData);
+          if (historyTrades) setTrades(historyTrades);
+          if (isInitial) setLoading(false);
+        }
+      } catch {
+        if (isMounted && isInitial) {
+          setLoading(false);
+        }
+      }
+    };
+
+    fetchData(true);
+
+    const interval = setInterval(() => {
+      fetchData(false);
+    }, 10000);
+
+    return () => {
+      isMounted = false;
+      clearInterval(interval);
+    };
   }, [timeframe]);
 
   const metrics = analytics?.metrics;
@@ -223,9 +247,18 @@ export const PerformanceView: React.FC<PerformanceViewProps> = ({ onBackToDashbo
       {/* Header & Back */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-blue-100 pb-4">
         <div>
-          <div className="inline-flex items-center gap-1.5 rounded-full bg-blue-50 border border-blue-200/80 px-3 py-0.5 text-xs font-black text-blue-700 mb-2">
-            <span className="h-2 w-2 rounded-full bg-blue-600 animate-pulse" />
-            <span>{locale === 'fa' ? 'گزارش رسمی و شفاف عملکرد هوشمند IBO-TS' : 'Official Verified IBO-TS Performance Audit'}</span>
+          <div className="flex items-center gap-2 flex-wrap mb-2">
+            <div className="inline-flex items-center gap-1.5 rounded-full bg-blue-50 border border-blue-200/80 px-3 py-0.5 text-xs font-black text-blue-700">
+              <span className="h-2 w-2 rounded-full bg-blue-600 animate-pulse" />
+              <span>{locale === 'fa' ? 'گزارش رسمی و شفاف عملکرد هوشمند IBO-TS' : 'Official Verified IBO-TS Performance Audit'}</span>
+            </div>
+            <div className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 border border-emerald-200/80 px-2.5 py-0.5 text-[11px] font-black text-emerald-700 shadow-sm">
+              <span className="relative flex h-2 w-2">
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+              </span>
+              <span>{locale === 'fa' ? 'همگام‌سازی زنده کوانتومی (10 ثانیه)' : 'Live Quantitative Sync (10s)'}</span>
+            </div>
           </div>
           <h1 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
             {locale === 'fa' ? 'کارنامه واقعی و آنالیز 8 گانه کوانتومی' : 'Verified Quantum Performance & 8-Axis Analytics'}
@@ -246,29 +279,39 @@ export const PerformanceView: React.FC<PerformanceViewProps> = ({ onBackToDashbo
         </button>
       </div>
 
-      {/* Timeframe Filter Buttons */}
-      <div className="flex flex-wrap items-center gap-2">
-        {(
-          [
-            { id: '1h', labelFa: '1 ساعته', labelEn: '1 Hour' },
-            { id: '24h', labelFa: '24 ساعته', labelEn: '24 Hours' },
-            { id: '7d', labelFa: '7 روزه', labelEn: '7 Days' },
-            { id: '30d', labelFa: '30 روزه', labelEn: '30 Days' },
-            { id: 'all', labelFa: 'کل تاریخچه', labelEn: 'All Time' },
-          ] as const
-        ).map((tf) => (
-          <button
-            key={tf.id}
-            onClick={() => setTimeframe(tf.id)}
-            className={`rounded-2xl px-4 py-2 text-xs font-black transition-all ${
-              timeframe === tf.id
-                ? 'bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 text-white shadow-md shadow-blue-500/20'
-                : 'border border-blue-100 bg-white text-slate-700 hover:border-blue-300 hover:bg-blue-50/50'
-            }`}
-          >
-            {locale === 'fa' ? tf.labelFa : tf.labelEn}
-          </button>
-        ))}
+      {/* Timeframe Filter Buttons & Live Stream Status */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-2">
+          {(
+            [
+              { id: '1h', labelFa: '1 ساعته', labelEn: '1 Hour' },
+              { id: '24h', labelFa: '24 ساعته', labelEn: '24 Hours' },
+              { id: '7d', labelFa: '7 روزه', labelEn: '7 Days' },
+              { id: '30d', labelFa: '30 روزه', labelEn: '30 Days' },
+              { id: 'all', labelFa: 'کل تاریخچه', labelEn: 'All Time' },
+            ] as const
+          ).map((tf) => (
+            <button
+              key={tf.id}
+              onClick={() => setTimeframe(tf.id)}
+              className={`rounded-2xl px-4 py-2 text-xs font-black transition-all ${
+                timeframe === tf.id
+                  ? 'bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 text-white shadow-md shadow-blue-500/20'
+                  : 'border border-blue-100 bg-white text-slate-700 hover:border-blue-300 hover:bg-blue-50/50'
+              }`}
+            >
+              {locale === 'fa' ? tf.labelFa : tf.labelEn}
+            </button>
+          ))}
+        </div>
+
+        <div className="inline-flex items-center gap-2 text-[11px] font-bold text-slate-600 bg-white border border-slate-200/80 rounded-2xl px-3 py-1.5 shadow-sm self-start sm:self-auto">
+          <span className="relative flex h-2 w-2">
+            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+            <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+          </span>
+          <span>{locale === 'fa' ? 'جریان داده‌های زنده فعال است' : 'Live Data Stream Active'}</span>
+        </div>
       </div>
 
       {/* 4 Core KPI Summary Cards with Live Vibrant Gradients */}
@@ -602,10 +645,15 @@ export const PerformanceView: React.FC<PerformanceViewProps> = ({ onBackToDashbo
                         {row.netPnl}
                       </td>
                       <td className="py-3.5 px-4 text-center">
-                        <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-[10px] font-black bg-emerald-50 text-emerald-700 border border-emerald-200 shadow-sm">
+                        <a
+                          href={`/performance/journal-article?date=${row.date}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-[10px] font-black bg-emerald-50 text-emerald-700 border border-emerald-200 shadow-sm hover:bg-emerald-100 hover:scale-105 transition-all"
+                        >
                           <CheckCircle2 className="h-3 w-3 text-emerald-600" />
-                          {locale === 'fa' ? 'سودآور' : 'Profitable'}
-                        </span>
+                          <span>{locale === 'fa' ? 'سودآور' : 'Profitable'}</span>
+                        </a>
                       </td>
                     </tr>
                   ))
