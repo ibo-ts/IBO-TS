@@ -22,7 +22,7 @@ import { TermsView } from './components/info/TermsView';
 import { PrivacyView } from './components/info/PrivacyView';
 import { AiGuideView } from './components/info/AiGuideView';
 import { AuthService, UserMe } from './services/auth';
-import { LogIn, LogOut, User, Headphones, Zap } from './components/common/TailwindIcons';
+import { LogIn, LogOut, User, Headphones, Zap, ShieldCheck } from './components/common/TailwindIcons';
 
 export type AppTab =
   | 'dashboard'
@@ -41,7 +41,7 @@ export type AppTab =
   | 'ai';
 
 const AppContent: React.FC = () => {
-  const { t } = useI18n();
+  const { locale, t } = useI18n();
   // Default tab upon entering APK / Web is strictly 'dashboard' (the centerpiece icon)
   const [activeTab, setActiveTab] = useState<AppTab>('dashboard');
   const [isAuthOpen, setIsAuthOpen] = useState(false);
@@ -158,8 +158,12 @@ const AppContent: React.FC = () => {
     });
   };
 
-  const isSubscribed =
-    currentUser?.subscription_status === 'pro' || currentUser?.subscription_status === 'vip';
+  const isSubscribed = Boolean(
+    currentUser &&
+    currentUser.subscription_status &&
+    currentUser.subscription_status !== 'free' &&
+    currentUser.subscription_status !== 'none'
+  );
 
   return (
     <div className="min-h-screen bg-white text-slate-900 flex flex-col font-sans">
@@ -183,31 +187,36 @@ const AppContent: React.FC = () => {
         {/* Elevated Floating Glass User Session Bar */}
         <div className="flex items-center justify-between rounded-3xl border border-slate-200/90 bg-gradient-to-r from-white via-slate-50 to-white p-3.5 sm:p-4 shadow-sm hover:shadow-md transition-shadow">
           <div className="flex items-center gap-3">
-            <button
-              onClick={() => navigateToTab('profile')}
-              className="flex h-10 w-10 items-center justify-center rounded-2xl bg-slate-100/80 border border-slate-200 text-slate-700 shadow-sm hover:border-brand-500 hover:text-brand-600 transition-colors"
-              title={t('nav.profile')}
-            >
-              <User className="h-5 w-5" />
-            </button>
-            <div>
-              {currentUser ? (
+            {currentUser ? (
+              <>
+                <button
+                  onClick={() => navigateToTab('profile')}
+                  className="flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-tr from-blue-600 to-indigo-600 border border-blue-500 text-white shadow-md shadow-blue-500/20 hover:scale-105 transition-all"
+                  title={t('nav.profile')}
+                >
+                  <User className="h-5 w-5" />
+                </button>
                 <div>
-                  <div className="text-xs font-bold text-slate-900 flex items-center gap-2">
+                  <div className="text-xs font-black text-slate-900 flex items-center gap-2">
                     <span>{currentUser.email || currentUser.phone || t('common.verifiedUser')}</span>
-                    <span className="rounded-md bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-600 border border-emerald-200">
+                    <span className="rounded-md bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-600 border border-emerald-200">
                       {currentUser.subscription_status?.toUpperCase() || 'FREE'}
                     </span>
                   </div>
-                  <span className="text-[11px] text-slate-500">{t('common.activeAccount')}</span>
+                  <span className="text-[11px] font-semibold text-slate-500">{t('common.activeAccount')}</span>
                 </div>
-              ) : (
+              </>
+            ) : (
+              <div className="flex items-center gap-3">
+                <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-slate-100 border border-slate-200 text-slate-400">
+                  <ShieldCheck className="h-5 w-5 text-slate-400" />
+                </div>
                 <div>
-                  <h3 className="text-xs font-bold text-slate-900">{t('common.guest')}</h3>
-                  <span className="text-[11px] text-slate-500">{t('common.guestSubtitle')}</span>
+                  <h3 className="text-xs font-black text-slate-900">{t('common.guest')}</h3>
+                  <span className="text-[11px] font-semibold text-slate-500">{t('common.guestSubtitle')}</span>
                 </div>
-              )}
-            </div>
+              </div>
+            )}
           </div>
 
           <div className="flex items-center gap-2">
@@ -279,6 +288,9 @@ const AppContent: React.FC = () => {
 
         {activeTab === 'settings' && (
           <SettingsView
+            isSubscribed={isSubscribed}
+            onOpenAuth={openAuth}
+            onNavigateTab={(tab) => navigateToTab(tab as any)}
             onBackToDashboard={() => navigateToTab('dashboard')}
           />
         )}
@@ -290,11 +302,34 @@ const AppContent: React.FC = () => {
         )}
 
         {activeTab === 'profile' && (
-          <ProfileView
-            currentUser={currentUser}
-            onBackToDashboard={() => navigateToTab('dashboard')}
-            onOpenAuth={openAuth}
-          />
+          currentUser ? (
+            <ProfileView
+              currentUser={currentUser}
+              onBackToDashboard={() => navigateToTab('dashboard')}
+              onOpenAuth={openAuth}
+            />
+          ) : (
+            <div className="rounded-3xl border border-blue-200/90 bg-gradient-to-br from-blue-50/50 via-white to-indigo-50/50 p-8 text-center space-y-4 max-w-lg mx-auto shadow-sm">
+              <div className="h-14 w-14 rounded-2xl bg-gradient-to-tr from-blue-600 to-indigo-600 text-white flex items-center justify-center mx-auto shadow-md shadow-blue-500/20">
+                <User className="h-7 w-7" />
+              </div>
+              <h2 className="text-lg font-black text-slate-900">
+                {locale === 'fa' ? 'حساب کاربری نیازمند احراز هویت است' : 'Account Authentication Required'}
+              </h2>
+              <p className="text-xs font-semibold text-slate-500 max-w-sm mx-auto">
+                {locale === 'fa'
+                  ? 'جهت مشاهده مشخصات حساب کاربری، وضعیت اشتراک و اتصال صرافی‌ها لطفاً ابتدا وارد حساب کاربری خود شوید.'
+                  : 'Please sign in to access your trading account profile, manage subscriptions, and exchange keys.'}
+              </p>
+              <button
+                onClick={openAuth}
+                className="inline-flex items-center gap-2 rounded-2xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 px-6 py-2.5 text-xs font-black text-white shadow-md shadow-blue-500/20 transition-all"
+              >
+                <LogIn className="h-4 w-4" />
+                <span>{t('common.loginRegister')}</span>
+              </button>
+            </div>
+          )
         )}
 
         {activeTab === 'download' && (

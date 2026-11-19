@@ -1,6 +1,14 @@
 import React, { useState, useEffect } from 'react';
 import { SignalsService, SignalData } from '../../services/signals';
-import { Lock, TrendingUp, TrendingDown, ArrowUpRight, ArrowRight } from '../common/TailwindIcons';
+import {
+  Lock,
+  TrendingUp,
+  TrendingDown,
+  ArrowUpRight,
+  ArrowRight,
+  Gem
+} from '../common/TailwindIcons';
+import { useI18n } from '../../i18n';
 
 interface SignalsDeskProps {
   isSubscribed?: boolean;
@@ -8,7 +16,12 @@ interface SignalsDeskProps {
   onNavigateTab?: (tab: string) => void;
 }
 
-export const SignalsDesk: React.FC<SignalsDeskProps> = ({ isSubscribed = false, onOpenAuth, onNavigateTab }) => {
+export const SignalsDesk: React.FC<SignalsDeskProps> = ({
+  isSubscribed = false,
+  onOpenAuth,
+  onNavigateTab,
+}) => {
+  const { locale } = useI18n();
   const [filter, setFilter] = useState<'ALL' | 'BUY' | 'SELL'>('ALL');
   const [liveSignals, setLiveSignals] = useState<SignalData[]>([]);
   const [historySignals, setHistorySignals] = useState<SignalData[]>([]);
@@ -32,7 +45,7 @@ export const SignalsDesk: React.FC<SignalsDeskProps> = ({ isSubscribed = false, 
     const initials = cleanSym.substring(0, 3).toUpperCase();
     return (
       <div className="flex items-center gap-2">
-        <div className="relative flex h-7 w-7 items-center justify-center rounded-full bg-slate-100 border border-slate-200 overflow-hidden flex-shrink-0">
+        <div className="relative flex h-8 w-8 items-center justify-center rounded-2xl bg-gradient-to-tr from-slate-100 to-blue-50 border border-slate-200 overflow-hidden flex-shrink-0 shadow-sm">
           <img
             src={`/assets/symbols/${cleanSym}.png`}
             alt={symbol}
@@ -44,11 +57,11 @@ export const SignalsDesk: React.FC<SignalsDeskProps> = ({ isSubscribed = false, 
               }
             }}
           />
-          <span className="hidden items-center justify-center text-[9px] font-black text-brand-700">
+          <span className="hidden items-center justify-center text-[9px] font-black text-blue-700">
             {initials}
           </span>
         </div>
-        <span className="font-bold text-slate-900 font-mono tracking-tight" dir="ltr">
+        <span className="font-black text-slate-900 font-mono tracking-tight text-xs sm:text-sm" dir="ltr">
           {symbol}
         </span>
       </div>
@@ -68,55 +81,62 @@ export const SignalsDesk: React.FC<SignalsDeskProps> = ({ isSubscribed = false, 
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 pb-4">
           <div>
             <div className="flex items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-700 border border-emerald-200 shadow-sm">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-xs font-black text-emerald-700 border border-emerald-200 shadow-sm">
                 <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
-                موتور معاملات الگوریتمی خودکار فعال
+                <span>{locale === 'fa' ? 'موتور معاملات الگوریتمی خودکار فعال' : 'Autonomous Trading Engine Active'}</span>
               </span>
             </div>
-            <h2 className="text-lg font-bold text-slate-900 mt-2">میز مانیتورینگ زنده معاملات ربات خودکار</h2>
-            <p className="text-xs text-slate-500">
-              پوزیشن‌های باز معامله‌گر خودکار با استراتژی انحصاری به همراه حد سود و ضرر پویا.
+            <h2 className="text-xl font-black text-slate-900 mt-2 tracking-tight">
+              {locale === 'fa' ? 'میز مانیتورینگ زنده پوزیشن‌های ربات خودکار' : 'Live Bot Positions & Algorithmic Desk'}
+            </h2>
+            <p className="text-xs font-semibold text-slate-500 mt-0.5">
+              {locale === 'fa'
+                ? 'پوزیشن‌های باز معامله‌گر خودکار با استراتژی انحصاری به همراه حد سود و ضرر پویا.'
+                : 'Real-time positions executed with proprietary quantitative strategies and dynamic risk control.'}
             </p>
           </div>
 
           <div className="flex items-center gap-3 flex-wrap">
             {/* Filter Buttons */}
-            <div className="inline-flex rounded-xl border border-slate-200 bg-slate-100 p-1">
+            <div className="inline-flex rounded-2xl border border-blue-200/90 bg-white p-1 shadow-sm">
               <button
                 onClick={() => setFilter('ALL')}
-                className={`rounded-lg px-3 py-1.5 text-xs font-bold transition-all ${filter === 'ALL'
-                    ? 'bg-white text-slate-900 shadow-sm'
+                className={`rounded-xl px-3.5 py-1.5 text-xs font-black transition-all ${
+                  filter === 'ALL'
+                    ? 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-md shadow-blue-500/20'
                     : 'text-slate-600 hover:text-slate-900'
-                  }`}
+                }`}
               >
-                همه پوزیشن‌ها
+                {locale === 'fa' ? 'همه پوزیشن‌ها' : 'All'}
               </button>
               <button
                 onClick={() => setFilter('BUY')}
-                className={`rounded-lg px-3 py-1.5 text-xs font-bold transition-all ${filter === 'BUY'
-                    ? 'bg-emerald-600 text-white shadow-sm'
+                className={`rounded-xl px-3.5 py-1.5 text-xs font-black transition-all ${
+                  filter === 'BUY'
+                    ? 'bg-emerald-600 text-white shadow-md shadow-emerald-500/20'
                     : 'text-slate-600 hover:text-slate-900'
-                  }`}
+                }`}
               >
-                خرید (BUY)
+                {locale === 'fa' ? 'خرید' : 'Buy'}
               </button>
               <button
                 onClick={() => setFilter('SELL')}
-                className={`rounded-lg px-3 py-1.5 text-xs font-bold transition-all ${filter === 'SELL'
-                    ? 'bg-red-600 text-white shadow-sm'
+                className={`rounded-xl px-3.5 py-1.5 text-xs font-black transition-all ${
+                  filter === 'SELL'
+                    ? 'bg-rose-600 text-white shadow-md shadow-rose-500/20'
                     : 'text-slate-600 hover:text-slate-900'
-                  }`}
+                }`}
               >
-                فروش (SELL)
+                {locale === 'fa' ? 'فروش' : 'Sell'}
               </button>
             </div>
 
             {onNavigateTab && (
               <button
                 onClick={() => onNavigateTab('dashboard')}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-700 shadow-sm hover:bg-slate-50 transition-colors"
+                className="inline-flex items-center gap-1.5 rounded-2xl border border-blue-200 bg-white px-3.5 py-2 text-xs font-black text-blue-700 shadow-sm hover:bg-blue-50 transition-all"
               >
-                <span>بازگشت به داشبورد</span>
+                <span>{locale === 'fa' ? 'بازگشت به داشبورد' : 'Back to Dashboard'}</span>
                 <ArrowRight className="h-3.5 w-3.5" />
               </button>
             )}
@@ -124,85 +144,94 @@ export const SignalsDesk: React.FC<SignalsDeskProps> = ({ isSubscribed = false, 
         </div>
 
         {/* Live Bot Positions Table Card */}
-        <div className="relative rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden">
+        <div className="relative rounded-3xl border border-blue-200/90 bg-white shadow-sm overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-right text-xs">
-              <thead className="bg-slate-50 text-slate-600 font-bold border-b border-slate-200">
+              <thead className="bg-slate-50/80 text-slate-700 font-black border-b border-slate-200">
                 <tr>
-                  <th className="py-3 px-4">نماد معاملاتی</th>
-                  <th className="py-3 px-4 text-center">جهت</th>
-                  <th className="py-3 px-4">قیمت ورود</th>
-                  <th className="py-3 px-4 text-red-600">حد ضرر (SL)</th>
-                  <th className="py-3 px-4 text-emerald-600">Target 1</th>
-                  <th className="py-3 px-4 text-emerald-600">Target 2</th>
-                  <th className="py-3 px-4 text-center">اهرم ایمن</th>
-                  <th className="py-3 px-4 text-center">گرید و EV%</th>
-                  <th className="py-3 px-4">زمان ثبت</th>
-                  <th className="py-3 px-4 text-center">وضعیت</th>
-                  <th className="py-3 px-4">استراتژی و تحلیل الگوریتم</th>
+                  <th className="py-3.5 px-4">{locale === 'fa' ? 'نماد معاملاتی' : 'Symbol'}</th>
+                  <th className="py-3.5 px-4 text-center">{locale === 'fa' ? 'جهت' : 'Side'}</th>
+                  <th className="py-3.5 px-4">{locale === 'fa' ? 'قیمت ورود' : 'Entry Price'}</th>
+                  <th className="py-3.5 px-4 text-rose-600">{locale === 'fa' ? 'حد ضرر' : 'Stop Loss'}</th>
+                  <th className="py-3.5 px-4 text-emerald-600">{locale === 'fa' ? 'تارگت اول' : 'Target 1'}</th>
+                  <th className="py-3.5 px-4 text-emerald-600">{locale === 'fa' ? 'تارگت دوم' : 'Target 2'}</th>
+                  <th className="py-3.5 px-4 text-center">{locale === 'fa' ? 'اهرم ایمن' : 'Leverage'}</th>
+                  <th className="py-3.5 px-4 text-center">{locale === 'fa' ? 'گرید و بازده' : 'Grid & EV'}</th>
+                  <th className="py-3.5 px-4">{locale === 'fa' ? 'زمان ثبت' : 'Time'}</th>
+                  <th className="py-3.5 px-4 text-center">{locale === 'fa' ? 'وضعیت' : 'Status'}</th>
+                  <th className="py-3.5 px-4">{locale === 'fa' ? 'استراتژی و تحلیل الگوریتم' : 'Strategy Summary'}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 font-sans">
                 {loading ? (
                   <tr>
-                    <td colSpan={11} className="py-8 text-center text-slate-400">
-                      در حال دریافت آخرین موقعیت‌های زنده از موتور پردازش الگوریتمی...
+                    <td colSpan={11} className="py-12 text-center text-slate-400 font-bold">
+                      {locale === 'fa'
+                        ? 'در حال دریافت آخرین موقعیت‌های زنده از موتور پردازش الگوریتمی...'
+                        : 'Fetching live executions from quantitative engine...'}
                     </td>
                   </tr>
                 ) : filteredSignals.length === 0 ? (
                   <tr>
-                    <td colSpan={11} className="py-8 text-center text-slate-400">
-                      در حال حاضر هیچ موقعیت باز معاملاتی از ربات ثبت نشده است.
+                    <td colSpan={11} className="py-12 text-center text-slate-400 font-bold">
+                      {locale === 'fa'
+                        ? 'در حال حاضر هیچ موقعیت باز معاملاتی از ربات ثبت نشده است.'
+                        : 'No active open positions at this moment.'}
                     </td>
                   </tr>
                 ) : (
                   filteredSignals.map((sig) => (
-                    <tr key={sig.id} className="hover:bg-slate-50/70 transition-colors">
-                      <td className="py-3 px-4">
+                    <tr key={sig.id} className="hover:bg-blue-50/30 transition-colors">
+                      <td className="py-3.5 px-4">
                         {symLogo(sig.symbol)}
                       </td>
-                      <td className="py-3 px-4 text-center">
+                      <td className="py-3.5 px-4 text-center">
                         <span
-                          className={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 font-bold text-[11px] ${sig.direction === 'BUY'
-                              ? 'bg-emerald-50 text-emerald-700'
-                              : 'bg-red-50 text-red-700'
-                            }`}
+                          className={`inline-flex items-center gap-1 rounded-xl px-2.5 py-1 font-black text-[11px] ${
+                            sig.direction === 'BUY'
+                              ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                              : 'bg-rose-50 text-rose-700 border border-rose-200'
+                          }`}
                         >
                           {sig.direction === 'BUY' ? (
                             <TrendingUp className="h-3 w-3" />
                           ) : (
                             <TrendingDown className="h-3 w-3" />
                           )}
-                          {sig.direction}
+                          <span>
+                            {locale === 'fa'
+                              ? (sig.direction === 'BUY' ? 'خرید' : 'فروش')
+                              : sig.direction}
+                          </span>
                         </span>
                       </td>
-                      <td className="py-3 px-4 font-semibold text-slate-800 font-mono" dir="ltr">
+                      <td className="py-3.5 px-4 font-black text-slate-800 font-mono" dir="ltr">
                         ${sig.entry_price.toLocaleString('en-US', { minimumFractionDigits: 2 })}
                       </td>
-                      <td className="py-3 px-4 font-semibold text-red-600 font-mono" dir="ltr">
+                      <td className="py-3.5 px-4 font-black text-rose-600 font-mono" dir="ltr">
                         ${sig.stop_loss.toLocaleString('en-US', { minimumFractionDigits: 2 })}
                       </td>
-                      <td className="py-3 px-4 font-semibold text-emerald-600 font-mono" dir="ltr">
+                      <td className="py-3.5 px-4 font-black text-emerald-600 font-mono" dir="ltr">
                         ${sig.tp1.toLocaleString('en-US', { minimumFractionDigits: 2 })}
                       </td>
-                      <td className="py-3 px-4 font-semibold text-emerald-600 font-mono" dir="ltr">
+                      <td className="py-3.5 px-4 font-black text-emerald-600 font-mono" dir="ltr">
                         {sig.tp2 ? `$${sig.tp2.toLocaleString('en-US', { minimumFractionDigits: 2 })}` : '—'}
                       </td>
-                      <td className="py-3 px-4 text-center font-bold text-slate-700 font-mono" dir="ltr">
+                      <td className="py-3.5 px-4 text-center font-black text-slate-700 font-mono" dir="ltr">
                         {sig.safe_leverage}
                       </td>
-                      <td className="py-3 px-4 text-center font-bold text-brand-700 font-mono" dir="ltr">
+                      <td className="py-3.5 px-4 text-center font-black text-blue-700 font-mono" dir="ltr">
                         {sig.grid_ev}
                       </td>
-                      <td className="py-3 px-4 text-slate-500 font-mono text-[11px]" dir="ltr">
+                      <td className="py-3.5 px-4 text-slate-500 font-mono text-[11px] font-bold" dir="ltr">
                         {sig.timestamp}
                       </td>
-                      <td className="py-3 px-4 text-center">
-                        <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-black bg-emerald-50 text-emerald-700 border border-emerald-200">
+                      <td className="py-3.5 px-4 text-center">
+                        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-black bg-emerald-50 text-emerald-700 border border-emerald-200">
                           {sig.status}
                         </span>
                       </td>
-                      <td className="py-3 px-4 text-slate-600 text-[11px] max-w-xs truncate">
+                      <td className="py-3.5 px-4 text-slate-600 text-xs font-semibold max-w-xs truncate">
                         {sig.analysis_summary}
                       </td>
                     </tr>
@@ -212,30 +241,39 @@ export const SignalsDesk: React.FC<SignalsDeskProps> = ({ isSubscribed = false, 
             </table>
           </div>
 
-          {/* Guest Lock Overlay (Shown when user has no active subscription) */}
+          {/* Strict Subscription Paywall Overlay */}
           {(!isSubscribed || isLockedByApi) && (
-            <div className="absolute inset-0 z-20 flex flex-col items-center justify-center p-6 text-center bg-white/80 backdrop-blur-md">
-              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-50 text-brand-600 mb-3 shadow-sm border border-brand-100">
-                <Lock className="h-6 w-6" />
+            <div className="absolute inset-0 z-20 flex flex-col items-center justify-center p-6 text-center bg-white/90 backdrop-blur-md space-y-4">
+              <div className="flex h-16 w-16 items-center justify-center rounded-3xl bg-gradient-to-tr from-blue-600 to-indigo-600 text-white shadow-xl shadow-blue-500/25 animate-pulse">
+                <Lock className="h-8 w-8" />
               </div>
-              <h3 className="text-base font-bold text-slate-900 mb-1">
-                پوزیشن‌های زنده و نقاط ورود مختص مشترکین فعال ربات است
-              </h3>
-              <p className="max-w-md text-xs text-slate-500 leading-relaxed mb-4">
-                برای مشاهده تمامی موقعیت‌های معاملاتی باز به همراه تارگت‌ها، حد ضرر و اجرای خودکار ربات روی حساب صرافی، وارد حساب کاربری خود شوید یا اشتراک را فعال کنید.
-              </p>
-              <div className="flex flex-wrap items-center justify-center gap-3">
+              <div className="max-w-md space-y-2">
+                <h3 className="text-lg sm:text-xl font-black text-slate-900 tracking-tight">
+                  {locale === 'fa'
+                    ? 'پوزیشن‌های زنده و نقاط ورود مختص مشترکین فعال ربات است'
+                    : 'Live Positions & Entry Triggers are Reserved for Active Subscribers'}
+                </h3>
+                <p className="text-xs sm:text-sm font-semibold text-slate-600 leading-relaxed">
+                  {locale === 'fa'
+                    ? 'برای مشاهده تمامی موقعیت‌های باز معاملاتی به همراه اهرم، تارگت‌ها، حد ضرر و اجرای خودکار ربات روی حساب صرافی، لطفاً وارد شوید یا اشتراک خود را فعال کنید.'
+                    : 'To view real-time open positions with live target prices, stop-loss protection, and auto-execution on your exchange account, please sign in or activate a plan.'}
+                </p>
+              </div>
+              <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
                 <button
                   onClick={onOpenAuth}
-                  className="rounded-xl bg-emerald-600 px-4 py-2 text-xs font-bold text-white shadow-sm hover:bg-emerald-500 transition-colors"
+                  className="rounded-2xl border border-blue-200 bg-white px-5 py-2.5 text-xs font-black text-blue-700 shadow-sm hover:bg-blue-50 transition-all"
                 >
-                  ورود به حساب کاربری
+                  {locale === 'fa' ? 'ورود به حساب کاربری' : 'Sign In'}
                 </button>
                 <button
                   onClick={() => onNavigateTab ? onNavigateTab('pricing') : undefined}
-                  className="rounded-xl bg-brand-600 px-4 py-2 text-xs font-bold text-white shadow-sm hover:bg-brand-500 transition-colors"
+                  className="rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 px-5 py-2.5 text-xs font-black text-white shadow-md shadow-emerald-500/20 transition-all hover:scale-105"
                 >
-                  مشاهده پلن‌ها و فعال‌سازی ربات
+                  <span className="flex items-center gap-1.5">
+                    <Gem className="h-4 w-4" />
+                    <span>{locale === 'fa' ? 'مشاهده پلن‌ها و فعال‌سازی ربات' : 'View Plans & Activate'}</span>
+                  </span>
                 </button>
               </div>
             </div>
@@ -247,63 +285,77 @@ export const SignalsDesk: React.FC<SignalsDeskProps> = ({ isSubscribed = false, 
       <section className="space-y-4 pt-4 pb-6">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-200 pb-3">
           <div>
-            <h3 className="text-base font-bold text-slate-900">تاریخچه و کارنامه موقعیت‌های بسته‌شده ربات</h3>
-            <p className="text-xs text-slate-500">
-              شفافیت کامل در ثبت نتایج؛ هیچ معامله‌ای حذف یا ویرایش نمی‌شود.
+            <h3 className="text-lg font-black text-slate-900 tracking-tight">
+              {locale === 'fa' ? 'تاریخچه موقعیت‌های بسته‌شده ربات' : 'Closed Bot Positions History'}
+            </h3>
+            <p className="text-xs font-semibold text-slate-500">
+              {locale === 'fa'
+                ? 'شفافیت کامل در ثبت نتایج؛ تمامی معاملات با زمان و سود قطعی آرشیو شده‌اند.'
+                : 'Audited closed positions records with verified timestamps and verified PnL.'}
             </p>
           </div>
           <button
             onClick={() => onNavigateTab ? onNavigateTab('performance') : undefined}
-            className="inline-flex items-center gap-1.5 text-xs font-bold text-brand-600 hover:text-brand-700"
+            className="inline-flex items-center gap-1.5 text-xs font-black text-blue-700 hover:text-blue-800"
           >
-            <span>کارنامه کامل و منحنی سود</span>
-            <ArrowUpRight className="h-3.5 w-3.5 rotate-90" />
+            <span>{locale === 'fa' ? 'کارنامه کامل و منحنی سود' : 'Full Audited Performance'}</span>
+            <ArrowUpRight className="h-3.5 w-3.5" />
           </button>
         </div>
 
-        <div className="rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden">
+        <div className="rounded-3xl border border-blue-200/90 bg-white shadow-sm overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-right text-xs">
-              <thead className="bg-slate-50 text-slate-600 font-bold border-b border-slate-200">
+              <thead className="bg-slate-50/80 text-slate-700 font-black border-b border-slate-200">
                 <tr>
-                  <th className="py-3 px-4">نماد معاملاتی</th>
-                  <th className="py-3 px-4 text-center">نوع معامله</th>
-                  <th className="py-3 px-4">قیمت ورود</th>
-                  <th className="py-3 px-4">قیمت خروج</th>
-                  <th className="py-3 px-4">نتیجه نهایی</th>
-                  <th className="py-3 px-4 text-center">سود / زیان</th>
-                  <th className="py-3 px-4">زمان خروج</th>
+                  <th className="py-3.5 px-4">{locale === 'fa' ? 'نماد معاملاتی' : 'Symbol'}</th>
+                  <th className="py-3.5 px-4 text-center">{locale === 'fa' ? 'نوع معامله' : 'Side'}</th>
+                  <th className="py-3.5 px-4">{locale === 'fa' ? 'قیمت ورود' : 'Entry Price'}</th>
+                  <th className="py-3.5 px-4">{locale === 'fa' ? 'قیمت خروج' : 'Exit Price'}</th>
+                  <th className="py-3.5 px-4">{locale === 'fa' ? 'نتیجه نهایی' : 'Outcome'}</th>
+                  <th className="py-3.5 px-4 text-center">{locale === 'fa' ? 'سود محقق‌شده' : 'Realized PnL'}</th>
+                  <th className="py-3.5 px-4">{locale === 'fa' ? 'زمان خروج' : 'Exit Time'}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 font-sans">
                 {historySignals.map((sig) => (
-                  <tr key={sig.id} className="hover:bg-slate-50/70 transition-colors">
-                    <td className="py-3 px-4">
+                  <tr key={sig.id} className="hover:bg-blue-50/30 transition-colors">
+                    <td className="py-3.5 px-4">
                       {symLogo(sig.symbol)}
                     </td>
-                    <td className="py-3 px-4 text-center">
+                    <td className="py-3.5 px-4 text-center">
                       <span
-                        className={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 font-bold text-[11px] ${sig.direction === 'BUY'
-                            ? 'bg-emerald-50 text-emerald-700'
-                            : 'bg-red-50 text-red-700'
-                          }`}
+                        className={`inline-flex items-center gap-1 rounded-xl px-2.5 py-1 font-black text-[11px] ${
+                          sig.direction === 'BUY'
+                            ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                            : 'bg-rose-50 text-rose-700 border border-rose-200'
+                        }`}
                       >
-                        {sig.direction}
+                        {sig.direction === 'BUY' ? (
+                          <TrendingUp className="h-3 w-3" />
+                        ) : (
+                          <TrendingDown className="h-3 w-3" />
+                        )}
+                        <span>
+                          {locale === 'fa'
+                            ? (sig.direction === 'BUY' ? 'خرید' : 'فروش')
+                            : sig.direction}
+                        </span>
                       </span>
                     </td>
-                    <td className="py-3 px-4 font-semibold text-slate-800 font-mono" dir="ltr">
+                    <td className="py-3.5 px-4 font-black text-slate-800 font-mono" dir="ltr">
                       ${sig.entry_price.toLocaleString('en-US', { minimumFractionDigits: 2 })}
                     </td>
-                    <td className="py-3 px-4 font-semibold text-slate-800 font-mono" dir="ltr">
+                    <td className="py-3.5 px-4 font-black text-slate-800 font-mono" dir="ltr">
                       ${sig.exit_price?.toLocaleString('en-US', { minimumFractionDigits: 2 })}
                     </td>
-                    <td className="py-3 px-4 text-slate-700 font-medium">
+                    <td className="py-3.5 px-4 text-slate-700 font-bold">
                       {sig.analysis_summary}
                     </td>
-                    <td className="py-3 px-4 text-center font-bold text-emerald-600 font-mono" dir="ltr">
+                    <td className="py-3.5 px-4 text-center font-black text-emerald-600 font-mono" dir="ltr">
                       {sig.pnl}
                     </td>
-                    <td className="py-3 px-4 text-slate-500 font-mono text-[11px]" dir="ltr">
+                    <td className="py-3.5 px-4 text-slate-500 font-mono text-[11px] font-bold" dir="ltr">
                       {sig.exit_time}
                     </td>
                   </tr>

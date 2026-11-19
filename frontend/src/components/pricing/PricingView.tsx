@@ -82,35 +82,42 @@ export const PricingView: React.FC<PricingViewProps> = ({ onBackToDashboard }) =
             در حال دریافت 5 پلن رسمی از پایگاه داده...
           </div>
         ) : (
-          plans.map((p) => {
+          plans.map((p, idx) => {
             const botAddonUsdt = p.bot_addon_price_usdt || 15;
             const finalUsdt = p.base_price_usdt + botAddonUsdt;
+            const planPalettes = [
+              { border: 'border-blue-200/90 hover:border-blue-400', bg: 'bg-gradient-to-br from-white via-blue-50/40 to-indigo-50/30', glow: 'shadow-[0_10px_30px_rgba(2,132,199,0.12)]' },
+              { border: 'border-emerald-200/90 hover:border-emerald-400', bg: 'bg-gradient-to-br from-white via-emerald-50/40 to-teal-50/30', glow: 'shadow-[0_10px_30px_rgba(16,185,129,0.12)]' },
+              { border: 'border-indigo-200/90 hover:border-indigo-400', bg: 'bg-gradient-to-br from-white via-indigo-50/40 to-purple-50/30', glow: 'shadow-[0_10px_30px_rgba(99,102,241,0.12)]' },
+              { border: 'border-amber-200/90 hover:border-amber-400', bg: 'bg-gradient-to-br from-white via-amber-50/40 to-orange-50/30', glow: 'shadow-[0_10px_30px_rgba(245,158,11,0.12)]' },
+              { border: 'border-cyan-200/90 hover:border-cyan-400', bg: 'bg-gradient-to-br from-white via-cyan-50/40 to-sky-50/30', glow: 'shadow-[0_10px_30px_rgba(6,182,212,0.12)]' },
+            ];
+            const palette = planPalettes[idx % planPalettes.length];
+
             return (
               <div
                 key={p.code}
-                className={`relative flex flex-col justify-between rounded-2xl border p-4 sm:p-5 transition-all ${
-                  p.is_popular
-                    ? 'border-brand-500 bg-white shadow-lg ring-1 ring-brand-500/20'
-                    : 'border-slate-200 bg-white shadow-sm hover:shadow-md'
+                className={`relative flex flex-col justify-between rounded-3xl border p-5 sm:p-6 transition-all hover:-translate-y-1 ${palette.bg} ${palette.border} ${palette.glow} ${
+                  p.is_popular ? 'ring-2 ring-blue-500 shadow-xl' : 'shadow-sm hover:shadow-md'
                 }`}
               >
                 {p.is_popular && (
-                  <span className="absolute -top-3 right-4 rounded-full bg-gradient-to-r from-brand-600 to-indigo-600 px-3 py-0.5 text-[10px] font-black text-white shadow-sm">
-                    محبوب‌ترین
+                  <span className="absolute -top-3.5 right-4 rounded-full bg-gradient-to-r from-blue-600 to-indigo-600 px-3.5 py-1 text-[10px] font-black text-white shadow-md shadow-blue-500/25 animate-gradient-flow">
+                    محبوب‌ترین پلن
                   </span>
                 )}
 
-                <div className="space-y-3">
+                <div className="space-y-4">
                   <div className="flex items-center justify-between">
-                    <h3 className="text-xs sm:text-sm font-black text-slate-900">{p.title_fa}</h3>
+                    <h3 className="text-sm font-black text-slate-900">{p.title_fa}</h3>
                     {p.discount_label && (
-                      <span className="rounded-md bg-amber-50 px-1.5 py-0.5 text-[9px] font-black text-amber-700 border border-amber-200">
+                      <span className="rounded-full bg-amber-50 px-2.5 py-0.5 text-[10px] font-black text-amber-700 border border-amber-200">
                         {p.discount_label}
                       </span>
                     )}
                   </div>
 
-                  <div className="border-y border-slate-100 py-3 text-center space-y-1">
+                  <div className="border-y border-slate-200/60 py-3.5 text-center space-y-1">
                     {isApk ? (
                       <div className="text-xl font-black text-slate-900 font-sans">
                         {p.base_price_toman.toLocaleString('en-US')} تومان
@@ -127,31 +134,31 @@ export const PricingView: React.FC<PricingViewProps> = ({ onBackToDashboard }) =
                     )}
                   </div>
 
-                  <ul className="space-y-2 text-xs text-slate-600 font-medium">
-                    <li className="flex items-center gap-1.5">
+                  <ul className="space-y-2.5 text-xs text-slate-600 font-bold">
+                    <li className="flex items-center gap-2">
                       <Check className="h-4 w-4 text-emerald-600 flex-shrink-0" />
                       <span>اجرای خودکار معاملات توسط ربات</span>
                     </li>
-                    <li className="flex items-center gap-1.5">
+                    <li className="flex items-center gap-2">
                       <Check className="h-4 w-4 text-emerald-600 flex-shrink-0" />
-                      <span className="font-bold">مدت {p.duration_days} روز اعتبار</span>
+                      <span className="font-black text-slate-800">مدت {p.duration_days} روز اعتبار</span>
                     </li>
-                    <li className="flex items-center gap-1.5 text-brand-700 font-black">
-                      <Check className="h-4 w-4 text-brand-600 flex-shrink-0" />
+                    <li className="flex items-center gap-2 text-blue-700 font-black">
+                      <Check className="h-4 w-4 text-blue-600 flex-shrink-0" />
                       <span>اشتراک کامل پلتفرم + ربات اتوتریدر</span>
                     </li>
                   </ul>
                 </div>
 
-                <div className="pt-5">
+                <div className="pt-6">
                   <button
                     onClick={() => {
                       setSelectedPlan(p);
                       setIsPurchaseModalOpen(true);
                     }}
-                    className="w-full rounded-xl bg-gradient-to-r from-emerald-600 to-emerald-700 hover:from-emerald-500 hover:to-emerald-600 py-2.5 text-xs font-black text-white shadow-sm transition-all flex items-center justify-center gap-1.5"
+                    className="w-full rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 py-3 text-xs font-black text-white shadow-md shadow-emerald-500/20 transition-all flex items-center justify-center gap-2 hover:scale-[1.02]"
                   >
-                    <CreditCard className="h-3.5 w-3.5" />
+                    <CreditCard className="h-4 w-4" />
                     <span>انتخاب و پرداخت</span>
                   </button>
                 </div>

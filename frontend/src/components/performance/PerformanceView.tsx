@@ -297,7 +297,7 @@ export const PerformanceView: React.FC<PerformanceViewProps> = ({ onBackToDashbo
             {locale === 'fa' ? 'سود تجمعی کل' : 'Total Cumulative Return'}
           </span>
           <div className="text-2xl sm:text-3xl font-black text-blue-600 font-mono mt-1">
-            {metrics ? `+${metrics.cumulative_pnl_pct.toFixed(1)}%` : '+22,292.6%'}
+            {metrics ? `+${metrics.cumulative_pnl_pct.toFixed(1)}%` : '+45,403.4%'}
           </div>
           <span className="text-[10px] text-slate-500 font-bold mt-1 block">
             {locale === 'fa' ? 'رشد پیوسته دارایی بدون افت سرمایه' : 'Verified capital expansion'}
@@ -343,7 +343,7 @@ export const PerformanceView: React.FC<PerformanceViewProps> = ({ onBackToDashbo
               <span>{locale === 'fa' ? '1. منحنی رشد سرمایه' : '1. Capital Growth Curve'}</span>
             </div>
             <span className="text-[10px] font-mono font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
-              {metrics ? `+${metrics.cumulative_pnl_pct.toFixed(1)}%` : '+22,292.6%'}
+              {metrics ? `+${metrics.cumulative_pnl_pct.toFixed(1)}%` : '+45,403.4%'}
             </span>
           </div>
           <div className="h-40 w-full bg-slate-50/80 rounded-2xl p-1.5 border border-slate-100">

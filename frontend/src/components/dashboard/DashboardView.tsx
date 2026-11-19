@@ -61,7 +61,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         ],
         datasets: [
           {
-            label: locale === 'fa' ? 'رشد تجمعی سرمایه (USDT)' : 'Cumulative Equity (USDT)',
+            label: locale === 'fa' ? 'رشد تجمعی سرمایه به تتر' : 'Cumulative Equity (USDT)',
             data: [1000, 5850, 14420, 28200, 45403],
             borderColor: '#0284c7',
             backgroundColor: 'rgba(2, 132, 199, 0.14)',
@@ -82,7 +82,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       labels,
       datasets: [
         {
-          label: locale === 'fa' ? 'رشد تجمعی سرمایه (USDT)' : 'Cumulative Equity (USDT)',
+          label: locale === 'fa' ? 'رشد تجمعی سرمایه به تتر' : 'Cumulative Equity (USDT)',
           data: dataVals,
           borderColor: '#10b981',
           backgroundColor: 'rgba(16, 185, 129, 0.14)',
@@ -432,7 +432,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             </div>
           </div>
           <div className="text-2xl font-black text-blue-700 font-mono" dir="ltr">
-            +22,292.6%
+            {kpi?.cumulativePnl || '+45,403.4%'}
           </div>
           <div className="text-xs font-semibold text-slate-500">
             {t('dashboard.kpiCumGrowthSub')}

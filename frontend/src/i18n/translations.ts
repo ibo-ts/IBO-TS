@@ -137,7 +137,7 @@ export const translations: Record<'fa' | 'en', Record<string, string>> = {
     'pricing.subtitle': 'پرداخت با درگاه رسمی مایکت و کافه‌بازار یا واریز مستقیم تتر',
     'pricing.popular': 'محبوب‌ترین',
     'pricing.durationDays': 'مدت {days} روز اعتبار',
-    'pricing.botIncluded': 'اتصال ربات اتوتریدر (+{addon}$ Addon)',
+    'pricing.botIncluded': 'اتصال ربات اتوتریدر همراه با افزونه خودکار',
     'pricing.selectAndPay': 'انتخاب و پرداخت',
     'pricing.orderHistory': 'تاریخچه سفارش‌های من',
     'pricing.orderId': 'شناسه سفارش',

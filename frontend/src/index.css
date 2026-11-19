@@ -84,6 +84,24 @@
   }
 }
 
+@keyframes floatSoft {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes luxuryShimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
 @keyframes infiniteMarquee {
   0% {
     transform: translateX(0);
@@ -155,6 +173,33 @@
 
     .animate-fadeIn {
       animation: fadeIn 0.25s ease-out forwards;
+    }
+
+    .luxury-float {
+      animation: floatSoft 4s ease-in-out infinite;
+    }
+
+    .luxury-glow-cyan {
+      box-shadow: 0 10px 35px -10px rgba(6, 182, 212, 0.4);
+    }
+
+    .luxury-glow-emerald {
+      box-shadow: 0 10px 35px -10px rgba(16, 185, 129, 0.4);
+    }
+
+    .luxury-glow-indigo {
+      box-shadow: 0 10px 35px -10px rgba(99, 102, 241, 0.4);
+    }
+
+    .luxury-glow-amber {
+      box-shadow: 0 10px 35px -10px rgba(245, 158, 11, 0.4);
+    }
+
+    .luxury-card {
+      background-color: #ffffff;
+      border-radius: 1.5rem;
+      border-width: 1px;
+      transition: all 0.3s ease;
     }
   }
 

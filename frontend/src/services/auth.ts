@@ -179,7 +179,22 @@ export class AuthService {
         }
         return null;
       }
-      return await res.json();
+      const data = await res.json();
+      const u = data.user || data;
+      const sub = data.subscription;
+      const subStatus =
+        sub && sub.payment_status === 'active' && sub.plan_code
+          ? String(sub.plan_code).toLowerCase()
+          : (u.subscription_status ? String(u.subscription_status).toLowerCase() : 'free');
+
+      return {
+        id: u.id || '',
+        email: u.email,
+        phone: u.phone,
+        role: u.role || 'user',
+        subscription_status: subStatus,
+        is_verified: Boolean(u.is_verified),
+      };
     } catch {
       return null;
     }
