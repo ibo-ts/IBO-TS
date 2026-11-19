@@ -82,14 +82,17 @@ export const Header: React.FC<HeaderProps> = ({
             </div>
 
             {/* Language Switch Button (FA | EN) with Automatic Domain Redirect */}
-            <button
-              onClick={() => setLocale(locale === 'fa' ? 'en' : 'fa')}
-              className="flex items-center gap-1.5 rounded-2xl border border-slate-200/90 bg-gradient-to-r from-white to-slate-50 px-3 py-2 text-xs font-black text-slate-800 shadow-sm hover:border-brand-500 hover:text-brand-600 transition-all cursor-pointer"
-              title={locale === 'fa' ? 'Switch to English (ibo-ts.com)' : 'تغییر به فارسی (ibo-ts.ir)'}
-            >
-              <Globe className="h-4 w-4 text-brand-600" />
-              <span className="font-mono font-black">{locale === 'fa' ? 'EN' : 'FA'}</span>
-            </button>
+            {/* Language Switcher - strictly hidden inside APK */}
+            {!isApk && (
+              <button
+                onClick={() => setLocale(locale === 'fa' ? 'en' : 'fa')}
+                className="flex items-center gap-1.5 rounded-2xl border border-slate-200/90 bg-gradient-to-r from-white to-slate-50 px-3 py-2 text-xs font-black text-slate-800 shadow-sm hover:border-brand-500 hover:text-brand-600 transition-all cursor-pointer"
+                title={locale === 'fa' ? 'Switch to English (ibo-ts.com)' : 'تغییر به فارسی (ibo-ts.ir)'}
+              >
+                <Globe className="h-4 w-4 text-brand-600" />
+                <span className="font-mono font-black">{locale === 'fa' ? 'EN' : 'FA'}</span>
+              </button>
+            )}
 
             {/* Android APK Download Button (hidden inside APK) */}
             {!isApk && (
