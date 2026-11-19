@@ -32,7 +32,7 @@ export const ExchangeMarquee: React.FC = () => {
   const { locale } = useI18n();
 
   return (
-    <div className="w-full overflow-hidden bg-white/90 dark:bg-slate-900/90 border-y border-slate-200/80 py-2.5 backdrop-blur-md shadow-sm">
+    <div className="w-full overflow-hidden bg-white/95 border-y border-slate-200/80 py-2.5 backdrop-blur-md shadow-sm">
       <div className="relative w-full overflow-hidden">
         <div className="flex items-center w-max animate-infinite-marquee">
           {/* First loop */}

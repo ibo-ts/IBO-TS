@@ -14,6 +14,7 @@ interface PricingViewProps {
 }
 
 export const PricingView: React.FC<PricingViewProps> = ({ onBackToDashboard }) => {
+  const isApk = PricingService.isMyketApp();
   const [plans, setPlans] = useState<SubscriptionPlan[]>([]);
   const [wallets, setWallets] = useState<DepositWallets>({});
   const [orders, setOrders] = useState<UserOrder[]>([]);
@@ -45,7 +46,9 @@ export const PricingView: React.FC<PricingViewProps> = ({ onBackToDashboard }) =
             تعرفه اشتراک و اتصال مستقیم به ربات
           </h1>
           <p className="text-xs text-slate-500">
-            پرداخت مستقیم با تتر (USDT) روی شبکه‌های TRC20/BEP20 و درگاه درون‌برنامه‌ای مایکت و کافه‌بازار.
+            {isApk
+              ? 'فعال‌سازی سریع و امن اشتراک از طریق درگاه رسمی درون‌برنامه‌ای مایکت.'
+              : 'پرداخت مستقیم با تتر (USDT) روی شبکه‌های TRC20/BEP20 و درگاه درون‌برنامه‌ای مایکت و کافه‌بازار.'}
           </p>
         </div>
 
@@ -108,12 +111,20 @@ export const PricingView: React.FC<PricingViewProps> = ({ onBackToDashboard }) =
                   </div>
 
                   <div className="border-y border-slate-100 py-3 text-center space-y-1">
-                    <div className="text-2xl font-black text-slate-900 font-mono" dir="ltr">
-                      ${finalUsdt} <span className="text-xs font-bold text-slate-500">USDT</span>
-                    </div>
-                    <div className="text-[11px] font-bold text-slate-400 font-mono" dir="ltr">
-                      {p.base_price_toman.toLocaleString('en-US')} تومان
-                    </div>
+                    {isApk ? (
+                      <div className="text-xl font-black text-slate-900 font-sans">
+                        {p.base_price_toman.toLocaleString('en-US')} تومان
+                      </div>
+                    ) : (
+                      <>
+                        <div className="text-2xl font-black text-slate-900 font-mono" dir="ltr">
+                          ${finalUsdt} <span className="text-xs font-bold text-slate-500">USDT</span>
+                        </div>
+                        <div className="text-[11px] font-bold text-slate-400 font-mono" dir="ltr">
+                          {p.base_price_toman.toLocaleString('en-US')} تومان
+                        </div>
+                      </>
+                    )}
                   </div>
 
                   <ul className="space-y-2 text-xs text-slate-600 font-medium">

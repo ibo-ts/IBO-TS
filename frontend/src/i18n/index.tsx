@@ -24,32 +24,21 @@ function detectInitialLocale(): Locale {
     // ignore
   }
 
-  // 3. Domain-based detection takes precedence over any stale localStorage
-  //    value: ibo-ts.com -> English, ibo-ts.ir -> Persian.
-  //    This guarantees the global edition never renders Persian.
-  try {
-    const host = window.location.hostname.toLowerCase();
-    if (host.includes('ibo-ts.com')) {
-      return 'en';
-    }
-    if (host.includes('ibo-ts.ir')) {
-      return 'fa';
-    }
-  } catch {
-    // ignore
-  }
-
-  // 4. localStorage override only for localhost / unknown hosts
+  // 3. User explicit choice saved in localStorage or cookie
   try {
     const saved = localStorage.getItem('ibo_lang')?.toLowerCase();
     if (saved === 'en' || saved === 'fa') {
       return saved as Locale;
     }
+    const cookieMatch = document.cookie.match(/(?:^|;\s*)ibo_lang=(en|fa)/);
+    if (cookieMatch && (cookieMatch[1] === 'en' || cookieMatch[1] === 'fa')) {
+      return cookieMatch[1] as Locale;
+    }
   } catch {
     // ignore
   }
 
-  // Default for localhost and other environments
+  // Default for all domains and platforms is Persian (fa)
   return 'fa';
 }
 
@@ -78,22 +67,7 @@ export const I18nProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setLocaleState(newLocale);
     try {
       localStorage.setItem('ibo_lang', newLocale);
-
-      // Persist the explicit choice as a cookie so the edge can tell an
-      // intentional APK language switch from the default APK load (which is
-      // redirected to the Persian domain).
       document.cookie = `ibo_lang=${newLocale}; path=/; max-age=31536000; SameSite=Lax; Secure`;
-
-      if (typeof window !== 'undefined' && !PricingService.isMyketApp()) {
-        const host = window.location.hostname.toLowerCase();
-        if (newLocale === 'fa' && host.includes('ibo-ts.com')) {
-          window.location.href = window.location.href.replace('ibo-ts.com', 'ibo-ts.ir');
-          return;
-        } else if (newLocale === 'en' && host.includes('ibo-ts.ir')) {
-          window.location.href = window.location.href.replace('ibo-ts.ir', 'ibo-ts.com');
-          return;
-        }
-      }
     } catch {
       // ignore
     }

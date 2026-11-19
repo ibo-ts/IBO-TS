@@ -27,12 +27,19 @@ export const PurchaseModal: React.FC<PurchaseModalProps> = ({
   onSuccess,
 }) => {
   const isApk = PricingService.isMyketApp();
-  const [method, setMethod] = useState<'crypto' | 'store'>('crypto');
+  const [method, setMethod] = useState<'crypto' | 'store'>(isApk ? 'store' : 'crypto');
   const [network, setNetwork] = useState<'USDT_TRC20' | 'USDT_BEP20' | 'USDT_TON'>('USDT_TRC20');
   const [txHash, setTxHash] = useState('');
   const [isCopied, setIsCopied] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
+
+  // If in APK, enforce store method strictly
+  React.useEffect(() => {
+    if (isApk && method !== 'store') {
+      setMethod('store');
+    }
+  }, [isApk, method]);
 
   if (!isOpen || !plan) return null;
 
@@ -133,41 +140,51 @@ export const PurchaseModal: React.FC<PurchaseModalProps> = ({
             </span>
           </div>
           <div className="flex items-baseline justify-between pt-1 border-t border-slate-200/60">
-            <span className="text-xs text-slate-500 font-medium">مبلغ کل (شامل ربات اتوتریدر):</span>
+            <span className="text-xs text-slate-500 font-medium">مبلغ قابل پرداخت:</span>
             <div className="text-left font-mono" dir="ltr">
-              <span className="text-lg font-black text-slate-900">${totalUsdt} USDT</span>
-              <span className="text-[11px] font-bold text-slate-400 ml-2">
-                ({plan.base_price_toman.toLocaleString('en-US')} تومان)
-              </span>
+              {isApk ? (
+                <span className="text-lg font-black text-slate-900 font-sans">
+                  {plan.base_price_toman.toLocaleString('en-US')} تومان
+                </span>
+              ) : (
+                <>
+                  <span className="text-lg font-black text-slate-900">${totalUsdt} USDT</span>
+                  <span className="text-[11px] font-bold text-slate-400 ml-2">
+                    ({plan.base_price_toman.toLocaleString('en-US')} تومان)
+                  </span>
+                </>
+              )}
             </div>
           </div>
         </div>
 
-        {/* Method Toggle */}
-        <div className="mt-5 grid grid-cols-2 gap-2 p-1 rounded-2xl bg-slate-100/80 border border-slate-200/60">
-          <button
-            type="button"
-            onClick={() => setMethod('crypto')}
-            className={`py-2 px-3 rounded-xl text-xs font-black transition-all flex items-center justify-center gap-1.5 ${
-              method === 'crypto'
-                ? 'bg-white text-slate-900 shadow-sm ring-1 ring-slate-200/80'
-                : 'text-slate-500 hover:text-slate-900'
-            }`}
-          >
-            <span>ارز دیجیتال (تتر USDT)</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => setMethod('store')}
-            className={`py-2 px-3 rounded-xl text-xs font-black transition-all flex items-center justify-center gap-1.5 ${
-              method === 'store'
-                ? 'bg-white text-slate-900 shadow-sm ring-1 ring-slate-200/80'
-                : 'text-slate-500 hover:text-slate-900'
-            }`}
-          >
-            <span>درگاه مایکت / تومانی</span>
-          </button>
-        </div>
+        {/* Method Toggle (Only shown in web / non-APK mode; strictly hidden in APK for Myket store policy) */}
+        {!isApk && (
+          <div className="mt-5 grid grid-cols-2 gap-2 p-1 rounded-2xl bg-slate-100/80 border border-slate-200/60">
+            <button
+              type="button"
+              onClick={() => setMethod('crypto')}
+              className={`py-2 px-3 rounded-xl text-xs font-black transition-all flex items-center justify-center gap-1.5 ${
+                method === 'crypto'
+                  ? 'bg-white text-slate-900 shadow-sm ring-1 ring-slate-200/80'
+                  : 'text-slate-500 hover:text-slate-900'
+              }`}
+            >
+              <span>ارز دیجیتال (تتر USDT)</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setMethod('store')}
+              className={`py-2 px-3 rounded-xl text-xs font-black transition-all flex items-center justify-center gap-1.5 ${
+                method === 'store'
+                  ? 'bg-white text-slate-900 shadow-sm ring-1 ring-slate-200/80'
+                  : 'text-slate-500 hover:text-slate-900'
+              }`}
+            >
+              <span>درگاه مایکت / تومانی</span>
+            </button>
+          </div>
+        )}
 
         {/* Feedback Alert */}
         {feedback && (
@@ -187,8 +204,8 @@ export const PurchaseModal: React.FC<PurchaseModalProps> = ({
           </div>
         )}
 
-        {/* Method Content */}
-        {method === 'crypto' ? (
+        {/* Method Content (Crypto is strictly forbidden in APK for Myket store compliance) */}
+        {!isApk && method === 'crypto' ? (
           <form onSubmit={handleCryptoSubmit} className="mt-5 space-y-4">
             {/* Network Selector */}
             <div className="space-y-1.5">

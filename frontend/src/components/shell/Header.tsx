@@ -26,7 +26,7 @@ export const Header: React.FC<HeaderProps> = ({
 
   return (
     <div className="sticky top-3 z-40 w-full px-3 sm:px-6 transition-all duration-300">
-      <header className="mx-auto max-w-7xl rounded-3xl border border-white/80 dark:border-slate-800/80 bg-white/85 dark:bg-slate-900/85 backdrop-blur-2xl shadow-[0_10px_35px_rgba(0,0,0,0.07)] transition-all">
+      <header className="mx-auto max-w-7xl rounded-3xl border border-slate-200/80 bg-white/95 backdrop-blur-2xl shadow-[0_10px_35px_rgba(0,0,0,0.05)] transition-all">
         <div className="flex h-16 items-center justify-between px-4 sm:px-6">
           {/* Brand & Identity */}
           <div
@@ -51,7 +51,7 @@ export const Header: React.FC<HeaderProps> = ({
             </div>
             <div>
               <div className="flex items-center gap-1.5">
-                <span className="text-base font-black text-slate-900 dark:text-white tracking-tight leading-none">
+                <span className="text-base font-black text-slate-900 tracking-tight leading-none">
                   {title}
                 </span>
                 <span className="rounded bg-gradient-to-r from-brand-600 via-indigo-600 to-purple-600 px-1.5 py-0.2 text-[9px] font-black text-white uppercase tracking-wider shadow-sm animate-gradient-flow">

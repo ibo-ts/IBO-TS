@@ -1,7 +1,17 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { AuthService } from '../../services/auth';
+import { PricingService } from '../../services/pricing';
 import { dispatchToast } from '../../services/toast';
 import { X, Lock, ArrowRight, ShieldCheck, Mail, Send, KeyRound, RotateCcw } from 'lucide-react';
+
+export const isGoogleAuthAllowed = (): boolean => {
+  if (typeof window === 'undefined') return false;
+  // Disallow inside Myket APK
+  if (PricingService.isMyketApp()) return false;
+  const host = window.location.hostname.toLowerCase();
+  // Google Sign-In is only allowed on .com and local development environments (not .ir where Google blocks)
+  return host.endsWith('.com') || host === 'localhost' || host === '127.0.0.1';
+};
 
 // ── Google Identity Services types ─────────────────────────────────────────
 declare global {
@@ -41,8 +51,9 @@ const GoogleSignInButton: React.FC<{
   const [gsiReady, setGsiReady] = useState(false);
   const [gsiError, setGsiError] = useState('');
 
-  // 1. Fetch GOOGLE_CLIENT_ID from backend
+  // 1. Fetch GOOGLE_CLIENT_ID from backend (only if allowed on current domain/platform)
   useEffect(() => {
+    if (!isGoogleAuthAllowed()) return;
     fetch('/api/v1/auth/google/config')
       .then((r) => r.json())
       .then((d) => {
@@ -136,6 +147,10 @@ const GoogleSignInButton: React.FC<{
       window.google?.accounts?.id?.cancel?.();
     };
   }, [clientId, handleCredentialResponse]);
+
+  if (!isGoogleAuthAllowed()) {
+    return null;
+  }
 
   if (gsiError) {
     return (
@@ -359,7 +374,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
   };
 
   const info = headerInfo[mode];
-  const showGoogleBtn = mode === 'login' || mode === 'register';
+  const showGoogleBtn = (mode === 'login' || mode === 'register') && isGoogleAuthAllowed();
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm animate-fade-in">
