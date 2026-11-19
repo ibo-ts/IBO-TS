@@ -1,34 +1,13 @@
 import React, { useEffect, useRef } from 'react';
 import {
   Chart as ChartJS,
-  CategoryScale,
-  LinearScale,
-  PointElement,
-  LineElement,
-  BarElement,
-  RadialLinearScale,
-  ArcElement,
-  Title,
-  Tooltip,
-  Legend,
-  Filler,
+  registerables,
   ChartOptions,
   ChartData,
 } from 'chart.js';
 
-ChartJS.register(
-  CategoryScale,
-  LinearScale,
-  PointElement,
-  LineElement,
-  BarElement,
-  RadialLinearScale,
-  ArcElement,
-  Title,
-  Tooltip,
-  Legend,
-  Filler
-);
+// Register all Chart.js controllers, scales, elements, and plugins
+ChartJS.register(...registerables);
 
 interface RealChartProps {
   type: 'line' | 'bar' | 'doughnut' | 'radar';
@@ -87,11 +66,15 @@ export const RealChart: React.FC<RealChartProps> = ({
       ...options,
     };
 
-    chartInstanceRef.current = new ChartJS(canvasRef.current, {
-      type,
-      data,
-      options: mergedOptions,
-    });
+    try {
+      chartInstanceRef.current = new ChartJS(canvasRef.current, {
+        type,
+        data,
+        options: mergedOptions,
+      });
+    } catch (err) {
+      console.error('[RealChart] Error initializing chart:', err);
+    }
 
     return () => {
       if (chartInstanceRef.current) {
@@ -107,4 +90,3 @@ export const RealChart: React.FC<RealChartProps> = ({
     </div>
   );
 };
-
