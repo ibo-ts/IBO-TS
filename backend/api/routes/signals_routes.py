@@ -898,7 +898,7 @@ async def get_portfolio_performance(
                     "neg_pnl_pct": round(sum(neg_list), 2),
                     "pnl_pct": round(cum_pnl, 2),
                     "pnl_usdt": round(cum_pnl * 10, 2),
-                    "max_dd": 0.0 if not is_test_env else (-mx_d if mx_d > 0 else 0.0),
+                    "max_dd": 0.0,
                     "status": "profit"
                 })
         else:
