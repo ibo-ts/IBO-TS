@@ -57,7 +57,7 @@ _ANALYTICS_FAIL_UNTIL = 0.0
 _ANALYTICS_CONSECUTIVE_FAILURES = 0
 
 _PERFORMANCE_RESPONSE_CACHE: Dict[str, Dict[str, Any]] = {}
-_PERFORMANCE_CACHE_TTL_SEC = 30.0
+_PERFORMANCE_CACHE_TTL_SEC = 600.0
 
 
 async def _scanner_analytics(force: bool = False) -> Optional[Dict[str, Any]]:
@@ -117,7 +117,7 @@ def _prefer_final_status(
 
 
 _LOCAL_TRADES_CACHE: Dict[str, Any] = {"sig": None, "data": [], "at": 0.0}
-_LOCAL_TRADES_CACHE_TTL_SEC = 30.0
+_LOCAL_TRADES_CACHE_TTL_SEC = 600.0
 
 
 def _sanitize_trade_row(raw: Dict[Any, Any], has_nul: bool = True) -> Optional[Dict[str, Any]]:
@@ -599,7 +599,8 @@ async def get_portfolio_performance(
 
     # Check hot response cache for instantaneous sub-millisecond serving
     now_mono = time.monotonic()
-    if not no_cache and not os.getenv("PYTEST_CURRENT_TEST"):
+    force_no_cache = no_cache is True
+    if not force_no_cache and not os.getenv("PYTEST_CURRENT_TEST"):
         cached_entry = _PERFORMANCE_RESPONSE_CACHE.get(timeframe)
         if (
             cached_entry
