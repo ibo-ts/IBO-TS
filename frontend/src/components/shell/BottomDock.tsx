@@ -21,7 +21,7 @@ export const BottomDock: React.FC<BottomDockProps> = ({
   activeTab = 'dashboard',
   onNavigateTab,
 }) => {
-  const { locale, t } = useI18n();
+  const { t } = useI18n();
 
   return (
     <nav className="fixed bottom-4 inset-x-0 mx-auto w-[94%] sm:w-auto sm:min-w-[500px] max-w-xl z-50 rounded-3xl border border-blue-200/90 bg-white/95 backdrop-blur-2xl shadow-[0_16px_50px_rgba(2,132,199,0.18)] p-1.5 pb-safe transition-all hover:shadow-[0_20px_60px_rgba(2,132,199,0.25)]">
