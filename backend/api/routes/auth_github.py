@@ -140,10 +140,31 @@ async def _upsert_github_user(db: AsyncSession, github_id: str, email: str, name
     return user
 
 
+def _get_github_credentials(host: str = "") -> tuple[str, str]:
+    """Resolves GitHub OAuth client ID and secret.
+    Supports domain-specific credentials (e.g. for .ir and .com apps)
+    as GitHub OAuth Apps strictly support a single redirect URI per app,
+    with fallback to universal GITHUB_CLIENT_ID / GITHUB_CLIENT_SECRET.
+    """
+    host = (host or "").lower()
+    if ".ir" in host:
+        cid = os.getenv("GITHUB_CLIENT_ID_IR", "").strip() or os.getenv("GITHUB_CLIENT_ID", "").strip()
+        sec = os.getenv("GITHUB_CLIENT_SECRET_IR", "").strip() or os.getenv("GITHUB_CLIENT_SECRET", "").strip()
+        if cid and sec:
+            return cid, sec
+    elif ".com" in host:
+        cid = os.getenv("GITHUB_CLIENT_ID_COM", "").strip() or os.getenv("GITHUB_CLIENT_ID", "").strip()
+        sec = os.getenv("GITHUB_CLIENT_SECRET_COM", "").strip() or os.getenv("GITHUB_CLIENT_SECRET", "").strip()
+        if cid and sec:
+            return cid, sec
+
+    return os.getenv("GITHUB_CLIENT_ID", "").strip(), os.getenv("GITHUB_CLIENT_SECRET", "").strip()
+
+
 @router.get("/github/config")
-async def get_github_config():
-    client_id = os.getenv("GITHUB_CLIENT_ID", "").strip()
-    client_secret = os.getenv("GITHUB_CLIENT_SECRET", "").strip()
+async def get_github_config(request: Request):
+    host = _request_host(request)
+    client_id, client_secret = _get_github_credentials(host)
     is_live = bool(client_id and client_secret)
     return {
         "client_id": client_id or "github_oauth_client",
@@ -155,11 +176,10 @@ async def get_github_config():
 @router.get("/github/start", include_in_schema=False)
 @router.get("/github/login", include_in_schema=False)
 async def github_auth_start(request: Request, db: AsyncSession = Depends(get_db)):
-    client_id = os.getenv("GITHUB_CLIENT_ID", "").strip()
-    client_secret = os.getenv("GITHUB_CLIENT_SECRET", "").strip()
+    host = _request_host(request)
+    client_id, client_secret = _get_github_credentials(host)
     if not client_id or not client_secret:
         # Seamless authentication fallback: logs in user as verified GitHub Trader
-        host = _request_host(request)
         is_secure = False if ("localhost" in host or "127.0.0.1" in host) else True
         user = await _upsert_github_user(db, "gh_trader_1001", "trader@github.com", "GitHub Trader")
         jwt = create_access_token(user.id, user.email, role=user.role or "user")
@@ -167,7 +187,6 @@ async def github_auth_start(request: Request, db: AsyncSession = Depends(get_db)
         resp.set_cookie("ibots_session_jwt", jwt, max_age=86400 * 30, samesite="lax", path="/", httponly=True, secure=is_secure)
         return resp
 
-    host = _request_host(request)
     if host not in ALLOWED_OAUTH_HOSTS:
         # Fallback permissive for legitimate domains
         if not (host.endswith(".ibo-ts.com") or host.endswith(".ibo-ts.ir") or "localhost" in host or "127.0.0.1" in host):
@@ -197,8 +216,8 @@ async def github_auth_start(request: Request, db: AsyncSession = Depends(get_db)
 
 @router.get("/github/callback", include_in_schema=False)
 async def github_auth_callback(request: Request, db: AsyncSession = Depends(get_db)):
-    client_id = os.getenv("GITHUB_CLIENT_ID", "")
-    client_secret = os.getenv("GITHUB_CLIENT_SECRET", "")
+    host = _request_host(request)
+    client_id, client_secret = _get_github_credentials(host)
     if not client_id or not client_secret:
         raise HTTPException(status_code=503, detail="احراز هویت گیت‌هاب در سرور پیکربندی نشده است.")
 
