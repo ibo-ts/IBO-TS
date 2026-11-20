@@ -1,7 +1,6 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { useI18n } from '../../i18n';
 import { UserMe, AuthService } from '../../services/auth';
-import { AffiliateService, AffiliateWallet } from '../../services/affiliate';
 import { dispatchToast } from '../../services/toast';
 import {
   User,
@@ -11,9 +10,7 @@ import {
   Smartphone,
   Mail,
   ArrowRight,
-  LogOut,
-  Wallet,
-  Check
+  LogOut
 } from '../common/TailwindIcons';
 
 interface ProfileViewProps {
@@ -34,68 +31,6 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [loading, setLoading] = useState(false);
-
-  // Crypto Payout Wallet state
-  const [payoutWallet, setPayoutWallet] = useState<AffiliateWallet | null>(null);
-  const [walletAddress, setWalletAddress] = useState('');
-  const [walletCurrency, setWalletCurrency] = useState('USDT');
-  const [walletNetwork, setWalletNetwork] = useState('TRC20');
-  const [isEditingWallet, setIsEditingWallet] = useState(false);
-  const [isSavingWallet, setIsSavingWallet] = useState(false);
-
-  useEffect(() => {
-    if (currentUser) {
-      AffiliateService.getAffiliateInfo().then((info) => {
-        if (info?.wallet) {
-          setPayoutWallet(info.wallet);
-          setWalletAddress(info.wallet.address);
-          setWalletCurrency(info.wallet.currency || 'USDT');
-          setWalletNetwork(info.wallet.network || 'TRC20');
-        } else {
-          setIsEditingWallet(true);
-        }
-      });
-    }
-  }, [currentUser]);
-
-  const handleSavePayoutWallet = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!walletAddress.trim()) {
-      dispatchToast(
-        isEn ? 'Please enter a valid crypto wallet address.' : 'لطفاً آدرس کیف پول معتبر وارد فرمایید.',
-        'warning'
-      );
-      return;
-    }
-
-    setIsSavingWallet(true);
-    const res = await AffiliateService.updatePayoutWallet(
-      walletAddress.trim(),
-      walletCurrency,
-      walletNetwork
-    );
-    setIsSavingWallet(false);
-
-    if (res.success) {
-      dispatchToast(
-        isEn
-          ? 'Crypto payout wallet updated successfully.'
-          : 'کیف پول واریز پورسانت با موفقیت ذخیره شد.',
-        'success'
-      );
-      setPayoutWallet({
-        address: walletAddress.trim(),
-        currency: walletCurrency,
-        network: walletNetwork,
-      });
-      setIsEditingWallet(false);
-    } else {
-      dispatchToast(
-        res.message || (isEn ? 'Failed to update wallet.' : 'خطا در ثبت آدرس کیف پول.'),
-        'error'
-      );
-    }
-  };
 
   const handleChangePassword = async (e: React.FormEvent) => {
     e.preventDefault();
