@@ -3,7 +3,7 @@
 import datetime
 from sqlalchemy import (
     Column, String, Boolean, DateTime, Integer, Text, ForeignKey,
-    UniqueConstraint, Index
+    UniqueConstraint, Index, Float
 )
 from sqlalchemy.orm import relationship
 from core.vault.database import Base
@@ -43,6 +43,14 @@ class User(Base):
     created_at = Column(DateTime(timezone=True), default=get_utc_now)
     updated_at = Column(DateTime(timezone=True), default=get_utc_now, onupdate=get_utc_now)
 
+    # Affiliate & Crypto Payout Fields
+    referral_code = Column(String(16), unique=True, index=True, nullable=True, doc="Unique referral code e.g. IBO-A8K2")
+    referred_by_code = Column(String(16), nullable=True, index=True, doc="Referral code of inviter")
+    payout_wallet_address = Column(String(255), nullable=True, doc="User's destination crypto address for commissions")
+    payout_wallet_currency = Column(String(30), nullable=True, default="USDT", doc="USDT | TON | TRX | BTC | ETH")
+    payout_wallet_network = Column(String(50), nullable=True, default="TRC20", doc="TRC20 | TON | BEP20 | ERC20")
+    payout_wallet_updated_at = Column(DateTime(timezone=True), nullable=True)
+
     # Relationships
     credentials = relationship("UserExchangeCredential", back_populates="user", cascade="all, delete-orphan")
     audit_logs = relationship("VaultAuditLog", back_populates="user", cascade="all, delete-orphan")
@@ -50,6 +58,8 @@ class User(Base):
     trading_settings = relationship("UserTradingSettings", back_populates="user", cascade="all, delete-orphan")
     support_messages = relationship("SupportMessage", back_populates="user", cascade="all, delete-orphan")
     external_identities = relationship("ExternalIdentity", back_populates="user", cascade="all, delete-orphan")
+    affiliate_referrals = relationship("AffiliateReferral", foreign_keys="AffiliateReferral.referrer_user_id", back_populates="referrer", cascade="all, delete-orphan")
+    affiliate_payouts = relationship("AffiliatePayout", back_populates="user", cascade="all, delete-orphan")
 
 
 class ExternalIdentity(Base):
@@ -296,4 +306,45 @@ class VectorDocument(Base):
     content = Column(Text, nullable=False, doc="Original text content")
     metadata_json = Column(Text, nullable=True, doc="JSON metadata (user_id, symbol, etc.)")
     created_at = Column(DateTime(timezone=True), default=get_utc_now)
+
+
+class AffiliateReferral(Base):
+    """Tracks referral connections, clicks, signups, and 15% instant commissions."""
+    __tablename__ = "affiliate_referrals"
+
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    referrer_user_id = Column(String(64), ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    referred_user_id = Column(String(64), ForeignKey("users.id", ondelete="SET NULL"), nullable=True, index=True)
+    referral_code = Column(String(16), nullable=False, index=True)
+    status = Column(String(30), default="registered", index=True, doc="clicked | registered | converted")
+    commission_rate_pct = Column(Integer, default=15, nullable=False, doc="Instant commission percentage")
+    plan_code = Column(String(20), nullable=True)
+    order_amount_usdt = Column(Float, default=0.0)
+    commission_amount_usdt = Column(Float, default=0.0)
+    ip_address = Column(String(45), nullable=True)
+    user_agent = Column(String(255), nullable=True)
+    created_at = Column(DateTime(timezone=True), default=get_utc_now)
+    converted_at = Column(DateTime(timezone=True), nullable=True)
+
+    referrer = relationship("User", foreign_keys=[referrer_user_id], back_populates="affiliate_referrals")
+    referred = relationship("User", foreign_keys=[referred_user_id])
+
+
+class AffiliatePayout(Base):
+    """Records payouts made to user's crypto wallet."""
+    __tablename__ = "affiliate_payouts"
+
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    user_id = Column(String(64), ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    amount_usdt = Column(Float, nullable=False)
+    wallet_address = Column(String(255), nullable=False)
+    currency = Column(String(30), default="USDT", nullable=False)
+    network = Column(String(50), default="TRC20", nullable=False)
+    tx_hash = Column(String(255), nullable=True, index=True)
+    status = Column(String(30), default="completed", index=True, doc="pending | completed | rejected")
+    note = Column(Text, nullable=True)
+    created_at = Column(DateTime(timezone=True), default=get_utc_now)
+
+    user = relationship("User", back_populates="affiliate_payouts")
+
 

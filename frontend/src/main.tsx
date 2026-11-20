@@ -13,4 +13,9 @@ if (rootElement) {
       </ErrorBoundary>
     </React.StrictMode>
   );
+
+  // Smooth dismissal of the HTML/CSS initial preloader splash
+  if (typeof window !== 'undefined' && typeof (window as any).__hideAppSplash === 'function') {
+    (window as any).__hideAppSplash();
+  }
 }

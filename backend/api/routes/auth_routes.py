@@ -30,6 +30,7 @@ from core.auth_utils import (
 from api.middleware.rate_limiter import rate_limit
 from core.managed_auth import SupabaseVerifier
 from core.managed_auth.provisioning import resolve_external_user, ExternalIdentityError
+from core.affiliate_utils import assign_referral_code_if_needed, link_referred_user
 
 # Sub-routers (no prefix of their own; this router supplies /api/v1/auth)
 from api.routes.auth_google import router as google_router
@@ -48,6 +49,8 @@ class RegisterRequest(BaseModel):
     email: str
     password: str
     full_name: Optional[str] = None
+    ref: Optional[str] = None
+    referral_code: Optional[str] = None
 
 
 class VerifyOtpRequest(BaseModel):
@@ -203,6 +206,8 @@ async def reset_password_with_otp(req: ResetPasswordRequest, request: Request, d
 
     user.password_hash = hash_password(req.new_password)
     user.is_verified = True
+    if not user.referral_code:
+        await assign_referral_code_if_needed(db, user)
     await db.commit()
     await db.refresh(user)
 
@@ -232,9 +237,31 @@ async def register_manual_email(req: RegisterRequest, request: Request, db: Asyn
         user = User(id=user_id, email=clean_email, auth_provider="email_manual",
                     full_name=req.full_name or clean_email.split("@")[0],
                     password_hash=hash_password(req.password), is_verified=False, is_active=True)
+        await assign_referral_code_if_needed(db, user)
+
+        # Associate referrer if provided via body, query, cookie or header
+        incoming_ref = (
+            req.ref or req.referral_code or
+            request.query_params.get("ref") or
+            request.cookies.get("ibo_ref") or
+            request.headers.get("x-referral-code")
+        )
+        if incoming_ref:
+            await link_referred_user(db, user, incoming_ref)
+
         db.add(user)
     else:
         existing.password_hash = hash_password(req.password)
+        if not existing.referral_code:
+            await assign_referral_code_if_needed(db, existing)
+        incoming_ref = (
+            req.ref or req.referral_code or
+            request.query_params.get("ref") or
+            request.cookies.get("ibo_ref") or
+            request.headers.get("x-referral-code")
+        )
+        if incoming_ref and not existing.referred_by_code:
+            await link_referred_user(db, existing, incoming_ref)
 
     target_domain = "ibo-ts.com" if "com" in (request.headers.get("host") or "").lower() else "ibo-ts.ir"
     msg, dev_code = await _issue_email_otp(db, clean_email, req.full_name or "", domain=target_domain)
@@ -265,6 +292,8 @@ async def verify_email_otp(req: VerifyOtpRequest, request: Request, db: AsyncSes
         raise HTTPException(status_code=404, detail="کاربر یافت نشد.")
 
     user.is_verified = True
+    if not user.referral_code:
+        await assign_referral_code_if_needed(db, user)
     await db.commit()
     await db.refresh(user)
 

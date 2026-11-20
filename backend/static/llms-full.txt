@@ -32,9 +32,11 @@ Source: https://ibo-ts.com/performance
 - Average trade: +3.16%; best trade: +16.31%
 - Past performance does not guarantee future results.
 
-## Pricing
+## Pricing & 15% Instant Affiliate Program
 
 Subscription plans are paid in USDT (TRC20, BEP20, TON). Current plans and order flow: https://ibo-ts.com/pricing
+
+IBO-TS also operates an instant 15% cryptocurrency affiliate compensation desk (https://ibo-ts.com/affiliate). Partners do not need to purchase any subscription; account activation is free with simple login. Commissions (15% in USDT) are transferred directly to the user's TRC20, TON, or BEP20 crypto wallet without lockup or withholding.
 
 ## Official pages
 
@@ -43,6 +45,7 @@ Subscription plans are paid in USDT (TRC20, BEP20, TON). Current plans and order
 - Signals: https://ibo-ts.com/signals
 - Performance: https://ibo-ts.com/performance
 - Pricing: https://ibo-ts.com/pricing
+- Affiliate Desk: https://ibo-ts.com/affiliate
 - Download: https://ibo-ts.com/download
 - FAQ: https://ibo-ts.com/faq
 - Support: https://ibo-ts.com/support

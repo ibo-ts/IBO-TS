@@ -41,6 +41,14 @@ export const Footer: React.FC<FooterProps> = ({ onNavigateTab }) => {
                   {t('nav.pricing')}
                 </button>
               </li>
+              <li>
+                <button
+                  onClick={() => onNavigateTab('affiliate')}
+                  className="hover:text-emerald-600 transition-colors font-bold text-emerald-600 flex items-center gap-1"
+                >
+                  <span>{locale === 'fa' ? 'همکاری در فروش (15%)' : 'Affiliate (15%)'}</span>
+                </button>
+              </li>
               {!isApk && (
                 <li>
                   <button

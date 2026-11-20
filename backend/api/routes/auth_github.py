@@ -23,6 +23,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from core.vault.database import get_db
 from core.vault.models import ExternalIdentity, User
 from core.auth_utils import create_access_token
+from core.affiliate_utils import assign_referral_code_if_needed
 
 router = APIRouter(tags=["Authentication & Identity (GitHub)"])
 
@@ -125,6 +126,7 @@ async def _upsert_github_user(db: AsyncSession, github_id: str, email: str, name
         is_verified=True,
         is_active=True,
     )
+    await assign_referral_code_if_needed(db, user)
     db.add(user)
     db.add(ExternalIdentity(
         user_id=user_id,

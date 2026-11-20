@@ -4,7 +4,7 @@ import asyncio
 import os
 from sqlalchemy.ext.asyncio import create_async_engine, AsyncSession, async_sessionmaker
 from sqlalchemy.orm import declarative_base
-from sqlalchemy import event
+from sqlalchemy import event, text
 
 DATABASE_URL = os.getenv("DATABASE_URL", "sqlite+aiosqlite:///./data/vault.db")
 if DATABASE_URL.startswith("postgres://"):
@@ -76,6 +76,27 @@ async def init_db():
     from core.vault import models  # noqa: ensure models are imported
     async with engine.begin() as conn:
         await conn.run_sync(Base.metadata.create_all)
+
+        # SQLite compatibility helper: add newly declared columns to existing tables
+        if "sqlite" in DATABASE_URL:
+            def _sync_sqlite_columns(connection):
+                try:
+                    res = connection.execute(text("PRAGMA table_info(users)")).fetchall()
+                    existing_cols = {row[1] for row in res}
+                    new_cols = [
+                        ("referral_code", "VARCHAR(16)"),
+                        ("referred_by_code", "VARCHAR(16)"),
+                        ("payout_wallet_address", "VARCHAR(255)"),
+                        ("payout_wallet_currency", "VARCHAR(30) DEFAULT 'USDT'"),
+                        ("payout_wallet_network", "VARCHAR(50) DEFAULT 'TRC20'"),
+                        ("payout_wallet_updated_at", "DATETIME"),
+                    ]
+                    for col_name, col_type in new_cols:
+                        if col_name not in existing_cols:
+                            connection.execute(text(f"ALTER TABLE users ADD COLUMN {col_name} {col_type}"))
+                except Exception:
+                    pass
+            await conn.run_sync(_sync_sqlite_columns)
 
 
 async def get_db():

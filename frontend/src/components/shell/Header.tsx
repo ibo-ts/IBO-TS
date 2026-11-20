@@ -2,7 +2,8 @@ import React from 'react';
 import {
   Download,
   Menu,
-  Globe
+  Globe,
+  Gem
 } from '../common/TailwindIcons';
 import { useI18n } from '../../i18n';
 
@@ -18,6 +19,7 @@ export interface HeaderProps {
 export const Header: React.FC<HeaderProps> = ({
   systemStatus = 'online',
   title = 'IBO-TS',
+  activeTab = 'dashboard',
   onNavigateTab,
   onOpenDownload,
   onOpenMenu,
@@ -80,6 +82,20 @@ export const Header: React.FC<HeaderProps> = ({
                 {systemStatus === 'online' ? t('common.online') : 'Checking'}
               </span>
             </div>
+
+            {/* Affiliate 15% Quick Action */}
+            <button
+              onClick={() => onNavigateTab('affiliate')}
+              className={`hidden md:inline-flex items-center gap-1.5 rounded-2xl px-3 py-2 text-xs font-black transition-all cursor-pointer ${
+                activeTab === 'affiliate'
+                  ? 'bg-emerald-600 text-white shadow-md shadow-emerald-500/20'
+                  : 'border border-emerald-200/90 bg-emerald-50/70 text-emerald-800 hover:bg-emerald-100 hover:border-emerald-300'
+              }`}
+              title={locale === 'fa' ? 'همکاری در فروش و دریافت 15% پورسانت آنی' : '15% Instant Crypto Affiliate Commission'}
+            >
+              <Gem className="h-4 w-4 text-emerald-600" />
+              <span>{locale === 'fa' ? 'همکاری در فروش (15%)' : 'Affiliate (15%)'}</span>
+            </button>
 
             {/* Language Switch Button (FA | EN) with Automatic Domain Redirect */}
             {/* Language Switcher - strictly hidden inside APK */}

@@ -75,10 +75,11 @@ export const NavigationMenuSheet: React.FC<NavigationMenuSheetProps> = ({
     },
     {
       id: 'subscription',
-      title: locale === 'fa' ? 'اشتراک و اپلیکیشن' : 'Plans & Mobile App',
+      title: locale === 'fa' ? 'اشتراک و کسب درآمد' : 'Plans & Earnings',
       iconBadge: 'from-amber-500 via-orange-500 to-rose-600',
       items: [
         { id: 'pricing', label: t('nav.pricing'), icon: Gem },
+        { id: 'affiliate', label: locale === 'fa' ? 'همکاری در فروش (15%)' : 'Affiliate (15%)', icon: Trophy },
         ...(isApk ? [] : [{ id: 'download', label: t('nav.download'), icon: Smartphone }]),
       ],
     },

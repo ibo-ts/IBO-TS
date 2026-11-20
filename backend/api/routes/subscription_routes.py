@@ -520,6 +520,15 @@ async def verify_crypto_payment(
         await db.commit()
         await db.refresh(new_sub)
 
+    # Affiliate 15% instant commission attribution
+    try:
+        from core.affiliate_utils import attribute_subscription_commission
+        amount = float(plan.base_price_usdt + (plan.bot_addon_price_usdt if req.has_bot_addon else 0))
+        await attribute_subscription_commission(db, current_user, plan_code=plan.code, amount_usdt=amount)
+        await db.commit()
+    except Exception:
+        pass
+
     # Dispatch confirmation invoice email asynchronously
     try:
         import asyncio

@@ -32,6 +32,13 @@
     <changefreq>weekly</changefreq>
   </url>
   <url>
+    <loc>https://ibo-ts.ir/affiliate</loc>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://ibo-ts.ir/affiliate" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://ibo-ts.com/affiliate" />
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
     <loc>https://ibo-ts.ir/faq</loc>
     <xhtml:link rel="alternate" hreflang="fa-IR" href="https://ibo-ts.ir/faq" />
     <xhtml:link rel="alternate" hreflang="en" href="https://ibo-ts.com/faq" />

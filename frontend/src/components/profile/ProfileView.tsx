@@ -1,6 +1,7 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useI18n } from '../../i18n';
 import { UserMe, AuthService } from '../../services/auth';
+import { AffiliateService, AffiliateWallet } from '../../services/affiliate';
 import { dispatchToast } from '../../services/toast';
 import {
   User,
@@ -10,7 +11,9 @@ import {
   Smartphone,
   Mail,
   ArrowRight,
-  LogOut
+  LogOut,
+  Wallet,
+  Check
 } from '../common/TailwindIcons';
 
 interface ProfileViewProps {
@@ -31,6 +34,68 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [loading, setLoading] = useState(false);
+
+  // Crypto Payout Wallet state
+  const [payoutWallet, setPayoutWallet] = useState<AffiliateWallet | null>(null);
+  const [walletAddress, setWalletAddress] = useState('');
+  const [walletCurrency, setWalletCurrency] = useState('USDT');
+  const [walletNetwork, setWalletNetwork] = useState('TRC20');
+  const [isEditingWallet, setIsEditingWallet] = useState(false);
+  const [isSavingWallet, setIsSavingWallet] = useState(false);
+
+  useEffect(() => {
+    if (currentUser) {
+      AffiliateService.getAffiliateInfo().then((info) => {
+        if (info?.wallet) {
+          setPayoutWallet(info.wallet);
+          setWalletAddress(info.wallet.address);
+          setWalletCurrency(info.wallet.currency || 'USDT');
+          setWalletNetwork(info.wallet.network || 'TRC20');
+        } else {
+          setIsEditingWallet(true);
+        }
+      });
+    }
+  }, [currentUser]);
+
+  const handleSavePayoutWallet = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!walletAddress.trim()) {
+      dispatchToast(
+        isEn ? 'Please enter a valid crypto wallet address.' : 'لطفاً آدرس کیف پول معتبر وارد فرمایید.',
+        'warning'
+      );
+      return;
+    }
+
+    setIsSavingWallet(true);
+    const res = await AffiliateService.updatePayoutWallet(
+      walletAddress.trim(),
+      walletCurrency,
+      walletNetwork
+    );
+    setIsSavingWallet(false);
+
+    if (res.success) {
+      dispatchToast(
+        isEn
+          ? 'Crypto payout wallet updated successfully.'
+          : 'کیف پول واریز پورسانت با موفقیت ذخیره شد.',
+        'success'
+      );
+      setPayoutWallet({
+        address: walletAddress.trim(),
+        currency: walletCurrency,
+        network: walletNetwork,
+      });
+      setIsEditingWallet(false);
+    } else {
+      dispatchToast(
+        res.message || (isEn ? 'Failed to update wallet.' : 'خطا در ثبت آدرس کیف پول.'),
+        'error'
+      );
+    }
+  };
 
   const handleChangePassword = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -251,6 +316,128 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
               {loading ? (isEn ? 'Saving...' : 'در حال ثبت...') : (isEn ? 'Update Password' : 'به‌روزرسانی رمز عبور')}
             </button>
           </form>
+        </div>
+
+        {/* Crypto Payout Wallet Card */}
+        <div className="md:col-span-3 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm space-y-5">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-3">
+            <div className="flex items-center gap-2.5">
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600 border border-emerald-100">
+                <Wallet className="h-5 w-5" />
+              </div>
+              <div>
+                <h3 className="text-sm font-bold text-slate-900">
+                  {isEn ? 'Crypto Payout Wallet' : 'کیف پول دریافت پورسانت همکاری (Crypto Payout Wallet)'}
+                </h3>
+                <p className="text-[11px] text-slate-500">
+                  {isEn
+                    ? '15% instant commissions are automatically sent to this address.'
+                    : 'پورسانت‌های آنی 15% همکاری در فروش مستقیماً به این آدرس واریز می‌شوند.'}
+                </p>
+              </div>
+            </div>
+
+            {payoutWallet && !isEditingWallet && (
+              <button
+                type="button"
+                onClick={() => setIsEditingWallet(true)}
+                className="self-start sm:self-auto rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 px-3.5 py-1.5 text-xs font-bold text-slate-700 transition-colors shadow-sm"
+              >
+                {isEn ? 'Edit Wallet' : 'ویرایش آدرس کیف پول'}
+              </button>
+            )}
+          </div>
+
+          {!isEditingWallet && payoutWallet ? (
+            <div className="rounded-xl border border-emerald-100 bg-emerald-50/60 p-4 space-y-2">
+              <div className="flex items-center justify-between">
+                <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-black px-2.5 py-0.5">
+                  <Check className="h-3 w-3" />
+                  <span>{isEn ? 'Active Payout Address' : 'کیف پول فعال و تاییدشده'}</span>
+                </span>
+                <span className="text-xs font-bold text-slate-700">
+                  {payoutWallet.currency} ({payoutWallet.network})
+                </span>
+              </div>
+              <div className="text-xs font-mono font-bold text-slate-900 break-all" dir="ltr">
+                {payoutWallet.address}
+              </div>
+            </div>
+          ) : (
+            <form onSubmit={handleSavePayoutWallet} className="space-y-4 max-w-2xl">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                    {isEn ? 'Asset / Currency' : 'ارز دریافتی'}
+                  </label>
+                  <select
+                    value={walletCurrency}
+                    onChange={(e) => setWalletCurrency(e.target.value)}
+                    className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs font-bold text-slate-800 focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500"
+                  >
+                    <option value="USDT">USDT (Tether)</option>
+                    <option value="TON">TON (Toncoin)</option>
+                    <option value="TRX">TRX (TRON)</option>
+                    <option value="BTC">BTC (Bitcoin)</option>
+                    <option value="ETH">ETH (Ethereum)</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                    {isEn ? 'Blockchain Network' : 'شبکه بلاک‌چین'}
+                  </label>
+                  <select
+                    value={walletNetwork}
+                    onChange={(e) => setWalletNetwork(e.target.value)}
+                    className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs font-bold text-slate-800 focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500"
+                  >
+                    <option value="TRC20">TRC20 (TRON - تتر)</option>
+                    <option value="TON">TON Network</option>
+                    <option value="BEP20">BEP20 (BNB Smart Chain)</option>
+                    <option value="ERC20">ERC20 (Ethereum)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                  {isEn ? 'Wallet Public Address' : 'آدرس عمومی کیف پول'}
+                </label>
+                <input
+                  type="text"
+                  dir="ltr"
+                  placeholder="e.g. TXYZ12345... or 0xABCD..."
+                  value={walletAddress}
+                  onChange={(e) => setWalletAddress(e.target.value)}
+                  required
+                  className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-xs font-mono text-slate-900 focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500"
+                />
+              </div>
+
+              <div className="flex items-center gap-2">
+                <button
+                  type="submit"
+                  disabled={isSavingWallet}
+                  className="rounded-xl bg-emerald-600 hover:bg-emerald-500 px-6 py-2.5 text-xs font-bold text-white shadow-sm transition-colors disabled:opacity-50"
+                >
+                  {isSavingWallet
+                    ? (isEn ? 'Saving...' : 'در حال ثبت...')
+                    : (isEn ? 'Save Payout Wallet' : 'ذخیره کیف پول پورسانت')}
+                </button>
+
+                {payoutWallet && (
+                  <button
+                    type="button"
+                    onClick={() => setIsEditingWallet(false)}
+                    className="rounded-xl border border-slate-200 bg-white hover:bg-slate-50 px-4 py-2.5 text-xs font-bold text-slate-600 transition-colors"
+                  >
+                    {isEn ? 'Cancel' : 'انصراف'}
+                  </button>
+                )}
+              </div>
+            </form>
+          )}
         </div>
       </div>
     </div>

@@ -21,7 +21,9 @@ import { FaqView } from './components/info/FaqView';
 import { TermsView } from './components/info/TermsView';
 import { PrivacyView } from './components/info/PrivacyView';
 import { AiGuideView } from './components/info/AiGuideView';
+import { AffiliateView } from './components/affiliate/AffiliateView';
 import { AuthService, UserMe } from './services/auth';
+import { AffiliateService } from './services/affiliate';
 import { dispatchToast } from './services/toast';
 import { LogIn, LogOut, User, Headphones, Zap, ShieldCheck } from './components/common/TailwindIcons';
 
@@ -31,6 +33,7 @@ export type AppTab =
   | 'performance'
   | 'settings'
   | 'pricing'
+  | 'affiliate'
   | 'profile'
   | 'download'
   | 'support'
@@ -111,6 +114,11 @@ const AppContent: React.FC = () => {
   }, []);
 
   useEffect(() => {
+    // Dismiss initial HTML splash screen once React component mounts
+    if (typeof window !== 'undefined' && typeof (window as any).__hideAppSplash === 'function') {
+      (window as any).__hideAppSplash();
+    }
+
     // Initialize session history with dashboard as root entry
     try {
       if (!window.history.state || !window.history.state.tab) {
@@ -147,6 +155,17 @@ const AppContent: React.FC = () => {
   useEffect(() => {
     try {
       const params = new URLSearchParams(window.location.search);
+
+      // Capture referral code from URL e.g. ?ref=IBO-1234
+      const refParam = params.get('ref');
+      if (refParam) {
+        const cleanRef = refParam.trim().toUpperCase();
+        try {
+          localStorage.setItem('ibo_ref', cleanRef);
+        } catch {}
+        AffiliateService.trackReferral(cleanRef);
+      }
+
       if (params.get('auth') === 'ok') {
         window.history.replaceState({}, '', window.location.pathname);
         AuthService.getMe().then((user) => {
@@ -322,6 +341,14 @@ const AppContent: React.FC = () => {
         {activeTab === 'pricing' && (
           <PricingView
             onBackToDashboard={() => navigateToTab('dashboard')}
+          />
+        )}
+
+        {activeTab === 'affiliate' && (
+          <AffiliateView
+            onBackToDashboard={() => navigateToTab('dashboard')}
+            onOpenAuth={openAuth}
+            isLoggedIn={Boolean(currentUser)}
           />
         )}
 
