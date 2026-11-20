@@ -26,12 +26,13 @@
         var ol = document.querySelector('meta[property="og:locale"]');
         if (ol) ol.content = isIr ? 'fa_IR' : 'en_US';
 
+        var isCom = host.indexOf('ibo-ts.com') !== -1;
         var userLang = (localStorage.getItem('ibo_lang') || '').toLowerCase();
-        var isEn = userLang === 'en';
+        var isEn = isCom || (!isIr && userLang === 'en');
         if (isEn) {
-          var enTitle = 'IBO-TS — AI Auto-Trader, 18 Exchanges & 12.82 Sharpe Ratio';
-          var enDesc = 'IBO-TS is an institutional quantitative algorithmic auto-trading platform with real-time signals and AES-256 encrypted API keys across 18 global and Iranian exchanges.';
-          var enKeywords = 'algorithmic trading, trading bot, crypto signals, automated trading, Binance, Bybit, Nobitex, IBO-TS';
+          var enTitle = 'IBO-TS — AI Auto-Trader, 18 Exchanges, 15% Instant Crypto Affiliate & 12.82 Sharpe Ratio';
+          var enDesc = 'IBO-TS is an institutional quantitative algorithmic auto-trading platform with real-time signals, 15% instant crypto affiliate commissions, and AES-256 encrypted API keys across 18 global and Iranian exchanges.';
+          var enKeywords = 'algorithmic trading, trading bot, crypto signals, automated trading, Binance, Bybit, Nobitex, crypto affiliate, 15% instant commission, USDT TRC20 affiliate, IBO-TS';
           document.title = enTitle;
           var setMeta = function (sel, value) { var m = document.querySelector(sel); if (m) m.content = value; };
           setMeta('meta[name="title"]', enTitle);
@@ -447,10 +448,10 @@
           <span>QUANTUM AI ENGINE</span>
         </div>
 
-        <div class="splash-text-primary">
+        <div class="splash-text-primary" id="splash-primary">
           در حال راه‌اندازی سامانه معاملات کوانتومی IBO-TS...
         </div>
-        <div class="splash-text-secondary">
+        <div class="splash-text-secondary" id="splash-secondary">
           Initializing IBO-TS Quantitative Trading Intelligence...
         </div>
 
@@ -467,6 +468,24 @@
         </div>
       </div>
     </div>
+
+    <script>
+      (function() {
+        var host = window.location.hostname.toLowerCase();
+        var isIr = host.indexOf('ibo-ts.ir') !== -1;
+        var isCom = host.indexOf('ibo-ts.com') !== -1;
+        var userLang = (localStorage.getItem('ibo_lang') || '').toLowerCase();
+        var isEn = isCom || (!isIr && userLang === 'en');
+        var sp = document.getElementById('app-splash');
+        if (sp && isEn) {
+          sp.setAttribute('dir', 'ltr');
+          var p = document.getElementById('splash-primary');
+          if (p) p.textContent = 'Initializing IBO-TS Quantitative Trading Intelligence...';
+          var s = document.getElementById('splash-secondary');
+          if (s) s.textContent = 'Institutional auto-trading across 18 crypto exchanges...';
+        }
+      })();
+    </script>
 
     <script>
       (function() {
