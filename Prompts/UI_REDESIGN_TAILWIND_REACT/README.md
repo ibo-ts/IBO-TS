@@ -11,7 +11,7 @@
 
 | Step | File Name | Purpose / Governance Scope | Implementation Parity Status |
 |---|---|---|---|
-| **00** | [`00_V1_EXECUTION_GOVERNANCE.md`](file:///c:/Users/Administrator/Downloads/IBO-TS/Prompts/UI_REDESINGN_TAILWIND_REACT/00_V1_EXECUTION_GOVERNANCE.md) | Mandatory quality contract, zero fake claims, test gates, rollback requirements | **Active Contract** |
+| **00** | [`00_V1_EXECUTION_GOVERNANCE.md`](file:///c:/Users/Administrator/Downloads/IBO-TS/Prompts/UI_REDESIGN_TAILWIND_REACT/00_V1_EXECUTION_GOVERNANCE.md) | Mandatory quality contract, zero fake claims, test gates, rollback requirements | **Verified in `REPORTS/00_V1_GOVERNANCE_EXECUTION_SPEC.md`** |
 | **01** | [`01_REACT_MIGRATION_AUDIT_AND_BASELINE.md`](file:///c:/Users/Administrator/Downloads/IBO-TS/Prompts/UI_REDESINGN_TAILWIND_REACT/01_REACT_MIGRATION_AUDIT_AND_BASELINE.md) | Read-only audit & baseline mapping of legacy static HTML/JS/CSS | **Verified in `REPORTS/01_REACT_MIGRATION_BASELINE.md`** |
 | **02** | [`02_REACT_MIGRATION_IMPLEMENTATION_MASTER.md`](file:///c:/Users/Administrator/Downloads/IBO-TS/Prompts/UI_REDESINGN_TAILWIND_REACT/02_REACT_MIGRATION_IMPLEMENTATION_MASTER.md) | Architecture, white-theme default, RTL Persian + Latin numerals, Android first | **Implemented in `frontend/` shell** |
 | **03** | [`03_DESIGN_SYSTEM_AND_SHARED_UI.md`](file:///c:/Users/Administrator/Downloads/IBO-TS/Prompts/UI_REDESINGN_TAILWIND_REACT/03_DESIGN_SYSTEM_AND_SHARED_UI.md) | Design tokens, Header, BottomDock, Toast, Modals, ErrorBoundary | **Implemented in `frontend/src/components/shell/` & `common/`** |
