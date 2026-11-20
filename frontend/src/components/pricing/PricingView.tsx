@@ -31,11 +31,11 @@ const PLAN_DISCOUNTS_EN: Record<string, string> = {
 };
 
 const PLAN_DISCOUNTS_FA: Record<string, string> = {
-  '1w': 'هفتگی — 7 روزه',
+  '1w': 'هفتگی — ۷ روزه',
   '1m': 'محبوب‌ترین پلن',
-  '3m': '15% تخفیف ویژه',
-  '6m': '25% تخفیف فصلی',
-  '1y': '40% تخفیف طلایی',
+  '3m': '۱۵٪ تخفیف ویژه',
+  '6m': '۲۵٪ تخفیف فصلی',
+  '1y': '۴۰٪ تخفیف طلایی',
 };
 
 export const PricingView: React.FC<PricingViewProps> = ({ onBackToDashboard }) => {
@@ -191,6 +191,13 @@ export const PricingView: React.FC<PricingViewProps> = ({ onBackToDashboard }) =
                     }}
                     className="w-full rounded-xl bg-blue-600 hover:bg-blue-500 py-3 text-xs font-black text-white shadow-sm transition-all flex items-center justify-center gap-2 hover:scale-[1.01]"
                   >
+                    <CreditCard className="h-4 w-4" />
+                    <span>{isEn ? 'Select & Pay' : 'انتخاب و پرداخت'}</span>
+                  </button>
+                </div>
+              </div>
+            );
+          })
                     <CreditCard className="h-4 w-4" />
                     <span>{isEn ? 'Select & Pay' : 'انتخاب و پرداخت'}</span>
                   </button>
