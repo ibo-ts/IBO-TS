@@ -197,6 +197,22 @@ const PHRASES: Record<string, string> = {
   'همگام‌سازی زنده کوانتومی': 'Live Quantum Sync',
   'در حال بارگذاری لیست معاملات بسته‌شده...': 'Loading closed positions history...',
   'در حال بارگذاری لیست معاملات...': 'Loading trades list...',
+  'اشتراک هفتگی پایه (افتتاحیه)': 'Weekly Starter Plan',
+  'اشتراک 1 ماهه طلایی VIP (افتتاحیه)': 'Monthly VIP Plan',
+  'اشتراک 3 ماهه کوانتوم (افتتاحیه)': 'Quarterly Pro Plan',
+  'اشتراک 6 ماهه الماس دایموند (افتتاحیه)': 'Semi-Annual Premium Plan',
+  'اشتراک سالانه صندوق‌های سرمایه‌گذاری و ولث (افتتاحیه)': 'Annual VIP Exclusive Plan',
+  'اشتراک سالانه صندوق های سرمایه گذاری و ولث (افتتاحیه)': 'Annual VIP Exclusive Plan',
+  'افتتاحیه — 7 روزه': 'Launch Trial — 7 Days',
+  'افتتاحیه — محبوب‌ترین': 'Most Popular',
+  'افتتاحیه — محبوب ترین': 'Most Popular',
+  'افتتاحیه — 15% تخفیف': '15% Seasonal Discount',
+  'افتتاحیه — 25% تخفیف': '25% Special Discount',
+  'افتتاحیه — 40% تخفیف طلایی': '40% Maximum Savings',
+  '20% تخفیف فصلی': '20% Seasonal Discount',
+  '35% تخفیف ویژه': '35% Special Discount',
+  '50% حداکثر صرفه‌جویی': '50% Maximum Savings',
+  '50% حداکثر صرفه جویی': '50% Maximum Savings',
   'در حال راستی‌آزمایی...': 'Verifying...',
   'ورود با گیت‌هاب هنوز روی این سرور پیکربندی نشده است.': 'GitHub sign-in is not configured on this server yet.',
   'ورود با Google با موفقیت انجام شد.': 'Signed in with Google successfully.',
@@ -215,23 +231,6 @@ const PHRASES: Record<string, string> = {
   '— (نیاز به ورود)': '— (Login Required)',
 };
 
-const WORDS: Array<[RegExp, string]> = [
-  [/تومان/g, 'Toman'],
-  [/روز/g, 'days'],
-  [/ماهه/g, 'month'],
-  [/هفتگی/g, 'weekly'],
-  [/سالانه/g, 'annual'],
-  [/اشتراک/g, 'Subscription'],
-  [/ربات/g, 'Bot'],
-  [/صرافی/g, 'Exchange'],
-  [/معامله واقعی/g, 'live trades'],
-  [/معامله/g, 'Trade'],
-  [/بر مبنای/g, 'Based on'],
-  [/واقعی/g, 'real'],
-  [/سود/g, 'Profit'],
-  [/ ضرر/g, ' Loss'],
-];
-
 const FA_RE = /[\u0600-\u06ff\u0750-\u077f\u08a0-\u08ff]/g;
 
 export function englishText(value: string): string {
@@ -240,8 +239,13 @@ export function englishText(value: string): string {
   const trimmed = value.trim();
   if (PHRASES[trimmed]) return PHRASES[trimmed];
 
-  // Try normalized match (remove zero-width non-joiner, etc.)
-  const normalized = trimmed.replace(/\u200c/g, ' ').replace(/\s+/g, ' ');
+  // Try normalized match (remove zero-width non-joiner, unify spaces, normalize digits)
+  let normalized = trimmed.replace(/\u200c/g, ' ').replace(/\s+/g, ' ');
+  for (let i = 0; i <= 9; i++) {
+    const faChar = String.fromCharCode(0x06f0 + i);
+    const arChar = String.fromCharCode(0x0660 + i);
+    normalized = normalized.split(faChar).join(String(i)).split(arChar).join(String(i));
+  }
   if (PHRASES[normalized]) return PHRASES[normalized];
 
   let out = trimmed;
@@ -251,8 +255,5 @@ export function englishText(value: string): string {
   out = out.replace(/محاسبه‌شده بر اساس ([\d,]+) معامله/g, 'Calculated based on $1 trades');
   out = out.replace(/([\d,]+) معامله سودآور از ([\d,]+) ترید/g, '$1 profitable trades out of $2 total');
 
-  for (const [re, replacement] of WORDS) {
-    out = out.replace(re, replacement);
-  }
   return out;
 }

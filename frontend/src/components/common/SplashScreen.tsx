@@ -29,7 +29,7 @@ export const SplashScreen: React.FC<SplashScreenProps> = ({
     subMessage ||
     (isEn
       ? 'Connecting to 18 institutional exchanges with <20ms latency...'
-      : 'اتصال به ۱۸ صرافی بین‌المللی و داخلی با سرعت زیر ۲۰ میلی‌ثانیه...');
+      : 'اتصال به 18 صرافی بین‌المللی و داخلی با سرعت زیر 20 میلی‌ثانیه...');
 
   const [fading, setFading] = useState(false);
 

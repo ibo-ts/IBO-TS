@@ -15,18 +15,27 @@ interface PricingViewProps {
 }
 
 const PLAN_TITLES_EN: Record<string, string> = {
-  '1w': 'Weekly Starter Plan (Launch)',
-  '1m': 'Monthly Standard Plan',
+  '1w': 'Weekly Starter Plan',
+  '1m': 'Monthly VIP Plan',
   '3m': 'Quarterly Pro Plan',
   '6m': 'Semi-Annual Premium Plan',
   '1y': 'Annual VIP Exclusive Plan',
 };
 
 const PLAN_DISCOUNTS_EN: Record<string, string> = {
-  '1w': 'Launch Promo — 7 Days',
-  '3m': '20% Seasonal Discount',
-  '6m': '35% Special Discount',
-  '1y': '50% Maximum Savings',
+  '1w': 'Launch Trial',
+  '1m': 'Most Popular',
+  '3m': '15% Off',
+  '6m': '25% Off',
+  '1y': '40% Off',
+};
+
+const PLAN_DISCOUNTS_FA: Record<string, string> = {
+  '1w': 'هفتگی — 7 روزه',
+  '1m': 'محبوب‌ترین پلن',
+  '3m': '15% تخفیف ویژه',
+  '6m': '25% تخفیف فصلی',
+  '1y': '40% تخفیف طلایی',
 };
 
 export const PricingView: React.FC<PricingViewProps> = ({ onBackToDashboard }) => {
@@ -104,55 +113,53 @@ export const PricingView: React.FC<PricingViewProps> = ({ onBackToDashboard }) =
             {isEn ? 'Loading 5 official plans from server...' : 'در حال دریافت 5 پلن رسمی از پایگاه داده...'}
           </div>
         ) : (
-          plans.map((p, idx) => {
+          plans.map((p) => {
             const botAddonUsdt = p.bot_addon_price_usdt || 15;
             const finalUsdt = p.base_price_usdt + botAddonUsdt;
-            const planPalettes = [
-              { border: 'border-blue-200/90 hover:border-blue-400', bg: 'bg-gradient-to-br from-white via-blue-50/40 to-indigo-50/30', glow: 'shadow-[0_10px_30px_rgba(2,132,199,0.12)]' },
-              { border: 'border-emerald-200/90 hover:border-emerald-400', bg: 'bg-gradient-to-br from-white via-emerald-50/40 to-teal-50/30', glow: 'shadow-[0_10px_30px_rgba(16,185,129,0.12)]' },
-              { border: 'border-indigo-200/90 hover:border-indigo-400', bg: 'bg-gradient-to-br from-white via-indigo-50/40 to-purple-50/30', glow: 'shadow-[0_10px_30px_rgba(99,102,241,0.12)]' },
-              { border: 'border-amber-200/90 hover:border-amber-400', bg: 'bg-gradient-to-br from-white via-amber-50/40 to-orange-50/30', glow: 'shadow-[0_10px_30px_rgba(245,158,11,0.12)]' },
-              { border: 'border-cyan-200/90 hover:border-cyan-400', bg: 'bg-gradient-to-br from-white via-cyan-50/40 to-sky-50/30', glow: 'shadow-[0_10px_30px_rgba(6,182,212,0.12)]' },
-            ];
-            const palette = planPalettes[idx % planPalettes.length];
 
             return (
               <div
                 key={p.code}
-                className={`relative flex flex-col justify-between rounded-3xl border p-5 sm:p-6 transition-all hover:-translate-y-1 ${palette.bg} ${palette.border} ${palette.glow} ${
-                  p.is_popular ? 'ring-2 ring-blue-500 shadow-xl' : 'shadow-sm hover:shadow-md'
+                className={`relative flex flex-col justify-between rounded-2xl border p-5 sm:p-6 transition-all ${
+                  p.is_popular
+                    ? 'border-blue-500 ring-2 ring-blue-500/20 bg-white shadow-md'
+                    : 'border-slate-200 bg-white shadow-sm hover:shadow-md'
                 }`}
               >
                 {p.is_popular && (
-                  <span className="absolute -top-3.5 right-4 rounded-full bg-gradient-to-r from-blue-600 to-indigo-600 px-3.5 py-1 text-[10px] font-black text-white shadow-md shadow-blue-500/25 animate-gradient-flow">
-                    {isEn ? 'Most Popular' : 'محبوب‌ترین پلن'}
-                  </span>
+                  <div className="mb-3">
+                    <span className="inline-flex items-center rounded-full bg-blue-50 px-2.5 py-0.5 text-[11px] font-bold text-blue-700 border border-blue-200">
+                      {isEn ? 'Most Popular' : 'محبوب‌ترین پلن'}
+                    </span>
+                  </div>
                 )}
 
                 <div className="space-y-4">
-                  <div className="flex items-center justify-between">
+                  <div className="flex items-center justify-between gap-2">
                     <h3 className="text-sm font-black text-slate-900">
-                      {isEn ? (p as any).title_en || PLAN_TITLES_EN[p.code] || p.title_fa : p.title_fa}
+                      {isEn ? PLAN_TITLES_EN[p.code] || p.title_fa : p.title_fa}
                     </h3>
-                    {p.discount_label && (
-                      <span className="rounded-full bg-amber-50 px-2.5 py-0.5 text-[10px] font-black text-amber-700 border border-amber-200">
-                        {isEn ? PLAN_DISCOUNTS_EN[p.code] || p.discount_label : p.discount_label}
-                      </span>
-                    )}
+                    <span className="inline-flex items-center rounded-md bg-amber-50 px-2 py-0.5 text-[10px] font-bold text-amber-700 border border-amber-200">
+                      {isEn ? PLAN_DISCOUNTS_EN[p.code] || 'Special' : PLAN_DISCOUNTS_FA[p.code] || p.discount_label}
+                    </span>
                   </div>
 
-                  <div className="border-y border-slate-200/60 py-3.5 text-center space-y-1">
+                  <div className="border-y border-slate-100 py-3.5 text-center space-y-1">
                     {isApk ? (
                       <div className="text-xl font-black text-slate-900 font-sans">
-                        {p.base_price_toman.toLocaleString('en-US')} {isEn ? 'Toman' : 'تومان'}
+                        {p.base_price_toman.toLocaleString(isEn ? 'en-US' : 'fa-IR')} {isEn ? 'Toman' : 'تومان'}
+                      </div>
+                    ) : isEn ? (
+                      <div className="text-2xl font-black text-slate-900 font-mono" dir="ltr">
+                        ${finalUsdt} <span className="text-xs font-bold text-slate-500">USDT</span>
                       </div>
                     ) : (
                       <>
                         <div className="text-2xl font-black text-slate-900 font-mono" dir="ltr">
                           ${finalUsdt} <span className="text-xs font-bold text-slate-500">USDT</span>
                         </div>
-                        <div className="text-[11px] font-bold text-slate-400 font-mono" dir="ltr">
-                          {p.base_price_toman.toLocaleString('en-US')} {isEn ? 'Toman' : 'تومان'}
+                        <div className="text-[11px] font-bold text-slate-500 font-mono" dir="rtl">
+                          {p.base_price_toman.toLocaleString('fa-IR')} تومان
                         </div>
                       </>
                     )}
@@ -182,7 +189,7 @@ export const PricingView: React.FC<PricingViewProps> = ({ onBackToDashboard }) =
                       setSelectedPlan(p);
                       setIsPurchaseModalOpen(true);
                     }}
-                    className="w-full rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 py-3 text-xs font-black text-white shadow-md shadow-emerald-500/20 transition-all flex items-center justify-center gap-2 hover:scale-[1.02]"
+                    className="w-full rounded-xl bg-blue-600 hover:bg-blue-500 py-3 text-xs font-black text-white shadow-sm transition-all flex items-center justify-center gap-2 hover:scale-[1.01]"
                   >
                     <CreditCard className="h-4 w-4" />
                     <span>{isEn ? 'Select & Pay' : 'انتخاب و پرداخت'}</span>

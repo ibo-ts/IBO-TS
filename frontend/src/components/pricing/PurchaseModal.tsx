@@ -171,11 +171,13 @@ export const PurchaseModal: React.FC<PurchaseModalProps> = ({
                 <span className="text-lg font-black text-slate-900 font-sans">
                   {plan.base_price_toman.toLocaleString('en-US')} {t('common.toman')}
                 </span>
+              ) : isEn ? (
+                <span className="text-lg font-black text-slate-900">${totalUsdt} USDT</span>
               ) : (
                 <>
                   <span className="text-lg font-black text-slate-900">${totalUsdt} USDT</span>
                   <span className="text-[11px] font-bold text-slate-400 ml-2">
-                    ({plan.base_price_toman.toLocaleString('en-US')} {t('common.toman')})
+                    ({plan.base_price_toman.toLocaleString('fa-IR')} تومان)
                   </span>
                 </>
               )}
