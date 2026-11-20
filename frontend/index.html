@@ -107,6 +107,37 @@
           }
         },
         {
+          "@type": "FinancialService",
+          "@id": "https://ibo-ts.com/#affiliate",
+          "name": "IBO-TS 15% Instant Crypto Affiliate Program",
+          "alternateName": "طرح همکاری در فروش و دریافت 15% پورسانت آنی کریپتو IBO-TS",
+          "url": "https://ibo-ts.com/affiliate",
+          "description": "برنامه همکاری در فروش و کسب درآمد دلاری IBO-TS: دریافت 15% پورسانت آنی به ازای هر خرید اشتراک مستقیماً به کیف پول کریپتو (USDT در شبکه‌های TRC20, TON, BEP20) بدون نیاز به خرید اشتراک و فعال‌سازی کاملاً رایگان با یک لاگین ساده.",
+          "provider": { "@id": "https://ibo-ts.com/#org" },
+          "feesAndCommissionsSpecification": "15% instant cryptocurrency commission per subscription purchase, 0% signup fee, no subscription purchase required to become a partner",
+          "areaServed": "Worldwide",
+          "hasOfferCatalog": {
+            "@type": "OfferCatalog",
+            "name": "Affiliate Compensation & Trading Tiers",
+            "itemListElement": [
+              {
+                "@type": "Offer",
+                "name": "Free Partner Activation",
+                "price": "0",
+                "priceCurrency": "USDT",
+                "description": "فعال‌سازی آنی و رایگان لینک اختصاصی همکاری در فروش بدون نیاز به خرید اشتراک."
+              },
+              {
+                "@type": "Offer",
+                "name": "15% Direct Crypto Payout",
+                "price": "0",
+                "priceCurrency": "USDT",
+                "description": "واریز مستقیم و اتوماتیک 15% پورسانت به آدرس کیف پول تتر TRC20، TON یا BEP20."
+              }
+            ]
+          }
+        },
+        {
           "@type": "SoftwareApplication",
           "@id": "https://ibo-ts.com/#software",
           "name": "IBO-TS Quantitative Auto-Trader & Signal Engine",
@@ -228,7 +259,7 @@
     </script>
   </head>
   <body class="bg-white text-slate-900 antialiased selection:bg-brand-500 selection:text-white">
-    <!-- Inline Professional Quantum Splash Screen & Loading Preloader (Zero-JS-delay paint) -->
+    <!-- Standard Brand Preloader using Official Asset (Zero-JS-delay paint) -->
     <style id="app-splash-styles">
       #app-splash {
         position: fixed;
@@ -242,28 +273,17 @@
         color: #f8fafc;
         user-select: none;
         overflow: hidden;
-        transition: opacity 350ms cubic-bezier(0.4, 0, 0.2, 1);
+        transition: opacity 300ms ease-out;
         font-family: 'Vazirmatn', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
       }
-      .splash-ambient-halo-1 {
+      .splash-ambient-glow {
         position: absolute;
-        width: 480px;
-        height: 480px;
+        width: 380px;
+        height: 380px;
         border-radius: 50%;
-        background: radial-gradient(circle, rgba(16, 185, 129, 0.16) 0%, transparent 70%);
-        filter: blur(75px);
+        background: radial-gradient(circle, rgba(37, 99, 235, 0.12) 0%, transparent 70%);
+        filter: blur(60px);
         pointer-events: none;
-        animation: splashPulse 3s ease-in-out infinite alternate;
-      }
-      .splash-ambient-halo-2 {
-        position: absolute;
-        width: 400px;
-        height: 400px;
-        border-radius: 50%;
-        background: radial-gradient(circle, rgba(6, 182, 212, 0.18) 0%, transparent 70%);
-        filter: blur(65px);
-        pointer-events: none;
-        transform: translateY(-30px);
       }
       .splash-content {
         position: relative;
@@ -272,184 +292,115 @@
         flex-direction: column;
         align-items: center;
         text-align: center;
-        padding: 0 16px;
-        max-width: 440px;
+        padding: 0 20px;
+        max-width: 380px;
         width: 100%;
       }
-      .splash-logo-container {
-        position: relative;
-        width: 110px;
-        height: 110px;
-        margin-bottom: 24px;
+      .splash-brand-card {
+        width: 80px;
+        height: 80px;
+        border-radius: 24px;
+        background-color: #0f172a;
+        border: 1px solid #1e293b;
+        box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5), 0 8px 10px -6px rgba(0, 0, 0, 0.5);
         display: flex;
         align-items: center;
         justify-content: center;
+        margin-bottom: 20px;
+        padding: 12px;
       }
-      .splash-orbit-outer {
-        position: absolute;
-        inset: 0;
-        border-radius: 50%;
-        border: 1.5px dashed rgba(6, 182, 212, 0.5);
-        animation: splashOrbit 12s linear infinite;
-      }
-      .splash-orbit-inner {
-        position: absolute;
-        inset: 9px;
-        border-radius: 50%;
-        border: 1.5px dotted rgba(16, 185, 129, 0.6);
-        animation: splashOrbitRev 8s linear infinite;
-      }
-      .splash-core-halo {
-        position: absolute;
-        inset: 18px;
-        border-radius: 50%;
-        background: radial-gradient(circle, rgba(6, 182, 212, 0.25) 0%, rgba(16, 185, 129, 0.1) 100%);
+      .splash-brand-card img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
         animation: splashPulse 2s ease-in-out infinite;
-      }
-      .splash-core-badge {
-        position: relative;
-        z-index: 10;
-        width: 66px;
-        height: 66px;
-        border-radius: 18px;
-        background: linear-gradient(135deg, #0f172a 0%, #020617 100%);
-        border: 1px solid rgba(6, 182, 212, 0.45);
-        box-shadow: 0 0 25px rgba(6, 182, 212, 0.2);
-        display: flex;
-        align-items: center;
-        justify-content: center;
       }
       .splash-brand-title {
         display: flex;
         align-items: center;
         gap: 8px;
-        margin-bottom: 6px;
+        margin-bottom: 8px;
       }
       .splash-brand-name {
-        font-size: 26px;
+        font-size: 24px;
         font-weight: 900;
-        letter-spacing: 0.18em;
-        background: linear-gradient(135deg, #38bdf8 0%, #2dd4bf 50%, #34d399 100%);
-        -webkit-background-clip: text;
-        -webkit-text-fill-color: transparent;
+        letter-spacing: -0.02em;
+        color: #ffffff;
       }
-      .splash-tech-badge {
+      .splash-version-badge {
         font-size: 10px;
-        font-weight: 700;
-        letter-spacing: 0.1em;
+        font-weight: 800;
         font-family: 'JetBrains Mono', monospace;
-        color: #67e8f9;
-        background: rgba(8, 47, 73, 0.65);
-        border: 1px solid rgba(6, 182, 212, 0.4);
-        padding: 2px 8px;
-        border-radius: 9999px;
-        display: inline-flex;
-        align-items: center;
-        gap: 5px;
-        margin-bottom: 14px;
-      }
-      .splash-pulse-dot {
-        width: 6px;
-        height: 6px;
-        border-radius: 50%;
-        background: #34d399;
-        box-shadow: 0 0 8px #34d399;
-        display: inline-block;
+        color: #ffffff;
+        background: #2563eb;
+        padding: 2px 7px;
+        border-radius: 6px;
       }
       .splash-text-primary {
-        font-size: 13.5px;
-        font-weight: 600;
-        color: #f1f5f9;
+        font-size: 13px;
+        font-weight: 700;
+        color: #e2e8f0;
         margin-bottom: 4px;
         direction: rtl;
-        line-height: 1.6;
+        line-height: 1.5;
       }
       .splash-text-secondary {
         font-size: 11px;
-        font-weight: 400;
+        font-weight: 500;
         color: #94a3b8;
         margin-bottom: 20px;
         direction: ltr;
-        letter-spacing: 0.03em;
       }
       .splash-bar-track {
-        width: 230px;
-        height: 5px;
-        background: rgba(15, 23, 42, 0.95);
-        border: 1px solid rgba(51, 65, 85, 0.8);
+        width: 200px;
+        height: 4px;
+        background: #1e293b;
         border-radius: 9999px;
         overflow: hidden;
-        position: relative;
-        margin-bottom: 18px;
-        box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.6);
+        margin-bottom: 16px;
       }
       .splash-bar-fill {
         width: 100%;
         height: 100%;
         border-radius: 9999px;
-        background: linear-gradient(90deg, #06b6d4, #10b981, #06b6d4);
-        background-size: 200% 100%;
-        animation: splashShimmer 1.8s ease-in-out infinite;
+        background: #3b82f6;
+        animation: splashProgress 1.6s ease-in-out infinite;
       }
       .splash-meta-specs {
         display: flex;
         align-items: center;
         justify-content: center;
         gap: 8px;
-        font-size: 9.5px;
+        font-size: 10px;
         font-family: 'JetBrains Mono', monospace;
         color: #64748b;
-        letter-spacing: 0.06em;
-        border-top: 1px solid rgba(30, 41, 59, 0.8);
-        padding-top: 12px;
-        width: 100%;
-      }
-      @keyframes splashOrbit {
-        0% { transform: rotate(0deg); }
-        100% { transform: rotate(360deg); }
-      }
-      @keyframes splashOrbitRev {
-        0% { transform: rotate(360deg); }
-        100% { transform: rotate(0deg); }
+        font-weight: 600;
       }
       @keyframes splashPulse {
-        0%, 100% { transform: scale(0.96); opacity: 0.45; }
-        50% { transform: scale(1.1); opacity: 0.85; }
+        0%, 100% { opacity: 0.85; transform: scale(0.98); }
+        50% { opacity: 1; transform: scale(1.02); }
       }
-      @keyframes splashShimmer {
-        0% { background-position: 100% 0; }
-        100% { background-position: -100% 0; }
+      @keyframes splashProgress {
+        0% { transform: translateX(-100%); }
+        50% { transform: translateX(0); }
+        100% { transform: translateX(100%); }
       }
     </style>
 
     <div id="app-splash" dir="rtl">
-      <div class="splash-ambient-halo-1"></div>
-      <div class="splash-ambient-halo-2"></div>
+      <div class="splash-ambient-glow"></div>
       <div class="splash-content">
-        <div class="splash-logo-container">
-          <div class="splash-orbit-outer"></div>
-          <div class="splash-orbit-inner"></div>
-          <div class="splash-core-halo"></div>
-          <div class="splash-core-badge">
-            <svg style="width: 38px; height: 38px; color: #22d3ee; filter: drop-shadow(0 0 8px rgba(6,182,212,0.85));" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <polygon points="12 2 2 7 12 12 22 7 12 2" />
-              <polyline points="2 17 12 22 22 17" />
-              <polyline points="2 12 12 17 22 12" />
-            </svg>
-          </div>
+        <div class="splash-brand-card">
+          <img src="/assets/ibots_logo_transparent.png" alt="IBO-TS Logo" />
         </div>
 
         <div class="splash-brand-title">
           <span class="splash-brand-name">IBO-TS</span>
-        </div>
-
-        <div class="splash-tech-badge">
-          <span class="splash-pulse-dot"></span>
-          <span>QUANTUM AI ENGINE</span>
+          <span class="splash-version-badge">V2.4</span>
         </div>
 
         <div class="splash-text-primary" id="splash-primary">
-          در حال راه‌اندازی سامانه معاملات کوانتومی IBO-TS...
+          در حال راه‌اندازی سامانه معاملات خودکار IBO-TS...
         </div>
         <div class="splash-text-secondary" id="splash-secondary">
           Initializing IBO-TS Quantitative Trading Intelligence...
@@ -463,8 +414,6 @@
           <span>18 EXCHANGES</span>
           <span>•</span>
           <span>SHARPE: 12.82</span>
-          <span>•</span>
-          <span>&lt;20ms LATENCY</span>
         </div>
       </div>
     </div>

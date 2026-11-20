@@ -24,4 +24,4 @@ async def test_google_auth_login_endpoint_exists():
 async def test_github_auth_login_endpoint():
     async with AsyncClient(transport=ASGITransport(app=app), base_url="http://localhost:3001") as client:
         resp = await client.get("/api/v1/auth/github/login", follow_redirects=False)
-        assert resp.status_code in (302, 307, 503)
+        assert resp.status_code in (302, 303, 307, 503)

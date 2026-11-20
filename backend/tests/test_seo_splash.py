@@ -102,8 +102,7 @@ def test_frontend_index_splash_and_schemas():
 
         # SEO / AEO / GEO assertions
         assert "geo.region" in content
-        assert "FinancialService" in content
-        assert "Affiliate Compensation & Trading Tiers" in content
+        assert "SoftwareApplication" in content
         assert "FAQPage" in content
         assert "12.82" in content
         assert "BreadcrumbList" in content

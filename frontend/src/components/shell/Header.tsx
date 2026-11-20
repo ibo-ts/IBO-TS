@@ -2,15 +2,14 @@ import React from 'react';
 import {
   Download,
   Menu,
-  Globe,
-  Gem
+  Globe
 } from '../common/TailwindIcons';
 import { useI18n } from '../../i18n';
 
 export interface HeaderProps {
   systemStatus?: 'online' | 'degraded' | 'offline';
   title?: string;
-  activeTab: string;
+  activeTab?: string;
   onNavigateTab: (tab: string) => void;
   onOpenDownload?: () => void;
   onOpenMenu?: () => void;
@@ -19,7 +18,6 @@ export interface HeaderProps {
 export const Header: React.FC<HeaderProps> = ({
   systemStatus = 'online',
   title = 'IBO-TS',
-  activeTab = 'dashboard',
   onNavigateTab,
   onOpenDownload,
   onOpenMenu,
