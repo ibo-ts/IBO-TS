@@ -2,7 +2,7 @@
 
 - **Document ID:** `12_POST_RELEASE_MONITORING_AND_MAINTENANCE_SPEC`
 - **Execution Date:** 2026-11-20
-- **Governing Prompt:** [`Prompts/UI_REDESIGN_TAILWIND_REACT/12_POST_RELEASE_MONITORING_AND_MAINTENANCE.md`](file:///c:/Users/Administrator/Downloads/IBO-TS/Prompts/UI_REDESIGN_TAILWIND_REACT/12_POST_RELEASE_MONITORING_AND_MAINTENANCE.md)
+- **Governing Prompt:** [`Prompts/UI_REDESINGN_TAILWIND_REACT/12_POST_RELEASE_MONITORING_AND_MAINTENANCE.md`](file:///c:/Users/Administrator/Downloads/IBO-TS/Prompts/UI_REDESINGN_TAILWIND_REACT/12_POST_RELEASE_MONITORING_AND_MAINTENANCE.md)
 - **Inspected Commit / Branch:** `9690ca4` (branch: `main`)
 - **Status:** `READY_FOR_OWNER_REVIEW`
 

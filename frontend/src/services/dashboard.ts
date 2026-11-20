@@ -24,7 +24,7 @@ export class DashboardService {
   static async getKpiData(): Promise<DashboardKpi> {
     const token = AuthService.getToken();
 
-    const isEn = typeof document !== 'undefined' && document.documentElement.lang === 'en';
+    const isEn = typeof document !== 'undefined' && document.documentElement?.lang === 'en';
 
     let planName = token ? (isEn ? 'No Subscription' : 'بدون اشتراک') : (isEn ? 'Guest (Log in to connect)' : 'مهمان (جهت اتصال وارد شوید)');
     let countdown = token ? (isEn ? 'Activation Required' : 'نیازمند فعال‌سازی') : (isEn ? 'Login Required' : 'نیاز به ورود');

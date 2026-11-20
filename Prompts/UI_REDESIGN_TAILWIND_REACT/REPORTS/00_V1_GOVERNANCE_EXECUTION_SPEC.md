@@ -2,7 +2,7 @@
 
 - **Document ID:** `00_V1_GOVERNANCE_EXECUTION_SPEC`
 - **Execution Date:** 2026-11-20
-- **Governing Prompt:** [`Prompts/UI_REDESIGN_TAILWIND_REACT/00_V1_EXECUTION_GOVERNANCE.md`](file:///c:/Users/Administrator/Downloads/IBO-TS/Prompts/UI_REDESIGN_TAILWIND_REACT/00_V1_EXECUTION_GOVERNANCE.md)
+- **Governing Prompt:** [`Prompts/UI_REDESINGN_TAILWIND_REACT/00_V1_EXECUTION_GOVERNANCE.md`](file:///c:/Users/Administrator/Downloads/IBO-TS/Prompts/UI_REDESINGN_TAILWIND_REACT/00_V1_EXECUTION_GOVERNANCE.md)
 - **Current Revision / Commit:** `6999833` (branch: `main`)
 - **Status:** `READY_FOR_OWNER_REVIEW`
 
@@ -38,7 +38,7 @@ Pursuant to Section 2 of `00_V1_EXECUTION_GOVERNANCE.md`, every clause and rule 
 | `P00-R022` | Step 7 — Localhost execution | Active and serving on `http://localhost:3001/` (Uvicorn FastAPI). | **VERIFIED** |
 | `P00-R023` | Step 8 — Honest cache invalidation | Sync dist verified; `sync-dist.mjs` synchronized bundles to `backend/static/` and `pages/`. | **VERIFIED** |
 | `P00-R024` | Step 9 — Visual & behavioral inspection | White surface default verified, floating frosted shell verified. | **VERIFIED** |
-| `P00-R025` | Step 10 — Append-only report logged in Logs | Step 22 appended to `Prompts/UI_REDESIGN_TAILWIND_REACT/REPORTS/V1_EXECUTION_AUDIT_LOG.md`. | **VERIFIED** |
+| `P00-R025` | Step 10 — Append-only report logged in Logs | Step 22 appended to `Prompts/UI_REDESINGN_TAILWIND_REACT/REPORTS/V1_EXECUTION_AUDIT_LOG.md`. | **VERIFIED** |
 | `P00-R026` | Step 11 — Delivery to owner with Localhost link & instructions | Delivered in 15-item mandatory format. | **VERIFIED** |
 | `P00-R027` | Step 12 — Hard stop: wait for explicit owner approval | Halting execution for Prompt 00 owner sign-off before executing Prompt 01. | **VERIFIED** |
 | `P00-R028` | Allowed statuses only; no forged approvals | Status set to `READY_FOR_OWNER_REVIEW`. | **VERIFIED** |

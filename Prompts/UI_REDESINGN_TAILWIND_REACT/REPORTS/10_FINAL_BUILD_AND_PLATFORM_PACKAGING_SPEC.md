@@ -32,7 +32,7 @@
 
 | Target Platform | Output File Path | Size (Bytes) | SHA-256 Checksum | Build Exit Code |
 |---|---|---|---|---|
-| **Web SPA (JS)** | `backend/static/dist/assets/main-B-we7kwh.js` | 725,098 | `F153AAB51E4ECD021EF476900BA1128FFB6DE350BE83DD6E90990C4CF35F810D` | `0` (Success) |
+| **Web SPA (JS)** | `backend/static/dist/assets/main-Ch9ACYY_.js` | 725,121 | `03CBFC2CFECDDF6787D6C96DDE0B7A70E741DCCAB36769104512472EF840D7F7` | `0` (Success) |
 | **Web SPA (CSS)**| `backend/static/dist/assets/main-D2j9TejM.css` | 83,184 | `3496C6551791C5DF5E8B6FAF86087D113A4010E0B82BA8EE5FFB2FCD1251C874` | `0` (Success) |
 | **App Shell (HTML)**| `backend/static/dist/index.html` | 20,653 | Verified on disk | `0` (Success) |
 | **Pages Mirror** | `pages/dist/` | Synchronized | Identical hashes to backend static | `0` (Success) |

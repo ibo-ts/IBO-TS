@@ -2,7 +2,7 @@
 
 - **Document ID:** `09_NON_FUNCTIONAL_QUALITY_AND_SECURITY_SPEC`
 - **Execution Date:** 2026-11-20
-- **Governing Prompt:** [`Prompts/UI_REDESIGN_TAILWIND_REACT/09_NON_FUNCTIONAL_QUALITY_AND_SECURITY_VERIFICATION.md`](file:///c:/Users/Administrator/Downloads/IBO-TS/Prompts/UI_REDESIGN_TAILWIND_REACT/09_NON_FUNCTIONAL_QUALITY_AND_SECURITY_VERIFICATION.md)
+- **Governing Prompt:** [`Prompts/UI_REDESINGN_TAILWIND_REACT/09_NON_FUNCTIONAL_QUALITY_AND_SECURITY_VERIFICATION.md`](file:///c:/Users/Administrator/Downloads/IBO-TS/Prompts/UI_REDESINGN_TAILWIND_REACT/09_NON_FUNCTIONAL_QUALITY_AND_SECURITY_VERIFICATION.md)
 - **Inspected Commit / Branch:** `9690ca4` (branch: `main`)
 - **Status:** `READY_FOR_OWNER_REVIEW`
 
@@ -32,7 +32,7 @@
 ## 2. Non-Functional Quality Verification Metrics
 
 ### 2.1 Bundle Size & Compression
-- **Raw JavaScript (`main-B-we7kwh.js`):** 725,098 bytes (708.1 KB)
+- **Raw JavaScript (`main-Ch9ACYY_.js`):** 725,121 bytes (708.1 KB)
 - **Gzip JavaScript:** 202.5 KB (71.4% compression ratio)
 - **Raw Stylesheet (`main-D2j9TejM.css`):** 83,184 bytes (81.2 KB)
 - **Gzip Stylesheet:** 11.09 KB (86.3% compression ratio)

@@ -2,7 +2,7 @@
 
 - **Document ID:** `02_REACT_MIGRATION_IMPLEMENTATION_SPEC`
 - **Execution Date:** 2026-11-20
-- **Governing Prompt:** [`Prompts/UI_REDESIGN_TAILWIND_REACT/02_REACT_MIGRATION_IMPLEMENTATION_MASTER.md`](file:///c:/Users/Administrator/Downloads/IBO-TS/Prompts/UI_REDESIGN_TAILWIND_REACT/02_REACT_MIGRATION_IMPLEMENTATION_MASTER.md)
+- **Governing Prompt:** [`Prompts/UI_REDESINGN_TAILWIND_REACT/02_REACT_MIGRATION_IMPLEMENTATION_MASTER.md`](file:///c:/Users/Administrator/Downloads/IBO-TS/Prompts/UI_REDESINGN_TAILWIND_REACT/02_REACT_MIGRATION_IMPLEMENTATION_MASTER.md)
 - **Inspected Commit / Branch:** `9690ca4` (branch: `main`)
 - **Status:** `READY_FOR_OWNER_REVIEW`
 

@@ -2,7 +2,7 @@
 
 - **Document ID:** `06_RELEASE_READINESS_HANDOVER_SPEC`
 - **Execution Date:** 2026-11-20
-- **Governing Prompt:** [`Prompts/UI_REDESIGN_TAILWIND_REACT/06_RELEASE_READINESS_AND_HANDOVER.md`](file:///c:/Users/Administrator/Downloads/IBO-TS/Prompts/UI_REDESIGN_TAILWIND_REACT/06_RELEASE_READINESS_AND_HANDOVER.md)
+- **Governing Prompt:** [`Prompts/UI_REDESINGN_TAILWIND_REACT/06_RELEASE_READINESS_AND_HANDOVER.md`](file:///c:/Users/Administrator/Downloads/IBO-TS/Prompts/UI_REDESINGN_TAILWIND_REACT/06_RELEASE_READINESS_AND_HANDOVER.md)
 - **Inspected Commit / Branch:** `9690ca4` (branch: `main`)
 - **Status:** `READY_FOR_OWNER_REVIEW`
 
@@ -39,7 +39,7 @@ Computed from live distribution build in `backend/static/dist/assets/`:
 
 | Artifact File | Size (Bytes) | SHA-256 Checksum | Purpose / Target |
 |---|---|---|---|
-| `main-B-we7kwh.js` | 725,098 | `F153AAB51E4ECD021EF476900BA1128FFB6DE350BE83DD6E90990C4CF35F810D` | React SPA JavaScript Bundle (Vite ES2020) |
+| `main-Ch9ACYY_.js` | 725,121 | `03CBFC2CFECDDF6787D6C96DDE0B7A70E741DCCAB36769104512472EF840D7F7` | React SPA JavaScript Bundle (Vite ES2020) |
 | `main-D2j9TejM.css` | 83,184 | `3496C6551791C5DF5E8B6FAF86087D113A4010E0B82BA8EE5FFB2FCD1251C874` | Tailwind CSS Bundle with Vazirmatn typography |
 | `ibots_logo_transparent.png` | 57,852 | `8C6EBB2446ECE46EC1B5FC1F914E4F51442C60ABA3B228A25D4BFCE445CAF0D8` | Official Brand Logo Asset |
 

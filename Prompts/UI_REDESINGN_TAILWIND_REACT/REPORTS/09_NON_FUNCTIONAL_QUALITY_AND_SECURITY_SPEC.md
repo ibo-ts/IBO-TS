@@ -32,7 +32,7 @@
 ## 2. Non-Functional Quality Verification Metrics
 
 ### 2.1 Bundle Size & Compression
-- **Raw JavaScript (`main-B-we7kwh.js`):** 725,098 bytes (708.1 KB)
+- **Raw JavaScript (`main-Ch9ACYY_.js`):** 725,121 bytes (708.1 KB)
 - **Gzip JavaScript:** 202.5 KB (71.4% compression ratio)
 - **Raw Stylesheet (`main-D2j9TejM.css`):** 83,184 bytes (81.2 KB)
 - **Gzip Stylesheet:** 11.09 KB (86.3% compression ratio)

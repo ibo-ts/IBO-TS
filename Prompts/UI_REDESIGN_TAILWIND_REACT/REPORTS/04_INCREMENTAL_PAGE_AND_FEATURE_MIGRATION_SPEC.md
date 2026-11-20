@@ -2,7 +2,7 @@
 
 - **Document ID:** `04_INCREMENTAL_PAGE_AND_FEATURE_MIGRATION_SPEC`
 - **Execution Date:** 2026-11-20
-- **Governing Prompt:** [`Prompts/UI_REDESIGN_TAILWIND_REACT/04_INCREMENTAL_PAGE_AND_FEATURE_MIGRATION.md`](file:///c:/Users/Administrator/Downloads/IBO-TS/Prompts/UI_REDESIGN_TAILWIND_REACT/04_INCREMENTAL_PAGE_AND_FEATURE_MIGRATION.md)
+- **Governing Prompt:** [`Prompts/UI_REDESINGN_TAILWIND_REACT/04_INCREMENTAL_PAGE_AND_FEATURE_MIGRATION.md`](file:///c:/Users/Administrator/Downloads/IBO-TS/Prompts/UI_REDESINGN_TAILWIND_REACT/04_INCREMENTAL_PAGE_AND_FEATURE_MIGRATION.md)
 - **Inspected Commit / Branch:** `9690ca4` (branch: `main`)
 - **Status:** `READY_FOR_OWNER_REVIEW`
 

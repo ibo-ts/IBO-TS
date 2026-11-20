@@ -2,7 +2,7 @@
 
 - **Document ID:** `03_DESIGN_SYSTEM_AND_SHARED_UI_SPEC`
 - **Execution Date:** 2026-11-20
-- **Governing Prompt:** [`Prompts/UI_REDESIGN_TAILWIND_REACT/03_DESIGN_SYSTEM_AND_SHARED_UI.md`](file:///c:/Users/Administrator/Downloads/IBO-TS/Prompts/UI_REDESIGN_TAILWIND_REACT/03_DESIGN_SYSTEM_AND_SHARED_UI.md)
+- **Governing Prompt:** [`Prompts/UI_REDESINGN_TAILWIND_REACT/03_DESIGN_SYSTEM_AND_SHARED_UI.md`](file:///c:/Users/Administrator/Downloads/IBO-TS/Prompts/UI_REDESINGN_TAILWIND_REACT/03_DESIGN_SYSTEM_AND_SHARED_UI.md)
 - **Inspected Commit / Branch:** `9690ca4` (branch: `main`)
 - **Status:** `READY_FOR_OWNER_REVIEW`
 
