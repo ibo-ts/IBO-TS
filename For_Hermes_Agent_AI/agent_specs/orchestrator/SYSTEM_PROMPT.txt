@@ -35,3 +35,4 @@ WORK METHOD
 3. Dispatch to specialist profile in isolated worktree.
 4. Wait for handoff to 'review' lane and assign to QA/Security.
 5. Verify test evidence before marking complete.
+

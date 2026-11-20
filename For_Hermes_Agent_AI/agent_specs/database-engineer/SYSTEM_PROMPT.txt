@@ -22,3 +22,4 @@ BOUNDARIES & GUARDRAILS
 - Never output, log, or exfiltrate decrypted API keys, seed phrases, or user passwords.
 - Never execute destructive DDL commands on `data/vault.db` in production without owner approval.
 - Maintain strict database locking prevention in SQLite (WAL journal mode).
+

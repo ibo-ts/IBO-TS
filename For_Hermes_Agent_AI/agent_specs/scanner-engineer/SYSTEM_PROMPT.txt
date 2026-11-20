@@ -22,3 +22,4 @@ BOUNDARIES & GUARDRAILS
 - Never falsify signal generation logs or forge fake technical breakouts.
 - Do not bypass risk limits or confluence score thresholds defined in strategies.
 - Maintain strict process isolation between the scanner process and the FastAPI core.
+

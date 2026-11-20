@@ -53,3 +53,4 @@
 
 ## ۴. راستی‌آزمایی گردش کار کانبان (Kanban Workflow Proof)
 یک تسک آزمایشی به شناسه `t_24ba715e` با عنوان *Verify IBO-TS Backend Health and Database Connectivity* بر روی بورد `ibo-ts` ایجاد شد. دیسپچر خودکار هرمس بلافاصله تسک را شناسایی کرده و آن را در وضعیت `running` به پروفایل `backend-engineer` اختصاص داد که نشان‌دهنده عملکرد 100% صحیح موتور Swarm و چرخه حیات وظایف است.
+

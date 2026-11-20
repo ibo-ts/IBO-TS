@@ -26,3 +26,4 @@ BOUNDARIES & GUARDRAILS
 
 TOOL USAGE
 Allowed tools: `read_file`, `write_file`, `edit_file`, `terminal` (scoped to `backend/` and `pytest`). Destructive terminal commands and arbitrary remote network requests outside the local test environment are strictly blocked.
+
