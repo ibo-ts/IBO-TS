@@ -77,13 +77,19 @@ class AuthResponse(BaseModel):
 
 
 async def get_current_user(
+    request: Request,
     authorization: Optional[str] = Header(None),
     db: AsyncSession = Depends(get_db)
 ) -> User:
-    if not authorization or not authorization.startswith("Bearer "):
+    token = None
+    if authorization and authorization.startswith("Bearer "):
+        token = authorization.split(" ", 1)[1]
+    elif request and request.cookies.get("ibots_session_jwt"):
+        token = request.cookies.get("ibots_session_jwt")
+
+    if not token:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED,
                             detail="توکن اعتبارسنجی ارسال نشده است.")
-    token = authorization.split(" ", 1)[1]
     payload = verify_access_token(token)
     # Optional managed-auth bridge: Supabase tokens are accepted only when
     # explicitly enabled and only for an already-linked internal user.
@@ -109,13 +115,19 @@ async def get_current_user(
 
 
 async def get_current_user_optional(
+    request: Request,
     authorization: Optional[str] = Header(None),
     db: AsyncSession = Depends(get_db)
 ) -> Optional[User]:
     """Like get_current_user but returns None instead of raising when no token is present."""
-    if not authorization or not authorization.startswith("Bearer "):
+    token = None
+    if authorization and authorization.startswith("Bearer "):
+        token = authorization.split(" ", 1)[1]
+    elif request and request.cookies.get("ibots_session_jwt"):
+        token = request.cookies.get("ibots_session_jwt")
+
+    if not token:
         return None
-    token = authorization.split(" ", 1)[1]
     payload = verify_access_token(token)
     if not payload and os.getenv("SUPABASE_AUTH_ENABLED", "false").lower() in ("1", "true", "yes"):
         try:

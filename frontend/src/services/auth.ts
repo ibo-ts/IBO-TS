@@ -94,11 +94,11 @@ export class AuthService {
       if (init.headers instanceof Headers) {
         const headers = new Headers(init.headers);
         if (token) headers.set('Authorization', `Bearer ${token}`);
-        return { ...init, headers };
+        return { ...init, headers, credentials: init.credentials || 'include' };
       }
       const headers: Record<string, string> = { ...(init.headers as Record<string, string> | undefined) };
       if (token) headers['Authorization'] = `Bearer ${token}`;
-      return { ...init, headers };
+      return { ...init, headers, credentials: init.credentials || 'include' };
     };
 
     const first = await fetch(input, buildInit(this.getToken()));
@@ -171,7 +171,7 @@ export class AuthService {
     let token = this.getToken();
     if (!token) {
       try {
-        const resCookie = await fetch(`${API_BASE}/auth/session-resolve`);
+        const resCookie = await fetch(`${API_BASE}/auth/session-resolve`, { credentials: 'include' });
         if (resCookie.ok) {
           const cookieData = await resCookie.json();
           if (cookieData.token) {
