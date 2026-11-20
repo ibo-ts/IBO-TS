@@ -345,11 +345,20 @@ const AppContent: React.FC = () => {
         )}
 
         {activeTab === 'affiliate' && (
-          <AffiliateView
-            onBackToDashboard={() => navigateToTab('dashboard')}
-            onOpenAuth={openAuth}
-            isLoggedIn={Boolean(currentUser)}
-          />
+          <div className="rounded-2xl border border-slate-200 bg-white p-12 text-center shadow-sm space-y-4 max-w-lg mx-auto">
+            <h2 className="text-base font-bold text-slate-900">
+              {locale === 'fa' ? 'سامانه همکاری در فروش در حال حاضر غیرفعال است' : 'Affiliate Program is Currently Inactive'}
+            </h2>
+            <p className="text-xs text-slate-500">
+              {locale === 'fa' ? 'جهت استفاده از سایر امکانات تحلیلی و ربات اتوتریدر به داشبورد بازگردید.' : 'Please return to the dashboard to access algorithmic trading and bot features.'}
+            </p>
+            <button
+              onClick={() => navigateToTab('dashboard')}
+              className="inline-flex items-center gap-1.5 rounded-xl bg-yellow-400 hover:bg-yellow-300 active:bg-yellow-500 text-slate-950 px-5 py-2 text-xs font-black shadow-md border border-yellow-500/30 transition-all hover:scale-[1.02] active:scale-[0.98]"
+            >
+              <span>{locale === 'fa' ? 'بازگشت به داشبورد' : 'Back to Dashboard'}</span>
+            </button>
+          </div>
         )}
 
         {activeTab === 'profile' && (
