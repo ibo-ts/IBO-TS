@@ -31,11 +31,11 @@ const PLAN_DISCOUNTS_EN: Record<string, string> = {
 };
 
 const PLAN_DISCOUNTS_FA: Record<string, string> = {
-  '1w': 'هفتگی — ۷ روزه',
+  '1w': 'هفتگی — 7 روزه',
   '1m': 'محبوب‌ترین پلن',
-  '3m': '۱۵٪ تخفیف ویژه',
-  '6m': '۲۵٪ تخفیف فصلی',
-  '1y': '۴۰٪ تخفیف طلایی',
+  '3m': '15% تخفیف ویژه',
+  '6m': '25% تخفیف فصلی',
+  '1y': '40% تخفیف طلایی',
 };
 
 export const PricingView: React.FC<PricingViewProps> = ({ onBackToDashboard }) => {
