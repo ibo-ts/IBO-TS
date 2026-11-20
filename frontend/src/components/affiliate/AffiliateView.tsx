@@ -417,7 +417,7 @@ export const AffiliateView: React.FC<AffiliateViewProps> = ({
                     onChange={(e) => setWalletNetwork(e.target.value)}
                     className="w-full rounded-2xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs font-bold text-slate-800 focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500"
                   >
-                    <option value="TRC20">TRC20 (TRON - توصیه شده برای تتر)</option>
+                    <option value="TRC20">{isEn ? 'TRC20 (TRON - Recommended for USDT)' : 'TRC20 (TRON - توصیه شده برای تتر)'}</option>
                     <option value="TON">TON Network</option>
                     <option value="BEP20">BEP20 (BNB Smart Chain)</option>
                     <option value="ERC20">ERC20 (Ethereum)</option>
@@ -589,7 +589,9 @@ export const AffiliateView: React.FC<AffiliateViewProps> = ({
                     href={`https://t.me/share/url?url=${encodeURIComponent(
                       referralLinkCom
                     )}&text=${encodeURIComponent(
-                      'سامانه هوشمند معاملات خودکار و سیگنال‌های سودآور IBO-TS:'
+                      isEn
+                        ? 'IBO-TS Quantum Automated Trading & AI Signals:'
+                        : 'سامانه هوشمند معاملات خودکار و سیگنال‌های سودآور IBO-TS:'
                     )}`}
                     target="_blank"
                     rel="noopener noreferrer"

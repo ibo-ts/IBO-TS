@@ -29,9 +29,9 @@
         var userLang = (localStorage.getItem('ibo_lang') || '').toLowerCase();
         var isEn = userLang === 'en';
         if (isEn) {
-          var enTitle = 'IBO-TS — AI Auto-Trader, 18 Exchanges, 15% Instant Crypto Affiliate & 12.82 Sharpe Ratio';
-          var enDesc = 'IBO-TS is an institutional quantitative algorithmic auto-trading platform with real-time signals, 15% instant crypto affiliate commissions, and AES-256 encrypted API keys across 18 global and Iranian exchanges.';
-          var enKeywords = 'algorithmic trading, trading bot, crypto signals, automated trading, Binance, Bybit, Nobitex, crypto affiliate, 15% instant commission, USDT TRC20 affiliate, IBO-TS';
+          var enTitle = 'IBO-TS — AI Auto-Trader, 18 Exchanges & 12.82 Sharpe Ratio';
+          var enDesc = 'IBO-TS is an institutional quantitative algorithmic auto-trading platform with real-time signals and AES-256 encrypted API keys across 18 global and Iranian exchanges.';
+          var enKeywords = 'algorithmic trading, trading bot, crypto signals, automated trading, Binance, Bybit, Nobitex, IBO-TS';
           document.title = enTitle;
           var setMeta = function (sel, value) { var m = document.querySelector(sel); if (m) m.content = value; };
           setMeta('meta[name="title"]', enTitle);
@@ -54,10 +54,10 @@
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800;900&family=Inter:wght@400;500;600;700;800;900&family=Outfit:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@500;600;700;800;900&family=JetBrains+Mono:wght@500;600;700;800&display=swap" />
 
     <!-- Primary Meta Tags -->
-    <title>IBO-TS — ربات اتوتریدر و معاملات هوشمند الگوریتمی 18 صرافی | همکاری در فروش 15% کریپتو | Quantitative Auto-Trader</title>
-    <meta name="title" content="IBO-TS — ربات اتوتریدر و معاملات هوشمند الگوریتمی 18 صرافی | همکاری در فروش 15% کریپتو | Quantitative Auto-Trader" />
-    <meta name="description" content="پلتفرم معاملات الگوریتمی و ربات اتوتریدر کوانتومی IBO-TS با پشتیبانی از 18 صرافی معتبر جهانی و ایرانی (بایننس، نوبیتکس، والکس)، نسبت شارپ 12.82، برنامه همکاری در فروش با 15% پورسانت آنی کریپتو بدون نیاز به خرید اشتراک و امنیت کلیدهای AES-256." />
-    <meta name="keywords" content="ربات تریدر, اتوتریدر, معاملات خودکار ارز دیجیتال, همکاری در فروش ارز دیجیتال, پورسانت تتر, کسب درآمد دلاری, نوبیتکس, بایننس, بای بیت, والکس, ترید هوشمند, الگوریتم معاملاتی, IBO-TS, Crypto Auto Trader, Nobitex Bot, Crypto Affiliate 15%" />
+    <title>IBO-TS — ربات اتوتریدر و معاملات هوشمند الگوریتمی 18 صرافی | Quantitative Auto-Trader</title>
+    <meta name="title" content="IBO-TS — ربات اتوتریدر و معاملات هوشمند الگوریتمی 18 صرافی | Quantitative Auto-Trader" />
+    <meta name="description" content="پلتفرم معاملات الگوریتمی و ربات اتوتریدر کوانتومی IBO-TS با پشتیبانی از 18 صرافی معتبر جهانی و ایرانی (بایننس، نوبیتکس، والکس)، نسبت شارپ 12.82 و امنیت کلیدهای AES-256." />
+    <meta name="keywords" content="ربات تریدر, اتوتریدر, معاملات خودکار ارز دیجیتال, نوبیتکس, بایننس, بای بیت, والکس, ترید هوشمند, الگوریتم معاملاتی, IBO-TS, Crypto Auto Trader, Nobitex Bot" />
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
     <meta name="theme-color" content="#0284c7" />
 
@@ -103,37 +103,6 @@
             "contactType": "customer support",
             "url": "https://ibo-ts.com/support",
             "availableLanguage": ["fa", "en"]
-          }
-        },
-        {
-          "@type": "FinancialService",
-          "@id": "https://ibo-ts.com/#affiliate",
-          "name": "IBO-TS 15% Instant Crypto Affiliate Program",
-          "alternateName": "طرح همکاری در فروش و دریافت 15% پورسانت آنی کریپتو IBO-TS",
-          "url": "https://ibo-ts.com/affiliate",
-          "description": "برنامه همکاری در فروش و کسب درآمد دلاری IBO-TS: دریافت 15% پورسانت آنی به ازای هر خرید اشتراک مستقیماً به کیف پول کریپتو (USDT در شبکه‌های TRC20, TON, BEP20) بدون نیاز به خرید اشتراک و فعال‌سازی کاملاً رایگان با یک لاگین ساده.",
-          "provider": { "@id": "https://ibo-ts.com/#org" },
-          "feesAndCommissionsSpecification": "15% instant cryptocurrency commission per subscription purchase, 0% signup fee, no subscription purchase required to become a partner",
-          "areaServed": "Worldwide",
-          "hasOfferCatalog": {
-            "@type": "OfferCatalog",
-            "name": "Affiliate Compensation & Trading Tiers",
-            "itemListElement": [
-              {
-                "@type": "Offer",
-                "name": "Free Partner Activation",
-                "price": "0",
-                "priceCurrency": "USDT",
-                "description": "فعال‌سازی آنی و رایگان لینک اختصاصی همکاری در فروش بدون نیاز به خرید اشتراک."
-              },
-              {
-                "@type": "Offer",
-                "name": "15% Direct Crypto Payout",
-                "price": "0",
-                "priceCurrency": "USDT",
-                "description": "واریز مستقیم و اتوماتیک 15% پورسانت به آدرس کیف پول تتر TRC20، TON یا BEP20."
-              }
-            ]
           }
         },
         {
@@ -242,18 +211,12 @@
             {
               "@type": "ListItem",
               "position": 6,
-              "name": "همکاری در فروش (15%)",
-              "item": "https://ibo-ts.com/affiliate"
-            },
-            {
-              "@type": "ListItem",
-              "position": 7,
               "name": "سوالات متداول",
               "item": "https://ibo-ts.com/faq"
             },
             {
               "@type": "ListItem",
-              "position": 8,
+              "position": 7,
               "name": "دانلود اپلیکیشن",
               "item": "https://ibo-ts.com/download"
             }
@@ -262,8 +225,6 @@
       ]
     }
     </script>
-    <script type="module" crossorigin src="/dist/assets/main-CgQcMTuU.js"></script>
-    <link rel="stylesheet" crossorigin href="/dist/assets/main-CnBFfvgA.css">
   </head>
   <body class="bg-white text-slate-900 antialiased selection:bg-brand-500 selection:text-white">
     <!-- Inline Professional Quantum Splash Screen & Loading Preloader (Zero-JS-delay paint) -->
@@ -529,5 +490,6 @@
     </script>
 
     <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
