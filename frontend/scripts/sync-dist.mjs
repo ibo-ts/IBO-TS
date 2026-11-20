@@ -65,3 +65,4 @@ if (fs.existsSync(manifestPath)) {
 }
 
 console.log('[sync-dist] Complete: All landing & distribution files 100% in sync.');
+
