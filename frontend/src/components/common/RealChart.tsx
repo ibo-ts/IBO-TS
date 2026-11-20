@@ -85,7 +85,7 @@ export const RealChart: React.FC<RealChartProps> = ({
   }, [type, data, options]);
 
   return (
-    <div style={{ position: 'relative', width: '100%', height }}>
+    <div className="relative w-full" style={{ height }}>
       <canvas id={canvasId} ref={canvasRef} />
     </div>
   );

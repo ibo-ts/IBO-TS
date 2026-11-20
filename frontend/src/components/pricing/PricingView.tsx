@@ -198,13 +198,6 @@ export const PricingView: React.FC<PricingViewProps> = ({ onBackToDashboard }) =
               </div>
             );
           })
-                    <CreditCard className="h-4 w-4" />
-                    <span>{isEn ? 'Select & Pay' : 'انتخاب و پرداخت'}</span>
-                  </button>
-                </div>
-              </div>
-            );
-          })
         )}
       </div>
 

@@ -31,62 +31,25 @@ export class ErrorBoundary extends Component<Props, State> {
     if (this.state.hasError) {
       const isEn = typeof document !== 'undefined' && (document.documentElement.lang === 'en' || document.documentElement.dir === 'ltr');
       return (
-        <div style={{
-          minHeight: '100vh',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          background: '#0b0f19',
-          color: '#f8fafc',
-          padding: '24px',
-          fontFamily: isEn
-            ? "'Inter', 'Outfit', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif"
-            : "'Vazirmatn', 'Vazir', system-ui, -apple-system, sans-serif",
-          direction: isEn ? 'ltr' : 'rtl',
-          textAlign: 'center',
-        }}>
-          <div style={{
-            maxWidth: '480px',
-            background: '#131b2e',
-            border: '1px solid rgba(255,255,255,0.08)',
-            borderRadius: '16px',
-            padding: '32px 24px',
-            boxShadow: '0 20px 40px rgba(0,0,0,0.4)',
-          }}>
-            <div style={{
-              width: '56px',
-              height: '56px',
-              borderRadius: '50%',
-              background: 'rgba(239, 68, 68, 0.1)',
-              color: '#ef4444',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              fontSize: '28px',
-              margin: '0 auto 16px',
-            }}>
+        <div
+          className="min-h-screen flex items-center justify-center bg-slate-950 text-slate-50 p-6 font-sans text-center"
+          dir={isEn ? 'ltr' : 'rtl'}
+        >
+          <div className="max-w-md w-full bg-slate-900 border border-white/10 rounded-2xl p-8 shadow-2xl">
+            <div className="w-14 h-14 rounded-full bg-rose-500/10 text-rose-500 flex items-center justify-center text-2xl mx-auto mb-4">
               ⚠️
             </div>
-            <h2 style={{ fontSize: '18px', fontWeight: 'bold', marginBottom: '8px' }}>
+            <h2 className="text-lg font-bold mb-2 text-white">
               {isEn ? 'Application Loading Error' : 'خطا در بارگذاری بخش‌هایی از برنامه'}
             </h2>
-            <p style={{ fontSize: '13px', color: '#94a3b8', lineHeight: 1.6, marginBottom: '20px' }}>
+            <p className="text-xs text-slate-400 leading-relaxed mb-5">
               {isEn
                 ? 'IBO-TS encountered a temporary rendering issue. Please reload the page.'
                 : 'IBO-TS با مشکل موقت در پردازش مواجه شد. لطفاً یک‌بار صفحه را تازه‌سازی کنید.'}
             </p>
             <button
               onClick={this.handleReload}
-              style={{
-                backgroundColor: '#0284c7',
-                color: '#ffffff',
-                border: 'none',
-                borderRadius: '8px',
-                padding: '10px 24px',
-                fontSize: '14px',
-                fontWeight: 600,
-                cursor: 'pointer',
-              }}
+              className="bg-brand-600 hover:bg-brand-500 text-white rounded-xl px-6 py-2.5 text-sm font-bold shadow-md transition-all cursor-pointer"
             >
               {isEn ? 'Reload Page' : 'بارگذاری مجدد صفحه'}
             </button>
