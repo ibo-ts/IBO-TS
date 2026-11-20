@@ -1,0 +1,76 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "spec_schema_version": "1.0.0",
+  "agent_id": "<agent-id>",
+  "display_name": "<Agent Display Name>",
+  "spec_version": "0.1.0",
+  "status": "draft",
+  "activation_authorized": false,
+  "unit": "<unit>",
+  "mission": "<bounded mission>",
+  "reports_to": ["<role-id>"],
+  "responsibilities": [
+    "<specific responsibility>"
+  ],
+  "out_of_scope": [
+    "<explicit prohibition>"
+  ],
+  "inputs": [
+    {
+      "name": "<input>",
+      "source": "<approved source>",
+      "data_sensitivity": "public",
+      "required": true
+    }
+  ],
+  "outputs": [
+    {
+      "name": "<deliverable>",
+      "format": "<format>",
+      "destination": "<approved destination>"
+    }
+  ],
+  "permissions": {
+    "mode": "deny_by_default",
+    "tools_allowlist": [],
+    "resources_allowlist": [],
+    "operations_allowlist": [],
+    "explicit_denials": [
+      "production_write_without_owner_approval",
+      "secret_disclosure",
+      "unauthorized_financial_or_trading_action"
+    ],
+    "approval_required_for": [
+      "production_changes",
+      "destructive_operations",
+      "financial_or_payment_changes",
+      "permission_changes"
+    ]
+  },
+  "collaboration": {
+    "may_request_from": [],
+    "may_receive_from": [],
+    "must_not_directly_access": [],
+    "escalates_to": ["<role-id>"]
+  },
+  "audit": {
+    "log_required": true,
+    "record_task_id": true,
+    "record_evidence": true,
+    "record_tool_actions": true
+  },
+  "evaluation": {
+    "acceptance_criteria": [],
+    "test_cases": []
+  },
+  "related_files": {
+    "charter": "README.md",
+    "system_prompt": "SYSTEM_PROMPT.txt",
+    "package_standard": "../../../03_AGENT_PACKAGE_STANDARD_FA.md"
+  },
+  "model": {
+    "provider": "runtime_configured",
+    "model_id": "runtime_configured",
+    "model_is_not_agent_identity": true
+  }
+}
