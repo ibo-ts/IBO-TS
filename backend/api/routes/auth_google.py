@@ -276,7 +276,9 @@ async def google_sso_login(req: GoogleAuthRequest, db: AsyncSession = Depends(ge
 async def google_auth_start(request: Request):
     """Begin the OAuth2 Authorization Code flow: 302 -> accounts.google.com.
     State (nonce) is HMAC-signed and also mirrored into an HttpOnly cookie so
-    callback can prove the handshake was initiated by THIS server."""
+    callback can prove the handshake was initiated by THIS server.
+    For .ir requests, redirect_uri routes through the canonical registered domain
+    (ibo-ts.com) to comply with Google Cloud Console allowed origin policies."""
     client_id = os.getenv("GOOGLE_CLIENT_ID", "")
     client_secret = os.getenv("GOOGLE_CLIENT_SECRET", "")
     if not client_id or not client_secret:
@@ -288,15 +290,21 @@ async def google_auth_start(request: Request):
 
     nonce = secrets.token_urlsafe(16)
     code_verifier = secrets.token_urlsafe(48)
-    state_blob = _sign_state({"n": nonce, "vd": int(time.time())})
+    state_blob = _sign_state({"n": nonce, "vd": int(time.time()), "th": host, "cv": code_verifier})
 
     import base64 as _b64, urllib.parse as _up
     challenge_digest = hashlib.sha256(code_verifier.encode()).digest()
     code_challenge = _b64.urlsafe_b64encode(challenge_digest).decode().rstrip("=")
 
-    proto = "http" if ("localhost" in host or "127.0.0.1" in host) else "https"
-    is_secure = False if ("localhost" in host or "127.0.0.1" in host) else True
-    redirect_uri = f"{proto}://{host}/api/v1/auth/google/callback"
+    # If initiated on .ir, route callback via ibo-ts.com (Google Cloud restricts .ir TLD)
+    if ".ir" in host:
+        redirect_uri = "https://ibo-ts.com/api/v1/auth/google/callback"
+        is_secure = True
+    else:
+        proto = "http" if ("localhost" in host or "127.0.0.1" in host) else "https"
+        is_secure = False if ("localhost" in host or "127.0.0.1" in host) else True
+        redirect_uri = f"{proto}://{host}/api/v1/auth/google/callback"
+
     q = _up.urlencode({
         "client_id": client_id,
         "redirect_uri": redirect_uri,
@@ -335,12 +343,14 @@ async def google_auth_callback(request: Request, db: AsyncSession = Depends(get_
     if not code or not state_param:
         raise HTTPException(status_code=400, detail="پارامترهای برگشتی از گوگل کامل نیست.")
 
-    state_cookie = request.cookies.get(GOOGLE_STATE_COOKIE, "")
-    if not state_cookie or not hmac.compare_digest(state_cookie, state_param):
-        raise HTTPException(status_code=403, detail="فاصله امنیتی مرورگر (state) نامعتبر است.")
     claimed = _verify_state(state_param)
     if not claimed:
         raise HTTPException(status_code=403, detail="فاصله امنیتی مرورگر منقضی یا دستکاری‌شده است.")
+
+    target_host = claimed.get("th") or ""
+    state_cookie = request.cookies.get(GOOGLE_STATE_COOKIE, "")
+    if state_cookie and not hmac.compare_digest(state_cookie, state_param):
+        raise HTTPException(status_code=403, detail="فاصله امنیتی مرورگر (state) نامعتبر است.")
 
     host = _request_host(request)
     if host not in GOOGLE_OAUTH_REDIRECT_HOSTS:
@@ -348,9 +358,9 @@ async def google_auth_callback(request: Request, db: AsyncSession = Depends(get_
     proto = "http" if ("localhost" in host or "127.0.0.1" in host) else "https"
     redirect_uri = f"{proto}://{host}/api/v1/auth/google/callback"
 
-    code_verifier = request.cookies.get(GOOGLE_PKCE_COOKIE, "")
+    code_verifier = request.cookies.get(GOOGLE_PKCE_COOKIE, "") or claimed.get("cv", "")
     if not code_verifier:
-        raise HTTPException(status_code=403, detail="فاصله امنیتی PKCE از دست رفت است.")
+        raise HTTPException(status_code=403, detail="فاصله امنیتی PKCE از دست رفته است.")
 
     import httpx
     try:
@@ -377,13 +387,59 @@ async def google_auth_callback(request: Request, db: AsyncSession = Depends(get_
                                      ident.get("name") or ident["email_normalized"].split("@")[0])
 
     jwt = create_access_token(user.id, user.email, role=user.role or "user")
+
+    # If the login was initiated on .ir, hand over session to .ir domain
+    if target_host and ".ir" in target_host and target_host != host:
+        ticket = _sign_state({"jwt": jwt, "u": user.id, "vd": int(time.time())})
+        return Response(
+            status_code=303,
+            headers={
+                "Location": f"https://{target_host}/api/v1/auth/sso-bridge?ticket={ticket}",
+                "Cache-Control": "no-store"
+            }
+        )
+
     is_secure = False if ("localhost" in host or "127.0.0.1" in host) else True
-    resp = Response(status_code=303, headers={"Location": "/?auth=ok", "Cache-Control": "no-store"})
+    resp = Response(status_code=303, headers={"Location": f"/?auth=ok&token={jwt}", "Cache-Control": "no-store"})
     resp.set_cookie("ibots_session_jwt", jwt, max_age=86400*30, samesite="lax",
                     path="/", httponly=True, secure=is_secure)
     # one-time use cookies are consumed
     resp.delete_cookie(GOOGLE_STATE_COOKIE, path="/api/v1/auth")
     resp.delete_cookie(GOOGLE_PKCE_COOKIE, path="/api/v1/auth")
+    return resp
+
+
+@router.get("/sso-bridge", include_in_schema=False)
+async def sso_bridge(request: Request, ticket: str = ""):
+    """Receives cross-domain SSO handover ticket (e.g. from ibo-ts.com to ibo-ts.ir).
+    Validates cryptographic signature, plants the session cookie on target domain, and redirects to frontend.
+    """
+    if not ticket:
+        raise HTTPException(status_code=400, detail="بلیت احراز هویت ارائه نشده است.")
+    claimed = _verify_state(ticket)
+    if not claimed:
+        raise HTTPException(status_code=403, detail="بلیت احراز هویت منقضی یا نامعتبر است.")
+
+    jwt = claimed.get("jwt")
+    if not jwt:
+        raise HTTPException(status_code=400, detail="توکن احراز هویت در بلیت یافت نشد.")
+
+    host = _request_host(request)
+    is_secure = False if ("localhost" in host or "127.0.0.1" in host) else True
+
+    resp = Response(
+        status_code=303,
+        headers={"Location": f"/?auth=ok&token={jwt}", "Cache-Control": "no-store"}
+    )
+    resp.set_cookie(
+        "ibots_session_jwt",
+        jwt,
+        max_age=86400 * 30,
+        samesite="lax",
+        path="/",
+        httponly=True,
+        secure=is_secure
+    )
     return resp
 
 

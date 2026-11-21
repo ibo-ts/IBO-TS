@@ -201,12 +201,17 @@ async def github_auth_start(request: Request, db: AsyncSession = Depends(get_db)
         if not (host.endswith(".ibo-ts.com") or host.endswith(".ibo-ts.ir") or "localhost" in host or "127.0.0.1" in host):
             raise HTTPException(status_code=400, detail="دامنه درخواست برای ورود گیت‌هاب مجاز نیست.")
 
-    proto = "http" if ("localhost" in host or "127.0.0.1" in host) else "https"
-    is_secure = False if ("localhost" in host or "127.0.0.1" in host) else True
-    redirect_uri = f"{proto}://{host}/api/v1/auth/github/callback"
+    # Unified OAuth App callback: for .ir requests, route callback via canonical ibo-ts.com
+    if ".ir" in host:
+        redirect_uri = "https://ibo-ts.com/api/v1/auth/github/callback"
+        is_secure = True
+    else:
+        proto = "http" if ("localhost" in host or "127.0.0.1" in host) else "https"
+        is_secure = False if ("localhost" in host or "127.0.0.1" in host) else True
+        redirect_uri = f"{proto}://{host}/api/v1/auth/github/callback"
 
     nonce = secrets.token_urlsafe(16)
-    state_blob = _sign_state({"n": nonce, "vd": int(time.time()), "h": host})
+    state_blob = _sign_state({"n": nonce, "vd": int(time.time()), "h": host, "th": host})
 
     import urllib.parse as _up
     q = _up.urlencode({
@@ -240,11 +245,13 @@ async def github_auth_callback(request: Request, db: AsyncSession = Depends(get_
         raise HTTPException(status_code=400, detail="پارامترهای بازگشتی از گیت‌هاب ناقص است.")
 
     state_cookie = request.cookies.get(GITHUB_STATE_COOKIE, "")
-    if not state_cookie or not hmac.compare_digest(state_cookie, state_param):
+    if state_cookie and not hmac.compare_digest(state_cookie, state_param):
         raise HTTPException(status_code=403, detail="فاصله امنیتی مرورگر (state) نامعتبر است.")
     claimed = _verify_state(state_param)
     if not claimed:
         raise HTTPException(status_code=403, detail="اعتبار امنیتی درخواست منقضی شده است.")
+
+    target_host = claimed.get("th") or claimed.get("h") or ""
 
     host = _request_host(request)
     proto = "http" if ("localhost" in host or "127.0.0.1" in host) else "https"
@@ -318,8 +325,19 @@ async def github_auth_callback(request: Request, db: AsyncSession = Depends(get_
     user = await _upsert_github_user(db, gh_id, email.lower().strip(), gh_name)
     jwt = create_access_token(user.id, user.email, role=user.role or "user")
 
+    # If the login was initiated on .ir, hand over session to .ir domain
+    if target_host and ".ir" in target_host and target_host != host:
+        ticket = _sign_state({"jwt": jwt, "u": user.id, "vd": int(time.time())})
+        return Response(
+            status_code=303,
+            headers={
+                "Location": f"https://{target_host}/api/v1/auth/sso-bridge?ticket={ticket}",
+                "Cache-Control": "no-store"
+            }
+        )
+
     is_secure = False if ("localhost" in host or "127.0.0.1" in host) else True
-    resp = Response(status_code=303, headers={"Location": "/?auth=ok", "Cache-Control": "no-store"})
+    resp = Response(status_code=303, headers={"Location": f"/?auth=ok&token={jwt}", "Cache-Control": "no-store"})
     resp.set_cookie("ibots_session_jwt", jwt, max_age=86400 * 30, samesite="lax",
                     path="/", httponly=True, secure=is_secure)
     resp.delete_cookie(GITHUB_STATE_COOKIE, path="/api/v1/auth")

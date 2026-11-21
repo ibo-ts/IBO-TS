@@ -166,7 +166,12 @@ const AppContent: React.FC = () => {
         AffiliateService.trackReferral(cleanRef);
       }
 
-      if (params.get('auth') === 'ok') {
+      const tokenParam = params.get('token');
+      if (tokenParam) {
+        AuthService.setToken(tokenParam);
+      }
+
+      if (params.get('auth') === 'ok' || tokenParam) {
         window.history.replaceState({}, '', window.location.pathname);
         AuthService.getMe().then((user) => {
           if (user) {
