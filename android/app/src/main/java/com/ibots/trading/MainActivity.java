@@ -200,6 +200,11 @@ public class MainActivity extends Activity {
         webView.setWebViewClient(new IboWebViewClient());
         webView.setWebChromeClient(new IboWebChromeClient());
         webView.addJavascriptInterface(new AppBridge(), "IboApp");
+
+        webView.setClickable(true);
+        webView.setFocusable(true);
+        webView.setFocusableInTouchMode(true);
+        webView.requestFocus();
     }
 
     // Check if the URI belongs to our verified app hosts (no substring match vulnerabilities)
@@ -341,6 +346,11 @@ public class MainActivity extends Activity {
                 offlineView.setVisibility(View.GONE);
                 webView.setVisibility(View.VISIBLE);
             }
+            webView.requestFocus();
+            view.evaluateJavascript(
+                "(function(){try{if(typeof window.__hideAppSplash==='function'){window.__hideAppSplash();}var s=document.getElementById('app-splash');if(s){s.style.display='none';s.remove();}}catch(e){}})();",
+                null
+            );
             // Back on the primary host: clear mirror state so future failures
             // can fall back again and onResume stops retrying.
             if (url != null && (url.startsWith("https://ibo-ts.ir") || url.startsWith("https://ibo-ts.com"))) {
