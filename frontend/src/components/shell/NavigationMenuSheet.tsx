@@ -67,7 +67,7 @@ export const NavigationMenuSheet: React.FC<NavigationMenuSheetProps> = ({
       iconBadge: 'from-blue-600 via-indigo-600 to-purple-600',
       items: [
         { id: 'dashboard', label: t('nav.dashboard'), icon: LayoutDashboard },
-        { id: 'signals', label: locale === 'fa' ? 'سیگنال‌ها و دیده‌بان' : 'Live Signals & Radar', icon: Radio },
+        { id: 'signals', label: locale === 'fa' ? 'دیده‌بان' : 'Radar', icon: Radio },
         { id: 'performance', label: t('nav.performance'), icon: Trophy },
         { id: 'settings', label: t('nav.settings'), icon: Sliders },
         { id: 'features', label: t('nav.features'), icon: Zap },
