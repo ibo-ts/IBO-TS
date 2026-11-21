@@ -65,9 +65,11 @@ def _request_host(request: Request) -> str:
 GOOGLE_OAUTH_REDIRECT_HOSTS = {
     "ibo-ts.ir",
     "www.ibo-ts.ir",
+    "api.ibo-ts.ir",
     "landing.ibo-ts.ir",
     "ibo-ts.com",
     "www.ibo-ts.com",
+    "api.ibo-ts.com",
     "landing.ibo-ts.com",
     "localhost:3001",
     "127.0.0.1:3001",
@@ -76,6 +78,16 @@ GOOGLE_OAUTH_REDIRECT_HOSTS = {
     "localhost",
     "127.0.0.1"
 }
+
+
+def _is_allowed_google_host(host: str) -> bool:
+    h = (host or "").split(":")[0].strip().lower()
+    return (
+        h in GOOGLE_OAUTH_REDIRECT_HOSTS
+        or h.endswith(".ibo-ts.com")
+        or h.endswith(".ibo-ts.ir")
+        or h in ("localhost", "127.0.0.1")
+    )
 GOOGLE_STATE_COOKIE = "ibo_gstate"
 GOOGLE_PKCE_COOKIE = "ibo_gpkce"
 GOOGLE_STATE_TTL = 600  # seconds
@@ -285,7 +297,7 @@ async def google_auth_start(request: Request):
         raise HTTPException(status_code=503, detail="احراز هویت گوگل پیکربندی نشده است.")
 
     host = _request_host(request)
-    if host not in GOOGLE_OAUTH_REDIRECT_HOSTS:
+    if not _is_allowed_google_host(host):
         raise HTTPException(status_code=400, detail="دامنه مجاز برای ورود گوگل نیست.")
 
     nonce = secrets.token_urlsafe(16)
@@ -353,7 +365,7 @@ async def google_auth_callback(request: Request, db: AsyncSession = Depends(get_
         raise HTTPException(status_code=403, detail="فاصله امنیتی مرورگر (state) نامعتبر است.")
 
     host = _request_host(request)
-    if host not in GOOGLE_OAUTH_REDIRECT_HOSTS:
+    if not _is_allowed_google_host(host):
         raise HTTPException(status_code=400, detail="دامنه مجاز برای ورود گوگل نیست.")
     proto = "http" if ("localhost" in host or "127.0.0.1" in host) else "https"
     redirect_uri = f"{proto}://{host}/api/v1/auth/google/callback"

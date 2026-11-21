@@ -39,9 +39,11 @@ GITHUB_STATE_TTL = 600
 ALLOWED_OAUTH_HOSTS = {
     "ibo-ts.ir",
     "www.ibo-ts.ir",
+    "api.ibo-ts.ir",
     "landing.ibo-ts.ir",
     "ibo-ts.com",
     "www.ibo-ts.com",
+    "api.ibo-ts.com",
     "landing.ibo-ts.com",
     "localhost:3001",
     "127.0.0.1:3001",
@@ -50,6 +52,16 @@ ALLOWED_OAUTH_HOSTS = {
     "localhost",
     "127.0.0.1"
 }
+
+
+def _is_allowed_github_host(host: str) -> bool:
+    h = (host or "").split(":")[0].strip().lower()
+    return (
+        h in ALLOWED_OAUTH_HOSTS
+        or h.endswith(".ibo-ts.com")
+        or h.endswith(".ibo-ts.ir")
+        or h in ("localhost", "127.0.0.1")
+    )
 
 
 def _request_host(request: Request) -> str:
