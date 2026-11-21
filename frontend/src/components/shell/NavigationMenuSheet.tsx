@@ -67,20 +67,21 @@ export const NavigationMenuSheet: React.FC<NavigationMenuSheetProps> = ({
       title: locale === 'fa' ? 'معاملات خودکار و ربات' : 'Auto Trading & Bot',
       iconBadge: 'from-blue-600 via-indigo-600 to-purple-600',
       items: [
-        { id: 'dashboard', label: t('nav.dashboard'), icon: LayoutDashboard },
-        { id: 'signals', label: locale === 'fa' ? 'دیده‌بان' : 'Radar', icon: Radio },
+        { id: 'dashboard', label: locale === 'fa' ? 'میز کاربری (داشبورد)' : t('nav.dashboard'), icon: LayoutDashboard },
+        { id: 'signals', label: locale === 'fa' ? 'دیده‌بان بازار' : 'Market Radar', icon: Radio },
         { id: 'performance', label: t('nav.performance'), icon: Trophy },
-        { id: 'settings', label: t('nav.settings'), icon: Sliders },
-        { id: 'features', label: t('nav.features'), icon: Zap },
+        { id: 'settings', label: locale === 'fa' ? 'تنظیمات ربات' : t('nav.settings'), icon: Sliders },
+        { id: 'features', label: locale === 'fa' ? 'امکانات سامانه' : t('nav.features'), icon: Zap },
       ],
     },
     {
       id: 'subscription',
-      title: locale === 'fa' ? 'اشتراک و دانلود' : 'Plans & Download',
+      title: locale === 'fa' ? 'اشتراک و نرم‌افزار' : 'Plans & Download',
       iconBadge: 'from-amber-500 via-orange-500 to-rose-600',
       items: [
-        { id: 'pricing', label: t('nav.pricing'), icon: Gem },
-        ...(isApk ? [] : [{ id: 'download', label: t('nav.download'), icon: Smartphone }]),
+        { id: 'pricing', label: locale === 'fa' ? 'تعرفه‌ها و خرید اشتراک' : t('nav.pricing'), icon: Gem },
+        { id: 'affiliate', label: locale === 'fa' ? 'همکاری در فروش (۱۵٪)' : 'Affiliate (15%)', icon: Users },
+        ...(isApk ? [] : [{ id: 'download', label: locale === 'fa' ? 'دریافت نرم‌افزار اندروید' : t('nav.download'), icon: Smartphone }]),
       ],
     },
     {
@@ -131,11 +132,11 @@ export const NavigationMenuSheet: React.FC<NavigationMenuSheetProps> = ({
               <div className="flex items-center gap-1.5">
                 <span className="text-sm font-black text-slate-900 tracking-tight">IBO-TS</span>
                 <span className="rounded bg-gradient-to-r from-brand-600 to-indigo-600 px-1.5 py-0.5 text-[9px] font-black text-white">
-                  V2.4
+                  {locale === 'fa' ? 'نسخه ۲.۴' : 'V2.4'}
                 </span>
               </div>
-              <span className="text-[9px] text-slate-500 font-extrabold font-mono tracking-tight block">
-                QUANTITATIVE TRADING PLATFORM
+              <span className="text-[9px] text-slate-500 font-extrabold tracking-tight block">
+                {locale === 'fa' ? 'سامانه معاملات الگوریتمی و هوشمند' : 'QUANTITATIVE TRADING PLATFORM'}
               </span>
             </div>
           </div>
@@ -218,9 +219,9 @@ export const NavigationMenuSheet: React.FC<NavigationMenuSheetProps> = ({
             >
               <div className="flex items-center gap-2">
                 <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-sky-600 text-white font-mono text-[10px]">
-                  TG
+                  {locale === 'fa' ? 'تلگرام' : 'TG'}
                 </span>
-                <span>{t('footer.telegramBot')}</span>
+                <span>{locale === 'fa' ? 'ربات رسمی تلگرام' : t('footer.telegramBot')}</span>
               </div>
               <ExternalLink className="h-3.5 w-3.5 text-sky-500" />
             </a>
@@ -241,7 +242,11 @@ export const NavigationMenuSheet: React.FC<NavigationMenuSheetProps> = ({
                       {currentUser.email || currentUser.phone || t('common.verifiedUser')}
                     </div>
                     <span className="text-[10px] font-semibold text-emerald-600">
-                      {currentUser.subscription_status?.toUpperCase() || 'FREE'}
+                      {locale === 'fa'
+                        ? currentUser.subscription_status === 'active' || currentUser.subscription_status === 'vip'
+                          ? 'اشتراک ویژه فعال'
+                          : 'پلن پایه (رایگان)'
+                        : (currentUser.subscription_status?.toUpperCase() || 'FREE')}
                     </span>
                   </div>
                 </div>
