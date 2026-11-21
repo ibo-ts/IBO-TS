@@ -374,7 +374,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                 <input
                   type="text"
                   dir="ltr"
-                  placeholder="Paste your exchange API Key..."
+                  placeholder={locale === 'fa' ? 'کلید API صرافی خود را وارد کنید...' : 'Paste your exchange API Key...'}
                   value={apiKey}
                   onChange={(e) => setApiKey(e.target.value)}
                   className="w-full rounded-2xl border border-blue-200 bg-slate-50/70 px-4 py-3 text-xs font-mono font-bold text-slate-900 focus:border-blue-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 transition-all"
@@ -386,7 +386,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                 <input
                   type="password"
                   dir="ltr"
-                  placeholder="Paste your exchange Secret Key..."
+                  placeholder={locale === 'fa' ? 'کلید Secret صرافی خود را وارد کنید...' : 'Paste your exchange Secret Key...'}
                   value={secretKey}
                   onChange={(e) => setSecretKey(e.target.value)}
                   className="w-full rounded-2xl border border-blue-200 bg-slate-50/70 px-4 py-3 text-xs font-mono font-bold text-slate-900 focus:border-blue-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 transition-all"

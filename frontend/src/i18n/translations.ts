@@ -203,8 +203,8 @@ export const translations: Record<'fa' | 'en', Record<string, string>> = {
 
   en: {
     // Shell & Common
-    'app.title': 'سامانه معاملات خودکار IBO-TS',
-    'app.subtitle': 'سامانه معاملات الگوریتمی و هوشمند',
+    'app.title': 'IBO-TS Trader',
+    'app.subtitle': 'QUANTITATIVE TRADING PLATFORM',
     'common.online': 'Online',
     'common.guest': 'Guest Account',
     'common.guestSubtitle': 'Log in to connect exchange & run automated bot',
