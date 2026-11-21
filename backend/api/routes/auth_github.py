@@ -146,6 +146,15 @@ def _get_github_credentials(host: str = "") -> tuple[str, str]:
     as GitHub OAuth Apps strictly support a single redirect URI per app,
     with fallback to universal GITHUB_CLIENT_ID / GITHUB_CLIENT_SECRET.
     """
+    if not os.getenv("GITHUB_CLIENT_ID") and not os.getenv("GITHUB_CLIENT_ID_COM") and not os.getenv("GITHUB_CLIENT_ID_IR"):
+        try:
+            from core.config import ENV_PATH
+            if ENV_PATH.exists():
+                from dotenv import load_dotenv
+                load_dotenv(dotenv_path=ENV_PATH, override=True)
+        except Exception:
+            pass
+
     host = (host or "").lower()
     if ".ir" in host:
         cid = os.getenv("GITHUB_CLIENT_ID_IR", "").strip() or os.getenv("GITHUB_CLIENT_ID", "").strip()
