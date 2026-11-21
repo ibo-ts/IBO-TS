@@ -11,16 +11,16 @@ describe('i18n & Domain Localization', () => {
     expect(translations.en).toBeDefined();
 
     // Check key common navigation strings
-    expect(translations.fa['nav.signals']).toBe('مانیتورینگ ربات');
+    expect(translations.fa['nav.signals']).toBe('دیده‌بان بازار');
     expect(translations.en['nav.signals']).toBe('Bot Monitor');
 
     expect(translations.fa['nav.performance']).toBe('کارنامه و عملکرد');
     expect(translations.en['nav.performance']).toBe('Performance');
 
-    expect(translations.fa['nav.dashboard']).toBe('داشبورد');
+    expect(translations.fa['nav.dashboard']).toBe('داشبورد معاملات');
     expect(translations.en['nav.dashboard']).toBe('Dashboard');
 
-    expect(translations.fa['nav.pricing']).toBe('پلن‌های اشتراک');
+    expect(translations.fa['nav.pricing']).toBe('تعرفه‌ها و خرید اشتراک');
     expect(translations.en['nav.pricing']).toBe('Pricing Plans');
 
     expect(translations.fa['common.guest']).toBe('حساب مهمان');

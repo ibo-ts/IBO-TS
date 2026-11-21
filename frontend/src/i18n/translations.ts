@@ -1,8 +1,8 @@
 export const translations: Record<'fa' | 'en', Record<string, string>> = {
   fa: {
     // Shell & Common
-    'app.title': 'IBO-TS Trader',
-    'app.subtitle': 'QUANTITATIVE TRADING PLATFORM',
+    'app.title': 'سامانه معاملات خودکار IBO-TS',
+    'app.subtitle': 'سامانه معاملات الگوریتمی و هوشمند',
     'common.online': 'آنلاین',
     'common.guest': 'حساب مهمان',
     'common.guestSubtitle': 'سامانه هوشمند معاملات خودکار و مدیریت سرمایه',
@@ -19,15 +19,15 @@ export const translations: Record<'fa' | 'en', Record<string, string>> = {
     'common.usdt': 'USDT',
 
     // Navigation
-    'nav.signals': 'مانیتورینگ ربات',
+    'nav.signals': 'دیده‌بان بازار',
     'nav.performance': 'کارنامه و عملکرد',
-    'nav.dashboard': 'داشبورد',
-    'nav.pricing': 'پلن‌های اشتراک',
-    'nav.affiliate': 'همکاری در فروش (15%)',
-    'nav.features': 'امکانات',
-    'nav.settings': 'تنظیمات',
-    'nav.support': 'پشتیبانی',
-    'nav.download': 'دانلود اپلیکیشن',
+    'nav.dashboard': 'داشبورد معاملات',
+    'nav.pricing': 'تعرفه‌ها و خرید اشتراک',
+    'nav.affiliate': 'همکاری در فروش (۱۵٪)',
+    'nav.features': 'امکانات پلتفرم',
+    'nav.settings': 'تنظیمات ربات',
+    'nav.support': 'راهنما و پشتیبانی',
+    'nav.download': 'دریافت نرم‌افزار اندروید',
     'nav.profile': 'پروفایل کاربری',
 
     // Bottom Dock
@@ -203,8 +203,8 @@ export const translations: Record<'fa' | 'en', Record<string, string>> = {
 
   en: {
     // Shell & Common
-    'app.title': 'IBO-TS Trader',
-    'app.subtitle': 'QUANTITATIVE TRADING PLATFORM',
+    'app.title': 'سامانه معاملات خودکار IBO-TS',
+    'app.subtitle': 'سامانه معاملات الگوریتمی و هوشمند',
     'common.online': 'Online',
     'common.guest': 'Guest Account',
     'common.guestSubtitle': 'Log in to connect exchange & run automated bot',
