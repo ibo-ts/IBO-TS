@@ -21,7 +21,16 @@ import json
 import os
 import urllib.error
 import urllib.request
+from pathlib import Path
 from typing import Optional, Dict, Any
+
+try:
+    from dotenv import load_dotenv
+    _env_path = Path(__file__).resolve().parent.parent / ".env"
+    if _env_path.exists():
+        load_dotenv(dotenv_path=_env_path, override=False)
+except Exception:
+    pass
 
 
 WORKER_URL = os.getenv("CLOUDFLARE_EMAIL_WORKER_URL", "").strip().rstrip("/")
@@ -31,7 +40,9 @@ FROM_NAME = os.getenv("CLOUDFLARE_EMAIL_FROM_NAME", "").strip() or "IBO-TS"
 
 
 def is_configured() -> bool:
-    return bool(WORKER_URL and API_TOKEN)
+    url = os.getenv("CLOUDFLARE_EMAIL_WORKER_URL", WORKER_URL).strip()
+    tok = os.getenv("CLOUDFLARE_EMAIL_TOKEN", API_TOKEN).strip()
+    return bool(url and tok)
 
 
 def send_transactional_email(

@@ -1,0 +1,13 @@
+name = "ibo-ts-email-sender"
+main = "src/index.js"
+compatibility_date = "2024-09-23"
+
+# Cloudflare Send Email binding
+# Configured in Cloudflare Dashboard under Workers & Pages > Settings > Variables & Bindings > Send Email
+send_email = [
+  { name = "SEB" }
+]
+
+[vars]
+DEFAULT_FROM = "noreply@ibo-ts.com"
+DEFAULT_FROM_NAME = "IBO-TS"

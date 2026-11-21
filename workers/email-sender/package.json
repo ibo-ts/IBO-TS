@@ -1,0 +1,14 @@
+{
+  "name": "ibo-ts-email-sender",
+  "version": "1.0.0",
+  "description": "Cloudflare Worker for native transactional email delivery for IBO-TS",
+  "main": "src/index.js",
+  "scripts": {
+    "deploy": "wrangler deploy",
+    "secret": "wrangler secret put EMAIL_API_TOKEN"
+  },
+  "keywords": ["cloudflare", "worker", "email", "transactional", "ibo-ts"],
+  "author": "IBO-TS Team",
+  "license": "UNLICENSED",
+  "private": true
+}
