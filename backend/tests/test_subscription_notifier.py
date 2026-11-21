@@ -61,3 +61,4 @@ async def test_subscription_notifier_scan():
         # Second run on the same day should NOT send duplicate email
         count_second = await subscription_notifier.check_and_notify_expiring_subscriptions()
         assert count_second == 0
+

@@ -122,3 +122,4 @@ async def run_subscription_expiry_notifier(interval_seconds: int = 21600) -> Non
             await asyncio.sleep(interval_seconds)
     except asyncio.CancelledError:
         print("[SUBSCRIPTION NOTIFIER] Service stopped gracefully.")
+

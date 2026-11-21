@@ -11,3 +11,4 @@ send_email = [
 [vars]
 DEFAULT_FROM = "noreply@ibo-ts.com"
 DEFAULT_FROM_NAME = "IBO-TS"
+
