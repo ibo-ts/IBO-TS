@@ -1,19 +1,25 @@
 import { useEffect } from 'react';
 import { useI18n } from './index';
 import { englishText } from './englishDictionary';
+import { PricingService } from '../services/pricing';
 
 const ATTRS = ['placeholder', 'title', 'aria-label', 'alt'];
 
 /**
- * Guarantees that the English domain renders no Persian text, even from
- * legacy components that still hard-code Persian strings. The .ir domain is
- * never modified because the effect only runs when lang === 'en'.
+ * Guarantees that the English domain (.com) renders no Persian text, even from
+ * legacy components that still hard-code Persian strings.
+ * STRICT INVARIANT: The .ir domain and Persian locale are NEVER modified.
  */
 export const EnglishOverlay = () => {
   const { locale } = useI18n();
 
   useEffect(() => {
-    if (locale !== 'en' && document.documentElement.lang !== 'en') return;
+    const host = typeof window !== 'undefined' ? window.location.hostname.toLowerCase() : '';
+    // STRICT GUARD: EnglishOverlay MUST NEVER execute when locale is not 'en',
+    // or when running on the .ir domain, or inside the Persian Android APK.
+    if (locale !== 'en' || host.includes('ibo-ts.ir') || PricingService.isMyketApp()) {
+      return;
+    }
 
     const translateNode = (node: Node) => {
       const walker = document.createTreeWalker(node, NodeFilter.SHOW_TEXT);

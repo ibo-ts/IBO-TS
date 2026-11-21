@@ -33,11 +33,11 @@ function detectInitialLocale(): Locale {
   // 3. Web mode: Domain strictly determines language (ibo-ts.ir -> fa, ibo-ts.com -> en)
   try {
     const host = window.location.hostname.toLowerCase();
-    if (host.includes('ibo-ts.com')) {
-      return 'en';
-    }
     if (host.includes('ibo-ts.ir')) {
       return 'fa';
+    }
+    if (host.includes('ibo-ts.com')) {
+      return 'en';
     }
   } catch {}
 
