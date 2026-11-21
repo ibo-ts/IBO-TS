@@ -55,11 +55,11 @@ export const Header: React.FC<HeaderProps> = ({
                   {title}
                 </span>
                 <span className="rounded bg-gradient-to-r from-brand-600 via-indigo-600 to-purple-600 px-1.5 py-0.5 text-[9px] font-black text-white uppercase tracking-wider shadow-sm animate-gradient-flow">
-                  V2.4
+                  {locale === 'fa' ? 'نسخه ۲.۴' : 'V2.4'}
                 </span>
               </div>
-              <span className="text-[10px] text-slate-500 font-extrabold font-mono tracking-tight block mt-0.5">
-                QUANTITATIVE TRADING PLATFORM
+              <span className="text-[10px] text-slate-500 font-extrabold tracking-tight block mt-0.5">
+                {locale === 'fa' ? 'سامانه معاملات الگوریتمی و هوشمند' : 'QUANTITATIVE TRADING PLATFORM'}
               </span>
             </div>
           </div>
@@ -77,7 +77,7 @@ export const Header: React.FC<HeaderProps> = ({
                 }`}
               />
               <span className="text-[11px] font-black text-slate-700">
-                {systemStatus === 'online' ? t('common.online') : 'Checking'}
+                {systemStatus === 'online' ? t('common.online') : (locale === 'fa' ? 'در حال اتصال' : 'Checking')}
               </span>
             </div>
 
@@ -109,8 +109,8 @@ export const Header: React.FC<HeaderProps> = ({
             <button
               onClick={onOpenMenu}
               className="flex items-center justify-center h-10 w-10 rounded-2xl border border-slate-200/90 bg-white text-slate-800 shadow-sm hover:border-brand-500 hover:text-brand-600 hover:bg-slate-50 transition-all transform active:scale-95 cursor-pointer"
-              aria-label="Navigation Menu"
-              title="Menu"
+              aria-label={locale === 'fa' ? 'منوی ناوبری' : 'Navigation Menu'}
+              title={locale === 'fa' ? 'منو' : 'Menu'}
             >
               <Menu className="h-5 w-5" />
             </button>
