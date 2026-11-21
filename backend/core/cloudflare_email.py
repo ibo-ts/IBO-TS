@@ -40,9 +40,7 @@ FROM_NAME = os.getenv("CLOUDFLARE_EMAIL_FROM_NAME", "").strip() or "IBO-TS"
 
 
 def is_configured() -> bool:
-    url = os.getenv("CLOUDFLARE_EMAIL_WORKER_URL", WORKER_URL).strip()
-    tok = os.getenv("CLOUDFLARE_EMAIL_TOKEN", API_TOKEN).strip()
-    return bool(url and tok)
+    return bool(WORKER_URL and API_TOKEN)
 
 
 def send_transactional_email(
