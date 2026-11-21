@@ -208,10 +208,8 @@ async def github_auth_start(request: Request, db: AsyncSession = Depends(get_db)
         resp.set_cookie("ibots_session_jwt", jwt, max_age=86400 * 30, samesite="lax", path="/", httponly=True, secure=is_secure)
         return resp
 
-    if host not in ALLOWED_OAUTH_HOSTS:
-        # Fallback permissive for legitimate domains
-        if not (host.endswith(".ibo-ts.com") or host.endswith(".ibo-ts.ir") or "localhost" in host or "127.0.0.1" in host):
-            raise HTTPException(status_code=400, detail="دامنه درخواست برای ورود گیت‌هاب مجاز نیست.")
+    if not _is_allowed_github_host(host):
+        raise HTTPException(status_code=400, detail="دامنه درخواست برای ورود گیت‌هاب مجاز نیست.")
 
     # Unified OAuth App callback: for .ir requests, route callback via canonical ibo-ts.com
     if ".ir" in host:
