@@ -257,7 +257,7 @@
       ]
     }
     </script>
-    <script type="module" crossorigin src="/dist/assets/main-Bdhrhl7P.js"></script>
+    <script type="module" crossorigin src="/dist/assets/main-BrRTnUNb.js"></script>
     <link rel="stylesheet" crossorigin href="/dist/assets/main-D2j9TejM.css">
   </head>
   <body class="bg-white text-slate-900 antialiased selection:bg-brand-500 selection:text-white">
@@ -277,8 +277,19 @@
            -moz-user-select: none;
                 user-select: none;
         overflow: hidden;
-        transition: opacity 300ms ease-out;
+        transition: opacity 200ms ease-out;
         font-family: 'Vazirmatn', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      }
+      #app-splash.hidden,
+      #app-splash[data-hiding="true"] {
+        display: none !important;
+        pointer-events: none !important;
+        opacity: 0 !important;
+        visibility: hidden !important;
+      }
+      #app-splash.hiding,
+      #app-splash.hiding * {
+        pointer-events: none !important;
       }
       .splash-ambient-glow {
         position: absolute;
@@ -445,20 +456,37 @@
       (function() {
         window.__hideAppSplash = function() {
           var s = document.getElementById('app-splash');
-          if (!s || s.dataset.hiding) return;
+          if (!s) return;
           s.dataset.hiding = 'true';
-          s.style.opacity = '0';
+          s.className = (s.className || '') + ' hidden';
+          s.style.display = 'none';
           s.style.pointerEvents = 'none';
-          setTimeout(function() {
-            if (s && s.parentNode) s.parentNode.removeChild(s);
-          }, 350);
+          s.style.opacity = '0';
+          try {
+            if (s.parentNode) s.parentNode.removeChild(s);
+            else s.remove();
+          } catch (e) {
+            try { s.remove(); } catch (e2) {}
+          }
+          var st = document.getElementById('app-splash-styles');
+          if (st && st.parentNode) {
+            try { st.parentNode.removeChild(st); } catch (e3) {}
+          }
         };
+
+        // Failsafe dismiss on tap / click if user interacts
+        var sp = document.getElementById('app-splash');
+        if (sp) {
+          sp.addEventListener('click', function() { window.__hideAppSplash(); });
+          sp.addEventListener('touchstart', function() { window.__hideAppSplash(); }, { passive: true });
+        }
+
         // Safety timeout: ensure splash is never stuck if network or script stalls
         setTimeout(function() {
           if (typeof window.__hideAppSplash === 'function') {
             window.__hideAppSplash();
           }
-        }, 4500);
+        }, 1200);
       })();
     </script>
 
