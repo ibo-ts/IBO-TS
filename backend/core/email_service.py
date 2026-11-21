@@ -38,10 +38,21 @@ from core.cloudflare_email_templates import (
     render_password_changed,
 )
 
-BOT_TOKEN = os.getenv("TELEGRAM_BOT_TOKEN", "").strip()
-ADMIN_CHAT_ID = os.getenv("TELEGRAM_ADMIN_CHAT_ID", "").strip()
-if not BOT_TOKEN or not ADMIN_CHAT_ID:
-    raise RuntimeError("TELEGRAM_BOT_TOKEN and TELEGRAM_ADMIN_CHAT_ID must be set")
+def _get_default_domain() -> str:
+    dom = os.getenv("SITE_DOMAIN", "ibo-ts.ir").strip().lower()
+    return "ibo-ts.com" if "com" in dom and "ir" not in dom else "ibo-ts.ir"
+
+
+def _get_billing_from(domain: str = "") -> str:
+    target = domain or _get_default_domain()
+    sfx = "com" if "com" in target.lower() and "ir" not in target.lower() else "ir"
+    return f"billing@ibo-ts.{sfx}"
+
+
+def _get_support_from(domain: str = "") -> str:
+    target = domain or _get_default_domain()
+    sfx = "com" if "com" in target.lower() and "ir" not in target.lower() else "ir"
+    return f"support@ibo-ts.{sfx}"
 
 
 def send_via_smtp(
@@ -226,7 +237,7 @@ def dispatch_purchase_success_email(
         expires_at_jalali=expires_at_jalali,
         order_id=order_id
     )
-    sent = send_system_email(to_email, subject, plain, html_content, from_address="billing@ibo-ts.com")
+    sent = send_system_email(to_email, subject, plain, html_content, from_address=_get_billing_from())
 
     safe_name = full_name.strip() if full_name else "کاربر ویژه"
     tg_msg = (
@@ -258,7 +269,7 @@ def dispatch_payment_failed_email(
         error_reason=error_reason,
         retry_url=retry_url
     )
-    sent = send_system_email(to_email, subject, plain, html_content, from_address="billing@ibo-ts.com")
+    sent = send_system_email(to_email, subject, plain, html_content, from_address=_get_billing_from())
 
     safe_name = full_name.strip() if full_name else "کاربر گرامی"
     tg_msg = (
@@ -289,7 +300,7 @@ def dispatch_expiration_warning_email(
         expires_at_jalali=expires_at_jalali,
         renew_url=renew_url
     )
-    sent = send_system_email(to_email, subject, plain, html_content, from_address="billing@ibo-ts.com")
+    sent = send_system_email(to_email, subject, plain, html_content, from_address=_get_billing_from())
 
     safe_name = full_name.strip() if full_name else "کاربر گرامی"
     tg_msg = (
@@ -324,7 +335,7 @@ def dispatch_support_inquiry(
       </div>
       <p style="font-size:12px;color:#94a3b8;margin-bottom:0;">تیم پشتیبانی IBO-TS &bull; support@ibo-ts.com</p>
     </div>"""
-    send_system_email(sender_email, ack_subject, ack_plain, ack_html, from_address="support@ibo-ts.com")
+    send_system_email(sender_email, ack_subject, ack_plain, ack_html, from_address=_get_support_from())
 
     tg_alert = (
         f"🎧 <b>پیام پشتیبانی جدید از وبسایت</b>\n\n"
