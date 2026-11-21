@@ -153,7 +153,7 @@ export const PricingView: React.FC<PricingViewProps> = ({ onBackToDashboard }) =
                 <div className="space-y-4">
                   <div className="flex items-center justify-between gap-2">
                     <h3 className="text-sm font-black text-slate-900">
-                      {isEn ? PLAN_TITLES_EN[p.code] || p.title_fa : p.title_fa}
+                      {isEn ? PLAN_TITLES_EN[p.code] || p.title_fa : PLAN_TITLES_FA[p.code] || p.title_fa}
                     </h3>
                     <span className="inline-flex items-center rounded-md bg-amber-50 px-2 py-0.5 text-[10px] font-bold text-amber-700 border border-amber-200">
                       {isEn ? PLAN_DISCOUNTS_EN[p.code] || 'Special' : PLAN_DISCOUNTS_FA[p.code] || p.discount_label}
@@ -189,7 +189,7 @@ export const PricingView: React.FC<PricingViewProps> = ({ onBackToDashboard }) =
                     <li className="flex items-center gap-2">
                       <Check className="h-4 w-4 text-emerald-600 flex-shrink-0" />
                       <span className="font-black text-slate-800">
-                        {isEn ? `${p.duration_days} Days Full Access` : `مدت ${p.duration_days} روز اعتبار`}
+                        {isEn ? `${p.duration_days} Days Full Access` : PLAN_DURATIONS_FA[p.code] || `مدت ${p.duration_days.toLocaleString('fa-IR')} روز اعتبار`}
                       </span>
                     </li>
                     <li className="flex items-center gap-2 text-blue-700 font-black">
