@@ -102,6 +102,9 @@ async def lifespan(app: FastAPI):
     scanner_service = EmbeddedScannerService.get_instance()
     await scanner_service.start()
 
+    from core.subscription_notifier import run_subscription_expiry_notifier
+    sub_notifier_task = asyncio.create_task(run_subscription_expiry_notifier())
+
     # Store workflows and source-control operations require explicit operator
     # action; never run autonomous remediation, ticketing, or deployment from
     # the public API process.
@@ -120,10 +123,11 @@ async def lifespan(app: FastAPI):
             git_watcher_task.cancel()
         tg_task.cancel()
         autotrade_task.cancel()
+        sub_notifier_task.cancel()
         # Await the cancellations so no "Task was destroyed but it is pending"
         # noise is emitted at shutdown and in-flight work unwinds cleanly.
         import asyncio as _asyncio
-        pending = [t for t in (ping_task, git_watcher_task, tg_task, autotrade_task) if t]
+        pending = [t for t in (ping_task, git_watcher_task, tg_task, autotrade_task, sub_notifier_task) if t]
         if pending:
             await _asyncio.gather(*pending, return_exceptions=True)
         await close_rate_limiter()
