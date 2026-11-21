@@ -75,7 +75,7 @@ def send_resend_transactional_email(
         headers={
             "Authorization": f"Bearer {api_key}",
             "Content-Type": "application/json; charset=utf-8",
-            "User-Agent": "IBO-TS-Resend-Transport/1.0",
+            "User-Agent": "resend-python/2.0.0",
         },
         method="POST",
     )
