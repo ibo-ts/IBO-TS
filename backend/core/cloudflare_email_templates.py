@@ -67,7 +67,16 @@ def _render(name: str, domain: str, **extra: str) -> Tuple[str, str, str]:
     lang = "en" if "com" in (domain or "").lower() else "fa"
     s = dict(_STRINGS[lang])
     s.update({k: html.escape(str(v), quote=True) for k, v in extra.items()})
-    subject = s[f"{name}_title"]
+
+    prefix = "changed_" if "changed" in name else ("reset_" if "reset" in name else "verification_")
+    s["title"] = s.get(f"{prefix}title", "")
+    s["greeting"] = s.get(f"{prefix}greeting", "")
+    s["body"] = s.get(f"{prefix}body", "")
+    s["alert"] = s.get(f"{prefix}alert", "")
+    s["button"] = s.get(f"{prefix}button", "")
+    s["note"] = s.get(f"{prefix}note", "")
+
+    subject = s["title"]
     text = _load(name, "txt").format(**s)
     markup = _load(name, "html").format(**s)
     return subject, text, markup
