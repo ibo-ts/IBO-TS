@@ -24,7 +24,9 @@ export class DashboardService {
   static async getKpiData(): Promise<DashboardKpi> {
     const token = AuthService.getToken();
 
-    const isEn = typeof document !== 'undefined' && document.documentElement?.lang === 'en';
+    const host = typeof window !== 'undefined' ? window.location.hostname.toLowerCase() : '';
+    const isIr = host.includes('ibo-ts.ir');
+    const isEn = !isIr && (host.includes('ibo-ts.com') || (typeof document !== 'undefined' && document.documentElement?.lang === 'en'));
 
     let planName = token ? (isEn ? 'No Subscription' : 'بدون اشتراک') : (isEn ? 'Guest (Log in to connect)' : 'مهمان (جهت اتصال وارد شوید)');
     let countdown = token ? (isEn ? 'Activation Required' : 'نیازمند فعال‌سازی') : (isEn ? 'Login Required' : 'نیاز به ورود');
