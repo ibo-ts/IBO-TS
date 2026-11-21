@@ -126,8 +126,8 @@ self.addEventListener('fetch', (event) => {
 // Push: Display rich instant alerts for trading signals & countdown warnings
 self.addEventListener('push', (event) => {
   let data = {
-    title: '🔔 سیگنال معاملاتی جدید IBO-TS',
-    body: 'موقعیت ورود تاییدشده جدید در پلتفرم ثبت شد.',
+    title: '🔔 پوزیشن معاملاتی جدید ربات IBO-TS',
+    body: 'معامله خودکار جدید بر اساس تحلیل ربات ثبت شد.',
     icon: '/static/assets/icons/icon-192.png',
     badge: '/static/assets/icons/favicon.png',
     url: '/signals'

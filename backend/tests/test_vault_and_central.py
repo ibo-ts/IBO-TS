@@ -295,7 +295,7 @@ def test_signals_live_locked_without_subscription():
     assert data["status"] == "locked"
     assert data["is_subscribed"] is False
     assert data["signals"] == []
-    assert "مشاهده و دریافت سیگنال‌های فعال" in data["message"]
+    assert "پوزیشن‌های فعال ربات" in data["message"]
 
     # Without token
     resp_anon = client.get("/api/v1/signals/live")

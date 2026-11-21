@@ -590,8 +590,8 @@ export const AffiliateView: React.FC<AffiliateViewProps> = ({
                       referralLinkCom
                     )}&text=${encodeURIComponent(
                       isEn
-                        ? 'IBO-TS Quantum Automated Trading & AI Signals:'
-                        : 'سامانه هوشمند معاملات خودکار و سیگنال‌های سودآور IBO-TS:'
+                        ? 'IBO-TS Quantum Automated Trading Platform:'
+                        : 'سامانه هوشمند معاملات خودکار و ربات اتوتریدر IBO-TS:'
                     )}`}
                     target="_blank"
                     rel="noopener noreferrer"

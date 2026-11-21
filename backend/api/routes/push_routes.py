@@ -72,7 +72,7 @@ async def register_push_subscription(
 
     return {
         "status": "success",
-        "message": "دستگاه شما با موفقیت برای دریافت پوش‌نوتیفیکیشن سیگنال‌های زنده ثبت شد."
+        "message": "دستگاه شما با موفقیت برای دریافت پوش‌نوتیفیکیشن پوزیشن‌های ربات ثبت شد."
     }
 
 
@@ -175,7 +175,7 @@ async def update_notification_settings(
 
     return {
         "status": "success",
-        "message": "تنظیمات اطلاع‌رسانی و ارسال سیگنال‌ها با موفقیت ذخیره شد.",
+        "message": "تنظیمات اطلاع‌رسانی و پایش ربات با موفقیت ذخیره شد.",
         "settings": {
             "tg_channel_enabled": settings.tg_channel_enabled,
             "tg_bot_enabled": settings.tg_bot_enabled,

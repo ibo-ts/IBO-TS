@@ -582,7 +582,7 @@ async def get_live_open_signals(
         return {
             "status": "locked",
             "is_subscribed": False,
-            "message": "مشاهده و دریافت سیگنال‌های فعال نیازمند اشتراک معتبر است. در صورت عدم فعال‌سازی اشتراک، تنها تاریخچه معاملات بسته‌شده در دسترس شماست.",
+            "message": "مشاهده و دریافت پوزیشن‌های فعال ربات نیازمند اشتراک معتبر است. در صورت عدم فعال‌سازی اشتراک، تنها تاریخچه معاملات بسته‌شده در دسترس شماست.",
             "total_open_signals": 0,
             "signals": [],
         }
@@ -1353,7 +1353,7 @@ async def get_portfolio_performance(
         "margin_distribution": margin_distribution,
         "timeframe_breakdown": timeframe_breakdown,
         "donut_chart": {
-            "labels": ["معاملات سودده", "معاملات حد ضرر", "سیگنال‌های باز"],
+            "labels": ["معاملات سودده", "معاملات حد ضرر", "پوزیشن‌های باز ربات"],
             "data": [tp_hits, sl_hits, len(open_trades)],
             "colors": ["#10B981", "#EF4444", "#3B82F6"],
             "win_rate": win_rate,

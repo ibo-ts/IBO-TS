@@ -31,9 +31,9 @@ describe('dispatchToast — Multi-Platform Notification Dispatcher', () => {
     const legacyToastMock = vi.fn();
     (window as any).showToast = legacyToastMock;
 
-    dispatchToast('سیگنال جدید دریافت شد', 'info');
+    dispatchToast('پوزیشن جدید ربات دریافت شد', 'info');
 
-    expect(legacyToastMock).toHaveBeenCalledWith('سیگنال جدید دریافت شد', 'info');
+    expect(legacyToastMock).toHaveBeenCalledWith('پوزیشن جدید ربات دریافت شد', 'info');
     expect(document.getElementById('ibots-toast-container')).toBeNull();
   });
 
