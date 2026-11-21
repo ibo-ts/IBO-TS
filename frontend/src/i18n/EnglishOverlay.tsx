@@ -30,7 +30,10 @@ export const EnglishOverlay = () => {
       for (const attr of ATTRS) {
         const value = element.getAttribute(attr);
         if (value && /[\u0600-\u06ff]/.test(value)) {
-          element.setAttribute(attr, englishText(value));
+          const next = englishText(value);
+          if (next !== value) {
+            element.setAttribute(attr, next);
+          }
         }
       }
     };

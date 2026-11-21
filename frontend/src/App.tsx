@@ -115,8 +115,20 @@ const AppContent: React.FC = () => {
 
   useEffect(() => {
     // Dismiss initial HTML splash screen once React component mounts
-    if (typeof window !== 'undefined' && typeof (window as any).__hideAppSplash === 'function') {
-      (window as any).__hideAppSplash();
+    if (typeof window !== 'undefined') {
+      if (typeof (window as any).__hideAppSplash === 'function') {
+        try { (window as any).__hideAppSplash(); } catch {}
+      }
+      const s = document.getElementById('app-splash');
+      if (s) {
+        s.style.display = 'none';
+        s.style.pointerEvents = 'none';
+        try { s.remove(); } catch {}
+      }
+      const st = document.getElementById('app-splash-styles');
+      if (st) {
+        try { st.remove(); } catch {}
+      }
     }
 
     // Initialize session history with dashboard as root entry
