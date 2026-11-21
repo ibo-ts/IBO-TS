@@ -68,7 +68,7 @@ export const NavigationMenuSheet: React.FC<NavigationMenuSheetProps> = ({
       items: [
         { id: 'dashboard', label: locale === 'fa' ? 'میز کاربری (داشبورد)' : t('nav.dashboard'), icon: LayoutDashboard },
         { id: 'signals', label: locale === 'fa' ? 'دیده‌بان بازار' : 'Market Radar', icon: Radio },
-        { id: 'performance', label: t('nav.performance'), icon: Trophy },
+        { id: 'performance', label: locale === 'fa' ? 'کارنامه و عملکرد' : t('nav.performance'), icon: Trophy },
         { id: 'settings', label: locale === 'fa' ? 'تنظیمات ربات' : t('nav.settings'), icon: Sliders },
         { id: 'features', label: locale === 'fa' ? 'امکانات سامانه' : t('nav.features'), icon: Zap },
       ],
@@ -87,10 +87,10 @@ export const NavigationMenuSheet: React.FC<NavigationMenuSheetProps> = ({
       title: locale === 'fa' ? 'راهنما و پشتیبانی' : 'Help & Support',
       iconBadge: 'from-sky-500 via-teal-500 to-emerald-600',
       items: [
-        { id: 'faq', label: t('footer.faq'), icon: HelpCircle },
-        { id: 'support', label: t('common.support'), icon: Headphones },
-        { id: 'about', label: t('footer.about'), icon: Building },
-        { id: 'ai', label: t('footer.ai'), icon: Bot },
+        { id: 'faq', label: locale === 'fa' ? 'سوالات متداول' : t('footer.faq'), icon: HelpCircle },
+        { id: 'support', label: locale === 'fa' ? 'راهنما و پشتیبانی' : t('common.support'), icon: Headphones },
+        { id: 'about', label: locale === 'fa' ? 'درباره IBO-TS' : t('footer.about'), icon: Building },
+        { id: 'ai', label: locale === 'fa' ? 'دستیار هوشمند ترید' : t('footer.ai'), icon: Bot },
       ],
     },
     {
@@ -98,8 +98,8 @@ export const NavigationMenuSheet: React.FC<NavigationMenuSheetProps> = ({
       title: locale === 'fa' ? 'قوانین و امنیت' : 'Legal & Compliance',
       iconBadge: 'from-slate-700 via-slate-800 to-slate-900',
       items: [
-        { id: 'privacy', label: t('footer.privacy'), icon: ShieldCheck },
-        { id: 'terms', label: t('footer.terms'), icon: FileText },
+        { id: 'privacy', label: locale === 'fa' ? 'حریم خصوصی' : t('footer.privacy'), icon: ShieldCheck },
+        { id: 'terms', label: locale === 'fa' ? 'قوانین و شرایط استفاده' : t('footer.terms'), icon: FileText },
       ],
     },
   ];
