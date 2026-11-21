@@ -15,7 +15,6 @@ import {
   FileText,
   Smartphone,
   User,
-  Users,
   LogOut,
   LogIn,
   Globe,
@@ -80,7 +79,6 @@ export const NavigationMenuSheet: React.FC<NavigationMenuSheetProps> = ({
       iconBadge: 'from-amber-500 via-orange-500 to-rose-600',
       items: [
         { id: 'pricing', label: locale === 'fa' ? 'تعرفه‌ها و خرید اشتراک' : t('nav.pricing'), icon: Gem },
-        { id: 'affiliate', label: locale === 'fa' ? 'همکاری در فروش (۱۵٪)' : 'Affiliate (15%)', icon: Users },
         ...(isApk ? [] : [{ id: 'download', label: locale === 'fa' ? 'دریافت نرم‌افزار اندروید' : t('nav.download'), icon: Smartphone }]),
       ],
     },
