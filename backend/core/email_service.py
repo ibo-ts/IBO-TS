@@ -124,15 +124,30 @@ def send_system_email(
     html_text: str,
     from_address: Optional[str] = None,
 ) -> bool:
-    """Dispatches a transactional email through configured transport (SMTP or Cloudflare).
-
-    If SMTP is configured (port 587/465), it delivers directly.
-    Otherwise dispatches through Cloudflare Email Sending.
+    """Dispatches a transactional email through configured transport:
+    1. Resend API (Official domain @ibo-ts.ir / @ibo-ts.com)
+    2. Standard SMTP (port 587 STARTTLS / 465 SSL)
+    3. Cloudflare-native Worker
     """
+    # 1. Resend API Transport (Top Priority)
+    from core.resend_mailer import is_resend_configured, send_resend_transactional_email
+    if is_resend_configured():
+        ok, _ = send_resend_transactional_email(
+            to_email=to_email,
+            subject=subject,
+            plain_text=plain_text,
+            html_text=html_text,
+            from_address=from_address,
+        )
+        if ok:
+            return True
+
+    # 2. Standard SMTP Transport
     if os.getenv("SMTP_HOST", "").strip():
         if send_via_smtp(to_email, subject, plain_text, html_text, from_address=from_address):
             return True
 
+    # 3. Cloudflare-native Worker
     return send_transactional_email(
         to_email=to_email,
         subject=subject,
