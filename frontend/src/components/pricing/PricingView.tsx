@@ -22,6 +22,14 @@ const PLAN_TITLES_EN: Record<string, string> = {
   '1y': 'Annual VIP Exclusive Plan',
 };
 
+const PLAN_TITLES_FA: Record<string, string> = {
+  '1w': 'اشتراک هفتگی پایه (افتتاحیه)',
+  '1m': 'اشتراک ۱ ماهه طلایی VIP (افتتاحیه)',
+  '3m': 'اشتراک ۳ ماهه کوانتوم (افتتاحیه)',
+  '6m': 'اشتراک ۶ ماهه الماس دایموند (افتتاحیه)',
+  '1y': 'اشتراک سالانه VIP اختصاصی (افتتاحیه)',
+};
+
 const PLAN_DISCOUNTS_EN: Record<string, string> = {
   '1w': 'Launch Trial',
   '1m': 'Most Popular',
@@ -31,11 +39,19 @@ const PLAN_DISCOUNTS_EN: Record<string, string> = {
 };
 
 const PLAN_DISCOUNTS_FA: Record<string, string> = {
-  '1w': 'هفتگی — 7 روزه',
+  '1w': 'هفتگی — ۷ روزه',
   '1m': 'محبوب‌ترین پلن',
-  '3m': '15% تخفیف ویژه',
-  '6m': '25% تخفیف فصلی',
-  '1y': '40% تخفیف طلایی',
+  '3m': '۱۵% تخفیف ویژه',
+  '6m': '۲۵% تخفیف فصلی',
+  '1y': '۴۰% تخفیف طلایی',
+};
+
+const PLAN_DURATIONS_FA: Record<string, string> = {
+  '1w': 'مدت ۷ روز اعتبار کامل',
+  '1m': 'مدت ۳۰ روز اعتبار کامل',
+  '3m': 'مدت ۹۰ روز اعتبار کامل',
+  '6m': 'مدت ۱۸۰ روز اعتبار کامل',
+  '1y': 'مدت ۳۶۵ روز اعتبار کامل',
 };
 
 export const PricingView: React.FC<PricingViewProps> = ({ onBackToDashboard }) => {
