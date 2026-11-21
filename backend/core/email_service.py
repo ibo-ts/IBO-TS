@@ -55,6 +55,10 @@ def _get_support_from(domain: str = "") -> str:
     return f"support@ibo-ts.{sfx}"
 
 
+BOT_TOKEN = os.getenv("TELEGRAM_BOT_TOKEN", "").strip()
+ADMIN_CHAT_ID = os.getenv("TELEGRAM_ADMIN_CHAT_ID", "").strip()
+
+
 def send_via_smtp(
     to_email: str,
     subject: str,
