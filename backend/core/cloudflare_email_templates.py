@@ -2,7 +2,7 @@
 """Localized renderers for the three Cloudflare-native transactional emails.
 
 Templates live in ``backend/email_templates/`` and are rendered with simple,
-explicit placeholders — no template engine and no external service.
+explicit placeholders — matching the luxury IBO-TS dark trading terminal aesthetic.
 """
 
 from __future__ import annotations
@@ -16,43 +16,43 @@ _TEMPLATE_DIR = Path(__file__).resolve().parent.parent / "email_templates"
 _STRINGS: Dict[str, Dict[str, str]] = {
     "fa": {
         "brand": "IBO-TS",
-        "verification_title": "تأیید آدرس ایمیل",
-        "verification_greeting": "خوش آمدید به IBO-TS",
-        "verification_body": "برای تکمیل ثبتنام و فعالسازی حساب کاربری خود، روی دکمه زیر کلیک کنید.",
-        "verification_button": "تأیید آدرس ایمیل",
-        "verification_note": "اگر این درخواست از سوی شما نبوده است، این ایمیل را نادیده بگیرید. لینک تا ۲۴ ساعت اعتبار دارد.",
-        "reset_title": "بازنشانی رمز عبور",
-        "reset_greeting": "درخواست بازنشانی رمز عبور",
-        "reset_body": "درخوای برای بازنشانی رمز عبور حساب شما دریافت شد. برای تعیین رمز جدید روی دکمه زیر کلیک کنید.",
-        "reset_button": "بازنشانی رمز عبور",
-        "reset_note": "اگر شما این درخواست را ثبت نکردهاید، رمز عبور شما تغییری نکرده است.",
-        "changed_title": "هشدار امنیتی: تغییر رمز عبور",
-        "changed_greeting": "رمز عبور شما تغییر یافت",
-        "changed_body": "رمز عبور حساب کاربری شما با موفقیت تغییر یافت.",
-        "changed_alert": "اگر این تغییر توسط خود شما انجام نشده است، بلافاصله رمز عبور خود را بازنشانی کرده و با پشتیبانی تماس بگیرید.",
-        "footer": "این یک ایمیل سیستمی خودکار است؛ لطفاً به آن پاسخ ندهید. © IBO-TS",
-        "font": "Vazirmatn,Tahoma,Arial,sans-serif",
+        "verification_title": "تأیید نشانی ایمیل در سامانه IBO-TS",
+        "verification_greeting": "خوش آمدید به پلتفرم معاملات هوشمند IBO-TS",
+        "verification_body": "برای تکمیل ثبت‌نام و فعال‌سازی دسترسی به موتور سیگنال و ابزارهای معاملاتی، روی دکمه زیر کلیک نمایید:",
+        "verification_button": "تأیید نشانی ایمیل و فعال‌سازی حساب",
+        "verification_note": "اگر این درخواست از سوی شما ثبت نشده است، این پیام را نادیده بگیرید. پیوند فوق به مدت ۲۴ ساعت دارای اعتبار است.",
+        "reset_title": "بازیابی گذرواژه حساب کاربری | IBO-TS",
+        "reset_greeting": "درخواست بازیابی گذرواژه",
+        "reset_body": "درخواستی برای بازنشانی گذرواژه حساب شما دریافت گردید. جهت تعریف گذرواژه جدید روی دکمه زیر کلیک کنید:",
+        "reset_button": "تعیین گذرواژه جدید",
+        "reset_note": "اگر شما این درخواست را ثبت نکرده‌اید، گذرواژه شما تغییری نکرده و حسابتان در امنیت کامل است.",
+        "changed_title": "هشدار امنیتی: گذرواژه شما تغییر یافت",
+        "changed_greeting": "گذرواژه حساب شما با موفقیت تغییر یافت",
+        "changed_body": "گذرواژه حساب کاربری شما در سامانه معاملات هوشمند IBO-TS به‌روزرسانی شد.",
+        "changed_alert": "اگر این تغییر توسط شما انجام نشده است، بلافاصله گذرواژه خود را بازنشانی کرده و با پشتیبانی تماس بگیرید.",
+        "footer": "این یک پیام سیستمی خودکار و رمزنگاری‌شده است؛ لطفاً به آن پاسخ ندهید. © 2026 IBO-TS Quantitative Trading Technologies",
+        "font": "'Vazirmatn', -apple-system, BlinkMacSystemFont, Tahoma, Arial, sans-serif",
         "dir": "rtl",
         "lang": "fa-IR",
     },
     "en": {
         "brand": "IBO-TS",
-        "verification_title": "Verify your email address",
-        "verification_greeting": "Welcome to IBO-TS",
-        "verification_body": "Click the button below to complete your registration and activate your account.",
-        "verification_button": "Verify email address",
-        "verification_note": "If you did not request this, ignore this email. The link is valid for 24 hours.",
-        "reset_title": "Reset your password",
-        "reset_greeting": "Password reset requested",
-        "reset_body": "We received a request to reset your password. Click the button below to choose a new one.",
-        "reset_button": "Reset password",
-        "reset_note": "If you did not make this request, your password has not been changed.",
-        "changed_title": "Security alert: your password was changed",
-        "changed_greeting": "Your password was changed",
-        "changed_body": "The password of your IBO-TS account has been changed successfully.",
-        "changed_alert": "If you did not make this change, reset your password immediately and contact support.",
-        "footer": "This is an automated system email; please do not reply. © IBO-TS",
-        "font": "Inter,Arial,sans-serif",
+        "verification_title": "Verify your email address | IBO-TS",
+        "verification_greeting": "Welcome to IBO-TS Quantitative Platform",
+        "verification_body": "Click the button below to complete your registration and activate your quantitative trading account:",
+        "verification_button": "Verify Email Address & Activate",
+        "verification_note": "If you did not request this registration, you can safely ignore this email. The link expires in 24 hours.",
+        "reset_title": "Reset your account password | IBO-TS",
+        "reset_greeting": "Password Reset Requested",
+        "reset_body": "We received a request to reset your password. Click the button below to choose a new secure password:",
+        "reset_button": "Reset Account Password",
+        "reset_note": "If you did not make this request, your password remains unchanged and your account is secure.",
+        "changed_title": "Security Alert: Your password was changed",
+        "changed_greeting": "Your password has been changed",
+        "changed_body": "The password for your IBO-TS trading account has been successfully updated.",
+        "changed_alert": "If you did not authorize this change, please reset your password immediately and contact support.",
+        "footer": "This is an automated system email; please do not reply. © 2026 IBO-TS Quantitative Trading Technologies",
+        "font": "'Inter', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
         "dir": "ltr",
         "lang": "en-US",
     },
@@ -74,6 +74,7 @@ def _render(name: str, domain: str, **extra: str) -> Tuple[str, str, str]:
     s["body"] = s.get(f"{prefix}body", "")
     s["alert"] = s.get(f"{prefix}alert", "")
     s["button"] = s.get(f"{prefix}button", "")
+    s["button_label"] = s["button"]
     s["note"] = s.get(f"{prefix}note", "")
 
     subject = s["title"]
