@@ -18,6 +18,12 @@ try:
 except Exception:
     pass
 
+import smtplib
+from email.mime.multipart import MIMEMultipart
+from email.mime.text import MIMEText
+from email.header import Header
+from email.utils import formatdate, make_msgid
+
 from core.email_templates import (
     render_welcome_email,
     render_otp_email,
@@ -36,6 +42,57 @@ BOT_TOKEN = os.getenv("TELEGRAM_BOT_TOKEN", "").strip()
 ADMIN_CHAT_ID = os.getenv("TELEGRAM_ADMIN_CHAT_ID", "").strip()
 if not BOT_TOKEN or not ADMIN_CHAT_ID:
     raise RuntimeError("TELEGRAM_BOT_TOKEN and TELEGRAM_ADMIN_CHAT_ID must be set")
+
+
+def send_via_smtp(
+    to_email: str,
+    subject: str,
+    plain_text: str,
+    html_text: str,
+    from_address: Optional[str] = None,
+) -> bool:
+    """Delivers transactional email via authenticated SMTP (port 587 STARTTLS / 465 SSL)."""
+    host = os.getenv("SMTP_HOST", "").strip()
+    if not host:
+        return False
+
+    port = int(os.getenv("SMTP_PORT", "587") or "587")
+    user = os.getenv("SMTP_USER", "").strip()
+    password = os.getenv("SMTP_PASS", "").strip()
+    from_addr = from_address or os.getenv("SMTP_FROM", "").strip() or user or "auth@ibo-ts.com"
+    from_name = os.getenv("SMTP_FROM_NAME", "IBO-TS").strip()
+
+    try:
+        msg = MIMEMultipart("alternative")
+        msg["Subject"] = Header(subject, "utf-8").encode()
+        msg["From"] = f"{from_name} <{from_addr}>"
+        msg["To"] = to_email
+        msg["Date"] = formatdate(localtime=True)
+        msg["Message-ID"] = make_msgid(domain="ibo-ts.com")
+
+        if plain_text:
+            msg.attach(MIMEText(plain_text, "plain", "utf-8"))
+        if html_text:
+            msg.attach(MIMEText(html_text, "html", "utf-8"))
+
+        if port == 465:
+            server = smtplib.SMTP_SSL(host, port, timeout=15)
+        else:
+            server = smtplib.SMTP(host, port, timeout=15)
+            server.ehlo()
+            server.starttls()
+            server.ehlo()
+
+        if user and password:
+            server.login(user, password)
+
+        server.sendmail(from_addr, [to_email], msg.as_string())
+        server.quit()
+        print(f"[SMTP DELIVERED SUCCESS] {to_email} | {subject}")
+        return True
+    except Exception as exc:
+        print(f"[SMTP SEND ERROR] {to_email} | {exc}")
+        return False
 
 
 def notify_admin_telegram(text: str, reply_markup: Optional[Dict[str, Any]] = None) -> bool:
@@ -67,12 +124,15 @@ def send_system_email(
     html_text: str,
     from_address: Optional[str] = None,
 ) -> bool:
-    """Dispatches a transactional email through Cloudflare Email Sending only.
+    """Dispatches a transactional email through configured transport (SMTP or Cloudflare).
 
-    No third-party provider (Brevo, SendGrid, SMTP2Go, Mailgun, ...) and no
-    external SMTP relay is used. A disabled transport returns False and is
-    logged as a local draft — never reported as delivered.
+    If SMTP is configured (port 587/465), it delivers directly.
+    Otherwise dispatches through Cloudflare Email Sending.
     """
+    if os.getenv("SMTP_HOST", "").strip():
+        if send_via_smtp(to_email, subject, plain_text, html_text, from_address=from_address):
+            return True
+
     return send_transactional_email(
         to_email=to_email,
         subject=subject,

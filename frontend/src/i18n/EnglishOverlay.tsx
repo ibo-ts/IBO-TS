@@ -14,7 +14,7 @@ export const EnglishOverlay = () => {
   const { locale } = useI18n();
 
   useEffect(() => {
-    const host = typeof window !== 'undefined' ? window.location.hostname.toLowerCase() : '';
+    const host = typeof window !== 'undefined' && window.location ? (window.location.hostname || '').toLowerCase() : '';
     // STRICT GUARD: EnglishOverlay MUST NEVER execute when locale is not 'en',
     // or when running on the .ir domain, or inside the Persian Android APK.
     if (locale !== 'en' || host.includes('ibo-ts.ir') || PricingService.isMyketApp()) {

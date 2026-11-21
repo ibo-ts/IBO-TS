@@ -24,7 +24,7 @@ export class DashboardService {
   static async getKpiData(): Promise<DashboardKpi> {
     const token = AuthService.getToken();
 
-    const host = typeof window !== 'undefined' ? window.location.hostname.toLowerCase() : '';
+    const host = typeof window !== 'undefined' && window.location ? (window.location.hostname || '').toLowerCase() : '';
     const isIr = host.includes('ibo-ts.ir');
     const isEn = !isIr && (host.includes('ibo-ts.com') || (typeof document !== 'undefined' && document.documentElement?.lang === 'en'));
 
