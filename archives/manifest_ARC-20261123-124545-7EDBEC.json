@@ -26,5 +26,9 @@
   "status": "packaged_pending_approval",
   "sha256": "7c9c69d745596ff6bf137132814acc38e41d6265501795f301ec2ba29c0e4b48",
   "archive_size_bytes": 45518276,
-  "archive_path": "C:\\Users\\Administrator\\Downloads\\IBO-TS\\archives\\2026-11-23_12-45-45_ARC-20261123-124545-7EDBEC_ibots-full-archive.zip"
+  "archive_path": "C:\\Users\\Administrator\\Downloads\\IBO-TS\\archives\\2026-11-23_12-45-45_ARC-20261123-124545-7EDBEC_ibots-full-archive.zip",
+  "uploaded_to_gdrive": true,
+  "gdrive_file_id": null,
+  "cold_storage_path": null,
+  "upload_verified_at": "2026-11-23T12:47:09.103024+00:00"
 }
