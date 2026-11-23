@@ -106,6 +106,10 @@ python main.py
 8. **Static files**: Version-busted with `?v=YYYYMMDDx`. Update version in HTML when CSS/JS changes.
 9. **Android**: WebView must allow mixed content for local dev. Production uses HTTPS.
 10. **Auto-deployer**: Only rebuilds services whose source changed (git diff). Uses Docker socket.
+11. **Dual-Domain Email Architecture**:
+    - `ibo-ts.com` (Global): Must ALWAYS send from `@ibo-ts.com` in English (`en`, LTR, Inter) via `RESEND_API_KEY_COM`.
+    - `ibo-ts.ir` (Iran): Must ALWAYS send from `@ibo-ts.ir` in Persian (`fa`, RTL, Vazirmatn) via `RESEND_API_KEY_IR`.
+    - Both use the unified React Light UI design system ([email_templates.py](file:///c:/Users/Administrator/Downloads/IBO-TS/backend/core/email_templates.py)).
 
 ## Common Issues & Fixes
 

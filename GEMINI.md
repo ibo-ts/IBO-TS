@@ -11,3 +11,8 @@
 ## 3. Real Build & Artifact Verification
 - Never claim an APK or release package is deployed unless `./gradlew assembleRelease` was run with a valid signing keystore and the `.apk` file was verified on disk and uploaded.
 
+## 4. Dual-Domain Transactional Email Routing Invariant
+- **`ibo-ts.com` (Global)**: ALWAYS uses English (`en`), LTR layout, Inter font, sender `@ibo-ts.com`, and `RESEND_API_KEY_COM`.
+- **`ibo-ts.ir` (Iran)**: ALWAYS uses Persian (`fa`), RTL layout, Vazirmatn font, sender `@ibo-ts.ir`, and `RESEND_API_KEY_IR`.
+- Both must strictly preserve the unified clean Light Theme UI matching the React frontend.
+

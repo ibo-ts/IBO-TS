@@ -27,3 +27,8 @@ BOUNDARIES & GUARDRAILS
 TOOL USAGE
 Allowed tools: `read_file`, `write_file`, `edit_file`, `terminal` (scoped to `backend/` and `pytest`). Destructive terminal commands and arbitrary remote network requests outside the local test environment are strictly blocked.
 
+
+- DUAL-DOMAIN EMAIL ROUTING INVARIANT:
+  * `ibo-ts.com` (Global): MUST send from `@ibo-ts.com` in English (`en`, LTR, Inter) via `RESEND_API_KEY_COM`.
+  * `ibo-ts.ir` (Iran): MUST send from `@ibo-ts.ir` in Persian (`fa`, RTL, Vazirmatn) via `RESEND_API_KEY_IR`.
+  * Both must strictly preserve the unified clean Light Theme UI matching the React frontend.
