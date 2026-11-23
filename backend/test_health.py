@@ -4,9 +4,9 @@ from api.app import app
 
 client = TestClient(app)
 
-# Test root endpoint
-response = client.get('/')
-print('Root endpoint:', response.status_code, response.json())
+# Test root endpoint with API host header to get JSON
+response = client.get('/', headers={'host': 'api.ibo-ts.com'})
+print('Root endpoint (API):', response.status_code, response.json())
 
 # Test signals health endpoint
 response = client.get('/api/v1/signals/health')
