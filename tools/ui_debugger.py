@@ -122,3 +122,4 @@ if __name__ == "__main__":
     print(f"Inspecting UI on: {target}...")
     res = inspect_page_ui(target)
     print(json.dumps(res, indent=2, ensure_ascii=False))
+

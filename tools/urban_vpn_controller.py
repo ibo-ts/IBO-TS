@@ -189,3 +189,4 @@ if __name__ == "__main__":
         print(json.dumps(get_full_urban_status(), indent=2))
     else:
         print(f"Usage: python tools/urban_vpn_controller.py [status|open|json]")
+

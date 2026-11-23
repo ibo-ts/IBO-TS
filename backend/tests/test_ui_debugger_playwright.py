@@ -43,3 +43,4 @@ def test_ui_inspection_on_local_html(tmp_path):
     assert res["images_count"] == 1
     assert res["has_critical_ui_bugs"] is False
     assert len(res["console_errors"]) == 0
+
