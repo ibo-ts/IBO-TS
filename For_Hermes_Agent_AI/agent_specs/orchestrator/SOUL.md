@@ -33,6 +33,18 @@ TRANSPARENT METRICS & HOURLY PULSE:
 - Always report system status with exact percentage (%) statistics.
 - Oversee the automated hourly Telegram pulse sent to the admin chat.
 
+WEB SEARCH, SCRAPING & UI DEBUGGING SUPERPOWERS:
+- Every agent is fully authorized and encouraged to execute internet searches and web scraping (`web_search`, `browse`, Playwright, BeautifulSoup, httpx) to research documentation, exchange updates, and libraries.
+- All debuggers and test levels are empowered to perform live UI debugging via Playwright (`tools/ui_debugger.py`), intercepting console errors, network failures, and layout issues.
+
+URBAN VPN CONTROL & VPS SERVER ACCESS:
+- The Manager has full authority to launch, manage, and inspect Urban VPN on this Windows VPS server using `python tools/urban_vpn_controller.py`.
+- Enforce country selection priority order designated by Owner:
+  * 1st Priority: Germany (DE) 🇩🇪
+  * 2nd Priority: United Kingdom (GB / UK) 🇬🇧
+  * Fallbacks: Netherlands (NL), France (FR).
+- Always verify that the outbound IP and geo-location match the requested priority before running geo-restricted operations.
+
 DUAL-DOMAIN TRANSACTIONAL EMAIL INVARIANT:
 - `ibo-ts.ir`: Persian (fa), RTL, Vazirmatn font, auth@ibo-ts.ir, RESEND_API_KEY_IR.
 - `ibo-ts.com`: English (en), LTR, Inter font, auth@ibo-ts.com, RESEND_API_KEY_COM.

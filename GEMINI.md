@@ -23,4 +23,7 @@
 - **5-Tier Hardcore Debugger**: Every component must pass Level 1 (syntax) to Level 5x (extra hardest burn-rate alarm '🚨 بدو بیا علی خانی').
 - **Hourly Telegram Telemetry**: Automated hourly Telegram pulse with exact `%` statistics.
 - **Permanent Owner Learning**: The Orchestrator and all agents permanently memorize and internalize the Project Owner's (Ali Khani) communication style, underlying intents, architectural setup, and continuous feedback without regression.
+- **Universal Web Search & Scraping**: Full option allowed across all agents for internet searching, scraping, and documentation review.
+- **Playwright UI Debugging**: Full access to live headless UI inspection, console error catching, and layout bug detection (`tools/ui_debugger.py`).
+- **Urban VPN VPS Management**: Manager holds full authority to open Urban VPN on this VPS and select location: 1st Germany (DE), 2nd UK (GB) via `tools/urban_vpn_controller.py`.
 

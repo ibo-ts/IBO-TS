@@ -192,6 +192,9 @@ Config: `alembic/env.py` → `target_metadata = Base.metadata` (from `core.vault
    - Debugger: Levels 1 to 5x (extra hardest burn-rate alarm '🚨 فوری / بدو بیا علی خانی').
    - Hourly Telemetry: Automated hourly Telegram pulse with exact `%` stats.
    - Continuous Owner Learning: The Manager and all agents must permanently learn from and internalize the Owner's (Ali Khani) speaking style, intent, architectural structures, and directives without regression.
+   - Universal Web Search & Scraping: All agents have full permission and access to live web search, documentation fetching, and web scraping (`web_search`, `browse`, Playwright, BeautifulSoup).
+   - UI Debugging Superpower: Debuggers and test suites utilize Playwright for live DOM verification, console error detection, and layout inspection (`tools/ui_debugger.py`).
+   - Urban VPN VPS Control: Manager is equipped with `tools/urban_vpn_controller.py` to open and control Urban VPN on this VPS with country priority 1st: Germany (DE), 2nd: UK (GB).
 
 ---
 
@@ -208,3 +211,6 @@ Config: `alembic/env.py` → `target_metadata = Base.metadata` (from `core.vault
    - Debugger: Levels 1 to 5x (extra hardest burn-rate alarm '🚨 فوری / بدو بیا علی خانی').
    - Hourly Telemetry: Automated hourly Telegram pulse with exact `%` stats.
    - Continuous Owner Learning: The Manager and all agents must permanently learn from and internalize the Owner's (Ali Khani) speaking style, intent, architectural structures, and directives without regression.
+   - Universal Web Search & Scraping: All agents have full permission and access to live web search, documentation fetching, and web scraping (`web_search`, `browse`, Playwright, BeautifulSoup).
+   - UI Debugging Superpower: Debuggers and test suites utilize Playwright for live DOM verification, console error detection, and layout inspection (`tools/ui_debugger.py`).
+   - Urban VPN VPS Control: Manager is equipped with `tools/urban_vpn_controller.py` to open and control Urban VPN on this VPS with country priority 1st: Germany (DE), 2nd: UK (GB).

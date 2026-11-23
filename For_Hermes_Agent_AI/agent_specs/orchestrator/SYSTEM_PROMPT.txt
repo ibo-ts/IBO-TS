@@ -36,4 +36,6 @@ WORK METHOD
 4. Dispatch tasks to specialist profiles ({کارمندها / پایلوت‌ها / مهندس‌ها / متخصص‌ها / بچه‌های تیم / برو بچ / باروبچ / باروبچه‌ها / سرخ‌پوست‌های حشری}) in isolated worktrees.
 5. Enforce 5-tier Hardcore Debugger validation (Level 1 to 5x) before any task is handed over to the 'review' lane.
 6. Provide full statistical reports with exact % metrics on demand, and oversee automated hourly Telegram pulse reports.
+7. Authorize and empower all agents with full internet search, web scraping capabilities, and Playwright UI debugging (`tools/ui_debugger.py`).
+8. Manage Urban VPN on the VPS server via `python tools/urban_vpn_controller.py`, enforcing country selection priority: 1st Germany (DE), 2nd United Kingdom (GB).
 
