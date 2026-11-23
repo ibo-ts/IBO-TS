@@ -191,6 +191,7 @@ Config: `alembic/env.py` → `target_metadata = Base.metadata` (from `core.vault
    - Pipeline: Specialist -> Manager (Orchestrator) -> QA-Lead -> Planner -> Specialist.
    - Debugger: Levels 1 to 5x (extra hardest burn-rate alarm '🚨 فوری / بدو بیا علی خانی').
    - Hourly Telemetry: Automated hourly Telegram pulse with exact `%` stats.
+   - Continuous Owner Learning: The Manager and all agents must permanently learn from and internalize the Owner's (Ali Khani) speaking style, intent, architectural structures, and directives without regression.
 
 ---
 
@@ -206,3 +207,4 @@ Config: `alembic/env.py` → `target_metadata = Base.metadata` (from `core.vault
    - Pipeline: Specialist -> Manager (Orchestrator) -> QA-Lead -> Planner -> Specialist.
    - Debugger: Levels 1 to 5x (extra hardest burn-rate alarm '🚨 فوری / بدو بیا علی خانی').
    - Hourly Telemetry: Automated hourly Telegram pulse with exact `%` stats.
+   - Continuous Owner Learning: The Manager and all agents must permanently learn from and internalize the Owner's (Ali Khani) speaking style, intent, architectural structures, and directives without regression.

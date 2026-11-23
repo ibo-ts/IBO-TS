@@ -22,4 +22,5 @@
 - **Pipeline**: Specialist -> Manager -> QA-Lead (QC/Bug-proofing) -> Planner -> Specialist squad.
 - **5-Tier Hardcore Debugger**: Every component must pass Level 1 (syntax) to Level 5x (extra hardest burn-rate alarm '🚨 بدو بیا علی خانی').
 - **Hourly Telegram Telemetry**: Automated hourly Telegram pulse with exact `%` statistics.
+- **Permanent Owner Learning**: The Orchestrator and all agents permanently memorize and internalize the Project Owner's (Ali Khani) communication style, underlying intents, architectural setup, and continuous feedback without regression.
 
