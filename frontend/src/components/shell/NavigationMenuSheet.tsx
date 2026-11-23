@@ -129,7 +129,7 @@ export const NavigationMenuSheet: React.FC<NavigationMenuSheetProps> = ({
               <div className="flex items-center gap-1.5">
                 <span className="text-sm font-black text-slate-900 tracking-tight">IBO-TS</span>
                 <span className="rounded bg-gradient-to-r from-brand-600 to-indigo-600 px-1.5 py-0.5 text-[9px] font-black text-white">
-                  {locale === 'fa' ? 'نسخه ۲.۴' : 'V2.4'}
+                  {locale === 'fa' ? 'نسخه 2.4' : 'V2.4'}
                 </span>
               </div>
               <span className="text-[9px] text-slate-500 font-extrabold tracking-tight block">

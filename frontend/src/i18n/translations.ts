@@ -23,7 +23,7 @@ export const translations: Record<'fa' | 'en', Record<string, string>> = {
     'nav.performance': 'کارنامه و عملکرد',
     'nav.dashboard': 'داشبورد معاملات',
     'nav.pricing': 'تعرفه‌ها و خرید اشتراک',
-    'nav.affiliate': 'همکاری در فروش (۱۵٪)',
+    'nav.affiliate': 'همکاری در فروش (15%)',
     'nav.features': 'امکانات پلتفرم',
     'nav.settings': 'تنظیمات ربات',
     'nav.support': 'راهنما و پشتیبانی',
