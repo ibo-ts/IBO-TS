@@ -41,7 +41,7 @@
 flowchart TD
     Owner["مالک سامانه (علی خانی)"] --> Council["کمیسیون عالی ۴ نفره (Planner + Manager + QA + Inspector)"]
     Council -- تصمیم متفق‌القول ۴/۴ --> Orchestrator["ابلاغ توسط مدیر ارشد (Orchestrator)"]
-    Orchestrator --> Specialists["تیم متخصصین (بچه‌های تیم / باروبچ)"]
+    Orchestrator --> Specialists["تیم متخصصین و مهندسان ارشد"]
     Specialists --> Inspector["ممیزی و رتبه‌بندی پیوسته توسط بازرس کل (0% - 100%)"]
     Inspector -- انتشار کارنامه منفی/مثبت --> Upgrades["ثبت تیکت [Update/Upgrade] جهت خوداصلاحی ایجنت‌ها"]
     Upgrades --> Council

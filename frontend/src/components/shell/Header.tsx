@@ -28,47 +28,23 @@ export const Header: React.FC<HeaderProps> = ({
     <div className="sticky top-3 z-40 w-full px-3 sm:px-6 transition-all duration-300">
       <header className="mx-auto max-w-7xl rounded-3xl border border-slate-200/80 bg-white/95 backdrop-blur-2xl shadow-[0_10px_35px_rgba(0,0,0,0.05)] transition-all">
         <div className="flex h-16 items-center justify-between px-4 sm:px-6">
-          {/* Brand & Identity */}
-          <div
-            onClick={() => onNavigateTab('dashboard')}
-            className="flex items-center gap-3 cursor-pointer group"
-          >
-            <div className="relative">
-              <img
-                src="/assets/ibots_logo_transparent.png"
-                alt="IBO-TS Logo"
-                className="h-9 w-9 object-contain transform group-hover:scale-105 transition-transform duration-200"
-                onError={(e) => {
-                  e.currentTarget.style.display = 'none';
-                  if (e.currentTarget.nextElementSibling) {
-                    (e.currentTarget.nextElementSibling as HTMLElement).style.display = 'flex';
-                  }
-                }}
-              />
-              <div className="hidden h-9 w-9 items-center justify-center rounded-2xl bg-gradient-to-tr from-brand-700 to-indigo-600 text-white shadow-sm font-black text-lg">
-                IB
-              </div>
-            </div>
-            <div>
-              <div className="flex items-center gap-1.5">
-                <span className="text-base font-black text-slate-900 tracking-tight leading-none">
-                  {title}
-                </span>
-                <span className="rounded bg-gradient-to-r from-brand-600 via-indigo-600 to-purple-600 px-1.5 py-0.5 text-[9px] font-black text-white uppercase tracking-wider shadow-sm animate-gradient-flow">
-                  {locale === 'fa' ? 'نسخه ۲.۴' : 'V2.4'}
-                </span>
-              </div>
-              <span className="text-[10px] text-slate-500 font-extrabold tracking-tight block mt-0.5">
-                {locale === 'fa' ? 'سامانه معاملات الگوریتمی و هوشمند' : 'QUANTITATIVE TRADING PLATFORM'}
-              </span>
-            </div>
+          {/* Menu Hamburger Button - positioned on drawer open side */}
+          <div className="flex items-center">
+            <button
+              onClick={onOpenMenu}
+              className="flex items-center justify-center h-10 w-10 rounded-2xl border border-slate-200/90 bg-white text-slate-800 shadow-sm hover:border-brand-500 hover:text-brand-600 hover:bg-slate-50 transition-all transform active:scale-95 cursor-pointer"
+              aria-label={locale === 'fa' ? 'منوی ناوبری' : 'Navigation Menu'}
+              title={locale === 'fa' ? 'منو' : 'Menu'}
+            >
+              <Menu className="h-5 w-5" />
+            </button>
           </div>
 
           {/* Wide Navigation Bar Hidden - Full Minimalist Focus with Menu drawer */}
           <div className="hidden" />
 
-          {/* Actions: Status, Language Switch, Download, Menu Button */}
-          <div className="flex items-center gap-2 sm:gap-3">
+          {/* Actions & Brand Identity (Relocated to opposite side of Menu icon) */}
+          <div className="flex items-center gap-2 sm:gap-4">
             {/* Live System Indicator */}
             <div className="hidden sm:flex items-center gap-2 rounded-full bg-slate-50 border border-slate-200/80 px-3 py-1 shadow-sm">
               <span
@@ -105,15 +81,41 @@ export const Header: React.FC<HeaderProps> = ({
               </button>
             )}
 
-            {/* Menu Hamburger Button */}
-            <button
-              onClick={onOpenMenu}
-              className="flex items-center justify-center h-10 w-10 rounded-2xl border border-slate-200/90 bg-white text-slate-800 shadow-sm hover:border-brand-500 hover:text-brand-600 hover:bg-slate-50 transition-all transform active:scale-95 cursor-pointer"
-              aria-label={locale === 'fa' ? 'منوی ناوبری' : 'Navigation Menu'}
-              title={locale === 'fa' ? 'منو' : 'Menu'}
+            {/* Brand & Identity */}
+            <div
+              onClick={() => onNavigateTab('dashboard')}
+              className="flex items-center gap-3 cursor-pointer group"
             >
-              <Menu className="h-5 w-5" />
-            </button>
+              <div className="text-end">
+                <div className="flex items-center gap-1.5 justify-end">
+                  <span className="text-base font-black text-slate-900 tracking-tight leading-none">
+                    {title}
+                  </span>
+                  <span className="rounded bg-gradient-to-r from-brand-600 via-indigo-600 to-purple-600 px-1.5 py-0.5 text-[9px] font-black text-white uppercase tracking-wider shadow-sm animate-gradient-flow">
+                    {locale === 'fa' ? 'نسخه ۲.۴' : 'V2.4'}
+                  </span>
+                </div>
+                <span className="text-[10px] text-slate-500 font-extrabold tracking-tight block mt-0.5">
+                  {locale === 'fa' ? 'سامانه معاملات الگوریتمی و هوشمند' : 'QUANTITATIVE TRADING PLATFORM'}
+                </span>
+              </div>
+              <div className="relative">
+                <img
+                  src="/assets/ibots_logo_transparent.png"
+                  alt="IBO-TS Logo"
+                  className="h-9 w-9 object-contain transform group-hover:scale-105 transition-transform duration-200"
+                  onError={(e) => {
+                    e.currentTarget.style.display = 'none';
+                    if (e.currentTarget.nextElementSibling) {
+                      (e.currentTarget.nextElementSibling as HTMLElement).style.display = 'flex';
+                    }
+                  }}
+                />
+                <div className="hidden h-9 w-9 items-center justify-center rounded-2xl bg-gradient-to-tr from-brand-700 to-indigo-600 text-white shadow-sm font-black text-lg">
+                  IB
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </header>

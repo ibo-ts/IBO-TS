@@ -3,7 +3,7 @@
 
 Manages Resend multi-account quotas, burn-rate velocity tracking,
 dynamic auto-switching upon limit exhaustion/HTTP 429, and automated
-Telegram emergency alerts (e.g. '🚨 فوری / بدو بیا علی خانی').
+Telegram emergency alerts upon critical quota depletion.
 """
 
 from __future__ import annotations
@@ -316,7 +316,7 @@ class EmailQuotaManager:
                 ),
             )
 
-        # Alert 2: High Velocity Burn Rate Alarm ('بدو بیا علی خانی')
+        # Alert 2: High Velocity Burn Rate Alarm
         # Triggered if >= 10 sends/hr and remaining quota will exhaust in <= 2.5 hours
         alert_key_velocity = f"{account_name}_velocity_critical"
         last_velocity_alert = alerts.get(alert_key_velocity, 0.0)
@@ -328,12 +328,12 @@ class EmailQuotaManager:
                 account_name=account_name,
                 alert_type="burn_rate_velocity",
                 details=(
-                    f"🚨 <b>فوری / بدو بیا علی خانی</b>\n\n"
-                    f"⚡ <b>هشدار تخلیه سریع سهمیه Resend در دامنه {domain}</b>\n"
-                    f"🔥 <b>سرعت ارسال:</b> {burn_rate} ایمیل در ساعت\n"
+                    f"🚨 <b>هشدار بحرانی: سرعت بالای مصرف سهمیه Resend ({domain})</b>\n\n"
+                    f"⚡ <b>وضعیت:</b> سهمیه ارسالی با سرعت بالا در حال تخلیه است.\n"
+                    f"🔥 <b>سرعت ارسال لحظه‌ای:</b> {burn_rate} ایمیل در ساعت\n"
                     f"⏳ <b>زمان تخمینی اتمام سهمیه:</b> {hours_left} ساعت دیگر ({stats['remaining_daily']} ایمیل باقی‌مانده)\n"
-                    f"📊 <b>درصد مصرف فعلی:</b> {daily_pct}%\n\n"
-                    f"⚠️ <b>اقدام فوری لازم:</b> نیاز فوری به ساخت ۱ یا ۲ اکانت جدید Resend جهت افزایش ظرفیت و جلوگیری از اختلال در ارسال تراکنش‌ها!"
+                    f"📊 <b>درصد مصرف روزانه:</b> {daily_pct}%\n\n"
+                    f"⚠️ <b>اقدام فوری سیستم:</b> تخصیص اکانت رزرو یا ایجاد کلید تکمیلی جهت جلوگیری از اختلال در ارسال تراکنش‌ها الزامی است."
                 ),
             )
 

@@ -31,5 +31,5 @@ Allowed tools: `read_file`, `write_file`, `terminal_archive_manager`, `gdrive`, 
 COLLABORATION PROTOCOL:
 - Request/Receive Tasks: from `orchestrator`.
 - Hand-off: submit report to `orchestrator` -> await review lane decision -> execute approved purge -> mark task complete.
-- Mission Tags: [حرکت مثبت], [بریم شکار آهو], [جهش به سمت بهتر شدن], [بایگانی و سبک‌سازی سرور].
+- Mission Tags: [حرکت مثبت], [توسعه و پایداری], [جهش به سمت بهتر شدن], [بایگانی و سبک‌سازی سرور].
 - Emergency Escalation: If archive creation fails or storage integrity is compromised, escalate immediately to orchestrator and project owner.

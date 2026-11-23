@@ -4,7 +4,7 @@
 Provides on-demand and automated hourly Telegram status reports
 with complete percentage (%) statistics, email quota telemetry,
 and active mission status for the specialist engineering team
-("بچه‌های تیم / پایلوت‌ها / باروبچه‌ها / سرخ‌پوست‌های حشری").
+("تیم مهندسی و متخصصان ارشد IBO-TS").
 """
 
 from __future__ import annotations
@@ -93,7 +93,7 @@ def generate_system_stats_report() -> Dict[str, Any]:
         },
         "email_telemetry": email_report,
         "team_meta": {
-            "squad_name": "بچه‌های تیم / پایلوت‌ها / باروبچه‌ها / سرخ‌پوست‌های حشری",
+            "squad_name": "تیم مهندسی و متخصصان سیستم IBO-TS",
             "active_mode": "Autonomous High-Performance Loop",
             "hardcore_debugger_level": "5x (Extra Hardest)",
         },
@@ -113,7 +113,7 @@ def format_hourly_pulse_message(stats: Optional[Dict[str, Any]] = None) -> str:
     lines = [
         "📊 <b>[گزارش ساعتی پالس سیستم IBO-TS]</b>",
         f"⏱ <b>زمان پایش:</b> <code>{time_str}</code>",
-        "🎯 <b>تیم مهندسی:</b> بچه‌های تیم / سرخ‌پوست‌های حشری 🏹",
+        "🎯 <b>واحد پایش:</b> تیم مهندسی و متخصصان ارشد IBO-TS 🛡️",
         "━━━━━━━━━━━━━━━━━━━━━━",
         "📧 <b>آمار تفکیکی و درصد مصرف ایمیل‌های تراکنشی:</b>",
         "",
@@ -134,7 +134,7 @@ def format_hourly_pulse_message(stats: Optional[Dict[str, Any]] = None) -> str:
         f"  • اسکنر بازار و سیگنال‌ها: <code>{s['scanner']['signals_detected_total']}</code> رویداد",
         f"  • پروتکل دیباگر: <b>Level 1 تا 5x (Extra Hardest Passed)</b> 🛡",
         "━━━━━━━━━━━━━━━━━━━━━━",
-        "🚀 <b>وضعیت ماموریت‌ها:</b> <code>[بریم شکار آهو]</code> و <code>[حرکت مثبت]</code> فعال هستند.",
+        "🚀 <b>وضعیت سیستم:</b> کلیه سرویس‌ها در وضعیت پایدار و بهینه‌سازی فعال قرار دارند.",
     ]
     return "\n".join(lines)
 

@@ -17,10 +17,10 @@
 - Both must strictly preserve the unified clean Light Theme UI matching the React frontend.
 
 ## 5. Autonomous Ideation, 5x Debugger & Team Collaboration Protocol
-- **Squad Vocab**: `{کارمندها / پایلوت‌ها / مهندس‌ها / متخصص‌ها / بچه‌های تیم / برو بچ / باروبچ / باروبچه‌ها / سرخ‌پوست‌های حشری}`.
-- **Mission Tags**: `[حرکت مثبت]`, `[بریم شکار آهو]`, `[Update/Upgrade]`, `[جهش به سمت بهتر شدن]`.
+- **Squad Vocab**: `{کارمندها / پایلوت‌ها / مهندسان ارشد / متخصصان سیستم / تیم فنی IBO-TS}`.
+- **Mission Tags**: `[ارتقای زیرساخت]`, `[بهینه‌سازی سیستم]`, `[توسعه و پایداری]`.
 - **Pipeline**: Specialist -> Manager -> QA-Lead (QC/Bug-proofing) -> Planner -> Specialist squad.
-- **5-Tier Hardcore Debugger**: Every component must pass Level 1 (syntax) to Level 5x (extra hardest burn-rate alarm '🚨 بدو بیا علی خانی').
+- **5-Tier Hardcore Debugger**: Every component must pass Level 1 (syntax) to Level 5x (extra hardest burn-rate alarm '🚨 هشدار بحرانی سهمیه و پایداری سرویس').
 - **Hourly Telegram Telemetry**: Automated hourly Telegram pulse with exact `%` statistics.
 - **Permanent Owner Learning**: The Orchestrator and all agents permanently memorize and internalize the Project Owner's (Ali Khani) communication style, underlying intents, architectural setup, and continuous feedback without regression.
 - **Universal Web Search & Scraping**: Full option allowed across all agents for internet searching, scraping, and documentation review.

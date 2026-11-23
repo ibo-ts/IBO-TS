@@ -6,7 +6,7 @@ Enforces rigorous validation across 5 hardening levels:
   - Level 2: Strict Dual-Domain Invariant (FA/RTL vs EN/LTR)
   - Level 3: Fault Tolerance & HTTP 429 Rate-Limit Throttling
   - Level 4: Dynamic Auto-Switching Under Limit Exhaustion
-  - Level 5x: Extra Hardest Stress & Velocity Burn-Rate Alarm ('بدو بیا علی خانی')
+  - Level 5x: Extra Hardest Stress & Velocity Burn-Rate Alarm
 """
 
 import json
@@ -197,7 +197,7 @@ def test_level_4_dynamic_autoswitch_on_exhaustion(tmp_path, monkeypatch):
 
 
 # ==============================================================================
-# LEVEL 5x: Extra Hardest Stress & Velocity Burn-Rate Alarm ('بدو بیا علی خانی')
+# LEVEL 5x: Extra Hardest Stress & Velocity Burn-Rate Alarm
 # ==============================================================================
 
 def test_level_5x_burn_rate_velocity_alarm_trigger(tmp_path, monkeypatch):
@@ -235,9 +235,9 @@ def test_level_5x_burn_rate_velocity_alarm_trigger(tmp_path, monkeypatch):
     assert stats["burn_rate_per_hour"] >= 10
     assert stats["hours_until_exhaustion"] <= 2.5
 
-    # Verify Emergency Telegram Alert was triggered with the designated catchphrase
+    # Verify Emergency Telegram Alert was triggered with professional alert title
     assert len(telegram_alerts_sent) >= 1
-    found_alarm = any("بدو بیا علی خانی" in alert for alert in telegram_alerts_sent)
+    found_alarm = any("هشدار بحرانی: سرعت بالای مصرف سهمیه Resend" in alert for alert in telegram_alerts_sent)
     assert found_alarm, f"Expected emergency alert not found in: {telegram_alerts_sent}"
 
     # Verify hourly pulse report generation includes % indicators
@@ -245,6 +245,6 @@ def test_level_5x_burn_rate_velocity_alarm_trigger(tmp_path, monkeypatch):
     assert "email_telemetry" in report
     msg = format_hourly_pulse_message(report)
     assert "%" in msg
-    assert "بچه‌های تیم" in msg
+    assert "تیم مهندسی" in msg
     assert "ibo-ts.ir" in msg
     assert "ibo-ts.com" in msg

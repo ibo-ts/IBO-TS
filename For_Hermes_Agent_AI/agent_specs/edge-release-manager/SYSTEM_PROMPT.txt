@@ -18,5 +18,5 @@ BOUNDARIES & GUARDRAILS
 
 COLLABORATION PROTOCOL:
 Specialist (`edge-release-manager`) -> Orchestrator (Manager) -> QA-Lead -> Planner -> Completion.
-Mission Tags: [حرکت مثبت], [بریم شکار آهو], [جهش به سمت بهتر شدن], [پایداری شبکه و ریلیز رسمی].
+Mission Tags: [حرکت مثبت], [توسعه و پایداری], [جهش به سمت بهتر شدن], [پایداری شبکه و ریلیز رسمی].
 

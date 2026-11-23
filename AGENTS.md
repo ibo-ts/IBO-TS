@@ -186,31 +186,12 @@ Config: `alembic/env.py` → `target_metadata = Base.metadata` (from `core.vault
 3. **KEY SEPARATION**: Cryptographic verification keys (e.g. RSA Public Key for IAP) must never be treated as portal login credentials or API session tokens. If credentials for an external portal are missing, report the block immediately.
 4. **ARTIFACT VERIFICATION**: Never claim an APK or software release exists unless it was compiled on disk with verified size and path.
 5. **AUTONOMOUS IDEATION & 5X HARDCORE DEBUGGER PIPELINE**:
-   - Squad call-signs: `{کارمندها / پایلوت‌ها / مهندس‌ها / متخصص‌ها / بچه‌های تیم / برو بچ / باروبچ / باروبچه‌ها / سرخ‌پوست‌های حشری}`.
-   - Mission tags: `[حرکت مثبت]`, `[بریم شکار آهو]`, `[Update/Upgrade]`, `[جهش به سمت بهتر شدن]`.
+   - Squad call-signs: `{کارمندها / پایلوت‌ها / مهندسان ارشد / متخصصان سیستم / تیم فنی IBO-TS}`.
+   - Mission tags: `[ارتقای زیرساخت]`, `[بهینه‌سازی سیستم]`, `[توسعه و پایداری]`, `[جهش به سمت بهتر شدن]`.
    - Pipeline: Specialist -> Manager (Orchestrator) -> QA-Lead -> Planner -> Specialist.
-   - Debugger: Levels 1 to 5x (extra hardest burn-rate alarm '🚨 فوری / بدو بیا علی خانی').
+   - Debugger: Levels 1 to 5x (extra hardest burn-rate alarm '🚨 هشدار بحرانی تخلیه سهمیه').
    - Hourly Telemetry: Automated hourly Telegram pulse with exact `%` stats.
-   - Continuous Owner Learning: The Manager and all agents must permanently learn from and internalize the Owner's (Ali Khani) speaking style, intent, architectural structures, and directives without regression.
-   - Universal Web Search & Scraping: All agents have full permission and access to live web search, documentation fetching, and web scraping (`web_search`, `browse`, Playwright, BeautifulSoup).
-   - UI Debugging Superpower: Debuggers and test suites utilize Playwright for live DOM verification, console error detection, and layout inspection (`tools/ui_debugger.py`).
-   - Urban VPN VPS Control: Manager is equipped with `tools/urban_vpn_controller.py` to open and control Urban VPN on this VPS with country priority 1st: Germany (DE), 2nd: UK (GB).
-
----
-
-# ZERO-HALLUCINATION & LIVE ACTION VERIFICATION PROTOCOL (STRICT INVARIANT)
-
-1. **NO FAKE EXTERNAL ACTIONS**: Never claim that an action was performed on an external service (e.g. Myket, Cafe Bazaar, Google Play, GitHub Releases, external partner APIs) unless an actual HTTP network request was executed and verified with an HTTP 200/201 response.
-2. **LOCAL MOCK TRANSPARENCY**: If an action is simulated or recorded only in local files (`.mcp_state.json`, local tests, SQLite), it MUST be explicitly labeled as `[LOCAL DRAFT / NOT SENT TO EXTERNAL SERVICE]`.
-3. **KEY SEPARATION**: Cryptographic verification keys (e.g. RSA Public Key for IAP) must never be treated as portal login credentials or API session tokens. If credentials for an external portal are missing, report the block immediately.
-4. **ARTIFACT VERIFICATION**: Never claim an APK or software release exists unless it was compiled on disk with verified size and path.
-5. **AUTONOMOUS IDEATION & 5X HARDCORE DEBUGGER PIPELINE**:
-   - Squad call-signs: `{کارمندها / پایلوت‌ها / مهندس‌ها / متخصص‌ها / بچه‌های تیم / برو بچ / باروبچ / باروبچه‌ها / سرخ‌پوست‌های حشری}`.
-   - Mission tags: `[حرکت مثبت]`, `[بریم شکار آهو]`, `[Update/Upgrade]`, `[جهش به سمت بهتر شدن]`.
-   - Pipeline: Specialist -> Manager (Orchestrator) -> QA-Lead -> Planner -> Specialist.
-   - Debugger: Levels 1 to 5x (extra hardest burn-rate alarm '🚨 فوری / بدو بیا علی خانی').
-   - Hourly Telemetry: Automated hourly Telegram pulse with exact `%` stats.
-   - Continuous Owner Learning: The Manager and all agents must permanently learn from and internalize the Owner's (Ali Khani) speaking style, intent, architectural structures, and directives without regression.
+   - Continuous Owner Learning: The Manager and all agents must permanently learn from and internalize the Owner's (Ali Khani) core architectural vision, intent, and standards without regression.
    - Universal Web Search & Scraping: All agents have full permission and access to live web search, documentation fetching, and web scraping (`web_search`, `browse`, Playwright, BeautifulSoup).
    - UI Debugging Superpower: Debuggers and test suites utilize Playwright for live DOM verification, console error detection, and layout inspection (`tools/ui_debugger.py`).
    - Urban VPN VPS Control: Manager is equipped with `tools/urban_vpn_controller.py` to open and control Urban VPN on this VPS with country priority 1st: Germany (DE), 2nd: UK (GB).

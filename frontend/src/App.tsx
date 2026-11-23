@@ -67,18 +67,18 @@ const AppContent: React.FC = () => {
   // step back through visited screens one by one.
   const navigateToTab = useCallback((newTab: AppTab) => {
     window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
-    setActiveTab((prev) => {
-      if (prev === newTab) return prev;
-      try {
-        if (window.history.state?.modal) {
-          window.history.replaceState({ tab: newTab }, '', window.location.pathname);
-        } else {
-          window.history.pushState({ tab: newTab }, '', window.location.pathname);
-        }
-      } catch {}
-      return newTab;
-    });
     setIsMenuOpen(false);
+    setIsAuthOpen(false);
+
+    try {
+      if (window.history.state?.modal) {
+        window.history.replaceState({ tab: newTab }, '', window.location.pathname);
+      } else if (window.history.state?.tab !== newTab) {
+        window.history.pushState({ tab: newTab }, '', window.location.pathname);
+      }
+    } catch {}
+
+    setActiveTab(newTab);
   }, []);
 
   const openMenu = useCallback(() => {

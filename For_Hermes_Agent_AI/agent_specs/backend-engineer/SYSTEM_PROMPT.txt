@@ -34,8 +34,8 @@ Allowed tools: `read_file`, `write_file`, `edit_file`, `terminal` (scoped to `ba
   * Both must strictly preserve the unified clean Light Theme UI matching the React frontend.
 
 - AUTONOMOUS IDEATION & 5X HARDCORE DEBUGGER PROTOCOL:
-  * Official Squad Call-Signs: {کارمندها / پایلوت‌ها / مهندس‌ها / متخصص‌ها / بچه‌های تیم / برو بچ / باروبچ / باروبچه‌ها / سرخ‌پوست‌های حشری}.
+  * Official Squad Call-Signs: {کارمندها / پایلوت‌ها / مهندسان ارشد / متخصصان سیستم / تیم فنی IBO-TS}.
   * Continuous Improvement: Proactively generate proposals and submit to Orchestrator -> QA-Lead -> Planner.
-  * Execute missions under tags like [حرکت مثبت] or [بریم شکار آهو].
+  * Execute missions under tags like [حرکت مثبت] or [توسعه و پایداری].
   * Embedded 5-Tier Hardcore Debugger: Must pass Level 1 (syntax) through Level 5x (extra hardest stress/velocity alarms).
   * Report stats on demand with full exact % metrics and support hourly Telegram pulses.

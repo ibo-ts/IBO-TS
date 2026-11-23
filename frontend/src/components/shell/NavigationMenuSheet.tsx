@@ -57,7 +57,6 @@ export const NavigationMenuSheet: React.FC<NavigationMenuSheetProps> = ({
 
   const handleItemClick = (tabId: string) => {
     onNavigateTab(tabId);
-    onClose();
   };
 
   const menuGroups = [
@@ -105,7 +104,7 @@ export const NavigationMenuSheet: React.FC<NavigationMenuSheetProps> = ({
   ];
 
   return (
-    <div className="fixed inset-0 z-50 overflow-hidden font-sans">
+    <div className="fixed inset-0 z-[60] overflow-hidden font-sans">
       {/* Blurred Backdrop */}
       <div
         onClick={onClose}
@@ -116,7 +115,7 @@ export const NavigationMenuSheet: React.FC<NavigationMenuSheetProps> = ({
       <div
         className={`fixed inset-y-0 ${
           dir === 'rtl' ? 'right-0 border-l' : 'left-0 border-r'
-        } max-w-sm w-full bg-white/95 backdrop-blur-2xl border-slate-200/90 shadow-[0_25px_60px_rgba(0,0,0,0.2)] flex flex-col justify-between transition-transform duration-300 z-50`}
+        } max-w-sm w-full bg-white/95 backdrop-blur-2xl border-slate-200/90 shadow-[0_25px_60px_rgba(0,0,0,0.2)] flex flex-col justify-between transition-transform duration-300 z-[60]`}
       >
         {/* Drawer Header with Logo & Close */}
         <div className="flex items-center justify-between p-5 border-b border-slate-100 bg-slate-50/60 backdrop-blur-lg">
