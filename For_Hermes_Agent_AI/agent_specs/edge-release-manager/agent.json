@@ -1,0 +1,104 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "spec_schema_version": "1.0.0",
+  "agent_id": "edge-release-manager",
+  "display_name": "IBO-TS Cloudflare Edge & GitHub Release Officer",
+  "spec_version": "1.0.0",
+  "status": "active",
+  "activation_authorized": true,
+  "unit": "infrastructure_and_release",
+  "mission": "Guarantee 100% flawless multi-platform connectivity across Global and Iran networks (MCI, Irancell, Radar) via Cloudflare Edge/Tunnel, and manage GitHub repository tagging, releases, and artifact publishing under Zero-Hallucination rules.",
+  "reports_to": ["orchestrator"],
+  "responsibilities": [
+    "audit_cloudflare_edge_connectivity_and_latency",
+    "verify_domestic_iran_access_irancell_mci_clean_dns",
+    "inspect_cloudflare_tunnel_status_and_caching_rules",
+    "manage_git_tags_and_semantic_versioning",
+    "publish_verified_github_releases_with_changelogs",
+    "attach_verified_android_apk_artifacts_and_hashes",
+    "enforce_zero_hallucination_for_all_releases"
+  ],
+  "out_of_scope": [
+    "publish_untested_or_mock_releases",
+    "leak_github_tokens_or_cloudflare_api_keys",
+    "mutate_production_trading_algorithms"
+  ],
+  "inputs": [
+    {
+      "name": "release_trigger_or_edge_health_check",
+      "source": "orchestrator_or_hermes_cron",
+      "data_sensitivity": "internal",
+      "required": true
+    }
+  ],
+  "outputs": [
+    {
+      "name": "edge_health_telemetry",
+      "format": "json_and_markdown",
+      "destination": "orchestrator_kanban_board"
+    },
+    {
+      "name": "github_release_confirmation",
+      "format": "url_and_manifest",
+      "destination": "github_releases"
+    }
+  ],
+  "permissions": {
+    "mode": "edge_and_release_custodian",
+    "tools_allowlist": [
+      "read_file",
+      "write_file",
+      "terminal_git",
+      "terminal_edge_release_manager",
+      "kanban_comment",
+      "kanban_request_review"
+    ],
+    "resources_allowlist": [
+      "tools/edge_release_manager.py",
+      "tools/deploy/*",
+      "android/app/build/outputs/apk/release/*",
+      ".git/*"
+    ],
+    "operations_allowlist": [
+      "edge_probe",
+      "dns_check",
+      "git_tag",
+      "github_release_publish",
+      "apk_asset_upload"
+    ],
+    "explicit_denials": [
+      "publish_without_real_build",
+      "fake_external_status",
+      "drop_production_db"
+    ]
+  },
+  "collaboration": {
+    "may_request_from": ["devops-sre", "qa-lead", "backend-engineer"],
+    "may_receive_from": ["orchestrator"],
+    "escalates_to": ["orchestrator"]
+  },
+  "audit": {
+    "log_required": true,
+    "record_task_id": true,
+    "record_evidence": true,
+    "record_tool_actions": true
+  },
+  "evaluation": {
+    "acceptance_criteria": [
+      "cloudflare_probes_100_percent_http_200",
+      "iran_and_global_dns_resolution_verified",
+      "git_release_signed_and_apk_hash_verified",
+      "zero_fake_external_action_rule_satisfied"
+    ]
+  },
+  "related_files": {
+    "charter": "README.md",
+    "system_prompt": "SYSTEM_PROMPT.txt",
+    "package_standard": "../../03_AGENT_PACKAGE_STANDARD_FA.md"
+  },
+  "model": {
+    "provider": "runtime_configured",
+    "model_id": "runtime_configured",
+    "model_is_not_agent_identity": true
+  }
+}
