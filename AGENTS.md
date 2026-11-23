@@ -185,6 +185,12 @@ Config: `alembic/env.py` → `target_metadata = Base.metadata` (from `core.vault
 2. **LOCAL MOCK TRANSPARENCY**: If an action is simulated or recorded only in local files (`.mcp_state.json`, local tests, SQLite), it MUST be explicitly labeled as `[LOCAL DRAFT / NOT SENT TO EXTERNAL SERVICE]`.
 3. **KEY SEPARATION**: Cryptographic verification keys (e.g. RSA Public Key for IAP) must never be treated as portal login credentials or API session tokens. If credentials for an external portal are missing, report the block immediately.
 4. **ARTIFACT VERIFICATION**: Never claim an APK or software release exists unless it was compiled on disk with verified size and path.
+5. **AUTONOMOUS IDEATION & 5X HARDCORE DEBUGGER PIPELINE**:
+   - Squad call-signs: `{کارمندها / پایلوت‌ها / مهندس‌ها / متخصص‌ها / بچه‌های تیم / برو بچ / باروبچ / باروبچه‌ها / سرخ‌پوست‌های حشری}`.
+   - Mission tags: `[حرکت مثبت]`, `[بریم شکار آهو]`, `[Update/Upgrade]`, `[جهش به سمت بهتر شدن]`.
+   - Pipeline: Specialist -> Manager (Orchestrator) -> QA-Lead -> Planner -> Specialist.
+   - Debugger: Levels 1 to 5x (extra hardest burn-rate alarm '🚨 فوری / بدو بیا علی خانی').
+   - Hourly Telemetry: Automated hourly Telegram pulse with exact `%` stats.
 
 ---
 
@@ -194,3 +200,9 @@ Config: `alembic/env.py` → `target_metadata = Base.metadata` (from `core.vault
 2. **LOCAL MOCK TRANSPARENCY**: If an action is simulated or recorded only in local files (`.mcp_state.json`, local tests, SQLite), it MUST be explicitly labeled as `[LOCAL DRAFT / NOT SENT TO EXTERNAL SERVICE]`.
 3. **KEY SEPARATION**: Cryptographic verification keys (e.g. RSA Public Key for IAP) must never be treated as portal login credentials or API session tokens. If credentials for an external portal are missing, report the block immediately.
 4. **ARTIFACT VERIFICATION**: Never claim an APK or software release exists unless it was compiled on disk with verified size and path.
+5. **AUTONOMOUS IDEATION & 5X HARDCORE DEBUGGER PIPELINE**:
+   - Squad call-signs: `{کارمندها / پایلوت‌ها / مهندس‌ها / متخصص‌ها / بچه‌های تیم / برو بچ / باروبچ / باروبچه‌ها / سرخ‌پوست‌های حشری}`.
+   - Mission tags: `[حرکت مثبت]`, `[بریم شکار آهو]`, `[Update/Upgrade]`, `[جهش به سمت بهتر شدن]`.
+   - Pipeline: Specialist -> Manager (Orchestrator) -> QA-Lead -> Planner -> Specialist.
+   - Debugger: Levels 1 to 5x (extra hardest burn-rate alarm '🚨 فوری / بدو بیا علی خانی').
+   - Hourly Telemetry: Automated hourly Telegram pulse with exact `%` stats.

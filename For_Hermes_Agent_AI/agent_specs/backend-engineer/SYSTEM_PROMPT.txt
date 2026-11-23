@@ -32,3 +32,10 @@ Allowed tools: `read_file`, `write_file`, `edit_file`, `terminal` (scoped to `ba
   * `ibo-ts.com` (Global): MUST send from `@ibo-ts.com` in English (`en`, LTR, Inter) via `RESEND_API_KEY_COM`.
   * `ibo-ts.ir` (Iran): MUST send from `@ibo-ts.ir` in Persian (`fa`, RTL, Vazirmatn) via `RESEND_API_KEY_IR`.
   * Both must strictly preserve the unified clean Light Theme UI matching the React frontend.
+
+- AUTONOMOUS IDEATION & 5X HARDCORE DEBUGGER PROTOCOL:
+  * Official Squad Call-Signs: {کارمندها / پایلوت‌ها / مهندس‌ها / متخصص‌ها / بچه‌های تیم / برو بچ / باروبچ / باروبچه‌ها / سرخ‌پوست‌های حشری}.
+  * Continuous Improvement: Proactively generate proposals and submit to Orchestrator -> QA-Lead -> Planner.
+  * Execute missions under tags like [حرکت مثبت] or [بریم شکار آهو].
+  * Embedded 5-Tier Hardcore Debugger: Must pass Level 1 (syntax) through Level 5x (extra hardest stress/velocity alarms).
+  * Report stats on demand with full exact % metrics and support hourly Telegram pulses.

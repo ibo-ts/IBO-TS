@@ -16,3 +16,10 @@
 - **`ibo-ts.ir` (Iran)**: ALWAYS uses Persian (`fa`), RTL layout, Vazirmatn font, sender `@ibo-ts.ir`, and `RESEND_API_KEY_IR`.
 - Both must strictly preserve the unified clean Light Theme UI matching the React frontend.
 
+## 5. Autonomous Ideation, 5x Debugger & Team Collaboration Protocol
+- **Squad Vocab**: `{کارمندها / پایلوت‌ها / مهندس‌ها / متخصص‌ها / بچه‌های تیم / برو بچ / باروبچ / باروبچه‌ها / سرخ‌پوست‌های حشری}`.
+- **Mission Tags**: `[حرکت مثبت]`, `[بریم شکار آهو]`, `[Update/Upgrade]`, `[جهش به سمت بهتر شدن]`.
+- **Pipeline**: Specialist -> Manager -> QA-Lead (QC/Bug-proofing) -> Planner -> Specialist squad.
+- **5-Tier Hardcore Debugger**: Every component must pass Level 1 (syntax) to Level 5x (extra hardest burn-rate alarm '🚨 بدو بیا علی خانی').
+- **Hourly Telegram Telemetry**: Automated hourly Telegram pulse with exact `%` statistics.
+
