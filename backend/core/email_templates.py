@@ -139,6 +139,7 @@ def _build_base_email_shell(
     )
 
     support_label = "پشتیبانی شبانه‌روزی:" if is_rtl else "24/7 Dedicated Support:"
+    telegram_label = "تلگرام:" if is_rtl else "Telegram:"
     telegram_support = (
         '<a href="https://t.me/ibots_support_bot" target="_blank" style="color:#0284C7;text-decoration:none;font-weight:700;">@ibots_support_bot</a>'
     )
@@ -285,7 +286,7 @@ def _build_base_email_shell(
                 {footer_domains}
               </div>
               <div style="margin-bottom:6px;color:#64748B;">
-                {support_label} <a href="mailto:{cfg['support_email']}" style="color:#0F172A;text-decoration:none;font-weight:700;font-family:{MONO_FONT};">{cfg['support_email']}</a> &bull; تلگرام: {telegram_support}
+                {support_label} <a href="mailto:{cfg['support_email']}" style="color:#0F172A;text-decoration:none;font-weight:700;font-family:{MONO_FONT};">{cfg['support_email']}</a> &bull; {telegram_label} {telegram_support}
               </div>
               <div style="margin-top:8px;color:#94A3B8;font-size:10px;font-family:{MONO_FONT};">
                 {copyright_notice}
