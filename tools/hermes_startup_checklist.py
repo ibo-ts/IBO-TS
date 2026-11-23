@@ -241,3 +241,4 @@ if __name__ == "__main__":
             status = "✅ CONFIGURED" if v["is_configured"] else "❌ MISSING"
             print(f"[{status}] {v['title']} ({v['env_var']}): {v['masked_value']}")
         print("=" * 65)
+
