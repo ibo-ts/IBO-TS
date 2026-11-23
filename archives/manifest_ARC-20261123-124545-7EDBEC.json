@@ -23,12 +23,18 @@
     ],
     "aggregated_at": "2026-11-23T12:45:51.690933+00:00"
   },
-  "status": "packaged_pending_approval",
+  "status": "purged_and_active",
   "sha256": "7c9c69d745596ff6bf137132814acc38e41d6265501795f301ec2ba29c0e4b48",
   "archive_size_bytes": 45518276,
   "archive_path": "C:\\Users\\Administrator\\Downloads\\IBO-TS\\archives\\2026-11-23_12-45-45_ARC-20261123-124545-7EDBEC_ibots-full-archive.zip",
   "uploaded_to_gdrive": true,
   "gdrive_file_id": null,
   "cold_storage_path": null,
-  "upload_verified_at": "2026-11-23T12:47:09.103024+00:00"
+  "upload_verified_at": "2026-11-23T12:47:09.103024+00:00",
+  "purged_at_utc": "2026-11-23T12:47:23.926806+00:00",
+  "purge_metrics": {
+    "deleted_rotated_logs": 11178,
+    "deleted_signals": 1,
+    "cleared_pycache_dirs": 517
+  }
 }

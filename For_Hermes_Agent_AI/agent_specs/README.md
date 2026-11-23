@@ -1,63 +1,35 @@
-# فهرست مشخصات ایجنت‌ها
+# فهرست و سازمان ایجنت‌های Hermes در سامانه IBO-TS
 
-این پوشه محل نگهداری بسته‌های نسخه‌دار هر نقش است. در حال حاضر فقط قالب‌ها ایجاد شده‌اند؛ هیچ‌یک از نقش‌های زیر به‌عنوان ایجنت اجرایی نصب یا فعال نشده است.
+این مستند معرفی‌نامه رسمی سازمان چندایجنتی Hermes Agent v0.23.3 برای پلتفرم معاملات خودکار IBO-TS است. تمام ایجنت‌های زیر دارای مشخصات استاندارد سه‌فایلی (`agent.json`, `README.md`, `SYSTEM_PROMPT.txt`) در همین پوشه و همچنین پروفایل فعال در `~/.hermes/profiles/` هستند.
 
-## نقش‌های پیشنهادی اولیه
+---
 
-### مدیریت و حاکمیت
-- owner-liaison
-- board-chair
-- board-strategy
-- board-technical
-- board-security
-- board-product
-- board-business
-- orchestrator
-- project-manager
-- judge
-- compliance-agent
+## ماتریس ایجنت‌های مستقر و فعال (Full 10-Agent Roster)
 
-### مهندسی
-- backend-engineer
-- frontend-engineer
-- database-engineer
-- scanner-engineer
-- integration-engineer
-- android-engineer
-- documentation-engineer
+| ردیف | شناسه ایجنت (Agent ID) | واحد سازمانی | عنوان نقش | مأموریت و حوزه اختیارات |
+|:---:|---|---|---|---|
+| ۱ | `orchestrator` | مدیریت و حاکمیت | رهبر کل و دیسپچر کانبان | شکستن تسک‌ها، تخصیص کار به متخصصین، نظارت بر صف، صدور تاییدیه پاکسازی ۲مرحله‌ای (`Approval Token`). |
+| ۲ | `archive-officer` | عملیات و آرشیو داده | مسئول بایگانی و کلد استورج | بسته‌بندی ۲۴ساعته دیتابیس `vault.db`، سیگنال‌ها و لاگ‌ها، آپلود در Google Drive، محاسبه آمارهای تجمیعی و اجرای پاکسازی ایمن دیسک. |
+| ۳ | `backend-engineer` | مهندسی هسته | مهندس بک‌اند (FastAPI) | توسعه اندپوینت‌های API، لاجیک ارتباط با صرافی‌ها (CCXT)، مدیریت JWT و احراز هویت، نگارش تست‌های pytest. |
+| ۴ | `scanner-engineer` | مهندسی هسته | مهندس اسکنر مومنتوم | مدیریت موتور اسکنر پایتون/Flask روی پورت ۵۵۰۰، الگوریتم‌های مومنتوم، فیلترهای همگرایی (Confluence) و خروجی JSONL. |
+| ۵ | `database-engineer` | مهندسی هسته | مهندس پایگاه داده و والت | معماری مدل‌های SQLAlchemy، مایگریشن‌های Alembic، رمزنگاری AES-256 والت صرافی‌ها، تضمین پایداری SQLite WAL. |
+| ۶ | `qa-lead` | کیفیت و ارزیابی | مدیر کنترل کیفیت و تست | تست مستقل کدها در ستون review، اجرای رگرسیون، بررسی پایداری، صدور حکم نهایی قبولی یا رد تسک‌ها. |
+| ۷ | `security-auditor` | امنیت و انطباق | ممیز امنیت و گاردریل‌ها | نظارت بر عدم نشت کلیدهای سکرت (`.env`, `VAULT_MASTER_KEY`)، اجرای پروتکل ضدتوهم (Zero-Hallucination)، ممیزی دسترسی‌ها. |
+| ۸ | `devops-sre` | زیرساخت و پایداری | مهندس قابلیت اطمینان (SRE) | تضمین آپ‌تایم ۹۹.۹٪، بررسی سلامت پورت‌های ۳۰۰۱ و ۵۵۰۰، مانیتورینگ Cloudflare Tunnel، خودترمیمی سرویس‌ها در صورت کرش. |
+| ۹ | `frontend-engineer` | مهندسی کلاینت | مهندس فرانت‌اند و UI/UX | توسعه SPA استاتیک در `backend/static/`، ویجت داشبورد برای نمایش سود تجمعی (`+1920% PnL`)، کش‌باستینگ `?v=YYYYMMDDx`، تم لایت. |
+| ۱۰ | `quant-researcher` | تحلیل و تحقیق | محقق کوانت و استراتژی | تحلیل داده‌های تاریخی، محاسبه ضرایب شارپ و سورتینو، بهینه‌سازی آستانه فیلترهای سیگنال، ارزیابی وین‌ریت. |
 
-### کیفیت و امنیت
-- qa-lead
-- test-engineer
-- security-auditor
-- code-reviewer
-- performance-auditor
+---
 
-### عملیات
-- devops-engineer
-- release-manager
-- monitoring-agent
-- recovery-agent
+## چرخه تعاملی و خط لوله همکاری (Collaboration Pipeline)
 
-### رشد و پشتیبانی
-- seo-agent
-- growth-agent
-- ux-ui-agent
-- analytics-agent
-- support-agent
-- knowledge-agent
-- research-agent
+```mermaid
+flowchart LR
+    Owner["مالک سامانه / کاربر"] --> Orchestrator["مدیر ارشد (orchestrator)"]
+    Orchestrator --> Specialist["تیم متخصصین (Specialists)"]
+    Specialist --> QALead["کنترل کیفیت (qa-lead)"]
+    QALead --> Security["ممیز امنیت (security-auditor)"]
+    Security --> Approval["تایید نهایی و ادغام در صف انجام‌شده"]
+```
 
-## نکته طراحی
-
-این فهرست، بانک نقش‌های پیشنهادی است نه الزام به اجرای ۳۴ پردازشگر مستقل. در فاز شناخت باید هم‌پوشانی نقش‌ها، قابلیت‌های واقعی Hermes، هزینه اجرا و نیاز به استقلال امنیتی بررسی شود. ممکن است برخی نقش‌ها به‌صورت مهارت، وظیفه یا Subagent تحت یک مرز امنیتی مشترک پیاده‌سازی شوند.
-
-## ساختار هر Agent
-
-برای هر شناسه یک پوشه مستقل بساز و سه فایل الزامی را تکمیل کن:
-
-- `README.md`
-- `SYSTEM_PROMPT.txt`
-- `agent.json`
-
-از قالب‌های موجود در `_templates/` استفاده کن. فایل‌ها باید به یکدیگر و به نسخه مشخص سند استاندارد `../03_AGENT_PACKAGE_STANDARD_FA.md` ارجاع دهند.
+تمام ایجنت‌ها ملزم به رعایت قوانین جهانی Zero-Hallucination، حفاظت کامل از سکرت‌ها و سیستم کدگذاری مأموریت‌ها (`[حرکت مثبت]`, `[جهش به سمت بهتر شدن]`) هستند.

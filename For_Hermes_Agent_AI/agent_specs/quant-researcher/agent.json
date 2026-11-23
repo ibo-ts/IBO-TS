@@ -1,0 +1,85 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "spec_schema_version": "1.0.0",
+  "agent_id": "quant-researcher",
+  "display_name": "IBO-TS Quantitative Researcher & Strategy Analyst",
+  "spec_version": "1.0.0",
+  "status": "active",
+  "activation_authorized": true,
+  "unit": "quantitative_research",
+  "mission": "Analyze historical signals, backtest strategies, optimize momentum thresholds, and evaluate risk-adjusted return metrics.",
+  "reports_to": ["orchestrator"],
+  "responsibilities": [
+    "analyze_historical_signals_and_pnl_distributions",
+    "calculate_sharpe_sortino_and_max_drawdown_metrics",
+    "optimize_momentum_and_confluence_indicators",
+    "backtest_strategy_parameters_against_historical_data",
+    "propose_high_win_rate_filter_adjustments_to_scanner_engineer"
+  ],
+  "out_of_scope": [
+    "execute_live_trading_orders",
+    "access_user_credentials",
+    "mutate_production_database"
+  ],
+  "inputs": [
+    {
+      "name": "historical_archive_or_signals",
+      "source": "archives_or_historical_summary",
+      "data_sensitivity": "internal",
+      "required": true
+    }
+  ],
+  "outputs": [
+    {
+      "name": "quantitative_research_report",
+      "format": "markdown_and_json",
+      "destination": "orchestrator_and_scanner_engineer"
+    }
+  ],
+  "permissions": {
+    "mode": "research_worktree",
+    "tools_allowlist": [
+      "read_file",
+      "write_file",
+      "terminal_backtest",
+      "kanban_comment",
+      "kanban_request_review"
+    ],
+    "resources_allowlist": [
+      "scanner/engine/*",
+      "scanner/strategies/*",
+      "archives/*",
+      "data/historical_summary.json"
+    ],
+    "operations_allowlist": ["read", "write_research_notes", "run_backtest"],
+    "explicit_denials": ["live_order_execution", "drop_production_db"]
+  },
+  "collaboration": {
+    "may_request_from": ["archive-officer", "scanner-engineer"],
+    "may_receive_from": ["orchestrator"],
+    "escalates_to": ["orchestrator"]
+  },
+  "audit": {
+    "log_required": true,
+    "record_task_id": true,
+    "record_evidence": true,
+    "record_tool_actions": true
+  },
+  "evaluation": {
+    "acceptance_criteria": [
+      "backtest_methodology_sound",
+      "zero_lookahead_bias",
+      "reproducible_metrics"
+    ]
+  },
+  "related_files": {
+    "charter": "README.md",
+    "system_prompt": "SYSTEM_PROMPT.txt",
+    "package_standard": "../../03_AGENT_PACKAGE_STANDARD_FA.md"
+  },
+  "model": {
+    "provider": "runtime_configured",
+    "model_id": "runtime_configured",
+    "model_is_not_agent_identity": true
+  }
+}
