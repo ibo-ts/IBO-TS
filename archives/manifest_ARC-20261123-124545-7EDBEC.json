@@ -1,0 +1,30 @@
+{
+  "serial": "ARC-20261123-124545-7EDBEC",
+  "archive_filename": "2026-11-23_12-45-45_ARC-20261123-124545-7EDBEC_ibots-full-archive.zip",
+  "created_at_utc": "2026-11-23T12:46:22.413500+00:00",
+  "archived_items_count": 11195,
+  "performance_summary": {
+    "total_signals": 126463,
+    "cumulative_pnl_pct": 0.0,
+    "wins": 0,
+    "losses": 0,
+    "win_rate_pct": 0.0,
+    "unique_pairs_count": 1557,
+    "exchanges": [
+      "htx",
+      "toobit",
+      "bingx",
+      "unknown",
+      "lbank",
+      "bybit",
+      "binance",
+      "gateio",
+      "bitunix"
+    ],
+    "aggregated_at": "2026-11-23T12:45:51.690933+00:00"
+  },
+  "status": "packaged_pending_approval",
+  "sha256": "7c9c69d745596ff6bf137132814acc38e41d6265501795f301ec2ba29c0e4b48",
+  "archive_size_bytes": 45518276,
+  "archive_path": "C:\\Users\\Administrator\\Downloads\\IBO-TS\\archives\\2026-11-23_12-45-45_ARC-20261123-124545-7EDBEC_ibots-full-archive.zip"
+}

@@ -1,0 +1,124 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "spec_schema_version": "1.0.0",
+  "agent_id": "archive-officer",
+  "display_name": "IBO-TS Archive & Cold-Storage Officer",
+  "spec_version": "1.0.0",
+  "status": "active",
+  "activation_authorized": true,
+  "unit": "operations_and_vault",
+  "mission": "Manage 24h cold-storage archival of databases, signals, and rotated logs into Google Drive, execute 2-phase manager approval, and safe disk purge.",
+  "reports_to": ["orchestrator"],
+  "responsibilities": [
+    "execute_24h_database_snapshot",
+    "aggregate_24h_scanner_signals_metrics",
+    "package_timestamped_serial_zip_archives",
+    "verify_sha256_package_checksums",
+    "upload_archives_to_google_drive",
+    "submit_integrity_reports_to_orchestrator",
+    "execute_approved_purge_of_logs_and_cache",
+    "preserve_cumulative_ui_summary_metrics"
+  ],
+  "out_of_scope": [
+    "purge_data_without_manager_token",
+    "delete_unarchived_active_database",
+    "leak_encrypted_vault_secrets",
+    "execute_market_trading_orders"
+  ],
+  "inputs": [
+    {
+      "name": "daily_scheduler_trigger",
+      "source": "hermes_cron_or_orchestrator",
+      "data_sensitivity": "internal",
+      "required": true
+    },
+    {
+      "name": "manager_approval_token",
+      "source": "orchestrator",
+      "data_sensitivity": "internal",
+      "required": false
+    }
+  ],
+  "outputs": [
+    {
+      "name": "archive_package_and_manifest",
+      "format": "zip_and_json",
+      "destination": "google_drive_and_cold_storage"
+    },
+    {
+      "name": "daily_performance_and_purge_report",
+      "format": "markdown",
+      "destination": "orchestrator_kanban_board"
+    },
+    {
+      "name": "ui_cumulative_performance_summary",
+      "format": "json",
+      "destination": "data/historical_summary.json"
+    }
+  ],
+  "permissions": {
+    "mode": "operations_custodian",
+    "tools_allowlist": [
+      "read_file",
+      "write_file",
+      "terminal_archive_manager",
+      "gdrive_upload",
+      "kanban_comment",
+      "kanban_request_review"
+    ],
+    "resources_allowlist": [
+      "data/vault.db",
+      "data/historical_summary.json",
+      "scanner_data/*.jsonl",
+      "logs/*.log",
+      "archives/*",
+      "cold_storage/*"
+    ],
+    "operations_allowlist": [
+      "sqlite_backup_readonly",
+      "zip_compression",
+      "checksum_generation",
+      "gdrive_upload",
+      "approved_log_purge"
+    ],
+    "explicit_denials": [
+      "purge_without_token",
+      "drop_active_database",
+      "disclose_vault_master_key"
+    ],
+    "approval_required_for": [
+      "execute_approved_purge"
+    ]
+  },
+  "collaboration": {
+    "may_request_from": ["orchestrator"],
+    "may_receive_from": ["orchestrator", "scanner-engineer", "backend-engineer"],
+    "must_not_directly_access": ["backend/api/routes/*", "scanner/engine/*"],
+    "escalates_to": ["orchestrator"]
+  },
+  "audit": {
+    "log_required": true,
+    "record_task_id": true,
+    "record_evidence": true,
+    "record_tool_actions": true
+  },
+  "evaluation": {
+    "acceptance_criteria": [
+      "zip_archive_sha256_verified",
+      "live_database_snapshot_integrity_verified",
+      "google_drive_or_cold_storage_confirmed",
+      "two_phase_commit_token_verified_before_purge",
+      "ui_cumulative_pnl_metric_persisted"
+    ]
+  },
+  "related_files": {
+    "charter": "README.md",
+    "system_prompt": "SYSTEM_PROMPT.txt",
+    "package_standard": "../../03_AGENT_PACKAGE_STANDARD_FA.md"
+  },
+  "model": {
+    "provider": "runtime_configured",
+    "model_id": "runtime_configured",
+    "model_is_not_agent_identity": true
+  }
+}
