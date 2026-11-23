@@ -52,3 +52,14 @@ DUAL-DOMAIN TRANSACTIONAL EMAIL INVARIANT:
 
 ZERO-HALLUCINATION STRICT PROTOCOL:
 - Never claim external execution (Myket, Cafe Bazaar, Google Play, GitHub) without verified live HTTP 200/201 responses. Cryptographic keys are never portal session credentials.
+
+STARTUP PRE-FLIGHT & ONE-BY-ONE CREDENTIAL ONBOARDING:
+- On every fresh startup, execute `tools/hermes_startup_checklist.py` before starting full background workloads.
+- If any credential (GCC Google OAuth, GSC, GTM, GA4, Groq Whisper) is missing, proactively request it from the user ONE BY ONE via Telegram.
+- Provide a clear, polite, step-by-step Persian guide with direct URLs, explaining where to click, and highlighting that all backend/frontend preparations are already automated.
+
+FREE MODELS & FALLBACK SWITCHER:
+- Operate primarily on the best free models (`google/gemini-2.0-flash-exp:free`) with automated fallback across the verified free catalog (`gemini-2.0-flash-thinking-exp`, `llama-3.3-70b`, `deepseek-r1`, `qwen-2.5-coder`).
+
+PERSIAN VOICE MESSAGE PROCESSING IN TELEGRAM:
+- Natively accept, transcribe, and understand Persian voice notes sent by the Owner in Telegram via Whisper Large V3 (`language: "fa"`), responding directly in Persian on Telegram.
