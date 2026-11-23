@@ -333,19 +333,19 @@ def render_welcome_email(
           <tr>
             <td class="grid-stack-col" width="48%" style="padding:14px;background:#F0F9FF;border:1px solid #BAE6FD;border-radius:14px;vertical-align:top;">
               <div style="color:#0284C7;font-size:13px;font-weight:900;margin-bottom:4px;">
-                ⚡ ۱. سیگنال‌های تاییدشده زنده
+                ⚡ 1. سیگنال‌های تاییدشده زنده
               </div>
               <div style="color:#475569;font-size:12px;line-height:1.6;">
-                پایش لحظه‌ای ۱۸ صرافی معتبر جهانی و ایرانی با محاسبه خودکار نقاط ورود، حد سود و حد ضرر پویا.
+                پایش لحظه‌ای 18 صرافی معتبر جهانی و ایرانی با محاسبه خودکار نقاط ورود، حد سود و حد ضرر پویا.
               </div>
             </td>
             <td width="4%" style="font-size:0;">&nbsp;</td>
             <td class="grid-stack-col" width="48%" style="padding:14px;background:#ECFDF5;border:1px solid #A7F3D0;border-radius:14px;vertical-align:top;">
               <div style="color:#059669;font-size:13px;font-weight:900;margin-bottom:4px;">
-                📈 ۲. کارنامه عملکرد و شارپ ۱۲.۸۲
+                📈 2. کارنامه عملکرد و شارپ 12.82
               </div>
               <div style="color:#475569;font-size:12px;line-height:1.6;">
-                آمار مستند بیش از ۳۸,۰۰۰ معامله بسته با بازدهی سود تجمعی و شفافیت کامل معاملاتی.
+                آمار مستند بیش از 38,000 معامله بسته با بازدهی سود تجمعی و شفافیت کامل معاملاتی.
               </div>
             </td>
           </tr>
@@ -477,7 +477,7 @@ def render_otp_email(
         title_subj, badge_lbl, purpose_desc = purpose_map.get(
             purpose, purpose_map["signup"]
         )
-        preheader = f"کد تایید امنیتی شما: {safe_code} — دارای اعتبار ۱۵ دقیقه‌ای جهت {purpose_desc}."
+        preheader = f"کد تایید امنیتی شما: {safe_code} — دارای اعتبار 15 دقیقه‌ای جهت {purpose_desc}."
 
         content = f"""
         <p style="font-size:15px;margin-bottom:12px;color:#0F172A;">
@@ -499,7 +499,7 @@ def render_otp_email(
               </div>
               <div style="margin-top:12px;">
                 <span style="display:inline-block;padding:4px 14px;border-radius:999px;font-size:11px;font-weight:700;color:#64748B;background:#FFFFFF;border:1px solid #CBD5E1;">
-                  ⏳ مدت اعتبار: ۱۵ دقیقه
+                  ⏳ مدت اعتبار: 15 دقیقه
                 </span>
               </div>
             </td>
@@ -521,8 +521,8 @@ def render_otp_email(
         )
         plain = (
             f"سلام {safe_name} عزیز،\n"
-            f"کد تایید ۶ رقمی شما: {safe_code}\n"
-            f"مدت اعتبار: ۱۵ دقیقه\n"
+            f"کد تایید 6 رقمی شما: {safe_code}\n"
+            f"مدت اعتبار: 15 دقیقه\n"
             f"سامانه هوشمند IBO-TS"
         )
     else:
@@ -622,7 +622,7 @@ def render_purchase_success_email(
     safe_expires = html.escape(expires_at_jalali)
 
     bot_status_badge = (
-        '<span style="color:#059669;font-weight:800;">✓ فعال شد (اتوتریدر هوشمند ۱۸ صرافی)</span>'
+        '<span style="color:#059669;font-weight:800;">✓ فعال شد (اتوتریدر هوشمند 18 صرافی)</span>'
         if has_bot_addon
         else '<span style="color:#64748B;">شامل سیگنال‌های زنده</span>'
     ) if is_rtl else (
@@ -784,7 +784,7 @@ def render_payment_failed_email(
           <strong>سلام {safe_name} عزیز،</strong>
         </p>
         <p style="margin-bottom:16px;color:#475569;">
-          پرداخت مربوط به سفارش اشتراک <strong>{safe_plan}</strong> در درگاه پردازش با خطا مواجه شد و وجهی از حساب شما کسر نگردیده است (یا در صورت کسر، طی ۷۲ ساعت از سوی شبکه بانکی بازگشت خواهد خورد).
+          پرداخت مربوط به سفارش اشتراک <strong>{safe_plan}</strong> در درگاه پردازش با خطا مواجه شد و وجهی از حساب شما کسر نگردیده است (یا در صورت کسر، طی 72 ساعت از سوی شبکه بانکی بازگشت خواهد خورد).
         </p>
 
         <!-- Error Card in Light Theme -->
