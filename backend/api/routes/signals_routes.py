@@ -151,10 +151,10 @@ def _config_fallback_targets() -> tuple[float, float]:
         if cand.is_file():
             try:
                 cfg = json.loads(cand.read_text(encoding="utf-8"))
-                return float(cfg.get("tp_pct") or 0.75), float(cfg.get("sl_pct") or 10.0)
+                return float(cfg.get("tp_pct") or 1.0), float(cfg.get("sl_pct") or 10.0)
             except Exception:
                 pass
-    return 0.75, 10.0
+    return 1.0, 10.0
 
 
 def _cutoff_for_timeframe(timeframe: Any, now_ts: datetime.datetime) -> Optional[datetime.datetime]:

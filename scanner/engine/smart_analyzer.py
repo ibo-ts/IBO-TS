@@ -868,7 +868,7 @@ class SmartAnalyzerEngine:
                     if (direction == "BUY" and live_price <= sl_price) or (direction == "SELL" and live_price >= sl_price):
                         hit_sl = True
 
-                planned_tp = float(t.get("tp_pct", 0.5) or 0.5)
+                planned_tp = float(t.get("tp_pct", 1.0) or 1.0)
                 planned_sl = float(t.get("sl_pct", 10.0) or 10.0)
 
                 if hit_tp and not is_price_corrupt:
@@ -915,7 +915,7 @@ class SmartAnalyzerEngine:
             elif "TP" in status or ("CLOSED" in status and recorded_pnl > 0):
                 tp_count += 1
                 closed_count += 1
-                planned_tp = float(t.get("tp_pct", 0.5) or 0.5)
+                planned_tp = float(t.get("tp_pct", 1.0) or 1.0)
                 if recorded_pnl > 50.0:
                     trade_gain = planned_tp
                 else:

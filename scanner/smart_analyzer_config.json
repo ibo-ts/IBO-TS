@@ -21,7 +21,7 @@
     "enable_ai_smart_filter": true,
     "accept_ai_recommended_tfs": false,
     "auto_targets": false,
-    "tp_pct": 0.5,
+    "tp_pct": 1.0,
     "sl_pct": 10.0,
     "required_grade_contains": "",
     "sl_multiplier": 1.0,
