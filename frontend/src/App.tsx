@@ -47,17 +47,45 @@ export type AppTab =
   | 'ai'
   | 'admin-affiliate';
 
+const ROUTE_TO_TAB: Record<string, AppTab> = {
+  '/dashboard': 'dashboard',
+  '/signals': 'signals',
+  '/performance': 'performance',
+  '/settings': 'settings',
+  '/pricing': 'pricing',
+  '/affiliate': 'affiliate',
+  '/profile': 'profile',
+  '/download': 'download',
+  '/support': 'support',
+  '/features': 'features',
+  '/about': 'about',
+  '/faq': 'faq',
+  '/terms': 'terms',
+  '/privacy': 'privacy',
+  '/ai': 'ai',
+};
+
 const AppContent: React.FC = () => {
   const { locale, t } = useI18n();
 
   const getInitialTab = (): AppTab => {
     if (typeof window !== 'undefined') {
-      const p = window.location.pathname.toLowerCase();
+      const p = window.location.pathname.toLowerCase().replace(/\/+$/, '') || '/';
       if (p.startsWith('/admin')) {
         return 'admin-affiliate';
       }
+      if (p.startsWith('/features/')) {
+        return 'features';
+      }
+      if (ROUTE_TO_TAB[p]) {
+        return ROUTE_TO_TAB[p];
+      }
       const sp = new URLSearchParams(window.location.search);
-      if (sp.get('tab') === 'admin-affiliate' || sp.get('admin') === 'true') {
+      const qTab = sp.get('tab')?.toLowerCase() as AppTab | undefined;
+      if (qTab && (qTab === 'admin-affiliate' || Object.values(ROUTE_TO_TAB).includes(qTab))) {
+        return qTab;
+      }
+      if (sp.get('admin') === 'true') {
         return 'admin-affiliate';
       }
     }
@@ -110,6 +138,10 @@ const AppContent: React.FC = () => {
         targetPath = '/admin/affiliate/accounting';
       } else if (newTab !== 'admin-affiliate' && targetPath.startsWith('/admin')) {
         targetPath = '/';
+      } else if (newTab === 'dashboard') {
+        targetPath = '/';
+      } else if (newTab !== 'admin-affiliate') {
+        targetPath = `/${newTab}`;
       }
       if (window.history.state?.modal) {
         window.history.replaceState({ tab: newTab }, '', targetPath);
@@ -171,10 +203,10 @@ const AppContent: React.FC = () => {
       }
     }
 
-    // Initialize session history with dashboard as root entry
+    // Initialize session history with current URL tab as root entry
     try {
       if (!window.history.state || !window.history.state.tab) {
-        window.history.replaceState({ tab: 'dashboard' }, '', window.location.pathname);
+        window.history.replaceState({ tab: getInitialTab() }, '', window.location.pathname);
       }
     } catch {}
 
@@ -250,6 +282,44 @@ const AppContent: React.FC = () => {
         setCurrentUser(user);
       }
     });
+  }, [locale]);
+
+  // Global listener for unconsumed / interrupted store purchases (Cafe Bazaar & Myket)
+  useEffect(() => {
+    if (typeof window === 'undefined' || !PricingService.isMyketApp()) return;
+    const market = PricingService.getMarket();
+    if (market !== 'bazaar' && market !== 'myket') return;
+
+    const processItems = async (items: any[]) => {
+      if (!Array.isArray(items) || items.length === 0) return;
+      if (!AuthService.getToken()) return;
+      for (const item of items) {
+        const token = item?.purchaseToken;
+        if (!token) continue;
+        const skuInfo = PricingService.parseSkuInfo(item.productId, item.developerPayload);
+        const res = await PricingService.verifyStorePurchase({
+          plan_code: skuInfo.plan_code,
+          store: item.market || market,
+          purchase_token: token,
+          sku_id: item.productId,
+          has_bot_addon: skuInfo.has_bot_addon,
+        });
+        if (res.success) {
+          dispatchToast(locale === 'fa' ? 'خرید قبلی تایید و اشتراک فعال شد.' : 'Pending store purchase activated.', 'success');
+          AuthService.getMe().then((u) => { if (u) setCurrentUser(u); });
+        }
+      }
+    };
+
+    window.onStorePendingPurchases = processItems;
+    window.onBazaarPendingPurchases = processItems;
+    window.onMyketPendingPurchases = processItems;
+
+    return () => {
+      delete window.onStorePendingPurchases;
+      delete window.onBazaarPendingPurchases;
+      delete window.onMyketPendingPurchases;
+    };
   }, [locale]);
 
   const handleAuthSuccess = () => {

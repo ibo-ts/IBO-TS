@@ -223,25 +223,27 @@ export const PurchaseModal: React.FC<PurchaseModalProps> = ({
               {t('modal.durationDays', { days: plan.duration_days })}
             </span>
           </div>
-          <div className="flex items-baseline justify-between pt-1 border-t border-slate-200/60">
-            <span className="text-xs text-slate-500 font-medium">{t('modal.payableAmount')}</span>
-            <div className="text-left font-mono" dir="ltr">
-              {isApk ? (
-                <span className="text-lg font-black text-slate-900 font-sans">
-                  {plan.base_price_toman.toLocaleString('en-US')} {t('common.toman')}
-                </span>
-              ) : isEn ? (
-                <span className="text-lg font-black text-slate-900">${totalUsdt} USDT</span>
-              ) : (
-                <>
-                  <span className="text-lg font-black text-slate-900">${totalUsdt} USDT</span>
-                  <span className="text-[11px] font-bold text-slate-400 ml-2">
-                    ({plan.base_price_toman.toLocaleString('fa-IR')} تومان)
+          {!isCompanion && (
+            <div className="flex items-baseline justify-between pt-1 border-t border-slate-200/60">
+              <span className="text-xs text-slate-500 font-medium">{t('modal.payableAmount')}</span>
+              <div className="text-left font-mono" dir="ltr">
+                {isApk ? (
+                  <span className="text-lg font-black text-slate-900 font-sans">
+                    {plan.base_price_toman.toLocaleString('en-US')} {t('common.toman')}
                   </span>
-                </>
-              )}
+                ) : isEn ? (
+                  <span className="text-lg font-black text-slate-900">${totalUsdt} USDT</span>
+                ) : (
+                  <>
+                    <span className="text-lg font-black text-slate-900">${totalUsdt} USDT</span>
+                    <span className="text-[11px] font-bold text-slate-400 ml-2">
+                      ({plan.base_price_toman.toLocaleString('fa-IR')} تومان)
+                    </span>
+                  </>
+                )}
+              </div>
             </div>
-          </div>
+          )}
         </div>
 
         {/* Method Toggle (Only shown in web / non-APK mode; strictly hidden in APK for Myket store policy) */}

@@ -103,16 +103,24 @@ jobs:
       # ── Rename & verify APKs ──────────────────────────────
       - name: Rename & verify APKs
         run: |
-          find app/build/outputs/apk -name "ibo-ts_bazar.apk" -exec cp {} ../ibo-ts_bazar.apk \;
-          find app/build/outputs/apk -name "ibo-ts_myket.apk" -exec cp {} ../ibo-ts_myket.apk \;
-          find app/build/outputs/apk -name "ibo-ts_charkhoneh.apk" -exec cp {} ../ibo-ts_charkhoneh.apk \;
-          find app/build/outputs/apk -name "ibo-ts_global.apk" -exec cp {} ../ibo-ts_global.apk \;
-          find app/build/outputs/apk -name "ibo-ts_uptodown.apk" -exec cp {} ../ibo-ts_uptodown.apk \;
-          find app/build/outputs/apk -name "ibo-ts_apkpure.apk" -exec cp {} ../ibo-ts_apkpure.apk \;
-          for f in ../ibo-ts_*.apk; do
-            if [ -f "$f" ]; then
-              echo "$f size: $(du -sh "$f" | cut -f1)"
-              $ANDROID_SDK_ROOT/build-tools/34.0.0/apksigner verify --verbose "$f" | head -3 || true
+          for apk in \
+            ibo-ts_bazar.apk \
+            ibo-ts_myket.apk \
+            ibo-ts_charkhoneh.apk \
+            ibo-ts_global.apk \
+            ibo-ts_uptodown.apk \
+            ibo-ts_apkpure.apk \
+            ibo-ts_aptoide.apk \
+            ibo-ts_huawei.apk \
+            ibo-ts_samsung.apk \
+            ibo-ts_xiaomi.apk; do
+            find app/build/outputs/apk -name "$apk" -exec cp {} "../$apk" \;
+            if [ -f "../$apk" ]; then
+              echo "$apk size: $(du -sh "../$apk" | cut -f1)"
+              $ANDROID_SDK_ROOT/build-tools/34.0.0/apksigner verify --verbose "../$apk" | head -3 || true
+            else
+              echo "::error::Expected APK $apk was not built!"
+              exit 1
             fi
           done
 
@@ -128,6 +136,10 @@ jobs:
             ibo-ts_global.apk
             ibo-ts_uptodown.apk
             ibo-ts_apkpure.apk
+            ibo-ts_aptoide.apk
+            ibo-ts_huawei.apk
+            ibo-ts_samsung.apk
+            ibo-ts_xiaomi.apk
           retention-days: 90
 
       # ── Create GitHub Release ─────────────────────────────
@@ -142,14 +154,20 @@ jobs:
             بسته‌های نصبی اختصاصی برای استورهای داخلی و بین‌المللی:
 
             ### 🇮🇷 بسته‌های استورهای رسمی ایران (متصل به سرور ایران):
-            1. **`ibo-ts_bazar.apk`** — نسخه رسمی کافه‌بازار (مجهز به سیستم پرداخت درون‌برنامه‌ای بازار)
-            2. **`ibo-ts_myket.apk`** — نسخه رسمی مایکت (مجهز به سیستم پرداخت درون‌برنامه‌ای مایکت)
-            3. **`ibo-ts_charkhoneh.apk`** — نسخه رسمی چارخونه ایرانسل
+            1. **`ibo-ts_bazar.apk`** — نسخه رسمی کافه‌بازار (مجهز به پرداخت درون‌برنامه‌ای بازار + Consume خودکار)
+            2. **`ibo-ts_myket.apk`** — نسخه رسمی مایکت (مجهز به پرداخت درون‌برنامه‌ای مایکت)
+            3. **`ibo-ts_charkhoneh.apk`** — نسخه رسمی چارخونه ایرانسل (حالت همراه)
 
-            ### 🌐 بسته‌های استورهای بین‌المللی (متصل به سرور بین‌الملل):
-            4. **`ibo-ts_uptodown.apk`** — نسخه رسمی مارکت بین‌المللی Uptodown (پرداخت مستقیم تتر کریپتو)
+            ### 🌐 بسته‌های استورهای مستقل بین‌المللی (پرداخت تتر آزاد):
+            4. **`ibo-ts_uptodown.apk`** — نسخه رسمی مارکت بین‌المللی Uptodown
             5. **`ibo-ts_apkpure.apk`** — نسخه رسمی مارکت جهانی APKPure
-            6. **`ibo-ts_global.apk`** — نسخه مستقل جهانی (دانلود مستقیم سایت و تلگرام)
+            6. **`ibo-ts_aptoide.apk`** — نسخه رسمی مارکت جهانی Aptoide
+            7. **`ibo-ts_global.apk`** — نسخه مستقل جهانی (دانلود مستقیم سایت و تلگرام)
+
+            ### 📱 بسته‌های استورهای رسمی سازندگان موبایل (OEM Companion Mode):
+            8. **`ibo-ts_huawei.apk`** — نسخه رسمی Huawei AppGallery
+            9. **`ibo-ts_samsung.apk`** — نسخه رسمی Samsung Galaxy Store
+            10. **`ibo-ts_xiaomi.apk`** — نسخه رسمی Xiaomi GetApps
 
             ### 📋 مشخصات فنی مشترک
             - نسخه: `${{ env.VERSION_NAME }}`
@@ -165,6 +183,10 @@ jobs:
             ibo-ts_global.apk
             ibo-ts_uptodown.apk
             ibo-ts_apkpure.apk
+            ibo-ts_aptoide.apk
+            ibo-ts_huawei.apk
+            ibo-ts_samsung.apk
+            ibo-ts_xiaomi.apk
           draft: false
           prerelease: false
           make_latest: true
@@ -179,7 +201,7 @@ jobs:
           host:     ${{ secrets.SERVER_SSH_HOST }}
           username: ${{ secrets.SERVER_SSH_USER }}
           key:      ${{ secrets.SERVER_SSH_KEY }}
-          source:   "ibo-ts_bazar.apk,ibo-ts_myket.apk,ibo-ts_global.apk"
+          source:   "ibo-ts_bazar.apk,ibo-ts_myket.apk,ibo-ts_charkhoneh.apk,ibo-ts_global.apk,ibo-ts_uptodown.apk,ibo-ts_apkpure.apk,ibo-ts_aptoide.apk,ibo-ts_huawei.apk,ibo-ts_samsung.apk,ibo-ts_xiaomi.apk"
           target:   /opt/ibo-ts/backend/static/downloads/
           strip_components: 0
           overwrite: true
@@ -195,5 +217,5 @@ jobs:
           script: |
             cd /opt/ibo-ts/backend/static/downloads/
             cp -f ibo-ts_bazar.apk ibo-ts-trader.apk
-            echo "Deployed: $(ls -lh ibo-ts_bazar.apk ibo-ts_myket.apk ibo-ts_global.apk ibo-ts-trader.apk)"
+            echo "Deployed: $(ls -lh ibo-ts_*.apk ibo-ts-trader.apk)"
         continue-on-error: true

@@ -31,6 +31,40 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [loading, setLoading] = useState(false);
+  const [deleteOpen, setDeleteOpen] = useState(false);
+  const [deleteInput, setDeleteInput] = useState('');
+  const [deleteLoading, setDeleteLoading] = useState(false);
+
+  const handleDeleteAccount = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!deleteInput.trim()) {
+      dispatchToast(isEn ? 'Please enter confirmation or current password.' : 'لطفاً رمز عبور فعلی یا عبارت DELETE را وارد کنید.', 'warning');
+      return;
+    }
+    setDeleteLoading(true);
+    try {
+      const payload = deleteInput.trim().toUpperCase() === 'DELETE'
+        ? { confirmation: 'DELETE' }
+        : { password: deleteInput };
+      const res = await AuthService.authFetch('/api/v1/auth/me/delete', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(data.detail || (isEn ? 'Could not delete account' : 'حذف حساب کاربری انجام نشد'));
+      }
+      dispatchToast(isEn ? 'Account permanently deleted.' : 'حساب کاربری شما به‌صورت دائمی حذف شد.', 'success');
+      AuthService.clearTokens();
+      setTimeout(() => window.location.reload(), 1200);
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : (isEn ? 'Operation failed' : 'خطا در عملیات حذف');
+      dispatchToast(msg, 'error');
+    } finally {
+      setDeleteLoading(false);
+    }
+  };
 
   const handleChangePassword = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -242,6 +276,68 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
               {loading ? (isEn ? 'Saving...' : 'در حال ثبت...') : (isEn ? 'Update Password' : 'به‌روزرسانی رمز عبور')}
             </button>
           </form>
+
+          {/* Account Deletion / Privacy Compliance (Huawei Section 7.6, Samsung, GDPR) */}
+          {currentUser.role !== 'admin' && (
+            <div className="mt-6 pt-5 border-t border-rose-100 space-y-3">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div>
+                  <h4 className="text-xs font-black text-rose-700">
+                    {isEn ? 'Permanent Account Deletion' : 'حذف دائمی حساب کاربری'}
+                  </h4>
+                  <p className="text-[11px] text-slate-500">
+                    {isEn
+                      ? 'Permanently erase your account, exchange API keys, and stored personal data.'
+                      : 'پاک‌سازی دائمی حساب کاربری، کلیدهای صرافی ذخیره‌شده و تمامی داده‌های شخصی.'}
+                  </p>
+                </div>
+                {!deleteOpen && (
+                  <button
+                    type="button"
+                    onClick={() => setDeleteOpen(true)}
+                    className="self-start sm:self-auto rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2 text-[11px] font-bold text-rose-700 hover:bg-rose-100 transition-colors"
+                  >
+                    {isEn ? 'Delete Account' : 'درخواست حذف حساب'}
+                  </button>
+                )}
+              </div>
+
+              {deleteOpen && (
+                <form onSubmit={handleDeleteAccount} className="rounded-xl border border-rose-200 bg-rose-50/50 p-4 space-y-3">
+                  <p className="text-[11px] font-semibold text-rose-900 leading-relaxed">
+                    {isEn
+                      ? 'This action is irreversible. Enter your account password (or type DELETE if signed in via Google/Telegram):'
+                      : 'این عملیات غیرقابل بازگشت است. رمز عبور فعلی خود را وارد کنید (یا برای ورود با گوگل/تلگرام عبارت DELETE را بنویسید):'}
+                  </p>
+                  <div className="flex flex-col sm:flex-row gap-2">
+                    <input
+                      type="text"
+                      dir="ltr"
+                      value={deleteInput}
+                      onChange={(e) => setDeleteInput(e.target.value)}
+                      placeholder={isEn ? 'Password or DELETE' : 'Password or DELETE'}
+                      className="flex-1 rounded-xl border border-rose-200 bg-white px-3 py-2 text-xs font-mono text-slate-900 focus:border-rose-500 focus:outline-none"
+                      required
+                    />
+                    <button
+                      type="submit"
+                      disabled={deleteLoading}
+                      className="rounded-xl bg-rose-600 hover:bg-rose-500 px-4 py-2 text-xs font-bold text-white transition-colors disabled:opacity-50"
+                    >
+                      {deleteLoading ? (isEn ? 'Deleting...' : 'در حال حذف...') : (isEn ? 'Confirm Delete' : 'تایید حذف دائم')}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => { setDeleteOpen(false); setDeleteInput(''); }}
+                      className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50"
+                    >
+                      {isEn ? 'Cancel' : 'انصراف'}
+                    </button>
+                  </div>
+                </form>
+              )}
+            </div>
+          )}
         </div>
       </div>
     </div>

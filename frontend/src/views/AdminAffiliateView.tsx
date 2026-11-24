@@ -28,38 +28,91 @@ import {
   Check,
   X,
   Key,
+  LayoutDashboard,
+  Mail,
+  Bell,
 } from '../components/common/TailwindIcons';
 import { AdminConfigSection } from './AdminConfigSection';
+import { AdminOverviewSection } from './admin/AdminOverviewSection';
+import { AdminUsersSection } from './admin/AdminUsersSection';
+import { AdminSubscriptionsSection } from './admin/AdminSubscriptionsSection';
+import { AdminTradingSection } from './admin/AdminTradingSection';
+import { AdminSupportCommsSection } from './admin/AdminSupportCommsSection';
+import { AdminNotificationsSection } from './admin/AdminNotificationsSection';
+import { AdminDiagnosticsSection } from './admin/AdminDiagnosticsSection';
 
-export type AdminSection = 'accounting' | 'users' | 'settings' | 'configs' | 'hermes';
+export type AdminSection =
+  | 'overview'
+  | 'users'
+  | 'subscriptions'
+  | 'trading'
+  | 'support'
+  | 'notifications'
+  | 'accounting'
+  | 'affiliate-users'
+  | 'affiliate-settings'
+  | 'configs'
+  | 'diagnostics'
+  | 'hermes';
 
 export const AdminAffiliateView: React.FC = () => {
   const { locale } = useI18n();
   const isEn = locale === 'en';
 
-  // Determine initial section from URL path or query
+  // Determine initial section from URL path or query cleanly (preserving legacy /admin/affiliate/* paths)
   const getInitialSection = (): AdminSection => {
-    if (typeof window === 'undefined') return 'accounting';
+    if (typeof window === 'undefined') return 'overview';
     const path = window.location.pathname.toLowerCase();
     if (path.includes('/config')) return 'configs';
-    if (path.includes('/settings')) return 'settings';
-    if (path.includes('/users')) return 'users';
+    if (path.includes('/diagnostics')) return 'diagnostics';
     if (path.includes('/hermes')) return 'hermes';
+    if (path.includes('/notifications')) return 'notifications';
+    if (path.includes('/support')) return 'support';
+    if (path.includes('/trading')) return 'trading';
+    if (path.includes('/subscriptions')) return 'subscriptions';
+    if (path.includes('/affiliate/users')) return 'affiliate-users';
+    if (path.includes('/affiliate/settings') || path.includes('/settings')) return 'affiliate-settings';
+    if (path.includes('/affiliate/accounting') || path.endsWith('/affiliate')) return 'accounting';
+    if (path.includes('/users')) return 'users';
+    if (path.includes('/overview')) return 'overview';
+
     const sp = new URLSearchParams(window.location.search);
     const qSec = sp.get('section');
-    if (qSec === 'settings' || qSec === 'users' || qSec === 'hermes' || qSec === 'accounting' || qSec === 'configs') {
+    const validSections: AdminSection[] = [
+      'overview', 'users', 'subscriptions', 'trading', 'support', 'notifications',
+      'accounting', 'affiliate-users', 'affiliate-settings', 'configs', 'diagnostics', 'hermes',
+    ];
+    if (qSec && validSections.includes(qSec as AdminSection)) {
       return qSec as AdminSection;
     }
-    return 'accounting';
+    return 'overview';
   };
 
   const [activeSection, setActiveSection] = useState<AdminSection>(getInitialSection);
+
+  // Canonical clean URLs per specialized page
+  const getCanonicalUrl = (sec: AdminSection): string => {
+    switch (sec) {
+      case 'accounting':
+        return '/admin/affiliate/accounting';
+      case 'affiliate-users':
+        return '/admin/affiliate/users';
+      case 'affiliate-settings':
+        return '/admin/affiliate/settings';
+      case 'configs':
+        return '/admin/configs';
+      case 'hermes':
+        return '/admin/hermes';
+      default:
+        return `/admin/${sec}`;
+    }
+  };
 
   // Sync URL when section changes
   const switchSection = (sec: AdminSection) => {
     setActiveSection(sec);
     try {
-      const targetUrl = sec === 'configs' ? '/admin/configs' : `/admin/affiliate/${sec}`;
+      const targetUrl = getCanonicalUrl(sec);
       window.history.pushState({ section: sec }, '', targetUrl);
     } catch {}
   };
@@ -210,7 +263,7 @@ export const AdminAffiliateView: React.FC = () => {
   }, [searchQuery, filterStatus, sortBy]);
 
   useEffect(() => {
-    if (activeSection === 'users') {
+    if (activeSection === 'affiliate-users') {
       loadUsers();
     }
   }, [activeSection, loadUsers]);
@@ -244,7 +297,7 @@ export const AdminAffiliateView: React.FC = () => {
   }, []);
 
   useEffect(() => {
-    if (activeSection === 'settings') {
+    if (activeSection === 'affiliate-settings') {
       loadSettings();
     }
   }, [activeSection, loadSettings]);
@@ -271,98 +324,206 @@ export const AdminAffiliateView: React.FC = () => {
 
   return (
     <div className="w-full max-w-7xl mx-auto px-4 py-8 space-y-8" dir={isEn ? 'ltr' : 'rtl'}>
-      {/* 1. Header & Navigation Dock */}
-      <div className="rounded-3xl border border-slate-200/90 bg-gradient-to-br from-white via-slate-50 to-indigo-50/40 p-6 sm:p-8 shadow-sm">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
+      {/* 1. Header & Categorized Enterprise Navigation Dock */}
+      <div className="rounded-3xl border border-slate-200/90 bg-gradient-to-br from-white via-slate-50 to-indigo-50/40 p-5 sm:p-7 shadow-sm space-y-5">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="flex items-center gap-4">
-            <div className="h-14 w-14 rounded-2xl bg-gradient-to-tr from-indigo-600 to-blue-600 text-white flex items-center justify-center shadow-lg shadow-indigo-500/20">
+            <div className="h-14 w-14 rounded-2xl bg-gradient-to-tr from-indigo-600 to-blue-600 text-white flex items-center justify-center shadow-lg shadow-indigo-500/20 shrink-0">
               <ShieldCheck className="h-7 w-7" />
             </div>
             <div>
               <div className="flex items-center gap-2">
                 <span className="text-xs font-bold uppercase tracking-widest text-indigo-600 bg-indigo-50 px-2.5 py-0.5 rounded-full border border-indigo-200">
-                  {isEn ? 'Master Control' : 'پنل ارشد مدیریت'}
+                  {isEn ? 'Enterprise Master CMS' : 'سامانه جامع مدیریت و عملیات ارشد'}
                 </span>
                 <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
               </div>
-              <h1 className="text-2xl font-black text-slate-900 mt-1">
-                {isEn ? 'Affiliate CMS & Operations Hub' : 'مدیریت و حساب‌وکتاب همکاری در فروش (Affiliate CMS)'}
+              <h1 className="text-xl sm:text-2xl font-black text-slate-900 mt-1">
+                {isEn ? 'IBO-TS Master Operations & CMS' : 'مرکز فرماندهی یکپارچه IBO-TS (Full Enterprise CMS)'}
               </h1>
               <p className="text-xs font-medium text-slate-500 mt-0.5">
                 {isEn
-                  ? 'Comprehensive ledger, partner dossier search engine, payout execution, and flexible settings.'
-                  : 'دفتر حسابداری مالی، موتور جستجوی هوشمند پرونده همکاران، تسویه‌حساب آنی و تنظیمات منعطف سامانه.'}
+                  ? 'Modular command center covering Users & Troubleshooting, Subscriptions, Trading Bots, Support, Telegram, Affiliate & 100% Infra Configs.'
+                  : 'مجموعه صفحات فوق‌تخصصی و طبقه‌بندی‌شده: مدیریت منعطف کاربران، اشتراک‌ها، ربات‌ها، پشتیبانی و ایمیل، تلگرام، همکاری در فروش و کانفیگ‌ها.'}
               </p>
             </div>
           </div>
+        </div>
 
-          {/* Sub-navigation Tabs */}
-          <div className="flex flex-wrap items-center gap-2 bg-slate-200/60 p-1.5 rounded-2xl border border-slate-200">
-            <button
-              onClick={() => switchSection('accounting')}
-              className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-black transition-all cursor-pointer ${
-                activeSection === 'accounting'
-                  ? 'bg-white text-indigo-600 shadow-md shadow-indigo-500/10'
-                  : 'text-slate-600 hover:text-slate-900 hover:bg-white/50'
-              }`}
-            >
-              <CreditCard className="h-4 w-4" />
-              <span>{isEn ? 'Accounting Ledger' : 'حساب‌وکتاب و تراز مالی'}</span>
-            </button>
+        {/* Categorized Specialized Navigation Pillars */}
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-5 gap-2.5">
+          {/* Pillar 1: Operations & Health */}
+          <div className="bg-white/90 rounded-2xl p-2 border border-slate-200 space-y-1.5">
+            <div className="px-2 text-[10px] font-black uppercase tracking-wider text-slate-400">
+              {isEn ? '1. Command & Health' : '۱. دید کلی و پایش'}
+            </div>
+            <div className="flex flex-wrap gap-1">
+              <button
+                onClick={() => switchSection('overview')}
+                className={`flex-1 flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-xl text-[11px] font-black transition-all cursor-pointer ${
+                  activeSection === 'overview' ? 'bg-slate-900 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-100'
+                }`}
+              >
+                <LayoutDashboard className="h-3.5 w-3.5" />
+                <span>{isEn ? 'Overview' : 'دید کلی'}</span>
+              </button>
+              <button
+                onClick={() => switchSection('diagnostics')}
+                className={`flex-1 flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-xl text-[11px] font-black transition-all cursor-pointer ${
+                  activeSection === 'diagnostics' ? 'bg-rose-600 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-100'
+                }`}
+              >
+                <Zap className="h-3.5 w-3.5" />
+                <span>{isEn ? 'Logs & Diag' : 'لاگ و عیب‌یابی'}</span>
+              </button>
+            </div>
+          </div>
 
-            <button
-              onClick={() => switchSection('users')}
-              className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-black transition-all cursor-pointer ${
-                activeSection === 'users'
-                  ? 'bg-white text-indigo-600 shadow-md shadow-indigo-500/10'
-                  : 'text-slate-600 hover:text-slate-900 hover:bg-white/50'
-              }`}
-            >
-              <Users className="h-4 w-4" />
-              <span>{isEn ? 'Partner Searcher' : 'جستجوگر همکاران'}</span>
-            </button>
+          {/* Pillar 2: Users & Billing */}
+          <div className="bg-white/90 rounded-2xl p-2 border border-slate-200 space-y-1.5">
+            <div className="px-2 text-[10px] font-black uppercase tracking-wider text-slate-400">
+              {isEn ? '2. Users & Billing' : '۲. کاربران و اشتراک'}
+            </div>
+            <div className="flex flex-wrap gap-1">
+              <button
+                onClick={() => switchSection('users')}
+                className={`flex-1 flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-xl text-[11px] font-black transition-all cursor-pointer ${
+                  activeSection === 'users' ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-100'
+                }`}
+              >
+                <Users className="h-3.5 w-3.5" />
+                <span>{isEn ? 'Users 360°' : 'کاربران ۳۶۰°'}</span>
+              </button>
+              <button
+                onClick={() => switchSection('subscriptions')}
+                className={`flex-1 flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-xl text-[11px] font-black transition-all cursor-pointer ${
+                  activeSection === 'subscriptions' ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-100'
+                }`}
+              >
+                <CreditCard className="h-3.5 w-3.5" />
+                <span>{isEn ? 'Plans & Orders' : 'اشتراک و تعرفه'}</span>
+              </button>
+            </div>
+          </div>
 
-            <button
-              onClick={() => switchSection('settings')}
-              className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-black transition-all cursor-pointer ${
-                activeSection === 'settings'
-                  ? 'bg-white text-indigo-600 shadow-md shadow-indigo-500/10'
-                  : 'text-slate-600 hover:text-slate-900 hover:bg-white/50'
-              }`}
-            >
-              <Sliders className="h-4 w-4" />
-              <span>{isEn ? 'Affiliate Settings' : 'تنظیمات همکاری'}</span>
-            </button>
+          {/* Pillar 3: Trading & Comms */}
+          <div className="bg-white/90 rounded-2xl p-2 border border-slate-200 space-y-1.5 xl:col-span-1">
+            <div className="px-2 text-[10px] font-black uppercase tracking-wider text-slate-400">
+              {isEn ? '3. Bots & Support' : '۳. ترید و ارتباطات'}
+            </div>
+            <div className="flex flex-wrap gap-1">
+              <button
+                onClick={() => switchSection('trading')}
+                className={`flex-1 flex items-center justify-center gap-1 px-2 py-2 rounded-xl text-[11px] font-black transition-all cursor-pointer ${
+                  activeSection === 'trading' ? 'bg-amber-600 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-100'
+                }`}
+              >
+                <TrendingUp className="h-3.5 w-3.5" />
+                <span>{isEn ? 'Bots' : 'ربات‌ها'}</span>
+              </button>
+              <button
+                onClick={() => switchSection('support')}
+                className={`flex-1 flex items-center justify-center gap-1 px-2 py-2 rounded-xl text-[11px] font-black transition-all cursor-pointer ${
+                  activeSection === 'support' ? 'bg-sky-600 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-100'
+                }`}
+              >
+                <Mail className="h-3.5 w-3.5" />
+                <span>{isEn ? 'Support' : 'تیکت و ایمیل'}</span>
+              </button>
+              <button
+                onClick={() => switchSection('notifications')}
+                className={`flex-1 flex items-center justify-center gap-1 px-2 py-2 rounded-xl text-[11px] font-black transition-all cursor-pointer ${
+                  activeSection === 'notifications' ? 'bg-sky-600 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-100'
+                }`}
+              >
+                <Bell className="h-3.5 w-3.5" />
+                <span>{isEn ? 'TG/Push' : 'تلگرام'}</span>
+              </button>
+            </div>
+          </div>
 
-            <button
-              onClick={() => switchSection('configs')}
-              className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-black transition-all cursor-pointer ${
-                activeSection === 'configs'
-                  ? 'bg-gradient-to-r from-emerald-600 to-teal-600 text-white shadow-md shadow-emerald-500/20'
-                  : 'text-slate-600 hover:text-slate-900 hover:bg-white/50'
-              }`}
-            >
-              <Key className="h-4 w-4" />
-              <span>{isEn ? 'Settings & Configs' : 'تنظیمات و کانفیگ‌ها (Master)'}</span>
-            </button>
+          {/* Pillar 4: Affiliate CMS */}
+          <div className="bg-white/90 rounded-2xl p-2 border border-slate-200 space-y-1.5">
+            <div className="px-2 text-[10px] font-black uppercase tracking-wider text-slate-400">
+              {isEn ? '4. Affiliate CMS' : '۴. همکاری در فروش'}
+            </div>
+            <div className="flex flex-wrap gap-1">
+              <button
+                onClick={() => switchSection('accounting')}
+                className={`flex-1 flex items-center justify-center gap-1 px-2 py-2 rounded-xl text-[11px] font-black transition-all cursor-pointer ${
+                  activeSection === 'accounting' ? 'bg-violet-600 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-100'
+                }`}
+              >
+                <Wallet className="h-3.5 w-3.5" />
+                <span>{isEn ? 'Ledger' : 'تراز مالی'}</span>
+              </button>
+              <button
+                onClick={() => switchSection('affiliate-users')}
+                className={`flex-1 flex items-center justify-center gap-1 px-2 py-2 rounded-xl text-[11px] font-black transition-all cursor-pointer ${
+                  activeSection === 'affiliate-users' ? 'bg-violet-600 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-100'
+                }`}
+              >
+                <Search className="h-3.5 w-3.5" />
+                <span>{isEn ? 'Partners' : 'همکاران'}</span>
+              </button>
+              <button
+                onClick={() => switchSection('affiliate-settings')}
+                className={`flex-1 flex items-center justify-center gap-1 px-2 py-2 rounded-xl text-[11px] font-black transition-all cursor-pointer ${
+                  activeSection === 'affiliate-settings' ? 'bg-violet-600 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-100'
+                }`}
+              >
+                <Sliders className="h-3.5 w-3.5" />
+                <span>{isEn ? 'Rules' : 'قوانین'}</span>
+              </button>
+            </div>
+          </div>
 
-            <button
-              onClick={() => switchSection('hermes')}
-              className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-black transition-all cursor-pointer ${
-                activeSection === 'hermes'
-                  ? 'bg-gradient-to-r from-indigo-600 to-purple-600 text-white shadow-md shadow-indigo-500/20'
-                  : 'text-slate-600 hover:text-slate-900 hover:bg-white/50'
-              }`}
-            >
-              <Bot className="h-4 w-4" />
-              <span>{isEn ? 'Hermes AI Hub' : 'سامانه هرمس'}</span>
-            </button>
+          {/* Pillar 5: Infra Configs & Hermes AI */}
+          <div className="bg-white/90 rounded-2xl p-2 border border-slate-200 space-y-1.5">
+            <div className="px-2 text-[10px] font-black uppercase tracking-wider text-slate-400">
+              {isEn ? '5. Infra & AI' : '۵. زیرساخت و هوش'}
+            </div>
+            <div className="flex flex-wrap gap-1">
+              <button
+                onClick={() => switchSection('configs')}
+                className={`flex-1 flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-xl text-[11px] font-black transition-all cursor-pointer ${
+                  activeSection === 'configs'
+                    ? 'bg-gradient-to-r from-emerald-600 to-teal-600 text-white shadow-sm'
+                    : 'text-slate-600 hover:bg-slate-100'
+                }`}
+              >
+                <Key className="h-3.5 w-3.5" />
+                <span>{isEn ? 'Configs 100%' : 'کانفیگ‌ها'}</span>
+              </button>
+              <button
+                onClick={() => switchSection('hermes')}
+                className={`flex-1 flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-xl text-[11px] font-black transition-all cursor-pointer ${
+                  activeSection === 'hermes'
+                    ? 'bg-gradient-to-r from-indigo-600 to-purple-600 text-white shadow-sm'
+                    : 'text-slate-600 hover:bg-slate-100'
+                }`}
+              >
+                <Bot className="h-3.5 w-3.5" />
+                <span>{isEn ? 'Hermes AI' : 'هرمس'}</span>
+              </button>
+            </div>
           </div>
         </div>
       </div>
 
+      {/* SPECIALIZED SECTIONS */}
+      {activeSection === 'overview' && (
+        <AdminOverviewSection onNavigateSection={(sec) => switchSection(sec as AdminSection)} />
+      )}
+      {activeSection === 'users' && <AdminUsersSection />}
+      {activeSection === 'subscriptions' && <AdminSubscriptionsSection />}
+      {activeSection === 'trading' && <AdminTradingSection />}
+      {activeSection === 'support' && <AdminSupportCommsSection />}
+      {activeSection === 'notifications' && <AdminNotificationsSection />}
+      {activeSection === 'diagnostics' && <AdminDiagnosticsSection />}
+
       {/* ==================================================================== */}
-      {/* SECTION 1: ACCOUNTING & FINANCIAL LEDGER                             */}
+      {/* SECTION: AFFILIATE ACCOUNTING & FINANCIAL LEDGER                     */}
       {/* ==================================================================== */}
       {activeSection === 'accounting' && (
         <div className="space-y-6">
@@ -611,7 +772,7 @@ export const AdminAffiliateView: React.FC = () => {
       {/* ==================================================================== */}
       {/* SECTION 2: PROFESSIONAL AFFILIATE USER SEARCHER & DIRECTORY          */}
       {/* ==================================================================== */}
-      {activeSection === 'users' && (
+      {activeSection === 'affiliate-users' && (
         <div className="space-y-6">
           {/* Searcher Controls */}
           <div className="rounded-3xl border border-slate-200/90 bg-white p-6 shadow-sm space-y-4">
@@ -779,9 +940,9 @@ export const AdminAffiliateView: React.FC = () => {
       )}
 
       {/* ==================================================================== */}
-      {/* SECTION 3: FULL FLEXIBLE SETTINGS                                    */}
+      {/* SECTION 3: FULL FLEXIBLE AFFILIATE SETTINGS                          */}
       {/* ==================================================================== */}
-      {activeSection === 'settings' && (
+      {activeSection === 'affiliate-settings' && (
         <div className="rounded-3xl border border-slate-200/90 bg-white p-6 sm:p-8 shadow-sm space-y-8">
           <div>
             <h3 className="text-xl font-black text-slate-900">

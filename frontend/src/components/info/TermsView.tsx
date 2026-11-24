@@ -77,7 +77,7 @@ export const TermsView: React.FC<TermsViewProps> = ({ onNavigateTab }) => {
         <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
           {isEn
             ? 'Official rates are synced directly from the backend server. Subscriptions are activated upon confirmed payment (USDT or approved store billing) and remain active throughout the term. There are no surprise automatic recurring charges.'
-            : 'قیمت‌ها همیشه در صفحه تعرفه مستقیماً از سرور خوانده می‌شود. اشتراک با تأیید پرداخت از طریق درگاه‌های مجاز (مایکت در اندروید، تتر و درگاه در وب) فعال می‌شود و تا پایان دوره اعتبار دارد. تمدید خودکار انجام نمی‌شود.'}
+            : 'قیمت‌ها همیشه در صفحه تعرفه مستقیماً از سرور خوانده می‌شود. اشتراک با تأیید پرداخت از طریق درگاه‌های مجاز (درگاه رسمی استور در اندروید و تتر در وب) فعال می‌شود و تا پایان دوره اعتبار دارد. تمدید خودکار انجام نمی‌شود.'}
         </p>
       </div>
 

@@ -155,7 +155,11 @@ export const PricingView: React.FC<PricingViewProps> = () => {
                   </div>
 
                   <div className="border-y border-slate-100 py-3.5 text-center space-y-1">
-                    {isApk ? (
+                    {isCompanion ? (
+                      <div className="text-sm font-black text-slate-700 font-sans">
+                        {isEn ? 'Synced Enterprise Tier' : 'سطح اشتراک همگام‌سازی‌شده'}
+                      </div>
+                    ) : isApk ? (
                       <div className="text-xl font-black text-slate-900 font-sans">
                         {p.base_price_toman.toLocaleString(isEn ? 'en-US' : 'fa-IR')} {isEn ? 'Toman' : 'تومان'}
                       </div>
@@ -202,7 +206,11 @@ export const PricingView: React.FC<PricingViewProps> = () => {
                     className="w-full rounded-xl bg-blue-600 hover:bg-blue-500 py-3 text-xs font-black text-white shadow-sm transition-all flex items-center justify-center gap-2 hover:scale-[1.01]"
                   >
                     <CreditCard className="h-4 w-4" />
-                    <span>{isEn ? 'Select & Pay' : 'انتخاب و پرداخت'}</span>
+                    <span>
+                      {isCompanion
+                        ? (isEn ? 'Plan Details' : 'مشاهده جزئیات')
+                        : (isEn ? 'Select & Pay' : 'انتخاب و پرداخت')}
+                    </span>
                   </button>
                 </div>
               </div>

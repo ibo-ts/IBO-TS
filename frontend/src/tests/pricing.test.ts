@@ -168,6 +168,61 @@ describe('PricingService — 5 Database Pricing Plans & Real Orders Mapping', ()
     expect(PricingService.getMarket()).toBe('myket');
     expect(PricingService.canAccessAffiliate()).toBe(false);
 
+    // 5. Open international stores (Uptodown, APKPure, Aptoide) keep full crypto + affiliate access
+    for (const m of ['uptodown', 'apkpure', 'aptoide'] as const) {
+      window.IboApp = { getMarket: () => m };
+      expect(PricingService.getMarket()).toBe(m);
+      expect(PricingService.isMyketApp()).toBe(false);
+      expect(PricingService.isAndroidApk()).toBe(true);
+      expect(PricingService.isCompanionOnlyStore()).toBe(false);
+      expect(PricingService.canAccessAffiliate()).toBe(true);
+    }
+
+    // 6. Strict OEM / operator companion stores (Huawei, Samsung, Xiaomi, Charkhoneh)
+    for (const m of ['huawei', 'samsung', 'xiaomi', 'charkhoneh'] as const) {
+      window.IboApp = { getMarket: () => m };
+      expect(PricingService.getMarket()).toBe(m);
+      expect(PricingService.isMyketApp()).toBe(true);
+      expect(PricingService.isAndroidApk()).toBe(true);
+      expect(PricingService.isCompanionOnlyStore()).toBe(true);
+      expect(PricingService.canAccessAffiliate()).toBe(false);
+    }
+
+    delete window.IboApp;
+  });
+
+  it('verifies store purchase token on backend and triggers AIDL consumption for Cafe Bazaar / Myket', async () => {
+    AuthService.setToken('valid_jwt_token');
+    let consumedToken = '';
+    window.IboApp = {
+      getMarket: () => 'bazaar',
+      consumeStorePurchase: (token: string) => {
+        consumedToken = token;
+      },
+    };
+
+    let capturedBody: any = null;
+    vi.spyOn(globalThis, 'fetch').mockImplementationOnce(async (_url, init) => {
+      capturedBody = JSON.parse(String(init?.body || '{}'));
+      return {
+        ok: true,
+        json: async () => ({ status: 'success', message: 'Activated', expires_at: '2026-12-30' }),
+      } as Response;
+    });
+
+    const result = await PricingService.verifyStorePurchase({
+      plan_code: '1m',
+      store: 'bazaar',
+      purchase_token: 'bazaar_tok_123456',
+      sku_id: 'ibo_plan_1m_bot',
+      has_bot_addon: true,
+    });
+
+    expect(result.success).toBe(true);
+    expect(capturedBody.store).toBe('bazaar');
+    expect(capturedBody.purchase_token).toBe('bazaar_tok_123456');
+    expect(consumedToken).toBe('bazaar_tok_123456');
+
     delete window.IboApp;
   });
 });
