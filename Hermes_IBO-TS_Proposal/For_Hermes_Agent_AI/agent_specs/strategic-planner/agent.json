@@ -49,7 +49,8 @@
       "kanban_comment",
       "ga_measurement_protocol",
       "seo_geo_optimizer",
-      "traffic_ideation_engine"
+      "traffic_ideation_engine",
+      "seo_geo_aeo_checker"
     ],
     "resources_allowlist": [
       "For_Hermes_Agent_AI/*",

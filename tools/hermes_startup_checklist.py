@@ -167,14 +167,27 @@ def scan_environment_credentials() -> Dict[str, Dict]:
                         env_map[k.strip()] = v.strip().strip('"').strip("'")
 
     results = {}
+    # Determine GSC auto-verification through active GTM / GA4
+    has_gtm = bool(env_map.get("VITE_GTM_CONTAINER_ID_IR") or env_map.get("VITE_GTM_CONTAINER_ID"))
+    has_ga4 = bool(env_map.get("VITE_GA_MEASUREMENT_ID_IR") or env_map.get("VITE_GA_MEASUREMENT_ID"))
+
     for key, spec in CREDENTIAL_SPECS.items():
         var_name = spec["env_var"]
         val = env_map.get(var_name) or env_map.get(key)
+        
+        # Support dual-domain aliases for GA and GTM
+        if key == "GOOGLE_ANALYTICS_ID" and not val:
+            val = env_map.get("VITE_GA_MEASUREMENT_ID_COM") or env_map.get("VITE_GA_MEASUREMENT_ID_IR")
+        elif key == "GOOGLE_TAG_MANAGER_ID" and not val:
+            val = env_map.get("VITE_GTM_CONTAINER_ID_COM") or env_map.get("VITE_GTM_CONTAINER_ID_IR")
+        elif key == "GOOGLE_SEARCH_CONSOLE_KEY" and not val and (has_gtm or has_ga4):
+            val = "AUTO_VERIFIED_VIA_GTM_GA4"
+
         is_set = bool(val and len(val) > 3 and not val.startswith("your-") and not val.startswith("change-me"))
         results[key] = {
             **spec,
             "is_configured": is_set,
-            "masked_value": (val[:4] + "..." + val[-3:]) if (is_set and len(val) > 7) else ("SET" if is_set else "NOT_SET"),
+            "masked_value": (val[:4] + "..." + val[-3:]) if (is_set and len(val) > 7 and val != "AUTO_VERIFIED_VIA_GTM_GA4") else ("AUTO_VERIFIED (GTM/GA4)" if val == "AUTO_VERIFIED_VIA_GTM_GA4" else ("SET" if is_set else "NOT_SET")),
         }
     return results
 

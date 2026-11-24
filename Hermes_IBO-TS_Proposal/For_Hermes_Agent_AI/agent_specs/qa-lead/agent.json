@@ -44,7 +44,8 @@
       "kanban_complete",
       "kanban_request_changes",
       "kanban_block",
-      "kanban_comment"
+      "kanban_comment",
+      "seo_geo_aeo_checker"
     ],
     "resources_allowlist": [
       "backend/*",

@@ -43,7 +43,9 @@
       "write_file",
       "edit_file",
       "kanban_comment",
-      "kanban_request_review"
+      "kanban_request_review",
+      "seo_geo_aeo_checker",
+      "gtm_tag_injector"
     ],
     "resources_allowlist": [
       "backend/static/*",

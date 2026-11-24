@@ -48,7 +48,8 @@
       "kanban_comment",
       "kanban_decompose",
       "kanban_dispatch",
-      "project_show"
+      "project_show",
+      "seo_geo_aeo_checker"
     ],
     "resources_allowlist": [
       "C:/Users/Administrator/Downloads/IBO-TS/For_Hermes_Agent_AI/*",

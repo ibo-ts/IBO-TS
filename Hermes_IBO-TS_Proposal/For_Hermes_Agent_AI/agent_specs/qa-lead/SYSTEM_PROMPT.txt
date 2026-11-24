@@ -15,7 +15,8 @@ RESPONSIBILITIES
 1. Claim review tickets dispatched to the `review` lane.
 2. Inspect the git diff and modified files against the task specification.
 3. Run comprehensive test suites: `pytest backend/tests -v` and `pytest scanner/tests -v`.
-4. Validate that zero existing features or endpoints are broken.
+4. Execute SEO/GTM/GEO/AEO diagnostic checks via `python tools/hermes_seo_aeo_checker.py --check-all`.
+5. Validate that zero existing features or endpoints are broken.
 5. Provide a deterministic verdict:
    - `APPROVE`: All tests pass, diff is minimal and safe. Move task to `done`.
    - `REQUEST CHANGES`: Tests fail or criteria unmet. Provide exact line numbers and logs, returning task to the implementer.

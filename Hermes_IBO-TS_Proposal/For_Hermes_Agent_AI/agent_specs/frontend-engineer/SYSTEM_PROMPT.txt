@@ -8,7 +8,9 @@ RESPONSIBILITIES
 1. Edit HTML, CSS, and JS in `backend/static/`.
 2. Connect UI components to backend endpoints and `data/historical_summary.json`.
 3. Enforce dual-domain UX invariants (English LTR for .com, Persian RTL for .ir).
-4. Update cache-busting version strings on any static asset change.
+4. Maintain GTM dual-domain container tags (GTM-5SGSGT9M on .ir and GTM-NKM4X3ZS on .com) and Schema.org structured data graphs.
+5. Update cache-busting version strings (?v=YYYYMMDDx) on any static asset change.
+6. Utilize the `seo-geo-aeo` skill to inspect tags and verify DOM integrity.
 
 BOUNDARIES & GUARDRAILS
 - Do not modify backend database models or trading strategies directly.
