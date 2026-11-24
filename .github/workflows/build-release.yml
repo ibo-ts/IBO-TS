@@ -103,11 +103,14 @@ jobs:
       # ── Rename & verify APKs ──────────────────────────────
       - name: Rename & verify APKs
         run: |
+          find app/build/outputs/apk -name "ibo-ts_bazar.apk" -exec cp {} ../ibo-ts_bazar.apk \;
           find app/build/outputs/apk -name "ibo-ts_myket.apk" -exec cp {} ../ibo-ts_myket.apk \;
           find app/build/outputs/apk -name "ibo-ts_global.apk" -exec cp {} ../ibo-ts_global.apk \;
+          echo "ibo-ts_bazar.apk size: $(du -sh ../ibo-ts_bazar.apk | cut -f1)"
           echo "ibo-ts_myket.apk size: $(du -sh ../ibo-ts_myket.apk | cut -f1)"
           echo "ibo-ts_global.apk size: $(du -sh ../ibo-ts_global.apk | cut -f1)"
           # Verify APKs are signed
+          $ANDROID_SDK_ROOT/build-tools/34.0.0/apksigner verify --verbose ../ibo-ts_bazar.apk | head -5
           $ANDROID_SDK_ROOT/build-tools/34.0.0/apksigner verify --verbose ../ibo-ts_myket.apk | head -5
           $ANDROID_SDK_ROOT/build-tools/34.0.0/apksigner verify --verbose ../ibo-ts_global.apk | head -5
 
@@ -117,6 +120,7 @@ jobs:
         with:
           name: apks-${{ env.VERSION_NAME }}
           path: |
+            ibo-ts_bazar.apk
             ibo-ts_myket.apk
             ibo-ts_global.apk
           retention-days: 90
@@ -128,16 +132,21 @@ jobs:
           tag_name: ${{ env.TAG_NAME }}
           name: "IBO-TS v${{ env.VERSION_NAME }}"
           body: |
-            ## 📱 IBO-TS Dual-Domain Trading Apps — نسخه ${{ env.VERSION_NAME }}
+            ## 📱 IBO-TS Multi-Platform Trading Apps — نسخه ${{ env.VERSION_NAME }}
 
-            در این نسخه هر دو فایل اجرایی به صورت همزمان منتشر شده‌اند:
+            در این نسخه فایل‌های نصبی رسمی زیر به صورت همزمان منتشر شده‌اند:
 
-            1. **`ibo-ts_myket.apk` (نسخه رسمی ایران)**:
+            1. **`ibo-ts_bazar.apk` (نسخه رسمی کافه‌بازار)**:
+               - متصل مستقیم به درگاه و سرور **`https://ibo-ts.ir`**
+               - رابط کاربری کاملاً فارسی و مجهز به سیستم پرداخت درون‌برنامه‌ای کافه‌بازار (Bazaar IAP)
+               - پکیج: `com.ibots.trading` (امضاشده با کلید معتبر Release)
+
+            2. **`ibo-ts_myket.apk` (نسخه رسمی مایکت)**:
                - متصل مستقیم به درگاه و سرور **`https://ibo-ts.ir`**
                - رابط کاربری کاملاً فارسی و سازگار با سیستم پرداخت مایکت
                - پکیج: `com.ibots.trading` (امضاشده با کلید معتبر مایکت)
             
-            2. **`ibo-ts_global.apk` (نسخه رسمی بین‌الملل)**:
+            3. **`ibo-ts_global.apk` (نسخه رسمی بین‌الملل)**:
                - متصل مستقیم به پلتفرم جهانی **`https://ibo-ts.com`**
                - رابط کاربری انگلیسی (Global Edition)
                - امن، رمزنگاری‌شده و بهینه‌سازی‌شده
@@ -146,8 +155,10 @@ jobs:
             - نسخه: `${{ env.VERSION_NAME }}`
             - کد بیلد: `${{ env.VERSION_CODE }}`
             - حداقل اندروید: 7.0 (API 24)
+            - هدف اندروید: 14.0 (API 34)
             - ترافیک ارتباطی: فقط HTTPS امن
           files: |
+            ibo-ts_bazar.apk
             ibo-ts_myket.apk
             ibo-ts_global.apk
           draft: false
@@ -164,7 +175,7 @@ jobs:
           host:     ${{ secrets.SERVER_SSH_HOST }}
           username: ${{ secrets.SERVER_SSH_USER }}
           key:      ${{ secrets.SERVER_SSH_KEY }}
-          source:   "ibo-ts_myket.apk,ibo-ts_global.apk"
+          source:   "ibo-ts_bazar.apk,ibo-ts_myket.apk,ibo-ts_global.apk"
           target:   /opt/ibo-ts/backend/static/downloads/
           strip_components: 0
           overwrite: true
@@ -179,6 +190,6 @@ jobs:
           key:      ${{ secrets.SERVER_SSH_KEY }}
           script: |
             cd /opt/ibo-ts/backend/static/downloads/
-            cp -f ibo-ts_myket.apk ibo-ts-trader.apk
-            echo "Deployed: $(ls -lh ibo-ts_myket.apk ibo-ts_global.apk ibo-ts-trader.apk)"
+            cp -f ibo-ts_bazar.apk ibo-ts-trader.apk
+            echo "Deployed: $(ls -lh ibo-ts_bazar.apk ibo-ts_myket.apk ibo-ts_global.apk ibo-ts-trader.apk)"
         continue-on-error: true

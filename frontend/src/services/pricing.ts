@@ -215,11 +215,33 @@ export class PricingService {
   /**
    * Triggers native purchase bridge inside Android WebView.
    */
+  static isStoreApp(): boolean {
+    return this.isMyketApp();
+  }
+
+  static getMarket(): 'bazaar' | 'myket' | 'global' | 'web' {
+    if (typeof window !== 'undefined' && window.IboApp && typeof window.IboApp.getMarket === 'function') {
+      const m = window.IboApp.getMarket();
+      if (m === 'bazaar') return 'bazaar';
+      if (m === 'myket') return 'myket';
+      if (m === 'global') return 'global';
+    }
+    return 'web';
+  }
+
   static triggerNativePurchase(planCode: string, withBot: boolean = true): boolean {
     const sku = `ibo_plan_${planCode}${withBot ? '_bot' : ''}`;
     if (typeof window !== 'undefined' && window.IboApp) {
+      const payload = JSON.stringify({ plan_code: planCode, has_bot_addon: withBot, sku_id: sku });
+      if (typeof (window.IboApp as any).startStorePurchase === 'function') {
+        (window.IboApp as any).startStorePurchase(sku, payload);
+        return true;
+      }
+      if (typeof (window.IboApp as any).startBazaarPurchase === 'function') {
+        (window.IboApp as any).startBazaarPurchase(sku, payload);
+        return true;
+      }
       if (typeof window.IboApp.startMyketPurchase === 'function') {
-        const payload = JSON.stringify({ plan_code: planCode, has_bot_addon: withBot, sku_id: sku });
         window.IboApp.startMyketPurchase(sku, payload);
         return true;
       }
