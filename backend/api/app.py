@@ -176,6 +176,28 @@ add_security_headers(app, csp_report_only=False)
 # Structured Logging
 setup_logging(app)
 
+# AI Search Engine & Bot Crawler Telemetry (GEO/AEO Real-Time Tracking)
+from backend.core.seo_geo_optimizer import detect_crawler
+from backend.core.ga_measurement_protocol import ga_service
+import asyncio
+
+@app.middleware("http")
+async def ai_crawler_telemetry_middleware(request: Request, call_next):
+    user_agent = request.headers.get("user-agent", "")
+    bot_info = detect_crawler(user_agent)
+    if bot_info:
+        host = request.headers.get("host", "ibo-ts.com")
+        path = request.url.path
+        # Fire non-blocking background task to GA4 Measurement Protocol
+        asyncio.create_task(
+            ga_service.track_ai_crawler_visit(
+                bot_name=bot_info["name"],
+                target_path=path,
+                domain=host,
+            )
+        )
+    return await call_next(request)
+
 # Rate Limiter
 from api.middleware.rate_limiter import setup_rate_limiter
 setup_rate_limiter(app)

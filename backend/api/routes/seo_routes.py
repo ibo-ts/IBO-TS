@@ -1,14 +1,21 @@
-"""SEO-AEO-GEO Ultimate integration — autonomous 27-skill SEO/AEO/GEO router."""
+# -*- coding: utf-8 -*-
+"""SEO-AEO-GEO Ultimate integration — autonomous 27-skill SEO/AEO/GEO router with GA4 telemetry."""
 
-import json
-from typing import Dict, Any, List
-from fastapi import APIRouter
+from typing import Dict, Any, List, Optional
+from fastapi import APIRouter, Request
+from backend.core.seo_geo_optimizer import (
+    generate_schema_graph,
+    generate_direct_facts,
+    generate_growth_ideation_matrix,
+    detect_crawler,
+)
+from backend.core.ga_measurement_protocol import ga_service
 
 router = APIRouter(prefix="/api/v1/seo", tags=["SEO-AEO-GEO"])
 
 
 @router.get("/status", response_model=Dict[str, Any], include_in_schema=False)
-async def seo_status() -> Dict[str, Any]:
+async def seo_status(request: Request) -> Dict[str, Any]:
     """Return the current SEO/AEO/GEO suite status, schema readiness, and available skills."""
     skills_map = {
         "seo": "Autonomous SEO Router Core (27-skill screen)",
@@ -40,18 +47,24 @@ async def seo_status() -> Dict[str, Any]:
     }
     return {
         "status": "operational",
-        "version": "3.4.0",
+        "version": "4.0.0",
         "skills_available": len(skills_map),
         "skills": skills_map,
-        "integration": "ibo-ts-v2",
+        "integration": "ibo-ts-hermes-squad",
         "entry_point": "$seo",
         "aeo_readiness": "100%",
         "geo_readiness": "100%",
+        "ga4_measurement_protocol": {
+            "status": "active",
+            "supported_domains": ["ibo-ts.ir", "ibo-ts.com"],
+            "realtime_ai_bot_telemetry": True,
+        },
         "active_schemas": [
             "Organization",
             "FinancialService",
             "SoftwareApplication",
             "FAQPage",
+            "WebSite",
             "BreadcrumbList",
         ],
         "affiliate_program": {
@@ -72,53 +85,23 @@ async def seo_status() -> Dict[str, Any]:
 
 
 @router.get("/aeo-geo-schema", response_model=Dict[str, Any], include_in_schema=False)
-async def get_aeo_geo_schema() -> Dict[str, Any]:
-    """Return JSON-LD structured data graph for LLM & search engine indexers."""
-    return {
-        "@context": "https://schema.org",
-        "@graph": [
-            {
-                "@type": "Organization",
-                "@id": "https://ibo-ts.com/#org",
-                "name": "IBO-TS Quantitative Trading Intelligence",
-                "alternateName": ["سامانه معاملات الگوریتمی IBO-TS", "IBO-TS"],
-                "url": "https://ibo-ts.com",
-                "logo": "https://ibo-ts.com/assets/ibots_logo_transparent.png",
-                "sameAs": [
-                    "https://t.me/IBOTradingSignalsBot",
-                    "https://t.me/ibots_support_bot",
-                ],
-            },
-            {
-                "@type": "FinancialService",
-                "@id": "https://ibo-ts.com/#affiliate",
-                "name": "IBO-TS 15% Instant Crypto Affiliate Program",
-                "url": "https://ibo-ts.com/affiliate",
-                "description": "15% instant cryptocurrency affiliate commission direct to TRC20, TON, or BEP20 USDT wallet. Zero subscription purchase required to join.",
-                "feesAndCommissionsSpecification": "15% instant crypto commission, 0% signup fee, no subscription needed",
-                "provider": {"@id": "https://ibo-ts.com/#org"},
-            },
-            {
-                "@type": "SoftwareApplication",
-                "@id": "https://ibo-ts.com/#software",
-                "name": "IBO-TS Quantitative Auto-Trader",
-                "applicationCategory": "FinanceApplication",
-                "operatingSystem": "Web, Android, PWA, iOS WebApp",
-                "aggregateRating": {
-                    "@type": "AggregateRating",
-                    "ratingValue": "4.92",
-                    "ratingCount": "1284",
-                },
-                "featureList": [
-                    "18 Supported Global and Iranian Crypto Exchanges",
-                    "Institutional 12.82 Sharpe Ratio Risk Management",
-                    "15% Instant Crypto Affiliate Desk with Direct USDT Payout",
-                    "Ultra-low latency in-memory signals (<20ms)",
-                    "AES-256 Non-custodial API Vault Security",
-                ],
-            },
-        ],
-    }
+async def get_aeo_geo_schema(request: Request, domain: Optional[str] = None) -> Dict[str, Any]:
+    """Return JSON-LD structured data graph tailored to current domain for search indexers & LLMs."""
+    target_domain = domain or request.headers.get("host", "ibo-ts.com")
+    return generate_schema_graph(target_domain)
+
+
+@router.get("/direct-facts", response_model=Dict[str, Any], include_in_schema=False)
+async def get_direct_facts(request: Request, domain: Optional[str] = None) -> Dict[str, Any]:
+    """Return high-density structured facts for Generative AI engines (Perplexity, ChatGPT, Claude)."""
+    target_domain = domain or request.headers.get("host", "ibo-ts.com")
+    return generate_direct_facts(target_domain)
+
+
+@router.get("/ideation-matrix", response_model=Dict[str, Any], include_in_schema=False)
+async def get_ideation_matrix() -> Dict[str, Any]:
+    """Return the active traffic growth and SEO/GEO/AEO ideation matrix for Hermes squad."""
+    return generate_growth_ideation_matrix()
 
 
 @router.get("/faq", response_model=List[Dict[str, str]], include_in_schema=False)

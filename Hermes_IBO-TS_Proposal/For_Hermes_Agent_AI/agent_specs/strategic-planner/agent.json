@@ -14,7 +14,11 @@
     "decompose_epic_initiatives_into_dependency_graphs",
     "evaluate_architectural_feasibility_for_global_scale",
     "deliberate_and_vote_on_the_4_member_supreme_council",
-    "review_agent_upgrade_and_self_improvement_petitions"
+    "review_agent_upgrade_and_self_improvement_petitions",
+    "autonomous_traffic_growth_ideation_and_thinking",
+    "lead_seo_geo_aeo_generative_engine_optimization",
+    "architect_server_side_ga4_measurement_protocol_telemetry",
+    "monitor_ai_search_crawlers_and_entity_attribution"
   ],
   "out_of_scope": [
     "directly_modify_production_code",
@@ -42,7 +46,10 @@
       "read_file",
       "write_file",
       "kanban_decompose",
-      "kanban_comment"
+      "kanban_comment",
+      "ga_measurement_protocol",
+      "seo_geo_optimizer",
+      "traffic_ideation_engine"
     ],
     "resources_allowlist": [
       "For_Hermes_Agent_AI/*",
