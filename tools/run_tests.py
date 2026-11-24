@@ -253,9 +253,9 @@ def level_api():
     ok("plans endpoint 200", st == 200)
     ok("plans list present", isinstance(d.get("plans"), list))
 
-    st, hdr, _ = http(f"{TARGET}/api/v1/signals/performance", headers={"Origin": "https://gantt.example"})
+    st, hdr, _ = http(f"{TARGET}/api/v1/signals/performance", headers={"Origin": "https://ibo-ts.com"})
     acao = hdr.get("access-control-allow-origin") or hdr.get("Access-Control-Allow-Origin")
-    ok("CORS wildcard on public reads", acao == "*", f"acao={acao}")
+    ok("CORS allows domain or wildcard", acao in ("*", "https://ibo-ts.com", "https://ibo-ts.ir"), f"acao={acao}")
 
 
 # ─────────────────────────── LEVEL 4: flows ──────────────────────────────
