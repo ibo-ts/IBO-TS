@@ -257,8 +257,13 @@
       ]
     }
     </script>
-      <!-- Google Tag Manager (Dual-Domain: .com -> GTM-NKM4X3ZS, .ir -> GTM-5SGSGT9M) -->
+            <!-- Google Tag Manager (Dual-Domain: .com -> GTM-NKM4X3ZS, .ir -> GTM-5SGSGT9M) -->
+    <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-NKM4X3ZS"></script>
+    <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-5SGSGT9M"></script>
     <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
       (function(w,d,s,l){
         var host = (w.location.hostname || '').toLowerCase();
         var isIr = host.indexOf('ibo-ts.ir') !== -1;
@@ -268,9 +273,6 @@
         j.async=true; j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;
         f.parentNode.insertBefore(j,f);
       })(window,document,'script','dataLayer');
-      window.dataLayer = window.dataLayer || [];
-      function gtag(){dataLayer.push(arguments);}
-      gtag('js', new Date());
     </script>
     <!-- End Google Tag Manager -->
   </head>
@@ -283,7 +285,7 @@
       <iframe src="https://www.googletagmanager.com/ns.html?id=GTM-5SGSGT9M" height="0" width="0" style="display:none;visibility:hidden"></iframe>
     </noscript>
     <!-- End Google Tag Manager (noscript) -->
-    <!-- Standard Brand Preloader using Official Asset (Zero-JS-delay paint) -->
+        <!-- Standard Brand Preloader using Official Asset (Zero-JS-delay paint) -->
     <style id="app-splash-styles">
       #app-splash {
         position: fixed;

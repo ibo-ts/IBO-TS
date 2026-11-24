@@ -7,7 +7,12 @@ GTM_COM = "GTM-NKM4X3ZS"
 GTM_IR = "GTM-5SGSGT9M"
 
 GTM_HEAD_SNIPPET = f"""    <!-- Google Tag Manager (Dual-Domain: .com -> {GTM_COM}, .ir -> {GTM_IR}) -->
+    <script async src="https://www.googletagmanager.com/gtm.js?id={GTM_COM}"></script>
+    <script async src="https://www.googletagmanager.com/gtm.js?id={GTM_IR}"></script>
     <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){{dataLayer.push(arguments);}}
+      gtag('js', new Date());
       (function(w,d,s,l){{
         var host = (w.location.hostname || '').toLowerCase();
         var isIr = host.indexOf('ibo-ts.ir') !== -1;
@@ -17,9 +22,6 @@ GTM_HEAD_SNIPPET = f"""    <!-- Google Tag Manager (Dual-Domain: .com -> {GTM_CO
         j.async=true; j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;
         f.parentNode.insertBefore(j,f);
       }})(window,document,'script','dataLayer');
-      window.dataLayer = window.dataLayer || [];
-      function gtag(){{dataLayer.push(arguments);}}
-      gtag('js', new Date());
     </script>
     <!-- End Google Tag Manager -->"""
 
@@ -44,7 +46,7 @@ for p in targets:
     content = p.read_text(encoding="utf-8")
     
     # Remove older GTM injection if any
-    content = re.sub(r"<!-- Google Tag Manager -->[\s\S]*?<!-- End Google Tag Manager -->\n?", "", content)
+    content = re.sub(r"<!-- Google Tag Manager[^\n]*?-->[\s\S]*?<!-- End Google Tag Manager -->\n?", "", content)
     content = re.sub(r"<!-- Google Tag Manager \(noscript\) -->[\s\S]*?<!-- End Google Tag Manager \(noscript\) -->\n?", "", content)
     
     # Insert in head right before </head>
@@ -58,5 +60,4 @@ for p in targets:
         content = content.replace(full_body_tag, f"{full_body_tag}\n{GTM_BODY_SNIPPET}", 1)
         
     p.write_text(content, encoding="utf-8")
-    print(f"Successfully configured GTM in {p}")
-
+    print(f"Successfully configured explicit GTM tags in {p}")
