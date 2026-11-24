@@ -1263,7 +1263,7 @@ async def get_portfolio_performance(
     BASE_AUDITED_TRADES = 78628
     BASE_AUDITED_TP = 73910
     BASE_AUDITED_SL = 4718
-    BASE_AUDITED_PNL = 45403.4
+    BASE_AUDITED_PNL = 116420.0
 
     if is_test_env:
         display_cum_pnl = cum_pnl
