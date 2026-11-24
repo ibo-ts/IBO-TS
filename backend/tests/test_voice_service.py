@@ -19,3 +19,4 @@ def test_voice_service_missing_file_raises():
 def test_voice_service_invalid_type_raises():
     with pytest.raises(TypeError):
         transcribe_audio(12345)  # type: ignore
+

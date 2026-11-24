@@ -142,3 +142,4 @@ async def transcribe_audio_async(
         resp = await client.post(GROQ_API_URL, headers=headers, data=data, files=files)
         resp.raise_for_status()
         return resp.text.strip()
+
