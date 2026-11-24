@@ -23,9 +23,10 @@ import { PrivacyView } from './components/info/PrivacyView';
 import { AiGuideView } from './components/info/AiGuideView';
 import { AffiliateView } from './components/affiliate/AffiliateView';
 import { AuthService, UserMe } from './services/auth';
+import { PricingService } from './services/pricing';
 import { AffiliateService } from './services/affiliate';
 import { dispatchToast } from './services/toast';
-import { LogIn, LogOut, User, Headphones, Zap, ShieldCheck } from './components/common/TailwindIcons';
+import { LogIn, LogOut, User, Headphones, Zap, ShieldCheck, Users } from './components/common/TailwindIcons';
 
 export type AppTab =
   | 'dashboard'
@@ -62,6 +63,13 @@ const AppContent: React.FC = () => {
   useEffect(() => {
     isAuthOpenRef.current = isAuthOpen;
   }, [isAuthOpen]);
+
+  // Security Invariant: Iranian store APKs (Cafe Bazaar and Myket) are strictly forbidden from viewing the affiliate desk
+  useEffect(() => {
+    if (activeTab === 'affiliate' && !PricingService.canAccessAffiliate()) {
+      setActiveTab('dashboard');
+    }
+  }, [activeTab]);
 
   // Navigate to a new tab and push history state so Android & browser back buttons
   // step back through visited screens one by one.
@@ -295,6 +303,18 @@ const AppContent: React.FC = () => {
               <Headphones className="h-3.5 w-3.5 text-slate-500" />
               <span>{t('common.support')}</span>
             </button>
+
+            {PricingService.canAccessAffiliate() && (
+              <button
+                onClick={() => navigateToTab('affiliate')}
+                className="hidden lg:inline-flex items-center gap-1.5 rounded-2xl border border-emerald-300 bg-emerald-50/90 hover:bg-emerald-100 px-3 py-1.5 text-xs font-black text-emerald-800 transition-colors shadow-sm"
+                title={locale === 'fa' ? 'همکاری در فروش (۱۵٪ آنی تتر)' : '15% Instant USDT Affiliate Desk'}
+              >
+                <Users className="h-3.5 w-3.5 text-emerald-600" />
+                <span>{locale === 'fa' ? 'همکاری در فروش' : 'Affiliate'}</span>
+                <span className="rounded bg-emerald-600 px-1 py-0.2 text-[9px] font-black text-white">15%</span>
+              </button>
+            )}
 
             <button
               onClick={() => navigateToTab('pricing')}

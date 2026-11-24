@@ -55,6 +55,8 @@ function detectInitialLocale(): Locale {
 export const I18nProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [locale, setLocaleState] = useState<Locale>(detectInitialLocale);
   const isApk = PricingService.isMyketApp();
+  const market = PricingService.getMarket();
+  const canAccessAffiliate = PricingService.canAccessAffiliate();
   const dir = locale === 'fa' ? 'rtl' : 'ltr';
 
   useEffect(() => {
@@ -118,7 +120,7 @@ export const I18nProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   return (
-    <I18nContext.Provider value={{ locale, setLocale, dir, isApk, t }}>
+    <I18nContext.Provider value={{ locale, setLocale, dir, isApk, market, canAccessAffiliate, t }}>
       {children}
     </I18nContext.Provider>
   );

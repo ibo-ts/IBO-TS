@@ -140,4 +140,34 @@ describe('PricingService — 5 Database Pricing Plans & Real Orders Mapping', ()
 
     delete window.IboApp;
   });
+
+  it('strictly isolates affiliate desk access by market: allowed on web/pwa and global apk, blocked on bazaar and myket', () => {
+    // 1. Web / PWA mode
+    delete window.IboApp;
+    expect(PricingService.getMarket()).toBe('web');
+    expect(PricingService.canAccessAffiliate()).toBe(true);
+
+    // 2. Global APK mode
+    window.IboApp = {
+      getMarket: () => 'global',
+    };
+    expect(PricingService.getMarket()).toBe('global');
+    expect(PricingService.canAccessAffiliate()).toBe(true);
+
+    // 3. Cafe Bazaar APK mode
+    window.IboApp = {
+      getMarket: () => 'bazaar',
+    };
+    expect(PricingService.getMarket()).toBe('bazaar');
+    expect(PricingService.canAccessAffiliate()).toBe(false);
+
+    // 4. Myket APK mode
+    window.IboApp = {
+      getMarket: () => 'myket',
+    };
+    expect(PricingService.getMarket()).toBe('myket');
+    expect(PricingService.canAccessAffiliate()).toBe(false);
+
+    delete window.IboApp;
+  });
 });

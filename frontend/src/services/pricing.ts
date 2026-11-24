@@ -229,6 +229,20 @@ export class PricingService {
     return 'web';
   }
 
+  /**
+   * Evaluates if the affiliate desk is permitted in the current runtime environment:
+   * - Web / PWA (ibo-ts.com & ibo-ts.ir): ALLOWED (True)
+   * - Global APK (ibo-ts_global.apk): ALLOWED (True)
+   * - Cafe Bazaar & Myket APKs: STRICTLY FORBIDDEN (False) to comply with local store billing policies.
+   */
+  static canAccessAffiliate(): boolean {
+    const m = this.getMarket();
+    if (m === 'bazaar' || m === 'myket') {
+      return false;
+    }
+    return true;
+  }
+
   static triggerNativePurchase(planCode: string, withBot: boolean = true): boolean {
     const sku = `ibo_plan_${planCode}${withBot ? '_bot' : ''}`;
     if (typeof window !== 'undefined' && window.IboApp) {

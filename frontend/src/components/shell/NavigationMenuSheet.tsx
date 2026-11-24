@@ -15,6 +15,7 @@ import {
   FileText,
   Smartphone,
   User,
+  Users,
   LogOut,
   LogIn,
   Globe,
@@ -40,7 +41,7 @@ export const NavigationMenuSheet: React.FC<NavigationMenuSheetProps> = ({
   currentUser,
   onOpenAuth,
 }) => {
-  const { locale, setLocale, dir, isApk, t } = useI18n();
+  const { locale, setLocale, dir, isApk, canAccessAffiliate, t } = useI18n();
 
   // Close on Escape key
   useEffect(() => {
@@ -78,6 +79,16 @@ export const NavigationMenuSheet: React.FC<NavigationMenuSheetProps> = ({
       iconBadge: 'from-amber-500 via-orange-500 to-rose-600',
       items: [
         { id: 'pricing', label: locale === 'fa' ? 'تعرفه‌ها و خرید اشتراک' : t('nav.pricing'), icon: Gem },
+        ...(canAccessAffiliate
+          ? [
+              {
+                id: 'affiliate',
+                label: locale === 'fa' ? 'همکاری در فروش (۱۵٪ آنی تتر)' : (t('nav.affiliate') || 'Affiliate Desk (15% Instant USDT)'),
+                icon: Users,
+                badge: locale === 'fa' ? '۱۵٪ آنی' : '15% Instant',
+              },
+            ]
+          : []),
         ...(isApk ? [] : [{ id: 'download', label: locale === 'fa' ? 'دریافت نرم‌افزار اندروید' : t('nav.download'), icon: Smartphone }]),
       ],
     },
@@ -196,6 +207,11 @@ export const NavigationMenuSheet: React.FC<NavigationMenuSheetProps> = ({
                         <Icon className="h-3.5 w-3.5" />
                       </div>
                       <span className="flex-1 text-start">{item.label}</span>
+                      {(item as any).badge && (
+                        <span className="text-[10px] font-black px-2 py-0.5 rounded-lg bg-emerald-100 text-emerald-800 border border-emerald-300 shadow-sm animate-pulse">
+                          {(item as any).badge}
+                        </span>
+                      )}
                       {isActive && (
                         <span className="h-1.5 w-1.5 rounded-full bg-brand-600 animate-pulse" />
                       )}
