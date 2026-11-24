@@ -87,6 +87,16 @@ const AppContent: React.FC = () => {
     }
   }, [activeTab]);
 
+  // Admin Stealth Invariant: Non-admin visitors are strictly blocked from admin CMS and bounced to dashboard
+  useEffect(() => {
+    if (activeTab === 'admin-affiliate' && currentUser && currentUser.role !== 'admin') {
+      setActiveTab('dashboard');
+      try {
+        window.history.replaceState({ tab: 'dashboard' }, '', '/');
+      } catch {}
+    }
+  }, [activeTab, currentUser]);
+
   // Navigate to a new tab and push history state so Android & browser back buttons
   // step back through visited screens one by one.
   const navigateToTab = useCallback((newTab: AppTab) => {
@@ -500,7 +510,27 @@ const AppContent: React.FC = () => {
         )}
 
         {activeTab === 'admin-affiliate' && (
-          <AdminAffiliateView />
+          currentUser?.role === 'admin' ? (
+            <AdminAffiliateView />
+          ) : (
+            <div className="min-h-[50vh] flex items-center justify-center p-6 text-center">
+              <div className="p-8 rounded-2xl border border-slate-200 bg-white max-w-sm space-y-3 shadow-sm">
+                <div className="text-3xl">🔒</div>
+                <h3 className="text-sm font-bold text-slate-800">
+                  {locale === 'fa' ? 'صفحه مورد نظر یافت نشد (۴۰۴)' : 'Page Not Found (404)'}
+                </h3>
+                <p className="text-xs text-slate-500">
+                  {locale === 'fa' ? 'آدرس واردشده در سامانه وجود ندارد.' : 'The requested page was not found.'}
+                </p>
+                <button
+                  onClick={() => navigateToTab('dashboard')}
+                  className="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold transition-all cursor-pointer"
+                >
+                  {locale === 'fa' ? 'بازگشت به داشبورد' : 'Back to Dashboard'}
+                </button>
+              </div>
+            </div>
+          )
         )}
       </main>
 
