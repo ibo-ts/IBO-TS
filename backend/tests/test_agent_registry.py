@@ -36,3 +36,4 @@ class TestAgentRegistry:
         assert "14-Agent Enterprise Roster" in content
         # Ensure outdated mock string is gone
         assert "+1920% PnL" not in content
+

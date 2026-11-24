@@ -86,3 +86,4 @@ backend/tests/test_untrusted_tools_repair.py::TestChiefInspectorRepairs::test_su
 | داده حیاتی در فهرست حذف نیست | **VERIFIED** | مسیرهای `scanner_data/*.jsonl` و لاگ‌های ریشه مستثنی شده‌اند. |
 | تست‌های مثبت و منفی پاس شده | **VERIFIED** | ۸ تست واحد رگرسیون با خروجی ۱۰۰٪ سبز اجرا شد. |
 | بازبین مستقل تایید کرده است | **VERIFIED** | کلیه تغییرات با AST و تست مجزا اعتبارسنجی گردید. |
+

@@ -178,3 +178,4 @@ class TestChiefInspectorRepairs:
         assert res["quorum_met"] is True
         assert res["approved_votes"] == 4
         assert res["unanimous_decision"] == "PASSED_FOR_ONLINE_GLOBAL_PRODUCTION"
+

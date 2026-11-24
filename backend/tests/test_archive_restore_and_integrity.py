@@ -65,3 +65,4 @@ class TestArchiveIntegrityAndRestore:
         restored_signal = restore_dir / "scanner_data" / "signals.jsonl"
         assert restored_signal.exists()
         assert calculate_sha256(restored_signal) == calculate_sha256(test_signal)
+

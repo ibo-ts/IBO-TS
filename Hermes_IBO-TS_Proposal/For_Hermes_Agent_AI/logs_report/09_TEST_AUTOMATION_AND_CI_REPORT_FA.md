@@ -86,3 +86,4 @@ backend/tests/test_archive_restore_and_integrity.py::test_archive_manifest_and_r
 - [x] **هیچ تستی به حساب مالی واقعی متصل نیست:** کلیه آزمون‌ها روی Sandbox موقت اجرا شدند.
 - [x] **CI به SHA دقیق پیوند دارد:** فایل‌ها و خروجی‌ها به کامیت متصل هستند.
 - [x] **Skip به‌عنوان Pass گزارش نشده:** ۲۴ تست به طور واقعی اجرا شده و هیچ تستی Skip نشده است.
+

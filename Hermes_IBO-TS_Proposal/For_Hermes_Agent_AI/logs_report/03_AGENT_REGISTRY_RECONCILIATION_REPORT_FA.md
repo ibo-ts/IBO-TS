@@ -116,3 +116,4 @@ flowchart TD
 - [x] **وضعیت سند از وضعیت Runtime جداست:** فیلد `specification_status: spec_verified` از `runtime_status: registered_standby` تفکیک شد.
 - [x] **Quorum و اعضای شورا روشن و آزمون‌پذیرند:** اعضای ۴ نفره در اسکیما و تست‌های خودکار فیکس شدند.
 - [x] **JSON و Cross-reference خودکار اعتبارسنجی می‌شوند:** اسکریپت `tools/validate_agent_registry.py` و تست `backend/tests/test_agent_registry.py` با موفقیت پاس شدند.
+

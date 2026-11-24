@@ -38,3 +38,4 @@ class TestSecurityGovernance:
         content = robots_file.read_text(encoding="utf-8")
         assert "Disallow: /admin" in content
         assert "Disallow: /admin/" in content
+

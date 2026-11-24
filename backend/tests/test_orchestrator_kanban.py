@@ -160,3 +160,4 @@ class TestOrchestratorDispatcherAndKanban:
         # Once task1 finishes and moves to REVIEW, the lock is released
         temp_engine.transition_state(task1.task_id, TaskState.REVIEW, "database-engineer", "Finished editing DB")
         assert "data/vault.db" not in temp_engine.active_locks
+
