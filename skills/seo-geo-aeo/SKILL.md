@@ -75,3 +75,4 @@ Retrieve the latest growth roadmap, keyword clusters, and programmatic SEO plans
 1. **Zero-Hallucination**: Never claim external traffic spikes or Google indexation without verified network responses or GSC verification.
 2. **Dual-Domain Isolation**: Keep `.ir` (Persian, RTL, Vazirmatn) strictly separated from `.com` (English, LTR, Inter).
 3. **Secret Protection**: Measurement Protocol API secrets (`AIF6K...`, `nlzzn...`) must be read only from `.env` and never logged or committed in plain text.
+
