@@ -5,17 +5,23 @@ from pathlib import Path
 
 GTM_COM = "GTM-NKM4X3ZS"
 GTM_IR = "GTM-5SGSGT9M"
-GA4_ID = "G-XE3NG3M502"
+GA4_COM = "G-XE3NG3M502"
+GA4_IR = "G-VSQ9QVPZ1B"
 
-TRACKING_HEAD_SNIPPET = f"""    <!-- Google Tag Manager & Google Analytics 4 (Dual-Domain: .com -> {GTM_COM}, .ir -> {GTM_IR}, GA4 -> {GA4_ID}) -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id={GA4_ID}"></script>
+TRACKING_HEAD_SNIPPET = f"""    <!-- Google Tag Manager & Google Analytics 4 (Dual-Domain: .com -> {GTM_COM}/{GA4_COM}, .ir -> {GTM_IR}/{GA4_IR}) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id={GA4_COM}"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id={GA4_IR}"></script>
     <script async src="https://www.googletagmanager.com/gtm.js?id={GTM_COM}"></script>
     <script async src="https://www.googletagmanager.com/gtm.js?id={GTM_IR}"></script>
     <script>
       window.dataLayer = window.dataLayer || [];
       function gtag(){{dataLayer.push(arguments);}}
       gtag('js', new Date());
-      gtag('config', '{GA4_ID}', {{
+      gtag('config', '{GA4_COM}', {{
+        send_page_view: true,
+        cookie_domain: 'auto'
+      }});
+      gtag('config', '{GA4_IR}', {{
         send_page_view: true,
         cookie_domain: 'auto'
       }});
@@ -66,4 +72,4 @@ for p in targets:
         content = content.replace(full_body_tag, f"{full_body_tag}\n{GTM_BODY_SNIPPET}", 1)
         
     p.write_text(content, encoding="utf-8")
-    print(f"Successfully configured GTM + GA4 in {p}")
+    print(f"Successfully configured Dual-Domain GA4 + GTM in {p}")
