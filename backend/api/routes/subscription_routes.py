@@ -706,45 +706,75 @@ async def _process_store_purchase(
     verified_sku = sku_id
 
     if store_key == "bazaar":
-        client_id = os.getenv("BAZAAR_CLIENT_ID", "")
+        client_id     = os.getenv("BAZAAR_CLIENT_ID", "")
         client_secret = os.getenv("BAZAAR_CLIENT_SECRET", "")
-        if client_id and client_secret:
-            try:
-                async with httpx.AsyncClient(timeout=10.0) as client:
-                    token_res = await client.post(
-                        "https://pardakht.cafebazaar.ir/devapi/v2/auth/token/",
-                        data={"grant_type": "client_credentials",
-                              "client_id": client_id, "client_secret": client_secret}
+        refresh_token = os.getenv("BAZAAR_REFRESH_TOKEN", "")
+
+        if not (client_id and client_secret and refresh_token):
+            missing = []
+            if not client_id:     missing.append("BAZAAR_CLIENT_ID")
+            if not client_secret: missing.append("BAZAAR_CLIENT_SECRET")
+            if not refresh_token: missing.append("BAZAAR_REFRESH_TOKEN")
+            print(f"[STORE VERIFY] Missing Bazaar env vars: {missing} — fail-closed")
+            raise HTTPException(
+                status_code=503,
+                detail="پرداخت کافه‌بازار موقتاً در دسترس نیست؛ لطفاً بعداً تلاش کنید."
+            )
+
+        try:
+            async with httpx.AsyncClient(timeout=10.0) as client:
+                # Exchange refresh_token for a fresh short-lived access_token
+                token_res = await client.post(
+                    "https://pardakht.cafebazaar.ir/devapi/v2/auth/token/",
+                    data={
+                        "grant_type":    "refresh_token",
+                        "client_id":     client_id,
+                        "client_secret": client_secret,
+                        "refresh_token": refresh_token,
+                    },
+                )
+                if token_res.status_code != 200:
+                    print(f"[BAZAAR TOKEN] HTTP {token_res.status_code}: {token_res.text[:200]}")
+                    raise HTTPException(
+                        status_code=503,
+                        detail="خطا در دریافت توکن کافه‌بازار؛ لطفاً بعداً تلاش کنید."
                     )
-                    if token_res.status_code == 200:
-                        access_token = token_res.json().get("access_token", "")
-                        # Bazaar validates against the purchased SKU, not the
-                        # internal plan code.  Derive the exact SKU that the
-                        # client bought and put it in the validation path.
-                        bazaar_sku = (req.sku_id or f"ibo_plan_{plan_code}{'_bot' if addon else ''}").strip()
-                        verify_res = await client.get(
-                            f"https://pardakht.cafebazaar.ir/devapi/v2/api/validate/{package_name}/inapp/{bazaar_sku}/purchases/{req.purchase_token}/",
-                            headers={"Authorization": f"Bearer {access_token}"}
+
+                token_payload  = token_res.json()
+                access_token   = token_payload.get("access_token", "")
+                new_rt         = token_payload.get("refresh_token", "")
+
+                # Persist rotated refresh_token in .env and in-process env
+                if new_rt and new_rt != refresh_token:
+                    os.environ["BAZAAR_REFRESH_TOKEN"] = new_rt
+                    try:
+                        from api.routes.bazaar_oauth_routes import _save_refresh_token
+                        _save_refresh_token(new_rt)
+                    except Exception as _rt_err:
+                        print(f"[BAZAAR TOKEN ROTATE] Could not persist new refresh_token: {_rt_err}")
+
+                bazaar_sku = (req.sku_id or f"ibo_plan_{plan_code}{'_bot' if addon else ''}").strip()
+                verify_res = await client.get(
+                    f"https://pardakht.cafebazaar.ir/devapi/v2/api/validate/{package_name}/inapp/{bazaar_sku}/purchases/{req.purchase_token}/",
+                    headers={"Authorization": f"Bearer {access_token}"}
+                )
+                if verify_res.status_code == 200:
+                    bazaar_payload = {}
+                    try:
+                        bazaar_payload = verify_res.json()
+                    except Exception:
+                        bazaar_payload = {}
+                    if bazaar_payload.get("purchaseState") == 0:
+                        purchase_verified = True
+                    else:
+                        print(
+                            f"[BAZAAR VERIFY] rejected state={bazaar_payload.get('purchaseState')} "
+                            f"sku={bazaar_sku}"
                         )
-                        if verify_res.status_code == 200:
-                            bazaar_payload = {}
-                            try:
-                                bazaar_payload = verify_res.json()
-                            except Exception:
-                                bazaar_payload = {}
-                            if bazaar_payload.get("purchaseState") == 0:
-                                purchase_verified = True
-                            else:
-                                print(
-                                    f"[BAZAAR VERIFY] rejected state={bazaar_payload.get('purchaseState')} "
-                                    f"sku={bazaar_sku}"
-                                )
-            except Exception as e:
-                print(f"[BAZAAR VERIFY ERROR] {e}")
-        else:
-            print("[STORE VERIFY] BAZAAR_CLIENT_ID/SECRET not configured — verification disabled (fail-closed).")
-            raise HTTPException(status_code=503,
-                                detail="پرداخت کافه‌بازار موقتاً در دسترس نیست؛ لطفاً بعداً تلاش کنید.")
+        except HTTPException:
+            raise
+        except Exception as e:
+            print(f"[BAZAAR VERIFY ERROR] {e}")
 
     elif store_key == "myket":
         myket_key = os.getenv("MYKET_API_KEY", "")

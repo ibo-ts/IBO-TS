@@ -280,6 +280,46 @@ CONFIG_CATALOG: List[Dict[str, Any]] = [
         "editable": True,
         "tags": ["android", "iran", "security"],
     },
+    {
+        "key": "BAZAAR_REFRESH_TOKEN",
+        "category": "android_apk",
+        "label_fa": "توکن رفرش کافه‌بازار (Bazaar Refresh Token)",
+        "label_en": "Cafe Bazaar Refresh Token",
+        "description_fa": (
+            "توکن بلندمدت OAuth کافه‌بازار که یک‌بار از طریق فرایند Authorization Code دریافت "
+            "و به‌صورت خودکار در .env ذخیره می‌شود. "
+            "برای دریافت آن: GET /api/v1/auth/bazaar/connect را به عنوان ادمین فراخوانی کنید."
+        ),
+        "description_en": (
+            "Long-lived OAuth refresh token for Cafe Bazaar billing API. "
+            "Obtained once via the Authorization Code flow: "
+            "call GET /api/v1/auth/bazaar/connect as admin, open the returned URL in a browser, "
+            "approve → token is auto-saved to .env."
+        ),
+        "is_secret": True,
+        "editable": True,
+        "tags": ["android", "iran", "security"],
+        "test_service": None,
+    },
+    {
+        "key": "BAZAAR_REDIRECT_URI",
+        "category": "android_apk",
+        "label_fa": "آدرس Redirect URI کافه‌بازار (باید در پنل بازار ثبت شده باشد)",
+        "label_en": "Cafe Bazaar OAuth Redirect URI",
+        "description_fa": (
+            "آدرسی که کافه‌بازار پس از تأیید OAuth به آن ریدایرکت می‌کند. "
+            "باید دقیقاً با آنچه در پنل توسعه‌دهنده بازار ثبت شده یکسان باشد. "
+            "مقدار پیش‌فرض: https://ibo-ts.ir/api/v1/auth/bazaar/callback"
+        ),
+        "description_en": (
+            "The redirect URI Bazaar uses after OAuth approval. "
+            "Must exactly match what is registered in the Bazaar Developer Portal. "
+            "Default: https://ibo-ts.ir/api/v1/auth/bazaar/callback"
+        ),
+        "is_secret": False,
+        "editable": True,
+        "tags": ["android", "iran"],
+    },
 
     # 3. Authentication, SSO & Cryptography
     {

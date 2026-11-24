@@ -83,9 +83,9 @@ export const NavigationMenuSheet: React.FC<NavigationMenuSheetProps> = ({
           ? [
               {
                 id: 'affiliate',
-                label: locale === 'fa' ? 'همکاری در فروش (۱۵٪ آنی تتر)' : (t('nav.affiliate') || 'Affiliate Desk (15% Instant USDT)'),
+                label: locale === 'fa' ? 'همکاری در فروش (15% آنی تتر)' : (t('nav.affiliate') || 'Affiliate Desk (15% Instant USDT)'),
                 icon: Users,
-                badge: locale === 'fa' ? '۱۵٪ آنی' : '15% Instant',
+                badge: locale === 'fa' ? '15% آنی' : '15% Instant',
               },
             ]
           : []),

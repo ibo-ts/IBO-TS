@@ -412,7 +412,7 @@ const AppContent: React.FC = () => {
               <button
                 onClick={() => navigateToTab('affiliate')}
                 className="hidden lg:inline-flex items-center gap-1.5 rounded-2xl border border-emerald-300 bg-emerald-50/90 hover:bg-emerald-100 px-3 py-1.5 text-xs font-black text-emerald-800 transition-colors shadow-sm"
-                title={locale === 'fa' ? 'همکاری در فروش (۱۵٪ آنی تتر)' : '15% Instant USDT Affiliate Desk'}
+                title={locale === 'fa' ? 'همکاری در فروش (15% آنی تتر)' : '15% Instant USDT Affiliate Desk'}
               >
                 <Users className="h-3.5 w-3.5 text-emerald-600" />
                 <span>{locale === 'fa' ? 'همکاری در فروش' : 'Affiliate'}</span>

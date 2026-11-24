@@ -55,7 +55,13 @@ async def test_bazaar_verify_enforces_purchase_state_zero():
             sku_id="ibo_plan_1m_bot",
         )
 
-        with patch.dict(os.environ, {"BAZAAR_CLIENT_ID": "cid", "BAZAAR_CLIENT_SECRET": "csec"}):
+        with patch.dict(os.environ, {
+            "BAZAAR_CLIENT_ID": "cid",
+            "BAZAAR_CLIENT_SECRET": "csec",
+            "BAZAAR_REFRESH_TOKEN": "rt_test_token",
+        }):
+            # token exchange (refresh_token → access_token)
+            token_resp.json.return_value = {"access_token": "bz_access_123", "refresh_token": "rt_test_rotated"}
             with patch("httpx.AsyncClient.post", return_value=token_resp):
                 with patch("httpx.AsyncClient.get", return_value=canceled_resp):
                     with pytest.raises(HTTPException) as exc:
