@@ -37,7 +37,7 @@ public class MainActivity extends Activity {
 
     private WebView webView;
     private RelativeLayout offlineView;
-    private MyketBilling billing;
+    private StoreBilling billing;
     private Dialog popupDialog;
 
     private static final String TARGET_URL = "https://ibo-ts.ir";
@@ -68,6 +68,19 @@ public class MainActivity extends Activity {
             }
         } catch (Exception ignored) {}
         return MIRROR_URL;
+    }
+
+    private String getMarketType() {
+        try {
+            int resId = getResources().getIdentifier("market_type", "string", getPackageName());
+            if (resId != 0) {
+                String val = getString(resId);
+                if (val != null && !val.trim().isEmpty()) {
+                    return val.trim().toLowerCase();
+                }
+            }
+        } catch (Exception ignored) {}
+        return "bazaar";
     }
 
     private boolean mirrorTried = false;
@@ -136,11 +149,13 @@ public class MainActivity extends Activity {
 
         configureWebView();
 
-        // Myket in-app billing (required by Myket store policy for digital plans).
-        // Purchase results are relayed to the web layer through JS callbacks.
-        billing = new MyketBilling(this, js -> runOnUiThread(() -> {
-            if (webView != null) webView.evaluateJavascript(js, null);
-        }));
+        // Store in-app billing (Cafe Bazaar or Myket depending on market flavor)
+        String marketType = getMarketType();
+        if (!"global".equalsIgnoreCase(marketType)) {
+            billing = new StoreBilling(this, marketType, js -> runOnUiThread(() -> {
+                if (webView != null) webView.evaluateJavascript(js, null);
+            }));
+        }
 
         if (savedInstanceState != null) {
             webView.restoreState(savedInstanceState);
@@ -239,10 +254,10 @@ public class MainActivity extends Activity {
                 || host.endsWith(".telegram.org");
     }
 
-    // ── Native bridge (Myket billing + market identity) ──────
+    // ── Native bridge (Store billing + market identity) ──────
     private class AppBridge {
         @android.webkit.JavascriptInterface
-        public String getMarket() { return "myket"; }
+        public String getMarket() { return getMarketType(); }
 
         @android.webkit.JavascriptInterface
         public String getAppVersion() {
@@ -254,13 +269,48 @@ public class MainActivity extends Activity {
         }
 
         @android.webkit.JavascriptInterface
+        public void startStorePurchase(String sku, String payload) {
+            if (billing != null) billing.buy(sku, payload);
+        }
+
+        @android.webkit.JavascriptInterface
+        public void startBazaarPurchase(String sku, String payload) {
+            if (billing != null) billing.buy(sku, payload);
+        }
+
+        @android.webkit.JavascriptInterface
         public void startMyketPurchase(String sku, String payload) {
             if (billing != null) billing.buy(sku, payload);
         }
 
         @android.webkit.JavascriptInterface
+        public void purchase(String sku) {
+            if (billing != null) billing.buy(sku, "");
+        }
+
+        @android.webkit.JavascriptInterface
+        public void getStoreProduct(String sku) {
+            if (billing != null) billing.getSkuDetails(sku);
+        }
+
+        @android.webkit.JavascriptInterface
+        public void getBazaarProduct(String sku) {
+            if (billing != null) billing.getSkuDetails(sku);
+        }
+
+        @android.webkit.JavascriptInterface
         public void getMyketProduct(String sku) {
             if (billing != null) billing.getSkuDetails(sku);
+        }
+
+        @android.webkit.JavascriptInterface
+        public void syncStorePurchases() {
+            if (billing != null) billing.syncPurchases();
+        }
+
+        @android.webkit.JavascriptInterface
+        public void syncBazaarPurchases() {
+            if (billing != null) billing.syncPurchases();
         }
 
         @android.webkit.JavascriptInterface
@@ -282,7 +332,7 @@ public class MainActivity extends Activity {
 
         @android.webkit.JavascriptInterface
         public String getAppCapabilities() {
-            return "{\"platform\":\"android\",\"market\":\"myket\",\"jev_copilot\":true,\"bridge_version\":2}";
+            return "{\"platform\":\"android\",\"market\":\"" + getMarketType() + "\",\"jev_copilot\":true,\"bridge_version\":3}";
         }
 
         @android.webkit.JavascriptInterface
