@@ -27,9 +27,11 @@ import {
   ShieldCheck,
   Check,
   X,
+  Key,
 } from '../components/common/TailwindIcons';
+import { AdminConfigSection } from './AdminConfigSection';
 
-export type AdminSection = 'accounting' | 'users' | 'settings' | 'hermes';
+export type AdminSection = 'accounting' | 'users' | 'settings' | 'configs' | 'hermes';
 
 export const AdminAffiliateView: React.FC = () => {
   const { locale } = useI18n();
@@ -39,13 +41,14 @@ export const AdminAffiliateView: React.FC = () => {
   const getInitialSection = (): AdminSection => {
     if (typeof window === 'undefined') return 'accounting';
     const path = window.location.pathname.toLowerCase();
+    if (path.includes('/config')) return 'configs';
     if (path.includes('/settings')) return 'settings';
     if (path.includes('/users')) return 'users';
     if (path.includes('/hermes')) return 'hermes';
     const sp = new URLSearchParams(window.location.search);
     const qSec = sp.get('section');
-    if (qSec === 'settings' || qSec === 'users' || qSec === 'hermes' || qSec === 'accounting') {
-      return qSec;
+    if (qSec === 'settings' || qSec === 'users' || qSec === 'hermes' || qSec === 'accounting' || qSec === 'configs') {
+      return qSec as AdminSection;
     }
     return 'accounting';
   };
@@ -56,7 +59,7 @@ export const AdminAffiliateView: React.FC = () => {
   const switchSection = (sec: AdminSection) => {
     setActiveSection(sec);
     try {
-      const targetUrl = `/admin/affiliate/${sec}`;
+      const targetUrl = sec === 'configs' ? '/admin/configs' : `/admin/affiliate/${sec}`;
       window.history.pushState({ section: sec }, '', targetUrl);
     } catch {}
   };
@@ -328,7 +331,19 @@ export const AdminAffiliateView: React.FC = () => {
               }`}
             >
               <Sliders className="h-4 w-4" />
-              <span>{isEn ? 'System Settings' : 'تنظیمات جامع'}</span>
+              <span>{isEn ? 'Affiliate Settings' : 'تنظیمات همکاری'}</span>
+            </button>
+
+            <button
+              onClick={() => switchSection('configs')}
+              className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-black transition-all cursor-pointer ${
+                activeSection === 'configs'
+                  ? 'bg-gradient-to-r from-emerald-600 to-teal-600 text-white shadow-md shadow-emerald-500/20'
+                  : 'text-slate-600 hover:text-slate-900 hover:bg-white/50'
+              }`}
+            >
+              <Key className="h-4 w-4" />
+              <span>{isEn ? 'Settings & Configs' : 'تنظیمات و کانفیگ‌ها (Master)'}</span>
             </button>
 
             <button
@@ -1032,7 +1047,14 @@ export const AdminAffiliateView: React.FC = () => {
       )}
 
       {/* ==================================================================== */}
-      {/* SECTION 4: HERMES AI OPERATIONS HUB                                  */}
+      {/* SECTION 4: IBO-TS SETTINGS & CONFIGS (MASTER PLATFORM HUBS)          */}
+      {/* ==================================================================== */}
+      {activeSection === 'configs' && (
+        <AdminConfigSection />
+      )}
+
+      {/* ==================================================================== */}
+      {/* SECTION 5: HERMES AI OPERATIONS HUB                                  */}
       {/* ==================================================================== */}
       {activeSection === 'hermes' && (
         <div className="rounded-3xl border border-indigo-200 bg-gradient-to-br from-indigo-900 via-slate-900 to-slate-950 p-8 text-white shadow-xl space-y-6">

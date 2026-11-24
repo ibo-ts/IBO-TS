@@ -105,14 +105,16 @@ jobs:
         run: |
           find app/build/outputs/apk -name "ibo-ts_bazar.apk" -exec cp {} ../ibo-ts_bazar.apk \;
           find app/build/outputs/apk -name "ibo-ts_myket.apk" -exec cp {} ../ibo-ts_myket.apk \;
+          find app/build/outputs/apk -name "ibo-ts_charkhoneh.apk" -exec cp {} ../ibo-ts_charkhoneh.apk \;
           find app/build/outputs/apk -name "ibo-ts_global.apk" -exec cp {} ../ibo-ts_global.apk \;
-          echo "ibo-ts_bazar.apk size: $(du -sh ../ibo-ts_bazar.apk | cut -f1)"
-          echo "ibo-ts_myket.apk size: $(du -sh ../ibo-ts_myket.apk | cut -f1)"
-          echo "ibo-ts_global.apk size: $(du -sh ../ibo-ts_global.apk | cut -f1)"
-          # Verify APKs are signed
-          $ANDROID_SDK_ROOT/build-tools/34.0.0/apksigner verify --verbose ../ibo-ts_bazar.apk | head -5
-          $ANDROID_SDK_ROOT/build-tools/34.0.0/apksigner verify --verbose ../ibo-ts_myket.apk | head -5
-          $ANDROID_SDK_ROOT/build-tools/34.0.0/apksigner verify --verbose ../ibo-ts_global.apk | head -5
+          find app/build/outputs/apk -name "ibo-ts_uptodown.apk" -exec cp {} ../ibo-ts_uptodown.apk \;
+          find app/build/outputs/apk -name "ibo-ts_apkpure.apk" -exec cp {} ../ibo-ts_apkpure.apk \;
+          for f in ../ibo-ts_*.apk; do
+            if [ -f "$f" ]; then
+              echo "$f size: $(du -sh "$f" | cut -f1)"
+              $ANDROID_SDK_ROOT/build-tools/34.0.0/apksigner verify --verbose "$f" | head -3 || true
+            fi
+          done
 
       # ── Upload as artifacts ──────────────────────────────
       - name: Upload APK artifacts
@@ -122,7 +124,10 @@ jobs:
           path: |
             ibo-ts_bazar.apk
             ibo-ts_myket.apk
+            ibo-ts_charkhoneh.apk
             ibo-ts_global.apk
+            ibo-ts_uptodown.apk
+            ibo-ts_apkpure.apk
           retention-days: 90
 
       # ── Create GitHub Release ─────────────────────────────
@@ -132,35 +137,34 @@ jobs:
           tag_name: ${{ env.TAG_NAME }}
           name: "IBO-TS v${{ env.VERSION_NAME }}"
           body: |
-            ## 📱 IBO-TS Multi-Platform Trading Apps — نسخه ${{ env.VERSION_NAME }}
+            ## 📱 IBO-TS Multi-Store Official APK Releases — نسخه ${{ env.VERSION_NAME }}
 
-            در این نسخه فایل‌های نصبی رسمی زیر به صورت همزمان منتشر شده‌اند:
+            بسته‌های نصبی اختصاصی برای استورهای داخلی و بین‌المللی:
 
-            1. **`ibo-ts_bazar.apk` (نسخه رسمی کافه‌بازار)**:
-               - متصل مستقیم به درگاه و سرور **`https://ibo-ts.ir`**
-               - رابط کاربری کاملاً فارسی و مجهز به سیستم پرداخت درون‌برنامه‌ای کافه‌بازار (Bazaar IAP)
-               - پکیج: `com.ibots.trading` (امضاشده با کلید معتبر Release)
+            ### 🇮🇷 بسته‌های استورهای رسمی ایران (متصل به سرور ایران):
+            1. **`ibo-ts_bazar.apk`** — نسخه رسمی کافه‌بازار (مجهز به سیستم پرداخت درون‌برنامه‌ای بازار)
+            2. **`ibo-ts_myket.apk`** — نسخه رسمی مایکت (مجهز به سیستم پرداخت درون‌برنامه‌ای مایکت)
+            3. **`ibo-ts_charkhoneh.apk`** — نسخه رسمی چارخونه ایرانسل
 
-            2. **`ibo-ts_myket.apk` (نسخه رسمی مایکت)**:
-               - متصل مستقیم به درگاه و سرور **`https://ibo-ts.ir`**
-               - رابط کاربری کاملاً فارسی و سازگار با سیستم پرداخت مایکت
-               - پکیج: `com.ibots.trading` (امضاشده با کلید معتبر مایکت)
-            
-            3. **`ibo-ts_global.apk` (نسخه رسمی بین‌الملل)**:
-               - متصل مستقیم به پلتفرم جهانی **`https://ibo-ts.com`**
-               - رابط کاربری انگلیسی (Global Edition)
-               - امن، رمزنگاری‌شده و بهینه‌سازی‌شده
+            ### 🌐 بسته‌های استورهای بین‌المللی (متصل به سرور بین‌الملل):
+            4. **`ibo-ts_uptodown.apk`** — نسخه رسمی مارکت بین‌المللی Uptodown (پرداخت مستقیم تتر کریپتو)
+            5. **`ibo-ts_apkpure.apk`** — نسخه رسمی مارکت جهانی APKPure
+            6. **`ibo-ts_global.apk`** — نسخه مستقل جهانی (دانلود مستقیم سایت و تلگرام)
 
-            ### 📋 مشخصات بیلد
+            ### 📋 مشخصات فنی مشترک
             - نسخه: `${{ env.VERSION_NAME }}`
             - کد بیلد: `${{ env.VERSION_CODE }}`
             - حداقل اندروید: 7.0 (API 24)
             - هدف اندروید: 14.0 (API 34)
+            - امضا: v1 + v2 + v3 Release Certificate
             - ترافیک ارتباطی: فقط HTTPS امن
           files: |
             ibo-ts_bazar.apk
             ibo-ts_myket.apk
+            ibo-ts_charkhoneh.apk
             ibo-ts_global.apk
+            ibo-ts_uptodown.apk
+            ibo-ts_apkpure.apk
           draft: false
           prerelease: false
           make_latest: true

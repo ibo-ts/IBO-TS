@@ -16,6 +16,7 @@ android {
 
     flavorDimensions = ["market"]
     productFlavors {
+        // --- Domestic Iranian Stores (ibo-ts.ir) ---
         ir {
             dimension "market"
             applicationId "com.ibots.trading"
@@ -32,6 +33,16 @@ android {
             resValue "string", "mirror_url", "https://landing.ibo-ts.ir"
             resValue "string", "market_type", "bazaar"
         }
+        charkhoneh {
+            dimension "market"
+            applicationId "com.ibots.trading"
+            resValue "string", "app_name", "IBO-TS"
+            resValue "string", "target_url", "https://ibo-ts.ir"
+            resValue "string", "mirror_url", "https://landing.ibo-ts.ir"
+            resValue "string", "market_type", "charkhoneh"
+        }
+
+        // --- International Independent Stores (ibo-ts.com) ---
         com {
             dimension "market"
             applicationId "com.ibots.trading"
@@ -39,6 +50,22 @@ android {
             resValue "string", "target_url", "https://ibo-ts.com"
             resValue "string", "mirror_url", "https://landing.ibo-ts.com"
             resValue "string", "market_type", "global"
+        }
+        uptodown {
+            dimension "market"
+            applicationId "com.ibots.trading"
+            resValue "string", "app_name", "IBO-TS Global"
+            resValue "string", "target_url", "https://ibo-ts.com"
+            resValue "string", "mirror_url", "https://landing.ibo-ts.com"
+            resValue "string", "market_type", "uptodown"
+        }
+        apkpure {
+            dimension "market"
+            applicationId "com.ibots.trading"
+            resValue "string", "app_name", "IBO-TS Global"
+            resValue "string", "target_url", "https://ibo-ts.com"
+            resValue "string", "mirror_url", "https://landing.ibo-ts.com"
+            resValue "string", "market_type", "apkpure"
         }
     }
 
@@ -49,8 +76,14 @@ android {
                 outputFileName = "ibo-ts_myket.apk"
             } else if (fName == "bazaar") {
                 outputFileName = "ibo-ts_bazar.apk"
+            } else if (fName == "charkhoneh") {
+                outputFileName = "ibo-ts_charkhoneh.apk"
             } else if (fName == "com") {
                 outputFileName = "ibo-ts_global.apk"
+            } else if (fName == "uptodown") {
+                outputFileName = "ibo-ts_uptodown.apk"
+            } else if (fName == "apkpure") {
+                outputFileName = "ibo-ts_apkpure.apk"
             }
         }
     }
