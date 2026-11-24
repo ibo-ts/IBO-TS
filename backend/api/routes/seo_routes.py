@@ -3,13 +3,22 @@
 
 from typing import Dict, Any, List, Optional
 from fastapi import APIRouter, Request
-from backend.core.seo_geo_optimizer import (
-    generate_schema_graph,
-    generate_direct_facts,
-    generate_growth_ideation_matrix,
-    detect_crawler,
-)
-from backend.core.ga_measurement_protocol import ga_service
+try:
+    from core.seo_geo_optimizer import (
+        generate_schema_graph,
+        generate_direct_facts,
+        generate_growth_ideation_matrix,
+        detect_crawler,
+    )
+    from core.ga_measurement_protocol import ga_service
+except ImportError:
+    from backend.core.seo_geo_optimizer import (
+        generate_schema_graph,
+        generate_direct_facts,
+        generate_growth_ideation_matrix,
+        detect_crawler,
+    )
+    from backend.core.ga_measurement_protocol import ga_service
 
 router = APIRouter(prefix="/api/v1/seo", tags=["SEO-AEO-GEO"])
 

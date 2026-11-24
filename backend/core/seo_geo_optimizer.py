@@ -12,7 +12,10 @@ from __future__ import annotations
 
 import re
 from typing import Any, Dict, List, Optional
-from backend.core.ga_measurement_protocol import resolve_domain_key
+try:
+    from core.ga_measurement_protocol import resolve_domain_key
+except ImportError:
+    from backend.core.ga_measurement_protocol import resolve_domain_key
 
 KNOWN_AI_BOTS = [
     {

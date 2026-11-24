@@ -85,3 +85,4 @@ if __name__ == "__main__":
         skills_str = ", ".join(rep["skills_copied"].get(prof, []))
         print(f"  ✓ {prof:25s} -> .env synced | skills: [{skills_str}]")
     print("=" * 65)
+

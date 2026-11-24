@@ -177,8 +177,12 @@ add_security_headers(app, csp_report_only=False)
 setup_logging(app)
 
 # AI Search Engine & Bot Crawler Telemetry (GEO/AEO Real-Time Tracking)
-from backend.core.seo_geo_optimizer import detect_crawler
-from backend.core.ga_measurement_protocol import ga_service
+try:
+    from core.seo_geo_optimizer import detect_crawler
+    from core.ga_measurement_protocol import ga_service
+except ImportError:
+    from backend.core.seo_geo_optimizer import detect_crawler
+    from backend.core.ga_measurement_protocol import ga_service
 import asyncio
 
 @app.middleware("http")
