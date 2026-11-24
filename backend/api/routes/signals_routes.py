@@ -57,7 +57,7 @@ _ANALYTICS_FAIL_UNTIL = 0.0
 _ANALYTICS_CONSECUTIVE_FAILURES = 0
 
 _PERFORMANCE_RESPONSE_CACHE: Dict[str, Dict[str, Any]] = {}
-_PERFORMANCE_CACHE_TTL_SEC = 25.0
+_PERFORMANCE_CACHE_TTL_SEC = 120.0
 _PERFORMANCE_LOCK = asyncio.Lock()
 
 _LIVE_SIGNALS_CACHE: Dict[str, Any] = {
@@ -130,7 +130,7 @@ def _prefer_final_status(
 
 
 _LOCAL_TRADES_CACHE: Dict[str, Any] = {"sig": None, "data": [], "at": 0.0}
-_LOCAL_TRADES_CACHE_TTL_SEC = 25.0
+_LOCAL_TRADES_CACHE_TTL_SEC = 120.0
 
 
 def _sanitize_trade_row(raw: Dict[Any, Any], has_nul: bool = True) -> Optional[Dict[str, Any]]:
