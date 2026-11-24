@@ -18,7 +18,11 @@ interface DownloadViewProps {
 export const DownloadView: React.FC<DownloadViewProps> = () => {
   const { locale } = useI18n();
   const isEn = locale === 'en';
-  const isApk = PricingService.isMyketApp();
+  const isApk = PricingService.isAndroidApk();
+  const market = PricingService.getMarket();
+  const showBazaarChannel = !isApk || market === 'bazaar';
+  const showMyketChannel = !isApk || market === 'myket';
+  const appVersion = (typeof window !== 'undefined' && window.IboApp?.getAppVersion?.()) || '2.6.0';
 
   return (
     <div className="space-y-8 font-sans">
@@ -38,7 +42,7 @@ export const DownloadView: React.FC<DownloadViewProps> = () => {
       <div className="text-center space-y-2 max-w-xl mx-auto">
         <div className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-700 border border-emerald-200">
           <ShieldCheck className="h-4 w-4" />
-          <span>{isEn ? 'Official Verified Version v2.4.1' : 'نسخه رسمی و تایید شده v2.4.1'}</span>
+          <span>{isEn ? `Official Verified Version v${appVersion}` : `نسخه رسمی و تایید شده v${appVersion}`}</span>
         </div>
         <h2 className="text-2xl font-black text-slate-900 tracking-tight">
           {isEn ? 'Smart Trading in Your Pocket' : 'ترید هوشمند در جیب شما'}
@@ -66,50 +70,54 @@ export const DownloadView: React.FC<DownloadViewProps> = () => {
               </div>
               <div>
                 <div className="text-sm font-bold">{isEn ? 'Direct Android APK Download' : 'دانلود مستقیم فایل اندروید (APK)'}</div>
-                <div className="text-[11px] text-white/80 font-mono">v2.4.1 (IBO-TS Official Server)</div>
+                <div className="text-[11px] text-white/80 font-mono">v{appVersion} (IBO-TS Official Server)</div>
               </div>
             </div>
             <ExternalLink className="h-4 w-4 text-white/70" />
           </a>
         )}
 
-        {/* Channel 2: Cafe Bazaar */}
-        <a
-          href="https://cafebazaar.ir/app/com.ibots.trading"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="flex items-center justify-between p-4 rounded-2xl bg-gradient-to-l from-emerald-600 to-emerald-700 text-white shadow-md hover:shadow-lg transition-all transform hover:-translate-y-0.5"
-        >
-          <div className="flex items-center gap-3.5">
-            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-800 text-emerald-200">
-              <Smartphone className="h-6 w-6" />
+        {/* Channel 2: Cafe Bazaar (hidden in competing store APKs) */}
+        {showBazaarChannel && (
+          <a
+            href="https://cafebazaar.ir/app/com.ibots.trading"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex items-center justify-between p-4 rounded-2xl bg-gradient-to-l from-emerald-600 to-emerald-700 text-white shadow-md hover:shadow-lg transition-all transform hover:-translate-y-0.5"
+          >
+            <div className="flex items-center gap-3.5">
+              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-800 text-emerald-200">
+                <Smartphone className="h-6 w-6" />
+              </div>
+              <div>
+                <div className="text-sm font-bold">{isEn ? 'Download from Cafe Bazaar' : 'دریافت از کافه‌بازار'}</div>
+                <div className="text-[11px] text-white/80">{isEn ? 'Automatic installation & verified package' : 'نصب رسمی و پرداخت امن کافه‌بازار'}</div>
+              </div>
             </div>
-            <div>
-              <div className="text-sm font-bold">{isEn ? 'Download from Cafe Bazaar' : 'دریافت از کافه‌بازار'}</div>
-              <div className="text-[11px] text-white/80">{isEn ? 'Automatic installation & verified package' : 'نصب خودکار و پرداخت شتابی'}</div>
-            </div>
-          </div>
-          <ExternalLink className="h-4 w-4 text-white/70" />
-        </a>
+            <ExternalLink className="h-4 w-4 text-white/70" />
+          </a>
+        )}
 
-        {/* Channel 3: Myket */}
-        <a
-          href="https://myket.ir/app/com.ibots.trading"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="flex items-center justify-between p-4 rounded-2xl bg-gradient-to-l from-indigo-600 to-indigo-700 text-white shadow-md hover:shadow-lg transition-all transform hover:-translate-y-0.5"
-        >
-          <div className="flex items-center gap-3.5">
-            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-indigo-800 text-indigo-200">
-              <Smartphone className="h-6 w-6" />
+        {/* Channel 3: Myket (hidden in competing store APKs) */}
+        {showMyketChannel && (
+          <a
+            href="https://myket.ir/app/com.ibots.trading"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex items-center justify-between p-4 rounded-2xl bg-gradient-to-l from-indigo-600 to-indigo-700 text-white shadow-md hover:shadow-lg transition-all transform hover:-translate-y-0.5"
+          >
+            <div className="flex items-center gap-3.5">
+              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-indigo-800 text-indigo-200">
+                <Smartphone className="h-6 w-6" />
+              </div>
+              <div>
+                <div className="text-sm font-bold">{isEn ? 'Download from Myket Store' : 'دریافت از مایکت'}</div>
+                <div className="text-[11px] text-white/80">{isEn ? 'Fast updates & store installation' : 'نصب آسان و به‌روزرسانی لحظه‌ای'}</div>
+              </div>
             </div>
-            <div>
-              <div className="text-sm font-bold">{isEn ? 'Download from Myket Store' : 'دریافت از مایکت'}</div>
-              <div className="text-[11px] text-white/80">{isEn ? 'Fast updates & store installation' : 'نصب آسان و به‌روزرسانی لحظه‌ای'}</div>
-            </div>
-          </div>
-          <ExternalLink className="h-4 w-4 text-white/70" />
-        </a>
+            <ExternalLink className="h-4 w-4 text-white/70" />
+          </a>
+        )}
 
         {/* Channel 4: PWA Web App */}
         <div className="flex items-center justify-between p-4 rounded-2xl border border-slate-200 bg-white text-slate-800 shadow-sm">

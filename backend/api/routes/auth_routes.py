@@ -690,3 +690,122 @@ async def logout(
     if payload and payload.refresh_token:
         revoke_refresh_token(payload.refresh_token)
     return {"status": "success", "message": "با موفقیت خارج شدید."}
+
+
+class AccountDeleteRequest(BaseModel):
+    password: Optional[str] = None
+    confirmation: Optional[str] = None
+
+
+async def _execute_account_deletion(
+    current_user: User,
+    db: AsyncSession,
+    payload: Optional[AccountDeleteRequest],
+    authorization: Optional[str],
+):
+    from sqlalchemy import update
+    from core.vault.models import (
+        UserExchangeCredential,
+        VaultAuditLog,
+        Subscription,
+        UserTradingSettings,
+        SupportMessage,
+        ExternalIdentity,
+        TelegramLink,
+        TelegramLinkCode,
+        UserNotificationSettings,
+        TelegramLoginSession,
+        PushSubscription,
+        AffiliateReferral,
+        AffiliatePayout,
+    )
+
+    if (current_user.role or "").lower() == "admin":
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="حساب مدیر سیستم از طریق بخش خودکار قابل حذف نیست.",
+        )
+
+    if getattr(current_user, "password_hash", None):
+        pwd = (payload.password if payload else None) or ""
+        if not pwd or not verify_password(current_user.password_hash, pwd):
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="برای حذف دائمی حساب، وارد کردن رمز عبور فعلی صحیح الزامی است.",
+            )
+    else:
+        conf = ((payload.confirmation if payload else None) or "").strip().upper()
+        if conf != "DELETE":
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="برای تایید حذف حساب، عبارت DELETE را ارسال کنید.",
+            )
+
+    user_id = current_user.id
+    user_email = current_user.email
+
+    # Clean up all dependent tables explicitly so both SQLite and PostgreSQL succeed cleanly
+    await db.execute(update(SupportMessage).where(SupportMessage.user_id == user_id).values(user_id=None))
+    await db.execute(update(AffiliateReferral).where(AffiliateReferral.referred_user_id == user_id).values(referred_user_id=None))
+
+    for model in (
+        UserExchangeCredential,
+        VaultAuditLog,
+        Subscription,
+        UserTradingSettings,
+        ExternalIdentity,
+        TelegramLink,
+        TelegramLinkCode,
+        UserNotificationSettings,
+        TelegramLoginSession,
+        PushSubscription,
+        AffiliatePayout,
+    ):
+        await db.execute(delete(model).where(model.user_id == user_id))
+
+    await db.execute(delete(AffiliateReferral).where(AffiliateReferral.referrer_user_id == user_id))
+    if user_email:
+        await db.execute(delete(EmailOtp).where(EmailOtp.email == user_email))
+
+    await db.execute(delete(User).where(User.id == user_id))
+    await db.commit()
+
+    # Remove stored avatar file if present
+    try:
+        avatar_path = _AVATARS_DIR / _safe_filename(user_id, "png")
+        if avatar_path.exists():
+            avatar_path.unlink()
+    except Exception:
+        pass
+
+    # Revoke active JWTs
+    revoke_user_tokens(user_id)
+    if authorization and authorization.startswith("Bearer "):
+        revoke_access_token(authorization.split(" ", 1)[1])
+
+    return {
+        "status": "success",
+        "message": "حساب کاربری و تمامی کلیدها و داده‌های مرتبط با آن به‌صورت دائمی حذف شدند.",
+    }
+
+
+@router.delete("/me")
+async def delete_my_account(
+    payload: Optional[AccountDeleteRequest] = None,
+    authorization: Optional[str] = Header(None),
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """Permanently deletes the authenticated user account and all associated data (store privacy compliance)."""
+    return await _execute_account_deletion(current_user, db, payload, authorization)
+
+
+@router.post("/me/delete")
+async def delete_my_account_post(
+    payload: Optional[AccountDeleteRequest] = None,
+    authorization: Optional[str] = Header(None),
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """POST alias for permanent account deletion (for clients/proxies that drop DELETE bodies)."""
+    return await _execute_account_deletion(current_user, db, payload, authorization)

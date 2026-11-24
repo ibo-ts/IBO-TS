@@ -309,7 +309,11 @@ public class StoreBilling {
                     ArrayList<String> dataList = result.getStringArrayList("INAPP_PURCHASE_DATA_LIST");
                     if (dataList != null) {
                         for (String raw : dataList) {
-                            try { arr.put(new JSONObject(raw)); } catch (Exception ignored) { }
+                            try {
+                                JSONObject obj = new JSONObject(raw);
+                                obj.put("market", market);
+                                arr.put(obj);
+                            } catch (Exception ignored) { }
                         }
                     }
                     continueToken = result.getString("INAPP_CONTINUATION_TOKEN");
@@ -321,6 +325,35 @@ public class StoreBilling {
             }
         });
         if (!accepted) emitPendingPurchases(new JSONArray());
+    }
+
+    /**
+     * Marks a verified consumable purchase as consumed via AIDL v3 so users can
+     * renew or upgrade plans cleanly (essential for Cafe Bazaar renewals).
+     */
+    public void consumePurchase(String purchaseToken) {
+        if (purchaseToken == null || purchaseToken.trim().isEmpty()) return;
+        final String token = purchaseToken.trim();
+        withService(() -> {
+            try {
+                int code = service.consumePurchase(3, activity.getPackageName(), token);
+                JSONObject out = new JSONObject();
+                out.put("ok", code == 0);
+                out.put("market", market);
+                out.put("code", code);
+                out.put("purchaseToken", token);
+                emitter.emit("if(typeof window.onStoreConsumeResult==='function')window.onStoreConsumeResult(" + out + ");");
+            } catch (Exception e) {
+                try {
+                    JSONObject out = new JSONObject();
+                    out.put("ok", false);
+                    out.put("market", market);
+                    out.put("purchaseToken", token);
+                    out.put("error", e.getMessage() == null ? "consume_error" : e.getMessage());
+                    emitter.emit("if(typeof window.onStoreConsumeResult==='function')window.onStoreConsumeResult(" + out + ");");
+                } catch (Exception ignored) { }
+            }
+        });
     }
 
     private void emitPurchaseResult(JSONObject out) {

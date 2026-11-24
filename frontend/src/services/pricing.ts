@@ -1,4 +1,5 @@
 import { AuthService } from './auth';
+import type { MarketType } from '../i18n/types';
 
 export interface SubscriptionPlan {
   id?: number;
@@ -180,17 +181,112 @@ export class PricingService {
     }
   }
 
+  private static readonly OPEN_INTERNATIONAL_MARKETS: ReadonlySet<string> = new Set([
+    'global',
+    'uptodown',
+    'apkpure',
+    'aptoide',
+  ]);
+
+  private static readonly COMPANION_ONLY_MARKETS: ReadonlySet<string> = new Set([
+    'huawei',
+    'samsung',
+    'xiaomi',
+    'charkhoneh',
+  ]);
+
+  private static readonly IRAN_RESTRICTED_MARKETS: ReadonlySet<string> = new Set([
+    'myket',
+    'bazaar',
+    'charkhoneh',
+  ]);
+
   /**
-   * Detects if the current environment is running inside the Myket or Bazaar APK build.
+   * Detects the exact runtime store/platform flavor.
+   */
+  static getMarket(): MarketType {
+    if (typeof window === 'undefined') return 'web';
+    try {
+      if (window.IboApp && typeof window.IboApp.getMarket === 'function') {
+        const m = String(window.IboApp.getMarket() || '').trim().toLowerCase();
+        if (
+          m === 'bazaar' || m === 'myket' || m === 'charkhoneh' ||
+          m === 'uptodown' || m === 'apkpure' || m === 'aptoide' ||
+          m === 'huawei' || m === 'samsung' || m === 'xiaomi' || m === 'global'
+        ) {
+          return m;
+        }
+      }
+      if (typeof navigator !== 'undefined' && navigator.userAgent) {
+        const match = navigator.userAgent.match(/\(market=([a-z0-9_-]+)\)/i);
+        if (match && match[1]) {
+          const m = match[1].toLowerCase();
+          if (
+            m === 'bazaar' || m === 'myket' || m === 'charkhoneh' ||
+            m === 'uptodown' || m === 'apkpure' || m === 'aptoide' ||
+            m === 'huawei' || m === 'samsung' || m === 'xiaomi' || m === 'global'
+          ) {
+            return m;
+          }
+        }
+      }
+      if (typeof location !== 'undefined' && location.search) {
+        const q = new URLSearchParams(location.search).get('market')?.toLowerCase();
+        if (
+          q === 'bazaar' || q === 'myket' || q === 'charkhoneh' ||
+          q === 'uptodown' || q === 'apkpure' || q === 'aptoide' ||
+          q === 'huawei' || q === 'samsung' || q === 'xiaomi' || q === 'global'
+        ) {
+          return q;
+        }
+      }
+    } catch {
+      // fallback
+    }
+    return 'web';
+  }
+
+  /**
+   * Returns true for ANY Android APK WebView shell (Iranian, OEM, or Global).
+   */
+  static isAndroidApk(): boolean {
+    if (typeof window === 'undefined') return false;
+    try {
+      if (window.IboApp && typeof window.IboApp.getMarket === 'function') {
+        const m = window.IboApp.getMarket();
+        if (m && m !== 'web') return true;
+      }
+      if (typeof navigator !== 'undefined' && navigator.userAgent && /IBO-TS-App/i.test(navigator.userAgent)) {
+        return true;
+      }
+      if (typeof document !== 'undefined' && document.documentElement) {
+        if (document.documentElement.classList.contains('ibots-apk')) return true;
+      }
+      if (typeof location !== 'undefined' && /[?&]apk=1/i.test(location.search || '')) {
+        return true;
+      }
+    } catch {
+      // fallback
+    }
+    return false;
+  }
+
+  /**
+   * Detects if running inside a restricted store APK (Myket, Cafe Bazaar, or OEM companion store)
+   * where direct external Crypto USDT payments must be suppressed for store compliance.
+   * Global, Uptodown, APKPure, and Aptoide APKs return FALSE so full USDT + Web features remain enabled.
    */
   static isMyketApp(): boolean {
     if (typeof window === 'undefined') return false;
     try {
+      const detectedMarket = this.getMarket();
+      if (this.OPEN_INTERNATIONAL_MARKETS.has(detectedMarket)) {
+        return false;
+      }
+      if (this.IRAN_RESTRICTED_MARKETS.has(detectedMarket) || this.COMPANION_ONLY_MARKETS.has(detectedMarket)) {
+        return true;
+      }
       if (window.IboApp) {
-        if (typeof window.IboApp.getMarket === 'function') {
-          const m = window.IboApp.getMarket();
-          if (m === 'myket' || m === 'bazaar') return true;
-        }
         if (typeof window.IboApp.startMyketPurchase === 'function' || typeof window.IboApp.getMyketProduct === 'function') {
           return true;
         }
@@ -203,7 +299,7 @@ export class PricingService {
           return true;
         }
       }
-      if (typeof location !== 'undefined' && /[?&](market=myket|apk=1)/i.test(location.search || '')) {
+      if (typeof location !== 'undefined' && /[?&](market=myket|market=bazaar|apk=1)/i.test(location.search || '')) {
         return true;
       }
     } catch {
@@ -212,35 +308,118 @@ export class PricingService {
     return false;
   }
 
-  /**
-   * Triggers native purchase bridge inside Android WebView.
-   */
   static isStoreApp(): boolean {
     return this.isMyketApp();
   }
 
-  static getMarket(): 'bazaar' | 'myket' | 'global' | 'web' {
-    if (typeof window !== 'undefined' && window.IboApp && typeof window.IboApp.getMarket === 'function') {
-      const m = window.IboApp.getMarket();
-      if (m === 'bazaar') return 'bazaar';
-      if (m === 'myket') return 'myket';
-      if (m === 'global') return 'global';
-    }
-    return 'web';
+  /**
+   * Companion-mode OEM/Operator stores (Huawei, Samsung, Xiaomi, Charkhoneh) do not allow
+   * external crypto checkout inside the APK without their proprietary IAP SDKs.
+   */
+  static isCompanionOnlyStore(): boolean {
+    return this.COMPANION_ONLY_MARKETS.has(this.getMarket());
   }
 
   /**
    * Evaluates if the affiliate desk is permitted in the current runtime environment:
    * - Web / PWA (ibo-ts.com & ibo-ts.ir): ALLOWED (True)
-   * - Global APK (ibo-ts_global.apk): ALLOWED (True)
-   * - Cafe Bazaar & Myket APKs: STRICTLY FORBIDDEN (False) to comply with local store billing policies.
+   * - Open Global APKs (global, uptodown, apkpure, aptoide): ALLOWED (True)
+   * - Restricted Iranian & OEM Stores (bazaar, myket, charkhoneh, huawei, samsung, xiaomi): BLOCKED (False)
    */
   static canAccessAffiliate(): boolean {
     const m = this.getMarket();
-    if (m === 'bazaar' || m === 'myket') {
+    if (this.IRAN_RESTRICTED_MARKETS.has(m) || this.COMPANION_ONLY_MARKETS.has(m)) {
       return false;
     }
     return true;
+  }
+
+  static parseSkuInfo(skuId?: string, developerPayload?: string): { plan_code: string; has_bot_addon: boolean } {
+    if (developerPayload) {
+      try {
+        const parsed = JSON.parse(developerPayload);
+        if (parsed && typeof parsed.plan_code === 'string') {
+          return {
+            plan_code: parsed.plan_code.toLowerCase(),
+            has_bot_addon: Boolean(parsed.has_bot_addon),
+          };
+        }
+      } catch {
+        // ignore non-JSON payload
+      }
+    }
+    if (skuId) {
+      const m = skuId.trim().match(/^ibo_plan_([a-z0-9]+)(_bot)?$/i);
+      if (m) {
+        return {
+          plan_code: m[1].toLowerCase(),
+          has_bot_addon: Boolean(m[2]),
+        };
+      }
+    }
+    return { plan_code: '1m', has_bot_addon: true };
+  }
+
+  /**
+   * Verifies a completed Cafe Bazaar / Myket purchase token against the backend server
+   * and triggers client-side AIDL consumption so future renewals work cleanly.
+   * Route: POST /api/v1/subscriptions/store-verify-token
+   */
+  static async verifyStorePurchase(req: {
+    plan_code: string;
+    store: 'bazaar' | 'myket' | string;
+    purchase_token: string;
+    sku_id?: string;
+    has_bot_addon?: boolean;
+  }): Promise<{ success: boolean; message: string; expires_at?: string }> {
+    const token = AuthService.getToken();
+    if (!token) {
+      return { success: false, message: 'لطفاً ابتدا وارد حساب کاربری خود شوید.' };
+    }
+
+    try {
+      const res = await AuthService.authFetch(`${this.API_URL}/store-verify-token`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          plan_code: req.plan_code,
+          store: req.store,
+          purchase_token: req.purchase_token,
+          has_bot_addon: req.has_bot_addon ?? true,
+          sku_id: req.sku_id,
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data?.status === 'success') {
+        try {
+          if (typeof window !== 'undefined' && window.IboApp) {
+            if (typeof window.IboApp.consumeStorePurchase === 'function') {
+              window.IboApp.consumeStorePurchase(req.purchase_token);
+            } else if (req.store === 'bazaar' && typeof window.IboApp.consumeBazaarPurchase === 'function') {
+              window.IboApp.consumeBazaarPurchase(req.purchase_token);
+            } else if (typeof window.IboApp.consumeMyketPurchase === 'function') {
+              window.IboApp.consumeMyketPurchase(req.purchase_token);
+            }
+          }
+        } catch {
+          // consumption failure should not mask activation success
+        }
+        return {
+          success: true,
+          message: data.message || 'اشتراک شما با موفقیت فعال شد.',
+          expires_at: data.expires_at,
+        };
+      }
+      return {
+        success: false,
+        message: data?.detail || data?.message || 'تایید خرید با خطا مواجه شد.',
+      };
+    } catch {
+      return {
+        success: false,
+        message: 'خطا در برقراری ارتباط با سرور برای تایید خرید.',
+      };
+    }
   }
 
   static triggerNativePurchase(planCode: string, withBot: boolean = true): boolean {

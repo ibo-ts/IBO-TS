@@ -1,3 +1,15 @@
+export interface StorePurchaseCallbackPayload {
+  ok?: boolean;
+  market?: string;
+  productId?: string;
+  purchaseToken?: string;
+  orderId?: string;
+  developerPayload?: string;
+  purchaseTime?: number;
+  code?: number;
+  reason?: string;
+}
+
 export interface IIboAppBridge {
   getMarket?(): string;
   getAppVersion?(): string;
@@ -10,6 +22,9 @@ export interface IIboAppBridge {
   syncStorePurchases?(): void;
   syncBazaarPurchases?(): void;
   syncMyketPurchases?(): void;
+  consumeStorePurchase?(purchaseToken: string): void;
+  consumeBazaarPurchase?(purchaseToken: string): void;
+  consumeMyketPurchase?(purchaseToken: string): void;
   triggerHaptic?(kind: 'tap' | 'warning' | string): void;
   getAppCapabilities?(): string;
   initBilling?(publicKey: string): void;
@@ -26,9 +41,13 @@ declare global {
     isStoreApp?: () => boolean;
     IN_MYKET_APP?: boolean;
     showToast?: (message: string, type?: 'success' | 'error' | 'info' | 'warning') => void;
-    onStorePurchaseResult?: (result: unknown) => void;
-    onBazaarPurchaseResult?: (result: unknown) => void;
-    onMyketPurchaseResult?: (result: unknown) => void;
+    onStorePurchaseResult?: (result: StorePurchaseCallbackPayload) => void;
+    onBazaarPurchaseResult?: (result: StorePurchaseCallbackPayload) => void;
+    onMyketPurchaseResult?: (result: StorePurchaseCallbackPayload) => void;
+    onStorePendingPurchases?: (items: StorePurchaseCallbackPayload[]) => void;
+    onBazaarPendingPurchases?: (items: StorePurchaseCallbackPayload[]) => void;
+    onMyketPendingPurchases?: (items: StorePurchaseCallbackPayload[]) => void;
+    onStoreConsumeResult?: (result: unknown) => void;
     onStoreSkuDetails?: (details: unknown) => void;
     onBazaarSkuDetails?: (details: unknown) => void;
     onMyketSkuDetails?: (details: unknown) => void;

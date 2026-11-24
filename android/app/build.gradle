@@ -67,6 +67,40 @@ android {
             resValue "string", "mirror_url", "https://landing.ibo-ts.com"
             resValue "string", "market_type", "apkpure"
         }
+        aptoide {
+            dimension "market"
+            applicationId "com.ibots.trading"
+            resValue "string", "app_name", "IBO-TS Global"
+            resValue "string", "target_url", "https://ibo-ts.com"
+            resValue "string", "mirror_url", "https://landing.ibo-ts.com"
+            resValue "string", "market_type", "aptoide"
+        }
+
+        // --- International OEM Stores (ibo-ts.com, companion mode) ---
+        huawei {
+            dimension "market"
+            applicationId "com.ibots.trading"
+            resValue "string", "app_name", "IBO-TS Global"
+            resValue "string", "target_url", "https://ibo-ts.com"
+            resValue "string", "mirror_url", "https://landing.ibo-ts.com"
+            resValue "string", "market_type", "huawei"
+        }
+        samsung {
+            dimension "market"
+            applicationId "com.ibots.trading"
+            resValue "string", "app_name", "IBO-TS Global"
+            resValue "string", "target_url", "https://ibo-ts.com"
+            resValue "string", "mirror_url", "https://landing.ibo-ts.com"
+            resValue "string", "market_type", "samsung"
+        }
+        xiaomi {
+            dimension "market"
+            applicationId "com.ibots.trading"
+            resValue "string", "app_name", "IBO-TS Global"
+            resValue "string", "target_url", "https://ibo-ts.com"
+            resValue "string", "mirror_url", "https://landing.ibo-ts.com"
+            resValue "string", "market_type", "xiaomi"
+        }
     }
 
     applicationVariants.all { variant ->
@@ -84,6 +118,14 @@ android {
                 outputFileName = "ibo-ts_uptodown.apk"
             } else if (fName == "apkpure") {
                 outputFileName = "ibo-ts_apkpure.apk"
+            } else if (fName == "aptoide") {
+                outputFileName = "ibo-ts_aptoide.apk"
+            } else if (fName == "huawei") {
+                outputFileName = "ibo-ts_huawei.apk"
+            } else if (fName == "samsung") {
+                outputFileName = "ibo-ts_samsung.apk"
+            } else if (fName == "xiaomi") {
+                outputFileName = "ibo-ts_xiaomi.apk"
             }
         }
     }

@@ -116,8 +116,10 @@ export const PrivacyView: React.FC<PrivacyViewProps> = ({ onNavigateTab }) => {
             {isEn ? 'Purge any stored exchange API key immediately from the Vault.' : 'فوراً و از خود خزانه‌دار (Vault) کلید پاک می‌شود.'}
           </li>
           <li>
-            <strong className="text-slate-900">{isEn ? 'Account Deletion: ' : 'درخواست حذف کامل حساب: '}</strong>
-            {isEn ? 'Request permanent deletion of all stored data at any time.' : 'با ارسال درخواست به پشتیبانی؛ حذف داده‌ها انجام می‌شود.'}
+            <strong className="text-slate-900">{isEn ? 'Account Deletion: ' : 'حذف فوری و کامل حساب: '}</strong>
+            {isEn
+              ? 'Permanently delete your account, profile, and all stored exchange API keys directly from Account Profile settings or via support at any time.'
+              : 'می‌توانید هر زمان به‌صورت آنی از بخش «پروفایل کاربری ← حذف دائمی حساب» یا با ارسال درخواست به پشتیبانی، کل حساب و داده‌های خود را پاک کنید.'}
           </li>
         </ul>
       </div>

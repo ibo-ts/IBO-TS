@@ -58,6 +58,7 @@ export const PricingView: React.FC<PricingViewProps> = () => {
   const isEn = locale === 'en';
   const isApk = PricingService.isMyketApp();
   const isBazaar = PricingService.getMarket() === 'bazaar';
+  const isCompanion = PricingService.isCompanionOnlyStore();
 
   const [plans, setPlans] = useState<SubscriptionPlan[]>([]);
   const [wallets, setWallets] = useState<DepositWallets>({});
@@ -89,7 +90,9 @@ export const PricingView: React.FC<PricingViewProps> = () => {
           {isEn ? 'Subscription Plans & Direct Bot Connection' : 'تعرفه اشتراک و اتصال مستقیم به ربات'}
         </h1>
         <p className="text-xs text-slate-500">
-          {isApk
+          {isCompanion
+            ? (isEn ? 'Synchronized enterprise companion edition — active subscriptions sync automatically with your account.' : 'نسخه همراه سازمانی — اشتراک فعال حساب کاربری شما به‌صورت خودکار همگام‌سازی می‌شود.')
+            : isApk
             ? (isEn
                 ? (isBazaar ? 'Fast, secure activation through Cafe Bazaar in-app store billing.' : 'Fast, secure activation through Myket in-app store billing.')
                 : (isBazaar ? 'فعال‌سازی سریع و امن اشتراک از طریق درگاه رسمی درون‌برنامه‌ای کافه‌بازار.' : 'فعال‌سازی سریع و امن اشتراک از طریق درگاه رسمی درون‌برنامه‌ای مایکت.'))

@@ -671,7 +671,7 @@ async def _process_store_purchase(
 ):
     """Shared store purchase verification & subscription activation logic."""
     store_key = req.store_name.lower().strip()
-    if store_key not in ["bazaar", "myket", "iranapps"]:
+    if store_key not in ["bazaar", "myket", "iranapps", "charkhoneh"]:
         raise HTTPException(status_code=400, detail="نام مارکت نامعتبر است.")
 
     # Myket SKUs are the billing truth: entitlement is derived from the purchased
@@ -727,7 +727,18 @@ async def _process_store_purchase(
                             headers={"Authorization": f"Bearer {access_token}"}
                         )
                         if verify_res.status_code == 200:
-                            purchase_verified = True
+                            bazaar_payload = {}
+                            try:
+                                bazaar_payload = verify_res.json()
+                            except Exception:
+                                bazaar_payload = {}
+                            if bazaar_payload.get("purchaseState") == 0:
+                                purchase_verified = True
+                            else:
+                                print(
+                                    f"[BAZAAR VERIFY] rejected state={bazaar_payload.get('purchaseState')} "
+                                    f"sku={bazaar_sku}"
+                                )
             except Exception as e:
                 print(f"[BAZAAR VERIFY ERROR] {e}")
         else:
@@ -781,10 +792,10 @@ async def _process_store_purchase(
         except Exception as e:
             print(f"[MYKET VERIFY ERROR] {e}")
 
-    elif store_key == "iranapps":
-        # No public verification API yet — never auto-approve (free-subscription backdoor).
+    elif store_key in ("iranapps", "charkhoneh"):
+        # No public verification API configured yet — fail-closed (never auto-approve).
         raise HTTPException(status_code=503,
-                            detail="پرداخت ایران‌اپس هنوز پشتیبانی نمی‌شود. از کافه‌بازار/مایکت یا USDT استفاده کنید.")
+                            detail="پرداخت این مارکت هنوز فعال نشده است. از کافه‌بازار/مایکت یا وب‌سایت استفاده کنید.")
 
     if not purchase_verified:
         raise HTTPException(status_code=400,

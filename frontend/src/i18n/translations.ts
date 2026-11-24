@@ -192,6 +192,12 @@ export const translations: Record<'fa' | 'en', Record<string, string>> = {
     'modal.bazaarError': 'خطا در فراخوانی درگاه درون‌برنامه‌ای کافه‌بازار.',
     'modal.bazaarOpenedTab': 'پیوند درگاه کافه‌بازار در تب جدید باز شد.',
     'modal.bazaarLinkError': 'خطا در دریافت پیوند درگاه کافه‌بازار.',
+    'modal.storeVerifying': 'در حال تایید رسمی تراکنش با سرور استور...',
+    'modal.storeSuccess': 'پرداخت استور با موفقیت تایید و اشتراک شما فعال گردید.',
+    'modal.storeVerifyFailed': 'تایید خرید استور با خطا مواجه شد. لطفاً با پشتیبانی تماس بگیرید.',
+    'modal.storeCanceled': 'فرایند پرداخت درون‌برنامه‌ای تکمیل نشد یا لغو گردید.',
+    'modal.companionTitle': 'مدیریت اشتراک حساب سازمانی',
+    'modal.companionDesc': 'نسخه نصبی این مارکت در حالت همراه (Companion Mode) ارائه شده است. اشتراک فعال‌شده در حساب کاربری شما به‌صورت خودکار با ورود به سیستم همگام‌سازی می‌شود.',
 
     // Footer
     'footer.riskTitle': 'بیانیه ریسک و مسئولیت سرمایه‌گذاری',
@@ -402,6 +408,12 @@ export const translations: Record<'fa' | 'en', Record<string, string>> = {
     'modal.bazaarError': 'Error invoking Cafe Bazaar in-app gateway.',
     'modal.bazaarOpenedTab': 'Cafe Bazaar payment link opened in a new tab.',
     'modal.bazaarLinkError': 'Error retrieving Cafe Bazaar payment link.',
+    'modal.storeVerifying': 'Verifying store transaction with server...',
+    'modal.storeSuccess': 'Store purchase verified and your subscription is now active.',
+    'modal.storeVerifyFailed': 'Store purchase verification failed. Please try again or contact support.',
+    'modal.storeCanceled': 'In-app purchase was canceled or did not complete.',
+    'modal.companionTitle': 'Synchronized Account Subscription',
+    'modal.companionDesc': 'This store edition operates in Companion App mode. Your existing account subscription and trading entitlements sync automatically once signed in.',
 
     // Footer
     'footer.riskTitle': 'Risk & Investment Disclaimer',

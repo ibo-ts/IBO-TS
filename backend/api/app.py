@@ -309,38 +309,70 @@ async def get_llms_full_txt():
     return JSONResponse(status_code=404, content={"error": "llms-full.txt not found"})
 
 
+_STORE_APK_FILES = {
+    "ibo-ts_bazar.apk",
+    "ibo-ts_myket.apk",
+    "ibo-ts_charkhoneh.apk",
+    "ibo-ts_global.apk",
+    "ibo-ts_uptodown.apk",
+    "ibo-ts_apkpure.apk",
+    "ibo-ts_aptoide.apk",
+    "ibo-ts_huawei.apk",
+    "ibo-ts_samsung.apk",
+    "ibo-ts_xiaomi.apk",
+}
+
+
+def _resolve_apk_response(apk_filename: str, fallback_release_name: Optional[str] = None):
+    candidates = [
+        STATIC_DIR / "downloads" / apk_filename,
+        BASE_DIR.parent / "android" / apk_filename,
+    ]
+    for c in candidates:
+        if c.exists():
+            return FileResponse(str(c), media_type="application/vnd.android.package-archive",
+                                filename=apk_filename)
+    target_name = fallback_release_name or apk_filename
+    return RedirectResponse(
+        f"https://github.com/irancoincfb-star/IBO-TS/releases/latest/download/{target_name}",
+        status_code=302,
+    )
+
+
 @app.get("/download/IBO-TS_IR.apk", include_in_schema=False)
 @app.get("/downloads/IBO-TS_IR.apk", include_in_schema=False)
 @app.get("/download/ibo-ts-trader.apk", include_in_schema=False)
 @app.get("/downloads/ibo-ts-trader.apk", include_in_schema=False)
 async def download_apk_ir():
-    candidates = [
-        STATIC_DIR / "downloads" / "IBO-TS_IR.apk",
-        STATIC_DIR / "downloads" / "ibo-ts-trader.apk",
-        BASE_DIR.parent / "android" / "IBO-TS_IR.apk",
-        BASE_DIR.parent / "android" / "ibo-ts-trader.apk",
-    ]
-    for c in candidates:
-        if c.exists():
-            return FileResponse(str(c), media_type="application/vnd.android.package-archive",
-                                filename="IBO-TS_IR.apk")
-    return RedirectResponse("https://github.com/irancoincfb-star/IBO-TS/releases/latest/download/IBO-TS_IR.apk",
+    for fname in ("ibo-ts_bazar.apk", "ibo-ts_myket.apk", "IBO-TS_IR.apk", "ibo-ts-trader.apk"):
+        for base in (STATIC_DIR / "downloads", BASE_DIR.parent / "android"):
+            c = base / fname
+            if c.exists():
+                return FileResponse(str(c), media_type="application/vnd.android.package-archive",
+                                    filename=fname)
+    return RedirectResponse("https://github.com/irancoincfb-star/IBO-TS/releases/latest/download/ibo-ts_bazar.apk",
                             status_code=302)
 
 
 @app.get("/download/IBO-TS_COM.apk", include_in_schema=False)
 @app.get("/downloads/IBO-TS_COM.apk", include_in_schema=False)
 async def download_apk_com():
-    candidates = [
-        STATIC_DIR / "downloads" / "IBO-TS_COM.apk",
-        BASE_DIR.parent / "android" / "IBO-TS_COM.apk",
-    ]
-    for c in candidates:
-        if c.exists():
-            return FileResponse(str(c), media_type="application/vnd.android.package-archive",
-                                filename="IBO-TS_COM.apk")
-    return RedirectResponse("https://github.com/irancoincfb-star/IBO-TS/releases/latest/download/IBO-TS_COM.apk",
+    for fname in ("ibo-ts_global.apk", "IBO-TS_COM.apk"):
+        for base in (STATIC_DIR / "downloads", BASE_DIR.parent / "android"):
+            c = base / fname
+            if c.exists():
+                return FileResponse(str(c), media_type="application/vnd.android.package-archive",
+                                    filename=fname)
+    return RedirectResponse("https://github.com/irancoincfb-star/IBO-TS/releases/latest/download/ibo-ts_global.apk",
                             status_code=302)
+
+
+@app.get("/download/{apk_name}", include_in_schema=False)
+@app.get("/downloads/{apk_name}", include_in_schema=False)
+async def download_store_apk(apk_name: str):
+    if apk_name not in _STORE_APK_FILES:
+        return JSONResponse(status_code=404, content={"error": "APK artifact not found"})
+    return _resolve_apk_response(apk_name)
 
 
 _STATIC_PAGES = {
@@ -373,10 +405,14 @@ def _register_static_pages():
                 ua = request.headers.get("user-agent", "")
                 qp = request.query_params
                 cookie_apk = request.cookies.get("ibots_apk") == "1"
+                is_global_apk = any(
+                    f"market={m}" in ua.lower()
+                    for m in ("global", "uptodown", "apkpure", "aptoide", "huawei", "samsung", "xiaomi")
+                )
                 is_apk = (
-                    "IBO-TS-App" in ua
+                    ("IBO-TS-App" in ua and not is_global_apk)
                     or qp.get("apk") == "1"
-                    or qp.get("market") == "myket"
+                    or qp.get("market") in ("myket", "bazaar", "charkhoneh")
                     or cookie_apk
                 )
                 if is_apk and ("signals" in target_path):

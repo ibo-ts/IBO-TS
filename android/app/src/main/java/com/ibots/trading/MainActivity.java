@@ -149,9 +149,9 @@ public class MainActivity extends Activity {
 
         configureWebView();
 
-        // Store in-app billing (Cafe Bazaar or Myket depending on market flavor)
+        // Store in-app billing (strictly Cafe Bazaar or Myket AIDL v3)
         String marketType = getMarketType();
-        if (!"global".equalsIgnoreCase(marketType)) {
+        if ("bazaar".equalsIgnoreCase(marketType) || "myket".equalsIgnoreCase(marketType)) {
             billing = new StoreBilling(this, marketType, js -> runOnUiThread(() -> {
                 if (webView != null) webView.evaluateJavascript(js, null);
             }));
@@ -204,12 +204,13 @@ public class MainActivity extends Activity {
         // Media
         ws.setMediaPlaybackRequiresUserGesture(false);
 
-        // PWA-friendly User-Agent (site uses this marker to hide PWA-only CTAs)
+        // PWA-friendly User-Agent with explicit store marker
+        String uaMarket = getMarketType();
         ws.setUserAgentString(
             "Mozilla/5.0 (Linux; Android 12; IBO-TS) " +
             "AppleWebKit/537.36 (KHTML, like Gecko) " +
             "Chrome/120.0.0.0 Mobile Safari/537.36 " +
-            "IBO-TS-App/2.4"
+            "IBO-TS-App/2.6 (market=" + uaMarket + ")"
         );
 
         webView.setWebViewClient(new IboWebViewClient());
@@ -316,6 +317,21 @@ public class MainActivity extends Activity {
         @android.webkit.JavascriptInterface
         public void syncMyketPurchases() {
             if (billing != null) billing.syncPurchases();
+        }
+
+        @android.webkit.JavascriptInterface
+        public void consumeStorePurchase(String purchaseToken) {
+            if (billing != null) billing.consumePurchase(purchaseToken);
+        }
+
+        @android.webkit.JavascriptInterface
+        public void consumeBazaarPurchase(String purchaseToken) {
+            if (billing != null) billing.consumePurchase(purchaseToken);
+        }
+
+        @android.webkit.JavascriptInterface
+        public void consumeMyketPurchase(String purchaseToken) {
+            if (billing != null) billing.consumePurchase(purchaseToken);
         }
 
         @android.webkit.JavascriptInterface

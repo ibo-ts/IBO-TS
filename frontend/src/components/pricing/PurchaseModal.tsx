@@ -40,6 +40,7 @@ export const PurchaseModal: React.FC<PurchaseModalProps> = ({
   const isApk = PricingService.isMyketApp();
   const market = PricingService.getMarket();
   const isBazaar = market === 'bazaar';
+  const isCompanion = PricingService.isCompanionOnlyStore();
   const [method, setMethod] = useState<'crypto' | 'store'>(isApk ? 'store' : 'crypto');
   const [network, setNetwork] = useState<'USDT_TRC20' | 'USDT_BEP20' | 'USDT_TON'>('USDT_TRC20');
   const [txHash, setTxHash] = useState('');
@@ -53,6 +54,62 @@ export const PurchaseModal: React.FC<PurchaseModalProps> = ({
       setMethod('store');
     }
   }, [isApk, method]);
+
+  // Listen to native StoreBilling purchase callbacks (Cafe Bazaar & Myket AIDL v3)
+  React.useEffect(() => {
+    if (!isOpen || !isApk || isCompanion) return;
+
+    const prevStore = window.onStorePurchaseResult;
+    const prevBazaar = window.onBazaarPurchaseResult;
+    const prevMyket = window.onMyketPurchaseResult;
+
+    const handleNativeResult = async (result: any) => {
+      if (!result) return;
+      if (result.ok && result.purchaseToken) {
+        setIsSubmitting(true);
+        setFeedback({ type: 'success', message: t('modal.storeVerifying') });
+        const skuInfo = PricingService.parseSkuInfo(result.productId, result.developerPayload);
+        const verified = await PricingService.verifyStorePurchase({
+          plan_code: skuInfo.plan_code || plan?.code || '1m',
+          store: result.market || (isBazaar ? 'bazaar' : 'myket'),
+          purchase_token: result.purchaseToken,
+          sku_id: result.productId,
+          has_bot_addon: skuInfo.has_bot_addon,
+        });
+        setIsSubmitting(false);
+        if (verified.success) {
+          setFeedback({ type: 'success', message: t('modal.storeSuccess') });
+          setTimeout(() => {
+            onSuccess();
+            onClose();
+          }, 1800);
+        } else {
+          setFeedback({ type: 'error', message: verified.message || t('modal.storeVerifyFailed') });
+        }
+      } else if (result.code === 7) {
+        // ITEM_ALREADY_OWNED: sync unconsumed tokens from store client
+        if (typeof window.IboApp?.syncStorePurchases === 'function') {
+          window.IboApp.syncStorePurchases();
+        } else if (typeof window.IboApp?.syncMyketPurchases === 'function') {
+          window.IboApp.syncMyketPurchases();
+        }
+        setFeedback({ type: 'success', message: t('modal.storeVerifying') });
+      } else {
+        setIsSubmitting(false);
+        setFeedback({ type: 'error', message: t('modal.storeCanceled') });
+      }
+    };
+
+    window.onStorePurchaseResult = handleNativeResult;
+    window.onBazaarPurchaseResult = handleNativeResult;
+    window.onMyketPurchaseResult = handleNativeResult;
+
+    return () => {
+      window.onStorePurchaseResult = prevStore;
+      window.onBazaarPurchaseResult = prevBazaar;
+      window.onMyketPurchaseResult = prevMyket;
+    };
+  }, [isOpen, isApk, isCompanion, isBazaar, plan?.code, onSuccess, onClose, t]);
 
   // Universal Escape key dismissal
   React.useEffect(() => {
@@ -325,6 +382,18 @@ export const PurchaseModal: React.FC<PurchaseModalProps> = ({
               )}
             </button>
           </form>
+        ) : isCompanion ? (
+          <div className="mt-5 space-y-4">
+            <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4 space-y-2">
+              <div className="flex items-center gap-2 text-slate-900 font-bold text-xs">
+                <Smartphone className="h-4 w-4 text-brand-600" />
+                <span>{t('modal.companionTitle')}</span>
+              </div>
+              <p className="text-xs text-slate-600 leading-relaxed">
+                {t('modal.companionDesc')}
+              </p>
+            </div>
+          </div>
         ) : (
           <div className="mt-5 space-y-4">
             <div className="rounded-2xl border border-sky-100 bg-sky-50/50 p-4 space-y-2">
