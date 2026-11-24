@@ -41,8 +41,23 @@ function Write-WatchLog {
 function Test-HttpHealth {
     param([string]$Url, [int]$TimeoutSec = 8)
     try {
-        $resp = Invoke-WebRequest -Uri $Url -UseBasicParsing -TimeoutSec $TimeoutSec -ErrorAction Stop
-        return ($resp.StatusCode -ge 200 -and $resp.StatusCode -lt 400)
+        # Loopback Guard: Bypass all system/VPN proxies so 127.0.0.1 checks never fail
+        $req = [System.Net.HttpWebRequest]::Create($Url)
+        $req.Proxy = [System.Net.GlobalProxySelection]::GetEmptyWebProxy()
+        $req.Timeout = $TimeoutSec * 1000
+        $req.ReadWriteTimeout = $TimeoutSec * 1000
+        $resp = [System.Net.HttpWebResponse]$req.GetResponse()
+        $code = [int]$resp.StatusCode
+        $resp.Close()
+        return ($code -ge 200 -and $code -lt 500)
+    } catch [System.Net.WebException] {
+        if ($_.Response) {
+            $code = [int]$_.Response.StatusCode
+            $_.Response.Close()
+            # Any HTTP response 200..499 proves the process is actively listening
+            return ($code -ge 200 -and $code -lt 500)
+        }
+        return $false
     } catch {
         return $false
     }
@@ -176,6 +191,24 @@ if (!$nginxOk -and $backendOk) {
     }
 }
 
+# 5b. Deep HTTP Keepalive Probe: Hermes Dashboard (:9119)
+$hermesBin = "C:\Users\Administrator\AppData\Local\hermes\bin\hermes.exe"
+$hermesOk = Test-HttpHealth -Url "http://127.0.0.1:9119/" -TimeoutSec 6
+if (!$hermesOk -and (Test-Path $hermesBin)) {
+    Start-Sleep -Seconds 3
+    $hermesOk = Test-HttpHealth -Url "http://127.0.0.1:9119/" -TimeoutSec 6
+    if (!$hermesOk) {
+        Write-WatchLog -Level "WARN" -Message "Hermes Dashboard (:9119) unresponsive; launching daemon..."
+        Start-Process -FilePath $hermesBin -ArgumentList "dashboard --port 9119 --skip-build --no-open" -WindowStyle Hidden
+        Start-Sleep -Seconds 4
+        $hermesOk = Test-HttpHealth -Url "http://127.0.0.1:9119/" -TimeoutSec 6
+        if ($hermesOk) {
+            Write-WatchLog -Level "INFO" -Message "Hermes Dashboard recovered on port 9119."
+            $actions += "started:hermes_dashboard"
+        }
+    }
+}
+
 # 6. Write compact heartbeat JSON (single-file overwrite, zero disk growth)
 $serviceStates = @{}
 foreach ($svcName in $coreServices) {
@@ -184,14 +217,15 @@ foreach ($svcName in $coreServices) {
 }
 
 $heartbeat = [ordered]@{
-    timestamp_utc  = (Get-Date).ToUniversalTime().ToString("o")
-    timestamp_local = (Get-Date).ToString("yyyy-MM-dd HH:mm:ss")
-    backend_http   = $backendOk
-    scanner_http   = $scannerOk
-    nginx_http     = $nginxOk
-    cloudflared_up = [bool](Get-Process -Name "cloudflared" -ErrorAction SilentlyContinue)
-    services       = $serviceStates
-    actions_taken  = $actions
+    timestamp_utc          = (Get-Date).ToUniversalTime().ToString("o")
+    timestamp_local        = (Get-Date).ToString("yyyy-MM-dd HH:mm:ss")
+    backend_http           = $backendOk
+    scanner_http           = $scannerOk
+    nginx_http             = $nginxOk
+    hermes_dashboard_http  = $hermesOk
+    cloudflared_up         = [bool](Get-Process -Name "cloudflared" -ErrorAction SilentlyContinue)
+    services               = $serviceStates
+    actions_taken          = $actions
 }
 
 $heartbeat | ConvertTo-Json -Depth 4 | Set-Content -Path $HeartFile -Encoding UTF8

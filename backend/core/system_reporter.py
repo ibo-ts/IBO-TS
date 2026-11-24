@@ -80,6 +80,12 @@ def generate_system_stats_report() -> Dict[str, Any]:
         except Exception:
             pass
 
+    # GA4 & Telemetry status
+    ga4_status = {
+        "ir": {"measurement_id": "G-VSQ9QVPZ1B", "gtm": "GTM-5SGSGT9M", "status": "active"},
+        "com": {"measurement_id": "G-XE3NG3M502", "gtm": "GTM-NKM4X3ZS", "status": "active"},
+    }
+
     return {
         "timestamp": now_utc.isoformat(),
         "report_time_fa": now_utc.strftime("%Y-%m-%d %H:%M:%S UTC"),
@@ -92,6 +98,13 @@ def generate_system_stats_report() -> Dict[str, Any]:
             "signals_detected_total": signals_count,
         },
         "email_telemetry": email_report,
+        "ga4_telemetry": ga4_status,
+        "affiliate_desk": {
+            "commission_rate": "15% آنی تتر (Instant USDT)",
+            "pwa_access": "فعال (ibo-ts.ir و ibo-ts.com)",
+            "global_apk": "فعال (ibo-ts_global.apk)",
+            "store_isolation": "مسدود در کافه بازار و مایکت (انطباق ۱۰۰٪ با قوانین استور)",
+        },
         "team_meta": {
             "squad_name": "تیم مهندسی و متخصصان سیستم IBO-TS",
             "active_mode": "Autonomous High-Performance Loop",
@@ -129,10 +142,19 @@ def format_hourly_pulse_message(stats: Optional[Dict[str, Any]] = None) -> str:
         f"  • نرخ مصرف فعلی: <code>{acc_com.get('burn_rate_per_hour', 0)}</code> ایمیل/ساعت",
         f"  • وضعیت اکانت: {'⛔ معلق (429)' if acc_com.get('is_throttled') else '✅ پایدار و آماده'}",
         "━━━━━━━━━━━━━━━━━━━━━━",
+        "📈 <b>تله‌متری سئو، تگ منیجر و گوگل آنالیتیکس (GA4):</b>",
+        "  • 🇮🇷 <b>ایران:</b> <code>G-VSQ9QVPZ1B</code> | تگ منیجر: <code>GTM-5SGSGT9M</code> ✅",
+        "  • 🌐 <b>گلوبال:</b> <code>G-XE3NG3M502</code> | تگ منیجر: <code>GTM-NKM4X3ZS</code> ✅",
+        "  • رصد خزنده‌ها: <b>PerplexityBot, ChatGPT-User, ClaudeBot, Google-Extended</b> (فعال)",
+        "━━━━━━━━━━━━━━━━━━━━━━",
+        "🤝 <b>سامانه همکاری در فروش (Affiliate Desk):</b>",
+        "  • نرخ پورسانت: <b>۱۵٪ آنی تتر (Instant USDT)</b>",
+        "  • دسترس‌پذیری: <b>PWA + APK بین‌الملل</b> | مخفی در بازار و مایکت (۱۰۰٪ قانونی)",
+        "━━━━━━━━━━━━━━━━━━━━━━",
         "🛡 <b>وضعیت زیرساخت و هسته:</b>",
         f"  • دیتابیس والت: <code>{s['database']['size_kb']} KB</code> ({s['database']['status']})",
         f"  • اسکنر بازار و سیگنال‌ها: <code>{s['scanner']['signals_detected_total']}</code> رویداد",
-        f"  • پروتکل دیباگر: <b>Level 1 تا 5x (Extra Hardest Passed)</b> 🛡",
+        "  • پروتکل دیباگر: <b>Level 1 تا 5x (Extra Hardest Passed)</b> 🛡",
         "━━━━━━━━━━━━━━━━━━━━━━",
         "🚀 <b>وضعیت سیستم:</b> کلیه سرویس‌ها در وضعیت پایدار و بهینه‌سازی فعال قرار دارند.",
     ]

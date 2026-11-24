@@ -112,12 +112,33 @@ def send_via_smtp(
 
 def notify_admin_telegram(text: str, reply_markup: Optional[Dict[str, Any]] = None) -> bool:
     """Delivers real-time messenger alerts to Admin Telegram."""
-    if not BOT_TOKEN or not ADMIN_CHAT_ID:
+    bot_token = os.getenv("TELEGRAM_BOT_TOKEN", "").strip() or globals().get("BOT_TOKEN") or ""
+    admin_chat_id = (
+        os.getenv("TELEGRAM_ADMIN_CHAT_ID", "").strip()
+        or os.getenv("ADMIN_TELEGRAM_CHAT_ID", "").strip()
+        or globals().get("ADMIN_CHAT_ID")
+        or ""
+    )
+    if not bot_token or not admin_chat_id:
+        try:
+            _env = Path(__file__).resolve().parent.parent / ".env"
+            if _env.exists():
+                with open(_env, "r", encoding="utf-8") as f:
+                    for ln in f:
+                        ln = ln.strip()
+                        if ln.startswith("TELEGRAM_BOT_TOKEN=") and not bot_token:
+                            bot_token = ln.split("=", 1)[1].strip().strip('"').strip("'")
+                        elif (ln.startswith("TELEGRAM_ADMIN_CHAT_ID=") or ln.startswith("ADMIN_TELEGRAM_CHAT_ID=")) and not admin_chat_id:
+                            admin_chat_id = ln.split("=", 1)[1].strip().strip('"').strip("'")
+        except Exception:
+            pass
+
+    if not bot_token or not admin_chat_id:
         return False
     try:
-        url = f"https://api.telegram.org/bot{BOT_TOKEN}/sendMessage"
+        url = f"https://api.telegram.org/bot{bot_token}/sendMessage"
         payload: Dict[str, Any] = {
-            "chat_id": ADMIN_CHAT_ID,
+            "chat_id": admin_chat_id,
             "text": text,
             "parse_mode": "HTML"
         }

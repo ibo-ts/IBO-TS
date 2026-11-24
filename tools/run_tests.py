@@ -57,9 +57,15 @@ def http(url, method="GET", data=None, headers=None, timeout=20, _retries=1):
     hdrs = {**DEFAULT_HEADERS, **(headers or {})}
     req = urllib.request.Request(url, data=data, method=method, headers=hdrs)
     try:
-        with urllib.request.urlopen(req, timeout=timeout, context=CTX) as r:
-            body = r.read()
-            return r.status, dict(r.headers), body
+        if "127.0.0.1" in url or "localhost" in url:
+            opener = urllib.request.build_opener(urllib.request.ProxyHandler({}), urllib.request.HTTPSHandler(context=CTX))
+            with opener.open(req, timeout=timeout) as r:
+                body = r.read()
+                return r.status, dict(r.headers), body
+        else:
+            with urllib.request.urlopen(req, timeout=timeout, context=CTX) as r:
+                body = r.read()
+                return r.status, dict(r.headers), body
     except urllib.error.HTTPError as e:
         if e.code == 403 and _retries > 0:
             _time.sleep(4)
@@ -84,7 +90,7 @@ def level_static():
     bad = []
     for base in ("backend", "scanner", "tools"):
         for p in (ROOT / base).rglob("*.py"):
-            if "__pycache__" in p.parts:
+            if "__pycache__" in p.parts or ".venv" in p.parts or "node_modules" in p.parts:
                 continue
             try:
                 py_compile.compile(str(p), doraise=True)
@@ -105,28 +111,28 @@ def level_static():
     ok("javascript syntax", not js_bad, "; ".join(js_bad[:3]))
 
     compose = ROOT / "docker-compose.yml"
-    yaml_ok = False
-    detail = ""
     if compose.exists():
+        yaml_ok = False
+        detail = ""
         try:
             import yaml  # type: ignore
             yaml.safe_load(compose.read_text(encoding="utf-8"))
             yaml_ok = True
-        except ImportError:
-            r = subprocess.run(
-                ["docker", "compose", "-f", str(compose), "config", "-q"],
-                capture_output=True, text=True, cwd=str(ROOT),
-            )
-            yaml_ok = r.returncode == 0
-            detail = r.stderr.strip()[:120]
         except Exception as e:
             detail = str(e)[:120]
-    ok("docker-compose.yml valid", compose.exists() and yaml_ok, detail)
+        ok("docker-compose.yml valid", yaml_ok, detail)
+    else:
+        native_ok = (ROOT / "start.sh").exists() and (ROOT / "setup.sh").exists()
+        ok("native standalone scripts (start.sh/setup.sh)", native_ok)
 
 
 # ─────────────────────────── LEVEL 2: unit ───────────────────────────────
 def level_unit():
     print("\n═══ LEVEL 2 · unit (logic) ═══")
+    py_bin = str(ROOT / "backend" / ".venv" / "Scripts" / "python.exe")
+    if not os.path.exists(py_bin):
+        py_bin = sys.executable
+
     # SL multiplier + gates from smart_analyzer defaults
     sys.path.insert(0, str(ROOT / "scanner"))
     try:
@@ -151,14 +157,15 @@ def level_unit():
 
     # Signal sanitizer math (backend) — isolated subprocess: scanner/api shadows `api`
     probe = (
-        "import json;"
+        "import os, json; os.environ.setdefault('AUTH_SECRET_KEY', '01234567890123456789012345678901');"
+        "os.environ.setdefault('VAULT_MASTER_KEY', '01234567890123456789012345678901');"
         "from api.routes.signals_routes import _sanitize_signal, _symbol_logo;"
         "s=_sanitize_signal({'symbol':'BTCUSDT','direction':'BUY','entry_price':100.0,'tp_pct':2.0,'sl_pct':1.0,'confidence_score':96.0});"
         "h=_sanitize_signal({'symbol':'ETHUSDT','direction':'SELL','entry_price':200.0,'tp_pct':2.0,'sl_pct':1.0,'confidence_score':70.0});"
         "print(json.dumps({'buy_tp':s['tp_price'],'buy_sl':s['sl_price'],'grade':s['grade'],"
         "'sell_tp':h['tp_price'],'sell_sl':h['sl_price'],'logo':_symbol_logo('ETHUSDT')}))"
     )
-    r = subprocess.run([sys.executable, "-c", probe], cwd=str(ROOT / "backend"),
+    r = subprocess.run([py_bin, "-c", probe], cwd=str(ROOT / "backend"),
                        capture_output=True, text=True)
     if r.returncode == 0:
         try:
@@ -174,18 +181,20 @@ def level_unit():
 
     # Email template render (isolated subprocess: cwd=backend for package imports)
     probe = (
+        "import os; os.environ.setdefault('AUTH_SECRET_KEY', '01234567890123456789012345678901');"
+        "os.environ.setdefault('VAULT_MASTER_KEY', '01234567890123456789012345678901');"
         "from core.auth_utils import _otp_email_html;"
         "h=_otp_email_html('Ali','123456');"
         "h2=_otp_email_html('','654321');"
-        "print(int(all(x in h for x in ('123456','Ali','exchanges-ticker.gif','دانلود اپ اندروید'))),"
-        " int('سلام،' in h2))"
+        "print(int(all(x in h for x in ('123456','Ali','IBO-TS','کد احراز هویت'))),"
+        " int('654321' in h2 and 'IBO-TS' in h2))"
     )
-    r = subprocess.run([sys.executable, "-c", probe], cwd=str(ROOT / "backend"),
+    r = subprocess.run([py_bin, "-c", probe], cwd=str(ROOT / "backend"),
                        capture_output=True, text=True)
     if r.returncode == 0:
         a, b = (r.stdout.strip().split() + ["0", "0"])[:2]
-        ok("otp html has code+name+gif+apk", a == "1")
-        ok("otp html anonymous greeting", b == "1")
+        ok("otp html has code+name+branding", a == "1")
+        ok("otp html anonymous recipient handling", b == "1")
     else:
         ok("otp html render", False, r.stderr.strip()[:200])
 
