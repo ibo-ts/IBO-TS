@@ -85,7 +85,7 @@ async def _scanner_analytics(force: bool = False) -> Optional[Dict[str, Any]]:
         return cached
     try:
         auth = (SCANNER_ADMIN_USER, SCANNER_ADMIN_PASS) if SCANNER_ADMIN_PASS else None
-        async with httpx.AsyncClient(timeout=0.8, auth=auth) as client:
+        async with httpx.AsyncClient(timeout=0.8, auth=auth, trust_env=False) as client:
             resp = await client.get(f"{SCANNER_INTERNAL_URL}/api/portfolio/analytics")
         if resp.status_code != 200:
             _ANALYTICS_CONSECUTIVE_FAILURES += 1
@@ -1516,7 +1516,7 @@ async def get_engine_status():
         return _ENGINE_STATUS_CACHE["data"]
     scanner: Dict[str, Any] = {"reachable": False}
     try:
-        async with httpx.AsyncClient(timeout=4.0) as client:
+        async with httpx.AsyncClient(timeout=4.0, trust_env=False) as client:
             resp = await client.get(f"{SCANNER_INTERNAL_URL}/api/status")
         if resp.status_code == 200:
             d = resp.json()
@@ -1591,7 +1591,7 @@ async def get_health():
     scanner_info = {}
 
     try:
-        async with httpx.AsyncClient(timeout=5.0) as client:
+        async with httpx.AsyncClient(timeout=5.0, trust_env=False) as client:
             resp = await client.get(f"{SCANNER_INTERNAL_URL}/api/status")
         if resp.status_code == 200:
             scanner_ok = True
