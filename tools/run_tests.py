@@ -73,6 +73,7 @@ def http(url, method="GET", data=None, headers=None, timeout=20, _retries=1):
                         timeout=timeout, _retries=_retries - 1)
         return e.code, dict(e.headers), e.read()
     except Exception as e:
+        print(f"HTTP ERROR on {url}: {type(e).__name__}: {e}")
         return 0, {}, str(e).encode()
 
 
