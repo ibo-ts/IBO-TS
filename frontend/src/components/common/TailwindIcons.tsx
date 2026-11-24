@@ -55,6 +55,8 @@ import {
   ChartPieIcon,
   CalendarIcon,
   XCircleIcon,
+  MagnifyingGlassIcon,
+  ChevronRightIcon,
 } from '@heroicons/react/24/outline';
 
 // ── Official Tailwind CSS Heroicons Mappings ──────────────────────────────────
@@ -124,3 +126,5 @@ export const PieChart = ChartPieIcon;
 export const Clock = ClockIcon;
 export const Calendar = CalendarIcon;
 export const XCircle = XCircleIcon;
+export const Search = MagnifyingGlassIcon;
+export const ChevronRight = ChevronRightIcon;

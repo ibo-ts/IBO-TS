@@ -22,6 +22,7 @@ import { TermsView } from './components/info/TermsView';
 import { PrivacyView } from './components/info/PrivacyView';
 import { AiGuideView } from './components/info/AiGuideView';
 import { AffiliateView } from './components/affiliate/AffiliateView';
+import { AdminAffiliateView } from './views/AdminAffiliateView';
 import { AuthService, UserMe } from './services/auth';
 import { PricingService } from './services/pricing';
 import { AffiliateService } from './services/affiliate';
@@ -43,12 +44,27 @@ export type AppTab =
   | 'faq'
   | 'terms'
   | 'privacy'
-  | 'ai';
+  | 'ai'
+  | 'admin-affiliate';
 
 const AppContent: React.FC = () => {
   const { locale, t } = useI18n();
-  // Default tab upon entering APK / Web is strictly 'dashboard' (the centerpiece icon)
-  const [activeTab, setActiveTab] = useState<AppTab>('dashboard');
+
+  const getInitialTab = (): AppTab => {
+    if (typeof window !== 'undefined') {
+      const p = window.location.pathname.toLowerCase();
+      if (p.startsWith('/admin')) {
+        return 'admin-affiliate';
+      }
+      const sp = new URLSearchParams(window.location.search);
+      if (sp.get('tab') === 'admin-affiliate' || sp.get('admin') === 'true') {
+        return 'admin-affiliate';
+      }
+    }
+    return 'dashboard';
+  };
+
+  const [activeTab, setActiveTab] = useState<AppTab>(getInitialTab);
   const [isAuthOpen, setIsAuthOpen] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [currentUser, setCurrentUser] = useState<UserMe | null>(null);
@@ -79,10 +95,16 @@ const AppContent: React.FC = () => {
     setIsAuthOpen(false);
 
     try {
+      let targetPath = window.location.pathname;
+      if (newTab === 'admin-affiliate' && !targetPath.startsWith('/admin')) {
+        targetPath = '/admin/affiliate/accounting';
+      } else if (newTab !== 'admin-affiliate' && targetPath.startsWith('/admin')) {
+        targetPath = '/';
+      }
       if (window.history.state?.modal) {
-        window.history.replaceState({ tab: newTab }, '', window.location.pathname);
+        window.history.replaceState({ tab: newTab }, '', targetPath);
       } else if (window.history.state?.tab !== newTab) {
-        window.history.pushState({ tab: newTab }, '', window.location.pathname);
+        window.history.pushState({ tab: newTab }, '', targetPath);
       }
     } catch {}
 
@@ -163,6 +185,8 @@ const AppContent: React.FC = () => {
       const stateTab = event.state?.tab as AppTab | undefined;
       if (stateTab) {
         setActiveTab(stateTab);
+      } else if (window.location.pathname.toLowerCase().startsWith('/admin')) {
+        setActiveTab('admin-affiliate');
       } else {
         setActiveTab('dashboard');
       }
@@ -395,6 +419,7 @@ const AppContent: React.FC = () => {
               currentUser={currentUser}
               onBackToDashboard={() => navigateToTab('dashboard')}
               onOpenAuth={openAuth}
+              onNavigateTab={(tab) => navigateToTab(tab as any)}
             />
           ) : (
             <div className="rounded-3xl border border-blue-200/90 bg-gradient-to-br from-blue-50/50 via-white to-indigo-50/50 p-8 text-center space-y-4 max-w-lg mx-auto shadow-sm">
@@ -472,6 +497,10 @@ const AppContent: React.FC = () => {
             onNavigateTab={(tab) => navigateToTab(tab as any)}
             onBackToDashboard={() => navigateToTab('dashboard')}
           />
+        )}
+
+        {activeTab === 'admin-affiliate' && (
+          <AdminAffiliateView />
         )}
       </main>
 

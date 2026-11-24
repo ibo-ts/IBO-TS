@@ -92,6 +92,23 @@ export const NavigationMenuSheet: React.FC<NavigationMenuSheetProps> = ({
         ...(isApk ? [] : [{ id: 'download', label: locale === 'fa' ? 'دریافت نرم‌افزار اندروید' : t('nav.download'), icon: Smartphone }]),
       ],
     },
+    ...(currentUser?.role === 'admin'
+      ? [
+          {
+            id: 'admin',
+            title: locale === 'fa' ? 'پنل مدیریت و افیلیت (Admin CMS)' : 'Admin Operations & CMS',
+            iconBadge: 'from-purple-600 via-indigo-600 to-blue-600',
+            items: [
+              {
+                id: 'admin-affiliate',
+                label: locale === 'fa' ? 'مدیریت و حساب‌وکتاب افیلیت' : 'Affiliate CMS & Accounting',
+                icon: ShieldCheck,
+                badge: locale === 'fa' ? 'مدیر' : 'Admin',
+              },
+            ],
+          },
+        ]
+      : []),
     {
       id: 'support',
       title: locale === 'fa' ? 'راهنما و پشتیبانی' : 'Help & Support',

@@ -16,11 +16,13 @@ interface ProfileViewProps {
   currentUser: UserMe | null;
   onBackToDashboard: () => void;
   onOpenAuth: () => void;
+  onNavigateTab?: (tab: string) => void;
 }
 
 export const ProfileView: React.FC<ProfileViewProps> = ({
   currentUser,
   onOpenAuth,
+  onNavigateTab,
 }) => {
   const { locale } = useI18n();
   const isEn = locale === 'en';
@@ -160,6 +162,16 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
               </span>
             </div>
           </div>
+
+          {currentUser.role === 'admin' && onNavigateTab && (
+            <button
+              onClick={() => onNavigateTab('admin-affiliate')}
+              className="w-full flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 py-2.5 text-xs font-black text-white shadow-md shadow-indigo-500/20 transition-all cursor-pointer"
+            >
+              <Shield className="h-4 w-4" />
+              <span>{isEn ? 'Affiliate CMS & Operations Hub' : 'پنل مدیریت و حساب‌وکتاب افیلیت'}</span>
+            </button>
+          )}
 
           <button
             onClick={() => AuthService.logout()}

@@ -20,8 +20,6 @@ import {
   AlertTriangle,
   Copy,
   ExternalLink,
-  ChevronRight,
-  ChevronLeft,
   Bot,
   Zap,
   TrendingUp,
@@ -29,8 +27,6 @@ import {
   ShieldCheck,
   Check,
   X,
-  FileText,
-  Calendar,
 } from '../components/common/TailwindIcons';
 
 export type AdminSection = 'accounting' | 'users' | 'settings' | 'hermes';
@@ -191,7 +187,6 @@ export const AdminAffiliateView: React.FC = () => {
   const [sortBy, setSortBy] = useState('earnings_desc');
   const [userList, setUserList] = useState<AffiliateUserItem[]>([]);
   const [selectedUserDossier, setSelectedUserDossier] = useState<UserDossierResponse | null>(null);
-  const [dossierLoading, setDossierLoading] = useState(false);
 
   const loadUsers = useCallback(async () => {
     setUsersLoading(true);
@@ -218,14 +213,11 @@ export const AdminAffiliateView: React.FC = () => {
   }, [activeSection, loadUsers]);
 
   const openUserDossier = async (userId: string) => {
-    setDossierLoading(true);
     try {
       const dossier = await AdminAffiliateService.getUserDossier(userId);
       setSelectedUserDossier(dossier);
     } catch (err: any) {
       dispatchToast(err.message || 'Failed to open dossier', 'error');
-    } finally {
-      setDossierLoading(false);
     }
   };
 
