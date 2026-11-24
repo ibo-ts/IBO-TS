@@ -1,18 +1,24 @@
 # -*- coding: utf-8 -*-
-"""Injects Dual-Domain Google Tag Manager (GTM) into static and frontend HTML files."""
+"""Injects Dual-Domain Google Tag Manager (GTM) and Google Analytics 4 (GA4) into HTML files."""
 import re
 from pathlib import Path
 
 GTM_COM = "GTM-NKM4X3ZS"
 GTM_IR = "GTM-5SGSGT9M"
+GA4_ID = "G-XE3NG3M502"
 
-GTM_HEAD_SNIPPET = f"""    <!-- Google Tag Manager (Dual-Domain: .com -> {GTM_COM}, .ir -> {GTM_IR}) -->
+TRACKING_HEAD_SNIPPET = f"""    <!-- Google Tag Manager & Google Analytics 4 (Dual-Domain: .com -> {GTM_COM}, .ir -> {GTM_IR}, GA4 -> {GA4_ID}) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id={GA4_ID}"></script>
     <script async src="https://www.googletagmanager.com/gtm.js?id={GTM_COM}"></script>
     <script async src="https://www.googletagmanager.com/gtm.js?id={GTM_IR}"></script>
     <script>
       window.dataLayer = window.dataLayer || [];
       function gtag(){{dataLayer.push(arguments);}}
       gtag('js', new Date());
+      gtag('config', '{GA4_ID}', {{
+        send_page_view: true,
+        cookie_domain: 'auto'
+      }});
       (function(w,d,s,l){{
         var host = (w.location.hostname || '').toLowerCase();
         var isIr = host.indexOf('ibo-ts.ir') !== -1;
@@ -23,7 +29,7 @@ GTM_HEAD_SNIPPET = f"""    <!-- Google Tag Manager (Dual-Domain: .com -> {GTM_CO
         f.parentNode.insertBefore(j,f);
       }})(window,document,'script','dataLayer');
     </script>
-    <!-- End Google Tag Manager -->"""
+    <!-- End Google Tag Manager & Google Analytics 4 -->"""
 
 GTM_BODY_SNIPPET = f"""    <!-- Google Tag Manager (noscript) -->
     <noscript>
@@ -45,13 +51,13 @@ for p in targets:
         continue
     content = p.read_text(encoding="utf-8")
     
-    # Remove older GTM injection if any
-    content = re.sub(r"<!-- Google Tag Manager[^\n]*?-->[\s\S]*?<!-- End Google Tag Manager -->\n?", "", content)
+    # Remove older GTM/GA injections
+    content = re.sub(r"<!-- Google Tag Manager[^\n]*?-->[\s\S]*?<!-- End Google Tag Manager[^\n]*?-->\n?", "", content)
     content = re.sub(r"<!-- Google Tag Manager \(noscript\) -->[\s\S]*?<!-- End Google Tag Manager \(noscript\) -->\n?", "", content)
     
     # Insert in head right before </head>
     if "</head>" in content:
-        content = content.replace("</head>", f"{GTM_HEAD_SNIPPET}\n  </head>", 1)
+        content = content.replace("</head>", f"{TRACKING_HEAD_SNIPPET}\n  </head>", 1)
         
     # Insert in body right after <body...>
     body_match = re.search(r"(<body[^>]*>)", content)
@@ -60,4 +66,4 @@ for p in targets:
         content = content.replace(full_body_tag, f"{full_body_tag}\n{GTM_BODY_SNIPPET}", 1)
         
     p.write_text(content, encoding="utf-8")
-    print(f"Successfully configured explicit GTM tags in {p}")
+    print(f"Successfully configured GTM + GA4 in {p}")
