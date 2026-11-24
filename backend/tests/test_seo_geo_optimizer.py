@@ -92,3 +92,4 @@ def test_seo_endpoints_fastapi():
     res_ideation = client.get("/api/v1/seo/ideation-matrix")
     assert res_ideation.status_code == 200
     assert res_ideation.json()["ideation_squad_lead"] == "strategic-planner"
+
