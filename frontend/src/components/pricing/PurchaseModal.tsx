@@ -38,6 +38,8 @@ export const PurchaseModal: React.FC<PurchaseModalProps> = ({
   const { locale, t } = useI18n();
   const isEn = locale === 'en';
   const isApk = PricingService.isMyketApp();
+  const market = PricingService.getMarket();
+  const isBazaar = market === 'bazaar';
   const [method, setMethod] = useState<'crypto' | 'store'>(isApk ? 'store' : 'crypto');
   const [network, setNetwork] = useState<'USDT_TRC20' | 'USDT_BEP20' | 'USDT_TON'>('USDT_TRC20');
   const [txHash, setTxHash] = useState('');
@@ -113,15 +115,15 @@ export const PurchaseModal: React.FC<PurchaseModalProps> = ({
     if (isApk) {
       const dispatched = PricingService.triggerNativePurchase(plan.code, true);
       if (dispatched) {
-        setFeedback({ type: 'success', message: t('modal.myketOpening') });
+        setFeedback({ type: 'success', message: isBazaar ? t('modal.bazaarOpening') : t('modal.myketOpening') });
       } else {
-        setFeedback({ type: 'error', message: t('modal.myketError') });
+        setFeedback({ type: 'error', message: isBazaar ? t('modal.bazaarError') : t('modal.myketError') });
       }
     } else {
       setIsSubmitting(true);
       const res = await PricingService.getStorePurchaseIntent({
         plan_code: plan.code,
-        store: 'myket',
+        store: isBazaar ? 'bazaar' : 'myket',
         has_bot_addon: true,
       });
       setIsSubmitting(false);
@@ -131,10 +133,10 @@ export const PurchaseModal: React.FC<PurchaseModalProps> = ({
           window.location.href = res.intent_url;
         } else {
           window.open(res.intent_url, '_blank');
-          setFeedback({ type: 'success', message: t('modal.myketOpenedTab') });
+          setFeedback({ type: 'success', message: isBazaar ? t('modal.bazaarOpenedTab') : t('modal.myketOpenedTab') });
         }
       } else {
-        setFeedback({ type: 'error', message: t('modal.myketLinkError') });
+        setFeedback({ type: 'error', message: isBazaar ? t('modal.bazaarLinkError') : t('modal.myketLinkError') });
       }
     }
   };
@@ -328,10 +330,12 @@ export const PurchaseModal: React.FC<PurchaseModalProps> = ({
             <div className="rounded-2xl border border-sky-100 bg-sky-50/50 p-4 space-y-2">
               <div className="flex items-center gap-2 text-sky-900 font-bold text-xs">
                 <Smartphone className="h-4 w-4 text-sky-600" />
-                <span>{t('modal.myketTitle')}</span>
+                <span>{isBazaar ? t('modal.bazaarTitle') : t('modal.myketTitle')}</span>
               </div>
               <p className="text-xs text-slate-600 leading-relaxed">
-                {t('modal.myketDesc', { amount: plan.base_price_toman.toLocaleString('en-US') })}
+                {isBazaar
+                  ? t('modal.bazaarDesc', { amount: plan.base_price_toman.toLocaleString('en-US') })
+                  : t('modal.myketDesc', { amount: plan.base_price_toman.toLocaleString('en-US') })}
               </p>
             </div>
 
@@ -343,7 +347,9 @@ export const PurchaseModal: React.FC<PurchaseModalProps> = ({
             >
               <CreditCard className="h-4 w-4" />
               <span>
-                {isApk ? t('modal.myketBtnApk') : t('modal.myketBtnWeb')}
+                {isApk
+                  ? (isBazaar ? t('modal.bazaarBtnApk') : t('modal.myketBtnApk'))
+                  : (isBazaar ? t('modal.bazaarBtnWeb') : t('modal.myketBtnWeb'))}
               </span>
               <ExternalLink className="h-3.5 w-3.5" />
             </button>

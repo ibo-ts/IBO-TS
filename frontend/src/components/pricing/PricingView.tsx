@@ -58,6 +58,7 @@ export const PricingView: React.FC<PricingViewProps> = ({ onBackToDashboard }) =
   const { locale } = useI18n();
   const isEn = locale === 'en';
   const isApk = PricingService.isMyketApp();
+  const isBazaar = PricingService.getMarket() === 'bazaar';
 
   const [plans, setPlans] = useState<SubscriptionPlan[]>([]);
   const [wallets, setWallets] = useState<DepositWallets>({});
@@ -91,7 +92,9 @@ export const PricingView: React.FC<PricingViewProps> = ({ onBackToDashboard }) =
           </h1>
           <p className="text-xs text-slate-500">
             {isApk
-              ? (isEn ? 'Fast, secure activation through Myket in-app store billing.' : 'فعال‌سازی سریع و امن اشتراک از طریق درگاه رسمی درون‌برنامه‌ای مایکت.')
+              ? (isEn
+                  ? (isBazaar ? 'Fast, secure activation through Cafe Bazaar in-app store billing.' : 'Fast, secure activation through Myket in-app store billing.')
+                  : (isBazaar ? 'فعال‌سازی سریع و امن اشتراک از طریق درگاه رسمی درون‌برنامه‌ای کافه‌بازار.' : 'فعال‌سازی سریع و امن اشتراک از طریق درگاه رسمی درون‌برنامه‌ای مایکت.'))
               : (isEn ? 'Direct USDT payment on TRC20/BEP20 or secure store payment with instant activation.' : 'پرداخت مستقیم با تتر (USDT) روی شبکه‌های TRC20/BEP20 و درگاه درون‌برنامه‌ای مایکت و کافه‌بازار.')}
           </p>
         </div>
