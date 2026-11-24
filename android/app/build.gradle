@@ -22,6 +22,15 @@ android {
             resValue "string", "app_name", "IBO-TS"
             resValue "string", "target_url", "https://ibo-ts.ir"
             resValue "string", "mirror_url", "https://landing.ibo-ts.ir"
+            resValue "string", "market_type", "myket"
+        }
+        bazaar {
+            dimension "market"
+            applicationId "com.ibots.trading"
+            resValue "string", "app_name", "IBO-TS"
+            resValue "string", "target_url", "https://ibo-ts.ir"
+            resValue "string", "mirror_url", "https://landing.ibo-ts.ir"
+            resValue "string", "market_type", "bazaar"
         }
         com {
             dimension "market"
@@ -29,6 +38,7 @@ android {
             resValue "string", "app_name", "IBO-TS Global"
             resValue "string", "target_url", "https://ibo-ts.com"
             resValue "string", "mirror_url", "https://landing.ibo-ts.com"
+            resValue "string", "market_type", "global"
         }
     }
 
@@ -37,6 +47,8 @@ android {
             def fName = variant.flavorName
             if (fName == "ir") {
                 outputFileName = "ibo-ts_myket.apk"
+            } else if (fName == "bazaar") {
+                outputFileName = "ibo-ts_bazar.apk"
             } else if (fName == "com") {
                 outputFileName = "ibo-ts_global.apk"
             }
