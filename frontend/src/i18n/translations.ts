@@ -184,6 +184,14 @@ export const translations: Record<'fa' | 'en', Record<string, string>> = {
     'modal.myketError': 'خطا در فراخوانی درگاه درون‌برنامه‌ای مایکت.',
     'modal.myketOpenedTab': 'پیوند درگاه مایکت در تب جدید باز شد.',
     'modal.myketLinkError': 'خطا در دریافت پیوند درگاه پرداخت مایکت.',
+    'modal.bazaarTitle': 'پرداخت از طریق درگاه امن کافه‌بازار',
+    'modal.bazaarDesc': 'مبلغ ریالی معادل این پلن {amount} تومان می‌باشد. در صورت نصب اپلیکیشن روی گوشی، درگاه درون‌برنامه‌ای کافه‌بازار مستقیماً باز خواهد شد.',
+    'modal.bazaarBtnApk': 'پرداخت با درگاه درون‌برنامه‌ای کافه‌بازار',
+    'modal.bazaarBtnWeb': 'ورود به درگاه اینترنتی کافه‌بازار',
+    'modal.bazaarOpening': 'در حال باز کردن درگاه پرداخت کافه‌بازار...',
+    'modal.bazaarError': 'خطا در فراخوانی درگاه درون‌برنامه‌ای کافه‌بازار.',
+    'modal.bazaarOpenedTab': 'پیوند درگاه کافه‌بازار در تب جدید باز شد.',
+    'modal.bazaarLinkError': 'خطا در دریافت پیوند درگاه کافه‌بازار.',
 
     // Footer
     'footer.riskTitle': 'بیانیه ریسک و مسئولیت سرمایه‌گذاری',
@@ -386,6 +394,14 @@ export const translations: Record<'fa' | 'en', Record<string, string>> = {
     'modal.myketError': 'Error invoking Myket in-app gateway.',
     'modal.myketOpenedTab': 'Store payment link opened in a new tab.',
     'modal.myketLinkError': 'Error retrieving store payment link.',
+    'modal.bazaarTitle': 'Payment via Cafe Bazaar In-App Billing',
+    'modal.bazaarDesc': 'Equivalent local currency amount is {amount} Toman. If running on Android mobile, Cafe Bazaar in-app gateway will open directly.',
+    'modal.bazaarBtnApk': 'Pay with Cafe Bazaar In-App Billing',
+    'modal.bazaarBtnWeb': 'Open Cafe Bazaar Gateway',
+    'modal.bazaarOpening': 'Opening Cafe Bazaar store gateway...',
+    'modal.bazaarError': 'Error invoking Cafe Bazaar in-app gateway.',
+    'modal.bazaarOpenedTab': 'Cafe Bazaar payment link opened in a new tab.',
+    'modal.bazaarLinkError': 'Error retrieving Cafe Bazaar payment link.',
 
     // Footer
     'footer.riskTitle': 'Risk & Investment Disclaimer',

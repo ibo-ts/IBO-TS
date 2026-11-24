@@ -283,7 +283,9 @@ export class PricingService {
     // A guest cannot create a server-side intent (that endpoint requires a
     // session), but they can still be sent to the official store listing.
     // Never show a payment error for a normal guest click.
-    const storeFallback = 'https://myket.ir/app/com.ibots.trading';
+    const storeFallback = req.store === 'bazaar'
+      ? 'https://cafebazaar.ir/app/com.ibots.trading'
+      : 'https://myket.ir/app/com.ibots.trading';
     if (!token) {
       return { intent_url: storeFallback, is_direct_gateway: false };
     }
