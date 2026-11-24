@@ -1,6 +1,5 @@
 import React from 'react';
 import { useI18n } from '../../i18n';
-import { BackToDashboardButton } from '../common/BackToDashboardButton';
 import {
   Zap,
   Bot,
@@ -18,7 +17,6 @@ interface FeaturesViewProps {
 }
 
 export const FeaturesView: React.FC<FeaturesViewProps> = ({
-  onBackToDashboard,
   onNavigateTab,
 }) => {
   const { locale } = useI18n();
@@ -83,20 +81,16 @@ export const FeaturesView: React.FC<FeaturesViewProps> = ({
 
   return (
     <div className="space-y-8 font-sans">
-      {/* Header & Back */}
-      <div className="flex items-center justify-between gap-4 border-b border-slate-200 pb-4">
-        <div>
-          <h1 className="text-xl font-black text-slate-900 tracking-tight">
-            {isEn ? 'IBO-TS Features & Architecture' : 'امکانات و قابلیت‌های سامانه IBO-TS'}
-          </h1>
-          <p className="text-xs text-slate-500">
-            {isEn
-              ? 'From algorithmic detection to automated execution and real-time alerts — full platform tour.'
-              : 'از تشخیص الگوریتمی تا اجرای خودکار و اعلان لحظه‌ای؛ تور کامل پلتفرم معاملاتی.'}
-          </p>
-        </div>
-
-        <BackToDashboardButton onClick={onBackToDashboard} />
+      {/* Header */}
+      <div className="border-b border-slate-200 pb-4">
+        <h1 className="text-xl font-black text-slate-900 tracking-tight">
+          {isEn ? 'IBO-TS Features & Architecture' : 'امکانات و قابلیت‌های سامانه IBO-TS'}
+        </h1>
+        <p className="text-xs text-slate-500">
+          {isEn
+            ? 'From algorithmic detection to automated execution and real-time alerts — full platform tour.'
+            : 'از تشخیص الگوریتمی تا اجرای خودکار و اعلان لحظه‌ای؛ تور کامل پلتفرم معاملاتی.'}
+        </p>
       </div>
 
       {/* Hero Badge */}

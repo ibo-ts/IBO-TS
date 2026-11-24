@@ -1,7 +1,6 @@
 import React from 'react';
 import { useI18n } from '../../i18n';
 import { PricingService } from '../../services/pricing';
-import { BackToDashboardButton } from '../common/BackToDashboardButton';
 import {
   Download,
   Smartphone,
@@ -16,27 +15,23 @@ interface DownloadViewProps {
   onBackToDashboard: () => void;
 }
 
-export const DownloadView: React.FC<DownloadViewProps> = ({ onBackToDashboard }) => {
+export const DownloadView: React.FC<DownloadViewProps> = () => {
   const { locale } = useI18n();
   const isEn = locale === 'en';
   const isApk = PricingService.isMyketApp();
 
   return (
     <div className="space-y-8 font-sans">
-      {/* Header & Back */}
-      <div className="flex items-center justify-between gap-4 border-b border-slate-200 pb-4">
-        <div>
-          <h1 className="text-xl font-black text-slate-900 tracking-tight">
-            {isEn ? 'Get the IBO-TS Application' : 'دریافت اپلیکیشن IBO-TS'}
-          </h1>
-          <p className="text-xs text-slate-500">
-            {isEn
-              ? 'Download the native Android APK, install from app stores, or install the Progressive Web App (PWA).'
-              : 'دانلود نسخه بومی اندروید (APK)، استورهای معتبر مایکت و بازار، یا نصب نسخه تحت وب (PWA).'}
-          </p>
-        </div>
-
-        <BackToDashboardButton onClick={onBackToDashboard} />
+      {/* Header */}
+      <div className="border-b border-slate-200 pb-4">
+        <h1 className="text-xl font-black text-slate-900 tracking-tight">
+          {isEn ? 'Get the IBO-TS Application' : 'دریافت اپلیکیشن IBO-TS'}
+        </h1>
+        <p className="text-xs text-slate-500">
+          {isEn
+            ? 'Download the native Android APK, install from app stores, or install the Progressive Web App (PWA).'
+            : 'دانلود نسخه بومی اندروید (APK)، استورهای معتبر مایکت و بازار، یا نصب نسخه تحت وب (PWA).'}
+        </p>
       </div>
 
       {/* Hero Badge */}

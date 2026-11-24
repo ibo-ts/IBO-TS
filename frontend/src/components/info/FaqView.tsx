@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import { useI18n } from '../../i18n';
-import { BackToDashboardButton } from '../common/BackToDashboardButton';
 import { HelpCircle, ChevronDown, Headphones } from '../common/TailwindIcons';
 
 interface FaqViewProps {
@@ -13,7 +12,7 @@ interface FaqItem {
   answer: string;
 }
 
-export const FaqView: React.FC<FaqViewProps> = ({ onNavigateTab, onBackToDashboard }) => {
+export const FaqView: React.FC<FaqViewProps> = ({ onNavigateTab }) => {
   const { locale } = useI18n();
   const isEn = locale === 'en';
 
@@ -114,16 +113,6 @@ export const FaqView: React.FC<FaqViewProps> = ({ onNavigateTab, onBackToDashboa
 
   return (
     <div className="space-y-6 max-w-4xl mx-auto py-2 font-sans">
-      {/* Top Header & Back Button */}
-      {onBackToDashboard && (
-        <div className="flex items-center justify-between gap-4 border-b border-slate-200 pb-4">
-          <div className="text-xs font-bold text-slate-500">
-            {isEn ? 'Frequently Asked Questions' : 'سوالات متداول و پاسخ‌های رسمی'}
-          </div>
-          <BackToDashboardButton onClick={onBackToDashboard} />
-        </div>
-      )}
-
       {/* Hero Badge & Title */}
       <div className="text-center space-y-3">
         <div className="inline-flex items-center gap-2 rounded-full border border-sky-200/80 bg-gradient-to-r from-sky-50 via-indigo-50 to-purple-50 px-4 py-1 text-xs font-black text-brand-700 shadow-sm animate-gradient-flow">

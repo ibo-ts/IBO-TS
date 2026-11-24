@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import { VaultService, ExchangeConfig } from '../../services/vault';
 import { dispatchToast } from '../../services/toast';
-import { BackToDashboardButton } from '../common/BackToDashboardButton';
 import {
   Key,
   Bot,
@@ -28,7 +27,6 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   isSubscribed = false,
   onOpenAuth,
   onNavigateTab,
-  onBackToDashboard,
 }) => {
   const { locale } = useI18n();
   const [activeTab, setActiveTab] = useState<'exchange' | 'bot' | 'account' | 'alerts'>('exchange');
@@ -189,37 +187,33 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
 
   return (
     <div className="space-y-6 font-sans">
-      {/* Header & Back Button */}
-      <div className="flex items-center justify-between gap-4 border-b border-slate-200 pb-4">
-        <div>
-          <div className="flex items-center gap-2 mb-1">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-blue-600 to-indigo-600 px-3 py-0.5 text-[11px] font-black text-white shadow-sm">
-              <Sliders className="h-3.5 w-3.5" />
-              <span>{locale === 'fa' ? 'میز تنظیمات هوشمند' : 'Smart Settings Desk'}</span>
+      {/* Header */}
+      <div className="border-b border-slate-200 pb-4">
+        <div className="flex items-center gap-2 mb-1">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-blue-600 to-indigo-600 px-3 py-0.5 text-[11px] font-black text-white shadow-sm">
+            <Sliders className="h-3.5 w-3.5" />
+            <span>{locale === 'fa' ? 'میز تنظیمات هوشمند' : 'Smart Settings Desk'}</span>
+          </span>
+          {isSubscribed ? (
+            <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[10px] font-black text-emerald-700 border border-emerald-200">
+              <CheckCircle2 className="h-3 w-3 text-emerald-600" />
+              <span>{locale === 'fa' ? 'اشتراک فعال' : 'Active Plan'}</span>
             </span>
-            {isSubscribed ? (
-              <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[10px] font-black text-emerald-700 border border-emerald-200">
-                <CheckCircle2 className="h-3 w-3 text-emerald-600" />
-                <span>{locale === 'fa' ? 'اشتراک فعال' : 'Active Plan'}</span>
-              </span>
-            ) : (
-              <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2.5 py-0.5 text-[10px] font-black text-amber-700 border border-amber-200">
-                <Lock className="h-3 w-3 text-amber-600" />
-                <span>{locale === 'fa' ? 'نیازمند اشتراک' : 'Subscription Required'}</span>
-              </span>
-            )}
-          </div>
-          <h1 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
-            {locale === 'fa' ? 'تنظیمات کاربر و ربات معامله‌گر' : 'User & Bot Configuration'}
-          </h1>
-          <p className="text-xs font-semibold text-slate-500 mt-1">
-            {locale === 'fa'
-              ? 'اتصال امن صرافی، خزانه‌دار رمزنگاری‌شده کلیدها، مدیریت ربات و اطلاع‌رسانی اضطراری.'
-              : 'Secure exchange CCXT connection, hardware-encrypted vault, auto-trading & alerts.'}
-          </p>
+          ) : (
+            <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2.5 py-0.5 text-[10px] font-black text-amber-700 border border-amber-200">
+              <Lock className="h-3 w-3 text-amber-600" />
+              <span>{locale === 'fa' ? 'نیازمند اشتراک' : 'Subscription Required'}</span>
+            </span>
+          )}
         </div>
-
-        <BackToDashboardButton onClick={onBackToDashboard} />
+        <h1 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
+          {locale === 'fa' ? 'تنظیمات کاربر و ربات معامله‌گر' : 'User & Bot Configuration'}
+        </h1>
+        <p className="text-xs font-semibold text-slate-500 mt-1">
+          {locale === 'fa'
+            ? 'اتصال امن صرافی، خزانه‌دار رمزنگاری‌شده کلیدها، مدیریت ربات و اطلاع‌رسانی اضطراری.'
+            : 'Secure exchange CCXT connection, hardware-encrypted vault, auto-trading & alerts.'}
+        </p>
       </div>
 
       {/* Segmented Navigation Tabs */}

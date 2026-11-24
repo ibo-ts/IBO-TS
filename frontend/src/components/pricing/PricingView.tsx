@@ -2,7 +2,6 @@ import React, { useState, useEffect } from 'react';
 import { useI18n } from '../../i18n';
 import { PricingService, SubscriptionPlan, UserOrder, DepositWallets } from '../../services/pricing';
 import { PurchaseModal } from './PurchaseModal';
-import { BackToDashboardButton } from '../common/BackToDashboardButton';
 import {
   Check,
   ShieldCheck,
@@ -54,7 +53,7 @@ const PLAN_DURATIONS_FA: Record<string, string> = {
   '1y': 'مدت 365 روز اعتبار کامل',
 };
 
-export const PricingView: React.FC<PricingViewProps> = ({ onBackToDashboard }) => {
+export const PricingView: React.FC<PricingViewProps> = () => {
   const { locale } = useI18n();
   const isEn = locale === 'en';
   const isApk = PricingService.isMyketApp();
@@ -84,22 +83,18 @@ export const PricingView: React.FC<PricingViewProps> = ({ onBackToDashboard }) =
 
   return (
     <div className="space-y-8 font-sans">
-      {/* Header & Back */}
-      <div className="flex items-center justify-between gap-4 border-b border-slate-200 pb-4">
-        <div>
-          <h1 className="text-xl font-black text-slate-900 tracking-tight">
-            {isEn ? 'Subscription Plans & Direct Bot Connection' : 'تعرفه اشتراک و اتصال مستقیم به ربات'}
-          </h1>
-          <p className="text-xs text-slate-500">
-            {isApk
-              ? (isEn
-                  ? (isBazaar ? 'Fast, secure activation through Cafe Bazaar in-app store billing.' : 'Fast, secure activation through Myket in-app store billing.')
-                  : (isBazaar ? 'فعال‌سازی سریع و امن اشتراک از طریق درگاه رسمی درون‌برنامه‌ای کافه‌بازار.' : 'فعال‌سازی سریع و امن اشتراک از طریق درگاه رسمی درون‌برنامه‌ای مایکت.'))
-              : (isEn ? 'Direct USDT payment on TRC20/BEP20 or secure store payment with instant activation.' : 'پرداخت مستقیم با تتر (USDT) روی شبکه‌های TRC20/BEP20 و درگاه درون‌برنامه‌ای مایکت و کافه‌بازار.')}
-          </p>
-        </div>
-
-        <BackToDashboardButton onClick={onBackToDashboard} />
+      {/* Header */}
+      <div className="border-b border-slate-200 pb-4">
+        <h1 className="text-xl font-black text-slate-900 tracking-tight">
+          {isEn ? 'Subscription Plans & Direct Bot Connection' : 'تعرفه اشتراک و اتصال مستقیم به ربات'}
+        </h1>
+        <p className="text-xs text-slate-500">
+          {isApk
+            ? (isEn
+                ? (isBazaar ? 'Fast, secure activation through Cafe Bazaar in-app store billing.' : 'Fast, secure activation through Myket in-app store billing.')
+                : (isBazaar ? 'فعال‌سازی سریع و امن اشتراک از طریق درگاه رسمی درون‌برنامه‌ای کافه‌بازار.' : 'فعال‌سازی سریع و امن اشتراک از طریق درگاه رسمی درون‌برنامه‌ای مایکت.'))
+            : (isEn ? 'Direct USDT payment on TRC20/BEP20 or secure store payment with instant activation.' : 'پرداخت مستقیم با تتر (USDT) روی شبکه‌های TRC20/BEP20 و درگاه درون‌برنامه‌ای مایکت و کافه‌بازار.')}
+        </p>
       </div>
 
       {/* Hero Badge */}

@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import { useI18n } from '../../i18n';
 import { dispatchToast } from '../../services/toast';
-import { BackToDashboardButton } from '../common/BackToDashboardButton';
 import {
   MessageSquare,
   Send,
@@ -14,7 +13,7 @@ interface SupportViewProps {
   onBackToDashboard: () => void;
 }
 
-export const SupportView: React.FC<SupportViewProps> = ({ onBackToDashboard }) => {
+export const SupportView: React.FC<SupportViewProps> = () => {
   const { locale } = useI18n();
   const isEn = locale === 'en';
 
@@ -59,20 +58,16 @@ export const SupportView: React.FC<SupportViewProps> = ({ onBackToDashboard }) =
 
   return (
     <div className="space-y-8 font-sans">
-      {/* Header & Back */}
-      <div className="flex items-center justify-between gap-4 border-b border-slate-200 pb-4">
-        <div>
-          <h1 className="text-xl font-black text-slate-900 tracking-tight">
-            {isEn ? 'Direct Support Center' : 'مرکز پشتیبانی مستقیم IBO-TS'}
-          </h1>
-          <p className="text-xs text-slate-500">
-            {isEn
-              ? 'Transparent assistance for accounts, crypto billing, exchange API connections, and automated trading bots.'
-              : 'پاسخ‌گویی شفاف و مستقیم درباره حساب، پرداخت، اتصال صرافی‌ها و ربات‌های خودکار.'}
-          </p>
-        </div>
-
-        <BackToDashboardButton onClick={onBackToDashboard} />
+      {/* Header */}
+      <div className="border-b border-slate-200 pb-4">
+        <h1 className="text-xl font-black text-slate-900 tracking-tight">
+          {isEn ? 'Direct Support Center' : 'مرکز پشتیبانی مستقیم IBO-TS'}
+        </h1>
+        <p className="text-xs text-slate-500">
+          {isEn
+            ? 'Transparent assistance for accounts, crypto billing, exchange API connections, and automated trading bots.'
+            : 'پاسخ‌گویی شفاف و مستقیم درباره حساب، پرداخت، اتصال صرافی‌ها و ربات‌های خودکار.'}
+        </p>
       </div>
 
       {/* Hero Badge */}

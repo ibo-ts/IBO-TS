@@ -2,7 +2,6 @@ import React, { useState } from 'react';
 import { useI18n } from '../../i18n';
 import { UserMe, AuthService } from '../../services/auth';
 import { dispatchToast } from '../../services/toast';
-import { BackToDashboardButton } from '../common/BackToDashboardButton';
 import {
   User,
   Shield,
@@ -21,7 +20,6 @@ interface ProfileViewProps {
 
 export const ProfileView: React.FC<ProfileViewProps> = ({
   currentUser,
-  onBackToDashboard,
   onOpenAuth,
 }) => {
   const { locale } = useI18n();
@@ -75,11 +73,10 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
   if (!currentUser) {
     return (
       <div className="space-y-6 font-sans">
-        <div className="flex items-center justify-between gap-4 border-b border-slate-200 pb-4">
+        <div className="border-b border-slate-200 pb-4">
           <h1 className="text-xl font-black text-slate-900 tracking-tight">
             {isEn ? 'User Profile' : 'پروفایل کاربری'}
           </h1>
-          <BackToDashboardButton onClick={onBackToDashboard} />
         </div>
 
         <div className="rounded-2xl border border-slate-200 bg-white p-12 text-center shadow-sm space-y-4">
@@ -103,18 +100,14 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
 
   return (
     <div className="space-y-6 font-sans">
-      {/* Header & Back */}
-      <div className="flex items-center justify-between gap-4 border-b border-slate-200 pb-4">
-        <div>
-          <h1 className="text-xl font-black text-slate-900 tracking-tight">
-            {isEn ? 'Account Profile & Security Management' : 'پروفایل و مدیریت حساب کاربری'}
-          </h1>
-          <p className="text-xs text-slate-500">
-            {isEn ? 'Review credentials, change password, and manage security authorizations.' : 'بررسی مشخصات کاربری، تغییر رمز عبور و کنترل دسترسی‌های امنیتی.'}
-          </p>
-        </div>
-
-        <BackToDashboardButton onClick={onBackToDashboard} />
+      {/* Header */}
+      <div className="border-b border-slate-200 pb-4">
+        <h1 className="text-xl font-black text-slate-900 tracking-tight">
+          {isEn ? 'Account Profile & Security Management' : 'پروفایل و مدیریت حساب کاربری'}
+        </h1>
+        <p className="text-xs text-slate-500">
+          {isEn ? 'Review credentials, change password, and manage security authorizations.' : 'بررسی مشخصات کاربری، تغییر رمز عبور و کنترل دسترسی‌های امنیتی.'}
+        </p>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">

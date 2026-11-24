@@ -2,7 +2,6 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { useI18n } from '../../i18n';
 import { AffiliateService, AffiliateInfo, AffiliatePublicInfo } from '../../services/affiliate';
 import { dispatchToast } from '../../services/toast';
-import { BackToDashboardButton } from '../common/BackToDashboardButton';
 import {
   Wallet,
   Sparkles,
@@ -25,7 +24,6 @@ interface AffiliateViewProps {
 }
 
 export const AffiliateView: React.FC<AffiliateViewProps> = ({
-  onBackToDashboard,
   onOpenAuth,
   isLoggedIn = false,
 }) => {
@@ -139,34 +137,29 @@ export const AffiliateView: React.FC<AffiliateViewProps> = ({
 
   return (
     <div className="space-y-8 font-sans">
-      {/* ── Top Navigation & Strict Canary Yellow Back Button ── */}
-      <div className="flex items-center justify-between gap-4 border-b border-slate-200/90 pb-4">
-        <div>
-          <div className="flex items-center gap-2 flex-wrap mb-2">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 border border-emerald-200/80 px-3 py-0.5 text-xs font-black text-emerald-700 shadow-sm">
-              <span className="relative flex h-2 w-2">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
-              </span>
-              <span>{isEn ? '15% Instant Crypto Payout' : 'پورسانت آنی 15% به کیف پول کریپتو'}</span>
+      {/* ── Top Header Title & Intro ── */}
+      <div className="border-b border-slate-200/90 pb-4">
+        <div className="flex items-center gap-2 flex-wrap mb-2">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 border border-emerald-200/80 px-3 py-0.5 text-xs font-black text-emerald-700 shadow-sm">
+            <span className="relative flex h-2 w-2">
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+              <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
             </span>
-            <span className="inline-flex items-center gap-1 rounded-full bg-blue-50 border border-blue-200/80 px-2.5 py-0.5 text-[11px] font-bold text-blue-700">
-              <Sparkles className="h-3 w-3 text-blue-600" />
-              <span>{isEn ? 'Zero Subscription Required' : 'بدون نیاز به خرید اشتراک'}</span>
-            </span>
-          </div>
-          <h1 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
-            {isEn ? 'Affiliate Partner Desk & Instant Crypto Payouts' : 'میز کار همکاری در فروش و دریافت پورسانت آنی'}
-          </h1>
-          <p className="text-xs text-slate-500 mt-1">
-            {isEn
-              ? 'Earn direct 15% commissions in USDT/Crypto on every referred subscriber with zero subscription barrier.'
-              : 'کسب درآمد دلاری با معرفی تریدرها — بدون نیاز به خرید اشتراک، تسویه خودکار و آنی به کیف پول کریپتو.'}
-          </p>
+            <span>{isEn ? '15% Instant Crypto Payout' : 'پورسانت آنی 15% به کیف پول کریپتو'}</span>
+          </span>
+          <span className="inline-flex items-center gap-1 rounded-full bg-blue-50 border border-blue-200/80 px-2.5 py-0.5 text-[11px] font-bold text-blue-700">
+            <Sparkles className="h-3 w-3 text-blue-600" />
+            <span>{isEn ? 'Zero Subscription Required' : 'بدون نیاز به خرید اشتراک'}</span>
+          </span>
         </div>
-
-        {/* STRICT INVARIANT: Canary Yellow Back Button */}
-        <BackToDashboardButton onClick={onBackToDashboard} />
+        <h1 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
+          {isEn ? 'Affiliate Partner Desk & Instant Crypto Payouts' : 'میز کار همکاری در فروش و دریافت پورسانت آنی'}
+        </h1>
+        <p className="text-xs text-slate-500 mt-1">
+          {isEn
+            ? 'Earn direct 15% commissions in USDT/Crypto on every referred subscriber with zero subscription barrier.'
+            : 'کسب درآمد دلاری با معرفی تریدرها — بدون نیاز به خرید اشتراک، تسویه خودکار و آنی به کیف پول کریپتو.'}
+        </p>
       </div>
 
       {/* ── Hero Dark Glassmorphism Banner ── */}

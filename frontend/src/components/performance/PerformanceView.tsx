@@ -14,14 +14,13 @@ import {
 import { PerformanceService, PerformanceDataResponse, DailyPerformanceItem } from '../../services/performance';
 import { SignalsService, SignalData } from '../../services/signals';
 import { RealChart } from '../common/RealChart';
-import { BackToDashboardButton } from '../common/BackToDashboardButton';
 import { useI18n } from '../../i18n';
 
 interface PerformanceViewProps {
   onBackToDashboard: () => void;
 }
 
-export const PerformanceView: React.FC<PerformanceViewProps> = ({ onBackToDashboard }) => {
+export const PerformanceView: React.FC<PerformanceViewProps> = () => {
   const { locale } = useI18n();
   const [timeframe, setTimeframe] = useState<'1h' | '24h' | '7d' | '30d' | 'all'>('all');
   const [analytics, setAnalytics] = useState<PerformanceDataResponse | null>(null);
@@ -246,33 +245,29 @@ export const PerformanceView: React.FC<PerformanceViewProps> = ({ onBackToDashbo
 
   return (
     <div className="space-y-8 font-sans">
-      {/* Header & Back */}
-      <div className="flex items-center justify-between gap-4 border-b border-blue-100 pb-4">
-        <div>
-          <div className="flex items-center gap-2 flex-wrap mb-2">
-            <div className="inline-flex items-center gap-1.5 rounded-full bg-blue-50 border border-blue-200/80 px-3 py-0.5 text-xs font-black text-blue-700">
-              <span className="h-2 w-2 rounded-full bg-blue-600 animate-pulse" />
-              <span>{locale === 'fa' ? 'گزارش رسمی و شفاف عملکرد هوشمند IBO-TS' : 'Official Verified IBO-TS Performance Audit'}</span>
-            </div>
-            <div className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 border border-emerald-200/80 px-2.5 py-0.5 text-[11px] font-black text-emerald-700 shadow-sm">
-              <span className="relative flex h-2 w-2">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
-              </span>
-              <span>{locale === 'fa' ? 'همگام‌سازی زنده کوانتومی (10 ثانیه)' : 'Live Quantitative Sync (10s)'}</span>
-            </div>
+      {/* Header */}
+      <div className="border-b border-blue-100 pb-4">
+        <div className="flex items-center gap-2 flex-wrap mb-2">
+          <div className="inline-flex items-center gap-1.5 rounded-full bg-blue-50 border border-blue-200/80 px-3 py-0.5 text-xs font-black text-blue-700">
+            <span className="h-2 w-2 rounded-full bg-blue-600 animate-pulse" />
+            <span>{locale === 'fa' ? 'گزارش رسمی و شفاف عملکرد هوشمند IBO-TS' : 'Official Verified IBO-TS Performance Audit'}</span>
           </div>
-          <h1 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
-            {locale === 'fa' ? 'کارنامه واقعی و آنالیز 8 گانه کوانتومی' : 'Verified Quantum Performance & 8-Axis Analytics'}
-          </h1>
-          <p className="text-xs text-slate-500 mt-1">
-            {locale === 'fa'
-              ? 'نرخ برد، سود و زیان قطعی و 8 نمودار تخصصی استخراج‌شده از معاملات واقعی 18 صرافی همگام با اسکنر.'
-              : 'Audited win rate, cumulative returns, and 8 specialized analytics extracted directly from live 18-exchange trading journals.'}
-          </p>
+          <div className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 border border-emerald-200/80 px-2.5 py-0.5 text-[11px] font-black text-emerald-700 shadow-sm">
+            <span className="relative flex h-2 w-2">
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+              <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+            </span>
+            <span>{locale === 'fa' ? 'همگام‌سازی زنده کوانتومی (10 ثانیه)' : 'Live Quantitative Sync (10s)'}</span>
+          </div>
         </div>
-
-        <BackToDashboardButton onClick={onBackToDashboard} />
+        <h1 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
+          {locale === 'fa' ? 'کارنامه واقعی و آنالیز 8 گانه کوانتومی' : 'Verified Quantum Performance & 8-Axis Analytics'}
+        </h1>
+        <p className="text-xs text-slate-500 mt-1">
+          {locale === 'fa'
+            ? 'نرخ برد، سود و زیان قطعی و 8 نمودار تخصصی استخراج‌شده از معاملات واقعی 18 صرافی همگام با اسکنر.'
+            : 'Audited win rate, cumulative returns, and 8 specialized analytics extracted directly from live 18-exchange trading journals.'}
+        </p>
       </div>
 
       {/* Timeframe Filter Buttons & Live Stream Status */}
