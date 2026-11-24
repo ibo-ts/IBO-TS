@@ -1,0 +1,96 @@
+Category,Item_Identifier,Relative_Path,File_Type,Size_Bytes,Status_Or_Role,Package_Triad_Complete
+Agent_Spec,archive-officer,Hermes_IBO-TS_Proposal/For_Hermes_Agent_AI/agent_specs/archive-officer,Directory,11371,Unit: operations_and_vault | Role: N/A,YES
+Agent_File,archive-officer/agent.json,Hermes_IBO-TS_Proposal/For_Hermes_Agent_AI/agent_specs/archive-officer/agent.json,JSON,3734,Specification Metadata,YES
+Agent_File,archive-officer/README.md,Hermes_IBO-TS_Proposal/For_Hermes_Agent_AI/agent_specs/archive-officer/README.md,Markdown,4613,Agent Documentation,YES
+Agent_File,archive-officer/SYSTEM_PROMPT.txt,Hermes_IBO-TS_Proposal/For_Hermes_Agent_AI/agent_specs/archive-officer/SYSTEM_PROMPT.txt,Text,3024,Operational System Prompt,YES
+Agent_Spec,backend-engineer,Hermes_IBO-TS_Proposal/For_Hermes_Agent_AI/agent_specs/backend-engineer,Directory,7078,Unit: core_engineering | Role: N/A,YES
+Agent_File,backend-engineer/agent.json,Hermes_IBO-TS_Proposal/For_Hermes_Agent_AI/agent_specs/backend-engineer/agent.json,JSON,2555,Specification Metadata,YES
+Agent_File,backend-engineer/README.md,Hermes_IBO-TS_Proposal/For_Hermes_Agent_AI/agent_specs/backend-engineer/README.md,Markdown,1868,Agent Documentation,YES
+Agent_File,backend-engineer/SYSTEM_PROMPT.txt,Hermes_IBO-TS_Proposal/For_Hermes_Agent_AI/agent_specs/backend-engineer/SYSTEM_PROMPT.txt,Text,2655,Operational System Prompt,YES
+Agent_Spec,chief-inspector,Hermes_IBO-TS_Proposal/For_Hermes_Agent_AI/agent_specs/chief-inspector,Directory,9170,Unit: supreme_oversight_and_governance | Role: N/A,YES
+Agent_File,chief-inspector/agent.json,Hermes_IBO-TS_Proposal/For_Hermes_Agent_AI/agent_specs/chief-inspector/agent.json,JSON,3173,Specification Metadata,YES
+Agent_File,chief-inspector/README.md,Hermes_IBO-TS_Proposal/For_Hermes_Agent_AI/agent_specs/chief-inspector/README.md,Markdown,4228,Agent Documentation,YES
+Agent_File,chief-inspector/SYSTEM_PROMPT.txt,Hermes_IBO-TS_Proposal/For_Hermes_Agent_AI/agent_specs/chief-inspector/SYSTEM_PROMPT.txt,Text,1769,Operational System Prompt,YES
+Agent_Spec,database-engineer,Hermes_IBO-TS_Proposal/For_Hermes_Agent_AI/agent_specs/database-engineer,Directory,5729,Unit: core_engineering | Role: N/A,YES
+Agent_File,database-engineer/agent.json,Hermes_IBO-TS_Proposal/For_Hermes_Agent_AI/agent_specs/database-engineer/agent.json,JSON,2536,Specification Metadata,YES
+Agent_File,database-engineer/README.md,Hermes_IBO-TS_Proposal/For_Hermes_Agent_AI/agent_specs/database-engineer/README.md,Markdown,1830,Agent Documentation,YES
+Agent_File,database-engineer/SYSTEM_PROMPT.txt,Hermes_IBO-TS_Proposal/For_Hermes_Agent_AI/agent_specs/database-engineer/SYSTEM_PROMPT.txt,Text,1363,Operational System Prompt,YES
+Agent_Spec,devops-sre,Hermes_IBO-TS_Proposal/For_Hermes_Agent_AI/agent_specs/devops-sre,Directory,4773,Unit: infrastructure_and_reliability | Role: N/A,YES
+Agent_File,devops-sre/agent.json,Hermes_IBO-TS_Proposal/For_Hermes_Agent_AI/agent_specs/devops-sre/agent.json,JSON,2589,Specification Metadata,YES
+Agent_File,devops-sre/README.md,Hermes_IBO-TS_Proposal/For_Hermes_Agent_AI/agent_specs/devops-sre/README.md,Markdown,1298,Agent Documentation,YES
+Agent_File,devops-sre/SYSTEM_PROMPT.txt,Hermes_IBO-TS_Proposal/For_Hermes_Agent_AI/agent_specs/devops-sre/SYSTEM_PROMPT.txt,Text,886,Operational System Prompt,YES
+Agent_Spec,domain-isolation-auditor,Hermes_IBO-TS_Proposal/For_Hermes_Agent_AI/agent_specs/domain-isolation-auditor,Directory,8452,Unit: quality_and_localization_security | Role: N/A,YES
+Agent_File,domain-isolation-auditor/agent.json,Hermes_IBO-TS_Proposal/For_Hermes_Agent_AI/agent_specs/domain-isolation-auditor/agent.json,JSON,3063,Specification Metadata,YES
+Agent_File,domain-isolation-auditor/README.md,Hermes_IBO-TS_Proposal/For_Hermes_Agent_AI/agent_specs/domain-isolation-auditor/README.md,Markdown,3479,Agent Documentation,YES
+Agent_File,domain-isolation-auditor/SYSTEM_PROMPT.txt,Hermes_IBO-TS_Proposal/For_Hermes_Agent_AI/agent_specs/domain-isolation-auditor/SYSTEM_PROMPT.txt,Text,1910,Operational System Prompt,YES
+Agent_Spec,edge-release-manager,Hermes_IBO-TS_Proposal/For_Hermes_Agent_AI/agent_specs/edge-release-manager,Directory,8367,Unit: infrastructure_and_release | Role: N/A,YES
+Agent_File,edge-release-manager/agent.json,Hermes_IBO-TS_Proposal/For_Hermes_Agent_AI/agent_specs/edge-release-manager/agent.json,JSON,3316,Specification Metadata,YES
+Agent_File,edge-release-manager/README.md,Hermes_IBO-TS_Proposal/For_Hermes_Agent_AI/agent_specs/edge-release-manager/README.md,Markdown,3136,Agent Documentation,YES
+Agent_File,edge-release-manager/SYSTEM_PROMPT.txt,Hermes_IBO-TS_Proposal/For_Hermes_Agent_AI/agent_specs/edge-release-manager/SYSTEM_PROMPT.txt,Text,1915,Operational System Prompt,YES
+Agent_Spec,frontend-engineer,Hermes_IBO-TS_Proposal/For_Hermes_Agent_AI/agent_specs/frontend-engineer,Directory,4813,Unit: client_engineering | Role: N/A,YES
+Agent_File,frontend-engineer/agent.json,Hermes_IBO-TS_Proposal/For_Hermes_Agent_AI/agent_specs/frontend-engineer/agent.json,JSON,2459,Specification Metadata,YES
+Agent_File,frontend-engineer/README.md,Hermes_IBO-TS_Proposal/For_Hermes_Agent_AI/agent_specs/frontend-engineer/README.md,Markdown,1428,Agent Documentation,YES
+Agent_File,frontend-engineer/SYSTEM_PROMPT.txt,Hermes_IBO-TS_Proposal/For_Hermes_Agent_AI/agent_specs/frontend-engineer/SYSTEM_PROMPT.txt,Text,926,Operational System Prompt,YES
+Agent_Spec,orchestrator,Hermes_IBO-TS_Proposal/For_Hermes_Agent_AI/agent_specs/orchestrator,Directory,8929,Unit: management_governance | Role: N/A,YES
+Agent_File,orchestrator/agent.json,Hermes_IBO-TS_Proposal/For_Hermes_Agent_AI/agent_specs/orchestrator/agent.json,JSON,2973,Specification Metadata,YES
+Agent_File,orchestrator/README.md,Hermes_IBO-TS_Proposal/For_Hermes_Agent_AI/agent_specs/orchestrator/README.md,Markdown,2727,Agent Documentation,YES
+Agent_File,orchestrator/SYSTEM_PROMPT.txt,Hermes_IBO-TS_Proposal/For_Hermes_Agent_AI/agent_specs/orchestrator/SYSTEM_PROMPT.txt,Text,3229,Operational System Prompt,YES
+Agent_Spec,qa-lead,Hermes_IBO-TS_Proposal/For_Hermes_Agent_AI/agent_specs/qa-lead,Directory,6293,Unit: quality_security | Role: N/A,YES
+Agent_File,qa-lead/agent.json,Hermes_IBO-TS_Proposal/For_Hermes_Agent_AI/agent_specs/qa-lead/agent.json,JSON,2568,Specification Metadata,YES
+Agent_File,qa-lead/README.md,Hermes_IBO-TS_Proposal/For_Hermes_Agent_AI/agent_specs/qa-lead/README.md,Markdown,1854,Agent Documentation,YES
+Agent_File,qa-lead/SYSTEM_PROMPT.txt,Hermes_IBO-TS_Proposal/For_Hermes_Agent_AI/agent_specs/qa-lead/SYSTEM_PROMPT.txt,Text,1871,Operational System Prompt,YES
+Agent_Spec,quant-researcher,Hermes_IBO-TS_Proposal/For_Hermes_Agent_AI/agent_specs/quant-researcher,Directory,5037,Unit: quantitative_research | Role: N/A,YES
+Agent_File,quant-researcher/agent.json,Hermes_IBO-TS_Proposal/For_Hermes_Agent_AI/agent_specs/quant-researcher/agent.json,JSON,2636,Specification Metadata,YES
+Agent_File,quant-researcher/README.md,Hermes_IBO-TS_Proposal/For_Hermes_Agent_AI/agent_specs/quant-researcher/README.md,Markdown,1476,Agent Documentation,YES
+Agent_File,quant-researcher/SYSTEM_PROMPT.txt,Hermes_IBO-TS_Proposal/For_Hermes_Agent_AI/agent_specs/quant-researcher/SYSTEM_PROMPT.txt,Text,925,Operational System Prompt,YES
+Agent_Spec,scanner-engineer,Hermes_IBO-TS_Proposal/For_Hermes_Agent_AI/agent_specs/scanner-engineer,Directory,5529,Unit: core_engineering | Role: N/A,YES
+Agent_File,scanner-engineer/agent.json,Hermes_IBO-TS_Proposal/For_Hermes_Agent_AI/agent_specs/scanner-engineer/agent.json,JSON,2448,Specification Metadata,YES
+Agent_File,scanner-engineer/README.md,Hermes_IBO-TS_Proposal/For_Hermes_Agent_AI/agent_specs/scanner-engineer/README.md,Markdown,1738,Agent Documentation,YES
+Agent_File,scanner-engineer/SYSTEM_PROMPT.txt,Hermes_IBO-TS_Proposal/For_Hermes_Agent_AI/agent_specs/scanner-engineer/SYSTEM_PROMPT.txt,Text,1343,Operational System Prompt,YES
+Agent_Spec,security-auditor,Hermes_IBO-TS_Proposal/For_Hermes_Agent_AI/agent_specs/security-auditor,Directory,6542,Unit: quality_security | Role: N/A,YES
+Agent_File,security-auditor/agent.json,Hermes_IBO-TS_Proposal/For_Hermes_Agent_AI/agent_specs/security-auditor/agent.json,JSON,2656,Specification Metadata,YES
+Agent_File,security-auditor/README.md,Hermes_IBO-TS_Proposal/For_Hermes_Agent_AI/agent_specs/security-auditor/README.md,Markdown,2044,Agent Documentation,YES
+Agent_File,security-auditor/SYSTEM_PROMPT.txt,Hermes_IBO-TS_Proposal/For_Hermes_Agent_AI/agent_specs/security-auditor/SYSTEM_PROMPT.txt,Text,1842,Operational System Prompt,YES
+Agent_Spec,strategic-planner,Hermes_IBO-TS_Proposal/For_Hermes_Agent_AI/agent_specs/strategic-planner,Directory,4887,Unit: supreme_oversight_and_governance | Role: N/A,YES
+Agent_File,strategic-planner/agent.json,Hermes_IBO-TS_Proposal/For_Hermes_Agent_AI/agent_specs/strategic-planner/agent.json,JSON,2724,Specification Metadata,YES
+Agent_File,strategic-planner/README.md,Hermes_IBO-TS_Proposal/For_Hermes_Agent_AI/agent_specs/strategic-planner/README.md,Markdown,1154,Agent Documentation,YES
+Agent_File,strategic-planner/SYSTEM_PROMPT.txt,Hermes_IBO-TS_Proposal/For_Hermes_Agent_AI/agent_specs/strategic-planner/SYSTEM_PROMPT.txt,Text,1009,Operational System Prompt,YES
+Tool,archive_manager.py,tools/archive_manager.py,.py,17039,Operational / Diagnostic Tool,N/A
+Tool,automated_backup.py,tools/automation/automated_backup.py,.py,2254,Operational / Diagnostic Tool,N/A
+Tool,vps_memory_watchdog.py,tools/automation/vps_memory_watchdog.py,.py,3061,Operational / Diagnostic Tool,N/A
+Tool,cloudflared.exe,tools/bin/cloudflared.exe,.exe,55390656,Operational / Diagnostic Tool,N/A
+Tool,gh.exe,tools/bin/gh.exe,.exe,41785144,Operational / Diagnostic Tool,N/A
+Tool,branding_assets_manager.py,tools/branding_assets_manager.py,.py,7910,Operational / Diagnostic Tool,N/A
+Tool,build_email_showcase.py,tools/build_email_showcase.py,.py,6027,Operational / Diagnostic Tool,N/A
+Tool,check_nginx.py,tools/check_nginx.py,.py,262,Operational / Diagnostic Tool,N/A
+Tool,chief_inspector.py,tools/chief_inspector.py,.py,12728,Operational / Diagnostic Tool,N/A
+Tool,cf_ping_worker.py,tools/deploy/cf_ping_worker.py,.py,2341,Operational / Diagnostic Tool,N/A
+Tool,cf_tunnel.py,tools/deploy/cf_tunnel.py,.py,4320,Operational / Diagnostic Tool,N/A
+Tool,telegram_setup.py,tools/deploy/telegram_setup.py,.py,6748,Operational / Diagnostic Tool,N/A
+Tool,domain_isolation_scanner.py,tools/domain_isolation_scanner.py,.py,8994,Operational / Diagnostic Tool,N/A
+Tool,edge_release_manager.py,tools/edge_release_manager.py,.py,11848,Operational / Diagnostic Tool,N/A
+Tool,find_urban_window.py,tools/find_urban_window.py,.py,1771,Operational / Diagnostic Tool,N/A
+Tool,Vazirmatn-Black.ttf,tools/fonts/Vazirmatn-Black.ttf,.ttf,123376,Operational / Diagnostic Tool,N/A
+Tool,Vazirmatn-Bold.ttf,tools/fonts/Vazirmatn-Bold.ttf,.ttf,123036,Operational / Diagnostic Tool,N/A
+Tool,Vazirmatn-Regular.ttf,tools/fonts/Vazirmatn-Regular.ttf,.ttf,122752,Operational / Diagnostic Tool,N/A
+Tool,hermes_startup_checklist.py,tools/hermes_startup_checklist.py,.py,12426,Operational / Diagnostic Tool,N/A
+Tool,install_windows_services.ps1,tools/install_windows_services.ps1,.ps1,7773,Operational / Diagnostic Tool,N/A
+Tool,keepalive_watchdog.ps1,tools/keepalive_watchdog.ps1,.ps1,8184,Operational / Diagnostic Tool,N/A
+Tool,manage_dependencies.py,tools/manage_dependencies.py,.py,3835,Operational / Diagnostic Tool,N/A
+Tool,memory_watchdog.ps1,tools/memory_watchdog.ps1,.ps1,3324,Operational / Diagnostic Tool,N/A
+Tool,merge_trade_histories.py,tools/merge_trade_histories.py,.py,3839,Operational / Diagnostic Tool,N/A
+Tool,run_memory_watchdog.bat,tools/run_memory_watchdog.bat,.bat,178,Operational / Diagnostic Tool,N/A
+Tool,run_stack_windows.ps1,tools/run_stack_windows.ps1,.ps1,7652,Operational / Diagnostic Tool,N/A
+Tool,run_tests.py,tools/run_tests.py,.py,16178,Operational / Diagnostic Tool,N/A
+Tool,ui_debugger.py,tools/ui_debugger.py,.py,4463,Operational / Diagnostic Tool,N/A
+Tool,urban_vpn_controller.py,tools/urban_vpn_controller.py,.py,7312,Operational / Diagnostic Tool,N/A
+CI_Workflow,build-release.yml,.github/workflows/build-release.yml,.yml,8209,GitHub Actions CI/CD Pipeline,N/A
+CI_Workflow,ci-cd.yml,.github/workflows/ci-cd.yml,.yml,4208,GitHub Actions CI/CD Pipeline,N/A
+CI_Workflow,deploy-cloudflare-pages.yml,.github/workflows/deploy-cloudflare-pages.yml,.yml,1033,GitHub Actions CI/CD Pipeline,N/A
+Setup_Script,setup.sh,setup.sh,Shell,7857,Host Lifecycle Script,N/A
+Setup_Script,start.sh,start.sh,Shell,4646,Host Lifecycle Script,N/A
+Setup_Script,stop.sh,stop.sh,Shell,1263,Host Lifecycle Script,N/A
+Archive_Artifact,2026-11-23_12-45-45_ARC-20261123-124545-7EDBEC_ibots-full-archive.zip,archives/2026-11-23_12-45-45_ARC-20261123-124545-7EDBEC_ibots-full-archive.zip,.zip,45518276,Cold Storage / Manifest,N/A
+Archive_Artifact,manifest_ARC-20261123-124545-7EDBEC.json,archives/manifest_ARC-20261123-124545-7EDBEC.json,.json,1282,Cold Storage / Manifest,N/A
+Gateway,nginx.conf,nginx/nginx.conf,Nginx,15804,Reverse Proxy & TLS Gateway,N/A
+Gateway,nginx-windows.conf,nginx/nginx-windows.conf,Nginx,20020,Windows Local Nginx Gateway,N/A

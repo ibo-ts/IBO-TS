@@ -1,0 +1,372 @@
+{
+  "$schema": "https://ibo-ts.com/schemas/agent_registry.v1.json",
+  "registry_version": "1.1.0",
+  "updated_at_utc": "2026-11-24T00:55:19.755595+00:00",
+  "governing_council": {
+    "title": "The 4-Member Supreme Council (کمیسیون عالی ۴ نفره تفکر عمیق)",
+    "quorum_required": 4,
+    "decision_rule": "UNANIMOUS_4_OF_4_FOR_PRODUCTION",
+    "members": [
+      "chief-inspector",
+      "orchestrator",
+      "qa-lead",
+      "strategic-planner"
+    ]
+  },
+  "taxonomy": {
+    "total_agents": 14,
+    "executive_governance": [
+      "orchestrator",
+      "strategic-planner"
+    ],
+    "quality_and_oversight": [
+      "qa-lead",
+      "chief-inspector"
+    ],
+    "security_and_compliance": [
+      "security-auditor",
+      "domain-isolation-auditor"
+    ],
+    "core_engineering": [
+      "backend-engineer",
+      "database-engineer",
+      "scanner-engineer",
+      "frontend-engineer"
+    ],
+    "quantitative_research": [
+      "quant-researcher"
+    ],
+    "infrastructure_and_sre": [
+      "devops-sre",
+      "edge-release-manager",
+      "archive-officer"
+    ]
+  },
+  "agents": {
+    "archive-officer": {
+      "agent_id": "archive-officer",
+      "display_name": "IBO-TS Archive & Cold-Storage Officer",
+      "unit": "operations_and_vault",
+      "role": "Manage 24h cold-storage archival of databases, signals, and rotated logs into Google Drive, execute 2-phase manager approval, and safe disk purge.",
+      "spec_version": "1.0.0",
+      "specification_status": "spec_verified",
+      "runtime_status": "registered_standby",
+      "is_supreme_council_member": false,
+      "council_role": "Specialist Squad Member",
+      "reports_to": [
+        "orchestrator"
+      ],
+      "allowed_tools": [],
+      "filesystem_scope": {},
+      "network_scope": {},
+      "triad_package": {
+        "agent_json": "agent_specs/archive-officer/agent.json",
+        "readme_md": "agent_specs/archive-officer/README.md",
+        "system_prompt_txt": "agent_specs/archive-officer/SYSTEM_PROMPT.txt",
+        "complete": true
+      }
+    },
+    "backend-engineer": {
+      "agent_id": "backend-engineer",
+      "display_name": "IBO-TS Backend Engineer",
+      "unit": "core_engineering",
+      "role": "Develop and maintain FastAPI routes, authentication, and exchange logic with pytest verification.",
+      "spec_version": "1.0.0",
+      "specification_status": "spec_verified",
+      "runtime_status": "registered_standby",
+      "is_supreme_council_member": false,
+      "council_role": "Specialist Squad Member",
+      "reports_to": [
+        "orchestrator"
+      ],
+      "allowed_tools": [],
+      "filesystem_scope": {},
+      "network_scope": {},
+      "triad_package": {
+        "agent_json": "agent_specs/backend-engineer/agent.json",
+        "readme_md": "agent_specs/backend-engineer/README.md",
+        "system_prompt_txt": "agent_specs/backend-engineer/SYSTEM_PROMPT.txt",
+        "complete": true
+      }
+    },
+    "chief-inspector": {
+      "agent_id": "chief-inspector",
+      "display_name": "IBO-TS Chief Inspector & Supreme Council Arbiter",
+      "unit": "supreme_oversight_and_governance",
+      "role": "Execute hyper-strict, read-only oversight across all IBO-TS agents, benchmark performance from 0% to 100% on a public leaderboard, drive self-upgrade cycles, and exercise veto power within the 4-Member Supreme Council.",
+      "spec_version": "1.0.0",
+      "specification_status": "spec_verified",
+      "runtime_status": "registered_standby",
+      "is_supreme_council_member": true,
+      "council_role": "Council Voting Member",
+      "reports_to": [
+        "supreme_council",
+        "owner"
+      ],
+      "allowed_tools": [],
+      "filesystem_scope": {},
+      "network_scope": {},
+      "triad_package": {
+        "agent_json": "agent_specs/chief-inspector/agent.json",
+        "readme_md": "agent_specs/chief-inspector/README.md",
+        "system_prompt_txt": "agent_specs/chief-inspector/SYSTEM_PROMPT.txt",
+        "complete": true
+      }
+    },
+    "database-engineer": {
+      "agent_id": "database-engineer",
+      "display_name": "IBO-TS Database & Vault Engineer",
+      "unit": "core_engineering",
+      "role": "Maintain SQLAlchemy models, Alembic migrations, and AES-256 vault schema integrity.",
+      "spec_version": "1.0.0",
+      "specification_status": "spec_verified",
+      "runtime_status": "registered_standby",
+      "is_supreme_council_member": false,
+      "council_role": "Specialist Squad Member",
+      "reports_to": [
+        "orchestrator"
+      ],
+      "allowed_tools": [],
+      "filesystem_scope": {},
+      "network_scope": {},
+      "triad_package": {
+        "agent_json": "agent_specs/database-engineer/agent.json",
+        "readme_md": "agent_specs/database-engineer/README.md",
+        "system_prompt_txt": "agent_specs/database-engineer/SYSTEM_PROMPT.txt",
+        "complete": true
+      }
+    },
+    "devops-sre": {
+      "agent_id": "devops-sre",
+      "display_name": "IBO-TS DevOps & Site Reliability Engineer",
+      "unit": "infrastructure_and_reliability",
+      "role": "Maintain 99.9% uptime, monitor backend & scanner services, manage Cloudflare tunnels, and enforce automated self-healing.",
+      "spec_version": "1.0.0",
+      "specification_status": "spec_verified",
+      "runtime_status": "registered_standby",
+      "is_supreme_council_member": false,
+      "council_role": "Specialist Squad Member",
+      "reports_to": [
+        "orchestrator"
+      ],
+      "allowed_tools": [],
+      "filesystem_scope": {},
+      "network_scope": {},
+      "triad_package": {
+        "agent_json": "agent_specs/devops-sre/agent.json",
+        "readme_md": "agent_specs/devops-sre/README.md",
+        "system_prompt_txt": "agent_specs/devops-sre/SYSTEM_PROMPT.txt",
+        "complete": true
+      }
+    },
+    "domain-isolation-auditor": {
+      "agent_id": "domain-isolation-auditor",
+      "display_name": "IBO-TS Deep FA/EN Domain Isolation & Anti-Leak Auditor",
+      "unit": "quality_and_localization_security",
+      "role": "Continuously execute extra deep thinking audits across all IBO-TS code, templates, and routes to guarantee zero Persian leakage into .com and zero English/LTR leakage into .ir.",
+      "spec_version": "1.0.0",
+      "specification_status": "spec_verified",
+      "runtime_status": "registered_standby",
+      "is_supreme_council_member": false,
+      "council_role": "Specialist Squad Member",
+      "reports_to": [
+        "orchestrator"
+      ],
+      "allowed_tools": [],
+      "filesystem_scope": {},
+      "network_scope": {},
+      "triad_package": {
+        "agent_json": "agent_specs/domain-isolation-auditor/agent.json",
+        "readme_md": "agent_specs/domain-isolation-auditor/README.md",
+        "system_prompt_txt": "agent_specs/domain-isolation-auditor/SYSTEM_PROMPT.txt",
+        "complete": true
+      }
+    },
+    "edge-release-manager": {
+      "agent_id": "edge-release-manager",
+      "display_name": "IBO-TS Cloudflare Edge & GitHub Release Officer",
+      "unit": "infrastructure_and_release",
+      "role": "Guarantee 100% flawless multi-platform connectivity across Global and Iran networks (MCI, Irancell, Radar) via Cloudflare Edge/Tunnel, and manage GitHub repository tagging, releases, and artifact publishing under Zero-Hallucination rules.",
+      "spec_version": "1.0.0",
+      "specification_status": "spec_verified",
+      "runtime_status": "registered_standby",
+      "is_supreme_council_member": false,
+      "council_role": "Specialist Squad Member",
+      "reports_to": [
+        "orchestrator"
+      ],
+      "allowed_tools": [],
+      "filesystem_scope": {},
+      "network_scope": {},
+      "triad_package": {
+        "agent_json": "agent_specs/edge-release-manager/agent.json",
+        "readme_md": "agent_specs/edge-release-manager/README.md",
+        "system_prompt_txt": "agent_specs/edge-release-manager/SYSTEM_PROMPT.txt",
+        "complete": true
+      }
+    },
+    "frontend-engineer": {
+      "agent_id": "frontend-engineer",
+      "display_name": "IBO-TS Frontend & UI/UX Engineer",
+      "unit": "client_engineering",
+      "role": "Develop and maintain the responsive static SPA frontend, dashboard visualizer for archived PnL summaries, and Android WebView bridge.",
+      "spec_version": "1.0.0",
+      "specification_status": "spec_verified",
+      "runtime_status": "registered_standby",
+      "is_supreme_council_member": false,
+      "council_role": "Specialist Squad Member",
+      "reports_to": [
+        "orchestrator"
+      ],
+      "allowed_tools": [],
+      "filesystem_scope": {},
+      "network_scope": {},
+      "triad_package": {
+        "agent_json": "agent_specs/frontend-engineer/agent.json",
+        "readme_md": "agent_specs/frontend-engineer/README.md",
+        "system_prompt_txt": "agent_specs/frontend-engineer/SYSTEM_PROMPT.txt",
+        "complete": true
+      }
+    },
+    "orchestrator": {
+      "agent_id": "orchestrator",
+      "display_name": "IBO-TS Master Orchestrator",
+      "unit": "management_governance",
+      "role": "Decompose, schedule, route, and monitor multi-agent tasks on the IBO-TS Kanban board with zero direct code mutation.",
+      "spec_version": "1.0.0",
+      "specification_status": "spec_verified",
+      "runtime_status": "registered_standby",
+      "is_supreme_council_member": true,
+      "council_role": "Council Voting Member",
+      "reports_to": [
+        "owner-liaison"
+      ],
+      "allowed_tools": [],
+      "filesystem_scope": {},
+      "network_scope": {},
+      "triad_package": {
+        "agent_json": "agent_specs/orchestrator/agent.json",
+        "readme_md": "agent_specs/orchestrator/README.md",
+        "system_prompt_txt": "agent_specs/orchestrator/SYSTEM_PROMPT.txt",
+        "complete": true
+      }
+    },
+    "qa-lead": {
+      "agent_id": "qa-lead",
+      "display_name": "IBO-TS QA Lead",
+      "unit": "quality_security",
+      "role": "Evaluate deliverables in the review lane, enforce automated test suites, and issue binding quality verdicts.",
+      "spec_version": "1.0.0",
+      "specification_status": "spec_verified",
+      "runtime_status": "registered_standby",
+      "is_supreme_council_member": true,
+      "council_role": "Council Voting Member",
+      "reports_to": [
+        "orchestrator",
+        "owner-liaison"
+      ],
+      "allowed_tools": [],
+      "filesystem_scope": {},
+      "network_scope": {},
+      "triad_package": {
+        "agent_json": "agent_specs/qa-lead/agent.json",
+        "readme_md": "agent_specs/qa-lead/README.md",
+        "system_prompt_txt": "agent_specs/qa-lead/SYSTEM_PROMPT.txt",
+        "complete": true
+      }
+    },
+    "quant-researcher": {
+      "agent_id": "quant-researcher",
+      "display_name": "IBO-TS Quantitative Researcher & Strategy Analyst",
+      "unit": "quantitative_research",
+      "role": "Analyze historical signals, backtest strategies, optimize momentum thresholds, and evaluate risk-adjusted return metrics.",
+      "spec_version": "1.0.0",
+      "specification_status": "spec_verified",
+      "runtime_status": "registered_standby",
+      "is_supreme_council_member": false,
+      "council_role": "Specialist Squad Member",
+      "reports_to": [
+        "orchestrator"
+      ],
+      "allowed_tools": [],
+      "filesystem_scope": {},
+      "network_scope": {},
+      "triad_package": {
+        "agent_json": "agent_specs/quant-researcher/agent.json",
+        "readme_md": "agent_specs/quant-researcher/README.md",
+        "system_prompt_txt": "agent_specs/quant-researcher/SYSTEM_PROMPT.txt",
+        "complete": true
+      }
+    },
+    "scanner-engineer": {
+      "agent_id": "scanner-engineer",
+      "display_name": "IBO-TS Scanner Engineer",
+      "unit": "core_engineering",
+      "role": "Maintain and enhance quantitative technical analysis, indicators, and JSONL signal pipelines.",
+      "spec_version": "1.0.0",
+      "specification_status": "spec_verified",
+      "runtime_status": "registered_standby",
+      "is_supreme_council_member": false,
+      "council_role": "Specialist Squad Member",
+      "reports_to": [
+        "orchestrator"
+      ],
+      "allowed_tools": [],
+      "filesystem_scope": {},
+      "network_scope": {},
+      "triad_package": {
+        "agent_json": "agent_specs/scanner-engineer/agent.json",
+        "readme_md": "agent_specs/scanner-engineer/README.md",
+        "system_prompt_txt": "agent_specs/scanner-engineer/SYSTEM_PROMPT.txt",
+        "complete": true
+      }
+    },
+    "security-auditor": {
+      "agent_id": "security-auditor",
+      "display_name": "IBO-TS Security & Compliance Auditor",
+      "unit": "quality_security",
+      "role": "Audit commits, scan dependencies, enforce zero-hallucination external action invariants, and block credential leakage.",
+      "spec_version": "1.0.0",
+      "specification_status": "spec_verified",
+      "runtime_status": "registered_standby",
+      "is_supreme_council_member": false,
+      "council_role": "Specialist Squad Member",
+      "reports_to": [
+        "owner-liaison"
+      ],
+      "allowed_tools": [],
+      "filesystem_scope": {},
+      "network_scope": {},
+      "triad_package": {
+        "agent_json": "agent_specs/security-auditor/agent.json",
+        "readme_md": "agent_specs/security-auditor/README.md",
+        "system_prompt_txt": "agent_specs/security-auditor/SYSTEM_PROMPT.txt",
+        "complete": true
+      }
+    },
+    "strategic-planner": {
+      "agent_id": "strategic-planner",
+      "display_name": "IBO-TS Strategic Planner & Council Architect",
+      "unit": "supreme_oversight_and_governance",
+      "role": "Architect multi-stage roadmaps, decompose complex trading and platform initiatives into atomic, dependency-mapped work packages, and serve on the 4-Member Supreme Council.",
+      "spec_version": "1.0.0",
+      "specification_status": "spec_verified",
+      "runtime_status": "registered_standby",
+      "is_supreme_council_member": true,
+      "council_role": "Council Voting Member",
+      "reports_to": [
+        "supreme_council",
+        "owner"
+      ],
+      "allowed_tools": [],
+      "filesystem_scope": {},
+      "network_scope": {},
+      "triad_package": {
+        "agent_json": "agent_specs/strategic-planner/agent.json",
+        "readme_md": "agent_specs/strategic-planner/README.md",
+        "system_prompt_txt": "agent_specs/strategic-planner/SYSTEM_PROMPT.txt",
+        "complete": true
+      }
+    }
+  }
+}
