@@ -32,7 +32,7 @@ from api.routes import (
     auth_routes, auth_google, auth_github, auth_telegram, trading_settings, subscription_routes,
     signals_routes, support_routes, admin_routes, push_routes,
     market_routes, telegram_routes, ai_explainer,
-    export_routes, affiliate_routes, seo_routes,
+    export_routes, affiliate_routes, seo_routes, admin_affiliate_routes,
 )
 
 # Semantic search is an optional capability. A missing local ChromaDB wheel
@@ -233,6 +233,7 @@ app.include_router(telegram_routes.router)
 app.include_router(ai_explainer.router)
 app.include_router(export_routes.router)
 app.include_router(affiliate_routes.router)
+app.include_router(admin_affiliate_routes.router)
 app.include_router(seo_routes.router)
 if vector_routes is not None:
     app.include_router(vector_routes.router)

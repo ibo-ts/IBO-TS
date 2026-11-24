@@ -355,7 +355,7 @@ async def create_manual_payout(
         "status": "success",
         "message": f"تسویه‌حساب دستی به مبلغ {payout.amount_usdt} USDT برای {target_user.email} با موفقیت ثبت شد.",
         "payout_id": payout.id,
-        "status": payout.status
+        "payout_status": payout.status
     }
 
 
