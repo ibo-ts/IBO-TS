@@ -3,7 +3,7 @@
 # restart both services once and wait until both are back below 500MB before allowing another restart.
 
 param(
-    [int]$MemoryLimitMB = 500,
+    [int]$MemoryLimitMB = 1500,
     [int]$CheckIntervalSeconds = 15
 )
 
@@ -19,9 +19,10 @@ $hasCycled = $false
 
 while ($true) {
     try {
-        # Find Python processes belonging to IBO-TS (excluding watchdog, xray, urban)
+        # Only monitor the persistent service daemons: main.py (backend) and smart_server.py (scanner)
+        # Never match pytest, test runners, migrations, or temporary scripts
         $pythonProcesses = Get-CimInstance Win32_Process | Where-Object {
-            $_.Name -match "python" -and $_.CommandLine -match "IBO-TS"
+            $_.Name -match "python" -and ($_.CommandLine -match "main\.py" -or $_.CommandLine -match "smart_server\.py") -and $_.CommandLine -notmatch "pytest|run_tests"
         }
 
         $maxMem = 0
