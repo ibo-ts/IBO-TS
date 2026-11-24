@@ -2,10 +2,26 @@ import urllib.request
 import ssl
 import json
 import time
+from pathlib import Path
 
 ctx = ssl.create_default_context()
 ctx.check_hostname = False
 ctx.verify_mode = ssl.CERT_NONE
+
+# Read active bundle filenames dynamically from manifest
+manifest_path = Path("backend/static/dist/.vite/manifest.json")
+css_file = "assets/main-e9cQIBlV.css"
+js_file = "assets/main-2nNZYo7M.js"
+if manifest_path.exists():
+    try:
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        entry = manifest.get("index.html", {})
+        if entry.get("file"):
+            js_file = entry["file"]
+        if entry.get("css"):
+            css_file = entry["css"][0]
+    except Exception:
+        pass
 
 domains = ["ibo-ts.com", "ibo-ts.ir"]
 endpoints = [
@@ -16,8 +32,8 @@ endpoints = [
     ("/api/v1/signals/performance?timeframe=24h", "Performance 24h Analytics"),
     ("/api/v1/subscriptions/plans", "Subscription Plans Pricing"),
     ("/api/v1/signals/engine-status", "Engine Status & Phase"),
-    ("/dist/assets/main-Cr--TFI3.css", "Vite Production CSS Bundle"),
-    ("/dist/assets/main-7s4yGGv4.js", "Vite Production JS Bundle"),
+    (f"/dist/{css_file}", "Vite Production CSS Bundle"),
+    (f"/dist/{js_file}", "Vite Production JS Bundle"),
 ]
 
 report = {}
