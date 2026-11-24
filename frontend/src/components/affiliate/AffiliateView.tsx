@@ -2,8 +2,8 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { useI18n } from '../../i18n';
 import { AffiliateService, AffiliateInfo, AffiliatePublicInfo } from '../../services/affiliate';
 import { dispatchToast } from '../../services/toast';
+import { BackToDashboardButton } from '../common/BackToDashboardButton';
 import {
-  ArrowRight,
   Wallet,
   Sparkles,
   Trophy,
@@ -140,7 +140,7 @@ export const AffiliateView: React.FC<AffiliateViewProps> = ({
   return (
     <div className="space-y-8 font-sans">
       {/* ── Top Navigation & Strict Canary Yellow Back Button ── */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200/90 pb-4">
+      <div className="flex items-center justify-between gap-4 border-b border-slate-200/90 pb-4">
         <div>
           <div className="flex items-center gap-2 flex-wrap mb-2">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 border border-emerald-200/80 px-3 py-0.5 text-xs font-black text-emerald-700 shadow-sm">
@@ -165,14 +165,8 @@ export const AffiliateView: React.FC<AffiliateViewProps> = ({
           </p>
         </div>
 
-        {/* STRICT INVARIANT: Canary Yellow Back Button — The ONLY yellow button on this screen */}
-        <button
-          onClick={onBackToDashboard}
-          className="inline-flex items-center gap-1.5 self-start sm:self-auto rounded-xl bg-yellow-400 hover:bg-yellow-300 active:bg-yellow-500 text-slate-950 px-4 py-2 text-xs font-black shadow-md border border-yellow-500/30 transition-all hover:scale-[1.02] active:scale-[0.98]"
-        >
-          <span>{isEn ? 'Back to Dashboard' : 'بازگشت به داشبورد'}</span>
-          <ArrowRight className={`h-4 w-4 ${isEn ? '' : 'rotate-180'}`} />
-        </button>
+        {/* STRICT INVARIANT: Canary Yellow Back Button */}
+        <BackToDashboardButton onClick={onBackToDashboard} />
       </div>
 
       {/* ── Hero Dark Glassmorphism Banner ── */}

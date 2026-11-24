@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useI18n } from '../../i18n';
-import { HelpCircle, ChevronDown, Headphones, ArrowRight } from '../common/TailwindIcons';
+import { BackToDashboardButton } from '../common/BackToDashboardButton';
+import { HelpCircle, ChevronDown, Headphones } from '../common/TailwindIcons';
 
 interface FaqViewProps {
   onNavigateTab: (tab: string) => void;
@@ -115,17 +116,11 @@ export const FaqView: React.FC<FaqViewProps> = ({ onNavigateTab, onBackToDashboa
     <div className="space-y-6 max-w-4xl mx-auto py-2 font-sans">
       {/* Top Header & Back Button */}
       {onBackToDashboard && (
-        <div className="flex items-center justify-between border-b border-slate-200 pb-4">
+        <div className="flex items-center justify-between gap-4 border-b border-slate-200 pb-4">
           <div className="text-xs font-bold text-slate-500">
             {isEn ? 'Frequently Asked Questions' : 'سوالات متداول و پاسخ‌های رسمی'}
           </div>
-          <button
-            onClick={onBackToDashboard}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-yellow-400 hover:bg-yellow-300 active:bg-yellow-500 text-slate-950 px-4 py-2 text-xs font-black shadow-md border border-yellow-500/30 transition-all hover:scale-[1.02] active:scale-[0.98]"
-          >
-            <span>{isEn ? 'Back to Dashboard' : 'بازگشت به داشبورد'}</span>
-            <ArrowRight className={`h-4 w-4 ${isEn ? '' : 'rotate-180'}`} />
-          </button>
+          <BackToDashboardButton onClick={onBackToDashboard} />
         </div>
       )}
 

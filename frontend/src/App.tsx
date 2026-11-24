@@ -26,6 +26,7 @@ import { AuthService, UserMe } from './services/auth';
 import { PricingService } from './services/pricing';
 import { AffiliateService } from './services/affiliate';
 import { dispatchToast } from './services/toast';
+import { BackToDashboardButton } from './components/common/BackToDashboardButton';
 import { LogIn, LogOut, User, Headphones, Zap, ShieldCheck, Users } from './components/common/TailwindIcons';
 
 export type AppTab =
@@ -409,13 +410,16 @@ const AppContent: React.FC = () => {
                   ? 'جهت مشاهده مشخصات حساب کاربری، وضعیت اشتراک و اتصال صرافی‌ها لطفاً ابتدا وارد حساب کاربری خود شوید.'
                   : 'Please sign in to access your trading account profile, manage subscriptions, and exchange keys.'}
               </p>
-              <button
-                onClick={openAuth}
-                className="inline-flex items-center gap-2 rounded-2xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 px-6 py-2.5 text-xs font-black text-white shadow-md shadow-blue-500/20 transition-all"
-              >
-                <LogIn className="h-4 w-4" />
-                <span>{t('common.loginRegister')}</span>
-              </button>
+              <div className="flex items-center justify-center gap-3">
+                <button
+                  onClick={openAuth}
+                  className="inline-flex items-center gap-2 rounded-2xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 px-6 py-2.5 text-xs font-black text-white shadow-md shadow-blue-500/20 transition-all cursor-pointer"
+                >
+                  <LogIn className="h-4 w-4" />
+                  <span>{t('common.loginRegister')}</span>
+                </button>
+                <BackToDashboardButton onClick={() => navigateToTab('dashboard')} />
+              </div>
             </div>
           )
         )}

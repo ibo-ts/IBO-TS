@@ -1,12 +1,12 @@
 import React from 'react';
 import { useI18n } from '../../i18n';
+import { BackToDashboardButton } from '../common/BackToDashboardButton';
 import {
   Zap,
   Bot,
   ShieldCheck,
   Cpu,
   Layers,
-  ArrowRight,
   TrendingUp,
   Sliders,
   CheckCircle2
@@ -84,7 +84,7 @@ export const FeaturesView: React.FC<FeaturesViewProps> = ({
   return (
     <div className="space-y-8 font-sans">
       {/* Header & Back */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 pb-4">
+      <div className="flex items-center justify-between gap-4 border-b border-slate-200 pb-4">
         <div>
           <h1 className="text-xl font-black text-slate-900 tracking-tight">
             {isEn ? 'IBO-TS Features & Architecture' : 'امکانات و قابلیت‌های سامانه IBO-TS'}
@@ -96,14 +96,7 @@ export const FeaturesView: React.FC<FeaturesViewProps> = ({
           </p>
         </div>
 
-        {/* Canary Yellow Back Button with Bold Black Font */}
-        <button
-          onClick={onBackToDashboard}
-          className="inline-flex items-center gap-1.5 self-start sm:self-auto rounded-xl bg-yellow-400 hover:bg-yellow-300 active:bg-yellow-500 text-slate-950 px-4 py-2 text-xs font-black shadow-md border border-yellow-500/30 transition-all hover:scale-[1.02] active:scale-[0.98]"
-        >
-          <span>{isEn ? 'Back to Dashboard' : 'بازگشت به داشبورد'}</span>
-          <ArrowRight className={`h-4 w-4 ${isEn ? '' : 'rotate-180'}`} />
-        </button>
+        <BackToDashboardButton onClick={onBackToDashboard} />
       </div>
 
       {/* Hero Badge */}

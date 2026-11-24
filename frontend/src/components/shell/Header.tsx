@@ -4,6 +4,7 @@ import {
   Menu,
   Globe
 } from '../common/TailwindIcons';
+import { BackToDashboardButton } from '../common/BackToDashboardButton';
 import { useI18n } from '../../i18n';
 
 export interface HeaderProps {
@@ -18,6 +19,7 @@ export interface HeaderProps {
 export const Header: React.FC<HeaderProps> = ({
   systemStatus = 'online',
   title = 'IBO-TS',
+  activeTab = 'dashboard',
   onNavigateTab,
   onOpenDownload,
   onOpenMenu,
@@ -28,8 +30,8 @@ export const Header: React.FC<HeaderProps> = ({
     <div className="sticky top-3 z-40 w-full px-3 sm:px-6 transition-all duration-300">
       <header className="mx-auto max-w-7xl rounded-3xl border border-slate-200/80 bg-white/95 backdrop-blur-2xl shadow-[0_10px_35px_rgba(0,0,0,0.05)] transition-all">
         <div className="flex h-16 items-center justify-between px-4 sm:px-6">
-          {/* Menu Hamburger Button - positioned on drawer open side */}
-          <div className="flex items-center">
+          {/* Menu Hamburger Button & Floating Back to Dashboard Button */}
+          <div className="flex items-center gap-2 sm:gap-3">
             <button
               onClick={onOpenMenu}
               className="flex items-center justify-center h-10 w-10 rounded-2xl border border-slate-200/90 bg-white text-slate-800 shadow-sm hover:border-brand-500 hover:text-brand-600 hover:bg-slate-50 transition-all transform active:scale-95 cursor-pointer"
@@ -38,6 +40,14 @@ export const Header: React.FC<HeaderProps> = ({
             >
               <Menu className="h-5 w-5" />
             </button>
+
+            {/* Floating Canary Yellow Back to Dashboard Button (Visible when away from Dashboard) */}
+            {activeTab && activeTab !== 'dashboard' && (
+              <BackToDashboardButton
+                onClick={() => onNavigateTab('dashboard')}
+                compactOnMobile
+              />
+            )}
           </div>
 
           {/* Wide Navigation Bar Hidden - Full Minimalist Focus with Menu drawer */}

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { VaultService, ExchangeConfig } from '../../services/vault';
 import { dispatchToast } from '../../services/toast';
+import { BackToDashboardButton } from '../common/BackToDashboardButton';
 import {
   Key,
   Bot,
@@ -10,7 +11,6 @@ import {
   CheckCircle2,
   XCircle,
   Lock,
-  ArrowRight,
   Gem,
   LogIn,
   Sliders
@@ -190,7 +190,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   return (
     <div className="space-y-6 font-sans">
       {/* Header & Back Button */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 pb-4">
+      <div className="flex items-center justify-between gap-4 border-b border-slate-200 pb-4">
         <div>
           <div className="flex items-center gap-2 mb-1">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-blue-600 to-indigo-600 px-3 py-0.5 text-[11px] font-black text-white shadow-sm">
@@ -219,13 +219,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
           </p>
         </div>
 
-        <button
-          onClick={onBackToDashboard}
-          className="inline-flex items-center gap-1.5 self-start sm:self-auto rounded-xl bg-yellow-400 hover:bg-yellow-300 active:bg-yellow-500 text-slate-950 px-4 py-2.5 text-xs font-black shadow-md border border-yellow-500/30 transition-all hover:scale-[1.02] active:scale-[0.98]"
-        >
-          <span>{locale === 'fa' ? 'بازگشت به داشبورد' : 'Back to Dashboard'}</span>
-          <ArrowRight className={`h-4 w-4 ${locale === 'fa' ? '' : 'rotate-180'}`} />
-        </button>
+        <BackToDashboardButton onClick={onBackToDashboard} />
       </div>
 
       {/* Segmented Navigation Tabs */}

@@ -4,7 +4,6 @@ import {
   BarChart2,
   PieChart,
   Activity,
-  ArrowRight,
   ShieldAlert,
   Clock,
   Layers,
@@ -15,6 +14,7 @@ import {
 import { PerformanceService, PerformanceDataResponse, DailyPerformanceItem } from '../../services/performance';
 import { SignalsService, SignalData } from '../../services/signals';
 import { RealChart } from '../common/RealChart';
+import { BackToDashboardButton } from '../common/BackToDashboardButton';
 import { useI18n } from '../../i18n';
 
 interface PerformanceViewProps {
@@ -247,7 +247,7 @@ export const PerformanceView: React.FC<PerformanceViewProps> = ({ onBackToDashbo
   return (
     <div className="space-y-8 font-sans">
       {/* Header & Back */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-blue-100 pb-4">
+      <div className="flex items-center justify-between gap-4 border-b border-blue-100 pb-4">
         <div>
           <div className="flex items-center gap-2 flex-wrap mb-2">
             <div className="inline-flex items-center gap-1.5 rounded-full bg-blue-50 border border-blue-200/80 px-3 py-0.5 text-xs font-black text-blue-700">
@@ -272,13 +272,7 @@ export const PerformanceView: React.FC<PerformanceViewProps> = ({ onBackToDashbo
           </p>
         </div>
 
-        <button
-          onClick={onBackToDashboard}
-          className="inline-flex items-center gap-1.5 self-start sm:self-auto rounded-xl bg-yellow-400 hover:bg-yellow-300 active:bg-yellow-500 text-slate-950 px-4 py-2 text-xs font-black shadow-md border border-yellow-500/30 transition-all hover:scale-[1.02] active:scale-[0.98]"
-        >
-          <span>{locale === 'fa' ? 'بازگشت به داشبورد' : 'Back to Dashboard'}</span>
-          <ArrowRight className={`h-4 w-4 ${locale === 'fa' ? '' : 'rotate-180'}`} />
-        </button>
+        <BackToDashboardButton onClick={onBackToDashboard} />
       </div>
 
       {/* Timeframe Filter Buttons & Live Stream Status */}
