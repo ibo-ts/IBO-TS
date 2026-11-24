@@ -59,3 +59,4 @@ for p in targets:
         
     p.write_text(content, encoding="utf-8")
     print(f"Successfully configured GTM in {p}")
+
