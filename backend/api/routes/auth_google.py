@@ -241,32 +241,53 @@ async def _upsert_google_user(db: AsyncSession, google_id: str, email: str, name
     result = await db.execute(select(User).where(User.email == email))
     user = result.scalar_one_or_none()
     if user:
-        raise HTTPException(
-            status_code=409,
-            detail="This email already belongs to an IBO-TS account; explicit Google linking is required.",
-        )
-    if not user:
-        import datetime
-        user_id = f"goog_{google_id[:24]}" if google_id else \
-            f"usr_{int(datetime.datetime.now().timestamp()*1000)}_{secrets.token_hex(3)}"
-        user = User(id=user_id, email=email, auth_provider="google_sso",
-                    full_name=name, is_verified=True, is_active=True)
-        await assign_referral_code_if_needed(db, user)
-        db.add(user)
-        db.add(ExternalIdentity(
-            user_id=user_id,
-            issuer=GOOGLE_IDENTITY_ISSUER,
-            subject=google_id,
-            provider="google",
-            email_at_link=email,
+        if not user.is_active:
+            raise HTTPException(status_code=403, detail="این حساب کاربری غیرفعال است.")
+
+        # If this user is already linked to another distinct Google subject, reject collision
+        existing_link_res = await db.execute(select(ExternalIdentity).where(
+            ExternalIdentity.user_id == user.id,
+            ExternalIdentity.issuer == GOOGLE_IDENTITY_ISSUER,
         ))
+        existing_link = existing_link_res.scalar_one_or_none()
+        if existing_link and existing_link.subject != google_id:
+            raise HTTPException(
+                status_code=409,
+                detail="This email already belongs to an IBO-TS account; explicit Google linking is required.",
+            )
+
+        if not user.is_verified:
+            user.is_verified = True
+        await assign_referral_code_if_needed(db, user)
+
+        if not existing_link:
+            db.add(ExternalIdentity(
+                user_id=user.id,
+                issuer=GOOGLE_IDENTITY_ISSUER,
+                subject=google_id,
+                provider="google",
+                email_at_link=email,
+            ))
         await db.commit()
         await db.refresh(user)
-    elif not user.is_active:
-        raise HTTPException(status_code=403, detail="این حساب کاربری غیرفعال است.")
-    elif not user.is_verified:
-        user.is_verified = True
-        await db.commit()
+        return user
+
+    import datetime
+    user_id = f"goog_{google_id[:24]}" if google_id else \
+        f"usr_{int(datetime.datetime.now().timestamp()*1000)}_{secrets.token_hex(3)}"
+    user = User(id=user_id, email=email, auth_provider="google_sso",
+                full_name=name, is_verified=True, is_active=True)
+    await assign_referral_code_if_needed(db, user)
+    db.add(user)
+    db.add(ExternalIdentity(
+        user_id=user_id,
+        issuer=GOOGLE_IDENTITY_ISSUER,
+        subject=google_id,
+        provider="google",
+        email_at_link=email,
+    ))
+    await db.commit()
+    await db.refresh(user)
     return user
 
 
