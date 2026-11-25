@@ -597,6 +597,23 @@ export const AdminMasterService = {
   getBazaarConnectUrl(): Promise<{ authorize_url?: string; redirect_uri?: string; error?: string }> {
     return apiFetch('/api/v1/auth/bazaar/connect');
   },
+
+  getHermesIntelligence(): Promise<{
+    status: string;
+    current_snapshot: Record<string, any>;
+    history: Array<Record<string, any>>;
+  }> {
+    return apiFetch('/api/v1/admin/ops/hermes-intelligence');
+  },
+
+  triggerHermesPulseNow(): Promise<{
+    status: string;
+    telegram_sent: boolean;
+    message: string;
+    latest?: Record<string, any> | null;
+  }> {
+    return apiFetch('/api/v1/admin/ops/hermes-pulse-now', { method: 'POST' });
+  },
 };
 
 export interface StoresSeoHubResponse {

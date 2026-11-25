@@ -952,3 +952,46 @@ async def get_signals_and_scanner_hub(
         "recent_signals": filtered_signals,
         "recent_trades": filtered_trades,
     }
+
+
+# ==============================================================================
+# 9. HERMES HOURLY ENGINEERING INTELLIGENCE & ON-DEMAND PULSE
+# ==============================================================================
+
+@router.get("/hermes-intelligence")
+async def get_hermes_intelligence_feed(admin: User = Depends(require_admin_user)):
+    """Returns current real-time audit snapshot + persistent hourly report history."""
+    import asyncio
+    from core.system_reporter import (
+        generate_system_stats_report,
+        get_hermes_intelligence_history,
+    )
+
+    current_snapshot = await asyncio.to_thread(generate_system_stats_report, False)
+    history = await asyncio.to_thread(get_hermes_intelligence_history, 24)
+    return {
+        "status": "success",
+        "current_snapshot": current_snapshot,
+        "history": history,
+    }
+
+
+@router.post("/hermes-pulse-now")
+async def trigger_hermes_pulse_now(admin: User = Depends(require_admin_user)):
+    """Runs real bug scan, SEO/GEO/AEO audit, Git delta, Groq AI ideation, and sends to Telegram."""
+    import asyncio
+    from core.system_reporter import send_hourly_telegram_report, get_hermes_intelligence_history
+
+    sent = await asyncio.to_thread(send_hourly_telegram_report, True)
+    history = await asyncio.to_thread(get_hermes_intelligence_history, 1)
+    latest = history[0] if history else None
+    return {
+        "status": "success" if sent else "warning",
+        "telegram_sent": sent,
+        "message": (
+            "اسکن واقعی باگ‌ها، ممیزی SEO/GEO/AEO، ایده‌پردازی React و گزارش تلگرام با موفقیت اجرا و ارسال شد."
+            if sent
+            else "اسکن انجام شد اما ارسال تلگرام ناموفق بود (تنظیمات توکن/چت تلگرام را بررسی کنید)."
+        ),
+        "latest": latest,
+    }
