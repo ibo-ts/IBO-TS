@@ -7,6 +7,7 @@ import {
   ConfigStats,
   TestConnectionResponse,
 } from '../services/adminConfig';
+import { AdminMasterService } from '../services/adminMaster';
 import { dispatchToast } from '../services/toast';
 import {
   Key,
@@ -21,6 +22,7 @@ import {
   CheckCircle2,
   XCircle,
   AlertTriangle,
+  ExternalLink,
   ShieldCheck,
   Globe,
   Mail,
@@ -603,6 +605,29 @@ export const AdminConfigSection: React.FC = () => {
                             ? 'Test Live'
                             : 'تست اتصال زنده'}
                         </span>
+                      </button>
+                    )}
+
+                    {/* Cafe Bazaar 1-Click OAuth Connect Shortcut */}
+                    {item.key === 'BAZAAR_REFRESH_TOKEN' && (
+                      <button
+                        onClick={async () => {
+                          try {
+                            const res = await AdminMasterService.getBazaarConnectUrl();
+                            if (res.authorize_url) {
+                              window.open(res.authorize_url, '_blank', 'noopener,noreferrer');
+                              dispatchToast('لینک احراز کافه‌بازار در تب جدید باز شد.', 'info');
+                            } else {
+                              dispatchToast(res.error || 'خطا در دریافت لینک کافه‌بازار', 'error');
+                            }
+                          } catch (err: any) {
+                            dispatchToast(err.message || 'Bazaar OAuth connect error', 'error');
+                          }
+                        }}
+                        className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black cursor-pointer shadow-sm"
+                      >
+                        <ExternalLink className="h-3.5 w-3.5" />
+                        <span>{isEn ? 'Connect Bazaar' : 'دریافت توکن OAuth'}</span>
                       </button>
                     )}
                   </div>

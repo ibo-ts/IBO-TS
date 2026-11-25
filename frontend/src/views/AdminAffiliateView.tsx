@@ -31,6 +31,8 @@ import {
   LayoutDashboard,
   Mail,
   Bell,
+  Radio,
+  Smartphone,
 } from '../components/common/TailwindIcons';
 import { AdminConfigSection } from './AdminConfigSection';
 import { AdminOverviewSection } from './admin/AdminOverviewSection';
@@ -40,18 +42,22 @@ import { AdminTradingSection } from './admin/AdminTradingSection';
 import { AdminSupportCommsSection } from './admin/AdminSupportCommsSection';
 import { AdminNotificationsSection } from './admin/AdminNotificationsSection';
 import { AdminDiagnosticsSection } from './admin/AdminDiagnosticsSection';
+import { AdminSignalsSection } from './admin/AdminSignalsSection';
+import { AdminStoresSeoSection } from './admin/AdminStoresSeoSection';
 
 export type AdminSection =
   | 'overview'
   | 'users'
   | 'subscriptions'
   | 'trading'
+  | 'signals'
   | 'support'
   | 'notifications'
   | 'accounting'
   | 'affiliate-users'
   | 'affiliate-settings'
   | 'configs'
+  | 'stores'
   | 'diagnostics'
   | 'hermes';
 
@@ -64,6 +70,8 @@ export const AdminAffiliateView: React.FC = () => {
     if (typeof window === 'undefined') return 'overview';
     const path = window.location.pathname.toLowerCase();
     if (path.includes('/config')) return 'configs';
+    if (path.includes('/stores')) return 'stores';
+    if (path.includes('/signals')) return 'signals';
     if (path.includes('/diagnostics')) return 'diagnostics';
     if (path.includes('/hermes')) return 'hermes';
     if (path.includes('/notifications')) return 'notifications';
@@ -79,8 +87,8 @@ export const AdminAffiliateView: React.FC = () => {
     const sp = new URLSearchParams(window.location.search);
     const qSec = sp.get('section');
     const validSections: AdminSection[] = [
-      'overview', 'users', 'subscriptions', 'trading', 'support', 'notifications',
-      'accounting', 'affiliate-users', 'affiliate-settings', 'configs', 'diagnostics', 'hermes',
+      'overview', 'users', 'subscriptions', 'trading', 'signals', 'support', 'notifications',
+      'accounting', 'affiliate-users', 'affiliate-settings', 'configs', 'stores', 'diagnostics', 'hermes',
     ];
     if (qSec && validSections.includes(qSec as AdminSection)) {
       return qSec as AdminSection;
@@ -409,7 +417,7 @@ export const AdminAffiliateView: React.FC = () => {
           {/* Pillar 3: Trading & Comms */}
           <div className="bg-white/90 rounded-2xl p-2 border border-slate-200 space-y-1.5 xl:col-span-1">
             <div className="px-2 text-[10px] font-black uppercase tracking-wider text-slate-400">
-              {isEn ? '3. Bots & Support' : '۳. ترید و ارتباطات'}
+              {isEn ? '3. Trading, Signals & Comms' : '۳. ترید، سیگنال و ارتباطات'}
             </div>
             <div className="flex flex-wrap gap-1">
               <button
@@ -422,13 +430,22 @@ export const AdminAffiliateView: React.FC = () => {
                 <span>{isEn ? 'Bots' : 'ربات‌ها'}</span>
               </button>
               <button
+                onClick={() => switchSection('signals')}
+                className={`flex-1 flex items-center justify-center gap-1 px-2 py-2 rounded-xl text-[11px] font-black transition-all cursor-pointer ${
+                  activeSection === 'signals' ? 'bg-amber-600 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-100'
+                }`}
+              >
+                <Radio className="h-3.5 w-3.5" />
+                <span>{isEn ? 'Signals' : 'سیگنال'}</span>
+              </button>
+              <button
                 onClick={() => switchSection('support')}
                 className={`flex-1 flex items-center justify-center gap-1 px-2 py-2 rounded-xl text-[11px] font-black transition-all cursor-pointer ${
                   activeSection === 'support' ? 'bg-sky-600 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-100'
                 }`}
               >
                 <Mail className="h-3.5 w-3.5" />
-                <span>{isEn ? 'Support' : 'تیکت و ایمیل'}</span>
+                <span>{isEn ? 'Support' : 'تیکت'}</span>
               </button>
               <button
                 onClick={() => switchSection('notifications')}
@@ -437,7 +454,7 @@ export const AdminAffiliateView: React.FC = () => {
                 }`}
               >
                 <Bell className="h-3.5 w-3.5" />
-                <span>{isEn ? 'TG/Push' : 'تلگرام'}</span>
+                <span>{isEn ? 'TG' : 'تلگرام'}</span>
               </button>
             </div>
           </div>
@@ -478,33 +495,44 @@ export const AdminAffiliateView: React.FC = () => {
             </div>
           </div>
 
-          {/* Pillar 5: Infra Configs & Hermes AI */}
+          {/* Pillar 5: Infra Configs, Stores & Hermes AI */}
           <div className="bg-white/90 rounded-2xl p-2 border border-slate-200 space-y-1.5">
             <div className="px-2 text-[10px] font-black uppercase tracking-wider text-slate-400">
-              {isEn ? '5. Infra & AI' : '۵. زیرساخت و هوش'}
+              {isEn ? '5. Infra, Stores & AI' : '۵. زیرساخت، استور و هوش'}
             </div>
             <div className="flex flex-wrap gap-1">
               <button
                 onClick={() => switchSection('configs')}
-                className={`flex-1 flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-xl text-[11px] font-black transition-all cursor-pointer ${
+                className={`flex-1 flex items-center justify-center gap-1 px-2 py-2 rounded-xl text-[11px] font-black transition-all cursor-pointer ${
                   activeSection === 'configs'
                     ? 'bg-gradient-to-r from-emerald-600 to-teal-600 text-white shadow-sm'
                     : 'text-slate-600 hover:bg-slate-100'
                 }`}
               >
                 <Key className="h-3.5 w-3.5" />
-                <span>{isEn ? 'Configs 100%' : 'کانفیگ‌ها'}</span>
+                <span>{isEn ? 'Configs' : 'کانفیگ'}</span>
+              </button>
+              <button
+                onClick={() => switchSection('stores')}
+                className={`flex-1 flex items-center justify-center gap-1 px-2 py-2 rounded-xl text-[11px] font-black transition-all cursor-pointer ${
+                  activeSection === 'stores'
+                    ? 'bg-emerald-700 text-white shadow-sm'
+                    : 'text-slate-600 hover:bg-slate-100'
+                }`}
+              >
+                <Smartphone className="h-3.5 w-3.5" />
+                <span>{isEn ? 'APKs/SEO' : 'استور/سئو'}</span>
               </button>
               <button
                 onClick={() => switchSection('hermes')}
-                className={`flex-1 flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-xl text-[11px] font-black transition-all cursor-pointer ${
+                className={`flex-1 flex items-center justify-center gap-1 px-2 py-2 rounded-xl text-[11px] font-black transition-all cursor-pointer ${
                   activeSection === 'hermes'
                     ? 'bg-gradient-to-r from-indigo-600 to-purple-600 text-white shadow-sm'
                     : 'text-slate-600 hover:bg-slate-100'
                 }`}
               >
                 <Bot className="h-3.5 w-3.5" />
-                <span>{isEn ? 'Hermes AI' : 'هرمس'}</span>
+                <span>{isEn ? 'Hermes' : 'هرمس'}</span>
               </button>
             </div>
           </div>
@@ -518,8 +546,10 @@ export const AdminAffiliateView: React.FC = () => {
       {activeSection === 'users' && <AdminUsersSection />}
       {activeSection === 'subscriptions' && <AdminSubscriptionsSection />}
       {activeSection === 'trading' && <AdminTradingSection />}
+      {activeSection === 'signals' && <AdminSignalsSection />}
       {activeSection === 'support' && <AdminSupportCommsSection />}
       {activeSection === 'notifications' && <AdminNotificationsSection />}
+      {activeSection === 'stores' && <AdminStoresSeoSection />}
       {activeSection === 'diagnostics' && <AdminDiagnosticsSection />}
 
       {/* ==================================================================== */}
