@@ -18,19 +18,56 @@
 ### Short Description (Under 80 chars)
 `Quantitative multi-exchange portfolio terminal, scanner & automated trade manager`
 
-### Full Description (Copy-Paste Ready)
+### Full Description (Copy-Paste Ready — Clean, Natural & Compliant)
 ```text
-IBO-TS Global is an institutional-grade quantitative trading terminal, market scanner, and portfolio analytics companion supporting 18 major global and regional cryptocurrency exchanges.
+IBO-TS — Smart Auto Trading Bots & Quantitative Terminal
 
-Key Capabilities:
-• Multi-Exchange Integration: Connect read/trade-only exchange API keys (without withdrawal permissions) across Binance, Bybit, BingX, CoinEx, Gate.io, HTX, LBank, Bitunix, Toobit, and more.
-• Military-Grade API Key Vault: All exchange credentials are encrypted at rest using AES-256 and transmitted strictly over TLS 1.3 HTTPS.
-• Real-Time Market Scanner & Volatility Alerts: Monitor technical indicators, confluence metrics, and price structure across Spot and Futures markets.
-• Disciplined Risk Management: Configure position sizing percentages, stop-loss/take-profit automation, and review live equity curves and audit logs.
-• Full Account & Data Control: Manage API keys instantaneously or permanently delete your account and stored data directly inside Profile settings.
+🔷 Overview
+IBO-TS is an algorithmic and quantitative trading platform built to solve the biggest challenge traders face: emotional decision-making.
+By monitoring 18 major global and regional cryptocurrency exchanges in real time, IBO-TS tracks liquidity flows, calculates optimal entry and exit levels, and—when AutoTrader Mode is enabled—automatically executes your orders in under 50ms without requiring you to stay glued to your screen.
 
-Important Risk & Non-Custodial Disclaimer:
-IBO-TS is a non-custodial analytical and algorithmic execution software tool—NOT a cryptocurrency exchange, broker, or custodian. Your funds remain strictly in your own exchange accounts at all times. Trading digital assets involves market risk and price volatility; IBO-TS does not guarantee financial returns. Users retain full responsibility for their trading parameters and investment decisions.
+🔷 18 Supported Exchanges
+Trade seamlessly across leading global and Iranian exchanges from one unified dashboard:
+• Global Exchanges: Binance, Bybit, Bitunix, BingX, OKX, Gate.io, KuCoin, MEXC, Bitget
+• Iranian Exchanges: Nobitex, Wallex, Tabdeal, Ramzinex, Bitpin, Sarmayex, Exir, OMPFinex, AbanTether
+
+🔷 Hands-Free AutoTrader Mode
+Simply connect your exchange API key (trade-only, zero withdrawal permissions) and let the IBO-TS cloud engine execute strategies 24/7. Even if your phone is offline or turned off, your cloud bots keep running uninterrupted.
+
+🔷 Security First — Your Funds Never Leave Your Exchange
+• 🔐 API keys are encrypted at rest with AES-256 hardware-grade security.
+• 🚫 Withdrawal permissions are NEVER requested or used.
+• 💰 Your capital stays inside your own personal exchange account 100% of the time.
+• 🛑 Emergency Panic Kill-Switch lets you halt trading and close open positions in one tap.
+
+🔷 Mathematical Risk Management — Not Guesswork
+• Global Futures/Spot: Each trade defaults to 1% of your USDT balance (customizable from 1% to 100%) to keep per-trade risk tightly controlled.
+• Spot Portfolio Sizing: Balances and order sizes are calculated cleanly in USDT equivalents.
+• Max Concurrent Positions: You set the cap on simultaneous open trades so total portfolio exposure always stays within your limits.
+
+🔷 Proprietary Engine — Beyond Basic Indicators
+Instead of relying on lagging public indicators like RSI or MACD alone, IBO-TS combines:
+1. Order Book & Liquidity Depth Analysis: Real-time scanning of order flow to filter out fakeouts.
+2. Multi-Layer Momentum Confirmation: Entries only trigger when momentum and market structure align.
+3. Quantitative Statistical Models: Custom execution algorithms engineered for crypto market microstructure.
+
+🔷 Full Transparency Dashboard
+• 📊 PnL Analytics: Win rate, profit factor, and return distribution across 24h, 7d, 30d, and all-time.
+• 📈 Equity Curve Tracking: Monitor performance and drawdown control over time.
+• ⚡ Live Trade Stream: Track active symbols, side, entry price, TP/SL, and live PnL.
+• 🔄 Instant Bot Controls: Start/pause anytime, adjust risk %, and manage API keys or delete your account directly in Profile settings.
+
+🔷 Simple 4-Step Setup
+1. Sign up in seconds with Google, GitHub, or Email.
+2. Activate your subscription plan.
+3. Connect your trade-only exchange API key (no withdrawal access).
+4. Monitor live executions and portfolio analytics from anywhere.
+
+Website: https://ibo-ts.com
+Support: support@ibo-ts.com
+
+⚠️ Risk & Non-Custodial Disclaimer:
+IBO-TS is a non-custodial algorithmic trading and analytics software tool—NOT an exchange, broker, or custodian. Your funds remain strictly in your own exchange accounts. Cryptocurrency trading carries inherent market risk; IBO-TS does not guarantee financial returns, and users retain full responsibility for their risk settings and trading decisions.
 ```
 
 ### What's New (Release Notes)

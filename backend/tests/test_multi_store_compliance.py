@@ -62,11 +62,12 @@ async def test_bazaar_verify_enforces_purchase_state_zero():
         }):
             # token exchange (refresh_token → access_token)
             token_resp.json.return_value = {"access_token": "bz_access_123", "refresh_token": "rt_test_rotated"}
-            with patch("httpx.AsyncClient.post", return_value=token_resp):
-                with patch("httpx.AsyncClient.get", return_value=canceled_resp):
-                    with pytest.raises(HTTPException) as exc:
-                        await store_verify_token(req, current_user=user, db=db)
-                    assert exc.value.status_code == 400
+            with patch("api.routes.bazaar_oauth_routes._save_refresh_token", return_value=True):
+                with patch("httpx.AsyncClient.post", return_value=token_resp):
+                    with patch("httpx.AsyncClient.get", return_value=canceled_resp):
+                        with pytest.raises(HTTPException) as exc:
+                            await store_verify_token(req, current_user=user, db=db)
+                        assert exc.value.status_code == 400
 
 
 @pytest.mark.asyncio
