@@ -4,11 +4,13 @@ import {
   AdminMasterService,
   GlobalSubscriptionItem,
   PricingPlanAdmin,
+  downloadCsv,
 } from '../../services/adminMaster';
 import { dispatchToast } from '../../services/toast';
 import {
   Check,
   CreditCard,
+  Download,
   RefreshCw,
   Search,
   Sliders,
@@ -137,13 +139,46 @@ export const AdminSubscriptionsSection: React.FC = () => {
           </button>
         </div>
 
-        <button
-          onClick={() => (subTab === 'ledger' ? loadSubs(page) : loadPlans())}
-          className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-bold text-slate-700 cursor-pointer"
-        >
-          <RefreshCw className={`h-3.5 w-3.5 ${(loading || plansLoading) ? 'animate-spin' : ''}`} />
-          <span>{isEn ? 'Refresh' : 'بروزرسانی'}</span>
-        </button>
+        <div className="flex items-center gap-2">
+          {subTab === 'ledger' && (
+            <button
+              onClick={() => {
+                if (!subs.length) {
+                  dispatchToast('تراکنشی برای خروجی CSV وجود ندارد.', 'info');
+                  return;
+                }
+                downloadCsv(
+                  `ibo-ts_subscriptions_p${page}_${new Date().toISOString().slice(0, 10)}.csv`,
+                  ['ID', 'User Email', 'Plan', 'Bot Addon', 'USDT', 'Toman', 'Method', 'TX Hash', 'Status', 'Expires At'],
+                  subs.map((s) => [
+                    s.id,
+                    s.user_email,
+                    s.plan_code,
+                    s.has_bot_addon,
+                    s.price_usdt,
+                    s.price_toman,
+                    s.payment_method,
+                    s.tx_hash || '',
+                    s.payment_status,
+                    s.expires_at || '',
+                  ])
+                );
+                dispatchToast('فایل CSV تراکنش‌ها دانلود شد.', 'success');
+              }}
+              className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-xs font-black text-emerald-800 cursor-pointer"
+            >
+              <Download className="h-3.5 w-3.5" />
+              <span>{isEn ? 'CSV' : 'خروجی CSV'}</span>
+            </button>
+          )}
+          <button
+            onClick={() => (subTab === 'ledger' ? loadSubs(page) : loadPlans())}
+            className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-bold text-slate-700 cursor-pointer"
+          >
+            <RefreshCw className={`h-3.5 w-3.5 ${(loading || plansLoading) ? 'animate-spin' : ''}`} />
+            <span>{isEn ? 'Refresh' : 'بروزرسانی'}</span>
+          </button>
+        </div>
       </div>
 
       {/* TAB 1: SUBSCRIPTIONS LEDGER */}

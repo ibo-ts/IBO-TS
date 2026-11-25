@@ -4,11 +4,13 @@ import {
   AdminMasterService,
   AdminUserRow,
   UserDossier,
+  downloadCsv,
 } from '../../services/adminMaster';
 import { dispatchToast } from '../../services/toast';
 import {
   AlertTriangle,
   CheckCircle2,
+  Download,
   RefreshCw,
   Search,
   Sliders,
@@ -41,6 +43,10 @@ export const AdminUsersSection: React.FC = () => {
   const [subFilter, setSubFilter] = useState('all');
   const [lockedFilter, setLockedFilter] = useState('all');
   const [issuesOnly, setIssuesOnly] = useState(false);
+
+  // Bulk Selection State
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const [bulkBusy, setBulkBusy] = useState(false);
 
   // Create User Modal
   const [createOpen, setCreateOpen] = useState(false);
@@ -246,6 +252,47 @@ export const AdminUsersSection: React.FC = () => {
     }
   };
 
+  const handleBulkAction = async (action: 'unlock' | 'verify_email' | 'activate' | 'suspend') => {
+    if (selectedIds.length === 0) return;
+    setBulkBusy(true);
+    try {
+      const res = await AdminMasterService.bulkUsersAction(selectedIds, action);
+      dispatchToast(res.message, 'success');
+      setSelectedIds([]);
+      await loadUsers(page);
+    } catch (err: any) {
+      dispatchToast(err.message || 'Bulk action failed', 'error');
+    } finally {
+      setBulkBusy(false);
+    }
+  };
+
+  const handleExportUsersCsv = () => {
+    if (!users.length) {
+      dispatchToast('کاربری برای خروجی CSV وجود ندارد.', 'info');
+      return;
+    }
+    downloadCsv(
+      `ibo-ts_users_page${page}_${new Date().toISOString().slice(0, 10)}.csv`,
+      ['ID', 'Email', 'Full Name', 'Role', 'Provider', 'Verified', 'Active', 'Locked', 'Sub Status', 'Bot Enabled', 'Issues Count', 'Created At'],
+      users.map((u) => [
+        u.id,
+        u.email,
+        u.full_name || '',
+        u.role,
+        u.auth_provider,
+        u.is_verified,
+        u.is_active,
+        u.is_locked,
+        u.subscription_status,
+        u.bot_enabled,
+        u.issues_count,
+        u.created_at || '',
+      ])
+    );
+    dispatchToast('فایل CSV کاربران با موفقیت ذخیره شد.', 'success');
+  };
+
   return (
     <div className="space-y-6">
       {/* Top KPI Summary Bar */}
@@ -319,6 +366,14 @@ export const AdminUsersSection: React.FC = () => {
             </button>
 
             <button
+              onClick={handleExportUsersCsv}
+              className="flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-black transition-all cursor-pointer"
+            >
+              <Download className="h-3.5 w-3.5" />
+              <span>{isEn ? 'CSV' : 'خروجی CSV'}</span>
+            </button>
+
+            <button
               onClick={() => setCreateOpen(true)}
               className="flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-black shadow-sm transition-all cursor-pointer"
             >
@@ -375,12 +430,70 @@ export const AdminUsersSection: React.FC = () => {
         </div>
       </div>
 
+      {/* Bulk Action Bar (when rows selected) */}
+      {selectedIds.length > 0 && (
+        <div className="bg-indigo-950 text-white p-3.5 rounded-2xl shadow-lg flex flex-wrap items-center justify-between gap-3 text-xs">
+          <span className="font-black">
+            ✓ {selectedIds.length} کاربر انتخاب شده است
+          </span>
+          <div className="flex flex-wrap gap-2">
+            <button
+              disabled={bulkBusy}
+              onClick={() => handleBulkAction('unlock')}
+              className="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 font-black cursor-pointer disabled:opacity-40"
+            >
+              🔓 رفع قفل گروهی
+            </button>
+            <button
+              disabled={bulkBusy}
+              onClick={() => handleBulkAction('verify_email')}
+              className="px-3 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black cursor-pointer disabled:opacity-40"
+            >
+              ✉️ تایید ایمیل گروهی
+            </button>
+            <button
+              disabled={bulkBusy}
+              onClick={() => handleBulkAction('activate')}
+              className="px-3 py-1.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-black cursor-pointer disabled:opacity-40"
+            >
+              ✅ فعال‌سازی گروهی
+            </button>
+            <button
+              disabled={bulkBusy}
+              onClick={() => handleBulkAction('suspend')}
+              className="px-3 py-1.5 rounded-xl bg-rose-500 hover:bg-rose-400 text-white font-black cursor-pointer disabled:opacity-40"
+            >
+              ⛔ تعلیق گروهی
+            </button>
+            <button
+              onClick={() => setSelectedIds([])}
+              className="px-3 py-1.5 rounded-xl bg-slate-800 text-slate-300 font-bold cursor-pointer"
+            >
+              لغو انتخاب
+            </button>
+          </div>
+        </div>
+      )}
+
       {/* Users Data Table */}
       <div className="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-xs text-start">
             <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 font-black">
               <tr>
+                <th className="py-3.5 px-3 w-10 text-center">
+                  <input
+                    type="checkbox"
+                    checked={users.length > 0 && users.every((u) => selectedIds.includes(u.id))}
+                    onChange={(e) => {
+                      if (e.target.checked) {
+                        setSelectedIds(users.map((u) => u.id));
+                      } else {
+                        setSelectedIds([]);
+                      }
+                    }}
+                  />
+                </th>
                 <th className="py-3.5 px-4 text-start">{isEn ? 'User & Auth' : 'کاربر و هویت'}</th>
                 <th className="py-3.5 px-4 text-start">{isEn ? 'Status & Flags' : 'وضعیت و خطاها'}</th>
                 <th className="py-3.5 px-4 text-start">{isEn ? 'Subscription' : 'اشتراک'}</th>
@@ -391,20 +504,33 @@ export const AdminUsersSection: React.FC = () => {
             <tbody className="divide-y divide-slate-100">
               {loading ? (
                 <tr>
-                  <td colSpan={5} className="py-12 text-center text-slate-400 font-bold">
+                  <td colSpan={6} className="py-12 text-center text-slate-400 font-bold">
                     <RefreshCw className="h-6 w-6 animate-spin mx-auto mb-2 text-indigo-500" />
                     {isEn ? 'Loading users...' : 'در حال بارگذاری لیست کاربران...'}
                   </td>
                 </tr>
               ) : users.length === 0 ? (
                 <tr>
-                  <td colSpan={5} className="py-12 text-center text-slate-400 font-bold">
+                  <td colSpan={6} className="py-12 text-center text-slate-400 font-bold">
                     {isEn ? 'No users match the selected filters.' : 'کاربری با این مشخصات یافت نشد.'}
                   </td>
                 </tr>
               ) : (
                 users.map((u) => (
                   <tr key={u.id} className="hover:bg-slate-50/80 transition-colors">
+                    <td className="py-3.5 px-3 text-center">
+                      <input
+                        type="checkbox"
+                        checked={selectedIds.includes(u.id)}
+                        onChange={(e) => {
+                          if (e.target.checked) {
+                            setSelectedIds([...selectedIds, u.id]);
+                          } else {
+                            setSelectedIds(selectedIds.filter((id) => id !== u.id));
+                          }
+                        }}
+                      />
+                    </td>
                     <td className="py-3.5 px-4">
                       <div className="flex items-center gap-2">
                         <span className="font-black text-slate-900">{u.full_name || '—'}</span>
