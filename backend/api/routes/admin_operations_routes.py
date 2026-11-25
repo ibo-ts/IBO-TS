@@ -821,3 +821,134 @@ async def tail_server_log(
         "total_matched": len(all_lines),
         "lines": tail,
     }
+
+
+# ==============================================================================
+# 7. MULTI-STORE APKS (10 MARKETS) & DUAL-DOMAIN SEO HUB
+# ==============================================================================
+
+_STORE_DISTRIBUTION_MATRIX = [
+    {"id": "bazaar", "apk": "ibo-ts_bazar.apk", "name_fa": "کافه‌بازار", "name_en": "Cafe Bazaar", "region": "Iran", "iap_billing": "OAuth2 + Purchase Token", "crypto_isolated": True},
+    {"id": "myket", "apk": "ibo-ts_myket.apk", "name_fa": "مایکت", "name_en": "Myket", "region": "Iran", "iap_billing": "RSA Public Key + API Key", "crypto_isolated": True},
+    {"id": "charkhoneh", "apk": "ibo-ts_charkhoneh.apk", "name_fa": "چارخونه", "name_en": "Charkhoneh", "region": "Iran", "iap_billing": "Store IAP", "crypto_isolated": True},
+    {"id": "uptodown", "apk": "ibo-ts_uptodown.apk", "name_fa": "آپتوداون", "name_en": "Uptodown", "region": "Global", "iap_billing": "Web / Crypto", "crypto_isolated": False},
+    {"id": "apkpure", "apk": "ibo-ts_apkpure.apk", "name_fa": "ای‌پی‌کی‌پیور", "name_en": "APKPure", "region": "Global", "iap_billing": "Web / Crypto", "crypto_isolated": False},
+    {"id": "aptoide", "apk": "ibo-ts_aptoide.apk", "name_fa": "اپتوید", "name_en": "Aptoide", "region": "Global", "iap_billing": "Web / Crypto", "crypto_isolated": False},
+    {"id": "huawei", "apk": "ibo-ts_huawei.apk", "name_fa": "هواوی اپ‌گالری", "name_en": "Huawei AppGallery", "region": "Global", "iap_billing": "Huawei / Web", "crypto_isolated": True},
+    {"id": "samsung", "apk": "ibo-ts_samsung.apk", "name_fa": "گلکسی استور سامسونگ", "name_en": "Samsung Galaxy Store", "region": "Global", "iap_billing": "Samsung / Web", "crypto_isolated": True},
+    {"id": "xiaomi", "apk": "ibo-ts_xiaomi.apk", "name_fa": "شیائومی گت‌اپس", "name_en": "Xiaomi GetApps", "region": "Global", "iap_billing": "GetApps / Web", "crypto_isolated": True},
+    {"id": "global", "apk": "ibo-ts_global.apk", "name_fa": "نسخه مستقیم جهانی", "name_en": "Global Direct Build", "region": "Global", "iap_billing": "Direct USDT + Affiliate", "crypto_isolated": False},
+]
+
+
+@router.get("/stores-seo")
+async def get_stores_and_seo_hub(admin: User = Depends(require_admin_user)):
+    """Inspects all 10 Android store APK distribution files, billing OAuth readiness, and Dual-Domain SEO assets."""
+    static_dir = BACKEND_DIR / "static"
+    apk_items = []
+    for st in _STORE_DISTRIBUTION_MATRIX:
+        fname = st["apk"]
+        candidates = [static_dir / "downloads" / fname, REPO_ROOT / "android" / fname]
+        found_path = next((c for c in candidates if c.exists()), None)
+        apk_items.append({
+            **st,
+            "download_path": f"/downloads/{fname}",
+            "hosted_locally": found_path is not None,
+            "size_mb": round(found_path.stat().st_size / (1024 * 1024), 2) if found_path else None,
+            "fallback_mode": "local_disk" if found_path else "github_releases_302",
+        })
+
+    keystore_file = REPO_ROOT / "android" / "app" / "keystore" / "ibo-ts-release.jks"
+
+    seo_files = []
+    for s_name in ["robots.txt", "sitemap.xml", "sitemap.ir.xml", "llms.txt", "llms-full.txt", "manifest.json", "sw.js"]:
+        p = static_dir / s_name
+        seo_files.append({
+            "name": s_name,
+            "exists": p.exists(),
+            "size_kb": round(p.stat().st_size / 1024, 2) if p.exists() else 0.0,
+        })
+
+    return {
+        "status": "success",
+        "stores": apk_items,
+        "signing": {
+            "keystore_exists": keystore_file.exists(),
+            "keystore_size_kb": round(keystore_file.stat().st_size / 1024, 2) if keystore_file.exists() else 0.0,
+            "bazaar_oauth_ready": bool(
+                os.getenv("BAZAAR_CLIENT_ID") and os.getenv("BAZAAR_CLIENT_SECRET") and os.getenv("BAZAAR_REFRESH_TOKEN")
+            ),
+            "bazaar_redirect_uri": os.getenv("BAZAAR_REDIRECT_URI", "https://ibo-ts.ir/api/v1/auth/bazaar/callback"),
+            "myket_rsa_configured": bool(os.getenv("MYKET_RSA_PUBLIC_KEY")),
+        },
+        "seo_assets": seo_files,
+        "dual_domain": {
+            "com": {
+                "domain": "ibo-ts.com",
+                "language": "en",
+                "dir": "LTR",
+                "gtm_id": os.getenv("VITE_GTM_CONTAINER_ID_COM", "GTM-NKM4X3ZS"),
+                "ga4_id": os.getenv("VITE_GA_MEASUREMENT_ID_COM", "G-XE3NG3M502"),
+            },
+            "ir": {
+                "domain": "ibo-ts.ir",
+                "language": "fa",
+                "dir": "RTL",
+                "gtm_id": os.getenv("VITE_GTM_CONTAINER_ID_IR", "GTM-5SGSGT9M"),
+                "ga4_id": os.getenv("VITE_GA_MEASUREMENT_ID_IR", "G-VSQ9QVPZ1B"),
+            },
+        },
+    }
+
+
+# ==============================================================================
+# 8. SIGNALS, SCANNER & LIVE PERFORMANCE INSPECTOR
+# ==============================================================================
+
+@router.get("/signals-scanner")
+async def get_signals_and_scanner_hub(
+    q: Optional[str] = Query(None, description="Search symbol"),
+    direction: str = Query("all", description="all | LONG | SHORT | BUY | SELL"),
+    limit: int = Query(60, ge=10, le=200),
+    admin: User = Depends(require_admin_user),
+):
+    """Returns real scanner status, open/recent detected signals, and audited live trades for CMS inspection."""
+    import asyncio
+    from api.routes.signals_routes import get_engine_status, _load_journal_signals, _load_local_trades
+
+    engine_status = await get_engine_status()
+    journal_signals = await asyncio.to_thread(_load_journal_signals)
+    live_trades = await asyncio.to_thread(_load_local_trades)
+
+    def _matches(item: Dict[str, Any]) -> bool:
+        if q and q.strip():
+            sym = str(item.get("symbol", "")).lower()
+            if q.strip().lower() not in sym:
+                return False
+        if direction != "all":
+            sig_dir = str(item.get("direction") or item.get("side") or item.get("signal") or "").upper()
+            if direction.upper() not in sig_dir:
+                return False
+        return True
+
+    filtered_signals = [s for s in reversed(journal_signals) if _matches(s)][:limit]
+    filtered_trades = [t for t in reversed(live_trades) if _matches(t)][:limit]
+
+    closed_trades = [t for t in live_trades if "OPEN" not in str(t.get("status", "")).upper()]
+    open_trades = [t for t in live_trades if "OPEN" in str(t.get("status", "")).upper()]
+    wins = sum(1 for t in closed_trades if float(t.get("pnl_pct") or t.get("pnl") or 0) > 0)
+    win_rate = round((wins / len(closed_trades) * 100), 1) if closed_trades else 0.0
+
+    return {
+        "status": "success",
+        "engine_status": engine_status,
+        "stats": {
+            "total_journal_signals": len(journal_signals),
+            "total_live_trades": len(live_trades),
+            "open_trades_count": len(open_trades),
+            "closed_trades_count": len(closed_trades),
+            "raw_win_rate_pct": win_rate,
+        },
+        "recent_signals": filtered_signals,
+        "recent_trades": filtered_trades,
+    }

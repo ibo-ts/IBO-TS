@@ -272,3 +272,36 @@ async def test_admin_operations_overview_trading_comms_and_diagnostics(client):
     res = client.get("/api/v1/admin/ops/logs?file=backend.log&lines=20", headers={"Authorization": f"Bearer {admin_token}"})
     assert res.status_code == 200
     assert res.json()["file"] == "backend.log"
+
+    # 7. Multi-store APKs & SEO Hub
+    res = client.get("/api/v1/admin/ops/stores-seo", headers={"Authorization": f"Bearer {admin_token}"})
+    assert res.status_code == 200
+    ss = res.json()
+    assert len(ss["stores"]) == 10
+    assert "com" in ss["dual_domain"] and "ir" in ss["dual_domain"]
+
+    # 8. Signals & Scanner Hub
+    res = client.get("/api/v1/admin/ops/signals-scanner?limit=10", headers={"Authorization": f"Bearer {admin_token}"})
+    assert res.status_code == 200
+    sig = res.json()
+    assert "engine_status" in sig
+    assert "stats" in sig
+
+    # 9. Bulk users action
+    res = client.post(
+        "/api/v1/admin/users/bulk-action",
+        headers={"Authorization": f"Bearer {admin_token}"},
+        json={"user_ids": [user_id, admin_id], "action": "suspend"},
+    )
+    assert res.status_code == 200
+    # Admin self-suspension skipped; only user_id updated
+    assert res.json()["updated_count"] == 1
+
+    # 10. Bazaar OAuth test connection endpoint
+    res = client.post(
+        "/api/v1/admin/configs/test-connection",
+        headers={"Authorization": f"Bearer {admin_token}"},
+        json={"service": "bazaar_oauth"},
+    )
+    assert res.status_code == 200
+    assert res.json()["service"] == "bazaar_oauth"

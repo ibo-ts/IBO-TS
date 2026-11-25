@@ -1052,3 +1052,51 @@ async def patch_subscription(
             "expires_at": sub.expires_at.isoformat() if sub.expires_at else None,
         },
     }
+
+
+class BulkUsersActionRequest(BaseModel):
+    user_ids: List[str] = Field(..., min_length=1, max_length=100)
+    action: str = Field(..., pattern="^(unlock|verify_email|activate|suspend)$")
+
+
+@router.post("/bulk-action")
+async def bulk_users_action(
+    req: BulkUsersActionRequest,
+    admin: User = Depends(require_admin_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """Executes safe bulk administrative actions across multiple selected users."""
+    users = (await db.execute(select(User).where(User.id.in_(req.user_ids)))).scalars().all()
+    if not users:
+        raise HTTPException(status_code=404, detail="هیچ کاربری با شناسه‌های ارسال‌شده یافت نشد.")
+
+    updated_count = 0
+    skipped_self = False
+
+    for u in users:
+        if req.action == "unlock":
+            u.failed_login_attempts = 0
+            u.locked_until = None
+            updated_count += 1
+        elif req.action == "verify_email":
+            u.is_verified = True
+            updated_count += 1
+        elif req.action == "activate":
+            u.is_active = True
+            updated_count += 1
+        elif req.action == "suspend":
+            if u.id == admin.id:
+                skipped_self = True
+                continue
+            u.is_active = False
+            updated_count += 1
+
+        await _record_admin_audit(db, u.id, "UPDATE", f"Bulk admin action: {req.action}", admin.email)
+
+    await db.commit()
+    extra = " (حساب مدیر فعلی برای جلوگیری از قفل‌شدن مستثنی شد)" if skipped_self else ""
+    return {
+        "status": "success",
+        "message": f"عملیات گروهی ({req.action}) روی {updated_count} کاربر اعمال شد.{extra}",
+        "updated_count": updated_count,
+    }

@@ -574,4 +574,88 @@ export const AdminMasterService = {
     if (grep) qs.set('grep', grep);
     return apiFetch(`/api/v1/admin/ops/logs?${qs.toString()}`);
   },
+
+  bulkUsersAction(userIds: string[], action: 'unlock' | 'verify_email' | 'activate' | 'suspend'): Promise<{ status: string; message: string; updated_count: number }> {
+    return apiFetch('/api/v1/admin/users/bulk-action', {
+      method: 'POST',
+      body: JSON.stringify({ user_ids: userIds, action }),
+    });
+  },
+
+  getStoresSeoHub(): Promise<StoresSeoHubResponse> {
+    return apiFetch('/api/v1/admin/ops/stores-seo');
+  },
+
+  getSignalsScannerHub(params: Record<string, string | number> = {}): Promise<SignalsScannerHubResponse> {
+    const qs = new URLSearchParams();
+    Object.entries(params).forEach(([k, v]) => {
+      if (v !== undefined && v !== null && v !== '') qs.set(k, String(v));
+    });
+    return apiFetch(`/api/v1/admin/ops/signals-scanner?${qs.toString()}`);
+  },
+
+  getBazaarConnectUrl(): Promise<{ authorize_url?: string; redirect_uri?: string; error?: string }> {
+    return apiFetch('/api/v1/auth/bazaar/connect');
+  },
 };
+
+export interface StoresSeoHubResponse {
+  status: string;
+  stores: Array<{
+    id: string;
+    apk: string;
+    name_fa: string;
+    name_en: string;
+    region: string;
+    iap_billing: string;
+    crypto_isolated: boolean;
+    download_path: string;
+    hosted_locally: boolean;
+    size_mb?: number | null;
+    fallback_mode: string;
+  }>;
+  signing: {
+    keystore_exists: boolean;
+    keystore_size_kb: number;
+    bazaar_oauth_ready: boolean;
+    bazaar_redirect_uri: string;
+    myket_rsa_configured: boolean;
+  };
+  seo_assets: Array<{ name: string; exists: boolean; size_kb: number }>;
+  dual_domain: {
+    com: { domain: string; language: string; dir: string; gtm_id: string; ga4_id: string };
+    ir: { domain: string; language: string; dir: string; gtm_id: string; ga4_id: string };
+  };
+}
+
+export interface SignalsScannerHubResponse {
+  status: string;
+  engine_status: Record<string, any>;
+  stats: {
+    total_journal_signals: number;
+    total_live_trades: number;
+    open_trades_count: number;
+    closed_trades_count: number;
+    raw_win_rate_pct: number;
+  };
+  recent_signals: Array<Record<string, any>>;
+  recent_trades: Array<Record<string, any>>;
+}
+
+export function downloadCsv(filename: string, headers: string[], rows: Array<Array<string | number | boolean | null | undefined>>): void {
+  const escapeCell = (v: any) => {
+    const s = String(v ?? '');
+    if (/[",\n\r]/.test(s)) return `"${s.replace(/"/g, '""')}"`;
+    return s;
+  };
+  const csv = '\uFEFF' + [headers.map(escapeCell).join(','), ...rows.map((r) => r.map(escapeCell).join(','))].join('\r\n');
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}

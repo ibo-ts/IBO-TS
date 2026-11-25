@@ -299,7 +299,7 @@ CONFIG_CATALOG: List[Dict[str, Any]] = [
         "is_secret": True,
         "editable": True,
         "tags": ["android", "iran", "security"],
-        "test_service": None,
+        "test_service": "bazaar_oauth",
     },
     {
         "key": "BAZAAR_REDIRECT_URI",
@@ -1395,6 +1395,49 @@ async def test_service_connection(
                     "user_count": user_count,
                 },
             }
+
+        # --- 11. Cafe Bazaar OAuth2 Refresh Token Verification ---
+        elif service == "bazaar_oauth":
+            cid = _get_active_env_value("BAZAAR_CLIENT_ID", combined)
+            csec = _get_active_env_value("BAZAAR_CLIENT_SECRET", combined)
+            rtok = payload.override_value or _get_active_env_value("BAZAAR_REFRESH_TOKEN", combined)
+            if not cid or not csec or not rtok:
+                missing = [k for k, v in [("BAZAAR_CLIENT_ID", cid), ("BAZAAR_CLIENT_SECRET", csec), ("BAZAAR_REFRESH_TOKEN", rtok)] if not v]
+                return {
+                    "success": False,
+                    "service": service,
+                    "status_code": 400,
+                    "latency_ms": 0,
+                    "message": f"مقادیر کافه‌بازار ناقص است ({', '.join(missing)}). از دکمه اتصال OAuth کافه‌بازار استفاده کنید.",
+                    "details": {"missing_keys": missing},
+                }
+            async with httpx.AsyncClient(timeout=10.0) as client:
+                res = await client.post(
+                    "https://pardakht.cafebazaar.ir/devapi/v2/auth/token/",
+                    data={
+                        "grant_type": "refresh_token",
+                        "client_id": cid,
+                        "client_secret": csec,
+                        "refresh_token": rtok,
+                    },
+                )
+                latency = round((time.perf_counter() - start_time) * 1000, 1)
+                if res.status_code == 200 and res.json().get("access_token"):
+                    return {
+                        "success": True,
+                        "service": service,
+                        "status_code": 200,
+                        "latency_ms": latency,
+                        "message": "توکن کافه‌بازار معتبر است و Access Token زنده دریافت شد.",
+                        "details": {"token_expires_in": res.json().get("expires_in")},
+                    }
+                return {
+                    "success": False,
+                    "service": service,
+                    "status_code": res.status_code,
+                    "latency_ms": latency,
+                    "message": f"عدم تایید توکن کافه‌بازار: {res.text[:160]}",
+                }
 
         else:
             return {
