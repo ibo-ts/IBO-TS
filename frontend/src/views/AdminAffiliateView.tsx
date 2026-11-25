@@ -44,6 +44,7 @@ import { AdminNotificationsSection } from './admin/AdminNotificationsSection';
 import { AdminDiagnosticsSection } from './admin/AdminDiagnosticsSection';
 import { AdminSignalsSection } from './admin/AdminSignalsSection';
 import { AdminStoresSeoSection } from './admin/AdminStoresSeoSection';
+import { AdminHermesSection } from './admin/AdminHermesSection';
 
 export type AdminSection =
   | 'overview'
@@ -1247,48 +1248,7 @@ export const AdminAffiliateView: React.FC = () => {
       {/* ==================================================================== */}
       {/* SECTION 5: HERMES AI OPERATIONS HUB                                  */}
       {/* ==================================================================== */}
-      {activeSection === 'hermes' && (
-        <div className="rounded-3xl border border-indigo-200 bg-gradient-to-br from-indigo-900 via-slate-900 to-slate-950 p-8 text-white shadow-xl space-y-6">
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
-            <div className="space-y-2">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/20 border border-indigo-400/30 text-indigo-300 text-xs font-bold">
-                <Bot className="h-3.5 w-3.5" />
-                <span>Hermes Orchestrator & Multi-Agent Squad</span>
-              </div>
-              <h3 className="text-2xl font-black">
-                {isEn ? 'Hermes AI Operations Gateway' : 'درگاه اختصاصی هوش مصنوعی و ارکستراتور هرمس'}
-              </h3>
-              <p className="text-xs text-slate-400 max-w-2xl leading-relaxed">
-                {isEn
-                  ? 'Hermes dashboard runs locally on port 9119 and oversees autonomous ideation, kanban tasks, and infrastructure monitoring.'
-                  : 'داشبورد عملیات خودکار هرمس روی پورت ۹۱۱۹ و درگاه اختصاصی ادمین فعال بوده و وظایف خودکارسازی و کانبان را هدایت می‌نماید.'}
-              </p>
-            </div>
-
-            <div className="flex items-center gap-3">
-              <a
-                href="/admin/hermes/"
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex items-center gap-2 rounded-2xl bg-indigo-600 hover:bg-indigo-500 px-6 py-3 text-xs font-black text-white shadow-lg shadow-indigo-500/30 transition-all"
-              >
-                <span>{isEn ? 'Launch Hermes Fullscreen' : 'باز کردن داشبورد مستقل هرمس'}</span>
-                <ExternalLink className="h-4 w-4" />
-              </a>
-            </div>
-          </div>
-
-          {/* Embedded Hermes Preview Frame */}
-          <div className="rounded-2xl border border-white/10 bg-black/40 overflow-hidden shadow-inner h-[620px]">
-            <iframe
-              src="/admin/hermes/"
-              title="Hermes Web Dashboard"
-              className="w-full h-full border-0"
-              sandbox="allow-same-origin allow-scripts allow-forms allow-popups"
-            />
-          </div>
-        </div>
-      )}
+      {activeSection === 'hermes' && <AdminHermesSection />}
 
       {/* ==================================================================== */}
       {/* MODAL 1: SETTLE / REJECT PAYOUT ACTION                               */}
