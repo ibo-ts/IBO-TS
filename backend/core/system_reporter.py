@@ -237,34 +237,40 @@ def _generate_ai_insights(
         )
         try:
             import httpx
-            with httpx.Client(timeout=12.0) as client:
-                resp = client.post(
-                    "https://api.groq.com/openai/v1/chat/completions",
-                    json={
-                        "model": "llama-3.3-70b-versatile",
-                        "messages": [{"role": "user", "content": prompt}],
-                        "temperature": 0.7,
-                        "max_tokens": 550,
-                        "response_format": {"type": "json_object"},
-                    },
-                    headers={
-                        "Authorization": f"Bearer {api_key}",
-                        "Content-Type": "application/json",
-                    },
-                )
-            if resp.status_code == 200:
-                body = resp.json()
-                content = body["choices"][0]["message"]["content"]
-                parsed = json.loads(content)
-                return {
-                    "source": "groq_llama33",
-                    "bug_assessment": str(parsed.get("bug_assessment", "")).strip(),
-                    "seo_action": str(parsed.get("seo_action", "")).strip(),
-                    "react_ui_idea": str(parsed.get("react_ui_idea", "")).strip(),
-                    "next_hour_plan": str(parsed.get("next_hour_plan", "")).strip(),
-                }
-            else:
-                print(f"[PULSE REPORTER] Groq HTTP {resp.status_code}: {resp.text[:120]}")
+            candidate_models = [
+                os.getenv("GROQ_CHAT_MODEL", "").strip(),
+                "openai/gpt-oss-120b",
+                "qwen/qwen3.8-27b",
+                "openai/gpt-oss-20b",
+            ]
+            with httpx.Client(timeout=14.0) as client:
+                for model_id in [m for m in candidate_models if m]:
+                    resp = client.post(
+                        "https://api.groq.com/openai/v1/chat/completions",
+                        json={
+                            "model": model_id,
+                            "messages": [{"role": "user", "content": prompt}],
+                            "temperature": 0.7,
+                            "max_tokens": 600,
+                            "response_format": {"type": "json_object"},
+                        },
+                        headers={
+                            "Authorization": f"Bearer {api_key}",
+                            "Content-Type": "application/json",
+                        },
+                    )
+                    if resp.status_code == 200:
+                        body = resp.json()
+                        content = body["choices"][0]["message"]["content"]
+                        parsed = json.loads(content)
+                        return {
+                            "source": f"groq:{model_id}",
+                            "bug_assessment": str(parsed.get("bug_assessment", "")).strip(),
+                            "seo_action": str(parsed.get("seo_action", "")).strip(),
+                            "react_ui_idea": str(parsed.get("react_ui_idea", "")).strip(),
+                            "next_hour_plan": str(parsed.get("next_hour_plan", "")).strip(),
+                        }
+                print(f"[PULSE REPORTER] Groq models unavailable (last HTTP {resp.status_code}): {resp.text[:120]}")
         except Exception as exc:
             print(f"[PULSE REPORTER] Groq AI insight fallback triggered: {exc}")
 

@@ -19,7 +19,6 @@ import {
   XCircle,
   AlertTriangle,
   Copy,
-  ExternalLink,
   Bot,
   Zap,
   TrendingUp,
