@@ -44,6 +44,7 @@ import { AdminDiagnosticsSection } from './admin/AdminDiagnosticsSection';
 import { AdminSignalsSection } from './admin/AdminSignalsSection';
 import { AdminStoresSeoSection } from './admin/AdminStoresSeoSection';
 import { AdminHermesSection } from './admin/AdminHermesSection';
+import { AdminTelegramControlSection } from './admin/AdminTelegramControlSection';
 
 export type AdminSection =
   | 'overview'
@@ -53,6 +54,7 @@ export type AdminSection =
   | 'signals'
   | 'support'
   | 'notifications'
+  | 'telegram-control'
   | 'accounting'
   | 'affiliate-users'
   | 'affiliate-settings'
@@ -74,6 +76,7 @@ export const AdminAffiliateView: React.FC = () => {
     if (path.includes('/signals')) return 'signals';
     if (path.includes('/diagnostics')) return 'diagnostics';
     if (path.includes('/hermes')) return 'hermes';
+    if (path.includes('/telegram-control')) return 'telegram-control';
     if (path.includes('/notifications')) return 'notifications';
     if (path.includes('/support')) return 'support';
     if (path.includes('/trading')) return 'trading';
@@ -87,7 +90,7 @@ export const AdminAffiliateView: React.FC = () => {
     const sp = new URLSearchParams(window.location.search);
     const qSec = sp.get('section');
     const validSections: AdminSection[] = [
-      'overview', 'users', 'subscriptions', 'trading', 'signals', 'support', 'notifications',
+      'overview', 'users', 'subscriptions', 'trading', 'signals', 'support', 'notifications', 'telegram-control',
       'accounting', 'affiliate-users', 'affiliate-settings', 'configs', 'stores', 'diagnostics', 'hermes',
     ];
     if (qSec && validSections.includes(qSec as AdminSection)) {
@@ -456,6 +459,15 @@ export const AdminAffiliateView: React.FC = () => {
                 <Bell className="h-3.5 w-3.5" />
                 <span>{isEn ? 'TG' : 'تلگرام'}</span>
               </button>
+              <button
+                onClick={() => switchSection('telegram-control')}
+                className={`flex-1 flex items-center justify-center gap-1 px-2 py-2 rounded-xl text-[11px] font-black transition-all cursor-pointer ${
+                  activeSection === 'telegram-control' ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-100'
+                }`}
+              >
+                <ShieldCheck className="h-3.5 w-3.5" />
+                <span>{isEn ? 'TG Control' : 'کنترل‌پلین'}</span>
+              </button>
             </div>
           </div>
 
@@ -549,6 +561,7 @@ export const AdminAffiliateView: React.FC = () => {
       {activeSection === 'signals' && <AdminSignalsSection />}
       {activeSection === 'support' && <AdminSupportCommsSection />}
       {activeSection === 'notifications' && <AdminNotificationsSection />}
+      {activeSection === 'telegram-control' && <AdminTelegramControlSection />}
       {activeSection === 'stores' && <AdminStoresSeoSection />}
       {activeSection === 'diagnostics' && <AdminDiagnosticsSection />}
 

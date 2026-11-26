@@ -10,6 +10,16 @@ from sqlalchemy import desc, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from api.routes.admin_routes import require_admin_user
+from core.telegram_account_control import (
+    create_vip_invite_link,
+    get_owner_control_overview,
+    update_owner_control_policy,
+)
+from core.telegram_analytics_sync import (
+    build_analytics_reconciliation_report,
+    query_search_console_performance,
+)
+from core.telegram_bot_adapter import dispatch_approved_draft
 from core.telegram_control_plane import (
     create_approval_draft,
     decide_approval_draft,
@@ -357,4 +367,135 @@ async def dry_run_pnl_gate(
         "reasons": res.reasons,
         "formula_text": res.formula_text,
     }
+
+
+class OwnerPolicyUpdatePayload(BaseModel):
+    surface_mode: Optional[str] = Field(default=None, pattern="^(bot_only|dual_bot_and_tdlib)$")
+    allow_channel_broadcast: Optional[bool] = None
+    allow_vip_invite_links: Optional[bool] = None
+    allow_tdlib_channel_analytics: Optional[bool] = None
+    allow_tdlib_market_channel_read: Optional[bool] = None
+    allow_pnl_trigger: Optional[bool] = None
+    test_channel_id: Optional[str] = Field(default=None, max_length=64)
+    prod_channel_id: Optional[str] = Field(default=None, max_length=64)
+    max_posts_per_day: Optional[int] = Field(default=None, ge=1, le=50)
+
+
+class CreateInvitePayload(BaseModel):
+    name: str = Field(..., min_length=2, max_length=32)
+    member_limit: int = Field(default=1, ge=1, le=100)
+    expire_minutes: int = Field(default=60, ge=5, le=43200)
+    surface: str = Field(default="test_channel", pattern="^(test_channel|public_channel)$")
+
+
+class GscQueryPayload(BaseModel):
+    site_url: Optional[str] = Field(default=None, max_length=160)
+    start_date: str = Field(..., pattern=r"^\d{4}-\d{2}-\d{2}$")
+    end_date: str = Field(..., pattern=r"^\d{4}-\d{2}-\d{2}$")
+    row_limit: int = Field(default=25, ge=1, le=500)
+
+
+@router.get("/account-control")
+async def read_owner_account_control(
+    admin: User = Depends(require_admin_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """Inspect owner Telegram capability boundaries, dual-surface readiness, and immutable bans."""
+    return await get_owner_control_overview(db)
+
+
+@router.put("/account-control")
+async def save_owner_account_control(
+    body: OwnerPolicyUpdatePayload,
+    admin: User = Depends(require_admin_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """Update owner Telegram permissions under anti-spam & non-evasion guardrails."""
+    try:
+        await update_owner_control_policy(
+            db,
+            actor=admin.email,
+            surface_mode=body.surface_mode,
+            allow_channel_broadcast=body.allow_channel_broadcast,
+            allow_vip_invite_links=body.allow_vip_invite_links,
+            allow_tdlib_channel_analytics=body.allow_tdlib_channel_analytics,
+            allow_tdlib_market_channel_read=body.allow_tdlib_market_channel_read,
+            allow_pnl_trigger=body.allow_pnl_trigger,
+            test_channel_id=body.test_channel_id,
+            prod_channel_id=body.prod_channel_id,
+            max_posts_per_day=body.max_posts_per_day,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+    return await get_owner_control_overview(db)
+
+
+@router.post("/approvals/{draft_id}/dispatch")
+async def dispatch_draft_live(
+    draft_id: int,
+    admin: User = Depends(require_admin_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """Dispatch an approved draft via official Bot API; fails closed unless enabled & unhalted."""
+    owner_cfg = await get_owner_control_overview(db)
+    if not owner_cfg["permissions"]["allow_channel_broadcast"]:
+        raise HTTPException(status_code=403, detail="Owner policy has allow_channel_broadcast disabled")
+    target_chat = owner_cfg["targets"]["test_channel_id"] or None
+    try:
+        return await dispatch_approved_draft(
+            db,
+            draft_id,
+            target_chat_override=target_chat,
+            actor=admin.email,
+        )
+    except LookupError as exc:
+        raise HTTPException(status_code=404, detail=str(exc))
+    except PermissionError as exc:
+        raise HTTPException(status_code=423, detail=str(exc))
+
+
+@router.post("/invites/create")
+async def generate_vip_invite(
+    body: CreateInvitePayload,
+    admin: User = Depends(require_admin_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """Generate a bounded VIP channel invite link via official Bot API."""
+    try:
+        return await create_vip_invite_link(
+            db,
+            name=body.name,
+            member_limit=body.member_limit,
+            expire_minutes=body.expire_minutes,
+            surface=body.surface,
+            actor=admin.email,
+        )
+    except PermissionError as exc:
+        raise HTTPException(status_code=423, detail=str(exc))
+
+
+@router.get("/analytics/reconciliation")
+async def get_analytics_reconciliation(
+    admin: User = Depends(require_admin_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """Return real DB conversion counts plus GA4, Search Console, and Telegram surface readiness."""
+    return await build_analytics_reconciliation_report(db)
+
+
+@router.post("/analytics/gsc-query")
+async def run_gsc_query(
+    body: GscQueryPayload,
+    admin: User = Depends(require_admin_user),
+):
+    """Query Google Search Console API when real credentials and site_url are configured."""
+    res = await query_search_console_performance(
+        site_url=body.site_url,
+        start_date=body.start_date,
+        end_date=body.end_date,
+        row_limit=body.row_limit,
+    )
+    if not res["configured"]:
+        raise HTTPException(status_code=503, detail=res["error"])
+    return res
 

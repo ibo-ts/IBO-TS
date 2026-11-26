@@ -415,3 +415,21 @@ class TelegramEmergencyState(Base):
     updated_at = Column(DateTime(timezone=True), default=get_utc_now, onupdate=get_utc_now)
 
 
+class TelegramOwnerControlState(Base):
+    """Owner-authorized Telegram dual-surface policy (Bot API + TDLib/MTProto boundaries)."""
+    __tablename__ = "telegram_owner_control_state"
+
+    id = Column(Integer, primary_key=True, default=1)
+    surface_mode = Column(String(32), nullable=False, default="bot_only", doc="bot_only | dual_bot_and_tdlib")
+    allow_channel_broadcast = Column(Boolean, nullable=False, default=False)
+    allow_vip_invite_links = Column(Boolean, nullable=False, default=False)
+    allow_tdlib_channel_analytics = Column(Boolean, nullable=False, default=False)
+    allow_tdlib_market_channel_read = Column(Boolean, nullable=False, default=False)
+    allow_pnl_trigger = Column(Boolean, nullable=False, default=False)
+    test_channel_id = Column(String(64), nullable=True)
+    prod_channel_id = Column(String(64), nullable=True)
+    max_posts_per_day = Column(Integer, nullable=False, default=6)
+    updated_by = Column(String(80), nullable=False, default="system")
+    updated_at = Column(DateTime(timezone=True), default=get_utc_now, onupdate=get_utc_now)
+
+
