@@ -9,11 +9,13 @@ import pytest
 from core.crypto_gateway import (
     create_gateway_invoice,
     execute_instant_payout,
+    execute_trybit_withdrawal,
     get_active_gateway,
     verify_cryptocloud_jwt,
     verify_oxapay_hmac,
     verify_plisio_hmac,
 )
+from core.affiliate_settlement_scheduler import compute_owner_instant_share
 
 
 def test_get_active_gateway_fail_closed(monkeypatch):
@@ -93,3 +95,23 @@ async def test_create_invoice_and_payout_fail_closed_without_keys(monkeypatch):
     )
     assert payout.ok is False
     assert payout.status == "pending"
+
+    monkeypatch.delenv("TRYBIT_WITHDRAWAL_API_KEY", raising=False)
+    tb = await execute_trybit_withdrawal(
+        amount_usdt=84.0,
+        address="TQa1Tzz3yre7CJE9D2QHioNtPy9hhFkepo",
+    )
+    assert tb.ok is False
+    assert tb.status == "pending"
+
+
+def test_compute_owner_instant_share_16pct_reserve():
+    # Referred purchase: 16% reserved (15% affiliate + 1% buffer), 84% instant to owner
+    owner_share, reserve = compute_owner_instant_share(100.0, has_referrer=True)
+    assert owner_share == 84.0
+    assert reserve == 16.0
+
+    # Direct purchase (no referrer): 100% instant to owner, 0% reserve
+    owner_direct, reserve_direct = compute_owner_instant_share(100.0, has_referrer=False)
+    assert owner_direct == 100.0
+    assert reserve_direct == 0.0

@@ -576,51 +576,48 @@ async def _run_post_purchase_automation(
     amount_usdt: float,
     domain: str = "ibo-ts.ir",
 ) -> None:
-    """Automate affiliate 15% commission + instant OxaPay payout + invoice email."""
-    # 1. Affiliate 15% commission + instant payout automation
+    """Automate:
+    1) 15% affiliate commission attribution & 16% end-of-night reserve queuing.
+    2) Instant owner split withdrawal (84% if referred, 100% if direct) to owner TRC20 wallet.
+    3) Dual-domain purchase invoice email + Telegram notification.
+    """
+    has_referrer = False
     try:
         from core.affiliate_utils import attribute_subscription_commission
-        from core.crypto_gateway import execute_instant_payout
+        from core.affiliate_settlement_scheduler import dispatch_owner_instant_split
 
         conversion = await attribute_subscription_commission(
             db, user, plan_code=plan.code, amount_usdt=amount_usdt
         )
         if conversion and conversion.commission_amount_usdt > 0:
+            has_referrer = True
             referrer = await db.get(User, conversion.referrer_user_id)
-            if referrer and referrer.payout_wallet_address:
-                payout_res = await execute_instant_payout(
-                    amount_usdt=conversion.commission_amount_usdt,
-                    address=referrer.payout_wallet_address,
-                    network=referrer.payout_wallet_network or "TRC20",
-                    currency=referrer.payout_wallet_currency or "USDT",
-                    description=f"IBO-TS 15% Affiliate Commission (Order #{sub.id})",
-                )
+            if referrer:
+                has_wallet = bool(referrer.payout_wallet_address and referrer.payout_wallet_address.strip())
                 payout_rec = AffiliatePayout(
                     user_id=referrer.id,
                     amount_usdt=conversion.commission_amount_usdt,
-                    wallet_address=referrer.payout_wallet_address,
-                    currency=referrer.payout_wallet_currency or "USDT",
-                    network=referrer.payout_wallet_network or "TRC20",
-                    tx_hash=payout_res.tx_hash or None,
-                    status=payout_res.status,
-                    note=payout_res.message,
-                )
-                db.add(payout_rec)
-            elif referrer:
-                # No wallet saved yet: queue pending payout in Affiliate CMS
-                payout_rec = AffiliatePayout(
-                    user_id=referrer.id,
-                    amount_usdt=conversion.commission_amount_usdt,
-                    wallet_address="PENDING_WALLET_SETUP",
-                    currency="USDT",
-                    network="TRC20",
+                    wallet_address=referrer.payout_wallet_address.strip() if has_wallet else "PENDING_WALLET_SETUP",
+                    currency=(referrer.payout_wallet_currency or "USDT").strip().upper(),
+                    network=(referrer.payout_wallet_network or "TRC20").strip().upper(),
                     status="pending",
-                    note=f"کمیسیون خودکار سفارش #{sub.id} (در انتظار ثبت کیف‌پول همکار)",
+                    note=(
+                        f"رزرو ۱۶٪ سفارش #{sub.id} — در صف تسویه شبانه ساعت ۲۳:۰۰"
+                        if has_wallet
+                        else f"رزرو ۱۶٪ سفارش #{sub.id} (در انتظار ثبت کیف‌پول همکار)"
+                    ),
                 )
                 db.add(payout_rec)
         await db.commit()
+
+        # Immediately forward 84% (if referred) or 100% (if direct) to owner's USDT TRC20 wallet
+        await dispatch_owner_instant_split(
+            order_id=sub.id or 0,
+            gross_usdt=amount_usdt,
+            has_referrer=has_referrer,
+        )
     except Exception as exc:
-        logger.warning("Affiliate post-purchase automation error: %s", exc)
+        logger.warning("Affiliate/split post-purchase automation error: %s", exc)
 
     # 2. Dispatch purchase invoice email (dual-domain EN/FA) + Telegram alert
     try:

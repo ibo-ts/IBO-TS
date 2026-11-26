@@ -333,6 +333,17 @@ async def update_payout_status(
     }
 
 
+@router.post("/run-daily-settlement")
+async def trigger_daily_affiliate_settlement(
+    auto_execute: bool = True,
+    admin: User = Depends(require_admin_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """Generates the 24h affiliate payout list and optionally executes Trybit withdrawals."""
+    from core.affiliate_settlement_scheduler import run_daily_affiliate_settlement
+    return await run_daily_affiliate_settlement(db, auto_execute=auto_execute)
+
+
 @router.post("/payouts/create")
 async def create_manual_payout(
     req: CreateManualPayoutRequest,
