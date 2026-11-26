@@ -282,7 +282,24 @@ async def update_payout_status(
         raise HTTPException(status_code=404, detail="رکورد تسویه‌حساب یافت نشد.")
 
     action = req.action.lower().strip()
-    if action == "complete":
+    if action in ("instant_payout", "auto_settle"):
+        from core.crypto_gateway import execute_instant_payout
+
+        if not payout.wallet_address or payout.wallet_address == "PENDING_WALLET_SETUP":
+            raise HTTPException(status_code=400, detail="آدرس کیف‌پول همکار هنوز ثبت نشده است.")
+        payout_res = await execute_instant_payout(
+            amount_usdt=payout.amount_usdt,
+            address=payout.wallet_address,
+            network=payout.network or "TRC20",
+            currency=payout.currency or "USDT",
+            description=f"IBO-TS Admin Instant Payout #{payout.id}",
+        )
+        if not payout_res.ok:
+            raise HTTPException(status_code=503, detail=payout_res.message)
+        payout.status = "completed"
+        payout.tx_hash = payout_res.tx_hash or payout_res.track_id
+        payout.note = payout_res.message
+    elif action == "complete":
         payout.status = "completed"
         if req.tx_hash:
             payout.tx_hash = req.tx_hash.strip()
@@ -297,7 +314,10 @@ async def update_payout_status(
         if req.note:
             payout.note = req.note.strip()
     else:
-        raise HTTPException(status_code=400, detail="عملیات درخواستی نامعتبر است (complete | reject | approve).")
+        raise HTTPException(
+            status_code=400,
+            detail="عملیات درخواستی نامعتبر است (complete | reject | approve | instant_payout).",
+        )
 
     await db.commit()
     await db.refresh(payout)
