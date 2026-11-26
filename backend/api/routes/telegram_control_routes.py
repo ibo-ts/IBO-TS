@@ -2,7 +2,8 @@
 """Admin-only Control Plane routes for Telegram Automation & Governance (Stage A)."""
 from __future__ import annotations
 
-from typing import Optional
+from datetime import datetime
+from typing import Any, Dict, List, Optional
 from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, Field
 from sqlalchemy import desc, select
@@ -18,6 +19,12 @@ from core.telegram_control_plane import (
     set_emergency_halt,
     update_job_status,
 )
+from core.telegram_editorial_pipeline import (
+    VerifiedEventInput,
+    evaluate_content_quality,
+    process_verified_event,
+)
+from core.telegram_pnl_gate import PnlGatePolicy, PnlSnapshotInput, evaluate_verified_pnl_gate
 from core.vault.database import get_db
 from core.vault.models import TelegramApprovalItem, User
 
@@ -209,6 +216,52 @@ async def review_approval(
     return {"id": item.id, "approval_status": item.approval_status, "reviewer_id": item.reviewer_id}
 
 
+class VerifiedEventPayload(BaseModel):
+    event_type: str = Field(..., min_length=2, max_length=64)
+    event_id: str = Field(..., min_length=2, max_length=96)
+    source_name: str = Field(..., min_length=2, max_length=120)
+    occurred_at: datetime
+    verified: bool = False
+    material: bool = True
+    language: str = Field(default="fa", pattern="^(fa|en)$")
+    target_surface: str = Field(default="test_channel", max_length=64)
+    recipient_opted_in: bool = True
+    domain: str = Field(default="ir", pattern="^(ir|com)$")
+    landing_path: str = Field(default="/", max_length=200)
+    source_url: Optional[str] = Field(default=None, max_length=512)
+    hashtags: List[str] = Field(default_factory=list, max_length=10)
+    summary_facts: Dict[str, Any] = Field(default_factory=dict)
+
+
+class QualityCheckPayload(BaseModel):
+    title: str = Field(..., max_length=200)
+    body: str = Field(..., max_length=4096)
+    language: str = Field(default="fa", pattern="^(fa|en)$")
+    hashtags: List[str] = Field(default_factory=list, max_length=12)
+    destination_url: Optional[str] = Field(default=None, max_length=512)
+    surface: str = Field(default="public_channel", max_length=64)
+
+
+class PnlEvaluatePayload(BaseModel):
+    snapshot_id: str = Field(..., min_length=2, max_length=80)
+    source_system: str = Field(..., min_length=2, max_length=80)
+    captured_at: datetime
+    window_minutes: int = Field(default=5, ge=1, le=1440)
+    timezone_name: str = Field(default="UTC", max_length=32)
+    basis: str = Field(default="realized", max_length=24)
+    data_origin: str = Field(default="live", max_length=24)
+    scope: str = Field(default="portfolio", max_length=24)
+    starting_equity_usdt: float
+    gross_pnl_usdt: float
+    fees_usdt: float = 0.0
+    funding_usdt: float = 0.0
+    slippage_usdt: float = 0.0
+    net_capital_flow_usdt: float = 0.0
+    sample_size: int = 0
+    completeness_ok: bool = True
+    independent_checksum: Optional[str] = None
+
+
 @router.get("/audit")
 async def get_audit_log(
     limit: int = Query(default=50, ge=1, le=200),
@@ -228,4 +281,80 @@ async def get_audit_log(
         }
         for e in events
     ]
+
+
+@router.post("/events/draft")
+async def ingest_verified_event_draft(
+    body: VerifiedEventPayload,
+    admin: User = Depends(require_admin_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """Run an authoritative event through deduplication, UTM tagging, SEO/AEO/GEO checks, and approval queue."""
+    ev = VerifiedEventInput(
+        event_type=body.event_type,
+        event_id=body.event_id,
+        source_name=body.source_name,
+        occurred_at=body.occurred_at,
+        verified=body.verified,
+        material=body.material,
+        language=body.language,
+        target_surface=body.target_surface,
+        recipient_opted_in=body.recipient_opted_in,
+        domain=body.domain,
+        landing_path=body.landing_path,
+        source_url=body.source_url,
+        hashtags=body.hashtags,
+        summary_facts=body.summary_facts,
+    )
+    return await process_verified_event(db, ev, actor=admin.email)
+
+
+@router.post("/quality-check")
+async def check_editorial_quality(
+    body: QualityCheckPayload,
+    admin: User = Depends(require_admin_user),
+):
+    """Evaluate candidate content for SEO/AEO/GEO hygiene, anti-spam rules, and PII/secret safety."""
+    return evaluate_content_quality(
+        title=body.title,
+        body=body.body,
+        language=body.language,
+        hashtags=body.hashtags,
+        destination_url=body.destination_url,
+        surface=body.surface,
+    )
+
+
+@router.post("/pnl/evaluate")
+async def dry_run_pnl_gate(
+    body: PnlEvaluatePayload,
+    admin: User = Depends(require_admin_user),
+):
+    """Evaluate a PNL snapshot under the default locked policy (disabled until formula sign-off)."""
+    snap = PnlSnapshotInput(
+        snapshot_id=body.snapshot_id,
+        source_system=body.source_system,
+        captured_at=body.captured_at,
+        window_minutes=body.window_minutes,
+        timezone_name=body.timezone_name,
+        basis=body.basis,
+        data_origin=body.data_origin,
+        scope=body.scope,
+        starting_equity_usdt=body.starting_equity_usdt,
+        gross_pnl_usdt=body.gross_pnl_usdt,
+        fees_usdt=body.fees_usdt,
+        funding_usdt=body.funding_usdt,
+        slippage_usdt=body.slippage_usdt,
+        net_capital_flow_usdt=body.net_capital_flow_usdt,
+        sample_size=body.sample_size,
+        completeness_ok=body.completeness_ok,
+        independent_checksum=body.independent_checksum,
+    )
+    res = evaluate_verified_pnl_gate(snap, PnlGatePolicy())
+    return {
+        "should_trigger": res.should_trigger,
+        "status": res.status,
+        "reasons": res.reasons,
+        "formula_text": res.formula_text,
+    }
 
