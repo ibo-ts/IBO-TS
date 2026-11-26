@@ -979,11 +979,66 @@ class StoreVerifyTokenRequest(BaseModel):
 async def store_purchase_intent(
     req: StorePurchaseIntentRequest,
     current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
 ):
     """Creates an in-app or direct-web purchase intent (returns redirect url if available)."""
     store_key = req.store.lower().strip()
     if store_key not in ["bazaar", "myket", "iranapps"]:
         raise HTTPException(status_code=400, detail="نام مارکت نامعتبر است.")
+
+    # Direct Web Payment via BazaarPay (api.bazaar-pay.ir/badje/v1/checkout/init/)
+    if store_key == "bazaar":
+        bazaarpay_token = os.getenv("BAZAARPAY_TOKEN", "").strip()
+        bazaarpay_dest = os.getenv("BAZAARPAY_DESTINATION", "ibo-ts").strip()
+        if not bazaarpay_token:
+            raise HTTPException(
+                status_code=400,
+                detail="توکن درگاه وب بازارپی (BAZAARPAY_TOKEN) روی سرور تنظیم نشده است. لطفاً BAZAARPAY_TOKEN را در فایل .env سرور وارد کنید.",
+            )
+        plan_res = await db.execute(
+            select(SubscriptionPlan).where(SubscriptionPlan.code == req.plan_code.lower().strip())
+        )
+        plan = plan_res.scalars().first()
+        if not plan:
+            raise HTTPException(status_code=404, detail="پلن انتخابی یافت نشد.")
+        amount_toman = int(plan.base_price_toman or 0) + (int(plan.bot_addon_price_toman or 0) if req.has_bot_addon else 0)
+        callback = req.callback_url or f"https://ibo-ts.ir/?payment=bazaarpay&plan={plan.code}"
+        try:
+            async with httpx.AsyncClient(timeout=12.0) as client:
+                resp = await client.post(
+                    "https://api.bazaar-pay.ir/badje/v1/checkout/init/",
+                    headers={
+                        "Authorization": f"Token {bazaarpay_token}",
+                        "Content-Type": "application/json",
+                    },
+                    json={
+                        "amount": amount_toman,
+                        "destination": bazaarpay_dest,
+                        "service_name": f"IBO-TS {plan.code.upper()}",
+                        "redirect_url": callback,
+                    },
+                )
+            if resp.status_code in (200, 201):
+                data = resp.json()
+                pay_url = data.get("payment_url")
+                chk_token = data.get("checkout_token")
+                if pay_url:
+                    return {
+                        "status": "success",
+                        "store": "bazaar",
+                        "plan_code": req.plan_code,
+                        "checkout_token": chk_token,
+                        "intent_url": pay_url,
+                        "is_direct_gateway": True,
+                        "message": "در حال هدایت به درگاه پرداخت مستقیم بازارپی...",
+                    }
+            logger.warning("BazaarPay init failed (%s): %s", resp.status_code, resp.text[:300])
+            raise HTTPException(status_code=502, detail="خطا در ارتباط با درگاه پرداخت بازارپی. لطفاً مجدداً تلاش کنید.")
+        except HTTPException:
+            raise
+        except Exception as e:
+            logger.warning("BazaarPay init exception: %s", e)
+            raise HTTPException(status_code=502, detail="خطا در اتصال به سرویس بازارپی.")
 
     # Direct Web IAP for Myket (when MYKET_API_KEY is configured on server)
     if store_key == "myket":
@@ -1037,6 +1092,71 @@ async def store_purchase_intent(
         "is_direct_gateway": False,
         "message": "پس از تکمیل خرید در اپلیکیشن، کد پیگیری/توکن خرید را در فرم تایید وارد کنید.",
     }
+
+
+class BazaarPayCommitRequest(BaseModel):
+    checkout_token: str
+    plan_code: str = "1m"
+    has_bot_addon: bool = True
+
+
+@router.post("/bazaarpay/commit")
+async def commit_bazaarpay_payment(
+    req: BazaarPayCommitRequest,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """Verifies & commits a BazaarPay checkout_token and activates the user's subscription."""
+    bazaarpay_token = os.getenv("BAZAARPAY_TOKEN", "").strip()
+    if not bazaarpay_token:
+        raise HTTPException(status_code=400, detail="BAZAARPAY_TOKEN روی سرور تنظیم نشده است.")
+
+    token_val = req.checkout_token.strip()
+    if not token_val:
+        raise HTTPException(status_code=400, detail="checkout_token الزامی است.")
+
+    existing = await db.execute(
+        select(UserSubscription).where(UserSubscription.tx_hash == f"bazaarpay:{token_val}")
+    )
+    if existing.scalars().first():
+        return {"status": "success", "message": "این تراکنش قبلاً تایید و فعال شده است."}
+
+    async with httpx.AsyncClient(timeout=12.0) as client:
+        resp = await client.post(
+            "https://api.bazaar-pay.ir/badje/v1/commit/",
+            headers={
+                "Authorization": f"Token {bazaarpay_token}",
+                "Content-Type": "application/json",
+            },
+            json={"checkout_token": token_val},
+        )
+    if resp.status_code not in (200, 204):
+        logger.warning("BazaarPay commit failed (%s): %s", resp.status_code, resp.text[:300])
+        raise HTTPException(status_code=400, detail="تراکنش بازارپی تایید نشد یا منقضی شده است.")
+
+    plan_res = await db.execute(
+        select(SubscriptionPlan).where(SubscriptionPlan.code == req.plan_code.lower().strip())
+    )
+    plan = plan_res.scalars().first()
+    if not plan:
+        raise HTTPException(status_code=404, detail="پلن انتخابی یافت نشد.")
+
+    now = datetime.now(timezone.utc)
+    sub = UserSubscription(
+        user_id=current_user.id,
+        plan_id=plan.id,
+        has_bot_addon=bool(req.has_bot_addon),
+        is_active=True,
+        payment_method="bazaarpay",
+        tx_hash=f"bazaarpay:{token_val}",
+        price_usdt=float(plan.base_price_usdt or 0) + (float(plan.bot_addon_price_usdt or 0) if req.has_bot_addon else 0.0),
+        price_toman=int(plan.base_price_toman or 0) + (int(plan.bot_addon_price_toman or 0) if req.has_bot_addon else 0),
+        starts_at=now,
+        expires_at=now + timedelta(days=int(plan.duration_days or 30)),
+    )
+    db.add(sub)
+    await db.commit()
+    return {"status": "success", "message": "پرداخت بازارپی با موفقیت تایید و اشتراک شما فعال شد."}
 
 
 @router.post("/store-verify-token")
