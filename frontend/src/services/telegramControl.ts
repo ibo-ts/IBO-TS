@@ -198,6 +198,27 @@ export const TelegramControlService = {
     }),
   getAnalyticsReconciliation: () =>
     apiFetch<AnalyticsReconciliationReport>(`${BASE}/analytics/reconciliation`),
+  createTestChannelWithTdlib: (title: string, about: string, save_as_test_channel = true) =>
+    apiFetch<{ created: boolean; chat_id: string; title: string; bot_promoted: boolean; saved_field: string }>(
+      `${BASE}/channels/create-test`,
+      {
+        method: 'POST',
+        body: JSON.stringify({ title, about, save_as_test_channel }),
+      },
+    ),
+  fetchTdlibChannelStats: (channel_ref?: string) =>
+    apiFetch<{
+      channel_ref: string;
+      title?: string | null;
+      participants_count?: number | null;
+      admins_count?: number | null;
+      broadcast_stats_available: boolean;
+      broadcast_stats: Record<string, any>;
+      stats_note?: string | null;
+    }>(`${BASE}/tdlib/channel-stats`, {
+      method: 'POST',
+      body: JSON.stringify({ channel_ref: channel_ref || null }),
+    }),
   listAudit: (limit = 30) => apiFetch<AuditEventItem[]>(`${BASE}/audit?limit=${limit}`),
 };
 

@@ -56,6 +56,14 @@ export const AdminTelegramControlSection: React.FC = () => {
     surface: 'test_channel' as 'test_channel' | 'public_channel',
   });
   const [lastInviteUrl, setLastInviteUrl] = useState('');
+  const [newChannelTitle, setNewChannelTitle] = useState('IBO-TS Staging Test');
+  const [tdlibStats, setTdlibStats] = useState<{
+    channel_ref: string;
+    title?: string | null;
+    participants_count?: number | null;
+    broadcast_stats_available: boolean;
+    broadcast_stats: Record<string, any>;
+  } | null>(null);
 
   const loadAll = useCallback(async () => {
     setLoading(true);
@@ -223,10 +231,44 @@ export const AdminTelegramControlSection: React.FC = () => {
     }
   };
 
+  const handleCreateTestChannel = async () => {
+    if (!newChannelTitle.trim()) {
+      dispatchToast('عنوان کانال تست را وارد کنید.', 'error');
+      return;
+    }
+    setBusyAction(true);
+    try {
+      const res = await TelegramControlService.createTestChannelWithTdlib(
+        newChannelTitle.trim(),
+        'IBO-TS Official Staging & Verification Channel',
+        true,
+      );
+      dispatchToast(`کانال ${res.title} (${res.chat_id}) در تلگرام ساخته و ذخیره شد.`, 'success');
+      await loadAll();
+    } catch (err: any) {
+      dispatchToast(err.message || 'ساخت کانال نیازمند اتصال سشن TDLib مالک است.', 'error');
+    } finally {
+      setBusyAction(false);
+    }
+  };
+
+  const handleReadTdlibStats = async () => {
+    setBusyAction(true);
+    try {
+      const res = await TelegramControlService.fetchTdlibChannelStats();
+      setTdlibStats(res);
+      dispatchToast('آمار واقعی کانال از تلگرام دریافت شد.', 'success');
+    } catch (err: any) {
+      dispatchToast(err.message || 'دریافت آمار TDLib نیازمند سشن مجاز مالک است.', 'error');
+    } finally {
+      setBusyAction(false);
+    }
+  };
+
   const isHalted = overview?.emergency_state.outbound_halted ?? true;
 
   return (
-    <div className="space-y-6 text-xs">
+    <div className="space-y-6 text-xs pb-24">
       {/* 1. Kill Switch & Global Governance Header */}
       <div
         className={`rounded-3xl border p-6 shadow-sm space-y-4 ${
@@ -339,6 +381,7 @@ export const AdminTelegramControlSection: React.FC = () => {
                 <label className="font-bold text-slate-600 block mb-1">شناسه کانال تستی (Test Channel ID)</label>
                 <input
                   type="text"
+                  dir="ltr"
                   value={accountCtrl.targets.test_channel_id}
                   onChange={(e) =>
                     setAccountCtrl({
@@ -347,13 +390,14 @@ export const AdminTelegramControlSection: React.FC = () => {
                     })
                   }
                   placeholder="-100..."
-                  className="w-full px-3 py-2 rounded-xl border border-slate-200 font-mono"
+                  className="w-full px-3 py-2 rounded-xl border border-slate-200 font-mono text-left"
                 />
               </div>
               <div>
                 <label className="font-bold text-slate-600 block mb-1">شناسه کانال اصلی (Prod Channel ID)</label>
                 <input
                   type="text"
+                  dir="ltr"
                   value={accountCtrl.targets.prod_channel_id}
                   onChange={(e) =>
                     setAccountCtrl({
@@ -362,7 +406,7 @@ export const AdminTelegramControlSection: React.FC = () => {
                     })
                   }
                   placeholder="-100..."
-                  className="w-full px-3 py-2 rounded-xl border border-slate-200 font-mono"
+                  className="w-full px-3 py-2 rounded-xl border border-slate-200 font-mono text-left"
                 />
               </div>
             </div>

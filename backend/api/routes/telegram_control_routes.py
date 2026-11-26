@@ -35,6 +35,11 @@ from core.telegram_editorial_pipeline import (
     process_verified_event,
 )
 from core.telegram_pnl_gate import PnlGatePolicy, PnlSnapshotInput, evaluate_verified_pnl_gate
+from core.telegram_tdlib_engine import (
+    create_owner_channel,
+    fetch_owner_channel_stats,
+    read_owner_channel_messages,
+)
 from core.vault.database import get_db
 from core.vault.models import TelegramApprovalItem, User
 
@@ -498,4 +503,75 @@ async def run_gsc_query(
     if not res["configured"]:
         raise HTTPException(status_code=503, detail=res["error"])
     return res
+
+
+class CreateTdlibChannelPayload(BaseModel):
+    title: str = Field(..., min_length=2, max_length=120)
+    about: str = Field(default="IBO-TS Official Staging & Verification Channel", max_length=255)
+    save_as_test_channel: bool = True
+
+
+class TdlibChannelStatsPayload(BaseModel):
+    channel_ref: Optional[str] = Field(default=None, max_length=120)
+
+
+class TdlibChannelMessagesPayload(BaseModel):
+    channel_ref: str = Field(..., min_length=2, max_length=120)
+    limit: int = Field(default=10, ge=1, le=30)
+
+
+@router.post("/channels/create-test")
+async def create_telegram_channel_via_owner_tdlib(
+    body: CreateTdlibChannelPayload,
+    admin: User = Depends(require_admin_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """Create a real Telegram channel via owner TDLib session and promote the official bot."""
+    try:
+        return await create_owner_channel(
+            db,
+            title=body.title,
+            about=body.about,
+            save_as_test_channel=body.save_as_test_channel,
+            actor=admin.email,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+    except PermissionError as exc:
+        raise HTTPException(status_code=423, detail=str(exc))
+
+
+@router.post("/tdlib/channel-stats")
+async def read_tdlib_channel_analytics(
+    body: TdlibChannelStatsPayload,
+    admin: User = Depends(require_admin_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """Fetch real native Telegram channel analytics using the authorized owner TDLib session."""
+    try:
+        return await fetch_owner_channel_stats(db, channel_ref=body.channel_ref, actor=admin.email)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+    except PermissionError as exc:
+        raise HTTPException(status_code=423, detail=str(exc))
+
+
+@router.post("/tdlib/channel-messages")
+async def read_tdlib_reference_channel(
+    body: TdlibChannelMessagesPayload,
+    admin: User = Depends(require_admin_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """Read recent messages from an authorized Telegram channel via owner TDLib session."""
+    try:
+        return await read_owner_channel_messages(
+            db,
+            channel_ref=body.channel_ref,
+            limit=body.limit,
+            actor=admin.email,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+    except PermissionError as exc:
+        raise HTTPException(status_code=423, detail=str(exc))
 
