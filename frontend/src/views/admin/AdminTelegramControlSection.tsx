@@ -487,9 +487,44 @@ export const AdminTelegramControlSection: React.FC = () => {
               </div>
             </div>
 
-            <div className="p-3 rounded-2xl bg-slate-900 text-slate-100 font-mono text-[11px]">
-              دستور اتصال امن اکانت مالک (ورود کد/2FA فقط در ترمینال لوکال):<br />
-              {accountCtrl.readiness.tdlib_owner_session.setup_command}
+            <div className="p-3 rounded-2xl bg-slate-900 text-slate-100 font-mono text-[11px] space-y-1">
+              <div>دستور اتصال امن اکانت مالک (ورود کد/2FA فقط در ترمینال لوکال):</div>
+              <div dir="ltr" className="text-emerald-300 select-all text-left">
+                {accountCtrl.readiness.tdlib_owner_session.setup_command}
+              </div>
+            </div>
+
+            <div className="border-t border-slate-100 pt-3 space-y-2">
+              <div className="font-black text-slate-800">ساخت خودکار کانال تست در تلگرام (+ ارتقای ربات به ادمین)</div>
+              <div className="flex flex-wrap gap-2">
+                <input
+                  type="text"
+                  value={newChannelTitle}
+                  onChange={(e) => setNewChannelTitle(e.target.value)}
+                  className="flex-1 min-w-[160px] px-3 py-1.5 rounded-xl border border-slate-200 font-bold"
+                  placeholder="نام کانال تست"
+                />
+                <button
+                  disabled={busyAction}
+                  onClick={handleCreateTestChannel}
+                  className="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black cursor-pointer disabled:opacity-50"
+                >
+                  ساخت کانال تست (TDLib)
+                </button>
+                <button
+                  disabled={busyAction}
+                  onClick={handleReadTdlibStats}
+                  className="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-black cursor-pointer disabled:opacity-50"
+                >
+                  خواندن آمار کانال
+                </button>
+              </div>
+              {tdlibStats && (
+                <div dir="ltr" className="text-[11px] font-mono bg-slate-50 border border-slate-200 rounded-xl p-2 text-left">
+                  {tdlibStats.title || tdlibStats.channel_ref}: members={tdlibStats.participants_count ?? 'N/A'} | stats=
+                  {tdlibStats.broadcast_stats_available ? JSON.stringify(tdlibStats.broadcast_stats) : 'unavailable'}
+                </div>
+              )}
             </div>
 
             <div className="border-t border-slate-100 pt-3 space-y-2">
@@ -725,7 +760,7 @@ export const AdminTelegramControlSection: React.FC = () => {
               </div>
             ))}
           </div>
-          <ul className="list-disc list-inside text-[11px] text-amber-800 bg-amber-50 p-3 rounded-2xl space-y-1">
+          <ul dir="ltr" className="list-disc list-inside text-[11px] text-amber-800 bg-amber-50 p-3 rounded-2xl space-y-1 text-left">
             {analytics.measurement_caveats.map((c, idx) => (
               <li key={idx}>{c}</li>
             ))}
