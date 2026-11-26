@@ -26,6 +26,19 @@ logger = logging.getLogger(__name__)
 OXAPAY_INVOICE_URL = "https://api.oxapay.com/v1/payment/invoice"
 OXAPAY_PAYOUT_URL = "https://api.oxapay.com/v1/payout"
 PLISIO_INVOICE_URL = "https://api.plisio.net/api/v1/invoices/new"
+PLISIO_WITHDRAW_URL = "https://api.plisio.net/api/v1/operations/withdraw"
+
+_PLISIO_PSYS_CID_MAP = {
+    ("USDT", "TRC20"): "USDT_TRX",
+    ("USDT", "USDT_TRC20"): "USDT_TRX",
+    ("USDT", "BEP20"): "USDT_BSC",
+    ("USDT", "USDT_BEP20"): "USDT_BSC",
+    ("USDT", "ERC20"): "USDT",
+    ("USDT", "TON"): "USDT_TON",
+    ("USDT", "USDT_TON"): "USDT_TON",
+    ("TRX", "TRC20"): "TRX",
+    ("TON", "TON"): "TON",
+}
 
 # Map internal network labels to OxaPay network identifiers
 _OXAPAY_NETWORK_MAP = {
@@ -62,19 +75,19 @@ class GatewayPayoutResult:
 
 
 def get_active_gateway() -> Optional[str]:
-    """Return the active configured no-KYC crypto gateway ('oxapay' | 'plisio' | None)."""
+    """Return the active configured no-KYC crypto gateway ('plisio' | 'oxapay' | None)."""
     preferred = os.getenv("CRYPTO_GATEWAY_PROVIDER", "").strip().lower()
-    oxapay_key = os.getenv("OXAPAY_MERCHANT_API_KEY", "").strip()
     plisio_key = os.getenv("PLISIO_SECRET_KEY", "").strip()
+    oxapay_key = os.getenv("OXAPAY_MERCHANT_API_KEY", "").strip()
 
-    if preferred == "plisio" and plisio_key:
-        return "plisio"
     if preferred == "oxapay" and oxapay_key:
         return "oxapay"
-    if oxapay_key:
-        return "oxapay"
+    if preferred == "plisio" and plisio_key:
+        return "plisio"
     if plisio_key:
         return "plisio"
+    if oxapay_key:
+        return "oxapay"
     return None
 
 
@@ -273,16 +286,60 @@ async def execute_instant_payout(
     callback_url: Optional[str] = None,
     description: str = "IBO-TS Affiliate Instant Commission",
 ) -> GatewayPayoutResult:
-    """Send an instant automated crypto payout via OxaPay Payout API.
+    """Send an instant automated crypto payout via Plisio Withdraw API or OxaPay Payout API.
 
-    Requires OXAPAY_PAYOUT_API_KEY in environment. Fails closed if not configured.
+    Fails closed when neither PLISIO_SECRET_KEY nor OXAPAY_PAYOUT_API_KEY is configured.
     """
+    plisio_key = os.getenv("PLISIO_SECRET_KEY", "").strip()
+    preferred = os.getenv("CRYPTO_GATEWAY_PROVIDER", "").strip().lower()
+    if plisio_key and preferred != "oxapay":
+        cur = (currency or "USDT").strip().upper()
+        net = (network or "TRC20").strip().upper()
+        psys_cid = _PLISIO_PSYS_CID_MAP.get((cur, net), "USDT_TRX")
+        try:
+            async with httpx.AsyncClient(timeout=15.0) as client:
+                resp = await client.get(
+                    PLISIO_WITHDRAW_URL,
+                    params={
+                        "api_key": plisio_key,
+                        "psys_cid": psys_cid,
+                        "to": address.strip(),
+                        "amount": round(float(amount_usdt), 2),
+                        "type": "cash_out",
+                    },
+                )
+            body = resp.json() if resp.content else {}
+            data = body.get("data") if isinstance(body.get("data"), dict) else {}
+            tx_id = str(data.get("txn_id") or data.get("id") or "")
+            if resp.status_code == 200 and body.get("status") == "success":
+                return GatewayPayoutResult(
+                    ok=True,
+                    track_id=tx_id,
+                    tx_hash=tx_id,
+                    status="completed",
+                    message="واریز آنی کمیسیون با موفقیت توسط درگاه Plisio انجام شد.",
+                )
+            err_msg = data.get("message") or body.get("message") or f"HTTP {resp.status_code}"
+            logger.warning("Plisio instant payout failed: %s", err_msg)
+            return GatewayPayoutResult(
+                ok=False,
+                status="pending",
+                message=f"خطای درگاه تسویه آنی Plisio ({err_msg})؛ رکورد در صف CMS ثبت شد.",
+            )
+        except Exception as exc:
+            logger.exception("Plisio payout error: %s", exc)
+            return GatewayPayoutResult(
+                ok=False,
+                status="pending",
+                message="خطای شبکه در تسویه آنی Plisio؛ رکورد در صف CMS ثبت شد.",
+            )
+
     payout_key = os.getenv("OXAPAY_PAYOUT_API_KEY", "").strip()
     if not payout_key:
         return GatewayPayoutResult(
             ok=False,
             status="pending",
-            message="OXAPAY_PAYOUT_API_KEY تنظیم نشده است؛ تسویه در صف دستی CMS قرار گرفت.",
+            message="کلید پرداخت خودکار (PLISIO_SECRET_KEY / OXAPAY_PAYOUT_API_KEY) تنظیم نشده است؛ تسویه در صف CMS قرار گرفت.",
         )
 
     ox_network = _OXAPAY_NETWORK_MAP.get(network.strip().upper(), network.strip().upper())
