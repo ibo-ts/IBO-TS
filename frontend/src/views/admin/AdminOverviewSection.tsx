@@ -94,9 +94,9 @@ export const AdminOverviewSection: React.FC<Props> = ({ onNavigateSection }) => 
                 <Users className="h-4 w-4 text-indigo-400" />
               </div>
               <div className="text-2xl font-black mt-1">{kpis.total_users.toLocaleString()}</div>
-              <div className="text-[11px] text-emerald-400 mt-0.5">
+              <div className="text-[11px] text-emerald-400 mt-0.5 inline-flex items-center gap-1">
                 {kpis.verified_pct}% {isEn ? 'verified' : 'تایید شده'}
-                {kpis.locked_users > 0 && ` • ${kpis.locked_users} 🔒`}
+                {kpis.locked_users > 0 && <span className="inline-flex items-center gap-0.5">• {kpis.locked_users} <ShieldAlert className="w-3 h-3 text-rose-400" /></span>}
               </div>
             </button>
 
@@ -143,8 +143,8 @@ export const AdminOverviewSection: React.FC<Props> = ({ onNavigateSection }) => 
                 <Mail className="h-4 w-4 text-sky-400" />
               </div>
               <div className="text-2xl font-black mt-1">{kpis.unread_tickets}</div>
-              <div className="text-[11px] text-slate-300 mt-0.5">
-                {isEn ? 'Unread tickets' : 'تیکت باز'} • {kpis.sent_emails_24h} ✉️
+              <div className="text-[11px] text-slate-300 mt-0.5 inline-flex items-center gap-1">
+                {isEn ? 'Unread tickets' : 'تیکت باز'} • {kpis.sent_emails_24h} <Mail className="w-3 h-3 text-sky-400" />
               </div>
             </button>
           </div>

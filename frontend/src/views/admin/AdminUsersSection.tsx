@@ -9,13 +9,22 @@ import {
 import { dispatchToast } from '../../services/toast';
 import {
   AlertTriangle,
+  Bot,
+  Check,
   CheckCircle2,
   Download,
+  History,
+  KeyRound,
+  Lock,
+  Mail,
   RefreshCw,
   Search,
+  Send,
+  ShieldAlert,
   Sliders,
   UserCheck,
   X,
+  XCircle,
 } from '../../components/common/TailwindIcons';
 
 type DossierTab = 'diagnostics' | 'profile' | 'subscriptions' | 'vault_links' | 'logs';
@@ -433,37 +442,37 @@ export const AdminUsersSection: React.FC = () => {
       {/* Bulk Action Bar (when rows selected) */}
       {selectedIds.length > 0 && (
         <div className="bg-indigo-950 text-white p-3.5 rounded-2xl shadow-lg flex flex-wrap items-center justify-between gap-3 text-xs">
-          <span className="font-black">
-            ✓ {selectedIds.length} کاربر انتخاب شده است
+          <span className="font-black inline-flex items-center gap-1.5">
+            <Check className="w-4 h-4 text-emerald-400" /> {selectedIds.length} کاربر انتخاب شده است
           </span>
           <div className="flex flex-wrap gap-2">
             <button
               disabled={bulkBusy}
               onClick={() => handleBulkAction('unlock')}
-              className="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 font-black cursor-pointer disabled:opacity-40"
+              className="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 font-black cursor-pointer disabled:opacity-40 inline-flex items-center gap-1"
             >
-              🔓 رفع قفل گروهی
+              <KeyRound className="w-3.5 h-3.5" /> رفع قفل گروهی
             </button>
             <button
               disabled={bulkBusy}
               onClick={() => handleBulkAction('verify_email')}
-              className="px-3 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black cursor-pointer disabled:opacity-40"
+              className="px-3 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black cursor-pointer disabled:opacity-40 inline-flex items-center gap-1"
             >
-              ✉️ تایید ایمیل گروهی
+              <Mail className="w-3.5 h-3.5" /> تایید ایمیل گروهی
             </button>
             <button
               disabled={bulkBusy}
               onClick={() => handleBulkAction('activate')}
-              className="px-3 py-1.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-black cursor-pointer disabled:opacity-40"
+              className="px-3 py-1.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-black cursor-pointer disabled:opacity-40 inline-flex items-center gap-1"
             >
-              ✅ فعال‌سازی گروهی
+              <CheckCircle2 className="w-3.5 h-3.5" /> فعال‌سازی گروهی
             </button>
             <button
               disabled={bulkBusy}
               onClick={() => handleBulkAction('suspend')}
-              className="px-3 py-1.5 rounded-xl bg-rose-500 hover:bg-rose-400 text-white font-black cursor-pointer disabled:opacity-40"
+              className="px-3 py-1.5 rounded-xl bg-rose-500 hover:bg-rose-400 text-white font-black cursor-pointer disabled:opacity-40 inline-flex items-center gap-1"
             >
-              ⛔ تعلیق گروهی
+              <ShieldAlert className="w-3.5 h-3.5" /> تعلیق گروهی
             </button>
             <button
               onClick={() => setSelectedIds([])}
@@ -559,8 +568,8 @@ export const AdminUsersSection: React.FC = () => {
                           </span>
                         )}
                         {u.is_verified ? (
-                          <span className="px-2 py-0.5 rounded-lg bg-sky-50 text-sky-700 border border-sky-200 text-[10px] font-bold">
-                            ✓ تایید
+                          <span className="px-2 py-0.5 rounded-lg bg-sky-50 text-sky-700 border border-sky-200 text-[10px] font-bold inline-flex items-center gap-1">
+                            <Check className="w-3 h-3" /> تایید
                           </span>
                         ) : (
                           <span className="px-2 py-0.5 rounded-lg bg-amber-50 text-amber-700 border border-amber-200 text-[10px] font-bold">
@@ -568,14 +577,14 @@ export const AdminUsersSection: React.FC = () => {
                           </span>
                         )}
                         {u.is_locked && (
-                          <span className="px-2 py-0.5 rounded-lg bg-rose-600 text-white text-[10px] font-black">
-                            🔒 قفل
+                          <span className="px-2 py-0.5 rounded-lg bg-rose-600 text-white text-[10px] font-black inline-flex items-center gap-1">
+                            <Lock className="w-3 h-3" /> قفل
                           </span>
                         )}
                       </div>
                       {u.issues_count > 0 && (
-                        <div className="text-[10px] font-black text-amber-700">
-                          ⚠️ {u.issues_count} {isEn ? 'detected issue(s)' : 'مشکل قابل بررسی'}
+                        <div className="text-[10px] font-black text-amber-700 inline-flex items-center gap-1">
+                          <AlertTriangle className="w-3 h-3" /> {u.issues_count} {isEn ? 'detected issue(s)' : 'مشکل قابل بررسی'}
                         </div>
                       )}
                     </td>
@@ -607,21 +616,21 @@ export const AdminUsersSection: React.FC = () => {
                     <td className="py-3.5 px-4">
                       <div className="flex items-center gap-1.5">
                         <span
-                          className={`px-2 py-0.5 rounded-lg text-[10px] font-bold ${
+                          className={`px-2 py-0.5 rounded-lg text-[10px] font-bold inline-flex items-center gap-1 ${
                             u.bot_enabled
                               ? 'bg-indigo-50 text-indigo-700 border border-indigo-200'
                               : 'bg-slate-100 text-slate-500'
                           }`}
                         >
-                          🤖 {u.bot_enabled ? 'ON' : 'OFF'}
+                          <Bot className="w-3 h-3" /> {u.bot_enabled ? 'ON' : 'OFF'}
                         </span>
                         <span className="text-[11px] font-bold text-slate-600">
                           • {u.active_exchanges_count} {isEn ? 'keys' : 'صرافی'}
                         </span>
                       </div>
                       {u.telegram_linked && (
-                        <div className="text-[10px] text-sky-600 font-bold mt-1">
-                          ✈️ @{u.telegram_username || 'Linked'}
+                        <div className="text-[10px] text-sky-600 font-bold mt-1 inline-flex items-center gap-1">
+                          <Send className="w-3 h-3" /> @{u.telegram_username || 'Linked'}
                         </div>
                       )}
                     </td>
@@ -893,30 +902,30 @@ export const AdminUsersSection: React.FC = () => {
                             <button
                               disabled={actionBusy}
                               onClick={() => handleQuickAction('unlock')}
-                              className="px-3 py-2 rounded-xl bg-white border border-slate-200 hover:border-indigo-400 font-bold cursor-pointer"
+                              className="px-3 py-2 rounded-xl bg-white border border-slate-200 hover:border-indigo-400 font-bold cursor-pointer inline-flex items-center gap-1.5"
                             >
-                              🔓 رفع قفل و صفر خطای ورود ({dossier.user.failed_login_attempts})
+                              <KeyRound className="w-3.5 h-3.5 text-indigo-600" /> رفع قفل و صفر خطای ورود ({dossier.user.failed_login_attempts})
                             </button>
                             <button
                               disabled={actionBusy}
                               onClick={() => handleQuickAction('verify_email')}
-                              className="px-3 py-2 rounded-xl bg-white border border-slate-200 hover:border-emerald-400 font-bold cursor-pointer"
+                              className="px-3 py-2 rounded-xl bg-white border border-slate-200 hover:border-emerald-400 font-bold cursor-pointer inline-flex items-center gap-1.5"
                             >
-                              ✉️ تایید دستی ایمیل
+                              <Mail className="w-3.5 h-3.5 text-emerald-600" /> تایید دستی ایمیل
                             </button>
                             <button
                               disabled={actionBusy}
                               onClick={() => handleQuickAction('toggle_active')}
-                              className="px-3 py-2 rounded-xl bg-white border border-slate-200 hover:border-rose-400 font-bold cursor-pointer"
+                              className="px-3 py-2 rounded-xl bg-white border border-slate-200 hover:border-rose-400 font-bold cursor-pointer inline-flex items-center gap-1.5"
                             >
-                              {dossier.user.is_active ? '⛔ تعلیق / غیرفعال‌سازی حساب' : '✅ فعال‌سازی مجدد حساب'}
+                              {dossier.user.is_active ? <><ShieldAlert className="w-3.5 h-3.5 text-rose-600" /> تعلیق / غیرفعال‌سازی حساب</> : <><CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" /> فعال‌سازی مجدد حساب</>}
                             </button>
                             <button
                               disabled={actionBusy}
                               onClick={() => handleQuickAction('revoke_sessions')}
-                              className="px-3 py-2 rounded-xl bg-white border border-slate-200 hover:border-amber-400 font-bold cursor-pointer"
+                              className="px-3 py-2 rounded-xl bg-white border border-slate-200 hover:border-amber-400 font-bold cursor-pointer inline-flex items-center gap-1.5"
                             >
-                              🛑 ابطال تمام نشست‌های فعال (Logout All)
+                              <XCircle className="w-3.5 h-3.5 text-amber-600" /> ابطال تمام نشست‌های فعال (Logout All)
                             </button>
                           </div>
                         </div>
