@@ -25,7 +25,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from core.crypto_gateway import execute_trybit_withdrawal
 from core.email_service import notify_admin_telegram
-from core.vault.database import AsyncSessionLocal
+from core.vault.database import async_session
 from core.vault.models import AffiliatePayout, User, get_utc_now
 
 logger = logging.getLogger(__name__)
@@ -199,7 +199,7 @@ async def run_daily_affiliate_scheduler_loop() -> None:
             now = datetime.datetime.now()
             if now.hour == target_hour and last_run_date != now.date():
                 last_run_date = now.date()
-                async with AsyncSessionLocal() as db:
+                async with async_session() as db:
                     await run_daily_affiliate_settlement(db, auto_execute=True)
         except asyncio.CancelledError:
             raise

@@ -19,6 +19,8 @@ from core.affiliate_settlement_scheduler import compute_owner_instant_share
 
 
 def test_get_active_gateway_fail_closed(monkeypatch):
+    monkeypatch.delenv("CRYPTOCLOUD_API_KEY", raising=False)
+    monkeypatch.delenv("CRYPTOCLOUD_SHOP_ID", raising=False)
     monkeypatch.delenv("OXAPAY_MERCHANT_API_KEY", raising=False)
     monkeypatch.delenv("PLISIO_SECRET_KEY", raising=False)
     monkeypatch.delenv("CRYPTO_GATEWAY_PROVIDER", raising=False)
@@ -26,6 +28,9 @@ def test_get_active_gateway_fail_closed(monkeypatch):
 
 
 def test_get_active_gateway_prefers_configured(monkeypatch):
+    monkeypatch.delenv("CRYPTOCLOUD_API_KEY", raising=False)
+    monkeypatch.delenv("CRYPTOCLOUD_SHOP_ID", raising=False)
+    monkeypatch.delenv("CRYPTO_GATEWAY_PROVIDER", raising=False)
     monkeypatch.setenv("OXAPAY_MERCHANT_API_KEY", "oxa_test_key")
     monkeypatch.delenv("PLISIO_SECRET_KEY", raising=False)
     assert get_active_gateway() == "oxapay"
@@ -74,6 +79,8 @@ def test_verify_cryptocloud_jwt(monkeypatch):
 
 @pytest.mark.asyncio
 async def test_create_invoice_and_payout_fail_closed_without_keys(monkeypatch):
+    monkeypatch.delenv("CRYPTOCLOUD_API_KEY", raising=False)
+    monkeypatch.delenv("CRYPTOCLOUD_SHOP_ID", raising=False)
     monkeypatch.delenv("OXAPAY_MERCHANT_API_KEY", raising=False)
     monkeypatch.delenv("PLISIO_SECRET_KEY", raising=False)
     monkeypatch.delenv("OXAPAY_PAYOUT_API_KEY", raising=False)
