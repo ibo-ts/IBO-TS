@@ -22,15 +22,18 @@ import {
   Sparkles,
   HelpCircle,
   LogIn,
+  User,
 } from '../common/TailwindIcons';
 
 interface DashboardViewProps {
+  isLoggedIn?: boolean;
   isSubscribed?: boolean;
   onOpenAuth: () => void;
   onNavigateTab: (tab: string) => void;
 }
 
 export const DashboardView: React.FC<DashboardViewProps> = ({
+  isLoggedIn = false,
   isSubscribed = false,
   onOpenAuth,
   onNavigateTab,
@@ -446,13 +449,23 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               <span>{t('dashboard.ctaUpgradePlan')}</span>
             </button>
 
-            <button
-              onClick={onOpenAuth}
-              className="rounded-2xl bg-gradient-to-r from-blue-600 via-indigo-600 to-blue-700 hover:from-blue-500 hover:to-indigo-500 px-5 py-3 text-xs font-black text-white shadow-md shadow-blue-500/20 transition-all flex items-center gap-2"
-            >
-              <LogIn className="h-4 w-4" />
-              <span>{t('dashboard.ctaLoginRegister')}</span>
-            </button>
+            {isLoggedIn ? (
+              <button
+                onClick={() => onNavigateTab('profile')}
+                className="rounded-2xl bg-gradient-to-r from-blue-600 via-indigo-600 to-blue-700 hover:from-blue-500 hover:to-indigo-500 px-5 py-3 text-xs font-black text-white shadow-md shadow-blue-500/20 transition-all flex items-center gap-2 cursor-pointer"
+              >
+                <User className="h-4 w-4" />
+                <span>{t('nav.profile')}</span>
+              </button>
+            ) : (
+              <button
+                onClick={onOpenAuth}
+                className="rounded-2xl bg-gradient-to-r from-blue-600 via-indigo-600 to-blue-700 hover:from-blue-500 hover:to-indigo-500 px-5 py-3 text-xs font-black text-white shadow-md shadow-blue-500/20 transition-all flex items-center gap-2 cursor-pointer"
+              >
+                <LogIn className="h-4 w-4" />
+                <span>{t('dashboard.ctaLoginRegister')}</span>
+              </button>
+            )}
 
             <button
               onClick={() => onNavigateTab('features')}
@@ -735,12 +748,22 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             {t('dashboard.ctaBannerBtn')}
           </button>
 
-          <button
-            onClick={onOpenAuth}
-            className="rounded-2xl border border-white/40 bg-white/10 px-5 py-3 text-xs font-black text-white hover:bg-white/20 transition-all backdrop-blur-sm"
-          >
-            {t('dashboard.ctaLoginRegister')}
-          </button>
+          {isLoggedIn ? (
+            <button
+              onClick={() => onNavigateTab('profile')}
+              className="rounded-2xl border border-white/40 bg-white/10 px-5 py-3 text-xs font-black text-white hover:bg-white/20 transition-all backdrop-blur-sm inline-flex items-center gap-2 cursor-pointer"
+            >
+              <User className="h-4 w-4" />
+              <span>{t('nav.profile')}</span>
+            </button>
+          ) : (
+            <button
+              onClick={onOpenAuth}
+              className="rounded-2xl border border-white/40 bg-white/10 px-5 py-3 text-xs font-black text-white hover:bg-white/20 transition-all backdrop-blur-sm"
+            >
+              {t('dashboard.ctaLoginRegister')}
+            </button>
+          )}
         </div>
       </div>
     </div>

@@ -450,6 +450,7 @@ const AppContent: React.FC = () => {
         {/* Tab Navigation Views */}
         {activeTab === 'dashboard' && (
           <DashboardView
+            isLoggedIn={Boolean(currentUser)}
             isSubscribed={isSubscribed}
             onOpenAuth={openAuth}
             onNavigateTab={(tab) => navigateToTab(tab as any)}
@@ -458,6 +459,7 @@ const AppContent: React.FC = () => {
 
         {activeTab === 'signals' && (
           <SignalsDesk
+            isLoggedIn={Boolean(currentUser)}
             isSubscribed={isSubscribed}
             onOpenAuth={openAuth}
             onNavigateTab={(tab) => navigateToTab(tab as any)}
@@ -472,6 +474,7 @@ const AppContent: React.FC = () => {
 
         {activeTab === 'settings' && (
           <SettingsView
+            isLoggedIn={Boolean(currentUser)}
             isSubscribed={isSubscribed}
             onOpenAuth={openAuth}
             onNavigateTab={(tab) => navigateToTab(tab as any)}

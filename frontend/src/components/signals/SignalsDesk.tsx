@@ -6,22 +6,25 @@ import {
   TrendingDown,
   ArrowUpRight,
   ArrowRight,
-  Gem
+  Gem,
+  User
 } from '../common/TailwindIcons';
 import { useI18n } from '../../i18n';
 
 interface SignalsDeskProps {
+  isLoggedIn?: boolean;
   isSubscribed?: boolean;
   onOpenAuth: () => void;
   onNavigateTab?: (tab: string) => void;
 }
 
 export const SignalsDesk: React.FC<SignalsDeskProps> = ({
+  isLoggedIn = false,
   isSubscribed = false,
   onOpenAuth,
   onNavigateTab,
 }) => {
-  const { locale } = useI18n();
+  const { locale, t } = useI18n();
   const [filter, setFilter] = useState<'ALL' | 'BUY' | 'SELL'>('ALL');
   const [liveSignals, setLiveSignals] = useState<SignalData[]>([]);
   const [historySignals, setHistorySignals] = useState<SignalData[]>([]);
@@ -260,12 +263,22 @@ export const SignalsDesk: React.FC<SignalsDeskProps> = ({
                 </p>
               </div>
               <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
-                <button
-                  onClick={onOpenAuth}
-                  className="rounded-2xl border border-blue-200 bg-white px-5 py-2.5 text-xs font-black text-blue-700 shadow-sm hover:bg-blue-50 transition-all"
-                >
-                  {locale === 'fa' ? 'ورود به حساب کاربری' : 'Sign In'}
-                </button>
+                {isLoggedIn ? (
+                  <button
+                    onClick={() => onNavigateTab ? onNavigateTab('profile') : undefined}
+                    className="inline-flex items-center gap-1.5 rounded-2xl border border-blue-200 bg-white px-5 py-2.5 text-xs font-black text-blue-700 shadow-sm hover:bg-blue-50 transition-all cursor-pointer"
+                  >
+                    <User className="h-4 w-4" />
+                    <span>{t('nav.profile')}</span>
+                  </button>
+                ) : (
+                  <button
+                    onClick={onOpenAuth}
+                    className="rounded-2xl border border-blue-200 bg-white px-5 py-2.5 text-xs font-black text-blue-700 shadow-sm hover:bg-blue-50 transition-all cursor-pointer"
+                  >
+                    {locale === 'fa' ? 'ورود به حساب کاربری' : 'Sign In'}
+                  </button>
+                )}
                 <button
                   onClick={() => onNavigateTab ? onNavigateTab('pricing') : undefined}
                   className="rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 px-5 py-2.5 text-xs font-black text-white shadow-md shadow-emerald-500/20 transition-all hover:scale-105"

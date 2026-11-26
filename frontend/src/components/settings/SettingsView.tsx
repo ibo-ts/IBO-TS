@@ -17,6 +17,7 @@ import {
 import { useI18n } from '../../i18n';
 
 interface SettingsViewProps {
+  isLoggedIn?: boolean;
   isSubscribed?: boolean;
   onOpenAuth?: () => void;
   onNavigateTab?: (tab: string) => void;
@@ -24,11 +25,12 @@ interface SettingsViewProps {
 }
 
 export const SettingsView: React.FC<SettingsViewProps> = ({
+  isLoggedIn = false,
   isSubscribed = false,
   onOpenAuth,
   onNavigateTab,
 }) => {
-  const { locale } = useI18n();
+  const { locale, t } = useI18n();
   const [activeTab, setActiveTab] = useState<'exchange' | 'bot' | 'account' | 'alerts'>('exchange');
   const [exchange, setExchange] = useState('coinex');
   const [apiKey, setApiKey] = useState('');
@@ -171,14 +173,24 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             <span>{locale === 'fa' ? 'مشاهده پلن‌ها و فعال‌سازی اشتراک' : 'View Plans & Activate'}</span>
           </button>
 
-          {onOpenAuth && (
+          {isLoggedIn ? (
             <button
-              onClick={onOpenAuth}
-              className="inline-flex items-center gap-2 rounded-2xl border border-blue-200 bg-white px-5 py-3 text-xs sm:text-sm font-black text-blue-700 shadow-sm hover:bg-blue-50 transition-all"
+              onClick={() => onNavigateTab ? onNavigateTab('profile') : undefined}
+              className="inline-flex items-center gap-2 rounded-2xl border border-blue-200 bg-white px-5 py-3 text-xs sm:text-sm font-black text-blue-700 shadow-sm hover:bg-blue-50 transition-all cursor-pointer"
             >
-              <LogIn className="h-4 w-4" />
-              <span>{locale === 'fa' ? 'ورود به حساب کاربری' : 'Sign In'}</span>
+              <User className="h-4 w-4" />
+              <span>{t('nav.profile')}</span>
             </button>
+          ) : (
+            onOpenAuth && (
+              <button
+                onClick={onOpenAuth}
+                className="inline-flex items-center gap-2 rounded-2xl border border-blue-200 bg-white px-5 py-3 text-xs sm:text-sm font-black text-blue-700 shadow-sm hover:bg-blue-50 transition-all cursor-pointer"
+              >
+                <LogIn className="h-4 w-4" />
+                <span>{locale === 'fa' ? 'ورود به حساب کاربری' : 'Sign In'}</span>
+              </button>
+            )
           )}
         </div>
       </div>
