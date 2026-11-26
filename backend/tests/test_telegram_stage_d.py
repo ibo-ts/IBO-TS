@@ -190,3 +190,4 @@ def test_tdlib_routes_fail_closed_without_session_and_enforce_rbac(tmp_path, mon
     finally:
         app.dependency_overrides.clear()
         asyncio.run(engine.dispose())
+
