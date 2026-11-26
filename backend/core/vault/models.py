@@ -348,3 +348,70 @@ class AffiliatePayout(Base):
     user = relationship("User", back_populates="affiliate_payouts")
 
 
+class TelegramAutomationJob(Base):
+    """Unified control-plane inventory record for Telegram jobs, listeners, and hooks."""
+    __tablename__ = "telegram_automation_jobs"
+
+    job_key = Column(String(80), primary_key=True)
+    owner_agent = Column(String(64), nullable=False, default="telegram-super-agent")
+    purpose = Column(String(255), nullable=False)
+    trigger_type = Column(String(32), nullable=False, doc="schedule | event | webhook | hook")
+    schedule_or_event = Column(String(120), nullable=False)
+    permission_scope = Column(String(120), nullable=False, default="read_only")
+    rate_limit_per_min = Column(Integer, nullable=False, default=20)
+    concurrency_limit = Column(Integer, nullable=False, default=1)
+    timeout_sec = Column(Integer, nullable=False, default=30)
+    retry_policy_json = Column(Text, nullable=False, default='{"max_retries":2,"backoff_sec":5}')
+    kill_switch_exempt = Column(Boolean, nullable=False, default=False)
+    status = Column(String(24), nullable=False, default="disabled", index=True, doc="enabled | paused | disabled | failed")
+    last_run_at = Column(DateTime(timezone=True), nullable=True)
+    last_status = Column(String(32), nullable=True)
+    last_error = Column(Text, nullable=True)
+    updated_at = Column(DateTime(timezone=True), default=get_utc_now, onupdate=get_utc_now)
+
+
+class TelegramApprovalItem(Base):
+    """Staged content/event draft awaiting factual/SEO/compliance review and approval."""
+    __tablename__ = "telegram_approval_items"
+
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    event_type = Column(String(64), nullable=False, index=True)
+    source_ref = Column(String(160), nullable=False, unique=True, doc="Deduplication key for source event")
+    title = Column(String(200), nullable=False)
+    content_body = Column(Text, nullable=False)
+    language = Column(String(8), nullable=False, default="fa")
+    utm_url = Column(String(512), nullable=True)
+    seo_score_json = Column(Text, nullable=True)
+    target_surface = Column(String(64), nullable=False, default="test_channel")
+    approval_status = Column(String(24), nullable=False, default="pending", index=True, doc="pending | approved | rejected | suppressed | published")
+    reviewer_id = Column(String(64), nullable=True)
+    decision_note = Column(Text, nullable=True)
+    published_message_id = Column(String(64), nullable=True)
+    created_at = Column(DateTime(timezone=True), default=get_utc_now)
+    approved_at = Column(DateTime(timezone=True), nullable=True)
+
+
+class TelegramAuditEvent(Base):
+    """Append-only, secret-redacted audit trail for all Telegram automation control actions."""
+    __tablename__ = "telegram_audit_events"
+
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    actor = Column(String(80), nullable=False, index=True)
+    action = Column(String(80), nullable=False, index=True)
+    resource = Column(String(120), nullable=False)
+    decision = Column(String(32), nullable=False, doc="allow | deny | halt | resume | info")
+    details_redacted = Column(Text, nullable=True)
+    created_at = Column(DateTime(timezone=True), default=get_utc_now, index=True)
+
+
+class TelegramEmergencyState(Base):
+    """Global kill-switch state halting outbound Telegram promotional delivery."""
+    __tablename__ = "telegram_emergency_state"
+
+    id = Column(Integer, primary_key=True, default=1)
+    outbound_halted = Column(Boolean, nullable=False, default=True)
+    reason = Column(String(255), nullable=False, default="Stage A safety default: outbound halted until explicitly enabled")
+    updated_by = Column(String(80), nullable=False, default="system")
+    updated_at = Column(DateTime(timezone=True), default=get_utc_now, onupdate=get_utc_now)
+
+

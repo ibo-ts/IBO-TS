@@ -25,18 +25,20 @@ logger = logging.getLogger("ga_measurement_protocol")
 GA_MP_COLLECT_URL = "https://www.google-analytics.com/mp/collect"
 GA_MP_DEBUG_URL = "https://www.google-analytics.com/debug/mp/collect"
 
-# Domain Configuration Registry
+# Domain Configuration Registry (non-secret metadata only; secrets read exclusively from environment)
 DOMAIN_CONFIG = {
     "ir": {
-        "measurement_id": os.getenv("VITE_GA_MEASUREMENT_ID_IR", "G-VSQ9QVPZ1B"),
-        "api_secret": os.getenv("GA_API_SECRET_IR", "AIF6K1ziRZyQLbwwAfjIMw"),
+        "measurement_id_env": "VITE_GA_MEASUREMENT_ID_IR",
+        "secret_env": "GA_API_SECRET_IR",
+        "default_measurement_id": "G-VSQ9QVPZ1B",
         "default_currency": "IRR",
         "domain_name": "ibo-ts.ir",
         "locale": "fa-IR",
     },
     "com": {
-        "measurement_id": os.getenv("VITE_GA_MEASUREMENT_ID_COM", "G-XE3NG3M502"),
-        "api_secret": os.getenv("GA_API_SECRET_COM", "nlzznjpMQ-SNUrbHCsVFZg"),
+        "measurement_id_env": "VITE_GA_MEASUREMENT_ID_COM",
+        "secret_env": "GA_API_SECRET_COM",
+        "default_measurement_id": "G-XE3NG3M502",
         "default_currency": "USD",
         "domain_name": "ibo-ts.com",
         "locale": "en-US",
@@ -56,7 +58,9 @@ def resolve_domain_key(domain_or_host: Optional[str]) -> str:
 
 def hash_user_id(user_identifier: str) -> str:
     """Generate a privacy-compliant salted SHA-256 pseudonymous user_id."""
-    salt = os.getenv("AUTH_SECRET_KEY", "ibo-ts-ga-salt-2026")[:16]
+    salt = (os.getenv("GA_USER_HASH_SALT") or os.getenv("AUTH_SECRET_KEY") or "").strip()[:16]
+    if not salt:
+        salt = "unconfigured"
     return hashlib.sha256(f"{salt}:{user_identifier}".encode("utf-8")).hexdigest()[:32]
 
 
@@ -67,11 +71,11 @@ class GAMeasurementProtocolService:
         self.timeout = timeout
 
     def get_credentials(self, domain_key: str) -> tuple[str, str]:
-        """Retrieve Measurement ID and API Secret for a given domain key."""
+        """Retrieve Measurement ID and API Secret strictly from environment variables."""
         d_key = resolve_domain_key(domain_key)
         cfg = DOMAIN_CONFIG.get(d_key, DOMAIN_CONFIG["com"])
-        m_id = os.getenv(f"VITE_GA_MEASUREMENT_ID_{d_key.upper()}", cfg["measurement_id"])
-        secret = os.getenv(f"GA_API_SECRET_{d_key.upper()}", cfg["api_secret"])
+        m_id = os.getenv(cfg["measurement_id_env"], cfg["default_measurement_id"]).strip()
+        secret = os.getenv(cfg["secret_env"], "").strip()
         return m_id, secret
 
     def build_payload(
@@ -117,6 +121,14 @@ class GAMeasurementProtocolService:
         """Send a single GA4 event asynchronously via httpx."""
         d_key = resolve_domain_key(domain)
         m_id, secret = self.get_credentials(d_key)
+        if not m_id or not secret:
+            return {
+                "status_code": 503,
+                "success": False,
+                "configured": False,
+                "error": "GA4 Measurement Protocol API secret is not configured in environment.",
+                "domain": d_key,
+            }
 
         event_params = dict(params or {})
         event_params.setdefault("engagement_time_msec", 100)
@@ -167,6 +179,14 @@ class GAMeasurementProtocolService:
         """Send a single GA4 event synchronously (useful in background threads or tools)."""
         d_key = resolve_domain_key(domain)
         m_id, secret = self.get_credentials(d_key)
+        if not m_id or not secret:
+            return {
+                "status_code": 503,
+                "success": False,
+                "configured": False,
+                "error": "GA4 Measurement Protocol API secret is not configured in environment.",
+                "domain": d_key,
+            }
 
         event_params = dict(params or {})
         event_params.setdefault("engagement_time_msec", 100)

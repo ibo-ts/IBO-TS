@@ -17,10 +17,10 @@ class TestAgentRegistry:
         assert "governing_council" in data
         assert "taxonomy" in data
 
-    def test_all_14_agents_registered_with_triad_packages(self):
+    def test_all_15_agents_registered_with_triad_packages(self):
         result = validate_registry()
         assert result["valid"] is True
-        assert result["total_agents"] == 14
+        assert result["total_agents"] == 15
         assert result["errors_count"] == 0
 
     def test_supreme_council_membership_and_quorum(self):
@@ -33,7 +33,8 @@ class TestAgentRegistry:
         readme_file = SPECS_DIR / "README.md"
         assert readme_file.exists()
         content = readme_file.read_text(encoding="utf-8")
-        assert "14-Agent Enterprise Roster" in content
+        assert "15-Agent Enterprise Roster" in content
+        assert "telegram-super-agent" in content
         # Ensure outdated mock string is gone
         assert "+1920% PnL" not in content
 

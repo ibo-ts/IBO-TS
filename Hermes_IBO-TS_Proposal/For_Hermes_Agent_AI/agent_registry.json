@@ -14,7 +14,7 @@
     ]
   },
   "taxonomy": {
-    "total_agents": 14,
+    "total_agents": 15,
     "executive_governance": [
       "orchestrator",
       "strategic-planner"
@@ -40,6 +40,9 @@
       "devops-sre",
       "edge-release-manager",
       "archive-officer"
+    ],
+    "marketing_and_growth": [
+      "telegram-super-agent"
     ]
   },
   "agents": {
@@ -365,6 +368,29 @@
         "agent_json": "agent_specs/strategic-planner/agent.json",
         "readme_md": "agent_specs/strategic-planner/README.md",
         "system_prompt_txt": "agent_specs/strategic-planner/SYSTEM_PROMPT.txt",
+        "complete": true
+      }
+    },
+    "telegram-super-agent": {
+      "agent_id": "telegram-super-agent",
+      "display_name": "IBO-TS Telegram Super-Agent & Growth Orchestrator",
+      "unit": "marketing_and_growth",
+      "role": "Coordinate event-driven Telegram publishing, approval queue, UTM/GA4 attribution, SEO/AEO/GEO content quality, and unified control-plane governance without touching trading engines.",
+      "spec_version": "1.0.0",
+      "specification_status": "spec_verified",
+      "runtime_status": "registered_standby",
+      "is_supreme_council_member": false,
+      "council_role": "Specialist Squad Member",
+      "reports_to": [
+        "orchestrator"
+      ],
+      "allowed_tools": [],
+      "filesystem_scope": {},
+      "network_scope": {},
+      "triad_package": {
+        "agent_json": "agent_specs/telegram-super-agent/agent.json",
+        "readme_md": "agent_specs/telegram-super-agent/README.md",
+        "system_prompt_txt": "agent_specs/telegram-super-agent/SYSTEM_PROMPT.txt",
         "complete": true
       }
     }

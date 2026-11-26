@@ -32,7 +32,7 @@ from api.routes import (
     trade_otc, bot_connector, vault, central, websocket_stream,
     auth_routes, auth_google, auth_github, auth_telegram, trading_settings, subscription_routes,
     signals_routes, support_routes, admin_routes, push_routes,
-    market_routes, telegram_routes, ai_explainer,
+    market_routes, telegram_routes, telegram_control_routes, ai_explainer,
     export_routes, affiliate_routes, seo_routes, admin_affiliate_routes,
     admin_config_routes, admin_users_routes, admin_operations_routes,
     bazaar_oauth_routes,
@@ -233,6 +233,7 @@ app.include_router(central.router)
 app.include_router(websocket_stream.router)
 app.include_router(bot_connector.router)
 app.include_router(telegram_routes.router)
+app.include_router(telegram_control_routes.router)
 app.include_router(ai_explainer.router)
 app.include_router(export_routes.router)
 app.include_router(affiliate_routes.router)
