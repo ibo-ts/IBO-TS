@@ -866,8 +866,8 @@ class SmartAnalyzerEngine:
                 if not is_price_corrupt and live_price > 0:
                     if not trailing_active and tp_price > 0:
                         trigger_hit = (
-                            (direction == "BUY" and live_price >= tp_price * (1.0 - delta_pct / 100.0))
-                            or (direction == "SELL" and live_price <= tp_price * (1.0 + delta_pct / 100.0))
+                            (direction == "BUY" and tp_price * (1.0 - delta_pct / 100.0) <= live_price < tp_price)
+                            or (direction == "SELL" and tp_price < live_price <= tp_price * (1.0 + delta_pct / 100.0))
                         )
                         if trigger_hit:
                             trailing_active = True
