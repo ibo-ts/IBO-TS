@@ -37,6 +37,7 @@ public class MainActivity extends Activity {
 
     private WebView webView;
     private RelativeLayout offlineView;
+    private RelativeLayout splashOverlay;
     private StoreBilling billing;
     private Dialog popupDialog;
 
@@ -92,29 +93,20 @@ public class MainActivity extends Activity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-        // ── Dark chrome: status bar, navigation bar, cold-start background ──
-        getWindow().addFlags(WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS);
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-            getWindow().setStatusBarColor(Color.parseColor("#0F0F23"));
-            getWindow().setNavigationBarColor(Color.parseColor("#0F0F23"));
-        }
-        // Dark system icons (light glyphs on dark)
-        int flags = getWindow().getDecorView().getSystemUiVisibility()
-                & ~View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR
-                & ~View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
-        getWindow().getDecorView().setSystemUiVisibility(flags);
-        getWindow().setBackgroundDrawable(new ColorDrawable(Color.parseColor("#0F0F23")));
+        // ── Unified Light Chrome: status bar, navigation bar, cold-start background ──
+        applyUnifiedLightSystemBars();
 
-        // ── Root layout (dark — continuation of the app image) ──
+        // ── Root layout (unified light — seamless from top status bar to bottom nav bar) ──
         RelativeLayout root = new RelativeLayout(this);
-        root.setBackgroundColor(Color.parseColor("#0F0F23"));
+        root.setBackgroundColor(Color.parseColor("#FFFFFF"));
         root.setLayoutParams(new RelativeLayout.LayoutParams(
                 RelativeLayout.LayoutParams.MATCH_PARENT,
                 RelativeLayout.LayoutParams.MATCH_PARENT));
+        root.setFitsSystemWindows(true);
 
         // ── Branded offline/error view (bundled asset template) ──
         offlineView = new RelativeLayout(this);
-        offlineView.setBackgroundColor(Color.parseColor("#0F0F23"));
+        offlineView.setBackgroundColor(Color.parseColor("#FFFFFF"));
         offlineView.setVisibility(View.GONE);
         RelativeLayout.LayoutParams ovLp = new RelativeLayout.LayoutParams(
                 RelativeLayout.LayoutParams.MATCH_PARENT,
@@ -138,14 +130,22 @@ public class MainActivity extends Activity {
 
         // ── Main WebView ─────────────────────────────────────
         webView = new WebView(this);
+        webView.setBackgroundColor(Color.parseColor("#FFFFFF"));
         RelativeLayout.LayoutParams wvLp = new RelativeLayout.LayoutParams(
                 RelativeLayout.LayoutParams.MATCH_PARENT,
                 RelativeLayout.LayoutParams.MATCH_PARENT);
         webView.setLayoutParams(wvLp);
 
+        // ── Native IBO-TS Light Splash / Loading Overlay ─────
+        splashOverlay = buildLightSplashOverlay();
+
         root.addView(webView);
         root.addView(offlineView);
+        root.addView(splashOverlay);
         setContentView(root);
+
+        // Safety timeout: hide splash after max 7s even on slow networks
+        new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(this::hideSplashOverlay, 7000);
 
         configureWebView();
 
@@ -167,6 +167,109 @@ public class MainActivity extends Activity {
                 webView.loadUrl(getTargetUrl());
             }
         }
+    }
+
+    private void applyUnifiedLightSystemBars() {
+        getWindow().addFlags(WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS);
+        getWindow().clearFlags(WindowManager.LayoutParams.FLAG_TRANSLUCENT_STATUS | WindowManager.LayoutParams.FLAG_TRANSLUCENT_NAVIGATION);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+            getWindow().setStatusBarColor(Color.parseColor("#FFFFFF"));
+            getWindow().setNavigationBarColor(Color.parseColor("#FFFFFF"));
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            getWindow().setNavigationBarContrastEnforced(false);
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && getWindow().getInsetsController() != null) {
+            int lightMask = android.view.WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
+                    | android.view.WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;
+            getWindow().getInsetsController().setSystemBarsAppearance(lightMask, lightMask);
+        } else {
+            int flags = getWindow().getDecorView().getSystemUiVisibility();
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                flags |= View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
+            }
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                flags |= View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
+            }
+            getWindow().getDecorView().setSystemUiVisibility(flags);
+        }
+        getWindow().setBackgroundDrawable(new ColorDrawable(Color.parseColor("#FFFFFF")));
+    }
+
+    private RelativeLayout buildLightSplashOverlay() {
+        RelativeLayout overlay = new RelativeLayout(this);
+        android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable(
+                android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM,
+                new int[]{Color.parseColor("#FFFFFF"), Color.parseColor("#F8FAFC"), Color.parseColor("#EEF2FF")});
+        overlay.setBackground(bg);
+        overlay.setLayoutParams(new RelativeLayout.LayoutParams(
+                RelativeLayout.LayoutParams.MATCH_PARENT,
+                RelativeLayout.LayoutParams.MATCH_PARENT));
+        overlay.setClickable(true);
+
+        android.widget.LinearLayout box = new android.widget.LinearLayout(this);
+        box.setOrientation(android.widget.LinearLayout.VERTICAL);
+        box.setGravity(android.view.Gravity.CENTER);
+        RelativeLayout.LayoutParams boxLp = new RelativeLayout.LayoutParams(
+                RelativeLayout.LayoutParams.WRAP_CONTENT,
+                RelativeLayout.LayoutParams.WRAP_CONTENT);
+        boxLp.addRule(RelativeLayout.CENTER_IN_PARENT);
+        box.setLayoutParams(boxLp);
+
+        float dp = getResources().getDisplayMetrics().density;
+
+        android.widget.ImageView logo = new android.widget.ImageView(this);
+        int logoRes = getResources().getIdentifier("ibots_logo", "raw", getPackageName());
+        if (logoRes == 0) logoRes = getResources().getIdentifier("ic_launcher", "drawable", getPackageName());
+        if (logoRes != 0) logo.setImageResource(logoRes);
+        android.widget.LinearLayout.LayoutParams logoLp = new android.widget.LinearLayout.LayoutParams((int) (96 * dp), (int) (96 * dp));
+        logoLp.bottomMargin = (int) (16 * dp);
+        logo.setLayoutParams(logoLp);
+        box.addView(logo);
+
+        android.widget.TextView title = new android.widget.TextView(this);
+        title.setText("IBO-TS");
+        title.setTextSize(26);
+        title.setTypeface(null, android.graphics.Typeface.BOLD);
+        title.setTextColor(Color.parseColor("#0F172A"));
+        title.setGravity(android.view.Gravity.CENTER);
+        box.addView(title);
+
+        android.widget.TextView sub = new android.widget.TextView(this);
+        sub.setText("Smart Algorithmic Trading");
+        sub.setTextSize(13);
+        sub.setTextColor(Color.parseColor("#4F46E5"));
+        sub.setGravity(android.view.Gravity.CENTER);
+        android.widget.LinearLayout.LayoutParams subLp = new android.widget.LinearLayout.LayoutParams(
+                android.widget.LinearLayout.LayoutParams.WRAP_CONTENT,
+                android.widget.LinearLayout.LayoutParams.WRAP_CONTENT);
+        subLp.topMargin = (int) (4 * dp);
+        subLp.bottomMargin = (int) (24 * dp);
+        sub.setLayoutParams(subLp);
+        box.addView(sub);
+
+        android.widget.ProgressBar spinner = new android.widget.ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
+        spinner.setIndeterminate(true);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+            spinner.setIndeterminateTintList(android.content.res.ColorStateList.valueOf(Color.parseColor("#4F46E5")));
+        }
+        android.widget.LinearLayout.LayoutParams spLp = new android.widget.LinearLayout.LayoutParams((int) (180 * dp), (int) (6 * dp));
+        spinner.setLayoutParams(spLp);
+        box.addView(spinner);
+
+        overlay.addView(box);
+        return overlay;
+    }
+
+    private void hideSplashOverlay() {
+        if (splashOverlay == null || splashOverlay.getVisibility() == View.GONE) return;
+        splashOverlay.animate()
+                .alpha(0f)
+                .setDuration(300)
+                .withEndAction(() -> {
+                    if (splashOverlay != null) splashOverlay.setVisibility(View.GONE);
+                })
+                .start();
     }
 
     @SuppressLint("SetJavaScriptEnabled")
@@ -407,6 +510,7 @@ public class MainActivity extends Activity {
         @Override
         public void onPageFinished(WebView view, String url) {
             super.onPageFinished(view, url);
+            hideSplashOverlay();
             // Real page loaded — make sure the offline template is hidden
             if (offlineView.getVisibility() == View.VISIBLE) {
                 offlineView.setVisibility(View.GONE);
@@ -456,6 +560,7 @@ public class MainActivity extends Activity {
 
             // Otherwise show the branded error template
             runOnUiThread(() -> {
+                hideSplashOverlay();
                 webView.setVisibility(View.GONE);
                 offlineView.setVisibility(View.VISIBLE);
             });
