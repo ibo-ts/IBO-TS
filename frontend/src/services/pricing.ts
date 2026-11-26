@@ -447,7 +447,82 @@ export class PricingService {
   }
 
   /**
-   * Submits crypto TxID to backend for blockchain verification.
+   * Creates an instant No-KYC crypto payment invoice (OxaPay / Plisio).
+   * Route: POST /api/v1/subscriptions/crypto-invoice
+   */
+  static async createCryptoInvoice(req: {
+    plan_code: string;
+    has_bot_addon?: boolean;
+    pay_currency?: string;
+  }): Promise<{
+    success: boolean;
+    payment_url?: string;
+    order_id?: number;
+    track_id?: string;
+    gateway?: string;
+    amount_usdt?: number;
+    message?: string;
+  }> {
+    const token = AuthService.getToken();
+    if (!token) {
+      return { success: false, message: 'لطفاً ابتدا وارد حساب کاربری خود شوید.' };
+    }
+
+    try {
+      const res = await AuthService.authFetch(`${this.API_URL}/crypto-invoice`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          plan_code: req.plan_code,
+          has_bot_addon: req.has_bot_addon ?? true,
+          pay_currency: req.pay_currency || 'USDT',
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data?.status === 'success' && data?.payment_url) {
+        return {
+          success: true,
+          payment_url: data.payment_url,
+          order_id: data.order_id,
+          track_id: data.track_id,
+          gateway: data.gateway,
+          amount_usdt: data.amount_usdt,
+        };
+      }
+      return {
+        success: false,
+        message: data?.detail || data?.message || 'خطا در ایجاد فاکتور درگاه آنی.',
+      };
+    } catch {
+      return { success: false, message: 'خطا در برقراری ارتباط با درگاه پرداخت آنی.' };
+    }
+  }
+
+  /**
+   * Polls live activation status of a pending crypto gateway invoice.
+   * Route: GET /api/v1/subscriptions/invoice-status/{order_id}
+   */
+  static async getCryptoInvoiceStatus(orderId: number): Promise<{
+    ok: boolean;
+    payment_status?: string;
+    is_active?: boolean;
+  }> {
+    try {
+      const res = await AuthService.authFetch(`${this.API_URL}/invoice-status/${orderId}`);
+      if (!res.ok) return { ok: false };
+      const data = await res.json().catch(() => ({}));
+      return {
+        ok: true,
+        payment_status: data?.payment_status,
+        is_active: Boolean(data?.is_active),
+      };
+    } catch {
+      return { ok: false };
+    }
+  }
+
+  /**
+   * Submits crypto TxID to backend for blockchain verification (Legacy fallback).
    * Route: POST /api/v1/subscriptions/crypto-verify
    */
   static async verifyCryptoPayment(req: {

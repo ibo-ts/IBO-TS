@@ -156,3 +156,79 @@ def calculate_atr(
     for i in range(period, len(close)):
         atr[i] = (atr[i - 1] * (period - 1) + tr[i]) / period
     return atr
+
+
+def calculate_scalp_vs_swing(
+    close: np.ndarray,
+    high: np.ndarray,
+    low: np.ndarray,
+    smooth: int = 2,
+    fast_period: int = 9,
+    slow_period: int = 21,
+    rsi_period: int = 7,
+    atr_period: int = 14,
+    sl_atr_mult: float = 1.5,
+    tp_atr_mult: float = 2.5,
+    rsi_buy_max: float = 75.0,
+    rsi_sell_min: float = 25.0
+) -> Dict[str, Any]:
+    """
+    High-precision NumPy implementation of '( ͡° ʖ̯ ͡°) Scalping vs Swing Trading' study.
+    Calculates smoothed Fast MA vs Slow MA crossovers, RSI momentum bounds, and ATR-based levels.
+    """
+    n = len(close)
+    if n < max(slow_period, atr_period) + 5:
+        return {
+            "fast_ma": np.full_like(close, np.nan),
+            "slow_ma": np.full_like(close, np.nan),
+            "rsi": np.full_like(close, np.nan),
+            "atr": np.full_like(close, np.nan),
+            "trend": "NEUTRAL",
+            "signal": 0,
+            "fast_val": 0.0,
+            "slow_val": 0.0,
+            "rsi_val": 50.0,
+            "atr_val": 0.0,
+            "is_crossover": False,
+            "is_crossunder": False,
+        }
+
+    src = calculate_ema(close, smooth) if smooth > 1 else close
+    fast_ma = calculate_ema(src, fast_period)
+    slow_ma = calculate_ema(src, slow_period)
+    rsi = calculate_rsi(close, rsi_period)
+    atr = calculate_atr(high, low, close, atr_period)
+
+    fast_val = float(fast_ma[-1]) if not np.isnan(fast_ma[-1]) else float(close[-1])
+    slow_val = float(slow_ma[-1]) if not np.isnan(slow_ma[-1]) else float(close[-1])
+    prev_fast = float(fast_ma[-2]) if not np.isnan(fast_ma[-2]) else fast_val
+    prev_slow = float(slow_ma[-2]) if not np.isnan(slow_ma[-2]) else slow_val
+
+    rsi_val = float(rsi[-1]) if not np.isnan(rsi[-1]) else 50.0
+    atr_val = float(atr[-1]) if not np.isnan(atr[-1]) else (float(close[-1]) * 0.005)
+
+    is_crossover = (fast_val > slow_val) and (prev_fast <= prev_slow)
+    is_crossunder = (fast_val < slow_val) and (prev_fast >= prev_slow)
+
+    trend = "BULLISH" if fast_val > slow_val else "BEARISH"
+
+    signal = 0
+    if (is_crossover or (fast_val > slow_val and (fast_val - slow_val) > (prev_fast - prev_slow))) and (rsi_val < rsi_buy_max):
+        signal = 1  # BUY
+    elif (is_crossunder or (fast_val < slow_val and (slow_val - fast_val) > (prev_slow - prev_fast))) and (rsi_val > rsi_sell_min):
+        signal = -1  # SELL
+
+    return {
+        "fast_ma": fast_ma,
+        "slow_ma": slow_ma,
+        "rsi": rsi,
+        "atr": atr,
+        "trend": trend,
+        "signal": signal,
+        "fast_val": round(fast_val, 6),
+        "slow_val": round(slow_val, 6),
+        "rsi_val": round(rsi_val, 2),
+        "atr_val": round(atr_val, 6),
+        "is_crossover": is_crossover,
+        "is_crossunder": is_crossunder,
+    }

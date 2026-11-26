@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import {
   X,
-  Copy,
   Check,
   CreditCard,
   AlertTriangle,
@@ -32,7 +31,7 @@ export const PurchaseModal: React.FC<PurchaseModalProps> = ({
   isOpen,
   onClose,
   plan,
-  wallets,
+  wallets: _wallets,
   onSuccess,
 }) => {
   const { locale, t } = useI18n();
@@ -42,9 +41,10 @@ export const PurchaseModal: React.FC<PurchaseModalProps> = ({
   const isBazaar = market === 'bazaar';
   const isCompanion = PricingService.isCompanionOnlyStore();
   const [method, setMethod] = useState<'crypto' | 'store'>(isApk ? 'store' : 'crypto');
-  const [network, setNetwork] = useState<'USDT_TRC20' | 'USDT_BEP20' | 'USDT_TON'>('USDT_TRC20');
-  const [txHash, setTxHash] = useState('');
-  const [isCopied, setIsCopied] = useState(false);
+  const [payCurrency, setPayCurrency] = useState<'USDT' | 'TRX' | 'TON' | 'BTC' | 'ETH' | 'BNB'>('USDT');
+  const [invoiceUrl, setInvoiceUrl] = useState<string | null>(null);
+  const [pendingOrderId, setPendingOrderId] = useState<number | null>(null);
+  const [activeGateway, setActiveGateway] = useState<string>('oxapay');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
 
@@ -124,47 +124,78 @@ export const PurchaseModal: React.FC<PurchaseModalProps> = ({
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [isOpen, onClose]);
 
+  // Poll instant crypto gateway invoice status while waiting for webhook confirmation
+  React.useEffect(() => {
+    if (!isOpen || !pendingOrderId) return;
+    let cancelled = false;
+    const timer = setInterval(async () => {
+      const statusRes = await PricingService.getCryptoInvoiceStatus(pendingOrderId);
+      if (cancelled || !statusRes.ok) return;
+      if (statusRes.is_active) {
+        clearInterval(timer);
+        setPendingOrderId(null);
+        setFeedback({
+          type: 'success',
+          message: isEn
+            ? 'Payment confirmed! Subscription activated & invoice sent to your email.'
+            : 'پرداخت آنی تایید شد! اشتراک شما فعال گردید و فاکتور به ایمیلتان ارسال شد.',
+        });
+        setTimeout(() => {
+          onSuccess();
+          onClose();
+        }, 1800);
+      } else if (statusRes.payment_status === 'failed' || statusRes.payment_status === 'expired') {
+        clearInterval(timer);
+        setPendingOrderId(null);
+        setFeedback({
+          type: 'error',
+          message: isEn
+            ? 'Invoice expired or failed. Please create a new payment link.'
+            : 'فاکتور منقضی یا ناموفق شد. لطفاً مجدداً لینک پرداخت بسازید.',
+        });
+      }
+    }, 3000);
+
+    return () => {
+      cancelled = true;
+      clearInterval(timer);
+    };
+  }, [isOpen, pendingOrderId, isEn, onSuccess, onClose]);
+
   if (!isOpen || !plan) return null;
 
   const botAddonUsdt = plan.bot_addon_price_usdt || 15;
   const totalUsdt = plan.base_price_usdt + botAddonUsdt;
-  const currentWallet = wallets[network] || t('modal.fetchingWallet');
   const planTitle = isEn ? (plan as any).title_en || PLAN_TITLES_EN[plan.code] || plan.title_fa : plan.title_fa;
 
-  const handleCopyWallet = () => {
-    if (currentWallet && navigator.clipboard) {
-      navigator.clipboard.writeText(currentWallet);
-      setIsCopied(true);
-      setTimeout(() => setIsCopied(false), 2000);
-    }
-  };
-
-  const handleCryptoSubmit = async (e: React.FormEvent) => {
+  const handleInstantCryptoCheckout = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!txHash.trim() || txHash.trim().length < 16) {
-      setFeedback({ type: 'error', message: t('modal.txidRequired') });
-      return;
-    }
-
     setIsSubmitting(true);
     setFeedback(null);
 
-    const res = await PricingService.verifyCryptoPayment({
+    const res = await PricingService.createCryptoInvoice({
       plan_code: plan.code,
-      network: network,
-      tx_hash: txHash,
       has_bot_addon: true,
+      pay_currency: payCurrency,
     });
 
     setIsSubmitting(false);
-    if (res.success) {
-      setFeedback({ type: 'success', message: res.message });
-      setTimeout(() => {
-        onSuccess();
-        onClose();
-      }, 2500);
+    if (res.success && res.payment_url && res.order_id) {
+      setInvoiceUrl(res.payment_url);
+      setPendingOrderId(res.order_id);
+      setActiveGateway(res.gateway || 'oxapay');
+      setFeedback({
+        type: 'success',
+        message: isEn
+          ? 'Instant invoice ready! Complete payment in the opened window — activation is automatic.'
+          : 'فاکتور آنی صادر شد! پس از پرداخت در صفحه درگاه، اشتراک شما به‌صورت خودکار فعال می‌شود.',
+      });
+      window.open(res.payment_url, '_blank', 'noopener,noreferrer');
     } else {
-      setFeedback({ type: 'error', message: res.message });
+      setFeedback({
+        type: 'error',
+        message: res.message || (isEn ? 'Failed to create instant invoice.' : 'خطا در ایجاد فاکتور آنی.'),
+      });
     }
   };
 
@@ -294,92 +325,88 @@ export const PurchaseModal: React.FC<PurchaseModalProps> = ({
 
         {/* Method Content (Crypto is strictly forbidden in APK for Myket store compliance) */}
         {!isApk && method === 'crypto' ? (
-          <form onSubmit={handleCryptoSubmit} className="mt-5 space-y-4">
-            {/* Network Selector */}
+          <form onSubmit={handleInstantCryptoCheckout} className="mt-5 space-y-4">
+            {/* Instant No-KYC Gateway Info Banner */}
+            <div className="rounded-2xl border border-emerald-200/80 bg-gradient-to-br from-emerald-50/70 via-white to-blue-50/50 p-3.5 space-y-1.5">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-1.5 text-emerald-800 text-xs font-black">
+                  <ShieldCheck className="h-4 w-4 text-emerald-600" />
+                  <span>
+                    {isEn ? 'Instant No-KYC Crypto Gateway' : 'درگاه پرداخت آنی رمزارز (بدون نیاز به احراز هویت)'}
+                  </span>
+                </div>
+                <span className="rounded-md bg-emerald-100 px-2 py-0.5 text-[10px] font-black text-emerald-800 uppercase">
+                  {activeGateway}
+                </span>
+              </div>
+              <p className="text-[11px] font-medium text-slate-600 leading-relaxed">
+                {isEn
+                  ? 'Automatic instant activation, zero manual TxID copy-paste, instant email invoice, and automated 15% affiliate payout.'
+                  : 'فعال‌سازی آنی و خودکار بلافاصله پس از پرداخت، بدون نیاز به ثبت دستی TxID، صدور فوری فاکتور ایمیلی و واریز خودکار پورسانت.'}
+              </p>
+            </div>
+
+            {/* Preferred Coin Selector */}
             <div className="space-y-1.5">
-              <label className="text-xs font-bold text-slate-700">{t('modal.selectNetwork')}</label>
-              <div className="grid grid-cols-3 gap-2">
-                {[
-                  { id: 'USDT_TRC20', label: 'TRON (TRC20)', fee: t('modal.networkTronFee') },
-                  { id: 'USDT_BEP20', label: 'BNB (BEP20)', fee: t('modal.networkBscFee') },
-                  { id: 'USDT_TON', label: 'TON (USDT)', fee: t('modal.networkTonFee') },
-                ].map((net) => (
+              <label className="text-xs font-bold text-slate-700">
+                {isEn ? 'Select Payment Currency' : 'انتخاب ارز پرداختی (تمام شبکه‌ها در درگاه پشتیبانی می‌شوند)'}
+              </label>
+              <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
+                {(['USDT', 'TRX', 'TON', 'BTC', 'ETH', 'BNB'] as const).map((coin) => (
                   <button
-                    key={net.id}
+                    key={coin}
                     type="button"
-                    onClick={() => setNetwork(net.id as any)}
-                    className={`p-2.5 rounded-xl border text-center transition-all ${
-                      network === net.id
-                        ? 'border-brand-500 bg-brand-50/50 text-brand-900 ring-1 ring-brand-500/20'
+                    onClick={() => setPayCurrency(coin)}
+                    className={`py-2 px-2 rounded-xl border text-center transition-all cursor-pointer ${
+                      payCurrency === coin
+                        ? 'border-brand-500 bg-brand-50/70 text-brand-900 ring-1 ring-brand-500/20'
                         : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
                     }`}
                   >
-                    <div className="text-[11px] font-black font-mono">{net.label}</div>
-                    <div className="text-[9px] text-slate-400 mt-0.5">{net.fee}</div>
+                    <div className="text-[11px] font-black font-mono">{coin}</div>
                   </button>
                 ))}
               </div>
             </div>
 
-            {/* Deposit Address Box */}
-            <div className="space-y-1.5">
-              <div className="flex items-center justify-between">
-                <label className="text-xs font-bold text-slate-700">{t('modal.depositAddress')}</label>
-                <span className="text-[10px] text-slate-400 font-mono">
-                  {t('modal.depositExact', { amount: totalUsdt })}
-                </span>
-              </div>
-              <div className="flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 p-2.5">
-                <span className="flex-1 font-mono text-[11px] font-bold text-slate-800 break-all select-all" dir="ltr">
-                  {currentWallet}
-                </span>
-                <button
-                  type="button"
-                  onClick={handleCopyWallet}
-                  className="flex items-center gap-1 rounded-lg bg-white border border-slate-200 px-2.5 py-1.5 text-[11px] font-bold text-slate-700 shadow-sm hover:bg-slate-50 flex-shrink-0 transition-colors"
+            {/* Active Invoice Link & Live Polling Indicator */}
+            {invoiceUrl && (
+              <div className="rounded-2xl border border-blue-200 bg-blue-50/60 p-3.5 space-y-2.5">
+                <div className="flex items-center justify-between text-xs font-bold text-blue-900">
+                  <span>
+                    {isEn ? 'Waiting for instant confirmation...' : 'در انتظار تایید آنی تراکنش از درگاه...'}
+                  </span>
+                  <span className="h-2.5 w-2.5 rounded-full bg-blue-600 animate-ping" />
+                </div>
+                <a
+                  href={invoiceUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-blue-600 hover:bg-blue-500 py-2.5 text-xs font-black text-white shadow-sm transition-all"
                 >
-                  {isCopied ? (
-                    <>
-                      <Check className="h-3.5 w-3.5 text-emerald-600" />
-                      <span className="text-emerald-600">{t('modal.copied')}</span>
-                    </>
-                  ) : (
-                    <>
-                      <Copy className="h-3.5 w-3.5 text-slate-500" />
-                      <span>{t('modal.copy')}</span>
-                    </>
-                  )}
-                </button>
+                  <span>{isEn ? 'Open Payment Page' : 'باز کردن صفحه پرداخت درگاه'}</span>
+                  <ExternalLink className="h-3.5 w-3.5" />
+                </a>
               </div>
-            </div>
-
-            {/* TxID Input */}
-            <div className="space-y-1.5">
-              <label className="text-xs font-bold text-slate-700">
-                {t('modal.txidLabel')}
-              </label>
-              <input
-                type="text"
-                dir="ltr"
-                placeholder={t('modal.txidPlaceholder')}
-                value={txHash}
-                onChange={(e) => setTxHash(e.target.value)}
-                className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs font-mono font-medium text-slate-900 placeholder:text-slate-400 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
-              />
-            </div>
+            )}
 
             {/* Submit Button */}
             <button
               type="submit"
               disabled={isSubmitting}
-              className="w-full rounded-xl bg-gradient-to-r from-emerald-600 to-emerald-700 hover:from-emerald-500 hover:to-emerald-600 py-3 text-xs font-black text-white shadow-md transition-all flex items-center justify-center gap-2 disabled:opacity-50"
+              className="w-full rounded-xl bg-gradient-to-r from-emerald-600 to-emerald-700 hover:from-emerald-500 hover:to-emerald-600 py-3 text-xs font-black text-white shadow-md transition-all flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer"
             >
               {isSubmitting ? (
-                <span>{t('modal.verifying')}</span>
+                <span>{isEn ? 'Creating Instant Invoice...' : 'در حال صدور فاکتور آنی...'}</span>
               ) : (
                 <>
                   <ShieldCheck className="h-4 w-4" />
-                  <span>{t('modal.verifyBtn')}</span>
+                  <span>
+                    {invoiceUrl
+                      ? (isEn ? 'Generate New Payment Link' : 'صدور مجدد لینک پرداخت آنی')
+                      : (isEn ? 'Pay Instantly & Auto-Activate' : 'پرداخت آنی و فعال‌سازی خودکار')}
+                  </span>
+                  <ExternalLink className="h-3.5 w-3.5" />
                 </>
               )}
             </button>

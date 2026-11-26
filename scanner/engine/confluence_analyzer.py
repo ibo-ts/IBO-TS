@@ -11,7 +11,7 @@ from dataclasses import dataclass, field
 import numpy as np
 
 from models import Candle, Signal, SignalDirection
-from engine.indicators import extract_series, calculate_bollinger_bands
+from engine.indicators import extract_series, calculate_bollinger_bands, calculate_scalp_vs_swing
 
 
 @dataclass
@@ -29,6 +29,13 @@ class TimeframeAnalysis:
     is_trend_bullish: bool
     is_trend_bearish: bool
     reason: str = ""
+    # Scalping vs Swing Trading attributes
+    scalp_signal_direction: SignalDirection = SignalDirection.NEUTRAL
+    scalp_fast_ma: float = 0.0
+    scalp_slow_ma: float = 0.0
+    scalp_rsi: float = 50.0
+    scalp_trend: str = "NEUTRAL"
+    is_coaligned: bool = False
 
 
 @dataclass
@@ -82,11 +89,23 @@ class MultiTimeframeConfluenceAnalyzer:
         self,
         timeframe_weights: Optional[Dict[str, float]] = None,
         flat_tolerance_pct: float = 0.045,
-        inward_min_slope_pct: float = 0.075
+        inward_min_slope_pct: float = 0.075,
+        scalp_config: Optional[Dict[str, Any]] = None,
     ):
         self.flat_tol = flat_tolerance_pct
         self.inward_min = inward_min_slope_pct
-        
+        self.scalp_config: Dict[str, Any] = {
+            "scalp_swing_enabled": True,
+            "scalp_smooth": 2,
+            "scalp_fast": 9,
+            "scalp_slow": 21,
+            "scalp_rsi_len": 7,
+            "rsi_buy_max": 75.0,
+            "rsi_sell_min": 25.0,
+        }
+        if scalp_config:
+            self.update_scalp_config(scalp_config)
+
         # Weighted hierarchy: Macro timeframes hold higher trend authority
         self.weights = timeframe_weights or {
             "1m": 1.0,
@@ -103,22 +122,32 @@ class MultiTimeframeConfluenceAnalyzer:
             "1d": 4.0
         }
 
+    def update_scalp_config(self, cfg: Dict[str, Any]) -> None:
+        """Dynamically updates Scalping vs Swing filter settings from UI/settings store."""
+        for k in ("scalp_swing_enabled", "scalp_smooth", "scalp_fast", "scalp_slow",
+                  "scalp_rsi_len", "rsi_buy_max", "rsi_sell_min"):
+            if k in cfg:
+                self.scalp_config[k] = cfg[k]
+
     def analyze_single_timeframe(
         self,
         symbol: str,
         timeframe: str,
         candles: List[Candle]
     ) -> Optional[TimeframeAnalysis]:
-        """Analyze individual timeframe structure and slope dynamics."""
+        """Analyze individual timeframe structure, BB slope dynamics, and Scalp-Swing momentum confirmation."""
         if not candles or len(candles) < 25:
             return None
 
         series = extract_series(candles)
         close = series["close"]
+        high = series["high"]
+        low = series["low"]
         price = close[-1]
         if price <= 0:
             return None
 
+        # 1. Bollinger Bands Calculation
         ub, mb, lb = calculate_bollinger_bands(close, period=20, std_dev=2.0)
         if np.isnan(ub[-1]) or np.isnan(lb[-1]) or np.isnan(ub[-2]) or np.isnan(lb[-2]):
             return None
@@ -137,17 +166,81 @@ class MultiTimeframeConfluenceAnalyzer:
         is_trend_bullish = (price >= mb[-1]) and (mb[-1] >= mb[-2])
         is_trend_bearish = (price <= mb[-1]) and (mb[-1] <= mb[-2])
 
+        # 2. Scalping vs Swing Trading Indicator Calculation (configurable from settings)
+        cfg = self.scalp_config
+        scalp_enabled = bool(cfg.get("scalp_swing_enabled", True))
+        rsi_buy_max = float(cfg.get("rsi_buy_max", 75.0))
+        rsi_sell_min = float(cfg.get("rsi_sell_min", 25.0))
+        if scalp_enabled:
+            scalp = calculate_scalp_vs_swing(
+                close=close,
+                high=high,
+                low=low,
+                smooth=int(cfg.get("scalp_smooth", 2)),
+                fast_period=int(cfg.get("scalp_fast", 9)),
+                slow_period=int(cfg.get("scalp_slow", 21)),
+                rsi_period=int(cfg.get("scalp_rsi_len", 7)),
+                atr_period=14,
+                rsi_buy_max=rsi_buy_max,
+                rsi_sell_min=rsi_sell_min,
+            )
+        else:
+            scalp = {"signal": 0, "trend": "NEUTRAL", "rsi_val": 50.0, "fast_val": 0.0, "slow_val": 0.0}
+
+        scalp_sig = SignalDirection.NEUTRAL
+        if scalp["signal"] == 1:
+            scalp_sig = SignalDirection.BUY
+        elif scalp["signal"] == -1:
+            scalp_sig = SignalDirection.SELL
+
+        scalp_trend = scalp.get("trend", "NEUTRAL")
+        scalp_rsi = scalp.get("rsi_val", 50.0)
+        scalp_fast = scalp.get("fast_val", 0.0)
+        scalp_slow = scalp.get("slow_val", 0.0)
+
         sig_dir = SignalDirection.NEUTRAL
+        is_coaligned = False
         reason = ""
 
-        # BUY: LB is Flat and UB curls Inward (Tip Break)
-        if is_lb_flat and is_ub_curled:
+        # Condition A: Bollinger Tip BUY Trigger
+        bb_buy = is_lb_flat and is_ub_curled
+        # Condition B: Bollinger Tip SELL Trigger
+        bb_sell = is_ub_flat and is_lb_curled
+
+        # Synergistic Co-Alignment Check (when Scalp vs Swing filter is enabled)
+        if bb_buy:
+            if scalp_enabled and (scalp_trend == "BULLISH" or scalp_sig == SignalDirection.BUY or scalp_fast >= scalp_slow) and scalp_rsi < rsi_buy_max:
+                sig_dir = SignalDirection.BUY
+                is_coaligned = True
+                reason = f"LB Flat & UB Curled + Scalp Confirm (RSI {scalp_rsi:.1f} | Trend {scalp_trend})"
+            elif scalp_enabled and scalp_trend == "BEARISH" and scalp_rsi < 35.0:
+                sig_dir = SignalDirection.NEUTRAL
+                reason = f"Suppressed BB BUY: Strong Bearish Momentum (RSI {scalp_rsi:.1f})"
+            else:
+                sig_dir = SignalDirection.BUY
+                reason = f"LB Flat ({lb_slope:+.3f}%) | UB Curled ({ub_slope:+.3f}%)"
+
+        elif bb_sell:
+            if scalp_enabled and (scalp_trend == "BEARISH" or scalp_sig == SignalDirection.SELL or scalp_fast <= scalp_slow) and scalp_rsi > rsi_sell_min:
+                sig_dir = SignalDirection.SELL
+                is_coaligned = True
+                reason = f"UB Flat & LB Curled + Scalp Confirm (RSI {scalp_rsi:.1f} | Trend {scalp_trend})"
+            elif scalp_enabled and scalp_trend == "BULLISH" and scalp_rsi > 65.0:
+                sig_dir = SignalDirection.NEUTRAL
+                reason = f"Suppressed BB SELL: Strong Bullish Momentum (RSI {scalp_rsi:.1f})"
+            else:
+                sig_dir = SignalDirection.SELL
+                reason = f"UB Flat ({ub_slope:+.3f}%) | LB Curled ({lb_slope:+.3f}%)"
+
+        elif scalp_enabled and scalp.get("is_crossover") and scalp_rsi < (rsi_buy_max - 5.0) and price >= mb[-1]:
             sig_dir = SignalDirection.BUY
-            reason = f"LB Flat ({lb_slope:+.3f}%) | UB Curled ({ub_slope:+.3f}%)"
-        # SELL: UB is Flat and LB curls Inward (Tip Break)
-        elif is_ub_flat and is_lb_curled:
+            is_coaligned = True
+            reason = f"Scalp MA Crossover BUY (RSI {scalp_rsi:.1f})"
+
+        elif scalp_enabled and scalp.get("is_crossunder") and scalp_rsi > (rsi_sell_min + 5.0) and price <= mb[-1]:
             sig_dir = SignalDirection.SELL
-            reason = f"UB Flat ({ub_slope:+.3f}%) | LB Curled ({lb_slope:+.3f}%)"
+            is_coaligned = True
+            reason = f"Scalp MA Crossunder SELL (RSI {scalp_rsi:.1f})"
 
         return TimeframeAnalysis(
             timeframe=timeframe,
@@ -162,7 +255,13 @@ class MultiTimeframeConfluenceAnalyzer:
             price_vs_mid_pct=price_vs_mid,
             is_trend_bullish=is_trend_bullish,
             is_trend_bearish=is_trend_bearish,
-            reason=reason
+            reason=reason,
+            scalp_signal_direction=scalp_sig,
+            scalp_fast_ma=scalp_fast,
+            scalp_slow_ma=scalp_slow,
+            scalp_rsi=scalp_rsi,
+            scalp_trend=scalp_trend,
+            is_coaligned=is_coaligned
         )
 
     def evaluate_market_confluence(
@@ -173,7 +272,7 @@ class MultiTimeframeConfluenceAnalyzer:
         timeframe_candles: Dict[str, List[Candle]]
     ) -> MarketConfluenceResult:
         """
-        Calculates Multi-Timeframe Barayand (Vector Sum) and discovers 100% Sazegar setups.
+        Calculates Multi-Timeframe Barayand (Vector Sum), factoring in Scalp vs Swing co-alignment.
         """
         tf_analyses: Dict[str, TimeframeAnalysis] = {}
         
@@ -185,6 +284,7 @@ class MultiTimeframeConfluenceAnalyzer:
         sell_tfs = []
         bullish_trend_tfs = []
         bearish_trend_tfs = []
+        coaligned_count = 0
 
         for tf, candles in timeframe_candles.items():
             analysis = self.analyze_single_timeframe(symbol, tf, candles)
@@ -195,19 +295,24 @@ class MultiTimeframeConfluenceAnalyzer:
             w = self.weights.get(tf, 1.0)
             total_weight += w
 
+            # Co-aligned trigger bonus (both BB Tip and Scalp-Swing agree)
+            mult = 2.2 if analysis.is_coaligned else 1.5
+            if analysis.is_coaligned:
+                coaligned_count += 1
+
             # Direct Trigger Signals
             if analysis.signal_direction == SignalDirection.BUY:
-                buy_weight += (w * 1.5)
+                buy_weight += (w * mult)
                 buy_tfs.append(tf)
             elif analysis.signal_direction == SignalDirection.SELL:
-                sell_weight += (w * 1.5)
+                sell_weight += (w * mult)
                 sell_tfs.append(tf)
 
             # Trend & Macro Confirmation
-            if analysis.is_trend_bullish:
+            if analysis.is_trend_bullish or analysis.scalp_trend == "BULLISH":
                 bullish_trend_tfs.append(tf)
                 buy_weight += (w * 0.5)
-            elif analysis.is_trend_bearish:
+            elif analysis.is_trend_bearish or analysis.scalp_trend == "BEARISH":
                 bearish_trend_tfs.append(tf)
                 sell_weight += (w * 0.5)
 
@@ -239,21 +344,19 @@ class MultiTimeframeConfluenceAnalyzer:
             confirm_tfs = []
             conflict_tfs = []
 
-        # 100% Sazegari condition:
-        # 1. At least 1 trigger TF
-        # 2. ZERO conflicting signals in opposite direction
-        # 3. Higher TF trend harmony (at least 2 confirming trend TFs)
-        # 4. Overall Confluence Score >= 85%
+        # 100% Sazegari condition with Scalp-Swing co-alignment:
         is_100_sazegar = (
             len(trigger_tfs) >= 1 and
             len(conflict_tfs) == 0 and
             len(confirm_tfs) >= 2 and
-            raw_score >= 80.0
+            (raw_score >= 80.0 or (raw_score >= 65.0 and coaligned_count >= 1))
         )
         is_high_harmony = (raw_score >= 65.0 and len(conflict_tfs) == 0 and len(trigger_tfs) >= 1)
 
         # Assign Synergy Grade
-        if is_100_sazegar:
+        if is_100_sazegar and coaligned_count >= 1:
+            grade = "💎 100% SAZEGAR & CO-ALIGNED"
+        elif is_100_sazegar:
             grade = "💎 100% SAZEGAR (DIAMOND)"
         elif is_high_harmony:
             grade = "⭐ 80%+ HIGH HARMONY (GOLD)"
@@ -304,6 +407,8 @@ class MultiTimeframeConfluenceAnalyzer:
             is_diamond = ("DIAMOND" in t.get("synergy_grade", "") or "100%" in t.get("synergy_grade", ""))
 
             stats[tf]["total"] += 1
+            stats[tf]["pnl"] = stats[tf].get("pnl", 0.0) + float(
+                t.get("pnl_pct", tp_pct if is_tp else -sl_pct))
             if is_tp:
                 stats[tf]["tp"] += 1
             else:
@@ -321,7 +426,7 @@ class MultiTimeframeConfluenceAnalyzer:
             tp = s["tp"]
             sl = s["sl"]
             wr = (tp / total * 100.0) if total > 0 else 0.0
-            net_pnl = (tp * tp_pct) - (sl * sl_pct)
+            net_pnl = s.get("pnl", (tp * tp_pct) - (sl * sl_pct))
             
             d_total = s["diamond_total"]
             d_tp = s["diamond_tp"]

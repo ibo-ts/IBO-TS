@@ -36,7 +36,8 @@ logger = logging.getLogger(__name__)
 
 from models import Candle, Ticker, Signal, SignalDirection
 from strategies.bollinger_tip_strategy import BollingerTipStrategy
-from .indicators import calculate_atr
+from strategies.scalp_swing_strategy import ScalpSwingStrategy
+from .indicators import calculate_atr, calculate_scalp_vs_swing, extract_series
 from .ai_vetter import AiSignalVetter
 
 SMART_CONFIG_FILE = "smart_analyzer_config.json"
@@ -240,6 +241,7 @@ class SmartAnalyzerEngine:
                 or _data_dir
             )
         self.strategy = BollingerTipStrategy()
+        self.scalp_strategy = ScalpSwingStrategy()
         self.ai_vetter = AiSignalVetter()
         self.alert_counter = 0
 
@@ -858,6 +860,44 @@ class SmartAnalyzerEngine:
                 else:
                     live_pnl_pct = 0.0
 
+                # Dynamic Trailing Stop (5%-8% ROE buffer at 50x baseline = 0.10%-0.16% price buffer)
+                trailing_active = str(t.get("trailing_active", "")).lower() in ("1", "true", "yes")
+                delta_pct = 0.13  # Midpoint of 5%-8% ROE buffer at 50x baseline
+                if not is_price_corrupt and live_price > 0:
+                    if not trailing_active and tp_price > 0:
+                        trigger_hit = (
+                            (direction == "BUY" and live_price >= tp_price * (1.0 - delta_pct / 100.0))
+                            or (direction == "SELL" and live_price <= tp_price * (1.0 + delta_pct / 100.0))
+                        )
+                        if trigger_hit:
+                            trailing_active = True
+                            t["trailing_active"] = "1"
+                            t["initial_tp_price"] = str(tp_price)
+                            t["tp_price"] = "0"  # TP OFF on trailing activation
+                            tp_price = 0.0
+                            t["trailing_peak_price"] = str(live_price)
+                            new_sl = live_price * (1.0 - delta_pct / 100.0) if direction == "BUY" else live_price * (1.0 + delta_pct / 100.0)
+                            if (direction == "BUY" and (sl_price <= 0 or new_sl > sl_price)) or (direction == "SELL" and (sl_price <= 0 or new_sl < sl_price)):
+                                sl_price = new_sl
+                                t["sl_price"] = str(round(sl_price, 6))
+                            csv_dirty = True
+                    elif trailing_active:
+                        peak = float(t.get("trailing_peak_price") or live_price)
+                        if direction == "BUY" and live_price > peak:
+                            t["trailing_peak_price"] = str(live_price)
+                            new_sl = live_price * (1.0 - delta_pct / 100.0)
+                            if new_sl > sl_price:
+                                sl_price = new_sl
+                                t["sl_price"] = str(round(sl_price, 6))
+                                csv_dirty = True
+                        elif direction == "SELL" and live_price < peak:
+                            t["trailing_peak_price"] = str(live_price)
+                            new_sl = live_price * (1.0 + delta_pct / 100.0)
+                            if sl_price <= 0 or new_sl < sl_price:
+                                sl_price = new_sl
+                                t["sl_price"] = str(round(sl_price, 6))
+                                csv_dirty = True
+
                 # Check if TP or SL has been triggered by real-time market price
                 hit_tp = False
                 hit_sl = False
@@ -866,7 +906,10 @@ class SmartAnalyzerEngine:
                         hit_tp = True
                 if sl_price > 0 and not hit_tp:
                     if (direction == "BUY" and live_price <= sl_price) or (direction == "SELL" and live_price >= sl_price):
-                        hit_sl = True
+                        if trailing_active and live_pnl_pct > 0:
+                            hit_tp = True  # Trailing stop locked in profit -> TP_HIT
+                        else:
+                            hit_sl = True
 
                 planned_tp = float(t.get("tp_pct", 1.0) or 1.0)
                 planned_sl = float(t.get("sl_pct", 10.0) or 10.0)
@@ -1316,6 +1359,7 @@ class SmartAnalyzerEngine:
                 continue
 
             sig = self.strategy.analyze(symbol=symbol, timeframe=tf, candles=candles)
+            scalp_sig = self.scalp_strategy.analyze(symbol=symbol, timeframe=tf, candles=candles)
             if sig:
                 ind = sig.indicators or {}
                 ub_slope = abs(ind.get("ub_slope_pct", 0.0))
@@ -1328,6 +1372,15 @@ class SmartAnalyzerEngine:
                 slope_points = min(60.0, (curl_slope / 0.12) * 60.0)
                 flat_points = max(0.0, (1.0 - (opposing_flat / 0.05)) * 40.0)
                 tf_score = round(min(100.0, max(20.0, slope_points + flat_points)), 1)
+                reason_str = sig.reason
+
+                # Co-alignment with TradingView Scalping vs Swing indicator
+                if scalp_sig:
+                    if scalp_sig.direction == sig.direction:
+                        tf_score = round(min(100.0, tf_score + 8.0), 1)
+                        reason_str = f"{reason_str} | Co-Aligned Scalp/Swing"
+                    else:
+                        tf_score = round(max(20.0, tf_score - 12.0), 1)
 
                 if tf_score >= 88.0:
                     grade = "💎 DIAMOND (100%)"
@@ -1342,11 +1395,23 @@ class SmartAnalyzerEngine:
                     "direction": sig.direction.value,
                     "grade": grade,
                     "score": tf_score,
-                    "reason": sig.reason,
+                    "reason": reason_str,
                     "ub_slope": ub_slope,
                     "lb_slope": lb_slope,
                     "curl_slope": curl_slope,
                     "opposing_flat": opposing_flat
+                }
+            elif scalp_sig and scalp_sig.confidence >= 0.80:
+                tf_score = 74.0
+                tf_evaluations[tf] = {
+                    "direction": scalp_sig.direction.value,
+                    "grade": "⭐ EXCELLENT (80%)",
+                    "score": tf_score,
+                    "reason": scalp_sig.reason,
+                    "ub_slope": 0.0,
+                    "lb_slope": 0.0,
+                    "curl_slope": 0.0,
+                    "opposing_flat": 0.0
                 }
             else:
                 tf_evaluations[tf] = {
