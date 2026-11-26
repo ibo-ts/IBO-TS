@@ -217,11 +217,26 @@ async def reset_password_with_otp(req: ResetPasswordRequest, request: Request, d
         raise HTTPException(status_code=404, detail="کاربر یافت نشد.")
 
     user.password_hash = hash_password(req.new_password)
+    was_unverified = not bool(user.is_verified)
     user.is_verified = True
     if not user.referral_code:
         await assign_referral_code_if_needed(db, user)
     await db.commit()
     await db.refresh(user)
+
+    if was_unverified and user.email:
+        try:
+            import asyncio
+            from core.email_service import dispatch_welcome_email
+            target_domain = "ibo-ts.com" if "com" in (request.headers.get("host") or "").lower() else "ibo-ts.ir"
+            asyncio.create_task(asyncio.to_thread(
+                dispatch_welcome_email,
+                to_email=user.email,
+                full_name=user.full_name or "",
+                domain=target_domain,
+            ))
+        except Exception:
+            pass
 
     # Password reset invalidates every token issued before this moment.
     revoke_user_tokens(user.id)
@@ -303,11 +318,26 @@ async def verify_email_otp(req: VerifyOtpRequest, request: Request, db: AsyncSes
     if not user:
         raise HTTPException(status_code=404, detail="کاربر یافت نشد.")
 
+    was_unverified = not bool(user.is_verified)
     user.is_verified = True
     if not user.referral_code:
         await assign_referral_code_if_needed(db, user)
     await db.commit()
     await db.refresh(user)
+
+    if was_unverified and user.email:
+        try:
+            import asyncio
+            from core.email_service import dispatch_welcome_email
+            target_domain = "ibo-ts.com" if "com" in (request.headers.get("host") or "").lower() else "ibo-ts.ir"
+            asyncio.create_task(asyncio.to_thread(
+                dispatch_welcome_email,
+                to_email=user.email,
+                full_name=user.full_name or "",
+                domain=target_domain,
+            ))
+        except Exception:
+            pass
 
     token = create_access_token(user.id, user.email, role=user.role or "user")
     refresh = create_refresh_token(user.id, user.email, role=user.role or "user")

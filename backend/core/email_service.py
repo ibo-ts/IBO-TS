@@ -251,18 +251,21 @@ def dispatch_purchase_success_email(
     has_bot_addon: bool,
     amount_paid: str,
     expires_at_jalali: str,
-    order_id: str
+    order_id: str,
+    domain: str = "ibo-ts.ir",
 ) -> bool:
     """Dispatches order invoice & service activation email upon successful payment."""
+    target_domain = "ibo-ts.com" if "com" in (domain or "").lower() else "ibo-ts.ir"
     subject, plain, html_content = render_purchase_success_email(
         user_name=full_name,
         plan_title=plan_title,
         has_bot_addon=has_bot_addon,
         amount_paid=amount_paid,
         expires_at_jalali=expires_at_jalali,
-        order_id=order_id
+        order_id=order_id,
+        domain=target_domain,
     )
-    sent = send_system_email(to_email, subject, plain, html_content, from_address=_get_billing_from())
+    sent = send_system_email(to_email, subject, plain, html_content, from_address=_get_billing_from(target_domain))
 
     safe_name = full_name.strip() if full_name else "کاربر ویژه"
     tg_msg = (

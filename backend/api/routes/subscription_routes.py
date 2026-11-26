@@ -5,6 +5,7 @@
 """
 
 import os
+import json
 import logging
 import httpx
 import asyncio
@@ -12,13 +13,14 @@ import datetime
 import time
 import re
 from typing import Optional
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Request, status
+from fastapi.responses import PlainTextResponse
 from pydantic import BaseModel
 from sqlalchemy import select, and_
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from core.vault.database import get_db
-from core.vault.models import User, Subscription, PricingPlan, get_utc_now, ensure_aware
+from core.vault.models import User, Subscription, PricingPlan, AffiliatePayout, get_utc_now, ensure_aware
 from api.routes.auth_routes import get_current_user
 
 router = APIRouter(prefix="/api/v1/subscriptions", tags=["Subscriptions & Payments"])
@@ -554,6 +556,335 @@ async def verify_crypto_payment(
         "expires_at": new_sub.expires_at.isoformat(),
         "days_granted": plan.duration_days,
     }
+
+
+# ==============================================================================
+# Instant No-KYC Crypto Gateway (OxaPay / Plisio) + Automated Affiliate Payouts
+# ==============================================================================
+
+class CryptoInvoiceRequest(BaseModel):
+    plan_code: str
+    has_bot_addon: bool = True
+    pay_currency: Optional[str] = "USDT"
+
+
+async def _run_post_purchase_automation(
+    db: AsyncSession,
+    user: User,
+    sub: Subscription,
+    plan: PricingPlan,
+    amount_usdt: float,
+    domain: str = "ibo-ts.ir",
+) -> None:
+    """Automate affiliate 15% commission + instant OxaPay payout + invoice email."""
+    # 1. Affiliate 15% commission + instant payout automation
+    try:
+        from core.affiliate_utils import attribute_subscription_commission
+        from core.crypto_gateway import execute_instant_payout
+
+        conversion = await attribute_subscription_commission(
+            db, user, plan_code=plan.code, amount_usdt=amount_usdt
+        )
+        if conversion and conversion.commission_amount_usdt > 0:
+            referrer = await db.get(User, conversion.referrer_user_id)
+            if referrer and referrer.payout_wallet_address:
+                payout_res = await execute_instant_payout(
+                    amount_usdt=conversion.commission_amount_usdt,
+                    address=referrer.payout_wallet_address,
+                    network=referrer.payout_wallet_network or "TRC20",
+                    currency=referrer.payout_wallet_currency or "USDT",
+                    description=f"IBO-TS 15% Affiliate Commission (Order #{sub.id})",
+                )
+                payout_rec = AffiliatePayout(
+                    user_id=referrer.id,
+                    amount_usdt=conversion.commission_amount_usdt,
+                    wallet_address=referrer.payout_wallet_address,
+                    currency=referrer.payout_wallet_currency or "USDT",
+                    network=referrer.payout_wallet_network or "TRC20",
+                    tx_hash=payout_res.tx_hash or None,
+                    status=payout_res.status,
+                    note=payout_res.message,
+                )
+                db.add(payout_rec)
+            elif referrer:
+                # No wallet saved yet: queue pending payout in Affiliate CMS
+                payout_rec = AffiliatePayout(
+                    user_id=referrer.id,
+                    amount_usdt=conversion.commission_amount_usdt,
+                    wallet_address="PENDING_WALLET_SETUP",
+                    currency="USDT",
+                    network="TRC20",
+                    status="pending",
+                    note=f"کمیسیون خودکار سفارش #{sub.id} (در انتظار ثبت کیف‌پول همکار)",
+                )
+                db.add(payout_rec)
+        await db.commit()
+    except Exception as exc:
+        logger.warning("Affiliate post-purchase automation error: %s", exc)
+
+    # 2. Dispatch purchase invoice email (dual-domain EN/FA) + Telegram alert
+    try:
+        from core.email_service import dispatch_purchase_success_email
+
+        if user.email:
+            asyncio.create_task(asyncio.to_thread(
+                dispatch_purchase_success_email,
+                to_email=user.email,
+                full_name=user.full_name or ("کاربر گرامی" if "ir" in domain else "VIP Member"),
+                plan_title=sub.plan_title,
+                has_bot_addon=bool(sub.has_bot_addon),
+                amount_paid=f"{sub.price_usdt} USDT",
+                expires_at_jalali=sub.expires_at.strftime("%Y-%m-%d %H:%M") if sub.expires_at else "",
+                order_id=str(sub.id or (sub.tx_hash or "")[:12]),
+                domain=domain,
+            ))
+    except Exception as exc:
+        logger.warning("Purchase invoice email dispatch error: %s", exc)
+
+
+@router.get("/gateway-info")
+async def get_crypto_gateway_info():
+    """Returns which no-KYC instant crypto gateway is currently active."""
+    from core.crypto_gateway import get_active_gateway
+    gw = get_active_gateway()
+    return {
+        "status": "success",
+        "configured": bool(gw),
+        "gateway": gw or "none",
+        "supported_currencies": ["USDT", "TRX", "TON", "BTC", "ETH", "BNB"],
+    }
+
+
+@router.post("/crypto-invoice")
+async def create_instant_crypto_invoice(
+    req: CryptoInvoiceRequest,
+    request: Request,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """Creates an instant No-KYC crypto payment invoice (OxaPay / Plisio)."""
+    from core.crypto_gateway import create_gateway_invoice, get_active_gateway
+
+    gw = get_active_gateway()
+    if not gw:
+        raise HTTPException(
+            status_code=503,
+            detail=(
+                "درگاه پرداخت آنی کریپتو هنوز در سرور پیکربندی نشده است. "
+                "لطفاً کلید OXAPAY_MERCHANT_API_KEY یا PLISIO_SECRET_KEY را در تنظیمات سرور قرار دهید."
+            ),
+        )
+
+    plan_result = await db.execute(select(PricingPlan).where(PricingPlan.code == req.plan_code))
+    plan = plan_result.scalar_one_or_none()
+    if not plan:
+        raise HTTPException(status_code=404, detail="پلن اشتراک پیدا نشد.")
+
+    addon_usdt = float(plan.bot_addon_price_usdt or 0) if req.has_bot_addon else 0.0
+    total_usdt = round(float(plan.base_price_usdt) + addon_usdt, 2)
+    addon_toman = int(plan.bot_addon_price_toman or 0) if req.has_bot_addon else 0
+    plan_title = f"{plan.title_fa} + ربات اتوتریدر خودکار" if req.has_bot_addon else plan.title_fa
+
+    now = get_utc_now()
+    host = (request.headers.get("host") or "").lower()
+    base_url = os.getenv("PUBLIC_BASE_URL", "").strip().rstrip("/")
+    if not base_url:
+        scheme = request.headers.get("x-forwarded-proto") or request.url.scheme or "https"
+        base_url = f"{scheme}://{host}" if host else "https://ibo-ts.com"
+
+    pending_sub = Subscription(
+        user_id=current_user.id,
+        plan_code=plan.code,
+        plan_title=plan_title,
+        has_bot_addon=req.has_bot_addon,
+        price_usdt=str(total_usdt),
+        price_toman=int(plan.base_price_toman or 0) + addon_toman,
+        payment_method=gw,
+        tx_hash=f"{gw}:pending",
+        payment_status="pending",
+        starts_at=now,
+        expires_at=now + datetime.timedelta(days=plan.duration_days),
+    )
+    db.add(pending_sub)
+    await db.commit()
+    await db.refresh(pending_sub)
+
+    order_id = f"IBO-{pending_sub.id}"
+    callback_url = f"{base_url}/api/v1/subscriptions/webhook/{gw}"
+    return_url = f"{base_url}/?payment=success&order_id={pending_sub.id}"
+
+    inv = await create_gateway_invoice(
+        order_id=order_id,
+        amount_usdt=total_usdt,
+        email=current_user.email or "",
+        callback_url=callback_url,
+        return_url=return_url,
+        description=f"IBO-TS {plan.code.upper()} Subscription ({order_id})",
+        pay_currency=req.pay_currency,
+    )
+    if not inv.ok:
+        pending_sub.payment_status = "failed"
+        await db.commit()
+        raise HTTPException(status_code=503, detail=inv.error_message)
+
+    pending_sub.tx_hash = f"{inv.gateway}:{inv.track_id}"
+    await db.commit()
+
+    return {
+        "status": "success",
+        "gateway": inv.gateway,
+        "order_id": pending_sub.id,
+        "track_id": inv.track_id,
+        "payment_url": inv.payment_url,
+        "amount_usdt": total_usdt,
+        "expires_in_minutes": 60,
+    }
+
+
+@router.get("/invoice-status/{order_id}")
+async def get_crypto_invoice_status(
+    order_id: int,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """Polls live activation status of a pending crypto gateway invoice."""
+    result = await db.execute(
+        select(Subscription).where(
+            and_(Subscription.id == order_id, Subscription.user_id == current_user.id)
+        )
+    )
+    sub = result.scalar_one_or_none()
+    if not sub:
+        raise HTTPException(status_code=404, detail="سفارش یافت نشد.")
+
+    return {
+        "status": "success",
+        "order_id": sub.id,
+        "payment_status": sub.payment_status,
+        "is_active": sub.payment_status == "active",
+        "plan_title": sub.plan_title,
+        "expires_at": sub.expires_at.isoformat() if sub.expires_at else None,
+    }
+
+
+@router.post("/webhook/oxapay")
+async def oxapay_webhook(request: Request, db: AsyncSession = Depends(get_db)):
+    """Instant webhook callback from OxaPay (HMAC-SHA512 verified)."""
+    from core.crypto_gateway import verify_oxapay_hmac
+
+    raw_body = await request.body()
+    hmac_hdr = request.headers.get("HMAC") or request.headers.get("hmac") or ""
+    if not verify_oxapay_hmac(raw_body, hmac_hdr):
+        raise HTTPException(status_code=403, detail="Invalid OxaPay HMAC signature")
+
+    try:
+        payload = json.loads(raw_body.decode("utf-8"))
+    except Exception:
+        raise HTTPException(status_code=400, detail="Invalid JSON payload")
+
+    track_id = str(payload.get("track_id") or payload.get("trackId") or "").strip()
+    order_id_raw = str(payload.get("order_id") or payload.get("orderId") or "").strip()
+    pay_status = str(payload.get("status") or "").strip().lower()
+    tx_id = str(payload.get("txID") or payload.get("tx_id") or track_id).strip()
+
+    sub = None
+    if order_id_raw.startswith("IBO-") and order_id_raw[4:].isdigit():
+        sub = await db.get(Subscription, int(order_id_raw[4:]))
+    if not sub and track_id:
+        res = await db.execute(select(Subscription).where(Subscription.tx_hash == f"oxapay:{track_id}"))
+        sub = res.scalar_one_or_none()
+    if not sub:
+        return PlainTextResponse("ok", status_code=200)
+
+    if pay_status in ("paid", "confirmed"):
+        async with _store_commit_lock:
+            await db.refresh(sub)
+            if sub.payment_status == "active":
+                return PlainTextResponse("ok", status_code=200)
+
+            plan_res = await db.execute(select(PricingPlan).where(PricingPlan.code == sub.plan_code))
+            plan = plan_res.scalar_one_or_none()
+            duration_days = plan.duration_days if plan else 30
+            now = get_utc_now()
+            sub.payment_status = "active"
+            sub.payment_method = "oxapay"
+            sub.tx_hash = tx_id or f"oxapay:{track_id}"
+            sub.starts_at = now
+            sub.expires_at = now + datetime.timedelta(days=duration_days)
+            await db.commit()
+            await db.refresh(sub)
+
+            user = await db.get(User, sub.user_id)
+            if user and plan:
+                domain = "ibo-ts.com" if "com" in (request.headers.get("host") or "").lower() else "ibo-ts.ir"
+                await _run_post_purchase_automation(
+                    db, user, sub, plan, float(sub.price_usdt or 0), domain=domain
+                )
+    elif pay_status in ("expired", "failed", "canceled"):
+        if sub.payment_status == "pending":
+            sub.payment_status = "failed"
+            await db.commit()
+
+    return PlainTextResponse("ok", status_code=200)
+
+
+@router.post("/webhook/plisio")
+async def plisio_webhook(request: Request, db: AsyncSession = Depends(get_db)):
+    """Instant webhook callback from Plisio (HMAC-SHA1 verified)."""
+    from core.crypto_gateway import verify_plisio_hmac
+
+    try:
+        payload = await request.json()
+    except Exception:
+        form = await request.form()
+        payload = dict(form)
+
+    if not verify_plisio_hmac(payload):
+        raise HTTPException(status_code=403, detail="Invalid Plisio verify_hash")
+
+    txn_id = str(payload.get("txn_id") or "").strip()
+    order_num = str(payload.get("order_number") or "").strip()
+    pay_status = str(payload.get("status") or "").strip().lower()
+
+    sub = None
+    if order_num.startswith("IBO-") and order_num[4:].isdigit():
+        sub = await db.get(Subscription, int(order_num[4:]))
+    if not sub and txn_id:
+        res = await db.execute(select(Subscription).where(Subscription.tx_hash == f"plisio:{txn_id}"))
+        sub = res.scalar_one_or_none()
+    if not sub:
+        return PlainTextResponse("ok", status_code=200)
+
+    if pay_status in ("completed", "mismatch"):
+        async with _store_commit_lock:
+            await db.refresh(sub)
+            if sub.payment_status == "active":
+                return PlainTextResponse("ok", status_code=200)
+
+            plan_res = await db.execute(select(PricingPlan).where(PricingPlan.code == sub.plan_code))
+            plan = plan_res.scalar_one_or_none()
+            duration_days = plan.duration_days if plan else 30
+            now = get_utc_now()
+            sub.payment_status = "active"
+            sub.payment_method = "plisio"
+            sub.tx_hash = txn_id or f"plisio:{txn_id}"
+            sub.starts_at = now
+            sub.expires_at = now + datetime.timedelta(days=duration_days)
+            await db.commit()
+            await db.refresh(sub)
+
+            user = await db.get(User, sub.user_id)
+            if user and plan:
+                domain = "ibo-ts.com" if "com" in (request.headers.get("host") or "").lower() else "ibo-ts.ir"
+                await _run_post_purchase_automation(
+                    db, user, sub, plan, float(sub.price_usdt or 0), domain=domain
+                )
+    elif pay_status in ("expired", "cancelled", "error"):
+        if sub.payment_status == "pending":
+            sub.payment_status = "failed"
+            await db.commit()
+
+    return PlainTextResponse("ok", status_code=200)
 
 
 @router.post("/store-verify")
