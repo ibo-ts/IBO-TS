@@ -40,20 +40,23 @@ export const PurchaseModal: React.FC<PurchaseModalProps> = ({
   const market = PricingService.getMarket();
   const isBazaar = market === 'bazaar';
   const isCompanion = PricingService.isCompanionOnlyStore();
-  const [method, setMethod] = useState<'crypto' | 'store'>(isApk ? 'store' : 'crypto');
+  const [method, setMethod] = useState<'crypto' | 'bazaar' | 'myket'>(
+    isApk ? (isBazaar ? 'bazaar' : 'myket') : 'crypto'
+  );
   const [payCurrency, setPayCurrency] = useState<'USDT' | 'TRX' | 'TON' | 'BTC' | 'ETH' | 'BNB'>('USDT');
   const [invoiceUrl, setInvoiceUrl] = useState<string | null>(null);
   const [pendingOrderId, setPendingOrderId] = useState<number | null>(null);
-  const [activeGateway, setActiveGateway] = useState<string>('cryptocloud');
+  const [activeGateway, setActiveGateway] = useState<string>('oxapay');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
 
-  // If in APK, enforce store method strictly
+  // If in APK, enforce native store method strictly (store policy compliance)
   React.useEffect(() => {
-    if (isApk && method !== 'store') {
-      setMethod('store');
+    const apkStore = isBazaar ? 'bazaar' : 'myket';
+    if (isApk && method !== apkStore) {
+      setMethod(apkStore);
     }
-  }, [isApk, method]);
+  }, [isApk, isBazaar, method]);
 
   // Listen to native StoreBilling purchase callbacks (Cafe Bazaar & Myket AIDL v3)
   React.useEffect(() => {
@@ -199,19 +202,21 @@ export const PurchaseModal: React.FC<PurchaseModalProps> = ({
     }
   };
 
-  const handleStorePurchase = async () => {
+  const handleStorePurchase = async (overrideStore?: 'bazaar' | 'myket') => {
+    const targetStore: 'bazaar' | 'myket' = overrideStore || (isBazaar ? 'bazaar' : 'myket');
+    const targetIsBazaar = targetStore === 'bazaar';
     if (isApk) {
       const dispatched = PricingService.triggerNativePurchase(plan.code, true);
       if (dispatched) {
-        setFeedback({ type: 'success', message: isBazaar ? t('modal.bazaarOpening') : t('modal.myketOpening') });
+        setFeedback({ type: 'success', message: targetIsBazaar ? t('modal.bazaarOpening') : t('modal.myketOpening') });
       } else {
-        setFeedback({ type: 'error', message: isBazaar ? t('modal.bazaarError') : t('modal.myketError') });
+        setFeedback({ type: 'error', message: targetIsBazaar ? t('modal.bazaarError') : t('modal.myketError') });
       }
     } else {
       setIsSubmitting(true);
       const res = await PricingService.getStorePurchaseIntent({
         plan_code: plan.code,
-        store: isBazaar ? 'bazaar' : 'myket',
+        store: targetStore,
         has_bot_addon: true,
       });
       setIsSubmitting(false);
@@ -221,10 +226,10 @@ export const PurchaseModal: React.FC<PurchaseModalProps> = ({
           window.location.href = res.intent_url;
         } else {
           window.open(res.intent_url, '_blank');
-          setFeedback({ type: 'success', message: isBazaar ? t('modal.bazaarOpenedTab') : t('modal.myketOpenedTab') });
+          setFeedback({ type: 'success', message: targetIsBazaar ? t('modal.bazaarOpenedTab') : t('modal.myketOpenedTab') });
         }
       } else {
-        setFeedback({ type: 'error', message: isBazaar ? t('modal.bazaarLinkError') : t('modal.myketLinkError') });
+        setFeedback({ type: 'error', message: targetIsBazaar ? t('modal.bazaarLinkError') : t('modal.myketLinkError') });
       }
     }
   };
@@ -277,30 +282,44 @@ export const PurchaseModal: React.FC<PurchaseModalProps> = ({
           )}
         </div>
 
-        {/* Method Toggle (Only shown in web / non-APK mode; strictly hidden in APK for Myket store policy) */}
+        {/* Method Toggle (PWA / Web on both domains unlocks all gateways: Crypto + Cafe Bazaar + Myket) */}
         {!isApk && (
-          <div className="mt-5 grid grid-cols-2 gap-2 p-1 rounded-2xl bg-slate-100/80 border border-slate-200/60">
+          <div className="mt-5 grid grid-cols-3 gap-1.5 p-1 rounded-2xl bg-slate-100/80 border border-slate-200/60">
             <button
               type="button"
-              onClick={() => setMethod('crypto')}
-              className={`py-2 px-3 rounded-xl text-xs font-black transition-all flex items-center justify-center gap-1.5 ${
+              onClick={() => { setMethod('crypto'); setFeedback(null); }}
+              className={`py-2 px-2 rounded-xl text-[11px] font-black transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
                 method === 'crypto'
                   ? 'bg-white text-slate-900 shadow-sm ring-1 ring-slate-200/80'
                   : 'text-slate-500 hover:text-slate-900'
               }`}
             >
-              <span>{t('modal.cryptoTab')}</span>
+              <ShieldCheck className="w-3.5 h-3.5 text-emerald-600 flex-shrink-0" />
+              <span className="truncate">{isEn ? 'Crypto' : 'رمزارز آنی'}</span>
             </button>
             <button
               type="button"
-              onClick={() => setMethod('store')}
-              className={`py-2 px-3 rounded-xl text-xs font-black transition-all flex items-center justify-center gap-1.5 ${
-                method === 'store'
+              onClick={() => { setMethod('bazaar'); setFeedback(null); }}
+              className={`py-2 px-2 rounded-xl text-[11px] font-black transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
+                method === 'bazaar'
                   ? 'bg-white text-slate-900 shadow-sm ring-1 ring-slate-200/80'
                   : 'text-slate-500 hover:text-slate-900'
               }`}
             >
-              <span>{t('modal.storeTab')}</span>
+              <img src="/assets/logos/bazaar.png" alt="Cafe Bazaar" className="w-4 h-4 object-contain flex-shrink-0" />
+              <span className="truncate">{isEn ? 'Cafe Bazaar' : 'کافه‌بازار'}</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => { setMethod('myket'); setFeedback(null); }}
+              className={`py-2 px-2 rounded-xl text-[11px] font-black transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
+                method === 'myket'
+                  ? 'bg-white text-slate-900 shadow-sm ring-1 ring-slate-200/80'
+                  : 'text-slate-500 hover:text-slate-900'
+              }`}
+            >
+              <img src="/assets/logos/myket.png" alt="Myket" className="w-4 h-4 object-contain flex-shrink-0" />
+              <span className="truncate">{isEn ? 'Myket' : 'مایکت'}</span>
             </button>
           </div>
         )}
@@ -424,34 +443,44 @@ export const PurchaseModal: React.FC<PurchaseModalProps> = ({
             </div>
           </div>
         ) : (
-          <div className="mt-5 space-y-4">
-            <div className="rounded-2xl border border-sky-100 bg-sky-50/50 p-4 space-y-2">
-              <div className="flex items-center gap-2 text-sky-900 font-bold text-xs">
-                <Smartphone className="h-4 w-4 text-sky-600" />
-                <span>{isBazaar ? t('modal.bazaarTitle') : t('modal.myketTitle')}</span>
-              </div>
-              <p className="text-xs text-slate-600 leading-relaxed">
-                {isBazaar
-                  ? t('modal.bazaarDesc', { amount: plan.base_price_toman.toLocaleString('en-US') })
-                  : t('modal.myketDesc', { amount: plan.base_price_toman.toLocaleString('en-US') })}
-              </p>
-            </div>
+          (() => {
+            const activeStore: 'bazaar' | 'myket' = isApk ? (isBazaar ? 'bazaar' : 'myket') : (method === 'bazaar' ? 'bazaar' : 'myket');
+            const activeIsBazaar = activeStore === 'bazaar';
+            return (
+              <div className="mt-5 space-y-4">
+                <div className="rounded-2xl border border-sky-100 bg-sky-50/50 p-4 space-y-2">
+                  <div className="flex items-center gap-2 text-sky-900 font-bold text-xs">
+                    <img
+                      src={activeIsBazaar ? '/assets/logos/bazaar.png' : '/assets/logos/myket.png'}
+                      alt={activeIsBazaar ? 'Cafe Bazaar' : 'Myket'}
+                      className="h-5 w-5 object-contain"
+                    />
+                    <span>{activeIsBazaar ? t('modal.bazaarTitle') : t('modal.myketTitle')}</span>
+                  </div>
+                  <p className="text-xs text-slate-600 leading-relaxed">
+                    {activeIsBazaar
+                      ? t('modal.bazaarDesc', { amount: plan.base_price_toman.toLocaleString('en-US') })
+                      : t('modal.myketDesc', { amount: plan.base_price_toman.toLocaleString('en-US') })}
+                  </p>
+                </div>
 
-            <button
-              type="button"
-              onClick={handleStorePurchase}
-              disabled={isSubmitting}
-              className="w-full rounded-xl bg-brand-600 hover:bg-brand-500 py-3 text-xs font-black text-white shadow-md transition-all flex items-center justify-center gap-2 disabled:opacity-50"
-            >
-              <CreditCard className="h-4 w-4" />
-              <span>
-                {isApk
-                  ? (isBazaar ? t('modal.bazaarBtnApk') : t('modal.myketBtnApk'))
-                  : (isBazaar ? t('modal.bazaarBtnWeb') : t('modal.myketBtnWeb'))}
-              </span>
-              <ExternalLink className="h-3.5 w-3.5" />
-            </button>
-          </div>
+                <button
+                  type="button"
+                  onClick={() => handleStorePurchase(activeStore)}
+                  disabled={isSubmitting}
+                  className="w-full rounded-xl bg-brand-600 hover:bg-brand-500 py-3 text-xs font-black text-white shadow-md transition-all flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer"
+                >
+                  <CreditCard className="h-4 w-4" />
+                  <span>
+                    {isApk
+                      ? (activeIsBazaar ? t('modal.bazaarBtnApk') : t('modal.myketBtnApk'))
+                      : (activeIsBazaar ? t('modal.bazaarBtnWeb') : t('modal.myketBtnWeb'))}
+                  </span>
+                  <ExternalLink className="h-3.5 w-3.5" />
+                </button>
+              </div>
+            );
+          })()
         )}
       </div>
     </div>
