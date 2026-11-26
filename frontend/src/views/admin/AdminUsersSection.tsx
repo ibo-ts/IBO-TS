@@ -802,7 +802,7 @@ export const AdminUsersSection: React.FC = () => {
                     <span className="px-2 py-0.5 rounded-md bg-white/10 font-mono text-[11px]">{dossier.user.id}</span>
                     {dossier.issues.length > 0 && (
                       <span className="px-2.5 py-0.5 rounded-full bg-amber-500 text-slate-900 text-[10px] font-black">
-                        ⚠️ {dossier.issues.length} مشکل شناسایی‌شده
+                        <span className="inline-flex items-center gap-1"><AlertTriangle className="w-3.5 h-3.5 text-amber-600" /> {dossier.issues.length} مشکل شناسایی‌شده</span>
                       </span>
                     )}
                   </div>
@@ -1153,7 +1153,7 @@ export const AdminUsersSection: React.FC = () => {
                                 </span>
                                 {s.has_bot_addon && (
                                   <span className="px-2 py-0.5 rounded-lg bg-indigo-100 text-indigo-700 text-[10px] font-bold">
-                                    Bot Addon ✓
+                                    <span className="inline-flex items-center gap-0.5">Bot Addon <Check className="w-3 h-3" /></span>
                                   </span>
                                 )}
                               </div>
@@ -1211,7 +1211,7 @@ export const AdminUsersSection: React.FC = () => {
                               <div>
                                 <div className="font-black text-slate-900 uppercase">
                                   {c.exchange_id} <span className="text-slate-400 font-mono">({c.label})</span>
-                                  {!c.decrypt_ok && <span className="mr-2 text-rose-600">❌ خطای رمزگشایی</span>}
+                                  {!c.decrypt_ok && <span className="mr-2 text-rose-600 inline-flex items-center gap-1"><XCircle className="w-3 h-3" /> خطای رمزگشایی</span>}
                                 </div>
                                 <div className="font-mono text-[11px] text-slate-500">
                                   Key: {c.api_key_masked} • {c.testnet ? 'TESTNET' : 'MAINNET'} • {c.is_active ? 'فعال' : 'غیرفعال'}
@@ -1358,7 +1358,7 @@ export const AdminUsersSection: React.FC = () => {
                         <div className="flex flex-wrap gap-2">
                           {dossier.recent_otps.map((o) => (
                             <div key={o.id} className="px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 font-mono text-[11px]">
-                              {o.code_hint} • {o.is_verified ? '✓ مصرف‌شده' : '⏳ تاییدنشده'}
+                              <span className="inline-flex items-center gap-1">{o.code_hint} • {o.is_verified ? <><Check className="w-3 h-3 text-emerald-600" /> مصرف‌شده</> : <><History className="w-3 h-3 text-amber-600" /> تاییدنشده</>}</span>
                             </div>
                           ))}
                         </div>
