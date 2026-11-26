@@ -727,7 +727,8 @@ async def create_instant_crypto_invoice(
         await db.commit()
         raise HTTPException(status_code=503, detail=inv.error_message)
 
-    pending_sub.tx_hash = f"{inv.gateway}:{inv.track_id}"
+    origin_tag = "ir" if "ibo-ts.ir" in host else "com"
+    pending_sub.tx_hash = f"{inv.gateway}:{inv.track_id}:{origin_tag}"
     await db.commit()
 
     return {
@@ -925,6 +926,10 @@ async def cryptocloud_webhook(request: Request, db: AsyncSession = Depends(get_d
             plan = plan_res.scalar_one_or_none()
             duration_days = plan.duration_days if plan else 30
             now = get_utc_now()
+            origin_domain = "ibo-ts.ir" if (sub.tx_hash or "").endswith(":ir") else (
+                "ibo-ts.com" if (sub.tx_hash or "").endswith(":com")
+                else ("ibo-ts.com" if "com" in (request.headers.get("host") or "").lower() else "ibo-ts.ir")
+            )
             sub.payment_status = "active"
             sub.payment_method = "cryptocloud"
             sub.tx_hash = invoice_id or f"cryptocloud:{invoice_id}"
@@ -935,9 +940,8 @@ async def cryptocloud_webhook(request: Request, db: AsyncSession = Depends(get_d
 
             user = await db.get(User, sub.user_id)
             if user and plan:
-                domain = "ibo-ts.com" if "com" in (request.headers.get("host") or "").lower() else "ibo-ts.ir"
                 await _run_post_purchase_automation(
-                    db, user, sub, plan, float(sub.price_usdt or 0), domain=domain
+                    db, user, sub, plan, float(sub.price_usdt or 0), domain=origin_domain
                 )
     elif pay_status in ("canceled", "cancelled", "expired", "failed"):
         if sub.payment_status == "pending":
