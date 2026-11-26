@@ -23,6 +23,7 @@ import httpx
 
 logger = logging.getLogger(__name__)
 
+CRYPTOCLOUD_INVOICE_URL = "https://api.cryptocloud.plus/v2/invoice/create"
 OXAPAY_INVOICE_URL = "https://api.oxapay.com/v1/payment/invoice"
 OXAPAY_PAYOUT_URL = "https://api.oxapay.com/v1/payout"
 PLISIO_INVOICE_URL = "https://api.plisio.net/api/v1/invoices/new"
@@ -75,20 +76,53 @@ class GatewayPayoutResult:
 
 
 def get_active_gateway() -> Optional[str]:
-    """Return the active configured no-KYC crypto gateway ('plisio' | 'oxapay' | None)."""
+    """Return the active configured no-KYC crypto gateway ('cryptocloud' | 'plisio' | 'oxapay' | None)."""
     preferred = os.getenv("CRYPTO_GATEWAY_PROVIDER", "").strip().lower()
+    cc_key = os.getenv("CRYPTOCLOUD_API_KEY", "").strip()
+    cc_shop = os.getenv("CRYPTOCLOUD_SHOP_ID", "").strip()
     plisio_key = os.getenv("PLISIO_SECRET_KEY", "").strip()
     oxapay_key = os.getenv("OXAPAY_MERCHANT_API_KEY", "").strip()
 
+    if preferred == "cryptocloud" and cc_key and cc_shop:
+        return "cryptocloud"
     if preferred == "oxapay" and oxapay_key:
         return "oxapay"
     if preferred == "plisio" and plisio_key:
         return "plisio"
-    if plisio_key:
-        return "plisio"
+    if cc_key and cc_shop:
+        return "cryptocloud"
     if oxapay_key:
         return "oxapay"
+    if plisio_key:
+        return "plisio"
     return None
+
+
+def verify_cryptocloud_jwt(token: str) -> bool:
+    """Verify CryptoCloud postback HS256 JWT token using CRYPTOCLOUD_SECRET_KEY."""
+    import base64
+    import time
+
+    secret = os.getenv("CRYPTOCLOUD_SECRET_KEY", "").strip()
+    if not secret or not token:
+        return False
+    parts = token.strip().split(".")
+    if len(parts) != 3:
+        return False
+    try:
+        signing_input = f"{parts[0]}.{parts[1]}".encode("utf-8")
+        expected_sig = hmac.new(secret.encode("utf-8"), signing_input, hashlib.sha256).digest()
+        expected_b64 = base64.urlsafe_b64encode(expected_sig).rstrip(b"=").decode("ascii")
+        if not hmac.compare_digest(expected_b64, parts[2]):
+            return False
+        padded_payload = parts[1] + "=" * (-len(parts[1]) % 4)
+        payload = json.loads(base64.urlsafe_b64decode(padded_payload).decode("utf-8"))
+        exp = payload.get("exp")
+        if exp is not None and float(exp) < time.time():
+            return False
+        return True
+    except Exception:
+        return False
 
 
 def verify_oxapay_hmac(raw_body: bytes, hmac_header: str) -> bool:
@@ -137,6 +171,14 @@ async def create_gateway_invoice(
             ),
         )
 
+    if gateway == "cryptocloud":
+        return await _create_cryptocloud_invoice(
+            order_id=order_id,
+            amount_usdt=amount_usdt,
+            email=email,
+            pay_currency=pay_currency,
+        )
+
     if gateway == "oxapay":
         return await _create_oxapay_invoice(
             order_id=order_id,
@@ -157,6 +199,62 @@ async def create_gateway_invoice(
         description=description,
         pay_currency=pay_currency,
     )
+
+
+async def _create_cryptocloud_invoice(
+    *,
+    order_id: str,
+    amount_usdt: float,
+    email: str,
+    pay_currency: Optional[str] = None,
+) -> GatewayInvoiceResult:
+    api_key = os.getenv("CRYPTOCLOUD_API_KEY", "").strip()
+    shop_id = os.getenv("CRYPTOCLOUD_SHOP_ID", "").strip()
+    payload: dict[str, Any] = {
+        "shop_id": shop_id,
+        "amount": round(float(amount_usdt), 2),
+        "currency": "USD",
+        "order_id": order_id,
+    }
+    if email:
+        payload["email"] = email
+    if pay_currency and pay_currency.upper() in {"USDT", "TRX", "TON", "BTC", "ETH", "BNB", "LTC"}:
+        if pay_currency.upper() == "USDT":
+            payload["add_fields"] = {"available_currencies": ["USDT_TRC20", "USDT_ERC20", "USDT_TON"]}
+
+    try:
+        async with httpx.AsyncClient(timeout=15.0) as client:
+            resp = await client.post(
+                CRYPTOCLOUD_INVOICE_URL,
+                headers={
+                    "Authorization": f"Token {api_key}",
+                    "Content-Type": "application/json",
+                },
+                json=payload,
+            )
+        body = resp.json() if resp.content else {}
+        result = body.get("result") if isinstance(body.get("result"), dict) else {}
+        payment_url = result.get("link") or ""
+        track_id = str(result.get("uuid") or "")
+
+        if resp.status_code in (200, 201) and body.get("status") == "success" and payment_url and track_id:
+            return GatewayInvoiceResult(
+                ok=True,
+                gateway="cryptocloud",
+                payment_url=payment_url,
+                track_id=track_id,
+            )
+
+        err_msg = body.get("result") or body.get("message") or f"HTTP {resp.status_code}"
+        logger.warning("CryptoCloud invoice creation failed: %s", err_msg)
+        return GatewayInvoiceResult(ok=False, gateway="cryptocloud", error_message=str(err_msg))
+    except Exception as exc:
+        logger.exception("CryptoCloud invoice request error: %s", exc)
+        return GatewayInvoiceResult(
+            ok=False,
+            gateway="cryptocloud",
+            error_message="خطا در ارتباط با درگاه آنی CryptoCloud. لطفاً مجدداً تلاش کنید.",
+        )
 
 
 async def _create_oxapay_invoice(

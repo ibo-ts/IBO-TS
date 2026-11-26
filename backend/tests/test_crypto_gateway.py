@@ -10,6 +10,7 @@ from core.crypto_gateway import (
     create_gateway_invoice,
     execute_instant_payout,
     get_active_gateway,
+    verify_cryptocloud_jwt,
     verify_oxapay_hmac,
     verify_plisio_hmac,
 )
@@ -53,6 +54,20 @@ def test_verify_plisio_hmac(monkeypatch):
 
     assert verify_plisio_hmac({**data, "verify_hash": valid_hash}) is True
     assert verify_plisio_hmac({**data, "verify_hash": "bad_hash"}) is False
+
+
+def test_verify_cryptocloud_jwt(monkeypatch):
+    import base64
+    secret = "cc_secret_key_789"
+    monkeypatch.setenv("CRYPTOCLOUD_SECRET_KEY", secret)
+    b64 = lambda b: base64.urlsafe_b64encode(b).rstrip(b"=").decode("ascii")
+    hdr = b64(json.dumps({"typ": "JWT", "alg": "HS256"}).encode())
+    pld = b64(json.dumps({"id": "INV-123"}).encode())
+    sig = b64(hmac.new(secret.encode(), f"{hdr}.{pld}".encode(), hashlib.sha256).digest())
+    token = f"{hdr}.{pld}.{sig}"
+    assert verify_cryptocloud_jwt(token) is True
+    assert verify_cryptocloud_jwt("invalid.jwt.token") is False
+    assert verify_cryptocloud_jwt("") is False
 
 
 @pytest.mark.asyncio

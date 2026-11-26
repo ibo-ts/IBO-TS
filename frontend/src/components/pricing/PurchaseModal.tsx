@@ -44,7 +44,7 @@ export const PurchaseModal: React.FC<PurchaseModalProps> = ({
   const [payCurrency, setPayCurrency] = useState<'USDT' | 'TRX' | 'TON' | 'BTC' | 'ETH' | 'BNB'>('USDT');
   const [invoiceUrl, setInvoiceUrl] = useState<string | null>(null);
   const [pendingOrderId, setPendingOrderId] = useState<number | null>(null);
-  const [activeGateway, setActiveGateway] = useState<string>('plisio');
+  const [activeGateway, setActiveGateway] = useState<string>('cryptocloud');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
 

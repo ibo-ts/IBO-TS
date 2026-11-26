@@ -887,6 +887,66 @@ async def plisio_webhook(request: Request, db: AsyncSession = Depends(get_db)):
     return PlainTextResponse("ok", status_code=200)
 
 
+@router.post("/webhook/cryptocloud")
+async def cryptocloud_webhook(request: Request, db: AsyncSession = Depends(get_db)):
+    """Instant postback webhook from CryptoCloud (HS256 JWT verified)."""
+    from core.crypto_gateway import verify_cryptocloud_jwt
+
+    try:
+        payload = await request.json()
+    except Exception:
+        form = await request.form()
+        payload = dict(form)
+
+    token = str(payload.get("token") or "").strip()
+    if not verify_cryptocloud_jwt(token):
+        raise HTTPException(status_code=403, detail="Invalid CryptoCloud JWT signature")
+
+    invoice_id = str(payload.get("invoice_id") or "").strip()
+    order_id_raw = str(payload.get("order_id") or "").strip()
+    pay_status = str(payload.get("status") or "").strip().lower()
+
+    sub = None
+    if order_id_raw.startswith("IBO-") and order_id_raw[4:].isdigit():
+        sub = await db.get(Subscription, int(order_id_raw[4:]))
+    if not sub and invoice_id:
+        res = await db.execute(select(Subscription).where(Subscription.tx_hash == f"cryptocloud:{invoice_id}"))
+        sub = res.scalar_one_or_none()
+    if not sub:
+        return PlainTextResponse("ok", status_code=200)
+
+    if pay_status == "success":
+        async with _store_commit_lock:
+            await db.refresh(sub)
+            if sub.payment_status == "active":
+                return PlainTextResponse("ok", status_code=200)
+
+            plan_res = await db.execute(select(PricingPlan).where(PricingPlan.code == sub.plan_code))
+            plan = plan_res.scalar_one_or_none()
+            duration_days = plan.duration_days if plan else 30
+            now = get_utc_now()
+            sub.payment_status = "active"
+            sub.payment_method = "cryptocloud"
+            sub.tx_hash = invoice_id or f"cryptocloud:{invoice_id}"
+            sub.starts_at = now
+            sub.expires_at = now + datetime.timedelta(days=duration_days)
+            await db.commit()
+            await db.refresh(sub)
+
+            user = await db.get(User, sub.user_id)
+            if user and plan:
+                domain = "ibo-ts.com" if "com" in (request.headers.get("host") or "").lower() else "ibo-ts.ir"
+                await _run_post_purchase_automation(
+                    db, user, sub, plan, float(sub.price_usdt or 0), domain=domain
+                )
+    elif pay_status in ("canceled", "cancelled", "expired", "failed"):
+        if sub.payment_status == "pending":
+            sub.payment_status = "failed"
+            await db.commit()
+
+    return PlainTextResponse("ok", status_code=200)
+
+
 @router.post("/store-verify")
 async def verify_store_inapp_payment(
     req: StorePaymentCallbackRequest,
