@@ -191,7 +191,11 @@ async def create_vip_invite_link(
     if not policy.allow_vip_invite_links:
         raise PermissionError("Owner policy has allow_vip_invite_links disabled")
 
-    chat_id = (policy.prod_channel_id if surface == "public_channel" else policy.test_channel_id) or ""
+    chat_id = (
+        (policy.prod_channel_id or os.getenv("TELEGRAM_CHANNEL_ID", "").strip())
+        if surface == "public_channel"
+        else (policy.test_channel_id or os.getenv("TELEGRAM_TEST_CHANNEL_ID", "").strip())
+    ) or ""
     if not chat_id:
         raise PermissionError(f"No channel_id configured for surface '{surface}'")
 
@@ -240,3 +244,63 @@ async def create_vip_invite_link(
     )
     await db.commit()
     return {"created": False, "status_code": resp.status_code, "error": err_desc}
+
+
+async def fetch_live_bot_channel_info(
+    db: AsyncSession,
+    *,
+    surface: str = "public_channel",
+    bot_token: Optional[str] = None,
+    transport: Optional[httpx.AsyncBaseTransport] = None,
+) -> Dict[str, Any]:
+    """Inspect real channel metadata, member count, and bot admin rights via official Bot API."""
+    policy = await get_or_init_owner_control_state(db)
+    chat_id = (
+        (policy.prod_channel_id or os.getenv("TELEGRAM_CHANNEL_ID", "").strip())
+        if surface == "public_channel"
+        else (policy.test_channel_id or os.getenv("TELEGRAM_TEST_CHANNEL_ID", "").strip())
+    ) or ""
+    token = (bot_token if bot_token is not None else os.getenv("TELEGRAM_BOT_TOKEN", "")).strip()
+    if not token or not chat_id:
+        return {
+            "configured": False,
+            "surface": surface,
+            "chat_id": chat_id or None,
+            "error": "Missing TELEGRAM_BOT_TOKEN or target channel_id",
+        }
+
+    async with httpx.AsyncClient(transport=transport, timeout=10.0) as client:
+        me_resp = await client.get(f"https://api.telegram.org/bot{token}/getMe")
+        ch_resp = await client.get(f"https://api.telegram.org/bot{token}/getChat", params={"chat_id": chat_id})
+        mc_resp = await client.get(f"https://api.telegram.org/bot{token}/getChatMemberCount", params={"chat_id": chat_id})
+
+        me_data = me_resp.json() if me_resp.status_code == 200 else {}
+        bot_id = (me_data.get("result") or {}).get("id")
+        bot_username = (me_data.get("result") or {}).get("username")
+        cm_data: Dict[str, Any] = {}
+        if bot_id:
+            cm_resp = await client.get(
+                f"https://api.telegram.org/bot{token}/getChatMember",
+                params={"chat_id": chat_id, "user_id": bot_id},
+            )
+            cm_data = cm_resp.json() if cm_resp.status_code == 200 else {}
+
+    ch_data = ch_resp.json() if ch_resp.headers.get("content-type", "").startswith("application/json") else {}
+    mc_data = mc_resp.json() if mc_resp.headers.get("content-type", "").startswith("application/json") else {}
+    ch_res = ch_data.get("result") or {}
+    cm_res = cm_data.get("result") or {}
+
+    return {
+        "configured": True,
+        "surface": surface,
+        "chat_id": chat_id,
+        "ok": bool(ch_data.get("ok")),
+        "title": ch_res.get("title"),
+        "type": ch_res.get("type"),
+        "username": ch_res.get("username"),
+        "member_count": mc_data.get("result") if mc_data.get("ok") else None,
+        "bot_username": bot_username,
+        "bot_status": cm_res.get("status"),
+        "can_post_messages": bool(cm_res.get("can_post_messages")),
+        "can_invite_users": bool(cm_res.get("can_invite_users")),
+    }

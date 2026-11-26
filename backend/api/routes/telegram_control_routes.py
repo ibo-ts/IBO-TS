@@ -12,6 +12,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from api.routes.admin_routes import require_admin_user
 from core.telegram_account_control import (
     create_vip_invite_link,
+    fetch_live_bot_channel_info,
     get_owner_control_overview,
     update_owner_control_policy,
 )
@@ -435,17 +436,36 @@ async def save_owner_account_control(
     return await get_owner_control_overview(db)
 
 
+@router.get("/channels/live-info")
+async def get_live_bot_channels_info(
+    admin: User = Depends(require_admin_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """Read live channel metadata, subscriber count, and bot admin privileges via Bot API."""
+    main_info = await fetch_live_bot_channel_info(db, surface="public_channel")
+    test_info = await fetch_live_bot_channel_info(db, surface="test_channel")
+    return {"public_channel": main_info, "test_channel": test_info}
+
+
 @router.post("/approvals/{draft_id}/dispatch")
 async def dispatch_draft_live(
     draft_id: int,
     admin: User = Depends(require_admin_user),
     db: AsyncSession = Depends(get_db),
 ):
-    """Dispatch an approved draft via official Bot API; fails closed unless enabled & unhalted."""
+    """Dispatch an approved draft via official Bot API to its authorized target channel."""
     owner_cfg = await get_owner_control_overview(db)
     if not owner_cfg["permissions"]["allow_channel_broadcast"]:
         raise HTTPException(status_code=403, detail="Owner policy has allow_channel_broadcast disabled")
-    target_chat = owner_cfg["targets"]["test_channel_id"] or None
+    item = (
+        await db.execute(select(TelegramApprovalItem).where(TelegramApprovalItem.id == draft_id))
+    ).scalar_one_or_none()
+    if item is None:
+        raise HTTPException(status_code=404, detail=f"Approval draft {draft_id} not found")
+    if item.target_surface == "public_channel":
+        target_chat = owner_cfg["targets"]["prod_channel_id"] or None
+    else:
+        target_chat = owner_cfg["targets"]["test_channel_id"] or None
     try:
         return await dispatch_approved_draft(
             db,

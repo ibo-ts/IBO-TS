@@ -191,3 +191,94 @@ def test_tdlib_routes_fail_closed_without_session_and_enforce_rbac(tmp_path, mon
         app.dependency_overrides.clear()
         asyncio.run(engine.dispose())
 
+
+@pytest.mark.asyncio
+async def test_main_channel_bot_info_and_public_dispatch_resolution(tmp_path, monkeypatch):
+    import json
+    import httpx
+    from core.telegram_account_control import fetch_live_bot_channel_info
+    from core.telegram_control_plane import decide_approval_draft, seed_default_jobs, update_job_status
+    from core.telegram_editorial_pipeline import VerifiedEventInput, process_verified_event
+    from core.telegram_bot_adapter import dispatch_approved_draft
+    from core import telegram_notifier
+
+    db_path = tmp_path / "stage_d_main_bot.db"
+    engine = create_async_engine(f"sqlite+aiosqlite:///{db_path}", future=True)
+    async with engine.begin() as conn:
+        await conn.run_sync(Base.metadata.create_all)
+    Session = async_sessionmaker(engine, class_=AsyncSession, expire_on_commit=False)
+
+    monkeypatch.setenv("TELEGRAM_BOT_TOKEN", "12345:MAINBOTTOKEN_ABCDEFGHIJ")
+    monkeypatch.setenv("TELEGRAM_CHANNEL_ID", "-1004336255732")
+    monkeypatch.setenv("TELEGRAM_AUTOMATION_ENABLED", "true")
+
+    def _bot_transport(request: httpx.Request) -> httpx.Response:
+        u = str(request.url)
+        if "/getMe" in u:
+            return httpx.Response(200, json={"ok": True, "result": {"id": 999, "username": "IBOTradingSignalsBot"}})
+        if "/getChatMemberCount" in u:
+            return httpx.Response(200, json={"ok": True, "result": 2})
+        if "/getChatMember" in u:
+            return httpx.Response(
+                200,
+                json={"ok": True, "result": {"status": "administrator", "can_post_messages": True, "can_invite_users": True}},
+            )
+        if "/getChat" in u:
+            return httpx.Response(200, json={"ok": True, "result": {"id": -1004336255732, "type": "channel", "title": "IBO-TS"}})
+        if "/sendMessage" in u:
+            payload = json.loads(request.content.decode("utf-8"))
+            assert payload["chat_id"] == "-1004336255732"
+            return httpx.Response(200, json={"ok": True, "result": {"message_id": 501}})
+        return httpx.Response(404, json={})
+
+    async with Session() as db:
+        info = await fetch_live_bot_channel_info(
+            db,
+            surface="public_channel",
+            transport=httpx.MockTransport(_bot_transport),
+        )
+        assert info["ok"] is True
+        assert info["title"] == "IBO-TS"
+        assert info["bot_status"] == "administrator"
+        assert info["can_post_messages"] is True
+
+        await set_emergency_halt(db, False, "Main channel active", actor="owner@ibo-ts.com")
+        await update_owner_control_policy(
+            db,
+            actor="owner@ibo-ts.com",
+            allow_channel_broadcast=True,
+            prod_channel_id="-1004336255732",
+        )
+        ev = VerifiedEventInput(
+            event_type="platform_release",
+            event_id="rel_main_01",
+            source_name="IBO-TS",
+            occurred_at=datetime.now(timezone.utc),
+            verified=True,
+            material=True,
+            language="fa",
+            target_surface="public_channel",
+            recipient_opted_in=True,
+            domain="ir",
+            hashtags=["#IBO_TS"],
+            summary_facts={"headline": "انتشار کنترل‌پلین رسمی روی کانال اصلی", "detail": "اتصال مستقیم کنترل‌پلین به کانال اصلی تکمیل شد."},
+        )
+        queued = await process_verified_event(db, ev)
+        assert queued["accepted"] is True
+        await decide_approval_draft(db, queued["draft_id"], "approved", actor="owner@ibo-ts.com")
+
+        res = await dispatch_approved_draft(db, queued["draft_id"], transport=httpx.MockTransport(_bot_transport))
+        assert res == {"sent": True, "status": "published", "message_id": "501"}
+
+        # Signal notifier control-plane gate honors pause/emergency halt
+        await seed_default_jobs(db)
+        await update_job_status(db, "telegram_signal_notifier", "paused", actor="owner@ibo-ts.com")
+        monkeypatch.setattr(telegram_notifier, "async_session", Session)
+        assert await telegram_notifier._control_plane_allows_signal_broadcast() is False
+        await update_job_status(db, "telegram_signal_notifier", "enabled", actor="owner@ibo-ts.com")
+        assert await telegram_notifier._control_plane_allows_signal_broadcast() is True
+        await set_emergency_halt(db, True, "Operator stop", actor="owner@ibo-ts.com")
+        assert await telegram_notifier._control_plane_allows_signal_broadcast() is False
+
+    await engine.dispose()
+

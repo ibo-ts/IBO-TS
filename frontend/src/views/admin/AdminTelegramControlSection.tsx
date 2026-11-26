@@ -43,6 +43,7 @@ export const AdminTelegramControlSection: React.FC = () => {
     event_id: '',
     source_name: 'IBO-TS Operations',
     language: 'fa' as 'fa' | 'en',
+    target_surface: 'public_channel' as 'public_channel' | 'test_channel',
     domain: 'ir' as 'ir' | 'com',
     landing_path: '/releases',
     hashtags: '#IBO_TS',
@@ -53,8 +54,21 @@ export const AdminTelegramControlSection: React.FC = () => {
     name: 'VIP Invite',
     member_limit: 1,
     expire_minutes: 60,
-    surface: 'test_channel' as 'test_channel' | 'public_channel',
+    surface: 'public_channel' as 'test_channel' | 'public_channel',
   });
+  const [liveBotInfo, setLiveBotInfo] = useState<{
+    public_channel?: {
+      configured: boolean;
+      ok?: boolean;
+      chat_id?: string | null;
+      title?: string | null;
+      member_count?: number | null;
+      bot_username?: string | null;
+      bot_status?: string | null;
+      can_post_messages?: boolean;
+      can_invite_users?: boolean;
+    };
+  } | null>(null);
   const [lastInviteUrl, setLastInviteUrl] = useState('');
   const [newChannelTitle, setNewChannelTitle] = useState('IBO-TS Staging Test');
   const [tdlibStats, setTdlibStats] = useState<{
@@ -68,18 +82,20 @@ export const AdminTelegramControlSection: React.FC = () => {
   const loadAll = useCallback(async () => {
     setLoading(true);
     try {
-      const [ov, ac, ap, au, an] = await Promise.all([
+      const [ov, ac, ap, au, an, li] = await Promise.all([
         TelegramControlService.getOverview(),
         TelegramControlService.getAccountControl(),
         TelegramControlService.listApprovals(),
         TelegramControlService.listAudit(25),
         TelegramControlService.getAnalyticsReconciliation(),
+        TelegramControlService.getLiveChannelInfo().catch(() => null),
       ]);
       setOverview(ov);
       setAccountCtrl(ac);
       setApprovals(ap);
       setAudit(au);
       setAnalytics(an);
+      setLiveBotInfo(li);
     } catch (err: any) {
       dispatchToast(err.message || 'خطا در بارگذاری کنترل‌پلین تلگرام', 'error');
     } finally {
@@ -155,7 +171,7 @@ export const AdminTelegramControlSection: React.FC = () => {
         verified: true,
         material: true,
         language: eventForm.language,
-        target_surface: 'test_channel',
+        target_surface: eventForm.target_surface,
         recipient_opted_in: true,
         domain: eventForm.domain,
         landing_path: eventForm.landing_path.trim() || '/',
@@ -528,6 +544,25 @@ export const AdminTelegramControlSection: React.FC = () => {
             </div>
 
             <div className="border-t border-slate-100 pt-3 space-y-2">
+              <div className="font-black text-slate-800">وضعیت زنده ربات و کانال اصلی (Bot API)</div>
+              {liveBotInfo?.public_channel?.ok ? (
+                <div className="p-3 rounded-2xl bg-emerald-50 border border-emerald-200 flex flex-wrap items-center justify-between gap-2 text-[11px]">
+                  <div className="font-bold text-emerald-900">
+                    کانال: <span className="font-black">{liveBotInfo.public_channel.title || 'IBO-TS'}</span> · اعضا:{' '}
+                    <span className="font-mono font-black">{liveBotInfo.public_channel.member_count ?? 0}</span>
+                  </div>
+                  <div dir="ltr" className="font-mono text-emerald-800">
+                    @{liveBotInfo.public_channel.bot_username} ({liveBotInfo.public_channel.bot_status}) · post=
+                    {liveBotInfo.public_channel.can_post_messages ? '✓' : '✗'} · invite=
+                    {liveBotInfo.public_channel.can_invite_users ? '✓' : '✗'}
+                  </div>
+                </div>
+              ) : (
+                <div className="text-[11px] text-slate-500">وضعیت کانال اصلی پس از اتصال توکن Bot API قابل نمایش است.</div>
+              )}
+            </div>
+
+            <div className="border-t border-slate-100 pt-3 space-y-2">
               <div className="font-black text-slate-800">ساخت لینک دعوت واقعی کانال (createChatInviteLink)</div>
               <div className="flex flex-wrap gap-2">
                 <input
@@ -665,12 +700,22 @@ export const AdminTelegramControlSection: React.FC = () => {
               <option value="fa">فارسی (اول)</option>
               <option value="en">English</option>
             </select>
+            <select
+              value={eventForm.target_surface}
+              onChange={(e) =>
+                setEventForm({ ...eventForm, target_surface: e.target.value as 'public_channel' | 'test_channel' })
+              }
+              className="px-3 py-2 rounded-xl border border-slate-200 font-bold"
+            >
+              <option value="public_channel">کانال اصلی IBO-TS</option>
+              <option value="test_channel">کانال تستی</option>
+            </select>
             <input
               type="text"
               value={eventForm.hashtags}
               onChange={(e) => setEventForm({ ...eventForm, hashtags: e.target.value })}
               placeholder="#IBO_TS #تحلیل_بازار"
-              className="px-3 py-2 rounded-xl border border-slate-200"
+              className="col-span-2 px-3 py-2 rounded-xl border border-slate-200"
             />
           </div>
           <input

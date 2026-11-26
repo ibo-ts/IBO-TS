@@ -198,6 +198,28 @@ export const TelegramControlService = {
     }),
   getAnalyticsReconciliation: () =>
     apiFetch<AnalyticsReconciliationReport>(`${BASE}/analytics/reconciliation`),
+  getLiveChannelInfo: () =>
+    apiFetch<{
+      public_channel: {
+        configured: boolean;
+        ok?: boolean;
+        chat_id?: string | null;
+        title?: string | null;
+        member_count?: number | null;
+        bot_username?: string | null;
+        bot_status?: string | null;
+        can_post_messages?: boolean;
+        can_invite_users?: boolean;
+      };
+      test_channel: {
+        configured: boolean;
+        ok?: boolean;
+        chat_id?: string | null;
+        title?: string | null;
+        member_count?: number | null;
+        bot_status?: string | null;
+      };
+    }>(`${BASE}/channels/live-info`),
   createTestChannelWithTdlib: (title: string, about: string, save_as_test_channel = true) =>
     apiFetch<{ created: boolean; chat_id: string; title: string; bot_promoted: boolean; saved_field: string }>(
       `${BASE}/channels/create-test`,

@@ -302,12 +302,38 @@ async def _mark_blocked(chat_id: str) -> None:
             log(f"deactivated blocked chat {chat_id}")
 
 
+async def _control_plane_allows_signal_broadcast() -> bool:
+    """Honor Unified Control Plane emergency halt and job pause/disable state."""
+    try:
+        from core.vault.models import TelegramAutomationJob, TelegramEmergencyState
+
+        async with async_session() as db:
+            emerg = (
+                await db.execute(select(TelegramEmergencyState).where(TelegramEmergencyState.id == 1))
+            ).scalar_one_or_none()
+            if emerg is not None and emerg.outbound_halted and emerg.updated_by != "system":
+                return False
+            job = (
+                await db.execute(
+                    select(TelegramAutomationJob).where(TelegramAutomationJob.job_key == "telegram_signal_notifier")
+                )
+            ).scalar_one_or_none()
+            if job is not None and job.status != "enabled":
+                return False
+    except Exception:
+        return True
+    return True
+
+
 async def _tick(client: httpx.AsyncClient, state: Dict[str, Any], first_run: bool) -> None:
     seen: List[str] = list(state.get("seen") or [])
     seen_set = set(seen)
     signals = _read_journal()
     fresh = [s for s in signals if _signal_key(s) not in seen_set]
     if not fresh:
+        return
+    if not first_run and not await _control_plane_allows_signal_broadcast():
+        log("signal broadcast paused/halted by Telegram Control Plane")
         return
     def _commit(key: str) -> None:
         """Per-signal checkpoint — persist 'seen' immediately after each delivery."""
