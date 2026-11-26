@@ -27,7 +27,7 @@ import { AuthService, UserMe } from './services/auth';
 import { PricingService } from './services/pricing';
 import { AffiliateService } from './services/affiliate';
 import { dispatchToast } from './services/toast';
-import { LogIn, LogOut, User, Headphones, Zap, ShieldCheck, Users } from './components/common/TailwindIcons';
+import { LogIn, LogOut, User, Headphones, Zap, ShieldCheck, Users, Lock } from './components/common/TailwindIcons';
 
 export type AppTab =
   | 'dashboard'
@@ -588,7 +588,7 @@ const AppContent: React.FC = () => {
           ) : (
             <div className="min-h-[50vh] flex items-center justify-center p-6 text-center">
               <div className="p-8 rounded-2xl border border-slate-200 bg-white max-w-sm space-y-3 shadow-sm">
-                <div className="text-3xl">🔒</div>
+                <div className="flex justify-center"><Lock className="w-8 h-8 text-indigo-600" /></div>
                 <h3 className="text-sm font-bold text-slate-800">
                   {locale === 'fa' ? 'صفحه مورد نظر یافت نشد (۴۰۴)' : 'Page Not Found (404)'}
                 </h3>

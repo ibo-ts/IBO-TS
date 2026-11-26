@@ -1,4 +1,5 @@
 import { Component, ErrorInfo, ReactNode } from 'react';
+import { AlertTriangle } from './TailwindIcons';
 
 interface Props {
   children: ReactNode;
@@ -37,7 +38,7 @@ export class ErrorBoundary extends Component<Props, State> {
         >
           <div className="max-w-md w-full bg-slate-900 border border-white/10 rounded-2xl p-8 shadow-2xl">
             <div className="w-14 h-14 rounded-full bg-rose-500/10 text-rose-500 flex items-center justify-center text-2xl mx-auto mb-4">
-              ⚠️
+              <AlertTriangle className="w-7 h-7 text-rose-500" />
             </div>
             <h2 className="text-lg font-bold mb-2 text-white">
               {isEn ? 'Application Loading Error' : 'خطا در بارگذاری بخش‌هایی از برنامه'}

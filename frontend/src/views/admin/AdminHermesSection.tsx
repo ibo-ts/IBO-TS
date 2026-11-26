@@ -4,10 +4,13 @@ import { AdminMasterService } from '../../services/adminMaster';
 import { dispatchToast } from '../../services/toast';
 import {
   Bot,
+  Calendar,
   ExternalLink,
   RefreshCw,
   Send,
+  ShieldAlert,
   Sparkles,
+  TrendingUp,
 } from '../../components/common/TailwindIcons';
 
 export const AdminHermesSection: React.FC = () => {
@@ -161,20 +164,20 @@ export const AdminHermesSection: React.FC = () => {
                   </div>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 pt-1">
                     <div className="p-2.5 rounded-xl bg-white border border-slate-200">
-                      <span className="font-black text-rose-700 block mb-0.5">🐞 وضعیت باگ‌ها:</span>
-                      <span className="text-slate-700">{ai.bug_assessment || '—'}</span>
+                      <span className="font-black text-rose-700 inline-flex items-center gap-1 mb-0.5"><ShieldAlert className="w-3.5 h-3.5" /> وضعیت باگ‌ها:</span>
+                      <span className="text-slate-700 block">{ai.bug_assessment || '—'}</span>
                     </div>
                     <div className="p-2.5 rounded-xl bg-white border border-slate-200">
-                      <span className="font-black text-emerald-700 block mb-0.5">📈 اقدام SEO/GEO/AEO:</span>
-                      <span className="text-slate-700">{ai.seo_action || '—'}</span>
+                      <span className="font-black text-emerald-700 inline-flex items-center gap-1 mb-0.5"><TrendingUp className="w-3.5 h-3.5" /> اقدام SEO/GEO/AEO:</span>
+                      <span className="text-slate-700 block">{ai.seo_action || '—'}</span>
                     </div>
                     <div className="p-2.5 rounded-xl bg-white border border-slate-200">
-                      <span className="font-black text-indigo-700 block mb-0.5">⚛️ ایده React UI/UX:</span>
-                      <span className="text-slate-700">{ai.react_ui_idea || '—'}</span>
+                      <span className="font-black text-indigo-700 inline-flex items-center gap-1 mb-0.5"><Sparkles className="w-3.5 h-3.5" /> ایده React UI/UX:</span>
+                      <span className="text-slate-700 block">{ai.react_ui_idea || '—'}</span>
                     </div>
                     <div className="p-2.5 rounded-xl bg-white border border-slate-200">
-                      <span className="font-black text-amber-700 block mb-0.5">🗓 برنامه ساعت آینده:</span>
-                      <span className="text-slate-700">{ai.next_hour_plan || '—'}</span>
+                      <span className="font-black text-amber-700 inline-flex items-center gap-1 mb-0.5"><Calendar className="w-3.5 h-3.5" /> برنامه ساعت آینده:</span>
+                      <span className="text-slate-700 block">{ai.next_hour_plan || '—'}</span>
                     </div>
                   </div>
                 </div>

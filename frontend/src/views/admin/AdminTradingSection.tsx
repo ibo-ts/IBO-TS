@@ -4,11 +4,15 @@ import { AdminMasterService, TradingOpsResponse } from '../../services/adminMast
 import { dispatchToast } from '../../services/toast';
 import {
   Activity,
+  AlertTriangle,
   Bot,
   CheckCircle2,
+  Gem,
   History,
+  KeyRound,
   RefreshCw,
   ShieldAlert,
+  XCircle,
 } from '../../components/common/TailwindIcons';
 
 export const AdminTradingSection: React.FC = () => {
@@ -210,19 +214,19 @@ export const AdminTradingSection: React.FC = () => {
                     </td>
                     <td className="py-3 px-4 space-y-1">
                       <div className="flex flex-wrap gap-1">
-                        <span className={`px-2 py-0.5 rounded text-[10px] font-bold ${
+                        <span className={`px-2 py-0.5 rounded text-[10px] font-bold inline-flex items-center gap-1 ${
                           b.has_active_credential ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'
                         }`}>
-                          {b.has_active_credential ? '🔑 API متصل' : '❌ بدون API'}
+                          {b.has_active_credential ? <><KeyRound className="h-3 w-3" /> API متصل</> : <><XCircle className="h-3 w-3" /> بدون API</>}
                         </span>
-                        <span className={`px-2 py-0.5 rounded text-[10px] font-bold ${
+                        <span className={`px-2 py-0.5 rounded text-[10px] font-bold inline-flex items-center gap-1 ${
                           b.has_bot_addon_sub ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'
                         }`}>
-                          {b.has_bot_addon_sub ? '💎 اشتراک ربات' : '❌ بدون اشتراک ربات'}
+                          {b.has_bot_addon_sub ? <><Gem className="h-3 w-3" /> اشتراک ربات</> : <><XCircle className="h-3 w-3" /> بدون اشتراک ربات</>}
                         </span>
                       </div>
                       {b.bot_enabled && !b.ready_to_trade && (
-                        <div className="text-[10px] font-black text-amber-700">⚠️ ربات روشن اما معامله باز نمی‌شود!</div>
+                        <div className="text-[10px] font-black text-amber-700 inline-flex items-center gap-1"><AlertTriangle className="h-3 w-3" /> ربات روشن اما معامله باز نمی‌شود!</div>
                       )}
                       {b.ready_to_trade && (
                         <div className="text-[10px] font-black text-emerald-700 flex items-center gap-1">

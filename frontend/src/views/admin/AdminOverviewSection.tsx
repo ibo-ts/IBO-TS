@@ -243,7 +243,7 @@ export const AdminOverviewSection: React.FC<Props> = ({ onNavigateSection }) => 
               return (
                 <div key={domKey} className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
                   <div className="flex items-center justify-between text-xs font-black text-slate-800">
-                    <span>{domKey === 'ir' ? '🇮🇷 ibo-ts.ir (Persian RTL)' : '🌐 ibo-ts.com (Global LTR)'}</span>
+                    <span className="inline-flex items-center gap-1.5"><Globe className="w-3.5 h-3.5 text-indigo-600" /> {domKey === 'ir' ? 'ibo-ts.ir (Persian RTL)' : 'ibo-ts.com (Global LTR)'}</span>
                     <span className="font-mono text-indigo-600">
                       {acc.daily_sent || 0} / {acc.daily_limit || 100} {isEn ? 'today' : 'امروز'} ({dailyPct}%)
                     </span>
@@ -260,8 +260,8 @@ export const AdminOverviewSection: React.FC<Props> = ({ onNavigateSection }) => 
                     <span>
                       {isEn ? 'Monthly:' : 'ماهانه:'} {acc.monthly_sent || 0} / {acc.monthly_limit || 3000} ({monthlyPct}%)
                     </span>
-                    <span>
-                      {acc.throttled ? '⛔ Throttled' : '✅ Ready'}
+                    <span className="inline-flex items-center gap-1 font-bold">
+                      {acc.throttled ? <><ShieldAlert className="w-3.5 h-3.5 text-rose-600" /> Throttled</> : <><CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" /> Ready</>}
                     </span>
                   </div>
                 </div>
