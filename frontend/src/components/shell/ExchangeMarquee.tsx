@@ -36,11 +36,11 @@ export const ExchangeMarquee: React.FC<ExchangeMarqueeProps> = ({ onNavigateTab 
   const { locale } = useI18n();
 
   return (
-    <div className="w-full overflow-hidden bg-white/95 border-y border-slate-200/80 py-2.5 backdrop-blur-md shadow-sm">
+    <div dir="ltr" className="w-full overflow-hidden bg-white/95 border-y border-slate-200/80 py-2.5 backdrop-blur-md shadow-sm">
       <div className="relative w-full overflow-hidden">
         <div className="flex items-center w-max animate-infinite-marquee">
           {/* First loop */}
-          <div className="flex items-center gap-6 sm:gap-8 px-4 flex-shrink-0">
+          <div className="flex items-center gap-6 sm:gap-8 pr-6 sm:pr-8 flex-shrink-0">
             {EXCHANGES.map((ex, idx) => (
               <div
                 key={`ex-1-${idx}`}
@@ -62,8 +62,8 @@ export const ExchangeMarquee: React.FC<ExchangeMarqueeProps> = ({ onNavigateTab 
             ))}
           </div>
 
-          {/* Second duplicate loop for seamless continuous animation */}
-          <div className="flex items-center gap-6 sm:gap-8 px-4 flex-shrink-0" aria-hidden="true">
+          {/* Second duplicate loop for seamless continuous chain */}
+          <div className="flex items-center gap-6 sm:gap-8 pr-6 sm:pr-8 flex-shrink-0" aria-hidden="true">
             {EXCHANGES.map((ex, idx) => (
               <div
                 key={`ex-2-${idx}`}
