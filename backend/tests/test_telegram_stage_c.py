@@ -236,3 +236,4 @@ def test_stage_c_api_endpoints_and_rbac(tmp_path):
     finally:
         app.dependency_overrides.clear()
         asyncio.run(engine.dispose())
+

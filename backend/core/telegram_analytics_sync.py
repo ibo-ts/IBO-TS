@@ -192,7 +192,7 @@ async def build_analytics_reconciliation_report(db: AsyncSession) -> Dict[str, A
     """Aggregate real IBO-TS conversion & approval counts alongside surface readiness and caveats."""
     total_users = int((await db.execute(select(func.count(User.id)))).scalar_one() or 0)
     active_subs = int(
-        (await db.execute(select(func.count(Subscription.id)).where(Subscription.is_active == True))).scalar_one() or 0  # noqa: E712
+        (await db.execute(select(func.count(Subscription.id)).where(Subscription.payment_status == "active"))).scalar_one() or 0
     )
     tg_linked = int(
         (await db.execute(select(func.count(TelegramLink.id)).where(TelegramLink.is_active == True))).scalar_one() or 0  # noqa: E712
