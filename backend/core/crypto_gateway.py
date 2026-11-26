@@ -24,10 +24,25 @@ import httpx
 logger = logging.getLogger(__name__)
 
 CRYPTOCLOUD_INVOICE_URL = "https://api.cryptocloud.plus/v2/invoice/create"
+TRYBIT_WITHDRAWAL_URL = "https://api.trybit.com/v2/invoice/api/out/create"
 OXAPAY_INVOICE_URL = "https://api.oxapay.com/v1/payment/invoice"
 OXAPAY_PAYOUT_URL = "https://api.oxapay.com/v1/payout"
 PLISIO_INVOICE_URL = "https://api.plisio.net/api/v1/invoices/new"
 PLISIO_WITHDRAW_URL = "https://api.plisio.net/api/v1/operations/withdraw"
+
+_TRYBIT_CURRENCY_MAP = {
+    ("USDT", "TRC20"): "USDT_TRC20",
+    ("USDT", "USDT_TRC20"): "USDT_TRC20",
+    ("USDT", "BEP20"): "USDT_BSC",
+    ("USDT", "USDT_BEP20"): "USDT_BSC",
+    ("USDT", "ERC20"): "USDT_ERC20",
+    ("USDT", "TON"): "USDT_TON",
+    ("USDT", "USDT_TON"): "USDT_TON",
+    ("USDT", "SOL"): "USDT_SOL",
+    ("USDT", "SOLANA"): "USDT_SOL",
+    ("TRX", "TRC20"): "TRX",
+    ("TON", "TON"): "TON",
+}
 
 _PLISIO_PSYS_CID_MAP = {
     ("USDT", "TRC20"): "USDT_TRX",
@@ -375,6 +390,71 @@ async def _create_plisio_invoice(
         )
 
 
+async def execute_trybit_withdrawal(
+    *,
+    amount_usdt: float,
+    address: str,
+    network: str = "TRC20",
+    currency: str = "USDT",
+) -> GatewayPayoutResult:
+    """Create a withdrawal request on Trybit/CryptoCloud (POST /v2/invoice/api/out/create).
+
+    Requires TRYBIT_WITHDRAWAL_API_KEY (from Trybit Settings -> Security -> API key).
+    Note: Trybit enforces a 12-second minimum interval between withdrawal calls.
+    """
+    withdrawal_key = os.getenv("TRYBIT_WITHDRAWAL_API_KEY", "").strip()
+    if not withdrawal_key:
+        return GatewayPayoutResult(
+            ok=False,
+            status="pending",
+            message="TRYBIT_WITHDRAWAL_API_KEY تنظیم نشده است؛ رکورد در لیست تسویه شبانه قرار گرفت.",
+        )
+
+    cur = (currency or "USDT").strip().upper()
+    net = (network or "TRC20").strip().upper()
+    currency_code = _TRYBIT_CURRENCY_MAP.get((cur, net), "USDT_TRC20")
+
+    try:
+        async with httpx.AsyncClient(timeout=15.0) as client:
+            resp = await client.post(
+                TRYBIT_WITHDRAWAL_URL,
+                headers={
+                    "Authorization": f"Token {withdrawal_key}",
+                    "Content-Type": "application/json",
+                },
+                json={
+                    "currency_code": currency_code,
+                    "to_address": address.strip(),
+                    "amount": round(float(amount_usdt), 2),
+                },
+            )
+        body = resp.json() if resp.content else {}
+        result = body.get("result") if isinstance(body.get("result"), dict) else {}
+        tx_id = str(result.get("id") or result.get("uuid") or result.get("tx_hash") or "")
+        if resp.status_code in (200, 201) and (body.get("status") == "success" or tx_id):
+            return GatewayPayoutResult(
+                ok=True,
+                track_id=tx_id,
+                tx_hash=tx_id,
+                status="completed",
+                message=f"واریز آنی {round(float(amount_usdt), 2)} {currency_code} توسط Trybit انجام شد.",
+            )
+        err_msg = body.get("message") or body.get("detail") or str(body.get("result") or f"HTTP {resp.status_code}")
+        logger.warning("Trybit withdrawal failed: %s", err_msg)
+        return GatewayPayoutResult(
+            ok=False,
+            status="pending",
+            message=f"خطای API برداشت Trybit ({err_msg})؛ در لیست تسویه شبانه ثبت شد.",
+        )
+    except Exception as exc:
+        logger.exception("Trybit withdrawal error: %s", exc)
+        return GatewayPayoutResult(
+            ok=False,
+            status="pending",
+            message="خطای شبکه در برداشت Trybit؛ در لیست تسویه شبانه ثبت شد.",
+        )
+
+
 async def execute_instant_payout(
     *,
     amount_usdt: float,
@@ -384,10 +464,19 @@ async def execute_instant_payout(
     callback_url: Optional[str] = None,
     description: str = "IBO-TS Affiliate Instant Commission",
 ) -> GatewayPayoutResult:
-    """Send an instant automated crypto payout via Plisio Withdraw API or OxaPay Payout API.
+    """Send an instant automated crypto payout via Trybit, Plisio, or OxaPay.
 
-    Fails closed when neither PLISIO_SECRET_KEY nor OXAPAY_PAYOUT_API_KEY is configured.
+    Fails closed when no withdrawal/payout API key is configured.
     """
+    trybit_key = os.getenv("TRYBIT_WITHDRAWAL_API_KEY", "").strip()
+    if trybit_key:
+        return await execute_trybit_withdrawal(
+            amount_usdt=amount_usdt,
+            address=address,
+            network=network,
+            currency=currency,
+        )
+
     plisio_key = os.getenv("PLISIO_SECRET_KEY", "").strip()
     preferred = os.getenv("CRYPTO_GATEWAY_PROVIDER", "").strip().lower()
     if plisio_key and preferred != "oxapay":
