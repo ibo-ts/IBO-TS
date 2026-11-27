@@ -46,7 +46,6 @@ export const PurchaseModal: React.FC<PurchaseModalProps> = ({
   const [payCurrency, setPayCurrency] = useState<'USDT' | 'TRX' | 'TON' | 'BTC' | 'ETH' | 'BNB'>('USDT');
   const [invoiceUrl, setInvoiceUrl] = useState<string | null>(null);
   const [pendingOrderId, setPendingOrderId] = useState<number | null>(null);
-  const [activeGateway, setActiveGateway] = useState<string>('oxapay');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
 
@@ -186,7 +185,6 @@ export const PurchaseModal: React.FC<PurchaseModalProps> = ({
     if (res.success && res.payment_url && res.order_id) {
       setInvoiceUrl(res.payment_url);
       setPendingOrderId(res.order_id);
-      setActiveGateway(res.gateway || 'oxapay');
       setFeedback({
         type: 'success',
         message: isEn
@@ -294,7 +292,7 @@ export const PurchaseModal: React.FC<PurchaseModalProps> = ({
                   : 'text-slate-500 hover:text-slate-900'
               }`}
             >
-              <ShieldCheck className="w-3.5 h-3.5 text-emerald-600 flex-shrink-0" />
+              <img src="/assets/logos/usdt.png" alt="Crypto USDT" className="w-4 h-4 object-contain flex-shrink-0" />
               <span className="truncate">{isEn ? 'Crypto' : 'رمزارز آنی'}</span>
             </button>
             <button
@@ -349,14 +347,21 @@ export const PurchaseModal: React.FC<PurchaseModalProps> = ({
             <div className="rounded-2xl border border-emerald-200/80 bg-gradient-to-br from-emerald-50/70 via-white to-blue-50/50 p-3.5 space-y-1.5">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-1.5 text-emerald-800 text-xs font-black">
-                  <ShieldCheck className="h-4 w-4 text-emerald-600" />
+                  <img src="/assets/logos/usdt.png" alt="Crypto" className="w-4 h-4 object-contain flex-shrink-0" />
                   <span>
                     {isEn ? 'Instant No-KYC Crypto Gateway' : 'درگاه پرداخت آنی رمزارز (بدون نیاز به احراز هویت)'}
                   </span>
                 </div>
-                <span className="rounded-md bg-emerald-100 px-2 py-0.5 text-[10px] font-black text-emerald-800 uppercase">
-                  {activeGateway}
-                </span>
+                <div className="flex items-center gap-1">
+                  {(['usdt', 'btc', 'eth', 'ton', 'trx', 'bnb'] as const).map((sym) => (
+                    <img
+                      key={sym}
+                      src={`/assets/symbols/${sym}.png`}
+                      alt={sym.toUpperCase()}
+                      className="w-3.5 h-3.5 object-contain rounded-full"
+                    />
+                  ))}
+                </div>
               </div>
               <p className="text-[11px] font-medium text-slate-600 leading-relaxed">
                 {isEn
@@ -376,13 +381,18 @@ export const PurchaseModal: React.FC<PurchaseModalProps> = ({
                     key={coin}
                     type="button"
                     onClick={() => setPayCurrency(coin)}
-                    className={`py-2 px-2 rounded-xl border text-center transition-all cursor-pointer ${
+                    className={`py-2 px-2 rounded-xl border text-center transition-all cursor-pointer flex flex-col items-center justify-center gap-1 ${
                       payCurrency === coin
                         ? 'border-brand-500 bg-brand-50/70 text-brand-900 ring-1 ring-brand-500/20'
                         : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
                     }`}
                   >
-                    <div className="text-[11px] font-black font-mono">{coin}</div>
+                    <img
+                      src={`/assets/symbols/${coin.toLowerCase()}.png`}
+                      alt={coin}
+                      className="w-4 h-4 object-contain"
+                    />
+                    <div className="text-[11px] font-black font-mono leading-none">{coin}</div>
                   </button>
                 ))}
               </div>

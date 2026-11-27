@@ -256,7 +256,18 @@ export const PricingView: React.FC<PricingViewProps> = () => {
                     <td className="py-3 px-4 font-mono font-semibold text-slate-700" dir="ltr">
                       {ord.amount}
                     </td>
-                    <td className="py-3 px-4 text-slate-600 font-semibold">{ord.method}</td>
+                    <td className="py-3 px-4 text-slate-600 font-semibold">
+                      <span className="inline-flex items-center gap-1.5">
+                        {ord.method === 'bazaar' ? (
+                          <img src="/assets/logos/bazaar.png" alt="Cafe Bazaar" className="w-4 h-4 object-contain" />
+                        ) : ord.method === 'myket' ? (
+                          <img src="/assets/logos/myket.png" alt="Myket" className="w-4 h-4 object-contain" />
+                        ) : (
+                          <img src="/assets/logos/usdt.png" alt="Crypto" className="w-4 h-4 object-contain" />
+                        )}
+                        <span>{ord.method}</span>
+                      </span>
+                    </td>
                     <td className="py-3 px-4 text-center">
                       <span
                         className={`rounded-full px-2.5 py-0.5 text-[10px] font-black border ${
