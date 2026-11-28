@@ -12,6 +12,8 @@ export const TermsView: React.FC<TermsViewProps> = ({ onNavigateTab }) => {
   const { locale } = useI18n();
   const isEn = locale === 'en';
   const isBazaarApk = PricingService.isMyketApp() && PricingService.getMarket() === 'bazaar';
+  const isMyketApk = PricingService.isMyketApp() && PricingService.getMarket() === 'myket';
+  const isDomesticStoreApk = isBazaarApk || isMyketApk;
 
   return (
     <div className="space-y-6 max-w-4xl mx-auto py-2 font-sans">
@@ -81,9 +83,13 @@ export const TermsView: React.FC<TermsViewProps> = ({ onNavigateTab }) => {
             ? (isEn
                 ? 'Official Toman rates are synced directly from the backend server and Cafe Bazaar billing. Subscriptions are activated immediately upon confirmed Cafe Bazaar in-app payment and remain active throughout the term. There are no surprise automatic recurring charges.'
                 : 'قیمت‌های تومانی همیشه در صفحه تعرفه مستقیماً از سرور و کافه‌بازار خوانده می‌شود. اشتراک بلافاصله پس از تأیید پرداخت از طریق درگاه رسمی پرداخت درون‌برنامه‌ای کافه‌بازار فعال می‌شود و تا پایان دوره اعتبار دارد. تمدید خودکار انجام نمی‌شود.')
-            : (isEn
-                ? 'Official rates are synced directly from the backend server. Subscriptions are activated upon confirmed payment (USDT or approved store billing) and remain active throughout the term. There are no surprise automatic recurring charges.'
-                : 'قیمت‌ها همیشه در صفحه تعرفه مستقیماً از سرور خوانده می‌شود. اشتراک با تأیید پرداخت از طریق درگاه‌های مجاز (درگاه رسمی استور در اندروید و تتر در وب) فعال می‌شود و تا پایان دوره اعتبار دارد. تمدید خودکار انجام نمی‌شود.')}
+            : isMyketApk
+              ? (isEn
+                  ? 'Official Toman rates are synced directly from the backend server and Myket billing. Subscriptions are activated immediately upon confirmed Myket in-app payment and remain active throughout the term. There are no surprise automatic recurring charges.'
+                  : 'قیمت‌های تومانی همیشه در صفحه تعرفه مستقیماً از سرور و مایکت خوانده می‌شود. اشتراک بلافاصله پس از تأیید پرداخت از طریق درگاه رسمی پرداخت درون‌برنامه‌ای مایکت فعال می‌شود و تا پایان دوره اعتبار دارد. تمدید خودکار انجام نمی‌شود.')
+              : (isEn
+                  ? 'Official rates are synced directly from the backend server. Subscriptions are activated upon confirmed payment (USDT or approved store billing) and remain active throughout the term. There are no surprise automatic recurring charges.'
+                  : 'قیمت‌ها همیشه در صفحه تعرفه مستقیماً از سرور خوانده می‌شود. اشتراک با تأیید پرداخت از طریق درگاه‌های مجاز (درگاه رسمی استور در اندروید و تتر در وب) فعال می‌شود و تا پایان دوره اعتبار دارد. تمدید خودکار انجام نمی‌شود.')}
         </p>
       </div>
 
@@ -98,7 +104,7 @@ export const TermsView: React.FC<TermsViewProps> = ({ onNavigateTab }) => {
           </h2>
         </div>
         <p className="text-xs sm:text-sm text-amber-950/80 leading-relaxed">
-          {isBazaarApk
+          {isDomesticStoreApk
             ? (isEn
                 ? 'Trading in digital assets and financial derivatives involves substantial market risk and volatility. IBO-TS is strictly an analytical and algorithmic software tool—not individualized financial or investment advice. There is no guarantee of profit or risk-free trading, past performance does not guarantee future results, and all trading decisions and losses remain solely the user’s responsibility.'
                 : 'معامله در بازارهای مالی و دارایی‌های دیجیتال (اسپات و فیوچرز) همواره با ریسک نوسان بازار و احتمال زیان همراه است. سامانه IBO-TS صرفاً یک ابزار نرم‌افزاری تحلیلی و الگوریتمی است و به هیچ عنوان مشاوره مالی یا سرمایه‌گذاری محسوب نمی‌شود. هیچ‌گونه تضمین سود یا معامله بدون ریسک وجود ندارد، عملکرد گذشته تضمینی برای آینده نیست و مسئولیت تمامی تصمیمات معاملاتی و ریسک بازار بر عهده کاربر است.')

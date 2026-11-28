@@ -155,7 +155,7 @@ export const PrivacyView: React.FC<PrivacyViewProps> = ({ onNavigateTab }) => {
           </h2>
         </div>
         <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-          {isBazaarApk
+          {isDomesticStoreApk
             ? (isEn
                 ? 'Official inquiries are answered strictly via the dashboard support desk, registered email, and our verified Telegram bot (@IBOTradingSignalsBot). Telegram linking is optional and used only for notifications you enable. Never share your secret keys or passwords with anyone.'
                 : 'پاسخگویی رسمی فقط از طریق فرم پشتیبانی داشبورد، ایمیل ثبت‌شده و ربات رسمی تلگرام (@IBOTradingSignalsBot) انجام می‌شود. اتصال تلگرام اختیاری است و داده‌های آن صرفاً برای ارسال اعلان‌های فعال‌شده توسط شما استفاده می‌شود؛ هرگز Secret Key یا رمز عبور خود را برای کسی ارسال نکنید.')

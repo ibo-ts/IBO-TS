@@ -40,6 +40,7 @@ export const PurchaseModal: React.FC<PurchaseModalProps> = ({
   const market = PricingService.getMarket();
   const isBazaar = market === 'bazaar';
   const isBazaarApk = isApk && isBazaar;
+  const isMyketApk = isApk && market === 'myket';
   const isCompanion = PricingService.isCompanionOnlyStore();
   const [method, setMethod] = useState<'crypto' | 'bazaar' | 'myket'>(
     isApk ? (isBazaar ? 'bazaar' : 'myket') : 'crypto'
@@ -50,6 +51,7 @@ export const PurchaseModal: React.FC<PurchaseModalProps> = ({
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
   const [liveBazaarPrice, setLiveBazaarPrice] = useState<string | null>(null);
+  const [liveMyketPrice, setLiveMyketPrice] = useState<string | null>(null);
 
   // If in APK, enforce native store method strictly (store policy compliance)
   React.useEffect(() => {
@@ -143,6 +145,35 @@ export const PurchaseModal: React.FC<PurchaseModalProps> = ({
       win.onBazaarProduct = prevHandler;
     };
   }, [isOpen, isBazaarApk, plan?.code]);
+
+  // Query live Myket product price when in Myket APK
+  React.useEffect(() => {
+    setLiveMyketPrice(null);
+    if (!isOpen || !isMyketApk || !plan || typeof window === 'undefined') return;
+
+    const targetSku = `ibo_plan_${plan.code}_bot`;
+    const win = window as Window & {
+      onMyketProduct?: (details: { ok?: boolean; productId?: string; price?: string }) => void;
+    };
+    const prevHandler = win.onMyketProduct;
+
+    win.onMyketProduct = (details) => {
+      if (details?.ok && details.productId === targetSku && details.price) {
+        setLiveMyketPrice(String(details.price));
+      }
+      if (typeof prevHandler === 'function') {
+        prevHandler(details);
+      }
+    };
+
+    if (typeof window.IboApp?.getMyketProduct === 'function') {
+      window.IboApp.getMyketProduct(targetSku);
+    }
+
+    return () => {
+      win.onMyketProduct = prevHandler;
+    };
+  }, [isOpen, isMyketApk, plan?.code]);
 
   // Universal Escape key dismissal
   React.useEffect(() => {
@@ -295,6 +326,11 @@ export const PurchaseModal: React.FC<PurchaseModalProps> = ({
                 {isBazaarApk ? (
                   <span className="text-lg font-black text-slate-900 font-sans">
                     {liveBazaarPrice ||
+                      `${(plan.base_price_toman + (plan.bot_addon_price_toman || 0)).toLocaleString(isEn ? 'en-US' : 'fa-IR')} ${t('common.toman')}`}
+                  </span>
+                ) : isMyketApk ? (
+                  <span className="text-lg font-black text-slate-900 font-sans">
+                    {liveMyketPrice ||
                       `${(plan.base_price_toman + (plan.bot_addon_price_toman || 0)).toLocaleString(isEn ? 'en-US' : 'fa-IR')} ${t('common.toman')}`}
                   </span>
                 ) : isApk ? (
@@ -512,7 +548,13 @@ export const PurchaseModal: React.FC<PurchaseModalProps> = ({
                               )
                             : plan.base_price_toman.toLocaleString('en-US'),
                         })
-                      : t('modal.myketDesc', { amount: plan.base_price_toman.toLocaleString('en-US') })}
+                      : t('modal.myketDesc', {
+                          amount: isMyketApk
+                            ? (plan.base_price_toman + (plan.bot_addon_price_toman || 0)).toLocaleString(
+                                isEn ? 'en-US' : 'fa-IR'
+                              )
+                            : plan.base_price_toman.toLocaleString('en-US'),
+                        })}
                   </p>
                   {isBazaarApk && liveBazaarPrice && (
                     <p className="text-[11px] font-bold text-sky-800">
@@ -521,9 +563,16 @@ export const PurchaseModal: React.FC<PurchaseModalProps> = ({
                         : `قیمت لحظه‌ای ثبت‌شده در کافه‌بازار: ${liveBazaarPrice}`}
                     </p>
                   )}
+                  {isMyketApk && liveMyketPrice && (
+                    <p className="text-[11px] font-bold text-sky-800">
+                      {isEn
+                        ? `Live Myket Store Price: ${liveMyketPrice}`
+                        : `قیمت لحظه‌ای ثبت‌شده در مایکت: ${liveMyketPrice}`}
+                    </p>
+                  )}
                 </div>
 
-                {isBazaarApk && (
+                {(isBazaarApk || isMyketApk) && (
                   <div className="rounded-xl border border-amber-200/80 bg-amber-50/70 p-3 text-[11px] font-medium text-amber-900 leading-relaxed">
                     {isEn
                       ? 'Digital Subscription & Risk Disclosure: This purchase grants access to analytical and software automation tools only. No profits are guaranteed, and all trading risk rests solely with the user.'
