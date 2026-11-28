@@ -1,5 +1,6 @@
 import React from 'react';
 import { useI18n } from '../../i18n';
+import { PricingService } from '../../services/pricing';
 import { ShieldAlert, FileText, CheckCircle2, Lock, Scale, AlertTriangle, Headphones } from '../common/TailwindIcons';
 
 interface TermsViewProps {

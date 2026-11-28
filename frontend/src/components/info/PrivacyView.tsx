@@ -1,5 +1,6 @@
 import React from 'react';
 import { useI18n } from '../../i18n';
+import { PricingService } from '../../services/pricing';
 import { ShieldCheck, Key, Database, UserCheck, MessageSquare, Headphones, FileText } from '../common/TailwindIcons';
 
 interface PrivacyViewProps {

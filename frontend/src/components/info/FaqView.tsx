@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useI18n } from '../../i18n';
+import { PricingService } from '../../services/pricing';
 import { HelpCircle, ChevronDown, Headphones } from '../common/TailwindIcons';
 
 interface FaqViewProps {

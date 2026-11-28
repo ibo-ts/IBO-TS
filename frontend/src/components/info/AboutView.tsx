@@ -1,5 +1,6 @@
 import React from 'react';
 import { useI18n } from '../../i18n';
+import { PricingService } from '../../services/pricing';
 import { ShieldCheck, Trophy, Sparkles, Building, Gem, TrendingUp, Cpu } from '../common/TailwindIcons';
 
 interface AboutViewProps {

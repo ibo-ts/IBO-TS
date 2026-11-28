@@ -20,6 +20,7 @@ export const DownloadView: React.FC<DownloadViewProps> = () => {
   const isEn = locale === 'en';
   const isApk = PricingService.isAndroidApk();
   const market = PricingService.getMarket();
+  const isBazaarApk = PricingService.isMyketApp() && market === 'bazaar';
   const showBazaarChannel = !isApk || market === 'bazaar';
   const showMyketChannel = !isApk || market === 'myket';
   const appVersion = (typeof window !== 'undefined' && window.IboApp?.getAppVersion?.()) || '2.6.0';
