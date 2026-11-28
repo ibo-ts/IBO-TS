@@ -57,7 +57,8 @@ export const PricingView: React.FC<PricingViewProps> = () => {
   const { locale } = useI18n();
   const isEn = locale === 'en';
   const isApk = PricingService.isMyketApp();
-  const isBazaar = PricingService.getMarket() === 'bazaar';
+  const market = PricingService.getMarket();
+  const isBazaar = market === 'bazaar';
   const isCompanion = PricingService.isCompanionOnlyStore();
 
   const [plans, setPlans] = useState<SubscriptionPlan[]>([]);
@@ -67,8 +68,10 @@ export const PricingView: React.FC<PricingViewProps> = () => {
   const [selectedPlan, setSelectedPlan] = useState<SubscriptionPlan | null>(null);
   const [isPurchaseModalOpen, setIsPurchaseModalOpen] = useState(false);
   const [bazaarLivePrices, setBazaarLivePrices] = useState<Record<string, string>>({});
+  const [myketLivePrices, setMyketLivePrices] = useState<Record<string, string>>({});
 
   const isBazaarApk = isApk && isBazaar;
+  const isMyketApk = isApk && market === 'myket';
 
   const loadData = () => {
     Promise.all([PricingService.getPlansWithWallets(), PricingService.getOrders()]).then(
@@ -114,6 +117,36 @@ export const PricingView: React.FC<PricingViewProps> = () => {
       win.onBazaarProduct = prevHandler;
     };
   }, [isBazaarApk, plans]);
+
+  useEffect(() => {
+    if (!isMyketApk || plans.length === 0 || typeof window === 'undefined') return;
+    const win = window as Window & {
+      onMyketProduct?: (details: { ok?: boolean; productId?: string; price?: string }) => void;
+    };
+    const prevHandler = win.onMyketProduct;
+
+    win.onMyketProduct = (details) => {
+      if (details?.ok && details.productId && details.price) {
+        setMyketLivePrices((prev) => ({
+          ...prev,
+          [details.productId as string]: String(details.price),
+        }));
+      }
+      if (typeof prevHandler === 'function') {
+        prevHandler(details);
+      }
+    };
+
+    if (typeof window.IboApp?.getMyketProduct === 'function') {
+      plans.forEach((p) => {
+        window.IboApp?.getMyketProduct?.(`ibo_plan_${p.code}_bot`);
+      });
+    }
+
+    return () => {
+      win.onMyketProduct = prevHandler;
+    };
+  }, [isMyketApk, plans]);
 
   return (
     <div className="space-y-8 font-sans">
@@ -197,6 +230,11 @@ export const PricingView: React.FC<PricingViewProps> = () => {
                         {bazaarLivePrices[`ibo_plan_${p.code}_bot`] ||
                           `${(p.base_price_toman + (p.bot_addon_price_toman || 0)).toLocaleString(isEn ? 'en-US' : 'fa-IR')} ${isEn ? 'Toman' : 'تومان'}`}
                       </div>
+                    ) : isMyketApk ? (
+                      <div className="text-xl font-black text-slate-900 font-sans">
+                        {myketLivePrices[`ibo_plan_${p.code}_bot`] ||
+                          `${(p.base_price_toman + (p.bot_addon_price_toman || 0)).toLocaleString(isEn ? 'en-US' : 'fa-IR')} ${isEn ? 'Toman' : 'تومان'}`}
+                      </div>
                     ) : isApk ? (
                       <div className="text-xl font-black text-slate-900 font-sans">
                         {p.base_price_toman.toLocaleString(isEn ? 'en-US' : 'fa-IR')} {isEn ? 'Toman' : 'تومان'}
@@ -257,8 +295,8 @@ export const PricingView: React.FC<PricingViewProps> = () => {
         )}
       </div>
 
-      {/* Digital Subscription & Analytical Tool Risk Disclosure (Cafe Bazaar APK only) */}
-      {isBazaarApk && (
+      {/* Digital Subscription & Analytical Tool Risk Disclosure (Cafe Bazaar & Myket APKs) */}
+      {(isBazaarApk || isMyketApk) && (
         <div className="rounded-2xl border border-amber-200/80 bg-amber-50/70 p-4 text-xs text-amber-900 leading-relaxed space-y-1">
           <div className="font-black">
             {isEn
@@ -317,6 +355,20 @@ export const PricingView: React.FC<PricingViewProps> = () => {
                             <>
                               <img src="/assets/logos/bazaar.png" alt="Cafe Bazaar" className="w-4 h-4 object-contain" />
                               <span>{isEn ? 'Cafe Bazaar' : 'کافه‌بازار'}</span>
+                            </>
+                          ) : (
+                            <>
+                              <CreditCard className="w-4 h-4 text-slate-500" />
+                              <span>{isEn ? 'In-App Store / Online' : 'پرداخت درون‌برنامه‌ای / آنلاین'}</span>
+                            </>
+                          )}
+                        </span>
+                      ) : isMyketApk ? (
+                        <span className="inline-flex items-center gap-1.5">
+                          {ord.method === 'myket' ? (
+                            <>
+                              <img src="/assets/logos/myket.png" alt="Myket" className="w-4 h-4 object-contain" />
+                              <span>{isEn ? 'Myket' : 'مایکت'}</span>
                             </>
                           ) : (
                             <>

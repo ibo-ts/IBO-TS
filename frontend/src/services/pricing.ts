@@ -158,11 +158,14 @@ export class PricingService {
 
       const data = await res.json();
       const rawList = Array.isArray(data.orders) ? data.orders : (Array.isArray(data) ? data : []);
+      const isMyketApk = this.isMyketApp() && this.getMarket() === 'myket';
 
       return rawList.map((r: Record<string, unknown>) => {
         const usdt = r.price_usdt ? `${r.price_usdt} USDT` : '';
         const toman = r.price_toman ? `${Number(r.price_toman).toLocaleString('en-US')} تومان` : '';
-        const amountDisplay = usdt && toman ? `${usdt} (${toman})` : (usdt || toman || '—');
+        const amountDisplay = isMyketApk
+          ? (toman || '—')
+          : (usdt && toman ? `${usdt} (${toman})` : (usdt || toman || '—'));
 
         return {
           id: String(r.id || ''),

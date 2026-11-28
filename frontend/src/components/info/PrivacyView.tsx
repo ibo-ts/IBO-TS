@@ -12,6 +12,8 @@ export const PrivacyView: React.FC<PrivacyViewProps> = ({ onNavigateTab }) => {
   const { locale } = useI18n();
   const isEn = locale === 'en';
   const isBazaarApk = PricingService.isMyketApp() && PricingService.getMarket() === 'bazaar';
+  const isMyketApk = PricingService.isMyketApp() && PricingService.getMarket() === 'myket';
+  const isDomesticStoreApk = isBazaarApk || isMyketApk;
 
   return (
     <div className="space-y-6 max-w-4xl mx-auto py-2 font-sans">
@@ -45,7 +47,7 @@ export const PrivacyView: React.FC<PrivacyViewProps> = ({ onNavigateTab }) => {
         <ul className="space-y-2.5 text-xs sm:text-sm text-slate-600 leading-relaxed list-disc list-inside">
           <li>
             <strong className="text-slate-900">{isEn ? 'Account Details: ' : 'حساب کاربری: '}</strong>
-            {isBazaarApk
+            {isDomesticStoreApk
               ? (isEn
                   ? 'Email address (used strictly for OTP authentication, account recovery, and essential service notices), display name, and registration timestamp.'
                   : 'آدرس ایمیل (صرفاً برای احراز هویت OTP، بازیابی حساب و اعلان‌های ضروری سرویس)، نام نمایشی و تاریخ ثبت‌نام.')
@@ -53,7 +55,7 @@ export const PrivacyView: React.FC<PrivacyViewProps> = ({ onNavigateTab }) => {
           </li>
           <li>
             <strong className="text-slate-900">{isEn ? 'Exchange Credentials: ' : 'اتصال صرافی: '}</strong>
-            {isBazaarApk
+            {isDomesticStoreApk
               ? (isEn
                   ? 'Only trade-enabled exchange API keys without withdrawal permissions, encrypted at rest with AES-256 in an isolated Vault. We never request or accept keys with withdrawal capability.'
                   : 'فقط کلیدهای API صرافی بدون مجوز برداشت (ذخیره‌شده با رمزنگاری AES-256 در خزانه‌دار ایزوله) — تحت هیچ شرایطی کلید دارای مجوز برداشت پذیرفته نمی‌شود.')
@@ -61,7 +63,7 @@ export const PrivacyView: React.FC<PrivacyViewProps> = ({ onNavigateTab }) => {
                   ? 'Only trade-enabled API keys without withdrawal permissions. We never request or permit keys with withdrawal capability.'
                   : 'فقط API Key و Secret برای موتور اتو-ترید — و هیچ‌وقت «مجوز برداشت» نمی‌خواهیم؛ اگر صرافی اجازه ساخت کلید با برداشت را بدهد، ما فقط نسخه بدونِ برداشت را می‌پذیریم.')}
           </li>
-          {isBazaarApk && (
+          {isDomesticStoreApk && (
             <li>
               <strong className="text-slate-900">{isEn ? 'Telegram Integration (Optional): ' : 'اتصال تلگرام (اختیاری): '}</strong>
               {isEn
