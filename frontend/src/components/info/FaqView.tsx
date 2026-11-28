@@ -16,6 +16,7 @@ interface FaqItem {
 export const FaqView: React.FC<FaqViewProps> = ({ onNavigateTab }) => {
   const { locale } = useI18n();
   const isEn = locale === 'en';
+  const isBazaarApk = PricingService.isMyketApp() && PricingService.getMarket() === 'bazaar';
 
   const faqsFa: FaqItem[] = [
     {
@@ -26,10 +27,15 @@ export const FaqView: React.FC<FaqViewProps> = ({ onNavigateTab }) => {
       question: 'اشتراک‌ها چه پلن‌هایی دارند و قیمت آن‌ها دقیق چقدر است؟',
       answer: 'پلن‌های 7 روزه، 30 روزه، 90 روزه، 180 روزه و 365 روزه. قیمت‌ها مستقیماً از سرور استعلام می‌شود و در صفحه تعرفه نمایش داده می‌شود.'
     },
-    {
-      question: 'پرداخت کریپتو چطور تأیید می‌شود و چقدر طول می‌کشد؟',
-      answer: 'آدرس‌های رسمی USDT در صفحه تعرفه در دسترس است؛ پس از واریز، فقط هش تراکنش (TxID) را ثبت کنید. پس از بررسی تعداد تاییدهای شبکه، اشتراک به‌طور خودکار فعال می‌شود.'
-    },
+    isBazaarApk
+      ? {
+          question: 'پرداخت و فعال‌سازی اشتراک در اپلیکیشن چگونه انجام می‌شود؟',
+          answer: 'تمامی پرداخت‌ها به‌صورت مستقیم و امن از طریق درگاه پرداخت درون‌برنامه‌ای کافه‌بازار به تومان انجام می‌شود و اشتراک بلافاصله پس از تأیید کافه‌بازار فعال می‌گردد.'
+        }
+      : {
+          question: 'پرداخت کریپتو چطور تأیید می‌شود و چقدر طول می‌کشد؟',
+          answer: 'آدرس‌های رسمی USDT در صفحه تعرفه در دسترس است؛ پس از واریز، فقط هش تراکنش (TxID) را ثبت کنید. پس از بررسی تعداد تاییدهای شبکه، اشتراک به‌طور خودکار فعال می‌شود.'
+        },
     {
       question: 'چطور صرافی خود را به IBO-TS وصل کنم؟',
       answer: 'در بخش تنظیمات گزینه اتصال صرافی (Vault) را باز کنید؛ کلید API را از صرافی خود بسازید — فقط مجوز خواندن و معامله، بدون مجوز برداشت — و در خزانه‌دار رمزنگاری‌شده ثبت کنید.'
@@ -38,17 +44,24 @@ export const FaqView: React.FC<FaqViewProps> = ({ onNavigateTab }) => {
       question: 'آیا ربات بدون اجازه معامله می‌کند؟',
       answer: 'خیر؛ فعال‌سازی، انتخاب جفت‌ارزها و مدیریت ریسک تماماً در اختیار شماست. در هر لحظه می‌توانید ربات را متوقف یا صرافی را قطع کنید.'
     },
-    {
-      question: 'اپلیکیشن اندروید را از کجا دانلود کنم؟',
-      answer: 'از صفحه «دانلود اپلیکیشن»: فایل رسمی مستقیم APK، کافه بازار یا مایکت.'
-    },
+    isBazaarApk
+      ? {
+          question: 'اپلیکیشن اندروید را از کجا دانلود کنم؟',
+          answer: 'نسخه رسمی اندروید از طریق کافه‌بازار منتشر شده است و نسخه تحت وب (PWA) نیز از صفحه «دانلود اپلیکیشن» در دسترس است.'
+        }
+      : {
+          question: 'اپلیکیشن اندروید را از کجا دانلود کنم؟',
+          answer: 'از صفحه «دانلود اپلیکیشن»: فایل رسمی مستقیم APK، کافه بازار یا مایکت.'
+        },
     {
       question: 'اگر اشتراکم تمام شود چه اتفاقی می‌افتد؟',
       answer: 'اجرای خودکار معاملات ربات متوقف می‌شود اما حساب، اطلاعات و سوابق شما حذف نمی‌شوند؛ به‌محض تمدید اشتراک، دسترسی فعال می‌گردد.'
     },
     {
       question: 'چرا در میز مانیتورینگ موقعیت بازی نمی‌بینم؟',
-      answer: 'یا اشتراک فعال ندارید، یا در حال حاضر شرایط استراتژی کم‌ریسک ربات با فیلترهای ورود بازار همخوان نبوده است. سیستم داده‌های ساختگی نمایش نمی‌دهد.'
+      answer: isBazaarApk
+        ? 'یا اشتراک فعال ندارید، یا در حال حاضر شرایط استراتژی تحلیلی ربات با فیلترهای ورود بازار همخوان نبوده است. سیستم داده‌های ساختگی نمایش نمی‌دهد و هیچ تضمینی برای سود یا معامله بدون ریسک وجود ندارد.'
+        : 'یا اشتراک فعال ندارید، یا در حال حاضر شرایط استراتژی کم‌ریسک ربات با فیلترهای ورود بازار همخوان نبوده است. سیستم داده‌های ساختگی نمایش نمی‌دهد.'
     },
     {
       question: 'امنیت کلیدها چگونه تامین می‌شود؟',
@@ -69,10 +82,15 @@ export const FaqView: React.FC<FaqViewProps> = ({ onNavigateTab }) => {
       question: 'What subscription plans are available?',
       answer: 'We provide 7-day, 30-day, 90-day, 180-day, and 365-day access tiers. Pricing is synchronized in real time with the backend server on the Pricing page.'
     },
-    {
-      question: 'How are USDT crypto payments verified?',
-      answer: 'Official deposit addresses are listed on the Pricing checkout. After transferring USDT on TRC20 or BEP20, submit your TxID for instant automated on-chain verification.'
-    },
+    isBazaarApk
+      ? {
+          question: 'How are subscription payments processed and activated?',
+          answer: 'All payments are processed securely in Iranian Toman through Cafe Bazaar official in-app billing, and your subscription activates immediately upon Bazaar confirmation.'
+        }
+      : {
+          question: 'How are USDT crypto payments verified?',
+          answer: 'Official deposit addresses are listed on the Pricing checkout. After transferring USDT on TRC20 or BEP20, submit your TxID for instant automated on-chain verification.'
+        },
     {
       question: 'How do I connect my exchange account?',
       answer: 'Navigate to Settings -> Exchange Vault. Generate API keys from your exchange console with trade-only permissions (withdrawals disabled) and save them to the encrypted Vault.'
@@ -172,12 +190,4 @@ export const FaqView: React.FC<FaqViewProps> = ({ onNavigateTab }) => {
       <div className="text-center pt-4">
         <button
           onClick={() => onNavigateTab('support')}
-          className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-brand-600 via-indigo-600 to-purple-600 animate-gradient-flow text-white px-5 py-2.5 text-xs font-black shadow-md hover:shadow-lg transition-all"
-        >
-          <Headphones className="h-4 w-4" />
-          <span>{isEn ? 'Need More Help? Contact Support' : 'سوال دیگری دارید؟ صفحه پشتیبانی'}</span>
-        </button>
-      </div>
-    </div>
-  );
-};
+          className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-brand-600 via-indigo-600 to-purple-600 animate-gradient-flow 

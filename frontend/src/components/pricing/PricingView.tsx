@@ -192,6 +192,11 @@ export const PricingView: React.FC<PricingViewProps> = () => {
                       <div className="text-sm font-black text-slate-700 font-sans">
                         {isEn ? 'Synced Enterprise Tier' : 'سطح اشتراک همگام‌سازی‌شده'}
                       </div>
+                    ) : isBazaarApk ? (
+                      <div className="text-xl font-black text-slate-900 font-sans">
+                        {bazaarLivePrices[`ibo_plan_${p.code}_bot`] ||
+                          `${(p.base_price_toman + (p.bot_addon_price_toman || 0)).toLocaleString(isEn ? 'en-US' : 'fa-IR')} ${isEn ? 'Toman' : 'تومان'}`}
+                      </div>
                     ) : isApk ? (
                       <div className="text-xl font-black text-slate-900 font-sans">
                         {p.base_price_toman.toLocaleString(isEn ? 'en-US' : 'fa-IR')} {isEn ? 'Toman' : 'تومان'}
@@ -252,6 +257,22 @@ export const PricingView: React.FC<PricingViewProps> = () => {
         )}
       </div>
 
+      {/* Digital Subscription & Analytical Tool Risk Disclosure (Cafe Bazaar APK only) */}
+      {isBazaarApk && (
+        <div className="rounded-2xl border border-amber-200/80 bg-amber-50/70 p-4 text-xs text-amber-900 leading-relaxed space-y-1">
+          <div className="font-black">
+            {isEn
+              ? 'Digital Subscription & Analytical Tool Risk Disclosure'
+              : 'شفافیت اشتراک دیجیتال و سلب مسئولیت ریسک'}
+          </div>
+          <p className="font-medium text-amber-800">
+            {isEn
+              ? 'This subscription provides access to technical analysis, market scanning, and software automation tools only. It does not guarantee profits, fixed returns, or financial advice. All trading decisions and financial risks remain solely with the user.'
+              : 'این اشتراک صرفاً دسترسی به ابزارهای تحلیل تکنیکال، اسکنر بازار و اتوماسیون نرم‌افزاری (اشتراک دیجیتال) را فراهم می‌کند و هیچ‌گونه تضمین سود، بازدهی قطعی یا مشاوره مالی ارائه نمی‌دهد. مسئولیت کامل معاملات و مدیریت ریسک در بازارهای مالی بر عهده کاربر است.'}
+          </p>
+        </div>
+      )}
+
       {/* Orders History Section */}
       <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm space-y-4">
         <div className="flex items-center gap-2 border-b border-slate-100 pb-3">
@@ -290,16 +311,32 @@ export const PricingView: React.FC<PricingViewProps> = () => {
                       {ord.amount}
                     </td>
                     <td className="py-3 px-4 text-slate-600 font-semibold">
-                      <span className="inline-flex items-center gap-1.5">
-                        {ord.method === 'bazaar' ? (
-                          <img src="/assets/logos/bazaar.png" alt="Cafe Bazaar" className="w-4 h-4 object-contain" />
-                        ) : ord.method === 'myket' ? (
-                          <img src="/assets/logos/myket.png" alt="Myket" className="w-4 h-4 object-contain" />
-                        ) : (
-                          <img src="/assets/logos/usdt.png" alt="Crypto" className="w-4 h-4 object-contain" />
-                        )}
-                        <span>{ord.method}</span>
-                      </span>
+                      {isBazaarApk ? (
+                        <span className="inline-flex items-center gap-1.5">
+                          {ord.method === 'bazaar' ? (
+                            <>
+                              <img src="/assets/logos/bazaar.png" alt="Cafe Bazaar" className="w-4 h-4 object-contain" />
+                              <span>{isEn ? 'Cafe Bazaar' : 'کافه‌بازار'}</span>
+                            </>
+                          ) : (
+                            <>
+                              <CreditCard className="w-4 h-4 text-slate-500" />
+                              <span>{isEn ? 'In-App Store / Online' : 'پرداخت درون‌برنامه‌ای / آنلاین'}</span>
+                            </>
+                          )}
+                        </span>
+                      ) : (
+                        <span className="inline-flex items-center gap-1.5">
+                          {ord.method === 'bazaar' ? (
+                            <img src="/assets/logos/bazaar.png" alt="Cafe Bazaar" className="w-4 h-4 object-contain" />
+                          ) : ord.method === 'myket' ? (
+                            <img src="/assets/logos/myket.png" alt="Myket" className="w-4 h-4 object-contain" />
+                          ) : (
+                            <img src="/assets/logos/usdt.png" alt="Crypto" className="w-4 h-4 object-contain" />
+                          )}
+                          <span>{ord.method}</span>
+                        </span>
+                      )}
                     </td>
                     <td className="py-3 px-4 text-center">
                       <span
