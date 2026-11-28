@@ -39,6 +39,7 @@ export const PurchaseModal: React.FC<PurchaseModalProps> = ({
   const isApk = PricingService.isMyketApp();
   const market = PricingService.getMarket();
   const isBazaar = market === 'bazaar';
+  const isBazaarApk = isApk && isBazaar;
   const isCompanion = PricingService.isCompanionOnlyStore();
   const [method, setMethod] = useState<'crypto' | 'bazaar' | 'myket'>(
     isApk ? (isBazaar ? 'bazaar' : 'myket') : 'crypto'
@@ -48,6 +49,7 @@ export const PurchaseModal: React.FC<PurchaseModalProps> = ({
   const [pendingOrderId, setPendingOrderId] = useState<number | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
+  const [liveBazaarPrice, setLiveBazaarPrice] = useState<string | null>(null);
 
   // If in APK, enforce native store method strictly (store policy compliance)
   React.useEffect(() => {
@@ -112,6 +114,35 @@ export const PurchaseModal: React.FC<PurchaseModalProps> = ({
       window.onMyketPurchaseResult = prevMyket;
     };
   }, [isOpen, isApk, isCompanion, isBazaar, plan?.code, onSuccess, onClose, t]);
+
+  // Query live Cafe Bazaar Pishkhan product price when in Bazaar APK
+  React.useEffect(() => {
+    setLiveBazaarPrice(null);
+    if (!isOpen || !isBazaarApk || !plan || typeof window === 'undefined') return;
+
+    const targetSku = `ibo_plan_${plan.code}_bot`;
+    const win = window as Window & {
+      onBazaarProduct?: (details: { ok?: boolean; productId?: string; price?: string }) => void;
+    };
+    const prevHandler = win.onBazaarProduct;
+
+    win.onBazaarProduct = (details) => {
+      if (details?.ok && details.productId === targetSku && details.price) {
+        setLiveBazaarPrice(String(details.price));
+      }
+      if (typeof prevHandler === 'function') {
+        prevHandler(details);
+      }
+    };
+
+    if (typeof window.IboApp?.getBazaarProduct === 'function') {
+      window.IboApp.getBazaarProduct(targetSku);
+    }
+
+    return () => {
+      win.onBazaarProduct = prevHandler;
+    };
+  }, [isOpen, isBazaarApk, plan?.code]);
 
   // Universal Escape key dismissal
   React.useEffect(() => {
@@ -261,7 +292,12 @@ export const PurchaseModal: React.FC<PurchaseModalProps> = ({
             <div className="flex items-baseline justify-between pt-1 border-t border-slate-200/60">
               <span className="text-xs text-slate-500 font-medium">{t('modal.payableAmount')}</span>
               <div className="text-left font-mono" dir="ltr">
-                {isApk ? (
+                {isBazaarApk ? (
+                  <span className="text-lg font-black text-slate-900 font-sans">
+                    {liveBazaarPrice ||
+                      `${(plan.base_price_toman + (plan.bot_addon_price_toman || 0)).toLocaleString(isEn ? 'en-US' : 'fa-IR')} ${t('common.toman')}`}
+                  </span>
+                ) : isApk ? (
                   <span className="text-lg font-black text-slate-900 font-sans">
                     {plan.base_price_toman.toLocaleString('en-US')} {t('common.toman')}
                   </span>
@@ -469,10 +505,31 @@ export const PurchaseModal: React.FC<PurchaseModalProps> = ({
                   </div>
                   <p className="text-xs text-slate-600 leading-relaxed">
                     {activeIsBazaar
-                      ? t('modal.bazaarDesc', { amount: plan.base_price_toman.toLocaleString('en-US') })
+                      ? t('modal.bazaarDesc', {
+                          amount: isBazaarApk
+                            ? (plan.base_price_toman + (plan.bot_addon_price_toman || 0)).toLocaleString(
+                                isEn ? 'en-US' : 'fa-IR'
+                              )
+                            : plan.base_price_toman.toLocaleString('en-US'),
+                        })
                       : t('modal.myketDesc', { amount: plan.base_price_toman.toLocaleString('en-US') })}
                   </p>
+                  {isBazaarApk && liveBazaarPrice && (
+                    <p className="text-[11px] font-bold text-sky-800">
+                      {isEn
+                        ? `Live Cafe Bazaar Store Price: ${liveBazaarPrice}`
+                        : `قیمت لحظه‌ای ثبت‌شده در کافه‌بازار: ${liveBazaarPrice}`}
+                    </p>
+                  )}
                 </div>
+
+                {isBazaarApk && (
+                  <div className="rounded-xl border border-amber-200/80 bg-amber-50/70 p-3 text-[11px] font-medium text-amber-900 leading-relaxed">
+                    {isEn
+                      ? 'Digital Subscription & Risk Disclosure: This purchase grants access to analytical and software automation tools only. No profits are guaranteed, and all trading risk rests solely with the user.'
+                      : 'سلب مسئولیت ریسک و اشتراک دیجیتال: این پرداخت صرفاً بابت اشتراک دیجیتال ابزارهای تحلیلی و اتوماسیون نرم‌افزاری است. هیچ‌گونه تضمین سود وجود ندارد و مسئولیت کامل ریسک معاملات با کاربر است.'}
+                  </div>
+                )}
 
                 <button
                   type="button"

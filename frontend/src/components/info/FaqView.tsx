@@ -99,10 +99,15 @@ export const FaqView: React.FC<FaqViewProps> = ({ onNavigateTab }) => {
       question: 'Does the bot execute trades without my permission?',
       answer: 'No. Execution is strictly bound by your chosen risk limits, trading pairs, and active toggles. You retain complete control to pause the bot or revoke API access at any moment.'
     },
-    {
-      question: 'Where can I download the mobile application?',
-      answer: 'Visit the Download page to get the verified Android APK, or install our Progressive Web App (PWA) directly to your home screen.'
-    },
+    isBazaarApk
+      ? {
+          question: 'Where can I access the mobile application?',
+          answer: 'The official Android edition is distributed via Cafe Bazaar, and you can also access our Progressive Web App (PWA) from the Download page.'
+        }
+      : {
+          question: 'Where can I download the mobile application?',
+          answer: 'Visit the Download page to get the verified Android APK, or install our Progressive Web App (PWA) directly to your home screen.'
+        },
     {
       question: 'What happens when my subscription period expires?',
       answer: 'Automated order dispatch pauses, but your account history, key vault settings, and performance data remain intact for immediate continuation upon renewal.'
@@ -143,9 +148,13 @@ export const FaqView: React.FC<FaqViewProps> = ({ onNavigateTab }) => {
           {isEn ? 'Frequently Asked Questions' : 'پاسخ‌های قطعی به سوال‌های واقعی کاربران'}
         </h1>
         <p className="text-xs sm:text-sm text-slate-500 font-medium max-w-2xl mx-auto">
-          {isEn
-            ? 'Key answers regarding account access, crypto payments, API security, and automated bot execution.'
-            : 'مهم‌ترین سوال‌ها درباره حساب، پرداخت، امنیت و عملکرد خودکار ربات؛ دقیق، واضح و شفاف.'}
+          {isBazaarApk
+            ? (isEn
+                ? 'Key answers regarding account access, Cafe Bazaar billing, API security, and analytical software tools.'
+                : 'مهم‌ترین سوال‌ها درباره حساب، پرداخت درون‌برنامه‌ای کافه‌بازار، امنیت و ابزارهای تحلیلی ربات؛ دقیق، واضح و شفاف.')
+            : (isEn
+                ? 'Key answers regarding account access, crypto payments, API security, and automated bot execution.'
+                : 'مهم‌ترین سوال‌ها درباره حساب، پرداخت، امنیت و عملکرد خودکار ربات؛ دقیق، واضح و شفاف.')}
         </p>
       </div>
 
@@ -190,4 +199,12 @@ export const FaqView: React.FC<FaqViewProps> = ({ onNavigateTab }) => {
       <div className="text-center pt-4">
         <button
           onClick={() => onNavigateTab('support')}
-          className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-brand-600 via-indigo-600 to-purple-600 animate-gradient-flow 
+          className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-brand-600 via-indigo-600 to-purple-600 animate-gradient-flow text-white px-5 py-2.5 text-xs font-black shadow-md hover:shadow-lg transition-all"
+        >
+          <Headphones className="h-4 w-4" />
+          <span>{isEn ? 'Need More Help? Contact Support' : 'سوال دیگری دارید؟ صفحه پشتیبانی'}</span>
+        </button>
+      </div>
+    </div>
+  );
+};

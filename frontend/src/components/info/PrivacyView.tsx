@@ -11,6 +11,7 @@ interface PrivacyViewProps {
 export const PrivacyView: React.FC<PrivacyViewProps> = ({ onNavigateTab }) => {
   const { locale } = useI18n();
   const isEn = locale === 'en';
+  const isBazaarApk = PricingService.isMyketApp() && PricingService.getMarket() === 'bazaar';
 
   return (
     <div className="space-y-6 max-w-4xl mx-auto py-2 font-sans">
@@ -44,14 +45,30 @@ export const PrivacyView: React.FC<PrivacyViewProps> = ({ onNavigateTab }) => {
         <ul className="space-y-2.5 text-xs sm:text-sm text-slate-600 leading-relaxed list-disc list-inside">
           <li>
             <strong className="text-slate-900">{isEn ? 'Account Details: ' : 'حساب کاربری: '}</strong>
-            {isEn ? 'Email address, display name, and registration timestamp.' : 'ایمیل، نام نمایشی و تاریخ ثبت‌نام.'}
+            {isBazaarApk
+              ? (isEn
+                  ? 'Email address (used strictly for OTP authentication, account recovery, and essential service notices), display name, and registration timestamp.'
+                  : 'آدرس ایمیل (صرفاً برای احراز هویت OTP، بازیابی حساب و اعلان‌های ضروری سرویس)، نام نمایشی و تاریخ ثبت‌نام.')
+              : (isEn ? 'Email address, display name, and registration timestamp.' : 'ایمیل، نام نمایشی و تاریخ ثبت‌نام.')}
           </li>
           <li>
             <strong className="text-slate-900">{isEn ? 'Exchange Credentials: ' : 'اتصال صرافی: '}</strong>
-            {isEn
-              ? 'Only trade-enabled API keys without withdrawal permissions. We never request or permit keys with withdrawal capability.'
-              : 'فقط API Key و Secret برای موتور اتو-ترید — و هیچ‌وقت «مجوز برداشت» نمی‌خواهیم؛ اگر صرافی اجازه ساخت کلید با برداشت را بدهد، ما فقط نسخه بدونِ برداشت را می‌پذیریم.'}
+            {isBazaarApk
+              ? (isEn
+                  ? 'Only trade-enabled exchange API keys without withdrawal permissions, encrypted at rest with AES-256 in an isolated Vault. We never request or accept keys with withdrawal capability.'
+                  : 'فقط کلیدهای API صرافی بدون مجوز برداشت (ذخیره‌شده با رمزنگاری AES-256 در خزانه‌دار ایزوله) — تحت هیچ شرایطی کلید دارای مجوز برداشت پذیرفته نمی‌شود.')
+              : (isEn
+                  ? 'Only trade-enabled API keys without withdrawal permissions. We never request or permit keys with withdrawal capability.'
+                  : 'فقط API Key و Secret برای موتور اتو-ترید — و هیچ‌وقت «مجوز برداشت» نمی‌خواهیم؛ اگر صرافی اجازه ساخت کلید با برداشت را بدهد، ما فقط نسخه بدونِ برداشت را می‌پذیریم.')}
           </li>
+          {isBazaarApk && (
+            <li>
+              <strong className="text-slate-900">{isEn ? 'Telegram Integration (Optional): ' : 'اتصال تلگرام (اختیاری): '}</strong>
+              {isEn
+                ? 'If you link your Telegram account to @IBOTradingSignalsBot, your Telegram Chat ID is stored solely to deliver user-requested alerts and support replies, and is never shared with third parties.'
+                : 'در صورت اتصال اختیاری حساب به ربات @IBOTradingSignalsBot، شناسه تلگرام (Chat ID) صرفاً برای ارسال هشدارهای درخواستی و پاسخ پشتیبانی نگهداری می‌شود و در اختیار اشخاص ثالث قرار نمی‌گیرد.'}
+            </li>
+          )}
           <li>
             <strong className="text-slate-900">{isEn ? 'Trade Journals: ' : 'سوابق معاملاتی: '}</strong>
             {isEn ? 'Executed order timestamps, pair symbols, and PnL metrics for portfolio tracking.' : 'ثبت سفارش‌های اتوترید برای کارنامه PnL و مانیتورینگ عملکرد.'}
@@ -136,9 +153,13 @@ export const PrivacyView: React.FC<PrivacyViewProps> = ({ onNavigateTab }) => {
           </h2>
         </div>
         <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-          {isEn
-            ? 'Official inquiries are answered strictly via the dashboard support desk and verified Telegram channels. Never share your secret keys or passwords with anyone.'
-            : 'پرسش‌ها و گزارش‌ها فقط با آدرس‌های رسمی (ربات تلگرام @IBOTradingSignalsBot و فرم پشتیبانی داشبورد) پیگیری می‌شوند؛ هرگز Secret Key یا رمز عبور خود را برای کسی ارسال نکنید.'}
+          {isBazaarApk
+            ? (isEn
+                ? 'Official inquiries are answered strictly via the dashboard support desk, registered email, and our verified Telegram bot (@IBOTradingSignalsBot). Telegram linking is optional and used only for notifications you enable. Never share your secret keys or passwords with anyone.'
+                : 'پاسخگویی رسمی فقط از طریق فرم پشتیبانی داشبورد، ایمیل ثبت‌شده و ربات رسمی تلگرام (@IBOTradingSignalsBot) انجام می‌شود. اتصال تلگرام اختیاری است و داده‌های آن صرفاً برای ارسال اعلان‌های فعال‌شده توسط شما استفاده می‌شود؛ هرگز Secret Key یا رمز عبور خود را برای کسی ارسال نکنید.')
+            : (isEn
+                ? 'Official inquiries are answered strictly via the dashboard support desk and verified Telegram channels. Never share your secret keys or passwords with anyone.'
+                : 'پرسش‌ها و گزارش‌ها فقط با آدرس‌های رسمی (ربات تلگرام @IBOTradingSignalsBot و فرم پشتیبانی داشبورد) پیگیری می‌شوند؛ هرگز Secret Key یا رمز عبور خود را برای کسی ارسال نکنید.')}
         </p>
       </div>
 
