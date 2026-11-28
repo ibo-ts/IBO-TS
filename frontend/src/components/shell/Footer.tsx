@@ -1,6 +1,7 @@
 import React from 'react';
 import { ShieldAlert, ExternalLink, Globe } from '../common/TailwindIcons';
 import { useI18n } from '../../i18n';
+import { PricingService } from '../../services/pricing';
 
 interface FooterProps {
   onNavigateTab: (tab: string) => void;
@@ -8,6 +9,7 @@ interface FooterProps {
 
 export const Footer: React.FC<FooterProps> = ({ onNavigateTab }) => {
   const { locale, setLocale, isApk, canAccessAffiliate, t } = useI18n();
+  const isMyketApk = PricingService.isMyketApp() && PricingService.getMarket() === 'myket';
 
   return (
     <footer className="w-full border-t border-slate-200/80 bg-slate-50/80 backdrop-blur-md text-slate-600 text-xs mt-12 pb-28 sm:pb-28 font-sans">
@@ -48,9 +50,11 @@ export const Footer: React.FC<FooterProps> = ({ onNavigateTab }) => {
                     className="hover:text-brand-600 transition-colors flex items-center gap-1.5"
                   >
                     <span>{locale === 'fa' ? 'همکاری در فروش' : 'Affiliate Desk'}</span>
-                    <span className="text-[9px] bg-emerald-100 text-emerald-800 font-black px-1.5 py-0.5 rounded border border-emerald-300">
-                      15% USDT
-                    </span>
+                    {!isMyketApk && (
+                      <span className="text-[9px] bg-emerald-100 text-emerald-800 font-black px-1.5 py-0.5 rounded border border-emerald-300">
+                        15% USDT
+                      </span>
+                    )}
                   </button>
                 </li>
               )}

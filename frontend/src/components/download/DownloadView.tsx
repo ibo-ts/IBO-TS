@@ -21,6 +21,7 @@ export const DownloadView: React.FC<DownloadViewProps> = () => {
   const isApk = PricingService.isAndroidApk();
   const market = PricingService.getMarket();
   const isBazaarApk = PricingService.isMyketApp() && market === 'bazaar';
+  const isMyketApk = PricingService.isMyketApp() && market === 'myket';
   const showBazaarChannel = !isApk || market === 'bazaar';
   const showMyketChannel = !isApk || market === 'myket';
   const appVersion = (typeof window !== 'undefined' && window.IboApp?.getAppVersion?.()) || '2.6.0';
@@ -37,9 +38,13 @@ export const DownloadView: React.FC<DownloadViewProps> = () => {
             ? (isEn
                 ? 'Verified Cafe Bazaar Android edition or Progressive Web App (PWA).'
                 : 'نسخه رسمی اندروید کافه‌بازار یا نسخه تحت وب (PWA).')
-            : (isEn
-                ? 'Download the native Android APK, install from app stores, or install the Progressive Web App (PWA).'
-                : 'دانلود نسخه بومی اندروید (APK)، استورهای معتبر مایکت و بازار، یا نصب نسخه تحت وب (PWA).')}
+            : isMyketApk
+              ? (isEn
+                  ? 'Verified Myket Android edition or Progressive Web App (PWA).'
+                  : 'نسخه رسمی اندروید مایکت یا نسخه تحت وب (PWA).')
+              : (isEn
+                  ? 'Download the native Android APK, install from app stores, or install the Progressive Web App (PWA).'
+                  : 'دانلود نسخه بومی اندروید (APK)، استورهای معتبر مایکت و بازار، یا نصب نسخه تحت وب (PWA).')}
         </p>
       </div>
 
@@ -156,7 +161,7 @@ export const DownloadView: React.FC<DownloadViewProps> = () => {
             </p>
           </div>
 
-          {!isBazaarApk && (
+          {!isBazaarApk && !isMyketApk && (
             <div className="space-y-1">
               <h4 className="font-bold text-slate-800">{isEn ? 'What is required for direct APK installation?' : 'برای نصب مستقیم APK چه کاری باید انجام دهم؟'}</h4>
               <p className="text-slate-500">
