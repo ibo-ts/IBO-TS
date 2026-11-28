@@ -33,9 +33,13 @@ export const DownloadView: React.FC<DownloadViewProps> = () => {
           {isEn ? 'Get the IBO-TS Application' : 'دریافت اپلیکیشن IBO-TS'}
         </h1>
         <p className="text-xs text-slate-500">
-          {isEn
-            ? 'Download the native Android APK, install from app stores, or install the Progressive Web App (PWA).'
-            : 'دانلود نسخه بومی اندروید (APK)، استورهای معتبر مایکت و بازار، یا نصب نسخه تحت وب (PWA).'}
+          {isBazaarApk
+            ? (isEn
+                ? 'Verified Cafe Bazaar Android edition or Progressive Web App (PWA).'
+                : 'نسخه رسمی اندروید کافه‌بازار یا نسخه تحت وب (PWA).')
+            : (isEn
+                ? 'Download the native Android APK, install from app stores, or install the Progressive Web App (PWA).'
+                : 'دانلود نسخه بومی اندروید (APK)، استورهای معتبر مایکت و بازار، یا نصب نسخه تحت وب (PWA).')}
         </p>
       </div>
 
@@ -152,14 +156,16 @@ export const DownloadView: React.FC<DownloadViewProps> = () => {
             </p>
           </div>
 
-          <div className="space-y-1">
-            <h4 className="font-bold text-slate-800">{isEn ? 'What is required for direct APK installation?' : 'برای نصب مستقیم APK چه کاری باید انجام دهم؟'}</h4>
-            <p className="text-slate-500">
-              {isEn
-                ? 'Simply permit "Install unknown apps" once in your Android browser settings. All packages are cryptographically signed with the official IBO-TS key.'
-                : 'کافی است پس از دانلود، یک بار اجازه «نصب برنامه‌های ناشناس» را در تنظیمات مرورگر خود تایید کنید. تمامی فایل‌ها دارای امضای امنیتی دیجیتال اختصاصی IBO-TS هستند.'}
-            </p>
-          </div>
+          {!isBazaarApk && (
+            <div className="space-y-1">
+              <h4 className="font-bold text-slate-800">{isEn ? 'What is required for direct APK installation?' : 'برای نصب مستقیم APK چه کاری باید انجام دهم؟'}</h4>
+              <p className="text-slate-500">
+                {isEn
+                  ? 'Simply permit "Install unknown apps" once in your Android browser settings. All packages are cryptographically signed with the official IBO-TS key.'
+                  : 'کافی است پس از دانلود، یک بار اجازه «نصب برنامه‌های ناشناس» را در تنظیمات مرورگر خود تایید کنید. تمامی فایل‌ها دارای امضای امنیتی دیجیتال اختصاصی IBO-TS هستند.'}
+              </p>
+            </div>
+          )}
         </div>
       </div>
     </div>

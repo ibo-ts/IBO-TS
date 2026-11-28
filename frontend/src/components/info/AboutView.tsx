@@ -11,6 +11,7 @@ interface AboutViewProps {
 export const AboutView: React.FC<AboutViewProps> = ({ onNavigateTab }) => {
   const { locale } = useI18n();
   const isEn = locale === 'en';
+  const isBazaarApk = PricingService.isMyketApp() && PricingService.getMarket() === 'bazaar';
 
   return (
     <div className="space-y-6 max-w-4xl mx-auto py-2 font-sans">
@@ -43,9 +44,13 @@ export const AboutView: React.FC<AboutViewProps> = ({ onNavigateTab }) => {
           </h2>
         </div>
         <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-          {isEn
-            ? 'IBO-TS is a financial technology software provider offering proprietary auto-trading bots that connect securely via non-withdrawal APIs to 18 global and Iranian exchanges. IBO-TS is not an exchange and never holds user custody; all trades execute directly on the user’s personal exchange account.'
-            : 'IBO-TS یک پلتفرم فناوری مالی و ارائه‌دهنده ربات‌های معامله‌گر خودکار با استراتژی‌های انحصاری است و اجرای خودکار معاملات را از طریق اتصال امن API به 18 صرافی بین‌المللی و ایرانی فراهم می‌کند. IBO-TS صرافی نیست و هیچ‌گاه دارایی کاربران را نگهداری نمی‌کند؛ معاملات همیشه در حساب صرافی خود کاربر اجرا می‌شوند.'}
+          {isBazaarApk
+            ? (isEn
+                ? 'IBO-TS is an analytical and algorithmic trading software tool that connects securely via non-withdrawal APIs to 18 global and Iranian exchanges. IBO-TS is not an exchange, never holds user custody, provides no financial advice or profit guarantees, and executes trades only in the user’s personal exchange account.'
+                : 'IBO-TS یک ابزار نرم‌افزاری تحلیلی و معاملات الگوریتمی است که از طریق اتصال امن API بدون مجوز برداشت به 18 صرافی بین‌المللی و ایرانی متصل می‌شود. IBO-TS صرافی نیست، دارایی کاربران را نگهداری نمی‌کند، مشاوره مالی یا تضمین سود ارائه نمی‌دهد و معاملات صرفاً در حساب صرافی خود کاربر اجرا می‌شوند.')
+            : (isEn
+                ? 'IBO-TS is a financial technology software provider offering proprietary auto-trading bots that connect securely via non-withdrawal APIs to 18 global and Iranian exchanges. IBO-TS is not an exchange and never holds user custody; all trades execute directly on the user’s personal exchange account.'
+                : 'IBO-TS یک پلتفرم فناوری مالی و ارائه‌دهنده ربات‌های معامله‌گر خودکار با استراتژی‌های انحصاری است و اجرای خودکار معاملات را از طریق اتصال امن API به 18 صرافی بین‌المللی و ایرانی فراهم می‌کند. IBO-TS صرافی نیست و هیچ‌گاه دارایی کاربران را نگهداری نمی‌کند؛ معاملات همیشه در حساب صرافی خود کاربر اجرا می‌شوند.')}
         </p>
       </div>
 
@@ -94,9 +99,13 @@ export const AboutView: React.FC<AboutViewProps> = ({ onNavigateTab }) => {
           </h2>
         </div>
         <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-          {isEn
-            ? 'Web dashboard, Android APK, Cafe Bazaar, Myket, and Telegram bot. Support: support@ibo-ts.com and @IBOTradingSignalsBot.'
-            : 'داشبورد وب، اپلیکیشن اندروید (کافه بازار، مایکت و APK مستقیم)، ربات تلگرام و مینی‌اپ. پشتیبانی: support@ibo-ts.com و @IBOTradingSignalsBot.'}
+          {isBazaarApk
+            ? (isEn
+                ? 'Web dashboard, Cafe Bazaar Android app, and Telegram bot. Support: support@ibo-ts.com and @IBOTradingSignalsBot.'
+                : 'داشبورد وب، اپلیکیشن اندروید کافه بازار، ربات تلگرام و مینی‌اپ. پشتیبانی: support@ibo-ts.com و @IBOTradingSignalsBot.')
+            : (isEn
+                ? 'Web dashboard, Android APK, Cafe Bazaar, Myket, and Telegram bot. Support: support@ibo-ts.com and @IBOTradingSignalsBot.'
+                : 'داشبورد وب، اپلیکیشن اندروید (کافه بازار، مایکت و APK مستقیم)، ربات تلگرام و مینی‌اپ. پشتیبانی: support@ibo-ts.com و @IBOTradingSignalsBot.')}
         </p>
       </div>
 

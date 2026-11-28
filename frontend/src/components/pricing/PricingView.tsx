@@ -66,6 +66,9 @@ export const PricingView: React.FC<PricingViewProps> = () => {
   const [loading, setLoading] = useState(true);
   const [selectedPlan, setSelectedPlan] = useState<SubscriptionPlan | null>(null);
   const [isPurchaseModalOpen, setIsPurchaseModalOpen] = useState(false);
+  const [bazaarLivePrices, setBazaarLivePrices] = useState<Record<string, string>>({});
+
+  const isBazaarApk = isApk && isBazaar;
 
   const loadData = () => {
     Promise.all([PricingService.getPlansWithWallets(), PricingService.getOrders()]).then(
@@ -81,6 +84,36 @@ export const PricingView: React.FC<PricingViewProps> = () => {
   useEffect(() => {
     loadData();
   }, []);
+
+  useEffect(() => {
+    if (!isBazaarApk || plans.length === 0 || typeof window === 'undefined') return;
+    const win = window as Window & {
+      onBazaarProduct?: (details: { ok?: boolean; productId?: string; price?: string }) => void;
+    };
+    const prevHandler = win.onBazaarProduct;
+
+    win.onBazaarProduct = (details) => {
+      if (details?.ok && details.productId && details.price) {
+        setBazaarLivePrices((prev) => ({
+          ...prev,
+          [details.productId as string]: String(details.price),
+        }));
+      }
+      if (typeof prevHandler === 'function') {
+        prevHandler(details);
+      }
+    };
+
+    if (typeof window.IboApp?.getBazaarProduct === 'function') {
+      plans.forEach((p) => {
+        window.IboApp?.getBazaarProduct?.(`ibo_plan_${p.code}_bot`);
+      });
+    }
+
+    return () => {
+      win.onBazaarProduct = prevHandler;
+    };
+  }, [isBazaarApk, plans]);
 
   return (
     <div className="space-y-8 font-sans">
