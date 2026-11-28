@@ -17,6 +17,8 @@ export const FaqView: React.FC<FaqViewProps> = ({ onNavigateTab }) => {
   const { locale } = useI18n();
   const isEn = locale === 'en';
   const isBazaarApk = PricingService.isMyketApp() && PricingService.getMarket() === 'bazaar';
+  const isMyketApk = PricingService.isMyketApp() && PricingService.getMarket() === 'myket';
+  const isDomesticStoreApk = isBazaarApk || isMyketApk;
 
   const faqsFa: FaqItem[] = [
     {
@@ -32,10 +34,15 @@ export const FaqView: React.FC<FaqViewProps> = ({ onNavigateTab }) => {
           question: 'پرداخت و فعال‌سازی اشتراک در اپلیکیشن چگونه انجام می‌شود؟',
           answer: 'تمامی پرداخت‌ها به‌صورت مستقیم و امن از طریق درگاه پرداخت درون‌برنامه‌ای کافه‌بازار به تومان انجام می‌شود و اشتراک بلافاصله پس از تأیید کافه‌بازار فعال می‌گردد.'
         }
-      : {
-          question: 'پرداخت کریپتو چطور تأیید می‌شود و چقدر طول می‌کشد؟',
-          answer: 'آدرس‌های رسمی USDT در صفحه تعرفه در دسترس است؛ پس از واریز، فقط هش تراکنش (TxID) را ثبت کنید. پس از بررسی تعداد تاییدهای شبکه، اشتراک به‌طور خودکار فعال می‌شود.'
-        },
+      : isMyketApk
+        ? {
+            question: 'پرداخت و فعال‌سازی اشتراک در اپلیکیشن چگونه انجام می‌شود؟',
+            answer: 'تمامی پرداخت‌ها به‌صورت مستقیم و امن از طریق درگاه پرداخت درون‌برنامه‌ای مایکت به تومان انجام می‌شود و اشتراک بلافاصله پس از تأیید مایکت فعال می‌گردد.'
+          }
+        : {
+            question: 'پرداخت کریپتو چطور تأیید می‌شود و چقدر طول می‌کشد؟',
+            answer: 'آدرس‌های رسمی USDT در صفحه تعرفه در دسترس است؛ پس از واریز، فقط هش تراکنش (TxID) را ثبت کنید. پس از بررسی تعداد تاییدهای شبکه، اشتراک به‌طور خودکار فعال می‌شود.'
+          },
     {
       question: 'چطور صرافی خود را به IBO-TS وصل کنم؟',
       answer: 'در بخش تنظیمات گزینه اتصال صرافی (Vault) را باز کنید؛ کلید API را از صرافی خود بسازید — فقط مجوز خواندن و معامله، بدون مجوز برداشت — و در خزانه‌دار رمزنگاری‌شده ثبت کنید.'
@@ -49,17 +56,22 @@ export const FaqView: React.FC<FaqViewProps> = ({ onNavigateTab }) => {
           question: 'اپلیکیشن اندروید را از کجا دانلود کنم؟',
           answer: 'نسخه رسمی اندروید از طریق کافه‌بازار منتشر شده است و نسخه تحت وب (PWA) نیز از صفحه «دانلود اپلیکیشن» در دسترس است.'
         }
-      : {
-          question: 'اپلیکیشن اندروید را از کجا دانلود کنم؟',
-          answer: 'از صفحه «دانلود اپلیکیشن»: فایل رسمی مستقیم APK، کافه بازار یا مایکت.'
-        },
+      : isMyketApk
+        ? {
+            question: 'اپلیکیشن اندروید را از کجا دانلود کنم؟',
+            answer: 'نسخه رسمی اندروید از طریق مایکت منتشر شده است و نسخه تحت وب (PWA) نیز از صفحه «دانلود اپلیکیشن» در دسترس است.'
+          }
+        : {
+            question: 'اپلیکیشن اندروید را از کجا دانلود کنم؟',
+            answer: 'از صفحه «دانلود اپلیکیشن»: فایل رسمی مستقیم APK، کافه بازار یا مایکت.'
+          },
     {
       question: 'اگر اشتراکم تمام شود چه اتفاقی می‌افتد؟',
       answer: 'اجرای خودکار معاملات ربات متوقف می‌شود اما حساب، اطلاعات و سوابق شما حذف نمی‌شوند؛ به‌محض تمدید اشتراک، دسترسی فعال می‌گردد.'
     },
     {
       question: 'چرا در میز مانیتورینگ موقعیت بازی نمی‌بینم؟',
-      answer: isBazaarApk
+      answer: isDomesticStoreApk
         ? 'یا اشتراک فعال ندارید، یا در حال حاضر شرایط استراتژی تحلیلی ربات با فیلترهای ورود بازار همخوان نبوده است. سیستم داده‌های ساختگی نمایش نمی‌دهد و هیچ تضمینی برای سود یا معامله بدون ریسک وجود ندارد.'
         : 'یا اشتراک فعال ندارید، یا در حال حاضر شرایط استراتژی کم‌ریسک ربات با فیلترهای ورود بازار همخوان نبوده است. سیستم داده‌های ساختگی نمایش نمی‌دهد.'
     },
@@ -87,10 +99,15 @@ export const FaqView: React.FC<FaqViewProps> = ({ onNavigateTab }) => {
           question: 'How are subscription payments processed and activated?',
           answer: 'All payments are processed securely in Iranian Toman through Cafe Bazaar official in-app billing, and your subscription activates immediately upon Bazaar confirmation.'
         }
-      : {
-          question: 'How are USDT crypto payments verified?',
-          answer: 'Official deposit addresses are listed on the Pricing checkout. After transferring USDT on TRC20 or BEP20, submit your TxID for instant automated on-chain verification.'
-        },
+      : isMyketApk
+        ? {
+            question: 'How are subscription payments processed and activated?',
+            answer: 'All payments are processed securely in Iranian Toman through Myket official in-app billing, and your subscription activates immediately upon Myket confirmation.'
+          }
+        : {
+            question: 'How are USDT crypto payments verified?',
+            answer: 'Official deposit addresses are listed on the Pricing checkout. After transferring USDT on TRC20 or BEP20, submit your TxID for instant automated on-chain verification.'
+          },
     {
       question: 'How do I connect my exchange account?',
       answer: 'Navigate to Settings -> Exchange Vault. Generate API keys from your exchange console with trade-only permissions (withdrawals disabled) and save them to the encrypted Vault.'
@@ -104,10 +121,15 @@ export const FaqView: React.FC<FaqViewProps> = ({ onNavigateTab }) => {
           question: 'Where can I access the mobile application?',
           answer: 'The official Android edition is distributed via Cafe Bazaar, and you can also access our Progressive Web App (PWA) from the Download page.'
         }
-      : {
-          question: 'Where can I download the mobile application?',
-          answer: 'Visit the Download page to get the verified Android APK, or install our Progressive Web App (PWA) directly to your home screen.'
-        },
+      : isMyketApk
+        ? {
+            question: 'Where can I access the mobile application?',
+            answer: 'The official Android edition is distributed via Myket, and you can also access our Progressive Web App (PWA) from the Download page.'
+          }
+        : {
+            question: 'Where can I download the mobile application?',
+            answer: 'Visit the Download page to get the verified Android APK, or install our Progressive Web App (PWA) directly to your home screen.'
+          },
     {
       question: 'What happens when my subscription period expires?',
       answer: 'Automated order dispatch pauses, but your account history, key vault settings, and performance data remain intact for immediate continuation upon renewal.'
@@ -152,9 +174,13 @@ export const FaqView: React.FC<FaqViewProps> = ({ onNavigateTab }) => {
             ? (isEn
                 ? 'Key answers regarding account access, Cafe Bazaar billing, API security, and analytical software tools.'
                 : 'مهم‌ترین سوال‌ها درباره حساب، پرداخت درون‌برنامه‌ای کافه‌بازار، امنیت و ابزارهای تحلیلی ربات؛ دقیق، واضح و شفاف.')
-            : (isEn
-                ? 'Key answers regarding account access, crypto payments, API security, and automated bot execution.'
-                : 'مهم‌ترین سوال‌ها درباره حساب، پرداخت، امنیت و عملکرد خودکار ربات؛ دقیق، واضح و شفاف.')}
+            : isMyketApk
+              ? (isEn
+                  ? 'Key answers regarding account access, Myket billing, API security, and analytical software tools.'
+                  : 'مهم‌ترین سوال‌ها درباره حساب، پرداخت درون‌برنامه‌ای مایکت، امنیت و ابزارهای تحلیلی ربات؛ دقیق، واضح و شفاف.')
+              : (isEn
+                  ? 'Key answers regarding account access, crypto payments, API security, and automated bot execution.'
+                  : 'مهم‌ترین سوال‌ها درباره حساب، پرداخت، امنیت و عملکرد خودکار ربات؛ دقیق، واضح و شفاف.')}
         </p>
       </div>
 
