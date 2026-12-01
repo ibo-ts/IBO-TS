@@ -40,3 +40,22 @@ Do not run `setup.sh`, `start.sh`, `scanner/smart_server.py`, or any production 
 - The production domains still require a separately managed hosting/tunnel/DNS plan and verified credentials.
 - The current `backend/.env.example` contains credential-like values. Do not copy that file into a live environment. If those values are genuine provider credentials, revoke/rotate them with the provider.
 - A successful Codespaces startup would prove only that this isolated test app can start; it would not prove production readiness or restore customer data.
+
+## Optional Cloudflare Tunnel for temporary public read-only access
+
+This remains a temporary safe-mode deployment, not production hosting. Do not use it for payments, customer account operations, trading, or sensitive customer data.
+
+1. In the Cloudflare dashboard, create or select a remotely managed Tunnel.
+2. Configure two published application routes on that same tunnel:
+   - Hostname `ibo-ts.com` -> service `http://localhost:3001`
+   - Hostname `ibo-ts.ir` -> service `http://localhost:3001`
+   Keep any required DNS records managed by the Cloudflare Tunnel dashboard; do not point either hostname at a guessed Codespaces IP.
+3. Copy the tunnel's connector token from Cloudflare. Add it to the Codespace as a repository or Codespace secret named `CLOUDFLARE_TUNNEL_TOKEN`. Never commit the token or paste it into chat, source files, terminal screenshots, or logs.
+4. In the Codespace terminal, run:
+   ```bash
+   bash scripts/codespaces-cloudflare-tunnel.sh
+   ```
+   The launcher installs `cloudflared` from Cloudflare's signed APT repository if it is not already present, starts the safe-mode app, checks local readiness, and then starts the tunnel.
+5. Confirm both hostnames load the safe-mode site. If the Codespace stops, its app and connector stop too; restart the same Codespace and rerun the command. A tunnel does not make Codespaces an always-on host.
+
+The tunnel only exposes the existing safe-mode app. It does not enable payment processing, production databases, scanner workers, automated trading, or restore VPS data. Review Cloudflare's official installation instructions at https://developers.cloudflare.com/tunnel/features/locally-managed-tunnels/create-local-tunnel/ before use.
