@@ -132,3 +132,5 @@ opencode.json
 
 # AutoClaw KDream data
 .autoclaw/
+
+scanner/engine/new_engine/adaptive_state.json

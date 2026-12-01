@@ -308,3 +308,46 @@ def generate_growth_ideation_matrix() -> Dict[str, Any]:
         "hourly_telemetry_integration": True,
         "ga4_realtime_stream": True,
     }
+
+
+async def generate_live_analytics_growth_plan(days: int = 7) -> Dict[str, Any]:
+    """Combine live Cloudflare, GA4, and Search Console metrics into actionable SEO/GEO/Ad recommendations."""
+    from core.hermes_analytics import get_dual_domain_analytics_summary
+
+    summary = await get_dual_domain_analytics_summary(days=days)
+    domains = summary.get("domains") or {}
+    recommendations: List[Dict[str, Any]] = []
+
+    for domain_name, data in domains.items():
+        cf = data.get("cloudflare") or {}
+        ga4 = data.get("ga4") or {}
+        gsc = data.get("search_console") or {}
+
+        top_countries = [c.get("country") for c in (cf.get("top_countries") or [])[:3]]
+        sources = ga4.get("sources") or []
+        organic_sessions = sum(s.get("sessions", 0) for s in sources if "organic" in (s.get("source_medium") or "").lower())
+        direct_sessions = sum(s.get("sessions", 0) for s in sources if "direct" in (s.get("source_medium") or "").lower())
+        queries = gsc.get("queries") or []
+
+        recommendations.append({
+            "domain": domain_name,
+            "cloudflare_uniques": cf.get("unique_visitors", 0),
+            "cloudflare_requests": cf.get("requests", 0),
+            "top_countries": top_countries,
+            "ga4_direct_sessions": direct_sessions,
+            "ga4_organic_sessions": organic_sessions,
+            "gsc_top_queries": queries[:5],
+            "action_items": [
+                f"Target ad campaigns to top traffic countries: {', '.join(top_countries) or 'Global'}",
+                "Boost organic CTR on high-impression GSC queries by refining meta titles & AEO direct-facts."
+                if queries
+                else "Expand localized SEO/AEO landing pages to grow organic Search Console impressions.",
+            ],
+        })
+
+    return {
+        "status": "success",
+        "days": days,
+        "google_oauth_connected": summary.get("google_oauth_connected", False),
+        "recommendations": recommendations,
+    }

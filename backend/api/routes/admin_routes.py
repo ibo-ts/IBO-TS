@@ -210,6 +210,16 @@ async def get_admin_analytics_summary(
     return await get_dual_domain_analytics_summary(days=days)
 
 
+@router.get("/analytics/growth-plan")
+async def get_admin_analytics_growth_plan(
+    days: int = 7,
+    admin: User = Depends(require_admin_user),
+):
+    """Live data-driven SEO/GEO/AEO & ad-targeting recommendations from GA4 + GSC + Cloudflare."""
+    from core.seo_geo_optimizer import generate_live_analytics_growth_plan
+    return await generate_live_analytics_growth_plan(days=days)
+
+
 class GoogleOAuthExchangeRequest(BaseModel):
     code: str
 
