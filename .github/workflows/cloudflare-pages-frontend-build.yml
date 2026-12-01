@@ -9,6 +9,14 @@ on:
       - "pages/**"
       - "functions/**"
       - ".github/workflows/cloudflare-pages-frontend-build.yml"
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "frontend/**"
+      - "pages/**"
+      - "functions/**"
+      - ".github/workflows/cloudflare-pages-frontend-build.yml"
   workflow_dispatch:
 
 permissions:
