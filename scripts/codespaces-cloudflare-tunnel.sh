@@ -53,4 +53,4 @@ fi
 echo "App is ready. Starting the named Cloudflare Tunnel."
 echo "Configure BOTH public hostnames in the Cloudflare Tunnel dashboard to route to http://localhost:3001."
 echo "This exposes the SAFE, read-only Codespaces instance only; it does not enable payments or trading."
-exec cloudflared tunnel --no-autoupdate run --token "$CLOUDFLARE_TUNNEL_TOKEN"
+cloudflared tunnel --no-autoupdate run --token "$CLOUDFLARE_TUNNEL_TOKEN"
