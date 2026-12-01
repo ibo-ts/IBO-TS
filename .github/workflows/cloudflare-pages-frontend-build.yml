@@ -1,0 +1,50 @@
+name: Cloudflare Pages frontend build
+
+on:
+  push:
+    branches:
+      - codespaces/safe-bootstrap-2026-12-01
+    paths:
+      - "frontend/**"
+      - "pages/**"
+      - "functions/**"
+      - ".github/workflows/cloudflare-pages-frontend-build.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages-frontend-build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install frontend dependencies
+        run: npm ci --prefix frontend
+
+      - name: Build frontend and Pages output
+        run: npm run build --prefix frontend
+
+      - name: Verify Pages output
+        shell: bash
+        run: |
+          test -s pages/index.html
+          test -d pages/dist
+          test -s pages/dist/index.html
+          test -f pages/_redirects
+          test -f pages/_headers
+          echo "Pages output verification passed."
