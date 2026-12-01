@@ -1,22 +1,22 @@
 {
-  "updated": "2026-12-01T14:21:17",
-  "next_run": "2026-12-01T14:26:17",
-  "runs": 31,
+  "updated": "2026-12-01T14:26:26",
+  "next_run": "2026-12-01T14:31:26",
+  "runs": 32,
   "window_sec": 300,
   "blocked": [
     "15m",
     "30m"
   ],
   "relaxed": [
-    "3m",
-    "5m"
+    "1m",
+    "3m"
   ],
   "timeframes": {
     "1h": {
-      "n": 9544,
-      "tp": 8470,
+      "n": 9546,
+      "tp": 8472,
       "sl": 1074,
-      "pnl": 450.55,
+      "pnl": 456.62,
       "n_recent": 0,
       "tp_recent": 0,
       "pnl_recent": 0.0,
@@ -24,10 +24,10 @@
       "relax": 0.0
     },
     "30m": {
-      "n": 14646,
-      "tp": 12607,
+      "n": 14647,
+      "tp": 12608,
       "sl": 2039,
-      "pnl": -1808.21,
+      "pnl": -1807.14,
       "n_recent": 0,
       "tp_recent": 0,
       "pnl_recent": 0.0,
@@ -35,13 +35,13 @@
       "relax": 0.0
     },
     "15m": {
-      "n": 20197,
-      "tp": 17634,
+      "n": 20200,
+      "tp": 17637,
       "sl": 2563,
-      "pnl": -275.11,
-      "n_recent": 3,
-      "tp_recent": 3,
-      "pnl_recent": 4.62,
+      "pnl": -271.33,
+      "n_recent": 2,
+      "tp_recent": 2,
+      "pnl_recent": 2.68,
       "status": "BLOCKED",
       "relax": 0.0
     },
@@ -57,37 +57,37 @@
       "relax": 0.0
     },
     "3m": {
-      "n": 26438,
-      "tp": 23361,
+      "n": 26439,
+      "tp": 23362,
       "sl": 3077,
-      "pnl": 4933.1,
-      "n_recent": 3,
-      "tp_recent": 3,
-      "pnl_recent": 3.67,
+      "pnl": 4934.14,
+      "n_recent": 1,
+      "tp_recent": 1,
+      "pnl_recent": 1.04,
+      "status": "ALLOWED_RELAXED",
+      "relax": 6.0
+    },
+    "1m": {
+      "n": 20026,
+      "tp": 17622,
+      "sl": 2404,
+      "pnl": 2148.5,
+      "n_recent": 2,
+      "tp_recent": 2,
+      "pnl_recent": 3.66,
       "status": "ALLOWED_RELAXED",
       "relax": 10.0
     },
-    "1m": {
-      "n": 20024,
-      "tp": 17620,
-      "sl": 2404,
-      "pnl": 2144.84,
-      "n_recent": 0,
+    "5m": {
+      "n": 22998,
+      "tp": 20036,
+      "sl": 2962,
+      "pnl": 1279.57,
+      "n_recent": 1,
       "tp_recent": 0,
-      "pnl_recent": 0.0,
+      "pnl_recent": -10.0,
       "status": "ALLOWED",
       "relax": 0.0
-    },
-    "5m": {
-      "n": 22997,
-      "tp": 20036,
-      "sl": 2961,
-      "pnl": 1289.57,
-      "n_recent": 1,
-      "tp_recent": 1,
-      "pnl_recent": 1.31,
-      "status": "ALLOWED_RELAXED",
-      "relax": 6.0
     },
     "12h": {
       "n": 2845,
