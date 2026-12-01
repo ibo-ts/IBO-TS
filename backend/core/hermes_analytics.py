@@ -293,3 +293,4 @@ async def get_dual_domain_analytics_summary(days: int = 7) -> dict[str, Any]:
             "ibo-ts.ir": {"cloudflare": cf_ir, "ga4": ga4_ir, "search_console": gsc_ir},
         },
     }
+
