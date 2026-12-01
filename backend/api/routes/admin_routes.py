@@ -199,3 +199,27 @@ async def reply_support_ticket(
         "message": f"پاسخ پشتیبانی برای کاربر ({msg.sender_email}) با موفقیت ثبت و ارسال شد."
     }
 
+
+@router.get("/analytics/summary")
+async def get_admin_analytics_summary(
+    days: int = 7,
+    admin: User = Depends(require_admin_user),
+):
+    """Unified dual-domain Cloudflare + GA4 + Search Console summary for Hermes & CMS."""
+    from core.hermes_analytics import get_dual_domain_analytics_summary
+    return await get_dual_domain_analytics_summary(days=days)
+
+
+class GoogleOAuthExchangeRequest(BaseModel):
+    code: str
+
+
+@router.post("/analytics/oauth-exchange")
+async def exchange_admin_google_oauth(
+    req: GoogleOAuthExchangeRequest,
+    admin: User = Depends(require_admin_user),
+):
+    """Exchanges a 1-time Google OAuth2 authorization code for a refresh token."""
+    from core.hermes_analytics import exchange_google_oauth_code
+    return await exchange_google_oauth_code(req.code)
+
