@@ -48,10 +48,21 @@ export async function proxyToApi(request: Request, env: Env): Promise<Response> 
   if (configuredOrigin instanceof Response) return configuredOrigin;
 
   const incoming = new URL(request.url);
+  if (incoming.origin === configuredOrigin.origin) {
+    return Response.json(
+      { detail: "API_ORIGIN must point to the backend, not this Pages site." },
+      { status: 500, headers: { "Cache-Control": "no-store" } },
+    );
+  }
+
   const upstreamUrl = new URL(incoming.pathname + incoming.search, configuredOrigin);
   const headers = new Headers(request.headers);
+  const isWebSocket = headers.get("upgrade")?.toLowerCase() === "websocket";
 
-  for (const name of HOP_BY_HOP_HEADERS) headers.delete(name);
+  for (const name of HOP_BY_HOP_HEADERS) {
+    if (isWebSocket && (name === "connection" || name === "upgrade")) continue;
+    headers.delete(name);
+  }
   headers.delete("host");
   headers.set("x-forwarded-host", incoming.host);
   headers.set("x-forwarded-proto", "https");
@@ -70,7 +81,10 @@ export async function proxyToApi(request: Request, env: Env): Promise<Response> 
   try {
     const upstream = await fetch(upstreamRequest);
     const responseHeaders = new Headers(upstream.headers);
-    for (const name of HOP_BY_HOP_HEADERS) responseHeaders.delete(name);
+    for (const name of HOP_BY_HOP_HEADERS) {
+      if (isWebSocket && (name === "connection" || name === "upgrade")) continue;
+      responseHeaders.delete(name);
+    }
     responseHeaders.set("Cache-Control", "no-store");
     responseHeaders.delete("access-control-allow-origin");
     responseHeaders.delete("access-control-allow-credentials");
