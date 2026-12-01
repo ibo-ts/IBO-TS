@@ -15,6 +15,7 @@ Serve the existing React frontend independently from the Python/FastAPI backend.
 - Therefore, when the repository root is the Pages build root, the intended Pages output directory is `pages`, not `pages/dist`.
 - FastAPI currently serves the same SPA from `backend/static/dist/index.html` and has a legacy fallback at `backend/static/index.html`.
 - `frontend/src/services/auth.ts` uses relative API paths beginning with `/api/v1`; `frontend/src/services/signals.ts` also constructs API requests from the current page origin. A Pages deployment on the public domains will therefore need a confirmed backend API origin and a deliberate routing/proxy design before API-dependent features can work.
+- `backend/api/app.py` includes `https://api.ibo-ts.com` in its default CORS allowlist. This is only an application allowlist entry; it does not prove that the hostname has working DNS, a live Tunnel route, a running backend, or a valid TLS certificate.
 - The build and browser tests have not yet been run in this environment. The above are repository configuration findings, not a successful build result.
 
 ## Intended Cloudflare Pages build settings
