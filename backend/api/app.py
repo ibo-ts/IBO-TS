@@ -63,6 +63,17 @@ async def lifespan(app: FastAPI):
     await init_rate_limiter()
     # setup_rate_limiter(app) is called once at module level (line ~133)
 
+    # Codespaces safe mode: initialize the local app/database, but do not start
+    # Telegram, auto-trading, scanners, payout schedulers, or background jobs.
+    safe_mode = os.getenv("CODESPACES_SAFE_MODE", "0").lower() in ("1", "true", "yes")
+    if safe_mode:
+        print("[CODESPACES_SAFE_MODE] Background services are disabled.", flush=True)
+        try:
+            yield
+        finally:
+            await close_rate_limiter()
+        return
+
     # Always-on keepalive: GET our own PUBLIC Render URL every 4 min so the
     # free instance never idle-spins. A sleeping instance drops the in-container
     # cloudflared tunnel and every visitor sees Cloudflare error 1033 — nothing
@@ -157,6 +168,24 @@ app = FastAPI(
     redoc_url=None if _IS_PRODUCTION else "/redoc",
     openapi_url=None if _IS_PRODUCTION else "/openapi.json",
 )
+
+# In Codespaces safe mode, refuse access to execution/credential surfaces.
+# This is an additional guard; no exchange credentials should be configured.
+if os.getenv("CODESPACES_SAFE_MODE", "0").lower() in ("1", "true", "yes"):
+    @app.middleware("http")
+    async def block_live_execution_surfaces(request: Request, call_next):
+        blocked_prefixes = (
+            "/api/v1/trade",
+            "/api/v1/vault",
+            "/api/v1/central",
+            "/api/v1/bot",
+        )
+        if request.url.path.startswith(blocked_prefixes):
+            return JSONResponse(
+                status_code=503,
+                content={"detail": "Unavailable in Codespaces safe mode"},
+            )
+        return await call_next(request)
 
 # CORS configuration — supports mobile WebViews, localhost, and production domains
 _default_origins = (
