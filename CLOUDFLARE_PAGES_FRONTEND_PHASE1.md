@@ -85,3 +85,24 @@ After the build and API routing have been validated:
 - Cloudflare Pages project: not created.
 - DNS/custom domains: unchanged.
 - Production deployment: not performed.
+
+## Same-origin API and WebSocket proxy — implemented, not yet deployed
+To avoid changing the existing React service URLs, this branch now includes Cloudflare Pages Functions:
+- `functions/api/[[path]].ts` forwards `/api/*` requests to the configured backend origin.
+- `functions/ws/[[path]].ts` forwards `/ws/*` requests, preserving WebSocket upgrade headers.
+- `functions/_shared/proxy.ts` forwards request methods, query strings, request bodies, bearer headers and cookies. API responses are marked `Cache-Control: no-store`; backend failures return explicit 502/503 errors rather than fake success.
+- The proxy requires a Pages environment variable named `API_ORIGIN`, containing only the backend HTTPS origin, for example `https://api.example.com`. This is an example format, not a verified IBO-TS hostname. Do not set it to either Pages hostname, or the proxy will loop.
+
+This keeps browser API calls same-origin and means the existing frontend `/api/v1` paths do not need to be rewritten. The backend origin must be verified before setting `API_ORIGIN`. The existing CORS allowlist entry for `api.ibo-ts.com` does not establish that DNS, TLS, the backend service, or a tunnel is live.
+
+WebSocket proxy code is present, but a real WebSocket handshake and authenticated stream still require a deployed preview test. Cloudflare Pages Functions are not yet deployed or tested in this repository branch.
+
+### Configure only after the backend endpoint is confirmed
+In the Pages project settings, add `API_ORIGIN` separately for Preview and Production. Use a secret/variable setting appropriate to the platform; never put credentials in frontend `VITE_*` variables or committed files. Do not point it at the Codespaces safe-mode server: that server intentionally blocks POST and other write methods, so login/OTP and account operations will return 503. A production-capable backend with authentication and authorization must be independently verified first.
+
+### Current API routing status
+- Same-origin HTTP API proxy code: added, not runtime-tested.
+- WebSocket proxy code: added, not runtime-tested.
+- Backend origin/DNS/TLS: not verified.
+- Codespaces safe-mode backend: read-only and unsuitable for live auth/payment/account writes.
+- No Pages project, custom domain, DNS record, or production deployment has been changed.
