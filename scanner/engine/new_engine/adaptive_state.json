@@ -1,16 +1,15 @@
 {
-  "updated": "2026-12-01T14:47:37",
-  "next_run": "2026-12-01T14:52:37",
-  "runs": 3,
+  "updated": "2026-12-01T14:52:44",
+  "next_run": "2026-12-01T14:57:44",
+  "runs": 4,
   "window_sec": 300,
   "blocked": [
     "15m",
     "30m"
   ],
   "relaxed": [
-    "3m",
-    "1h",
-    "1m"
+    "5m",
+    "1d"
   ],
   "timeframes": {
     "1h": {
@@ -18,31 +17,31 @@
       "tp": 8491,
       "sl": 1075,
       "pnl": 479.15,
-      "n_recent": 4,
-      "tp_recent": 3,
-      "pnl_recent": -6.92,
-      "status": "ALLOWED_RELAXED",
-      "relax": 6.0
+      "n_recent": 0,
+      "tp_recent": 0,
+      "pnl_recent": 0.0,
+      "status": "ALLOWED",
+      "relax": 0.0
     },
     "30m": {
       "n": 14677,
       "tp": 12638,
       "sl": 2039,
       "pnl": -1754.73,
-      "n_recent": 2,
-      "tp_recent": 2,
-      "pnl_recent": 2.29,
+      "n_recent": 0,
+      "tp_recent": 0,
+      "pnl_recent": 0.0,
       "status": "BLOCKED",
       "relax": 0.0
     },
     "15m": {
-      "n": 20243,
-      "tp": 17680,
+      "n": 20249,
+      "tp": 17686,
       "sl": 2563,
-      "pnl": -190.58,
-      "n_recent": 10,
-      "tp_recent": 10,
-      "pnl_recent": 10.39,
+      "pnl": -184.79,
+      "n_recent": 5,
+      "tp_recent": 5,
+      "pnl_recent": 4.7,
       "status": "BLOCKED",
       "relax": 0.0
     },
@@ -62,33 +61,33 @@
       "tp": 23377,
       "sl": 3079,
       "pnl": 4931.89,
-      "n_recent": 5,
-      "tp_recent": 5,
-      "pnl_recent": 5.41,
-      "status": "ALLOWED_RELAXED",
-      "relax": 10.0
+      "n_recent": 0,
+      "tp_recent": 0,
+      "pnl_recent": 0.0,
+      "status": "ALLOWED",
+      "relax": 0.0
     },
     "1m": {
       "n": 20042,
       "tp": 17638,
       "sl": 2404,
       "pnl": 2179.26,
-      "n_recent": 2,
-      "tp_recent": 2,
-      "pnl_recent": 2.16,
-      "status": "ALLOWED_RELAXED",
-      "relax": 3.0
-    },
-    "5m": {
-      "n": 23022,
-      "tp": 20057,
-      "sl": 2965,
-      "pnl": 1288.88,
-      "n_recent": 1,
-      "tp_recent": 1,
-      "pnl_recent": 1.32,
+      "n_recent": 0,
+      "tp_recent": 0,
+      "pnl_recent": 0.0,
       "status": "ALLOWED",
       "relax": 0.0
+    },
+    "5m": {
+      "n": 23026,
+      "tp": 20061,
+      "sl": 2965,
+      "pnl": 1292.97,
+      "n_recent": 3,
+      "tp_recent": 3,
+      "pnl_recent": 3.06,
+      "status": "ALLOWED_RELAXED",
+      "relax": 10.0
     },
     "12h": {
       "n": 2845,
@@ -124,15 +123,15 @@
       "relax": 0.0
     },
     "1d": {
-      "n": 2300,
-      "tp": 2063,
+      "n": 2302,
+      "tp": 2065,
       "sl": 237,
-      "pnl": 192.56,
-      "n_recent": 0,
-      "tp_recent": 0,
-      "pnl_recent": 0.0,
-      "status": "ALLOWED",
-      "relax": 0.0
+      "pnl": 195.06,
+      "n_recent": 2,
+      "tp_recent": 2,
+      "pnl_recent": 2.5,
+      "status": "ALLOWED_RELAXED",
+      "relax": 6.0
     },
     "2h": {
       "n": 3574,
