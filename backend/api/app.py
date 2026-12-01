@@ -35,7 +35,7 @@ from api.routes import (
     auth_routes, auth_google, auth_github, auth_telegram, trading_settings, subscription_routes,
     signals_routes, support_routes, admin_routes, push_routes,
     market_routes, telegram_routes, telegram_control_routes, ai_explainer,
-    export_routes, affiliate_routes, seo_routes, admin_affiliate_routes,
+    export_routes, affiliate_routes, seo_routes, exchange_seo_routes, admin_affiliate_routes,
     admin_config_routes, admin_users_routes, admin_operations_routes,
     bazaar_oauth_routes,
 )
@@ -116,6 +116,9 @@ async def lifespan(app: FastAPI):
     from core.affiliate_settlement_scheduler import run_daily_affiliate_scheduler_loop
     affiliate_daily_task = asyncio.create_task(run_daily_affiliate_scheduler_loop())
 
+    from core.growth_automation import run_growth_automation_loop
+    growth_automation_task = asyncio.create_task(run_growth_automation_loop())
+
     # Store workflows and source-control operations require explicit operator
     # action; never run autonomous remediation, ticketing, or deployment from
     # the public API process.
@@ -139,10 +142,12 @@ async def lifespan(app: FastAPI):
             hourly_pulse_task.cancel()
         if affiliate_daily_task:
             affiliate_daily_task.cancel()
+        if growth_automation_task:
+            growth_automation_task.cancel()
         # Await the cancellations so no "Task was destroyed but it is pending"
         # noise is emitted at shutdown and in-flight work unwinds cleanly.
         import asyncio as _asyncio
-        pending = [t for t in (ping_task, git_watcher_task, tg_task, autotrade_task, sub_notifier_task, hourly_pulse_task, affiliate_daily_task) if t]
+        pending = [t for t in (ping_task, git_watcher_task, tg_task, autotrade_task, sub_notifier_task, hourly_pulse_task, affiliate_daily_task, growth_automation_task) if t]
         if pending:
             await _asyncio.gather(*pending, return_exceptions=True)
         await close_rate_limiter()
@@ -279,6 +284,7 @@ app.include_router(admin_config_routes.router)
 app.include_router(admin_users_routes.router)
 app.include_router(admin_operations_routes.router)
 app.include_router(seo_routes.router)
+app.include_router(exchange_seo_routes.router)
 app.include_router(bazaar_oauth_routes.router)
 if vector_routes is not None:
     app.include_router(vector_routes.router)
