@@ -1,55 +1,86 @@
 # IBO-TS — Cloudflare Pages Frontend Separation (Phase 1)
 
 ## Goal
-Serve the existing built web interface independently from the Python/FastAPI backend, so the public pages and static assets remain available when GitHub Codespaces is stopped.
+Serve the existing React frontend independently from the Python/FastAPI backend. Public HTML, JavaScript, CSS, fonts, and images should remain available when the backend Codespace is stopped.
 
-## Current repository findings
-- The active working branch is `codespaces/safe-bootstrap-2026-12-01`.
-- At the time of this check it is 12 commits ahead of `main`, 0 behind.
-- The FastAPI application currently serves the React SPA from `backend/static/dist/index.html` and its assets. The legacy fallback is `backend/static/index.html`.
-- The previous safe-mode branch documentation describes Codespaces port 3001 and a private-by-default forwarded port.
-- The repository's actual frontend build source, build command, asset output path, and API base-URL configuration still need to be confirmed before creating a Pages build. Do not guess these values.
+## Confirmed repository findings
+- Working branch: `codespaces/safe-bootstrap-2026-12-01`.
+- Frontend source and npm package: `frontend/`.
+- Package manager lockfile: `frontend/package-lock.json` (npm lockfile v3).
+- Build command declared by the project: `npm run build` in `frontend/`.
+- Build script: `tsc -b && vite build && node scripts/sync-dist.mjs`.
+- Vite output: `backend/static/dist/`.
+- Vite public base path: `/dist/`.
+- The existing sync script copies the built HTML to `pages/index.html` and the built assets to `pages/dist/`.
+- Therefore, when the repository root is the Pages build root, the intended Pages output directory is `pages`, not `pages/dist`.
+- FastAPI currently serves the same SPA from `backend/static/dist/index.html` and has a legacy fallback at `backend/static/index.html`.
+- `frontend/src/services/auth.ts` uses relative API paths beginning with `/api/v1`; `frontend/src/services/signals.ts` also constructs API requests from the current page origin. A Pages deployment on the public domains will therefore need a confirmed backend API origin and a deliberate routing/proxy design before API-dependent features can work.
+- The build and browser tests have not yet been run in this environment. The above are repository configuration findings, not a successful build result.
+
+## Intended Cloudflare Pages build settings
+Use the repository root as the Pages root directory so the existing sync script can write to the repository-level `pages/` directory.
+
+- Build command: `npm --prefix frontend ci && npm --prefix frontend run build`
+- Build output directory: `pages`
+- Production branch: do not select or publish until preview validation is complete.
+
+The build command must be verified in a clean checkout before configuring production deployment.
 
 ## Required architecture
-- Cloudflare Pages: static frontend bundle, public assets, client-side routes and offline/fallback shell.
-- GitHub Codespaces: Python API and analyzer services only.
-- Cloudflare Tunnel: optional/private-origin connectivity for the backend API; it does not keep Codespaces running.
-- Keep `ibo-ts.com` and `ibo-ts.ir` on the same Pages project after the project has been deployed and verified. Select one canonical domain and redirect the other only after confirming both domains and required subdomains.
-- Never route payment confirmation, account writes, subscription activation, or other transactional operations to a static fallback.
+- Cloudflare Pages: static frontend bundle, public assets, client-side routes, and static fallback shell.
+- GitHub Codespaces: Python API and analyzer services.
+- Cloudflare Tunnel: optional connection to the backend API; it does not keep a stopped Codespace running.
+- Keep `ibo-ts.com` and `ibo-ts.ir` on one Pages project only after preview validation and domain/DNS checks.
+- Do not route payment confirmation, account writes, subscription activation, or other transactional operations to a static fallback.
 
-## Important behavior during backend downtime
-Pages can continue serving the already-deployed HTML, JavaScript, CSS, images, and other static assets. It cannot independently complete API-dependent actions.
-The frontend must:
-1. Keep public/static pages renderable without an API response.
-2. Display a clear "service temporarily unavailable" state for API-dependent data.
-3. Preserve only non-sensitive, previously cached public data, with its last-updated timestamp.
-4. Never display stale account balances, payment status, subscription activation, or trade execution as current/confirmed.
-5. Disable or safely fail login, checkout submission, account changes, and other writes while the API is unavailable.
-6. Recover automatically when the API becomes reachable again.
+## API-origin blocker — resolve before live Pages testing
+The frontend currently calls same-origin `/api/v1` endpoints. On a separate Pages deployment those calls would go to the Pages hostname unless an explicit API routing layer is configured.
 
-## Phase 1 — do not publish yet
-1. Confirm the actual frontend source directory and package manager.
-2. Confirm the production build command and exact output directory.
-3. Inspect the built bundle for hard-coded same-origin API URLs and configure a single explicit API origin (for example, a dedicated API hostname) without changing analyzer/strategy/scanner code.
-4. Build the existing frontend without changing its visual behavior.
-5. Preview the build locally and test direct navigation to all client-side routes.
-6. Test with the API unavailable: static pages must still render and transactional actions must fail safely.
-7. Only after those checks, create a Cloudflare Pages project using the confirmed repository, branch, build command, and output directory.
+Before connecting either production domain:
+1. Confirm the actual backend API hostname and its TLS/Cloudflare Tunnel route.
+2. Choose and test one supported approach: a Cloudflare Pages Function/Worker proxy, or a controlled frontend API-base configuration. Do not guess an API hostname.
+3. Ensure CORS, cookies, authentication refresh, WebSockets (if used), and credential handling work across the chosen origins.
+4. Never expose secrets in frontend variables or static assets.
+5. Verify that login, payment, subscription, trading, and account writes fail safely when the backend is unavailable.
 
-## Cloudflare Pages dashboard actions — wait until build settings are confirmed
-In Cloudflare Dashboard:
+Do not modify analyzer, strategy, scanner, or signal-engine code for this frontend hosting task.
+
+## Behavior during backend downtime
+Pages can continue serving the deployed static files, but it cannot complete API-dependent actions by itself.
+- Keep public/static pages renderable without an API response.
+- Show a clear unavailable/stale state for API-dependent data.
+- Only retain non-sensitive public cached data, visibly labelled with its last-updated time.
+- Never show stale balances, payment status, subscription activation, or trade execution as current/confirmed.
+- Fail safely for login, checkout, account changes, and other write operations while the API is unavailable.
+- Recover when the backend becomes reachable again.
+
+## Pages routing and caching files
+The repository now includes:
+- `pages/_redirects`: SPA fallback for client-side routes.
+- `pages/_headers`: cache policy for content-hashed assets and HTML.
+
+These files are intended for the Pages output directory produced by the existing sync script.
+
+## Cloudflare Dashboard — not yet performed
+After the build and API routing have been validated:
 1. Open **Workers & Pages → Create → Pages → Connect to Git**.
-2. Select the private `ibo-ts/IBO-TS` repository and the intended branch.
-3. Enter the exact build command and output directory discovered in Phase 1. Do not use guessed placeholders.
-4. Deploy first to the generated `*.pages.dev` preview hostname.
-5. Verify static assets, routing, mobile layout, and backend-offline behavior on the preview.
-6. Add `ibo-ts.com` and `ibo-ts.ir` as custom domains to the same Pages project only after preview validation and DNS ownership checks.
+2. Select the private `ibo-ts/IBO-TS` repository and the intended working branch for preview.
+3. Enter the confirmed build command and output directory above.
+4. Deploy to the generated `*.pages.dev` preview hostname only.
+5. Test assets, direct navigation to client-side routes, mobile layout, API calls, authentication, and backend-offline behavior.
+6. Add `ibo-ts.com` and `ibo-ts.ir` only after preview validation and DNS ownership checks.
 
 ## Secrets and permissions
-- Do not use a Cloudflare Global API Key or Full Access API token for this deployment.
-- Prefer the Cloudflare Git integration's supported authorization flow. If an API token is later required, scope it to the one account/zone and the minimum Pages/DNS actions needed.
-- Never put Cloudflare tokens, GitHub tokens, payment secrets, exchange keys, or production environment files in Git, build logs, frontend variables, or chat.
-- Public frontend build variables are visible to visitors; they must never contain secrets.
+- Do not use a Cloudflare Global API Key or Full Access API token.
+- Prefer Cloudflare's Git integration authorization flow. If an API token is needed later, scope it to the single account/zone and minimum Pages/DNS actions required.
+- Never commit Cloudflare/GitHub tokens, payment secrets, exchange keys, or production environment files.
+- Public frontend build variables are visible to visitors and must never contain secrets.
 
-## Not done by this document
-No Cloudflare project has been created, no build has been run, no DNS record has been changed, no domain has been connected, and no production deployment has occurred.
+## Current completion status
+- Repository structure and build-output flow: inspected.
+- Pages SPA fallback and static cache policy: added on this working branch.
+- Clean build: not yet executed.
+- API hostname/proxy: not yet confirmed or configured.
+- Cloudflare Pages project: not created.
+- DNS/custom domains: unchanged.
+- Production deployment: not performed.
