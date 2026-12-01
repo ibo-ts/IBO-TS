@@ -1,46 +1,48 @@
 {
-  "updated": "2026-12-01T14:31:36",
-  "next_run": "2026-12-01T14:36:36",
-  "runs": 33,
+  "updated": "2026-12-01T14:36:54",
+  "next_run": "2026-12-01T14:41:54",
+  "runs": 34,
   "window_sec": 300,
   "blocked": [
     "15m",
     "30m"
   ],
   "relaxed": [
+    "3m",
+    "1h",
     "5m"
   ],
   "timeframes": {
     "1h": {
-      "n": 9546,
-      "tp": 8472,
+      "n": 9547,
+      "tp": 8473,
       "sl": 1074,
-      "pnl": 456.62,
-      "n_recent": 0,
-      "tp_recent": 0,
-      "pnl_recent": 0.0,
-      "status": "ALLOWED",
-      "relax": 0.0
+      "pnl": 457.63,
+      "n_recent": 1,
+      "tp_recent": 1,
+      "pnl_recent": 1.01,
+      "status": "ALLOWED_RELAXED",
+      "relax": 6.0
     },
     "30m": {
       "n": 14649,
       "tp": 12610,
       "sl": 2039,
       "pnl": -1804.91,
-      "n_recent": 2,
-      "tp_recent": 2,
-      "pnl_recent": 2.23,
+      "n_recent": 0,
+      "tp_recent": 0,
+      "pnl_recent": 0.0,
       "status": "BLOCKED",
       "relax": 0.0
     },
     "15m": {
-      "n": 20203,
-      "tp": 17640,
+      "n": 20204,
+      "tp": 17641,
       "sl": 2563,
-      "pnl": -267.74,
+      "pnl": -262.74,
       "n_recent": 1,
       "tp_recent": 1,
-      "pnl_recent": 1.1,
+      "pnl_recent": 5.0,
       "status": "BLOCKED",
       "relax": 0.0
     },
@@ -56,15 +58,15 @@
       "relax": 0.0
     },
     "3m": {
-      "n": 26440,
-      "tp": 23362,
+      "n": 26442,
+      "tp": 23364,
       "sl": 3078,
-      "pnl": 4923.69,
-      "n_recent": 1,
-      "tp_recent": 0,
-      "pnl_recent": -10.45,
-      "status": "ALLOWED",
-      "relax": 0.0
+      "pnl": 4925.93,
+      "n_recent": 2,
+      "tp_recent": 2,
+      "pnl_recent": 2.24,
+      "status": "ALLOWED_RELAXED",
+      "relax": 10.0
     },
     "1m": {
       "n": 20026,
@@ -78,15 +80,15 @@
       "relax": 0.0
     },
     "5m": {
-      "n": 22999,
-      "tp": 20037,
+      "n": 23000,
+      "tp": 20038,
       "sl": 2962,
-      "pnl": 1284.57,
+      "pnl": 1285.58,
       "n_recent": 1,
       "tp_recent": 1,
-      "pnl_recent": 5.0,
+      "pnl_recent": 1.01,
       "status": "ALLOWED_RELAXED",
-      "relax": 10.0
+      "relax": 3.0
     },
     "12h": {
       "n": 2845,
