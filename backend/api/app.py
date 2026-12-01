@@ -180,6 +180,11 @@ if os.getenv("CODESPACES_SAFE_MODE", "0").lower() in ("1", "true", "yes"):
             "/api/v1/central",
             "/api/v1/bot",
         )
+        if request.method not in ("GET", "HEAD", "OPTIONS"):
+            return JSONResponse(
+                status_code=503,
+                content={"detail": "Read-only in Codespaces safe mode"},
+            )
         if request.url.path.startswith(blocked_prefixes):
             return JSONResponse(
                 status_code=503,
