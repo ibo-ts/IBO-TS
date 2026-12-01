@@ -75,11 +75,15 @@ export async function proxyToApi(request: Request, env: Env): Promise<Response> 
     body: request.method === "GET" || request.method === "HEAD" ? undefined : request.body,
     redirect: "manual",
     // Required by the Fetch API when forwarding a streamed request body.
-    ...(request.method !== "GET" && request.method !== "HEAD" ? { duplex: "half" as RequestDuplex } : {}),
+    ...(request.method !== "GET" && request.method !== "HEAD" ? { duplex: "half" as const } : {}),
   });
 
   try {
     const upstream = await fetch(upstreamRequest);
+    // A 101 WebSocket handshake must be returned untouched; wrapping it in a
+    // regular Response would invalidate the upgrade response.
+    if (isWebSocket) return upstream;
+
     const responseHeaders = new Headers(upstream.headers);
     for (const name of HOP_BY_HOP_HEADERS) {
       if (isWebSocket && (name === "connection" || name === "upgrade")) continue;
