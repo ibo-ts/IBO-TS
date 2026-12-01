@@ -122,3 +122,4 @@ async def run_growth_automation_loop() -> None:
         except Exception as exc:
             logger.warning("Growth automation loop error: %s", exc)
         await asyncio.sleep(1800)
+

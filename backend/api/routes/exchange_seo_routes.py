@@ -140,3 +140,4 @@ async def exchange_seo_landing_page(slug: str, request: Request):
 </body>
 </html>"""
     return HTMLResponse(content=page_html, status_code=200)
+
