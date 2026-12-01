@@ -10,9 +10,8 @@ if [[ -z "${CLOUDFLARE_TUNNEL_TOKEN:-}" ]]; then
 fi
 
 if ! command -v cloudflared >/dev/null 2>&1; then
-  echo "ERROR: cloudflared is not installed in this Codespace." >&2
-  echo "Install the official cloudflared binary, then run this script again." >&2
-  exit 1
+  echo "cloudflared is missing; installing it from Cloudflare's signed APT repository..."
+  bash scripts/install-cloudflared-codespaces.sh
 fi
 
 if ! command -v curl >/dev/null 2>&1; then
