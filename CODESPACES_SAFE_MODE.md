@@ -7,7 +7,7 @@ This branch prepares a **temporary development/test environment only**. It is no
 - The README describes a Docker-in-Docker devcontainer and a Compose deployment, but `.devcontainer/devcontainer.json` and `docker-compose.yml` were absent from `main` when audited.
 - `setup.sh` is a native Linux/VPS installer. It installs dependencies, creates local environment files, and starts services. **Do not run it in Codespaces.**
 - The normal FastAPI lifespan starts background workers, including Telegram, auto-trader, and the embedded scanner. This branch adds `CODESPACES_SAFE_MODE=1` to skip those workers.
-- Safe mode also blocks the `/api/v1/trade`, `/api/v1/vault`, `/api/v1/central`, and `/api/v1/bot` API path families.
+- Safe mode permits only read-only HTTP methods (GET, HEAD, OPTIONS), and also blocks the `/api/v1/trade`, `/api/v1/vault`, `/api/v1/central`, and `/api/v1/bot` API path families.
 - The React production bundle already exists at `backend/static/dist/index.html`, and the FastAPI app serves it when available.
 - Runtime databases, logs, scanner journals, environment files, and certificates are excluded by `.gitignore`; a Git checkout alone does not restore them.
 
