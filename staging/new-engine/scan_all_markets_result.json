@@ -1,0 +1,32 @@
+{
+  "market_universe": 855,
+  "targets": 855,
+  "hardcoded_symbol_cap": false,
+  "symbols_scanned": 786,
+  "signals": 348,
+  "api_errors": 69,
+  "sample_symbols": [
+    "0GUSDT",
+    "1000000MOGUSDT",
+    "1000BONKUSDC",
+    "1000BONKUSDT",
+    "1000CATUSDT",
+    "1000CHEEMSUSDT",
+    "1000FLOKIUSDT",
+    "1000LUNCUSDT",
+    "1000PEPEUSDC",
+    "1000PEPEUSDT"
+  ],
+  "sample_signals": [
+    "1000BONKUSDC",
+    "1000BONKUSDT",
+    "0GUSDT",
+    "1000CHEEMSUSDT",
+    "1000FLOKIUSDT",
+    "1000RATSUSDT",
+    "1000SATSUSDT",
+    "1000SHIBUSDC",
+    "1000SHIBUSDT",
+    "1INCHUSDT"
+  ]
+}

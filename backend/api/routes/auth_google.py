@@ -477,18 +477,23 @@ async def sso_bridge(request: Request, ticket: str = ""):
 
 
 @router.get("/session-resolve", response_model=AuthResponse)
-async def resolve_session_cookie(request: Request, db: AsyncSession = Depends(get_db)):
+async def resolve_session_cookie(request: Request, response: Response, db: AsyncSession = Depends(get_db)):
     """Mints a frontend JWT from the HttpOnly session cookie set by the OAuth
     callback (redirect flow return on mirror host). Cookie-only exchange."""
+    response.headers["Cache-Control"] = "no-store, no-cache, must-revalidate"
     jwt_cookie = request.cookies.get("ibots_session_jwt", "")
+    # This endpoint is called optimistically by the SPA on every guest page load
+    # to detect an OAuth redirect return. A missing/expired cookie is a normal
+    # guest state, not an error: return 200 with token=null so the browser
+    # console stays clean and monitoring is not flooded with 401s.
     if not jwt_cookie:
-        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED,
-                            detail="نشست ورود گوگل یافت نشد.")
+        return AuthResponse(status="no_session", token=None,
+                            message="نشست ورود گوگل یافت نشد.")
     pwd_payload = verify_access_token(jwt_cookie)
     user_id = pwd_payload.get("sub") if pwd_payload else None
     if not user_id:
-        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED,
-                            detail="نشست ورود گوگل منقضی شده است.")
+        return AuthResponse(status="no_session", token=None,
+                            message="نشست ورود گوگل منقضی شده است.")
     result = await db.execute(select(User).where(User.id == user_id))
     user = result.scalar_one_or_none()
     if not user or not user.is_active:

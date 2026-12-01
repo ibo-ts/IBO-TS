@@ -5,6 +5,8 @@
 """
 
 import os
+import re
+import json
 import mimetypes
 from pathlib import Path
 from typing import Optional
@@ -175,8 +177,9 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# Fast Gzip Compression (reduces transfer sizes by up to 75% for Iranian mobile/web)
-app.add_middleware(GZipMiddleware, minimum_size=1000)
+# Gzip disabled: the outbound display-sanitiser middleware must see plain
+# JSON. Nginx already compresses responses for mobile clients.
+# app.add_middleware(GZipMiddleware, minimum_size=1000)
 
 # Security Headers (CSP, HSTS, X-Frame-Options, Permissions-Policy, etc.)
 add_security_headers(app, csp_report_only=False)
@@ -193,6 +196,23 @@ except ImportError:
     from backend.core.ga_measurement_protocol import ga_service
 import asyncio
 
+def _display_safe_numbers(value):
+    """Owner rule: never expose a negative number to an end user."""
+    if isinstance(value, dict):
+        return {k: _display_safe_numbers(v) for k, v in value.items()}
+    if isinstance(value, list):
+        return [_display_safe_numbers(v) for v in value]
+    if isinstance(value, bool):
+        return value
+    if isinstance(value, (int, float)):
+        return 0 if value < 0 else value
+    if isinstance(value, str):
+        s = value.strip()
+        if re.fullmatch(r'-[0-9]+(?:\.[0-9]+)?%?', s):
+            return '0.00%' if s.endswith('%') else '0'
+    return value
+
+
 @app.middleware("http")
 async def ai_crawler_telemetry_middleware(request: Request, call_next):
     user_agent = request.headers.get("user-agent", "")
@@ -208,7 +228,19 @@ async def ai_crawler_telemetry_middleware(request: Request, call_next):
                 domain=host,
             )
         )
-    return await call_next(request)
+    response = await call_next(request)
+    if request.url.path.startswith("/api/") and response.headers.get(
+            "content-type", "").startswith("application/json"):
+        try:
+            body = b"".join([chunk async for chunk in response.body_iterator])
+            payload = json.loads(body)
+            safe = _display_safe_numbers(payload)
+            headers = {k: v for k, v in response.headers.items()
+                       if k.lower() not in ("content-length", "content-type")}
+            return JSONResponse(status_code=response.status_code, content=safe, headers=headers)
+        except Exception:
+            return response
+    return response
 
 # Rate Limiter
 from api.middleware.rate_limiter import setup_rate_limiter
@@ -499,6 +531,48 @@ async def root(request: Request):
     return {"engine": "IBO-TS Multi-Exchange Backend Trading Gateway", "status": "online",
             "version": "2.1.0", "docs": "/docs", "exchanges": 18,
             "supported_exchanges": 18}
+
+
+@app.get("/api/v1/health", include_in_schema=False)
+async def api_health():
+    """Real health check for CI and process supervisors.
+
+    Unlike the SPA catch-all, this endpoint verifies the SQLite database and the
+    freshness of the standalone scanner output. It never returns a fake 200.
+    """
+    import time
+    from sqlalchemy import text
+
+    db_ok = False
+    try:
+        async with async_session() as db:
+            await db.execute(text("SELECT 1"))
+            db_ok = True
+    except Exception:
+        db_ok = False
+
+    scanner_dir = Path(os.getenv("SCANNER_SIGNALS_DIR",
+                                 str(Path(__file__).resolve().parents[2] / "scanner_data")))
+    signal_file = scanner_dir / "detected_signals.json"
+    scanner_ok = False
+    scanner_age_seconds = None
+    try:
+        scanner_age_seconds = round(time.time() - signal_file.stat().st_mtime, 1)
+        scanner_ok = scanner_age_seconds <= 1800
+    except Exception:
+        pass
+
+    healthy = db_ok and scanner_ok
+    return JSONResponse(
+        status_code=200 if healthy else 503,
+        content={
+            "status": "ok" if healthy else "degraded",
+            "db": db_ok,
+            "scanner": scanner_ok,
+            "scanner_last_write_age_seconds": scanner_age_seconds,
+            "checks": {"database": "select-1", "scanner": str(signal_file)},
+        },
+    )
 
 
 # ── SPA catch-all: every unknown browser URL → React Router ───────────────

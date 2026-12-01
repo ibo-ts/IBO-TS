@@ -580,6 +580,31 @@ export class PricingService {
       ? 'https://cafebazaar.ir/app/com.ibots.trading'
       : 'https://myket.ir/app/com.ibots.trading';
     if (!token) {
+      // Guests (including WebView users before login) must still reach the
+      // store's OWN payment gateway, not the store listing (which is 404).
+      if (req.store === 'myket') {
+        try {
+          const sku = `ibo_plan_${req.plan_code}${req.has_bot_addon ? '_bot' : ''}`;
+          const guest = await fetch(`${this.API_URL}/myket-guest-intent`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              plan_code: req.plan_code,
+              store: 'myket',
+              has_bot_addon: req.has_bot_addon ?? false,
+              sku_id: sku,
+            }),
+          });
+          if (guest.ok) {
+            const data = await guest.json();
+            if (data?.intent_url) {
+              return { intent_url: data.intent_url, is_direct_gateway: true };
+            }
+          }
+        } catch {
+          /* fall through to store listing */
+        }
+      }
       return { intent_url: storeFallback, is_direct_gateway: false };
     }
 

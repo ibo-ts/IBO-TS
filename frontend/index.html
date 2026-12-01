@@ -7,14 +7,17 @@
     <link id="seo-alt-self" rel="alternate" hreflang="en" href="https://ibo-ts.com/" />
     <link id="seo-alt-other" rel="alternate" hreflang="fa-IR" href="https://ibo-ts.ir/" />
     <link id="seo-alt-default" rel="alternate" hreflang="x-default" href="https://ibo-ts.com/" />
+    <link id="pwa-manifest" rel="manifest" href="/manifest.json" />
     <script>
       // The same SPA shell is served on both domains. Keep the static tags above
       // as a crawler-visible fallback, then make them domain-correct here.
       (function () {
         var host = (location.hostname || '').toLowerCase();
         var isIr = host.indexOf('ibo-ts.ir') !== -1;
-        var selfUrl = isIr ? 'https://ibo-ts.ir/' : 'https://ibo-ts.com/';
-        var otherUrl = isIr ? 'https://ibo-ts.com/' : 'https://ibo-ts.ir/';
+        var path = (location.pathname || '/').replace(/\/+$/, '') || '/';
+        var pagePath = path === '/' ? '/' : path + '/';
+        var selfUrl = (isIr ? 'https://ibo-ts.ir' : 'https://ibo-ts.com') + pagePath;
+        var otherUrl = (isIr ? 'https://ibo-ts.com' : 'https://ibo-ts.ir') + pagePath;
         var c = document.getElementById('seo-canonical');
         var s = document.getElementById('seo-alt-self');
         var o = document.getElementById('seo-alt-other');
@@ -25,6 +28,8 @@
         if (ou) ou.content = selfUrl;
         var ol = document.querySelector('meta[property="og:locale"]');
         if (ol) ol.content = isIr ? 'fa_IR' : 'en_US';
+        var tu = document.querySelector('meta[property="twitter:url"]');
+        if (tu) tu.content = selfUrl;
 
         var isCom = host.indexOf('ibo-ts.com') !== -1;
         var userLang = (localStorage.getItem('ibo_lang') || '').toLowerCase();
@@ -44,6 +49,8 @@
           setMeta('meta[property="twitter:description"]', enDesc);
         }
 
+        var manifestLink = document.getElementById('pwa-manifest');
+        if (manifestLink && isCom) manifestLink.href = '/manifest.en.json';
         document.documentElement.lang = isEn ? 'en' : 'fa';
         document.documentElement.dir = isEn ? 'ltr' : 'rtl';
       })();
@@ -53,6 +60,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800;900&family=Inter:wght@400;500;600;700;800;900&family=Outfit:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@500;600;700;800;900&family=JetBrains+Mono:wght@500;600;700;800&display=swap" />
+    <link rel="stylesheet" href="/design-system.css" />
 
     <!-- Primary Meta Tags -->
     <title>IBO-TS — ربات اتوتریدر و معاملات هوشمند الگوریتمی 18 صرافی | Quantitative Auto-Trader</title>
@@ -257,35 +265,48 @@
       ]
     }
     </script>
-                                                                                    <!-- Google Tag Manager & Google Analytics 4 (Dual-Domain: .com -> GTM-NKM4X3ZS/G-XE3NG3M502, .ir -> GTM-5SGSGT9M/G-VSQ9QVPZ1B) -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-XE3NG3M502"></script>
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-VSQ9QVPZ1B"></script>
-    <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-NKM4X3ZS"></script>
-    <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-5SGSGT9M"></script>
+    <!-- Analytics: exactly one GA4 property + one GTM container per domain -->
     <script>
-      window.dataLayer = window.dataLayer || [];
-      function gtag(){dataLayer.push(arguments);}
-      gtag('js', new Date());
-      gtag('config', 'G-XE3NG3M502', {
-        send_page_view: true,
-        cookie_domain: 'auto'
-      });
-      gtag('config', 'G-VSQ9QVPZ1B', {
-        send_page_view: true,
-        cookie_domain: 'auto'
-      });
-      (function(w,d,s,l){
+      (function (w, d) {
         var host = (w.location.hostname || '').toLowerCase();
         var isIr = host.indexOf('ibo-ts.ir') !== -1;
-        var i = isIr ? 'GTM-5SGSGT9M' : 'GTM-NKM4X3ZS';
-        w[l]=w[l]||[];w[l].push({'gtm.start': new Date().getTime(), event:'gtm.js'});
-        var f=d.getElementsByTagName(s)[0], j=d.createElement(s), dl=l!='dataLayer'?'&l='+l:'';
-        j.async=true; j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;
-        f.parentNode.insertBefore(j,f);
-      })(window,document,'script','dataLayer');
+        var gaId = isIr ? 'G-VSQ9QVPZ1B' : 'G-XE3NG3M502';
+        var gtmId = isIr ? 'GTM-5SGSGT9M' : 'GTM-NKM4X3ZS';
+        w.dataLayer = w.dataLayer || [];
+        function gtag(){ w.dataLayer.push(arguments); }
+        w.gtag = gtag;
+        gtag('js', new Date());
+        gtag('config', gaId, { send_page_view: true, cookie_domain: 'auto' });
+
+        var a = d.createElement('script');
+        a.async = true;
+        a.src = 'https://www.googletagmanager.com/gtag/js?id=' + gaId;
+        d.head.appendChild(a);
+
+        w.dataLayer.push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' });
+        var g = d.createElement('script');
+        g.async = true;
+        g.src = 'https://www.googletagmanager.com/gtm.js?id=' + gtmId;
+        d.head.appendChild(g);
+      })(window, document);
     </script>
-    <!-- End Google Tag Manager & Google Analytics 4 -->
-  </head>
+      <!-- Deferred per-domain metadata: runs after all <meta> tags are parsed. -->
+    <script>
+      (function () {
+        var host = (location.hostname || '').toLowerCase();
+        var isIr = host.indexOf('ibo-ts.ir') !== -1;
+        var path = (location.pathname || '/').replace(/\/+$/, '') || '/';
+        var selfUrl = (isIr ? 'https://ibo-ts.ir' : 'https://ibo-ts.com') + (path === '/' ? '/' : path + '/');
+        var set = function (sel, value) {
+          var m = document.querySelector(sel);
+          if (m) m.content = value;
+        };
+        set('meta[property="og:url"]', selfUrl);
+        set('meta[property="twitter:url"]', selfUrl);
+        set('meta[property="og:locale"]', isIr ? 'fa_IR' : 'en_US');
+      })();
+    </script>
+</head>
   <body class="bg-white text-slate-900 antialiased selection:bg-brand-500 selection:text-white">
     <!-- Google Tag Manager (noscript) -->
     <noscript>
@@ -523,5 +544,65 @@
 
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
-  </body>
+      <!-- Store-safe layer: APK WebViews must never expose the word "signal". -->
+    <script>
+      (function () {
+        var ua = (navigator.userAgent || '');
+        if (!/IBO-TS-App/i.test(ua)) return;
+        var rx = /signal|\u0633\u06cc\u06af\u0646\u0627\u0644/gi;
+        function has(v) { rx.lastIndex = 0; return rx.test(v || ''); }
+        function cleanAttrs(el) {
+          ['aria-label', 'title', 'placeholder', 'alt'].forEach(function (a) {
+            var v = el.getAttribute(a);
+            if (v && has(v)) el.setAttribute(a, v.replace(rx, ''));
+          });
+        }
+        function cleanHead() {
+          if (has(document.title)) document.title = document.title.replace(rx, '');
+          var ms = document.querySelectorAll('meta');
+          for (var i = 0; i < ms.length; i++) {
+            var v = ms[i].getAttribute('content');
+            if (v && has(v)) ms[i].setAttribute('content', v.replace(rx, ''));
+          }
+        }
+        function cleanBody(root) {
+          var els = root.querySelectorAll('*');
+          for (var i = 0; i < els.length; i++) {
+            var el = els[i];
+            cleanAttrs(el);
+            if (/^(SCRIPT|STYLE)$/.test(el.tagName)) continue;
+            if (el.children.length === 0 && has(el.textContent)) {
+              var cleaned = el.textContent.replace(rx, '').trim();
+              if (!cleaned) { el.remove(); } else { el.textContent = cleaned; }
+            } else if (el.tagName === 'H1' && !has(el.textContent) && !el.children.length) {
+              el.remove();
+            }
+          }
+        }
+        cleanHead();
+        cleanBody(document.body);
+        var ob = new MutationObserver(function () { cleanHead(); cleanBody(document.body); });
+        ob.observe(document.body, { childList: true, subtree: true, characterData: true });
+      })();
+    </script>
+    <!-- Accessible h1 for /signals (sr-only; removed by store-safe layer in APKs). -->
+    <script>
+      (function () {
+        var p = (location.pathname || '').replace(/\/+$/, '');
+        if (p !== '/signals') return;
+        function add() {
+          var main = document.querySelector('main') || document.body;
+          if (!main || document.querySelectorAll('h1').length) return;
+          var h = document.createElement('h1');
+          h.textContent = /ibo-ts\.ir/i.test(location.hostname)
+            ? '\u0645\u06cc\u0632 \u0633\u06cc\u06af\u0646\u0627\u0644\u0647\u0627\u06cc \u0645\u0639\u0627\u0645\u0644\u0627\u062a\u06cc \u0632\u0646\u062f\u0647'
+            : 'Live Trading Signals Desk';
+          h.style.cssText = 'position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap';
+          main.prepend(h);
+        }
+        add();
+        new MutationObserver(add).observe(document.body, { childList: true, subtree: true });
+      })();
+    </script>
+</body>
 </html>

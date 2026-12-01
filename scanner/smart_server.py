@@ -109,6 +109,10 @@ def _safe_print(*args, **kwargs):
     except (OSError, UnicodeEncodeError):
         pass
 
+# Dynamic futures-universe cache (no hardcoded 15-symbol whitelist)
+_DYNAMIC_SYMBOLS: List[str] = []
+_DYNAMIC_SYMBOLS_TS: float = 0.0
+
 # Global instances
 analyzer_engine = SmartAnalyzerEngine()
 client = BitunixClient(request_delay=0.0, timeout=6, max_workers=ACTIVE_THREADS)
@@ -125,11 +129,20 @@ def _scanner_market_data_provider(symbol: str) -> Optional[Dict[str, Any]]:
     Returns {'price': float, 'chg_24h': float, 'candles': {tf: [Candle,...]}}.
     """
     if symbol == "__SYMBOLS__":
-        return {"symbols": [
-            "BTC/USDT","ETH/USDT","BNB/USDT","SOL/USDT","XRP/USDT",
-            "ADA/USDT","DOGE/USDT","AVAX/USDT","DOT/USDT","MATIC/USDT",
-            "LTC/USDT","TRX/USDT","ETC/USDT","LINK/USDT","ATOM/USDT",
-        ]}
+        # No fixed 15-symbol list: discover the full futures universe from all
+        # connected exchanges. Refresh at most once every 5 minutes.
+        global _DYNAMIC_SYMBOLS, _DYNAMIC_SYMBOLS_TS
+        now_ts = time.time()
+        if not _DYNAMIC_SYMBOLS or (now_ts - _DYNAMIC_SYMBOLS_TS) > 300:
+            try:
+                tickers = client.get_futures_tickers(sort_by_volatility=True) or []
+                found = [str(t.symbol).upper() for t in tickers if getattr(t, "symbol", "")]
+                if found:
+                    _DYNAMIC_SYMBOLS = list(dict.fromkeys(found))
+                    _DYNAMIC_SYMBOLS_TS = now_ts
+            except Exception as exc:
+                _safe_print(f"[WARN] dynamic symbol discovery failed: {exc}")
+        return {"symbols": list(_DYNAMIC_SYMBOLS)}
     try:
         tf_list = ["1m","3m","5m","15m","30m","1h","2h","4h","6h","8h","12h","1d"]
         candles_map: Dict[str, List[Any]] = {}

@@ -1,0 +1,20 @@
+trades 154283 pairs 9611 selected 400 coverage 36.0 %
+cache built 133 of 400
+{
+  "trades_total": 154283,
+  "pairs_total": 9611,
+  "pairs_cached": 133,
+  "pairs_selected": 400,
+  "coverage_pct": 36.0,
+  "stats": {
+    "total": 22046,
+    "accepted": 4196,
+    "open": 1729,
+    "skipped": 4778,
+    "no_predata": 13072,
+    "trailing_stop": 2467
+  },
+  "new_closed_pnl_sum": 9831.52,
+  "new_closed_count": 2467,
+  "actual_pnl_sum_same_sample": -820.85
+}

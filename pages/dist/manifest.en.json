@@ -1,0 +1,26 @@
+{
+  "name": "IBO-TS - AI Trading Assistant",
+  "short_name": "IBO-TS",
+  "description": "Algorithmic crypto trading signals and risk tools across 18 exchanges.",
+  "lang": "en",
+  "dir": "ltr",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#4F46E5",
+  "icons": [
+    {
+      "src": "/assets/ibo_logo.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/assets/ibots_logo_transparent.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

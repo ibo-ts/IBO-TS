@@ -860,9 +860,19 @@ class SmartAnalyzerEngine:
                 else:
                     live_pnl_pct = 0.0
 
-                # Dynamic Trailing Stop (5%-8% ROE buffer at 50x baseline = 0.10%-0.16% price buffer)
+                # Dynamic Trailing Stop — now driven by the new engine's
+                # buffer/leverage settings (ROE buffer % / leverage = price %).
+                # Falls back to the legacy 0.13% when keys are absent.
                 trailing_active = str(t.get("trailing_active", "")).lower() in ("1", "true", "yes")
-                delta_pct = 0.13  # Midpoint of 5%-8% ROE buffer at 50x baseline
+                delta_pct = 0.13
+                try:
+                    _lo = float(self.config.get("trailing_buffer_min_pct", 0) or 0)
+                    _hi = float(self.config.get("trailing_buffer_max_pct", 0) or 0)
+                    _lev = float(self.config.get("trailing_leverage", 0) or 0)
+                    if _lo > 0 and _hi > 0 and _lev > 0:
+                        delta_pct = round(((_lo + _hi) / 2.0) / _lev, 4)
+                except Exception:
+                    delta_pct = 0.13
                 if not is_price_corrupt and live_price > 0:
                     if not trailing_active and tp_price > 0:
                         trigger_hit = (

@@ -1,0 +1,47 @@
+{
+  "signal": null,
+  "gate_stats": {
+    "counters": {
+      "evaluated": 1,
+      "cooldown": 0,
+      "global_pacing": 0,
+      "no_direction": 1,
+      "no_delivery_candidates": 0,
+      "score": 0,
+      "purity": 0,
+      "macro_1h": 0,
+      "macro_4h": 0,
+      "macro_1d": 0,
+      "btc_macro": 0,
+      "microstructure": 0,
+      "grade": 0,
+      "grade_toggle": 0,
+      "ev_gate": 0,
+      "portfolio_risk": 0,
+      "circuit_breaker": 0,
+      "ai_veto": 0,
+      "anti_stacking": 0,
+      "post_close_cooldown": 0,
+      "emitted": 0
+    },
+    "closest": {},
+    "btc_macro": {
+      "price": 0.0,
+      "chg_24h": 0.0,
+      "trend": "NEUTRAL",
+      "score": 0.0,
+      "updated_at": 0.0
+    },
+    "ai": {
+      "calls": 0,
+      "cache_hits": 0,
+      "approved": 0,
+      "tightened": 0,
+      "rejected": 0,
+      "unavailable": 0,
+      "last_provider": null,
+      "last_model": null,
+      "last_is_ai_native": false
+    }
+  }
+}

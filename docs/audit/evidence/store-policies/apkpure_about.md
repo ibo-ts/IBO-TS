@@ -1,0 +1,15 @@
+Title: Just a moment...
+
+URL Source: https://apkpure.com/about
+
+Warning: Target URL returned error 403: Forbidden
+Warning: This page maybe not yet fully loaded, consider explicitly specify a timeout.
+
+Markdown Content:
+![Image 1: Icon for apkpure.com](https://apkpure.com/favicon.ico)
+
+## apkpure.com
+
+## Performing security verification
+
+This website uses a security service to protect against malicious bots. This page is displayed while the website verifies you are not a bot.

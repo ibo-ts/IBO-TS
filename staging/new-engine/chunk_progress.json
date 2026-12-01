@@ -1,0 +1,14 @@
+{
+  "total_pairs": 9611,
+  "total_trades": 154413,
+  "chunk_size": 100,
+  "total_chunks": 97,
+  "chunks_done": 97,
+  "trades_processed": 120326,
+  "new_closed": 18750,
+  "new_wins": 18750,
+  "new_pnl_sum": 60770.19411232539,
+  "old_pnl_sum": 9152.749999999965,
+  "new_skipped": 34624,
+  "outliers_dropped": 67
+}

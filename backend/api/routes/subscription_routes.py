@@ -1094,6 +1094,41 @@ async def store_purchase_intent(
     }
 
 
+@router.post("/myket-guest-intent")
+async def myket_guest_intent(req: StorePurchaseIntentRequest):
+    """Public Myket payment intent for guests / WebView users without a JWT.
+
+    Returns the real Myket IAP checkout URL instead of the (currently 404)
+    store listing fallback, so every Myket-flavoured APK can start payment.
+    """
+    store_key = req.store.lower().strip()
+    if store_key != "myket":
+        raise HTTPException(status_code=400, detail="فقط مایکت پشتیبانی میشود.")
+    myket_key = os.getenv("MYKET_API_KEY", "").strip()
+    package_name = os.getenv("MYKET_PACKAGE_NAME", "com.ibots.trading").strip()
+    sku_suffix = "_bot" if req.has_bot_addon else ""
+    sku = (req.sku_id or f"ibo_plan_{req.plan_code.lower()}{sku_suffix}").strip()
+    if not myket_key:
+        raise HTTPException(status_code=503, detail="درگاه مایکت تنظیم نشده است.")
+    try:
+        callback = req.callback_url or "https://ibo-ts.com/static/dashboard.html?payment=myket"
+        async with httpx.AsyncClient(timeout=10.0) as client:
+            resp = await client.post(
+                f"https://developer.myket.ir/api/partners/applications/{package_name}/purchases/iap/start",
+                headers={"X-Access-Token": myket_key, "Content-Type": "application/json"},
+                json={"skuId": sku, "callbackUrl": callback, "developerPayload": "guest"},
+            )
+        data = resp.json() if resp.status_code == 200 else {}
+        url = data.get("url")
+        if url:
+            return {"status": "success", "store": "myket", "intent_url": url,
+                    "is_direct_gateway": True,
+                    "message": "در حال هدایت به درگاه پرداخت رسمی مایکت..."}
+    except Exception as exc:
+        logger.warning("Myket guest intent error: %s", exc)
+    raise HTTPException(status_code=502, detail="خطا در اتصال به درگاه پرداخت مایکت.")
+
+
 class BazaarPayCommitRequest(BaseModel):
     checkout_token: str
     plan_code: str = "1m"

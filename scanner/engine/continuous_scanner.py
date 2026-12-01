@@ -18,8 +18,9 @@ from concurrent.futures import ThreadPoolExecutor
 from typing import Any, Callable, Dict, List, Optional
 
 from .rate_limiter import MultiExchangeRateLimiter
-from .smart_analyzer import ALL_AVAILABLE_TIMEFRAMES, SmartAnalyzerEngine
+from .smart_analyzer import ALL_AVAILABLE_TIMEFRAMES, SmartAnalyzerEngine, SmartSignalAlert
 from .ai_vetter import AiSignalVetter
+from .new_engine_bridge import evaluate as new_engine_evaluate
 
 # Ensure backend package is importable when scanner runs standalone
 _BACKEND_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "backend"))
@@ -131,7 +132,9 @@ class ContinuousScannerWheel:
 
     def _run_one_cycle(self, market_data_provider: Callable[[str], Optional[Dict[str, Any]]]) -> None:
         try:
-            self.analyzer.reload_config_if_changed()
+            if self.analyzer.reload_config_if_changed():
+                from .new_engine_bridge import reconfigure as _new_reconfigure
+                _new_reconfigure()
         except Exception:
             pass
 
@@ -200,13 +203,29 @@ class ContinuousScannerWheel:
                 self.analyzer.symbol_alert_cooldown[symbol] = 0.0
         else:
             self.analyzer.symbol_alert_cooldown[symbol] = 0.0
-        alert: Optional[SmartSignalAlert] = self.analyzer.evaluate_symbol(
-            symbol=symbol,
-            current_price=price,
-            pct_change_24h=chg_24h,
-            tf_candles=tf_candles,
-            current_cycle=self.stats["cycles"],
-        )
+        use_new_engine = bool(self.analyzer.config.get("use_new_engine", False))
+        alert: Optional[SmartSignalAlert] = None
+        if use_new_engine:
+            try:
+                new_sig = new_engine_evaluate(symbol, price, chg_24h, tf_candles)
+                if new_sig:
+                    fields = set(SmartSignalAlert.__dataclass_fields__)
+                    alert = SmartSignalAlert(**{k: v for k, v in new_sig.items() if k in fields})
+            except Exception as exc:
+                logger.warning("new engine failed for %s: %s; falling back", symbol, exc)
+                alert = None
+        if alert is None and not use_new_engine:
+            alert = self.analyzer.evaluate_symbol(
+                symbol=symbol,
+                current_price=price,
+                pct_change_24h=chg_24h,
+                tf_candles=tf_candles,
+                current_cycle=self.stats["cycles"],
+            )
+        elif alert is None and use_new_engine:
+            # New engine said "no signal" - do NOT silently fall back to the old
+            # engine, otherwise its veto is meaningless.
+            return
 
         if alert is None:
             return

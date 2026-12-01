@@ -1,0 +1,35 @@
+{
+  "signal": {
+    "id": 1,
+    "symbol": "BTCUSDT",
+    "direction": "BUY",
+    "entry_price": 98.3,
+    "tp_price": 99.52875,
+    "tp_pct": 1.25,
+    "sl_price": 94.368,
+    "sl_pct": 4.0,
+    "grade": "⭐ EXCELLENT (80%)",
+    "matched_grades": [
+      "⭐ EXCELLENT (80%)"
+    ],
+    "matched_timeframes": [
+      "15m"
+    ],
+    "confidence_score": 77.0,
+    "cycle": 0,
+    "strictness_level": 0,
+    "reason": "new-engine:SCALP_SWING FALLBACK",
+    "timeframe": "15m",
+    "source_engine": "bitunix_new_engine_adapter",
+    "_raw": {
+      "confluence": 77.0,
+      "coaligned": [
+        "15m"
+      ],
+      "synergy": "SCALP_SWING FALLBACK",
+      "scalp_trend": {
+        "15m": "BULLISH"
+      }
+    }
+  }
+}

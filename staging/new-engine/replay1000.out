@@ -1,0 +1,12 @@
+{
+  "full_approximation_invalid_proxy_do_not_use": {
+    "count": 154277,
+    "old_pnl_pct": 14839.13,
+    "approx_new_pnl_pct": -158641.33,
+    "old_wins": 107623,
+    "approx_new_wins": 107623,
+    "win_rate_old": 0.6976,
+    "win_rate_approx": 0.6976
+  }
+}
+SAMPLE 839 {'open': 273, 'trailing_stop': 58, 'skipped': 508} newPnL 152.84 oldPnL 195.27

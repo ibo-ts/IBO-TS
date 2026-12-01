@@ -269,10 +269,13 @@ export const PurchaseModal: React.FC<PurchaseModalProps> = ({
       const dispatched = PricingService.triggerNativePurchase(plan.code, true);
       if (dispatched) {
         setFeedback({ type: 'success', message: targetIsBazaar ? t('modal.bazaarOpening') : t('modal.myketOpening') });
-      } else {
-        setFeedback({ type: 'error', message: targetIsBazaar ? t('modal.bazaarError') : t('modal.myketError') });
+        return;
       }
-    } else {
+      // Native bridge missing/failed: fall back to the store's OWN payment
+      // gateway URL so the user is never left with a dead error message.
+      setFeedback({ type: 'success', message: targetIsBazaar ? t('modal.bazaarOpening') : t('modal.myketOpening') });
+    }
+    {
       setIsSubmitting(true);
       const res = await PricingService.getStorePurchaseIntent({
         plan_code: plan.code,

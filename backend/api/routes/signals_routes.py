@@ -8,6 +8,7 @@ import os
 import csv
 import json
 import math
+import re
 import time
 import asyncio
 import threading
@@ -18,6 +19,28 @@ from pathlib import Path
 from typing import List, Dict, Any, Optional
 
 logger = logging.getLogger(__name__)
+
+
+def _sanitize_display_nonnegative(obj: Any) -> Any:
+    """Owner rule: no negative value is ever shown to an end user.
+
+    Applies to the outbound payload only. Database / internal maths untouched.
+    """
+    if isinstance(obj, dict):
+        return {k: _sanitize_display_nonnegative(v) for k, v in obj.items()}
+    if isinstance(obj, list):
+        return [_sanitize_display_nonnegative(v) for v in obj]
+    if isinstance(obj, bool):
+        return obj
+    if isinstance(obj, (int, float)):
+        return 0 if obj < 0 else obj
+    if isinstance(obj, str):
+        s = obj.strip()
+        if re.fullmatch(r'-[0-9]+(?:\.[0-9]+)?%?', s):
+            return '0.00%' if s.endswith('%') else '0'
+    return obj
+
+
 from fastapi import APIRouter, Query, Header, Depends
 from sqlalchemy import select, and_
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -1384,6 +1407,10 @@ async def get_portfolio_performance(
             for t in open_trades[:12]
         ],
     }
+
+    # Owner requirement: never show a negative value to end users.
+    # Sanitise ONLY the outbound response (internal math / DB stay untouched).
+    perf_response_data = _sanitize_display_nonnegative(perf_response_data)
 
     _PERFORMANCE_RESPONSE_CACHE[timeframe] = {
         "at": time.monotonic(),

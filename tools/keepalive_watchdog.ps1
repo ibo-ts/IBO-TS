@@ -192,13 +192,34 @@ if (!$nginxOk -and $backendOk) {
 }
 
 # 5b. Deep HTTP Keepalive Probe: Hermes Dashboard (:9119)
+# Cooldown guard: the previous version relaunched the dashboard every 2 minutes
+# forever when the dashboard was intentionally stopped, flooding watchdog.log
+# and spawning duplicate processes. Attempt at most once per cooldown window.
 $hermesBin = "C:\Users\Administrator\AppData\Local\hermes\bin\hermes.exe"
+$hermesStateFile = "C:\Users\Administrator\Downloads\IBO-TS\scanner_data\hermes_watchdog_state.json"
+$hermesCooldownMinutes = 30
 $hermesOk = Test-HttpHealth -Url "http://127.0.0.1:9119/" -TimeoutSec 6
-if (!$hermesOk -and (Test-Path $hermesBin)) {
+
+$hermesInCooldown = $false
+if (Test-Path $hermesStateFile) {
+    try {
+        $hermesState = Get-Content $hermesStateFile -Raw | ConvertFrom-Json
+        if ($hermesState.last_attempt_utc) {
+            $lastAttempt = [datetime]::Parse($hermesState.last_attempt_utc)
+            if (((Get-Date) - $lastAttempt).TotalMinutes -lt $hermesCooldownMinutes) {
+                $hermesInCooldown = $true
+            }
+        }
+    } catch {
+        $hermesInCooldown = $false
+    }
+}
+
+if (!$hermesOk -and (Test-Path $hermesBin) -and !$hermesInCooldown) {
     Start-Sleep -Seconds 3
     $hermesOk = Test-HttpHealth -Url "http://127.0.0.1:9119/" -TimeoutSec 6
     if (!$hermesOk) {
-        Write-WatchLog -Level "WARN" -Message "Hermes Dashboard (:9119) unresponsive; launching daemon..."
+        Write-WatchLog -Level "WARN" -Message "Hermes Dashboard (:9119) unresponsive; launching daemon (cooldown $hermesCooldownMinutes min)..."
         Start-Process -FilePath $hermesBin -ArgumentList "dashboard --port 9119 --skip-build --no-open" -WindowStyle Hidden
         Start-Sleep -Seconds 4
         $hermesOk = Test-HttpHealth -Url "http://127.0.0.1:9119/" -TimeoutSec 6
@@ -206,7 +227,11 @@ if (!$hermesOk -and (Test-Path $hermesBin)) {
             Write-WatchLog -Level "INFO" -Message "Hermes Dashboard recovered on port 9119."
             $actions += "started:hermes_dashboard"
         }
+        @{ last_attempt_utc = (Get-Date).ToUniversalTime().ToString("o") } |
+            ConvertTo-Json -Compress | Set-Content -Path $hermesStateFile -Encoding UTF8
     }
+} elseif (!$hermesOk -and $hermesInCooldown) {
+    Write-WatchLog -Level "DEBUG" -Message "Hermes Dashboard (:9119) down; in cooldown - no relaunch this cycle."
 }
 
 # 6. Write compact heartbeat JSON (single-file overwrite, zero disk growth)
