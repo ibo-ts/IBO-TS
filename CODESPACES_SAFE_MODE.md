@@ -41,6 +41,12 @@ Do not run `setup.sh`, `start.sh`, `scanner/smart_server.py`, or any production 
 - The current `backend/.env.example` contains credential-like values. Do not copy that file into a live environment. If those values are genuine provider credentials, revoke/rotate them with the provider.
 - A successful Codespaces startup would prove only that this isolated test app can start; it would not prove production readiness or restore customer data.
 
+## Mandatory security gate before any public exposure
+
+**Do not publish this Codespace through Cloudflare yet.** The current safe-mode middleware blocks non-GET/HEAD/OPTIONS requests and four execution-related path families, but the app also mounts account, admin, subscription, support, export, affiliate, and other routers. GET endpoints in those routers have not yet been audited for anonymous access or sensitive data exposure. Read-only does not automatically mean safe for public access.
+
+Before enabling either public hostname, audit every mounted router and static/download route for authentication, authorization, and private-data exposure. Until that audit and an actual runtime test pass, keep the Codespaces forwarded port private and do not create public hostname routes. This warning supersedes the public-exposure steps below.
+
 ## Optional Cloudflare Tunnel for temporary public read-only access
 
 This remains a temporary safe-mode deployment, not production hosting. Do not use it for payments, customer account operations, trading, or sensitive customer data.
