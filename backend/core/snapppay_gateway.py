@@ -386,3 +386,4 @@ async def get_payment_status(payment_token: str) -> SnappPayActionResult:
         return SnappPayActionResult(ok=False, configured=True, error_message=str(err))
     except Exception as exc:
         return SnappPayActionResult(ok=False, configured=True, error_message=str(exc))
+
