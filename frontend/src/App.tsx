@@ -23,6 +23,7 @@ import { PrivacyView } from './components/info/PrivacyView';
 import { AiGuideView } from './components/info/AiGuideView';
 import { AffiliateView } from './components/affiliate/AffiliateView';
 import { AdminAffiliateView } from './views/AdminAffiliateView';
+import { AdminCmsShell } from './views/admin-cms/AdminCmsShell';
 import { AuthService, UserMe } from './services/auth';
 import { PricingService } from './services/pricing';
 import { AffiliateService } from './services/affiliate';
@@ -640,6 +641,16 @@ const AppContent: React.FC = () => {
 };
 
 export const App: React.FC = () => {
+  const adminBridge = typeof window !== 'undefined' ? (window as unknown as { IboAdminApp?: { getAdminToken?: () => string; getAdminUsername?: () => string } }).IboAdminApp : undefined;
+  const adminToken = adminBridge?.getAdminToken?.() || '';
+  if (adminToken) {
+    return (
+      <AdminCmsShell
+        initialToken={adminToken}
+        username={adminBridge?.getAdminUsername?.() || 'Ali.khani0916'}
+      />
+    );
+  }
   return (
     <I18nProvider>
       <EnglishOverlay />
