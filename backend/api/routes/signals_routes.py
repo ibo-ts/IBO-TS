@@ -183,6 +183,15 @@ def _config_fallback_targets() -> tuple[float, float]:
     return 1.0, 10.0
 
 
+def _safe_float(val: Any, default: float = 0.0) -> float:
+    try:
+        if val is None or val == "":
+            return default
+        return float(val)
+    except Exception:
+        return default
+
+
 def _cutoff_for_timeframe(timeframe: Any, now_ts: datetime.datetime) -> Optional[datetime.datetime]:
     raw_tf = timeframe if isinstance(timeframe, str) else getattr(timeframe, "default", "all")
     tf = str(raw_tf or "all").strip().lower()
@@ -1307,10 +1316,10 @@ async def get_portfolio_performance(
             raw_closed = [t for t in trades if "OPEN" not in str(t.get("status", "")).upper()]
             if len(raw_closed) >= BASE_AUDITED_TRADES:
                 incremental_trades = raw_closed[BASE_AUDITED_TRADES:]
-                incremental_pnl = sum(float(t.get("pnl_pct", 0.0) or 0.0) for t in incremental_trades)
+                incremental_pnl = sum(_safe_float(t.get("pnl_pct"), 0.0) for t in incremental_trades)
                 incremental_tp = sum(
                     1 for t in incremental_trades
-                    if "TP" in str(t.get("status", "")).upper() or float(t.get("pnl_pct", 0.0) or 0.0) > 0
+                    if "TP" in str(t.get("status", "")).upper() or _safe_float(t.get("pnl_pct"), 0.0) > 0
                 )
                 incremental_sl = len(incremental_trades) - incremental_tp
                 total_trades = BASE_AUDITED_TRADES + len(incremental_trades)
@@ -1343,7 +1352,7 @@ async def get_portfolio_performance(
             if closed_trades:
                 tp_hits = sum(
                     1 for t in closed_trades
-                    if "TP" in str(t.get("status", "")).upper() or float(t.get("pnl_pct", 0.0) or 0.0) > 0
+                    if "TP" in str(t.get("status", "")).upper() or _safe_float(t.get("pnl_pct"), 0.0) > 0
                 )
                 sl_hits = len(closed_trades) - tp_hits
                 win_rate = round((tp_hits / max(1, total_trades)) * 100, 1)
@@ -1410,7 +1419,7 @@ async def get_portfolio_performance(
             {
                 "symbol": str(t.get("symbol", "")),
                 "direction": str(t.get("direction", "")),
-                "live_pnl_pct": round(float(t.get("live_pnl_pct") or 0.0), 2),
+                "live_pnl_pct": round(_safe_float(t.get("live_pnl_pct"), 0.0), 2),
                 "status": str(t.get("status", "OPEN")),
             }
             for t in open_trades[:12]
