@@ -202,9 +202,12 @@ except ImportError:
 import asyncio
 
 def _display_safe_numbers(value):
-    """Owner rule: never expose a negative number to an end user."""
+    """Owner rule: never expose a negative number to an end user (except sharpe_ratio)."""
     if isinstance(value, dict):
-        return {k: _display_safe_numbers(v) for k, v in value.items()}
+        return {
+            k: (v if k == "sharpe_ratio" else _display_safe_numbers(v))
+            for k, v in value.items()
+        }
     if isinstance(value, list):
         return [_display_safe_numbers(v) for v in value]
     if isinstance(value, bool):
@@ -234,8 +237,11 @@ async def ai_crawler_telemetry_middleware(request: Request, call_next):
             )
         )
     response = await call_next(request)
-    if request.url.path.startswith("/api/") and response.headers.get(
-            "content-type", "").startswith("application/json"):
+    if (
+        request.url.path.startswith("/api/")
+        and not request.url.path.startswith("/api/v1/signals/history")
+        and response.headers.get("content-type", "").startswith("application/json")
+    ):
         try:
             body = b"".join([chunk async for chunk in response.body_iterator])
             payload = json.loads(body)
