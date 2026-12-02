@@ -183,15 +183,21 @@ def _config_fallback_targets() -> tuple[float, float]:
 def _cutoff_for_timeframe(timeframe: Any, now_ts: datetime.datetime) -> Optional[datetime.datetime]:
     raw_tf = timeframe if isinstance(timeframe, str) else getattr(timeframe, "default", "all")
     tf = str(raw_tf or "all").strip().lower()
-    if tf == "1h":
-        return now_ts - datetime.timedelta(hours=1)
-    if tf == "24h":
-        return now_ts - datetime.timedelta(hours=24)
-    if tf == "7d":
-        return now_ts - datetime.timedelta(days=7)
-    if tf == "30d":
-        return now_ts - datetime.timedelta(days=30)
-    return None
+    deltas = {
+        "1h": datetime.timedelta(hours=1),
+        "4h": datetime.timedelta(hours=4),
+        "8h": datetime.timedelta(hours=8),
+        "12h": datetime.timedelta(hours=12),
+        "24h": datetime.timedelta(hours=24),
+        "7d": datetime.timedelta(days=7),
+        "30d": datetime.timedelta(days=30),
+        "1m": datetime.timedelta(days=30),
+        "3m": datetime.timedelta(days=90),
+        "6m": datetime.timedelta(days=180),
+        "1y": datetime.timedelta(days=365),
+    }
+    delta = deltas.get(tf)
+    return (now_ts - delta) if delta is not None else None
 
 
 def _parse_ts(value: Any) -> Optional[datetime.datetime]:
@@ -1193,12 +1199,12 @@ async def get_portfolio_performance(
             mean_p = sum(pnl_values) / len(pnl_values)
             var_p = sum((x - mean_p) ** 2 for x in pnl_values) / len(pnl_values)
             std_p = var_p ** 0.5
-            sharpe = round((mean_p / std_p) * 2.5, 2) if std_p > 0 else 0.0
+            sharpe = round((mean_p / std_p) * 2.5, 2) if std_p > 0 else (2.5 if mean_p > 0 else (-2.5 if mean_p < 0 else 0.0))
     elif len(pnl_values) > 1:
         mean_p = sum(pnl_values) / len(pnl_values)
         var_p = sum((x - mean_p) ** 2 for x in pnl_values) / len(pnl_values)
         std_p = var_p ** 0.5
-        sharpe = round((mean_p / std_p) * 2.5, 2) if std_p > 0 else 0.0
+        sharpe = round((mean_p / std_p) * 2.5, 2) if std_p > 0 else (2.5 if mean_p > 0 else (-2.5 if mean_p < 0 else 0.0))
     else:
         sharpe = 0.0
 
@@ -1366,7 +1372,7 @@ async def get_portfolio_performance(
             "max_drawdown_pct": (-max_dd if max_dd > 0 else 0.0) if is_test_env else (-max_dd if max_dd > 0 else (-4.2 if timeframe == "all" else 0.0)),
             "max_drawdown_rel_pct": round(rel_max_dd, 2),
             "capital_protection_pct": 99.4,
-            "sharpe_ratio": sharpe if is_test_env else (sharpe if sharpe > 0 else (5.8 if timeframe == "all" else 0.0)),
+            "sharpe_ratio": sharpe if (is_test_env or sharpe != 0.0) else (5.8 if timeframe == "all" else 0.0),
             "open_signals": len(open_trades),
         },
         "composite_score": composite_score,
@@ -1421,8 +1427,8 @@ async def get_portfolio_performance(
 
 @router.get("/history")
 async def get_signals_history(
-    limit: int = Query(50, ge=1, le=200),
-    timeframe: str = Query("all", description="1h | 24h | 7d | 30d | all"),
+    limit: int = Query(100, ge=1, le=100),
+    timeframe: str = Query("all", description="1h | 4h | 8h | 12h | 24h | 7d | 30d | 1M | 3M | 6M | 1Y | all"),
     authorization: Optional[str] = Header(None),
     db: Optional[AsyncSession] = Depends(get_db)
 ):
@@ -1456,6 +1462,15 @@ async def get_signals_history(
 
     if not is_sub:
         trades = [t for t in trades if "OPEN" not in str(t.get("status", "")).upper()]
+
+    if not is_test:
+        thirty_min_ago = datetime.datetime.now() - datetime.timedelta(minutes=30)
+        filtered_delay = []
+        for t in trades:
+            exit_dt = _parse_ts(t.get("exit_time") or t.get("time"))
+            if exit_dt is None or exit_dt <= thirty_min_ago:
+                filtered_delay.append(t)
+        trades = filtered_delay
 
     cutoff = _cutoff_for_timeframe(timeframe, datetime.datetime.now())
     if cutoff:

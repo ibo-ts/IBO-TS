@@ -13,6 +13,7 @@ import {
 } from '../common/TailwindIcons';
 import { PerformanceService, PerformanceDataResponse, DailyPerformanceItem } from '../../services/performance';
 import { SignalsService, SignalData } from '../../services/signals';
+import { MiniCandlePreview, TradeScreenshotModal } from './TradeScreenshotModal';
 import { RealChart } from '../common/RealChart';
 import { useI18n } from '../../i18n';
 
@@ -22,9 +23,10 @@ interface PerformanceViewProps {
 
 export const PerformanceView: React.FC<PerformanceViewProps> = () => {
   const { locale } = useI18n();
-  const [timeframe, setTimeframe] = useState<'1h' | '24h' | '7d' | '30d' | 'all'>('all');
+  const [timeframe, setTimeframe] = useState<'1h' | '4h' | '8h' | '12h' | '24h' | '7d' | '30d' | '1M' | '3M' | '6M' | '1Y' | 'all'>('all');
   const [analytics, setAnalytics] = useState<PerformanceDataResponse | null>(null);
   const [trades, setTrades] = useState<SignalData[]>([]);
+  const [selectedTrade, setSelectedTrade] = useState<SignalData | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -275,11 +277,18 @@ export const PerformanceView: React.FC<PerformanceViewProps> = () => {
         <div className="flex flex-wrap items-center gap-2">
           {(
             [
-              { id: '1h', labelFa: '1 ساعته', labelEn: '1 Hour' },
-              { id: '24h', labelFa: '24 ساعته', labelEn: '24 Hours' },
-              { id: '7d', labelFa: '7 روزه', labelEn: '7 Days' },
-              { id: '30d', labelFa: '30 روزه', labelEn: '30 Days' },
-              { id: 'all', labelFa: 'کل تاریخچه', labelEn: 'All Time' },
+              { id: '1h', labelFa: '1 ساعته', labelEn: '1H' },
+              { id: '4h', labelFa: '4 ساعته', labelEn: '4H' },
+              { id: '8h', labelFa: '8 ساعته', labelEn: '8H' },
+              { id: '12h', labelFa: '12 ساعته', labelEn: '12H' },
+              { id: '24h', labelFa: '24 ساعته', labelEn: '24H' },
+              { id: '7d', labelFa: '7 روزه', labelEn: '7D' },
+              { id: '30d', labelFa: '30 روزه', labelEn: '30D' },
+              { id: '1M', labelFa: '1 ماهه', labelEn: '1M' },
+              { id: '3M', labelFa: '3 ماهه', labelEn: '3M' },
+              { id: '6M', labelFa: '6 ماهه', labelEn: '6M' },
+              { id: '1Y', labelFa: '1 ساله', labelEn: '1Y' },
+              { id: 'all', labelFa: 'کل تاریخچه', labelEn: 'All' },
             ] as const
           ).map((tf) => (
             <button
@@ -698,7 +707,9 @@ export const PerformanceView: React.FC<PerformanceViewProps> = () => {
                     </td>
                   </tr>
                 ) : (
-                  trades.map((t) => (
+                  trades.slice(0, 100).map((t) => {
+                    const isWin = t.status === 'TP' || (t.pnl && !t.pnl.startsWith('-') && t.pnl !== '0.00%');
+                    return (
                     <tr key={t.id} className="hover:bg-slate-50/70 transition-colors">
                       <td className="py-3 px-4 font-mono font-bold text-slate-900" dir="ltr">
                         {t.symbol}
@@ -711,36 +722,37 @@ export const PerformanceView: React.FC<PerformanceViewProps> = () => {
                               : 'bg-rose-50 text-rose-700'
                           }`}
                         >
-                          {t.direction}
+                          {locale === 'fa' ? (t.direction === 'BUY' ? 'روند صعودی' : 'روند نزولی') : (t.direction === 'BUY' ? 'Trend Up' : 'Trend Down')}
                         </span>
                       </td>
-                      <td className="py-3 px-4 font-mono font-bold text-slate-700" dir="ltr">
-                        ${t.entry_price.toLocaleString('en-US', { minimumFractionDigits: 2 })}
-                      </td>
-                      <td className="py-3 px-4 font-mono font-bold text-slate-700" dir="ltr">
-                        {t.exit_price ? `$${t.exit_price.toLocaleString('en-US', { minimumFractionDigits: 2 })}` : '—'}
+                      <td className="py-3 px-4 text-center">
+                        <MiniCandlePreview trade={t} onClick={() => setSelectedTrade(t)} />
                       </td>
                       <td className="py-3 px-4 text-center">
-                        <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-black bg-slate-100 text-slate-700">
-                          {t.status}
+                        <span
+                          className={`inline-flex items-center px-2.5 py-0.5 rounded-md text-[11px] font-black ${
+                            isWin
+                              ? 'bg-emerald-100 text-emerald-700 border border-emerald-300'
+                              : 'bg-rose-100 text-rose-700 border border-rose-300'
+                          }`}
+                        >
+                          {isWin ? 'TP' : 'SL'}
                         </span>
                       </td>
                       <td className="py-3 px-4 text-left font-mono font-bold" dir="ltr">
-                        <span className={t.pnl?.startsWith('+') ? 'text-emerald-600' : 'text-rose-600'}>
-                          {t.pnl || '—'}
+                        <span className={isWin ? 'text-emerald-600' : 'text-rose-600'}>
+                          {t.pnl || (isWin ? 'TP' : 'SL')}
                         </span>
                       </td>
-                      <td className="py-3 px-4 text-left font-mono text-[11px] text-slate-500" dir="ltr">
-                        {t.exit_time || t.timestamp}
-                      </td>
                     </tr>
-                  ))
+                  );})
                 )}
               </tbody>
             </table>
           </div>
         </div>
       </section>
+      <TradeScreenshotModal trade={selectedTrade} onClose={() => setSelectedTrade(null)} />
     </div>
   );
 };

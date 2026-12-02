@@ -44,7 +44,7 @@ export class SignalsService {
       if (direction) {
         url.searchParams.set('direction', direction);
       }
-      url.searchParams.set('limit', '50');
+      url.searchParams.set('limit', '100');
 
       const res = await AuthService.authFetch(url.toString());
 
@@ -98,7 +98,7 @@ export class SignalsService {
           grade: raw.grade ? String(raw.grade) : undefined,
           confidence: raw.confidence ? Number(raw.confidence) : undefined,
           exit_price: raw.exit_price ? Number(raw.exit_price) : undefined,
-          pnl: raw.pnl_pct !== undefined ? `${Number(raw.pnl_pct) >= 0 ? '+' : ''}${Number(raw.pnl_pct).toFixed(2)}%` : undefined,
+          pnl: raw.pnl_pct !== undefined ? `${Number(raw.pnl_pct) > 0 ? '+' : ''}${Number(raw.pnl_pct).toFixed(2)}%` : undefined,
           exit_time: raw.exit_time ? String(raw.exit_time) : undefined,
         };
       });
@@ -128,7 +128,7 @@ export class SignalsService {
     try {
       const origin = typeof window !== 'undefined' && window.location?.origin ? window.location.origin : 'http://localhost:3000';
       const url = new URL(`${origin}${this.API_URL}/history`);
-      url.searchParams.set('limit', '50');
+      url.searchParams.set('limit', '100');
       url.searchParams.set('timeframe', timeframe);
 
       const res = await AuthService.authFetch(url.toString());
@@ -143,8 +143,11 @@ export class SignalsService {
         const entryPrice = Number(raw.entry_price || raw.price || 0);
         const slPrice = Number(raw.sl_price || raw.stop_loss || 0);
         const tpPrice = Number(raw.tp_price || raw.tp1 || 0);
-        const rawStatus = String(raw.status || 'CLOSED').toUpperCase();
-        const displayStatus = rawStatus.includes('TP') ? 'Target سود' : (rawStatus.includes('SL') ? 'حد ضرر' : 'بسته شده');
+        const rawStatus = String(raw.status || raw.outcome || 'CLOSED').toUpperCase();
+        const pnlNum = raw.pnl_pct !== undefined ? Number(raw.pnl_pct) : 0;
+        const isSl = rawStatus.includes('SL') || rawStatus.includes('STOP') || rawStatus.includes('LOSS') || pnlNum < 0;
+        const isTp = !isSl && (rawStatus.includes('TP') || rawStatus.includes('WIN') || rawStatus.includes('PROFIT') || pnlNum > 0);
+        const displayStatus = isTp ? 'TP' : (isSl ? 'SL' : 'بسته شده');
 
         return {
           id: raw.id ? String(raw.id) : `hist-${idx}`,
@@ -160,7 +163,7 @@ export class SignalsService {
           status: displayStatus,
           analysis_summary: String(raw.rationale || raw.analysis_summary || 'معامله بسته‌شده'),
           exit_price: raw.exit_price ? Number(raw.exit_price) : undefined,
-          pnl: raw.pnl_pct !== undefined ? `${Number(raw.pnl_pct) >= 0 ? '+' : ''}${Number(raw.pnl_pct).toFixed(2)}%` : undefined,
+          pnl: raw.pnl_pct !== undefined ? `${Number(raw.pnl_pct) > 0 ? '+' : ''}${Number(raw.pnl_pct).toFixed(2)}%` : undefined,
           exit_time: raw.exit_time ? String(raw.exit_time) : undefined,
         };
       });
