@@ -16,6 +16,15 @@ android {
 
     flavorDimensions = ["market"]
     productFlavors {
+        // --- Dedicated Biometric Admin CMS APK ---
+        adminCms {
+            dimension "market"
+            applicationId "com.ibots.admincms"
+            resValue "string", "app_name", "IBO-TS Admin CMS"
+            resValue "string", "target_url", "https://ibo-ts.com"
+            resValue "string", "mirror_url", "https://ibo-ts.ir"
+            resValue "string", "market_type", "admin_cms"
+        }
         // --- Domestic Iranian Stores (ibo-ts.ir) ---
         ir {
             dimension "market"
