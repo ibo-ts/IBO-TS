@@ -1,0 +1,55 @@
+name: IBO-TS Codespace Failover & Smart Scheduler
+
+on:
+  schedule:
+    # Check primary VPS health & peak-window schedule every 15 minutes
+    - cron: '*/15 * * * *'
+  workflow_dispatch:
+    inputs:
+      force_action:
+        description: 'Optional override (auto | start | stop)'
+        required: false
+        default: 'auto'
+
+jobs:
+  failover-control:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check Primary VPS Health & Smart 12h/Day Window
+        env:
+          GH_TOKEN: ${{ secrets.GH_CODESPACE_TOKEN }}
+          CODESPACE_NAME: ${{ secrets.CODESPACE_NAME }}
+          FORCE_ACTION: ${{ github.event.inputs.force_action || 'auto' }}
+        run: |
+          if [ -z "$GH_TOKEN" ] || [ -z "$CODESPACE_NAME" ]; then
+            echo "GH_CODESPACE_TOKEN or CODESPACE_NAME secret not set; skipping."
+            exit 0
+          fi
+
+          if [ "$FORCE_ACTION" = "start" ]; then
+            gh codespace start -c "$CODESPACE_NAME" || true
+            exit 0
+          elif [ "$FORCE_ACTION" = "stop" ]; then
+            gh codespace stop -c "$CODESPACE_NAME" || true
+            exit 0
+          fi
+
+          # Check if primary VPS is alive
+          HTTP_CODE=$(curl -s -o /dev/null -w "%{http_code}" --max-time 10 "https://ibo-ts.com/api/v1/subscriptions/gateway-info" || echo "000")
+          HOUR_UTC=$(date -u +%H)
+
+          # 3 peak 1-hour windows/day (10:00, 14:00, 19:00 UTC = 3h/day -> stretches 60h to 20+ days/month)
+          if [ "$HTTP_CODE" = "200" ]; then
+            echo "Primary VPS is UP ($HTTP_CODE). Ensuring backup Codespace is stopped to save quota."
+            gh codespace stop -c "$CODESPACE_NAME" || true
+          else
+            echo "Primary VPS is DOWN ($HTTP_CODE)."
+            if [ "$HOUR_UTC" = "10" ] || [ "$HOUR_UTC" = "14" ] || [ "$HOUR_UTC" = "19" ]; then
+              echo "Inside 3h/day peak window (${HOUR_UTC}:00 UTC). Starting backup Codespace..."
+              gh codespace start -c "$CODESPACE_NAME" || true
+            else
+              echo "Outside peak window (${HOUR_UTC}:00 UTC). Keeping Codespace stopped to stretch quota to 20+ days."
+              gh codespace stop -c "$CODESPACE_NAME" || true
+            fi
+          fi
+
