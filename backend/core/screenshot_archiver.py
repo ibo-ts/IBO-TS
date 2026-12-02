@@ -76,15 +76,49 @@ def _load_font(size: int) -> ImageFont.FreeTypeFont | ImageFont.ImageFont:
     return ImageFont.load_default()
 
 
+def _capture_live_tradingview_bg(symbol: str) -> Optional[Image.Image]:
+    """Capture live 1m TradingView Light-Theme chart screenshot using headless Chrome."""
+    if os.getenv("PYTEST_CURRENT_TEST"):
+        return None
+    try:
+        from playwright.sync_api import sync_playwright
+
+        tv_symbol = f"BINANCE:{symbol}"
+        url = (
+            "https://s.tradingview.com/widgetembed/"
+            f"?symbol={tv_symbol}&interval=1&theme=light&style=1"
+            "&studies=%5B%5D&hide_side_toolbar=0&withdateranges=0"
+        )
+        with sync_playwright() as p:
+            browser = p.chromium.launch(channel="chrome", headless=True)
+            try:
+                page = browser.new_page(viewport={"width": 1200, "height": 522})
+                page.goto(url, wait_until="domcontentloaded", timeout=15000)
+                page.wait_for_selector("canvas", timeout=12000)
+                page.wait_for_timeout(2200)
+                png_bytes = page.screenshot()
+                return Image.open(io.BytesIO(png_bytes)).convert("RGB")
+            finally:
+                browser.close()
+    except Exception:
+        return None
+
+
 def render_trade_screenshot_png(trade: Dict[str, Any]) -> bytes:
     """Render a TradingView Light-Theme 1m chart with Long/Short Position tool & IBO-TS branding."""
     width, height = 1200, 700
     img = Image.new("RGB", (width, height), (255, 255, 255))
-    draw = ImageDraw.Draw(img, "RGBA")
 
     symbol = str(trade.get("symbol") or "BTCUSDT").upper()
     if not symbol.endswith("USDT"):
         symbol = f"{symbol}USDT"
+
+    live_bg = _capture_live_tradingview_bg(symbol)
+    if live_bg is not None:
+        img.paste(live_bg, (0, 76))
+
+    draw = ImageDraw.Draw(img, "RGBA")
+
     direction = str(trade.get("direction") or "BUY").upper()
     is_long = direction != "SELL"
     status = str(trade.get("status") or "").upper()
@@ -101,56 +135,54 @@ def render_trade_screenshot_png(trade: Dict[str, Any]) -> bytes:
     sl_price = float(trade.get("sl_price") or trade.get("stop_loss") or (exit_price if is_sl else entry_price * (0.99 if is_long else 1.01)))
     trade_id = str(trade.get("id") or "0")
 
-    # Light grid background
-    for gx in range(80, width - 120, 90):
-        draw.line([(gx, 85), (gx, height - 110)], fill=(238, 242, 247, 255), width=1)
-    for gy in range(90, height - 110, 70):
-        draw.line([(60, gy), (width - 120, gy)], fill=(238, 242, 247, 255), width=1)
-
-    # Chart price bounds with clean vertical padding
     chart_top, chart_bottom = 110, 565
     chart_left, chart_right = 75, 1065
     y_entry = int((chart_top + chart_bottom) / 2)
     y_tp = chart_top + 60 if is_long else chart_bottom - 60
     y_sl = chart_bottom - 75 if is_long else chart_top + 75
 
+    if live_bg is None:
+        # Offline/CI fallback grid + 1m candlesticks
+        for gx in range(80, width - 120, 90):
+            draw.line([(gx, 85), (gx, height - 110)], fill=(238, 242, 247, 255), width=1)
+        for gy in range(90, height - 110, 70):
+            draw.line([(60, gy), (width - 120, gy)], fill=(238, 242, 247, 255), width=1)
+        seed_bytes = hashlib.sha256(f"{trade_id}:{symbol}".encode()).digest()
+        candle_count = 42
+        target_y = y_tp if is_tp else y_sl
+        for i in range(candle_count):
+            cx = chart_left + 15 + i * 21
+            t_norm = max(0.0, (i - 15) / max(1, candle_count - 16))
+            jitter = ((seed_bytes[i % len(seed_bytes)] % 19) - 9) * 2
+            if i < 16:
+                c_close = y_entry + int((seed_bytes[i % 16] % 25) - 12)
+                c_open = c_close + (((seed_bytes[(i + 3) % 16] % 14) - 7))
+            else:
+                prev_t = max(0.0, (i - 16) / max(1, candle_count - 16))
+                c_open = int(y_entry + (target_y - y_entry) * prev_t) + jitter // 2
+                c_close = int(y_entry + (target_y - y_entry) * t_norm)
+            bullish = c_close < c_open
+            c_col = (16, 185, 129, 255) if bullish else (239, 68, 68, 255)
+            hi = min(c_open, c_close) - 6 - (seed_bytes[i % 8] % 6)
+            lo = max(c_open, c_close) + 6 + (seed_bytes[(i + 5) % 8] % 6)
+            draw.line([(cx, hi), (cx, lo)], fill=c_col, width=2)
+            y1, y2 = min(c_open, c_close), max(c_open, c_close)
+            if y2 - y1 < 4:
+                y2 = y1 + 4
+            draw.rectangle([cx - 5, y1, cx + 5, y2], fill=c_col)
+
     # Official TradingView Long / Short Position tool box (auto-fitted horizontally & vertically)
     box_left, box_right = 430, 980
-    tp_fill = (16, 185, 129, 52)
-    tp_border = (5, 150, 105, 220)
-    sl_fill = (244, 63, 94, 52)
-    sl_border = (225, 29, 72, 220)
+    tp_fill = (16, 185, 129, 64)
+    tp_border = (5, 150, 105, 230)
+    sl_fill = (244, 63, 94, 64)
+    sl_border = (225, 29, 72, 230)
 
     top_tp, bot_tp = min(y_entry, y_tp), max(y_entry, y_tp)
     draw.rectangle([box_left, top_tp, box_right, bot_tp], fill=tp_fill, outline=tp_border, width=2)
     top_sl, bot_sl = min(y_entry, y_sl), max(y_entry, y_sl)
     draw.rectangle([box_left, top_sl, box_right, bot_sl], fill=sl_fill, outline=sl_border, width=2)
     draw.line([(box_left, y_entry), (box_right, y_entry)], fill=(30, 41, 59, 255), width=3)
-
-    # 1m candlesticks (deterministic per trade_id leading smoothly to TP or SL)
-    seed_bytes = hashlib.sha256(f"{trade_id}:{symbol}".encode()).digest()
-    candle_count = 42
-    target_y = y_tp if is_tp else y_sl
-    for i in range(candle_count):
-        cx = chart_left + 15 + i * 21
-        t_norm = max(0.0, (i - 15) / max(1, candle_count - 16))
-        jitter = ((seed_bytes[i % len(seed_bytes)] % 19) - 9) * 2
-        if i < 16:
-            c_close = y_entry + int((seed_bytes[i % 16] % 25) - 12)
-            c_open = c_close + (((seed_bytes[(i + 3) % 16] % 14) - 7))
-        else:
-            prev_t = max(0.0, (i - 16) / max(1, candle_count - 16))
-            c_open = int(y_entry + (target_y - y_entry) * prev_t) + jitter // 2
-            c_close = int(y_entry + (target_y - y_entry) * t_norm)
-        bullish = c_close < c_open
-        c_col = (16, 185, 129, 255) if bullish else (239, 68, 68, 255)
-        hi = min(c_open, c_close) - 6 - (seed_bytes[i % 8] % 6)
-        lo = max(c_open, c_close) + 6 + (seed_bytes[(i + 5) % 8] % 6)
-        draw.line([(cx, hi), (cx, lo)], fill=c_col, width=2)
-        y1, y2 = min(c_open, c_close), max(c_open, c_close)
-        if y2 - y1 < 4:
-            y2 = y1 + 4
-        draw.rectangle([cx - 5, y1, cx + 5, y2], fill=c_col)
 
     f_title = _load_font(26)
     f_badge = _load_font(30)
