@@ -1,4 +1,4 @@
-"""TradingView 1m Light-Theme Trade Screenshot PNG Generator & /gdrive 100-Batch Archiver."""
+"""Real TradingView 1m Light-Theme Native Long/Short Position Screenshot & /gdrive Archiver."""
 from __future__ import annotations
 
 import hashlib
@@ -10,11 +10,69 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
+import httpx
 from PIL import Image, ImageDraw, ImageFont
 
 SCREENSHOT_DIR = Path(__file__).resolve().parents[1] / "data" / "trade_screenshots"
 ARCHIVE_OUTBOX = Path(__file__).resolve().parents[1] / "data" / "gdrive_archive_outbox"
-GDRIVE_FOLDER_NAME = "IBO-TS-Screenshots-Archive"
+_TV_SYMBOL_CACHE: Dict[str, str] = {}
+PREFERRED_EXCHANGES = (
+    "BINANCE",
+    "BYBIT",
+    "OKX",
+    "MEXC",
+    "BITGET",
+    "KUCOIN",
+    "GATEIO",
+    "HTX",
+    "BINGX",
+    "COINBASE",
+)
+
+
+def _resolve_tradingview_symbol(symbol: str) -> str:
+    """Resolve the exact valid EXCHANGE:SYMBOL on TradingView via official symbol search."""
+    clean = str(symbol or "BTCUSDT").upper().strip()
+    if ":" in clean:
+        return clean
+    if not clean.endswith("USDT"):
+        clean = f"{clean}USDT"
+    if clean in _TV_SYMBOL_CACHE:
+        return _TV_SYMBOL_CACHE[clean]
+
+    try:
+        resp = httpx.get(
+            "https://symbol-search.tradingview.com/symbol_search/v3/",
+            params={"text": clean, "lang": "en", "domain": "production"},
+            headers={
+                "Origin": "https://www.tradingview.com",
+                "Referer": "https://www.tradingview.com/",
+                "User-Agent": "Mozilla/5.0",
+            },
+            timeout=6.0,
+        )
+        if resp.status_code == 200:
+            items = resp.json().get("symbols") or []
+            exact = [
+                s for s in items
+                if str(s.get("symbol", "")).upper().replace(".P", "") == clean
+            ] or items
+            for pref in PREFERRED_EXCHANGES:
+                for item in exact:
+                    ex = str(item.get("exchange", "")).upper()
+                    if ex == pref:
+                        resolved = f"{ex}:{item.get('symbol')}"
+                        _TV_SYMBOL_CACHE[clean] = resolved
+                        return resolved
+            if exact:
+                ex = str(exact[0].get("exchange", "BINANCE")).upper()
+                resolved = f"{ex}:{exact[0].get('symbol', clean)}"
+                _TV_SYMBOL_CACHE[clean] = resolved
+                return resolved
+    except Exception:
+        pass
+
+    return f"BINANCE:{clean}"
 
 
 def _gregorian_to_jalali(gy: int, gm: int, gd: int) -> Tuple[int, int, int]:
@@ -76,28 +134,88 @@ def _load_font(size: int) -> ImageFont.FreeTypeFont | ImageFont.ImageFont:
     return ImageFont.load_default()
 
 
-def _capture_live_tradingview_bg(symbol: str) -> Optional[Image.Image]:
-    """Capture live 1m TradingView Light-Theme chart screenshot using headless Chrome."""
+def _capture_native_tradingview_position(
+    tv_symbol: str,
+    is_long: bool,
+    entry_price: float,
+    tp_price: float,
+    sl_price: float,
+) -> Optional[Image.Image]:
+    """Open real TradingView 1m Light chart, place official Long/Short Position tool with exact Entry/TP/SL, and capture."""
     if os.getenv("PYTEST_CURRENT_TEST"):
         return None
     try:
         from playwright.sync_api import sync_playwright
 
-        tv_symbol = f"BINANCE:{symbol}"
         url = (
             "https://s.tradingview.com/widgetembed/"
             f"?symbol={tv_symbol}&interval=1&theme=light&style=1"
-            "&studies=%5B%5D&hide_side_toolbar=0&withdateranges=0"
+            "&studies=%5B%5D&hide_side_toolbar=0&hidevolume=1&withdateranges=0"
         )
+        tool_name = "LineToolRiskRewardLong" if is_long else "LineToolRiskRewardShort"
+
         with sync_playwright() as p:
             browser = p.chromium.launch(channel="chrome", headless=True)
             try:
-                page = browser.new_page(viewport={"width": 1200, "height": 522})
-                page.goto(url, wait_until="domcontentloaded", timeout=15000)
-                page.wait_for_selector("canvas", timeout=12000)
-                page.wait_for_timeout(2200)
-                png_bytes = page.screenshot()
-                return Image.open(io.BytesIO(png_bytes)).convert("RGB")
+                pg = browser.new_page(viewport={"width": 1200, "height": 540})
+                pg.goto(url, wait_until="domcontentloaded", timeout=20000)
+                canvas = pg.locator('[data-name="pane-canvas"]').first
+                canvas.wait_for(timeout=15000)
+                pg.wait_for_timeout(2500)
+
+                # Remove any remaining Volume/indicator overlay so chart has 0 indicators
+                leg = pg.locator('[data-name="legend-source-item"]').nth(1)
+                if leg.count() > 0:
+                    leg.hover()
+                    pg.wait_for_timeout(150)
+                    del_btn = leg.locator('[data-name="legend-delete-action"]')
+                    if del_btn.count() > 0:
+                        del_btn.click(force=True)
+                        pg.wait_for_timeout(200)
+
+                # Select official TradingView Long or Short Position tool
+                grp = pg.locator('[data-name="linetool-group-prediction-and-measurement"]')
+                grp.hover()
+                pg.wait_for_timeout(150)
+                grp.locator('[class*="arrow"]').first.click(force=True)
+                pg.wait_for_timeout(350)
+                pg.locator(f'[data-name="{tool_name}"]').click()
+                pg.wait_for_timeout(350)
+
+                box = canvas.bounding_box()
+                if box:
+                    pg.mouse.click(box["x"] + box["width"] * 0.52, box["y"] + box["height"] * 0.5)
+                    pg.wait_for_timeout(600)
+
+                # Open Position Properties dialog & inject exact Entry, Profit (TP), Stop (SL)
+                settings_btn = pg.locator('[data-name="settings"]').first
+                if settings_btn.count() > 0:
+                    settings_btn.click(timeout=4000)
+                    pg.wait_for_timeout(500)
+                    dlg_inputs = pg.locator('[role="dialog"] input[type="text"], [data-dialog-name] input[type="text"]')
+                    cnt = dlg_inputs.count()
+                    if cnt >= 9:
+                        # Exact slots verified from TradingView dialog: 3=Entry, 6=Profit Price, 8=Stop Price
+                        for idx, val in ((3, entry_price), (6, tp_price), (8, sl_price)):
+                            inp = dlg_inputs.nth(idx)
+                            inp.click(click_count=3)
+                            inp.fill(f"{val:g}")
+                        ok_btn = pg.locator('[data-name="submit-button"], button[name="submit"]').first
+                        if ok_btn.count() > 0:
+                            ok_btn.click()
+                        else:
+                            pg.keyboard.press("Enter")
+                        pg.wait_for_timeout(500)
+
+                # Deselect drawing so handles/floating toolbar hide, and auto-fit axes (Alt+R)
+                if box:
+                    pg.mouse.click(box["x"] + 25, box["y"] + 25)
+                    pg.wait_for_timeout(250)
+                pg.keyboard.press("Alt+r")
+                pg.wait_for_timeout(600)
+
+                shot = pg.screenshot()
+                return Image.open(io.BytesIO(shot)).convert("RGB")
             finally:
                 browser.close()
     except Exception:
@@ -105,20 +223,12 @@ def _capture_live_tradingview_bg(symbol: str) -> Optional[Image.Image]:
 
 
 def render_trade_screenshot_png(trade: Dict[str, Any]) -> bytes:
-    """Render a TradingView Light-Theme 1m chart with Long/Short Position tool & IBO-TS branding."""
+    """Capture real TradingView 1m chart + official Long/Short Position tool and add IBO-TS branding."""
     width, height = 1200, 700
     img = Image.new("RGB", (width, height), (255, 255, 255))
 
-    symbol = str(trade.get("symbol") or "BTCUSDT").upper()
-    if not symbol.endswith("USDT"):
-        symbol = f"{symbol}USDT"
-
-    live_bg = _capture_live_tradingview_bg(symbol)
-    if live_bg is not None:
-        img.paste(live_bg, (0, 76))
-
-    draw = ImageDraw.Draw(img, "RGBA")
-
+    raw_symbol = str(trade.get("symbol") or "BTCUSDT").upper()
+    tv_symbol = _resolve_tradingview_symbol(raw_symbol)
     direction = str(trade.get("direction") or "BUY").upper()
     is_long = direction != "SELL"
     status = str(trade.get("status") or "").upper()
@@ -131,91 +241,70 @@ def render_trade_screenshot_png(trade: Dict[str, Any]) -> bytes:
 
     entry_price = float(trade.get("entry_price") or 100.0)
     exit_price = float(trade.get("exit_price") or entry_price)
-    tp_price = float(trade.get("tp_price") or trade.get("tp1") or (exit_price if is_tp else entry_price * (1.02 if is_long else 0.98)))
-    sl_price = float(trade.get("sl_price") or trade.get("stop_loss") or (exit_price if is_sl else entry_price * (0.99 if is_long else 1.01)))
+    tp_price = float(
+        trade.get("tp_price")
+        or trade.get("tp1")
+        or (exit_price if is_tp else entry_price * (1.02 if is_long else 0.98))
+    )
+    sl_price = float(
+        trade.get("sl_price")
+        or trade.get("stop_loss")
+        or (exit_price if is_sl else entry_price * (0.99 if is_long else 1.01))
+    )
     trade_id = str(trade.get("id") or "0")
 
-    chart_top, chart_bottom = 110, 565
-    chart_left, chart_right = 75, 1065
-    y_entry = int((chart_top + chart_bottom) / 2)
-    y_tp = chart_top + 60 if is_long else chart_bottom - 60
-    y_sl = chart_bottom - 75 if is_long else chart_top + 75
+    tv_img = _capture_native_tradingview_position(
+        tv_symbol=tv_symbol,
+        is_long=is_long,
+        entry_price=entry_price,
+        tp_price=tp_price,
+        sl_price=sl_price,
+    )
+    if tv_img is not None:
+        img.paste(tv_img, (0, 68))
 
-    if live_bg is None:
-        # Offline/CI fallback grid + 1m candlesticks
-        for gx in range(80, width - 120, 90):
-            draw.line([(gx, 85), (gx, height - 110)], fill=(238, 242, 247, 255), width=1)
-        for gy in range(90, height - 110, 70):
-            draw.line([(60, gy), (width - 120, gy)], fill=(238, 242, 247, 255), width=1)
-        seed_bytes = hashlib.sha256(f"{trade_id}:{symbol}".encode()).digest()
-        candle_count = 42
-        target_y = y_tp if is_tp else y_sl
-        for i in range(candle_count):
-            cx = chart_left + 15 + i * 21
-            t_norm = max(0.0, (i - 15) / max(1, candle_count - 16))
-            jitter = ((seed_bytes[i % len(seed_bytes)] % 19) - 9) * 2
-            if i < 16:
-                c_close = y_entry + int((seed_bytes[i % 16] % 25) - 12)
-                c_open = c_close + (((seed_bytes[(i + 3) % 16] % 14) - 7))
-            else:
-                prev_t = max(0.0, (i - 16) / max(1, candle_count - 16))
-                c_open = int(y_entry + (target_y - y_entry) * prev_t) + jitter // 2
-                c_close = int(y_entry + (target_y - y_entry) * t_norm)
-            bullish = c_close < c_open
-            c_col = (16, 185, 129, 255) if bullish else (239, 68, 68, 255)
-            hi = min(c_open, c_close) - 6 - (seed_bytes[i % 8] % 6)
-            lo = max(c_open, c_close) + 6 + (seed_bytes[(i + 5) % 8] % 6)
-            draw.line([(cx, hi), (cx, lo)], fill=c_col, width=2)
-            y1, y2 = min(c_open, c_close), max(c_open, c_close)
-            if y2 - y1 < 4:
-                y2 = y1 + 4
-            draw.rectangle([cx - 5, y1, cx + 5, y2], fill=c_col)
+    draw = ImageDraw.Draw(img, "RGBA")
+    f_title = _load_font(24)
+    f_badge = _load_font(28)
+    f_bold = _load_font(16)
+    f_small = _load_font(13)
 
-    # Official TradingView Long / Short Position tool box (auto-fitted horizontally & vertically)
-    box_left, box_right = 430, 980
-    tp_fill = (16, 185, 129, 64)
-    tp_border = (5, 150, 105, 230)
-    sl_fill = (244, 63, 94, 64)
-    sl_border = (225, 29, 72, 230)
-
-    top_tp, bot_tp = min(y_entry, y_tp), max(y_entry, y_tp)
-    draw.rectangle([box_left, top_tp, box_right, bot_tp], fill=tp_fill, outline=tp_border, width=2)
-    top_sl, bot_sl = min(y_entry, y_sl), max(y_entry, y_sl)
-    draw.rectangle([box_left, top_sl, box_right, bot_sl], fill=sl_fill, outline=sl_border, width=2)
-    draw.line([(box_left, y_entry), (box_right, y_entry)], fill=(30, 41, 59, 255), width=3)
-
-    f_title = _load_font(26)
-    f_badge = _load_font(30)
-    f_bold = _load_font(17)
-    f_small = _load_font(14)
-
-    # Top bar: Symbol + 1m + TradingView Light + IBO-TS Branding
-    draw.rectangle([0, 0, width, 76], fill=(248, 250, 252, 255))
-    draw.line([(0, 76), (width, 76)], fill=(226, 232, 240, 255), width=2)
+    # Top IBO-TS branding bar + bold promotional TP/SL result
+    draw.rectangle([0, 0, width, 68], fill=(248, 250, 252, 255))
+    draw.line([(0, 68), (width, 68)], fill=(226, 232, 240, 255), width=2)
     pos_label = "LONG POSITION" if is_long else "SHORT POSITION"
-    draw.text((32, 22), f"IBO-TS  |  {symbol} · 1m · {pos_label}", fill=(15, 23, 42, 255), font=f_title)
+    draw.text(
+        (28, 20),
+        f"IBO-TS  |  {tv_symbol} · 1m · {pos_label}",
+        fill=(15, 23, 42, 255),
+        font=f_title,
+    )
 
-    # Bold promotional TP/SL pill
     pnl_text = f"{pnl:+.2f}% TP" if is_tp else f"{-abs(pnl):.2f}% SL"
     pill_bg = (209, 250, 229, 255) if is_tp else (255, 228, 230, 255)
     pill_fg = (4, 120, 87, 255) if is_tp else (190, 18, 60, 255)
-    draw.rounded_rectangle([850, 14, 1170, 64], radius=12, fill=pill_bg, outline=pill_fg, width=2)
-    draw.text((875, 22), pnl_text, fill=pill_fg, font=f_badge)
+    draw.rounded_rectangle([880, 10, 1175, 58], radius=12, fill=pill_bg, outline=pill_fg, width=2)
+    draw.text((905, 18), pnl_text, fill=pill_fg, font=f_badge)
 
-    # Price labels inside position box
-    draw.text((box_left + 16, top_tp + 10), f"TARGET (TP): {tp_price:g}", fill=(4, 120, 87, 255), font=f_bold)
-    draw.text((box_left + 16, y_entry - 24), f"ENTRY: {entry_price:g}  |  EXIT: {exit_price:g}", fill=(15, 23, 42, 255), font=f_bold)
-    draw.text((box_left + 16, bot_sl - 30), f"STOP (SL): {sl_price:g}", fill=(190, 18, 60, 255), font=f_bold)
-
-    # Anti-abuse watermark & dual Global + Iran Jalali timestamps
+    # Bottom dual Global + Iran Jalali entry bar & anti-abuse hash (never overlaps chart)
     global_ts, iran_ts = _format_dual_timestamps(trade.get("entry_time") or trade.get("time"))
-    draw.rectangle([0, height - 102, width, height], fill=(248, 250, 252, 255))
-    draw.line([(0, height - 102), (width, height - 102)], fill=(226, 232, 240, 255), width=2)
-    draw.text((32, height - 88), f"ENTRY GLOBAL: {global_ts}", fill=(15, 23, 42, 255), font=f_bold)
-    draw.text((32, height - 52), iran_ts, fill=(51, 65, 85, 255), font=f_bold)
+    draw.rectangle([0, 608, width, height], fill=(248, 250, 252, 255))
+    draw.line([(0, 608), (width, 608)], fill=(226, 232, 240, 255), width=2)
+    draw.text(
+        (28, 618),
+        f"ENTRY: {entry_price:g} | TP: {tp_price:g} | SL: {sl_price:g} | GLOBAL: {global_ts}",
+        fill=(15, 23, 42, 255),
+        font=f_bold,
+    )
+    draw.text((28, 654), iran_ts, fill=(51, 65, 85, 255), font=f_bold)
 
-    verify_tag = hashlib.sha256(f"{trade_id}:{symbol}:{global_ts}".encode()).hexdigest()[:10].upper()
-    draw.text((760, height - 74), f"IBO-TS OFFICIAL VERIFIED #{trade_id} [{verify_tag}]", fill=(100, 116, 139, 255), font=f_small)
+    verify_tag = hashlib.sha256(f"{trade_id}:{tv_symbol}:{global_ts}".encode()).hexdigest()[:10].upper()
+    draw.text(
+        (760, 656),
+        f"IBO-TS VERIFIED #{trade_id} [{verify_tag}]",
+        fill=(100, 116, 139, 255),
+        font=f_small,
+    )
 
     buf = io.BytesIO()
     img.save(buf, format="PNG", optimize=True)
