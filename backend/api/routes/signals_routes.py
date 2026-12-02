@@ -1562,7 +1562,7 @@ async def get_signals_history(
 @router.post("/screenshot/capture")
 async def capture_trade_screenshot_on_close(payload: Dict[str, Any]):
     """Capture and store 1m TradingView screenshot the exact moment a trade hits TP or SL."""
-    from core.screenshot_archiver import SCREENSHOT_DIR, render_trade_screenshot_png, archive_if_needed
+    from core.screenshot_archiver import SCREENSHOT_DIR, render_trade_screenshot_png, trigger_background_archive
 
     safe_id = re.sub(r"[^a-zA-Z0-9_-]", "", str(payload.get("id", ""))) or "0"
     SCREENSHOT_DIR.mkdir(parents=True, exist_ok=True)
@@ -1570,7 +1570,7 @@ async def capture_trade_screenshot_on_close(payload: Dict[str, Any]):
     if not img_path.exists():
         png_bytes = await asyncio.to_thread(render_trade_screenshot_png, payload)
         img_path.write_bytes(png_bytes)
-        await asyncio.to_thread(archive_if_needed, 100)
+        trigger_background_archive(100)
     return {"status": "captured", "id": safe_id, "url": f"/api/v1/signals/screenshot/{safe_id}.png"}
 
 
@@ -1578,7 +1578,7 @@ async def capture_trade_screenshot_on_close(payload: Dict[str, Any]):
 async def get_trade_screenshot_png(trade_id: str):
     """Serve cached or freshly rendered TradingView 1m PNG screenshot and archive every 100 batches."""
     from fastapi.responses import Response
-    from core.screenshot_archiver import SCREENSHOT_DIR, render_trade_screenshot_png, archive_if_needed
+    from core.screenshot_archiver import SCREENSHOT_DIR, render_trade_screenshot_png, trigger_background_archive
 
     safe_id = re.sub(r"[^a-zA-Z0-9_-]", "", trade_id) or "0"
     SCREENSHOT_DIR.mkdir(parents=True, exist_ok=True)
@@ -1593,7 +1593,7 @@ async def get_trade_screenshot_png(trade_id: str):
 
     png_bytes = await asyncio.to_thread(render_trade_screenshot_png, match)
     img_path.write_bytes(png_bytes)
-    await asyncio.to_thread(archive_if_needed, 100)
+    trigger_background_archive(100)
     return Response(content=png_bytes, media_type="image/png")
 
 

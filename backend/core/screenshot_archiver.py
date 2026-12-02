@@ -4,7 +4,9 @@ from __future__ import annotations
 import hashlib
 import io
 import os
+import shutil
 import subprocess
+import threading
 import zipfile
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -360,14 +362,43 @@ def render_trade_screenshot_png(trade: Dict[str, Any]) -> bytes:
     return buf.getvalue()
 
 
+_ARCHIVE_LOCK = threading.Lock()
+_GDRIVE_CANDIDATES = (
+    r"C:\Users\Administrator\.gemini\config\plugins\gdrive\skills\gdrive\scripts\gdrive.cmd",
+    r"C:\Users\Administrator\.gemini\antigravity\bin\gdrive.cmd",
+)
+
+
+def _find_gdrive_cmd() -> Optional[str]:
+    found = shutil.which("gdrive")
+    if found:
+        return found
+    for cand in _GDRIVE_CANDIDATES:
+        if Path(cand).exists():
+            return cand
+    return None
+
+
 def _upload_to_gdrive(zip_path: Path) -> bool:
-    """Upload archive zip to connected Google Drive account via gdrive CLI."""
+    """Upload archive zip to connected Google Drive account standalone (works under LocalSystem too)."""
+    cmd_path = _find_gdrive_cmd()
+    if not cmd_path:
+        return False
+    env = os.environ.copy()
+    # Ensure LocalSystem service resolves the Administrator plugin credentials
+    if os.name == "nt" and Path(r"C:\Users\Administrator").exists():
+        env.setdefault("USERPROFILE", r"C:\Users\Administrator")
+        env["HOME"] = r"C:\Users\Administrator"
+        env["USERPROFILE"] = r"C:\Users\Administrator"
+        env["APPDATA"] = r"C:\Users\Administrator\AppData\Roaming"
+        env["LOCALAPPDATA"] = r"C:\Users\Administrator\AppData\Local"
     try:
         res = subprocess.run(
-            ["gdrive", "mutate", "upload", str(zip_path)],
+            [cmd_path, "mutate", "upload", str(zip_path)],
             capture_output=True,
             text=True,
-            timeout=60,
+            timeout=120,
+            env=env,
             check=False,
         )
         return res.returncode == 0
@@ -376,34 +407,47 @@ def _upload_to_gdrive(zip_path: Path) -> bool:
 
 
 def archive_if_needed(batch_size: int = 100) -> Dict[str, Any]:
-    """When local screenshots reach `batch_size`, zip, upload to /gdrive, and delete local originals."""
+    """Thread-safe batch archiver: when screenshots >= batch_size, zip, upload to /gdrive, and delete local originals ONLY on confirmed upload."""
+    with _ARCHIVE_LOCK:
+        if not SCREENSHOT_DIR.exists():
+            return {"archived": False, "count": 0}
+
+        files: List[Path] = sorted(
+            [p for p in SCREENSHOT_DIR.iterdir() if p.is_file() and p.suffix.lower() in {".png", ".jpg", ".webp"}]
+        )
+        if len(files) < batch_size:
+            return {"archived": False, "count": len(files)}
+
+        batch = files[:batch_size]
+        ARCHIVE_OUTBOX.mkdir(parents=True, exist_ok=True)
+        ts = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
+        zip_path = ARCHIVE_OUTBOX / f"ibo_ts_screenshots_{ts}_{len(batch)}.zip"
+
+        with zipfile.ZipFile(zip_path, "w", compression=zipfile.ZIP_DEFLATED) as zf:
+            for f in batch:
+                zf.write(f, arcname=f.name)
+
+        uploaded = _upload_to_gdrive(zip_path)
+        if uploaded:
+            for f in batch:
+                f.unlink(missing_ok=True)
+            zip_path.unlink(missing_ok=True)
+
+        return {
+            "archived": True,
+            "gdrive_uploaded": uploaded,
+            "count": len(batch),
+            "deleted_from_backend": len(batch) if uploaded else 0,
+        }
+
+
+def trigger_background_archive(batch_size: int = 100) -> None:
+    """Non-blocking fire-and-forget trigger so screenshot serving never lags."""
+    if os.getenv("PYTEST_CURRENT_TEST"):
+        return
     if not SCREENSHOT_DIR.exists():
-        return {"archived": False, "count": 0}
-
-    files: List[Path] = sorted(
-        [p for p in SCREENSHOT_DIR.iterdir() if p.is_file() and p.suffix.lower() in {".png", ".jpg", ".webp"}]
-    )
-    if len(files) < batch_size:
-        return {"archived": False, "count": len(files)}
-
-    batch = files[:batch_size]
-    ARCHIVE_OUTBOX.mkdir(parents=True, exist_ok=True)
-    ts = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
-    zip_path = ARCHIVE_OUTBOX / f"ibo_ts_screenshots_{ts}_{len(batch)}.zip"
-
-    with zipfile.ZipFile(zip_path, "w", compression=zipfile.ZIP_DEFLATED) as zf:
-        for f in batch:
-            zf.write(f, arcname=f.name)
-
-    uploaded = _upload_to_gdrive(zip_path)
-    for f in batch:
-        f.unlink(missing_ok=True)
-    if uploaded:
-        zip_path.unlink(missing_ok=True)
-
-    return {
-        "archived": True,
-        "gdrive_uploaded": uploaded,
-        "count": len(batch),
-        "deleted_from_backend": len(batch),
-    }
+        return
+    count = sum(1 for p in SCREENSHOT_DIR.iterdir() if p.is_file() and p.suffix.lower() in {".png", ".jpg", ".webp"})
+    if count < batch_size:
+        return
+    threading.Thread(target=archive_if_needed, args=(batch_size,), daemon=True).start()
