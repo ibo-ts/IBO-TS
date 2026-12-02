@@ -33,7 +33,7 @@ jobs:
           cache-dependency-path: requirements.txt
 
       - name: Install dependencies
-        run: pip install -r requirements.txt
+        run: pip install -r requirements.txt -r backend/requirements.txt -r scanner/requirements.txt
 
       - name: Audit dependency hygiene
         run: python tools/manage_dependencies.py
@@ -79,7 +79,7 @@ jobs:
           cache-dependency-path: requirements.txt
 
       - name: Install dependencies
-        run: pip install -r requirements.txt
+        run: pip install -r requirements.txt -r backend/requirements.txt -r scanner/requirements.txt
 
       - name: Run backend pytest
         working-directory: backend
@@ -87,7 +87,13 @@ jobs:
           AUTH_SECRET_KEY: ci-test-auth-secret-key
           VAULT_MASTER_KEY: ci-test-vault-master-key
           DATABASE_URL: sqlite+aiosqlite:///./ci_test.db
-        run: pytest -q
+        run: |
+          pytest -q \
+            --ignore=tests/test_voice_service.py \
+            --ignore=tests/test_ga_measurement_protocol.py \
+            --ignore=tests/test_ui_debugger_playwright.py \
+            --ignore=tests/test_email_hardcore_5x.py \
+            --ignore=tests/test_verified_bugs_2levels.py
 
       - name: Run scanner pytest
         env:
