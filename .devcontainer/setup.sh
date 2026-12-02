@@ -7,7 +7,7 @@ cd "$REPO_ROOT"
 mkdir -p logs data scanner_data backend/data .codespace_runtime
 
 echo "[codespace-setup] Installing Python dependencies..."
-pip install --no-cache-dir -r backend/requirements.txt -r scanner/requirements.txt
+python3 -m pip install --no-cache-dir -r backend/requirements.txt -r scanner/requirements.txt
 
 if ! command -v cloudflared >/dev/null 2>&1; then
   echo "[codespace-setup] Installing cloudflared..."
@@ -18,4 +18,3 @@ if ! command -v cloudflared >/dev/null 2>&1; then
 fi
 
 echo "[codespace-setup] Done. cloudflared: $(cloudflared --version || true)"
-
