@@ -9,8 +9,9 @@ from core.vault.models import User, AffiliateReferral, get_utc_now
 
 def generate_referral_code() -> str:
     """Generate 8-character unique format: 'IBO-' + 4 chars (e.g. IBO-K7W2)."""
+    letters = "ABCDEFGHJKLMNPQRSTUVWXYZ"
     alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
-    suffix = "".join(secrets.choice(alphabet) for _ in range(4))
+    suffix = secrets.choice(letters) + "".join(secrets.choice(alphabet) for _ in range(3))
     return f"IBO-{suffix}"
 
 

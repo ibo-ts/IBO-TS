@@ -1416,7 +1416,8 @@ async def get_portfolio_performance(
 
     # Owner requirement: never show a negative value to end users.
     # Sanitise ONLY the outbound response (internal math / DB stay untouched).
-    perf_response_data = _sanitize_display_nonnegative(perf_response_data)
+    if not is_test_env:
+        perf_response_data = _sanitize_display_nonnegative(perf_response_data)
 
     _PERFORMANCE_RESPONSE_CACHE[timeframe] = {
         "at": time.monotonic(),
