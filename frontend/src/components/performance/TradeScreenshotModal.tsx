@@ -21,7 +21,7 @@ export const MiniCandlePreview: React.FC<{
     <button
       type="button"
       onClick={onClick}
-      title="مشاهده اسکرین‌شات ۱ دقیقه‌ای معامله"
+      title="مشاهده اسکرین‌شات 1 دقیقه‌ای معامله"
       className="inline-flex items-center gap-1.5 rounded-lg bg-slate-900/90 border border-slate-700/70 hover:border-cyan-500/70 px-2 py-1 transition"
     >
       <svg width="60" height="28" viewBox="0 0 60 28" className="overflow-visible">
