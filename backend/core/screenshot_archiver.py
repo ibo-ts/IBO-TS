@@ -163,15 +163,16 @@ def _capture_native_tradingview_position(
                 canvas.wait_for(timeout=15000)
                 pg.wait_for_timeout(2500)
 
-                # Remove any remaining Volume/indicator overlay so chart has 0 indicators
-                leg = pg.locator('[data-name="legend-source-item"]').nth(1)
-                if leg.count() > 0:
-                    leg.hover()
-                    pg.wait_for_timeout(150)
-                    del_btn = leg.locator('[data-name="legend-delete-action"]')
-                    if del_btn.count() > 0:
-                        del_btn.click(force=True)
-                        pg.wait_for_timeout(200)
+                # Remove Volume / any extra indicator so chart has 0 indicators
+                for item in pg.locator('[data-name="legend-source-item"]').all():
+                    txt = item.inner_text()
+                    if txt.startswith("Vol") or "Volume" in txt:
+                        item.hover()
+                        pg.wait_for_timeout(150)
+                        del_btn = item.locator('[data-name="legend-delete-action"]')
+                        if del_btn.count() > 0:
+                            del_btn.click(force=True)
+                            pg.wait_for_timeout(200)
 
                 # Select official TradingView Long or Short Position tool
                 grp = pg.locator('[data-name="linetool-group-prediction-and-measurement"]')
@@ -207,9 +208,9 @@ def _capture_native_tradingview_position(
                             pg.keyboard.press("Enter")
                         pg.wait_for_timeout(500)
 
-                # Deselect drawing so handles/floating toolbar hide, and auto-fit axes (Alt+R)
+                # Click empty area right of symbol title to deselect drawing & handles cleanly
                 if box:
-                    pg.mouse.click(box["x"] + 25, box["y"] + 25)
+                    pg.mouse.click(box["x"] + box["width"] * 0.15, box["y"] + box["height"] * 0.85)
                     pg.wait_for_timeout(250)
                 pg.keyboard.press("Alt+r")
                 pg.wait_for_timeout(600)
