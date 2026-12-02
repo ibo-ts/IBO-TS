@@ -21,23 +21,40 @@ jobs:
         with:
           java-version: '17'
           distribution: 'temurin'
+          cache: gradle
+
+      - name: Restore keystore from secret
+        working-directory: android
+        run: |
+          mkdir -p app/keystore
+          echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 --decode > app/keystore/ibo-ts-release.jks
 
       - name: Build adminCms Release APK
         working-directory: android
+        env:
+          KEYSTORE_PATH: keystore/ibo-ts-release.jks
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
           chmod +x gradlew
-          ./gradlew assembleAdminCmsRelease
+          ./gradlew assembleAdminCmsRelease --no-daemon --stacktrace
 
       - name: Prepare full_ibo-ts_admin_cms.apk
         run: |
-          cp android/app/build/outputs/apk/adminCms/release/app-adminCms-release*.apk full_ibo-ts_admin_cms.apk
+          APK_FILE=$(find android/app/build/outputs/apk/adminCms/release -name "*.apk" | head -n 1)
+          if [ -z "$APK_FILE" ]; then
+            echo "::error::Admin CMS APK not found!"
+            exit 1
+          fi
+          cp "$APK_FILE" full_ibo-ts_admin_cms.apk
+          ls -lh full_ibo-ts_admin_cms.apk
 
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ github.ref_name }}
-          name: "IBO-TS Admin CMS (${{ github.ref_name }})"
+          tag_name: admin-cms-v1.0.0
+          name: "IBO-TS Admin CMS (admin-cms-v1.0.0)"
           files: full_ibo-ts_admin_cms.apk
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-
