@@ -136,7 +136,7 @@ def _require_admin_jwt(
     payload = verify_access_token(token)
     if not payload:
         raise HTTPException(status_code=401, detail="توکن ادمین نامعتبر یا منقضی شده است.")
-    if payload.get("role") not in {"owner_admin", "sub_admin"}:
+    if payload.get("role") not in {"admin", "owner_admin", "sub_admin"}:
         raise HTTPException(status_code=403, detail="نقش کاربری مجوز دسترسی به CMS را ندارد.")
     return payload
 
@@ -254,13 +254,14 @@ async def admin_cms_login(
 
     token = create_access_token(
         user_id=expected_user,
-        email="admin@ibo-ts.local",
-        role="owner_admin",
+        email=os.getenv("ADMIN_EMAIL", "inbox@ibo-ts.com"),
+        role="admin",
     )
     return {
         "status": "success",
         "access_token": token,
-        "role": "owner_admin",
+        "role": "admin",
+        "cms_role": "owner_admin",
         "username": expected_user,
     }
 
@@ -314,7 +315,14 @@ async def ai_section_chat(
 ) -> Dict[str, Any]:
     section = next((s for s in CMS_SCHEMA if s["id"] == body.section_id), None)
     if not section:
-        raise HTTPException(status_code=404, detail="بخش مورد نظر یافت نشد.")
+        section = {
+            "id": body.section_id,
+            "title": body.current_values.get("section_title", body.section_id),
+            "subtitle": "مدیریت و پیکربندی بخش تخصصی پنل مدیریت IBO-TS",
+            "dos": ["قبل از هر تغییر در دیتابیس کاربران یا اشتراک‌ها، شناسه و وضعیت کاربر را بررسی کنید."],
+            "donts": ["هرگز دسترسی مالک سیستم یا کلیدهای حیاتی را تغییر ندهید."],
+            "fields": [],
+        }
     return await section_ai_chat(
         section_id=section["id"],
         section_title=section["title"],

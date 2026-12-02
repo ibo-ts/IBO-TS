@@ -3,12 +3,15 @@ package com.ibots.admincms;
 import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.content.SharedPreferences;
+import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
 import android.hardware.biometrics.BiometricPrompt;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.CancellationSignal;
 import android.text.InputType;
 import android.view.Gravity;
+import android.view.View;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
@@ -58,9 +61,9 @@ public class AdminCmsActivity extends Activity {
             return;
         }
         BiometricPrompt prompt = new BiometricPrompt.Builder(this)
-                .setTitle("احراز هویت بیومتریک IBO-TS CMS")
-                .setSubtitle("برای ورود به پنل مدیریت اثر انگشت خود را اسکن کنید")
-                .setNegativeButton("ورود با رمز عبور", getMainExecutor(), (d, w) -> showLoginUi())
+                .setTitle("ورود بیومتریک IBO-TS Admin CMS")
+                .setSubtitle("برای دسترسی کامل به پنل مدیریت، اثر انگشت را اسکن کنید")
+                .setNegativeButton("ورود با نام کاربری و رمز", getMainExecutor(), (d, w) -> showLoginUi())
                 .build();
 
         prompt.authenticate(new CancellationSignal(), getMainExecutor(),
@@ -79,42 +82,86 @@ public class AdminCmsActivity extends Activity {
                 });
     }
 
+    private GradientDrawable roundedBox(int fillColor, int strokeColor, int radiusPx) {
+        GradientDrawable gd = new GradientDrawable();
+        gd.setColor(fillColor);
+        gd.setStroke(2, strokeColor);
+        gd.setCornerRadius(radiusPx);
+        return gd;
+    }
+
     private void showLoginUi() {
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
         root.setGravity(Gravity.CENTER);
-        root.setPadding(64, 64, 64, 64);
+        root.setPadding(56, 56, 56, 56);
         root.setBackgroundColor(0xFF020617);
 
+        LinearLayout card = new LinearLayout(this);
+        card.setOrientation(LinearLayout.VERTICAL);
+        card.setPadding(48, 56, 48, 56);
+        card.setBackground(roundedBox(0xFF0F172A, 0xFF1E293B, 36));
+        card.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
+
+        TextView badge = new TextView(this);
+        badge.setText("IBO-TS OWNER CMS");
+        badge.setTextColor(0xFF22D3EE);
+        badge.setTextSize(12f);
+        badge.setTypeface(null, Typeface.BOLD);
+        badge.setGravity(Gravity.CENTER);
+        badge.setPadding(0, 0, 0, 12);
+        card.addView(badge);
+
         TextView title = new TextView(this);
-        title.setText("ورود به پنل مدیریت IBO-TS");
+        title.setText("پنل مدیریت جامع ادمین");
         title.setTextColor(0xFFFFFFFF);
         title.setTextSize(20f);
+        title.setTypeface(null, Typeface.BOLD);
         title.setGravity(Gravity.CENTER);
-        root.addView(title);
+        title.setPadding(0, 0, 0, 36);
+        card.addView(title);
 
         EditText userInput = new EditText(this);
-        userInput.setHint("نام کاربری (Ali.khani0916)");
+        userInput.setHint("نام کاربری ادمین");
         userInput.setText("Ali.khani0916");
         userInput.setTextColor(0xFFFFFFFF);
-        userInput.setHintTextColor(0xFF94A3B8);
-        root.addView(userInput);
+        userInput.setHintTextColor(0xFF64748B);
+        userInput.setPadding(32, 26, 32, 26);
+        userInput.setBackground(roundedBox(0xFF020617, 0xFF334155, 24));
+        LinearLayout.LayoutParams lpField = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        lpField.setMargins(0, 0, 0, 24);
+        userInput.setLayoutParams(lpField);
+        card.addView(userInput);
 
         EditText passInput = new EditText(this);
-        passInput.setHint("رمز عبور ادمین");
+        passInput.setHint("رمز عبور");
         passInput.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
         passInput.setTextColor(0xFFFFFFFF);
-        passInput.setHintTextColor(0xFF94A3B8);
-        root.addView(passInput);
+        passInput.setHintTextColor(0xFF64748B);
+        passInput.setPadding(32, 26, 32, 26);
+        passInput.setBackground(roundedBox(0xFF020617, 0xFF334155, 24));
+        LinearLayout.LayoutParams lpPass = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        lpPass.setMargins(0, 0, 0, 36);
+        passInput.setLayoutParams(lpPass);
+        card.addView(passInput);
 
         Button loginBtn = new Button(this);
-        loginBtn.setText("ورود و فعال‌سازی اثر انگشت");
+        loginBtn.setText("ورود امن + فعال‌سازی اثر انگشت");
+        loginBtn.setTextColor(0xFFFFFFFF);
+        loginBtn.setTextSize(14f);
+        loginBtn.setTypeface(null, Typeface.BOLD);
+        loginBtn.setPadding(32, 28, 32, 28);
+        loginBtn.setBackground(roundedBox(0xFF0891B2, 0xFF22D3EE, 24));
         loginBtn.setOnClickListener(v -> performLogin(
                 userInput.getText().toString().trim(),
                 passInput.getText().toString()
         ));
-        root.addView(loginBtn);
+        card.addView(loginBtn);
 
+        root.addView(card, new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
         setContentView(root);
     }
 
