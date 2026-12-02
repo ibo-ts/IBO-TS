@@ -12,9 +12,9 @@ import asyncio
 import datetime
 import time
 import re
-from typing import Optional
+from typing import Literal, Optional
 from fastapi import APIRouter, Depends, HTTPException, Request, status
-from fastapi.responses import PlainTextResponse
+from fastapi.responses import PlainTextResponse, RedirectResponse
 from pydantic import BaseModel
 from sqlalchemy import select, and_
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -1448,3 +1448,329 @@ async def _process_store_purchase(
         "message": f"خرید {store_key.title()} تایید شد و اشتراک فعال گردید.",
         "expires_at": new_sub.expires_at.isoformat(),
     }
+
+
+# ==============================================================================
+# SnappPay Official Merchant Gateway (Direct + 4-Installment BNPL)
+# ==============================================================================
+
+class SnappPayEligibleRequest(BaseModel):
+    plan_code: str
+    has_bot_addon: bool = True
+    payment_mode: Literal["installment_4", "direct"] = "installment_4"
+
+
+class SnappPayCheckoutRequest(BaseModel):
+    plan_code: str
+    has_bot_addon: bool = True
+    mobile: str
+    payment_mode: Literal["installment_4", "direct"] = "installment_4"
+
+
+def _resolve_public_origin(request: Request) -> tuple[str, str]:
+    host = (request.headers.get("x-forwarded-host") or request.headers.get("host") or "").lower().strip()
+    if "ibo-ts.ir" in host:
+        return "https://ibo-ts.ir", "ibo-ts.ir"
+    if "ibo-ts.com" in host:
+        return "https://ibo-ts.com", "ibo-ts.com"
+    base_url = os.getenv("PUBLIC_BASE_URL", "").strip().rstrip("/") or "https://ibo-ts.com"
+    domain = "ibo-ts.ir" if "ibo-ts.ir" in base_url else "ibo-ts.com"
+    return base_url, domain
+
+
+@router.get("/snapppay/status")
+async def get_snapppay_gateway_status(
+    amount_toman: Optional[int] = None,
+    payment_mode: Literal["installment_4", "direct"] = "installment_4",
+):
+    """Return SnappPay merchant configuration status, supported modes, and onboarding rules."""
+    from core.snapppay_gateway import (
+        check_eligibility,
+        get_snapppay_base_url,
+        is_snapppay_configured,
+    )
+
+    configured = is_snapppay_configured()
+    eligibility = None
+    if configured and amount_toman and amount_toman > 0:
+        elig = await check_eligibility(amount_irr=int(amount_toman) * 10, mode=payment_mode)
+        eligibility = {
+            "ok": elig.ok,
+            "eligible": elig.eligible,
+            "title_message": elig.title_message,
+            "description": elig.description,
+            "error_message": elig.error_message,
+        }
+
+    return {
+        "status": "success",
+        "configured": configured,
+        "base_url": get_snapppay_base_url(),
+        "supported_modes": ["installment_4", "direct"],
+        "installment_count": 4,
+        "currency": "IRR",
+        "eligibility": eligibility,
+        "onboarding": {
+            "portal_url": "https://portal.snapppay.ir",
+            "docs_url": "https://snapppay.ir",
+            "required_env": [
+                "SNAPPPAY_CLIENT_ID",
+                "SNAPPPAY_CLIENT_SECRET",
+                "SNAPPPAY_USERNAME",
+                "SNAPPPAY_PASSWORD",
+            ],
+            "requirements_fa": [
+                "ثبت‌نام در پرتال پذیرندگان اسنپ‌پی (portal.snapppay.ir) با شماره همراه و احراز هویت OTP",
+                "ارائه کارت ملی، مجوز کسب‌وکار و شماره شبا بانکی به نام مالک/شرکت",
+                "داشتن نماد اعتماد الکترونیکی (اینماد) معتبر و منطبق با موضوع نرم‌افزار/خدمات دیجیتال",
+                "تایید انطباق و امضای قرارداد پذیرندگی (۳ تا ۵ روز کاری) و دریافت کلیدهای API",
+            ],
+        },
+    }
+
+
+@router.post("/snapppay/eligible")
+async def check_snapppay_plan_eligibility(
+    req: SnappPayEligibleRequest,
+    db: AsyncSession = Depends(get_db),
+):
+    """Check SnappPay BNPL/direct eligibility for a given plan in IRR."""
+    from core.snapppay_gateway import check_eligibility, is_snapppay_configured
+
+    plan_result = await db.execute(select(PricingPlan).where(PricingPlan.code == req.plan_code))
+    plan = plan_result.scalar_one_or_none()
+    if not plan:
+        raise HTTPException(status_code=404, detail="پلن اشتراک پیدا نشد.")
+
+    addon_toman = int(plan.bot_addon_price_toman or 0) if req.has_bot_addon else 0
+    total_toman = int(plan.base_price_toman or 0) + addon_toman
+    total_irr = total_toman * 10
+    installment_toman = (total_toman + 3) // 4
+
+    if not is_snapppay_configured():
+        raise HTTPException(
+            status_code=503,
+            detail=(
+                "درگاه اسنپ‌پی هنوز با کلیدهای رسمی پذیرنده (SNAPPPAY_CLIENT_ID / SNAPPPAY_CLIENT_SECRET / "
+                "SNAPPPAY_USERNAME / SNAPPPAY_PASSWORD) در سرور پیکربندی نشده است."
+            ),
+        )
+
+    elig = await check_eligibility(amount_irr=total_irr, mode=req.payment_mode)
+    if not elig.ok:
+        raise HTTPException(status_code=502, detail=elig.error_message or "خطا در استعلام اسنپ‌پی.")
+
+    return {
+        "status": "success",
+        "configured": True,
+        "eligible": elig.eligible,
+        "title_message": elig.title_message,
+        "description": elig.description,
+        "total_toman": total_toman,
+        "total_irr": total_irr,
+        "installment_toman": installment_toman,
+        "payment_mode": req.payment_mode,
+    }
+
+
+@router.post("/snapppay/checkout")
+async def create_snapppay_checkout(
+    req: SnappPayCheckoutRequest,
+    request: Request,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """Initialize a SnappPay payment (4-installment BNPL or direct gateway)."""
+    from core.snapppay_gateway import (
+        is_snapppay_configured,
+        normalize_iran_mobile,
+        request_payment_token,
+    )
+
+    if not is_snapppay_configured():
+        raise HTTPException(
+            status_code=503,
+            detail=(
+                "درگاه اسنپ‌پی هنوز در سرور فعال‌سازی نشده است. پس از دریافت کلیدهای رسمی از "
+                "portal.snapppay.ir، مقادیر SNAPPPAY_CLIENT_ID و SNAPPPAY_CLIENT_SECRET و "
+                "SNAPPPAY_USERNAME و SNAPPPAY_PASSWORD را در سرور تنظیم کنید."
+            ),
+        )
+
+    try:
+        normalized_mobile = normalize_iran_mobile(req.mobile)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+
+    plan_result = await db.execute(select(PricingPlan).where(PricingPlan.code == req.plan_code))
+    plan = plan_result.scalar_one_or_none()
+    if not plan:
+        raise HTTPException(status_code=404, detail="پلن اشتراک پیدا نشد.")
+
+    addon_usdt = float(plan.bot_addon_price_usdt or 0) if req.has_bot_addon else 0.0
+    total_usdt = round(float(plan.base_price_usdt) + addon_usdt, 2)
+    addon_toman = int(plan.bot_addon_price_toman or 0) if req.has_bot_addon else 0
+    total_toman = int(plan.base_price_toman or 0) + addon_toman
+    if total_toman <= 0:
+        raise HTTPException(status_code=400, detail="مبلغ ریالی پلن نامعتبر است.")
+
+    total_irr = total_toman * 10
+    installment_toman = (total_toman + 3) // 4
+    plan_title = f"{plan.title_fa} + ربات اتوتریدر خودکار" if req.has_bot_addon else plan.title_fa
+    method_key = "snapppay_installment_4" if req.payment_mode == "installment_4" else "snapppay_direct"
+
+    base_url, domain = _resolve_public_origin(request)
+    origin_tag = "ir" if domain == "ibo-ts.ir" else "com"
+    now = get_utc_now()
+
+    pending_sub = Subscription(
+        user_id=current_user.id,
+        plan_code=plan.code,
+        plan_title=plan_title,
+        has_bot_addon=req.has_bot_addon,
+        price_usdt=str(total_usdt),
+        price_toman=total_toman,
+        payment_method=method_key,
+        tx_hash=f"snapppay:pending:{origin_tag}",
+        payment_status="pending",
+        starts_at=now,
+        expires_at=now + datetime.timedelta(days=plan.duration_days),
+    )
+    db.add(pending_sub)
+    await db.commit()
+    await db.refresh(pending_sub)
+
+    # SnappPay rule: 5-10 digits or alphanumeric >10 chars
+    transaction_id = f"IBO{pending_sub.id:08d}"
+    return_url = f"{base_url}/api/v1/subscriptions/snapppay/callback?order_id={pending_sub.id}"
+
+    tok_res = await request_payment_token(
+        order_id=pending_sub.id,
+        transaction_id=transaction_id,
+        amount_irr=total_irr,
+        mobile=normalized_mobile,
+        return_url=return_url,
+        plan_title=plan_title,
+        mode=req.payment_mode,
+    )
+    if not tok_res.ok:
+        pending_sub.payment_status = "failed"
+        await db.commit()
+        raise HTTPException(status_code=502, detail=tok_res.error_message or "خطا در صدور توکن پرداخت اسنپ‌پی.")
+
+    pending_sub.tx_hash = f"snapppay:{transaction_id}:{tok_res.payment_token}:{origin_tag}"
+    await db.commit()
+
+    return {
+        "status": "success",
+        "gateway": "snapppay",
+        "payment_mode": req.payment_mode,
+        "order_id": pending_sub.id,
+        "transaction_id": transaction_id,
+        "payment_token": tok_res.payment_token,
+        "payment_url": tok_res.payment_page_url,
+        "amount_toman": total_toman,
+        "amount_irr": total_irr,
+        "installment_amount_toman": installment_toman,
+    }
+
+
+@router.api_route("/snapppay/callback", methods=["GET", "POST"])
+async def snapppay_payment_callback(
+    request: Request,
+    order_id: Optional[int] = None,
+    db: AsyncSession = Depends(get_db),
+):
+    """Handle SnappPay returnURL callback -> verify -> settle -> activate subscription."""
+    from core.snapppay_gateway import revert_payment, settle_payment, verify_payment
+
+    payload: dict = dict(request.query_params)
+    if request.method == "POST":
+        try:
+            body_json = await request.json()
+            if isinstance(body_json, dict):
+                payload.update(body_json)
+        except Exception:
+            try:
+                form = await request.form()
+                payload.update(dict(form))
+            except Exception:
+                pass
+
+    state = str(payload.get("state") or "").strip().upper()
+    tx_id = str(payload.get("transactionId") or "").strip()
+
+    sub = await db.get(Subscription, int(order_id)) if order_id else None
+    if not sub and tx_id:
+        res = await db.execute(
+            select(Subscription).where(Subscription.tx_hash.like(f"snapppay:{tx_id}:%"))
+        )
+        sub = res.scalar_one_or_none()
+
+    base_url, fallback_domain = _resolve_public_origin(request)
+    if not sub:
+        return RedirectResponse(f"{base_url}/?payment=failed&provider=snapppay&reason=order_not_found", status_code=302)
+
+    parts = (sub.tx_hash or "").split(":")
+    payment_token = parts[2] if len(parts) >= 3 else ""
+    origin_domain = "ibo-ts.ir" if (sub.tx_hash or "").endswith(":ir") else (
+        "ibo-ts.com" if (sub.tx_hash or "").endswith(":com") else fallback_domain
+    )
+    redirect_base = f"https://{origin_domain}"
+
+    if state != "OK" or not payment_token:
+        if sub.payment_status == "pending":
+            sub.payment_status = "failed"
+            await db.commit()
+        return RedirectResponse(
+            f"{redirect_base}/?payment=failed&provider=snapppay&order_id={sub.id}",
+            status_code=302,
+        )
+
+    async with _store_commit_lock:
+        await db.refresh(sub)
+        if sub.payment_status == "active":
+            return RedirectResponse(
+                f"{redirect_base}/?payment=success&provider=snapppay&order_id={sub.id}",
+                status_code=302,
+            )
+
+        ver = await verify_payment(payment_token)
+        if not ver.ok:
+            sub.payment_status = "failed"
+            await db.commit()
+            return RedirectResponse(
+                f"{redirect_base}/?payment=failed&provider=snapppay&order_id={sub.id}",
+                status_code=302,
+            )
+
+        stl = await settle_payment(payment_token)
+        if not stl.ok:
+            await revert_payment(payment_token)
+            sub.payment_status = "failed"
+            await db.commit()
+            return RedirectResponse(
+                f"{redirect_base}/?payment=failed&provider=snapppay&order_id={sub.id}",
+                status_code=302,
+            )
+
+        plan_res = await db.execute(select(PricingPlan).where(PricingPlan.code == sub.plan_code))
+        plan = plan_res.scalar_one_or_none()
+        duration_days = plan.duration_days if plan else 30
+        now = get_utc_now()
+        sub.payment_status = "active"
+        sub.starts_at = now
+        sub.expires_at = now + datetime.timedelta(days=duration_days)
+        await db.commit()
+        await db.refresh(sub)
+
+        user = await db.get(User, sub.user_id)
+        if user and plan:
+            await _run_post_purchase_automation(
+                db, user, sub, plan, float(sub.price_usdt or 0), domain=origin_domain
+            )
+
+    return RedirectResponse(
+        f"{redirect_base}/?payment=success&provider=snapppay&order_id={sub.id}",
+        status_code=302,
+    )
