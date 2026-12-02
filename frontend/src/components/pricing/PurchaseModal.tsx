@@ -42,9 +42,13 @@ export const PurchaseModal: React.FC<PurchaseModalProps> = ({
   const isBazaarApk = isApk && isBazaar;
   const isMyketApk = isApk && market === 'myket';
   const isCompanion = PricingService.isCompanionOnlyStore();
-  const [method, setMethod] = useState<'crypto' | 'bazaar' | 'myket'>(
+  const [method, setMethod] = useState<'crypto' | 'snapppay' | 'bazaar' | 'myket'>(
     isApk ? (isBazaar ? 'bazaar' : 'myket') : 'crypto'
   );
+  const [snappPayMode, setSnappPayMode] = useState<'installment_4' | 'direct'>('installment_4');
+  const [snappPayMobile, setSnappPayMobile] = useState('');
+  const [snappPayConfigured, setSnappPayConfigured] = useState<boolean | null>(null);
+  const [snappPayPortalUrl, setSnappPayPortalUrl] = useState('https://portal.snapppay.ir');
   const [payCurrency, setPayCurrency] = useState<'USDT' | 'TRX' | 'TON' | 'BTC' | 'ETH' | 'BNB'>('USDT');
   const [invoiceUrl, setInvoiceUrl] = useState<string | null>(null);
   const [pendingOrderId, setPendingOrderId] = useState<number | null>(null);
