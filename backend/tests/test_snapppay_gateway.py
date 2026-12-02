@@ -4,7 +4,9 @@ import secrets
 from unittest.mock import AsyncMock, patch
 
 import pytest
+from fastapi.testclient import TestClient
 
+from api.app import app
 from core.auth_utils import create_access_token
 from core.snapppay_gateway import (
     SnappPayActionResult,
@@ -15,6 +17,12 @@ from core.snapppay_gateway import (
 from core.vault.database import async_session
 from core.vault.models import PricingPlan, Subscription, User
 from sqlalchemy import select
+
+
+@pytest.fixture
+def client():
+    with TestClient(app) as c:
+        yield c
 
 
 def test_normalize_iran_mobile():
