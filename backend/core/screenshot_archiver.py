@@ -167,17 +167,16 @@ def _capture_native_tradingview_position(
                 canvas.wait_for(timeout=15000)
                 pg.wait_for_timeout(2500)
 
-                # Remove Volume / any extra indicator cleanly so chart has 0 indicators
-                pg.evaluate('''() => {
-                  const items = Array.from(document.querySelectorAll('[data-name="legend-source-item"]'));
-                  if (items.length > 1) items[1].click();
-                }''')
-                pg.wait_for_timeout(150)
-                for _btn_sel in ('[data-name="legend-source-item"]:nth-child(2) [data-name="legend-delete-action"]',):
-                    b_del = pg.locator(_btn_sel).first
-                    if b_del.count() > 0:
-                        b_del.click(force=True)
-                        pg.wait_for_timeout(200)
+                # Remove Volume / any extra indicator so chart has 0 indicators
+                for item in pg.locator('[data-name="legend-source-item"]').all():
+                    txt = item.inner_text()
+                    if txt.startswith("Vol") or "Volume" in txt:
+                        item.hover()
+                        pg.wait_for_timeout(150)
+                        del_btn = item.locator('[data-name="legend-delete-action"]')
+                        if del_btn.count() > 0:
+                            del_btn.click(force=True)
+                            pg.wait_for_timeout(200)
 
                 # Select official TradingView Long or Short Position tool
                 grp = pg.locator('[data-name="linetool-group-prediction-and-measurement"]')
@@ -193,7 +192,7 @@ def _capture_native_tradingview_position(
                     pg.mouse.click(box["x"] + box["width"] * entry_x_ratio, box["y"] + box["height"] * 0.5)
                     pg.wait_for_timeout(600)
 
-                # Open Position Properties dialog -> commit Entry/TP/SL in safe order + turn on Always show stats
+                # Open Position Properties dialog -> set Entry/TP/SL + turn on Always show stats
                 settings_btn = pg.locator('[data-name="settings"]').first
                 if settings_btn.count() > 0:
                     settings_btn.click(timeout=4000)
@@ -201,16 +200,10 @@ def _capture_native_tradingview_position(
                     dlg_inputs = pg.locator('[role="dialog"] input[type="text"], [data-dialog-name] input[type="text"]')
                     cnt = dlg_inputs.count()
                     if cnt >= 9:
-                        # Move outer bounds first so TradingView never clamps TP/SL against Entry mid-edit
-                        order = ((6, tp_price), (8, sl_price), (3, entry_price), (6, tp_price), (8, sl_price)) if is_long else ((8, sl_price), (6, tp_price), (3, entry_price), (8, sl_price), (6, tp_price))
-                        for idx, val in order:
+                        for idx, val in ((3, entry_price), (6, tp_price), (8, sl_price)):
                             inp = dlg_inputs.nth(idx)
-                            inp.click()
-                            pg.keyboard.press("Control+a")
-                            pg.keyboard.press("Backspace")
-                            pg.keyboard.type(f"{val:g}")
-                            pg.keyboard.press("Tab")
-                            pg.wait_for_timeout(120)
+                            inp.click(click_count=3)
+                            inp.fill(f"{val:g}")
                     # Enable 'Always show stats' in Style tab so Target/PnL/Stop stay visible on chart
                     style_tab = pg.locator('[role="dialog"]').get_by_text("Style", exact=True).first
                     if style_tab.count() > 0:
