@@ -134,3 +134,5 @@ opencode.json
 .autoclaw/
 
 scanner/engine/new_engine/adaptive_state.json
+
+backend/credentials/
