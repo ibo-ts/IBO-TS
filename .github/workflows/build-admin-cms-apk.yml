@@ -1,0 +1,46 @@
+name: Build & Release Admin CMS APK
+
+on:
+  push:
+    tags:
+      - 'admin-cms-v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-admin-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Build adminCms Release APK
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleAdminCmsRelease
+
+      - name: Prepare full_ibo-ts_admin_cms.apk
+        run: |
+          cp android/app/build/outputs/apk/adminCms/release/app-adminCms-release*.apk full_ibo-ts_admin_cms.apk
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.ref_name }}
+          name: "IBO-TS Admin CMS (${{ github.ref_name }})"
+          files: full_ibo-ts_admin_cms.apk
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
