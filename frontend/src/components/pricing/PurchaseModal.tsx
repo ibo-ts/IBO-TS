@@ -192,6 +192,23 @@ export const PurchaseModal: React.FC<PurchaseModalProps> = ({
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [isOpen, onClose]);
 
+  // Query live SnappPay merchant configuration status when SnappPay tab is opened
+  React.useEffect(() => {
+    if (!isOpen || isApk || method !== 'snapppay' || !plan) return;
+    let cancelled = false;
+    const totalTomanVal = (plan.base_price_toman || 0) + (plan.bot_addon_price_toman || 0);
+    PricingService.getSnappPayStatus(totalTomanVal, snappPayMode).then((status) => {
+      if (cancelled) return;
+      setSnappPayConfigured(status.configured);
+      if (status.onboarding?.portal_url) {
+        setSnappPayPortalUrl(status.onboarding.portal_url);
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [isOpen, isApk, method, plan, snappPayMode]);
+
   // Poll instant crypto gateway invoice status while waiting for webhook confirmation
   React.useEffect(() => {
     if (!isOpen || !pendingOrderId) return;
@@ -234,7 +251,51 @@ export const PurchaseModal: React.FC<PurchaseModalProps> = ({
 
   const botAddonUsdt = plan.bot_addon_price_usdt || 15;
   const totalUsdt = plan.base_price_usdt + botAddonUsdt;
+  const totalToman = (plan.base_price_toman || 0) + (plan.bot_addon_price_toman || 0);
+  const installmentToman = Math.ceil(totalToman / 4);
   const planTitle = isEn ? (plan as any).title_en || PLAN_TITLES_EN[plan.code] || plan.title_fa : plan.title_fa;
+
+  const handleSnappPayCheckout = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const cleanedMobile = snappPayMobile.replace(/[\s\-()]+/g, '');
+    if (!/^(?:\+?98|0)?9\d{9}$/.test(cleanedMobile)) {
+      setFeedback({
+        type: 'error',
+        message: isEn
+          ? 'Please enter a valid Iranian mobile number registered with SnappPay (e.g. 09123456789).'
+          : 'لطفاً شماره موبایل معتبر ثبت‌شده در اسنپ‌پی وارد کنید (مثال: 09123456789).',
+      });
+      return;
+    }
+
+    setIsSubmitting(true);
+    setFeedback(null);
+
+    const res = await PricingService.createSnappPayCheckout({
+      plan_code: plan.code,
+      has_bot_addon: true,
+      mobile: cleanedMobile,
+      payment_mode: snappPayMode,
+    });
+
+    setIsSubmitting(false);
+    if (res.success && res.payment_url && res.order_id) {
+      setInvoiceUrl(res.payment_url);
+      setPendingOrderId(res.order_id);
+      setFeedback({
+        type: 'success',
+        message: isEn
+          ? 'SnappPay gateway session created! Redirecting to complete your payment...'
+          : 'درگاه پرداخت اسنپ‌پی آماده شد! در حال انتقال به صفحه پرداخت...',
+      });
+      window.open(res.payment_url, '_blank', 'noopener,noreferrer');
+    } else {
+      setFeedback({
+        type: 'error',
+        message: res.message || (isEn ? 'Failed to connect to SnappPay gateway.' : 'خطا در اتصال به درگاه اسنپ‌پی.'),
+      });
+    }
+  };
 
   const handleInstantCryptoCheckout = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -359,9 +420,9 @@ export const PurchaseModal: React.FC<PurchaseModalProps> = ({
           )}
         </div>
 
-        {/* Method Toggle (PWA / Web on both domains unlocks all gateways: Crypto + Cafe Bazaar + Myket) */}
+        {/* Method Toggle (PWA / Web on both domains unlocks all gateways: Crypto + SnappPay + Cafe Bazaar + Myket) */}
         {!isApk && (
-          <div className="mt-5 grid grid-cols-3 gap-1.5 p-1 rounded-2xl bg-slate-100/80 border border-slate-200/60">
+          <div className="mt-5 grid grid-cols-2 sm:grid-cols-4 gap-1.5 p-1 rounded-2xl bg-slate-100/80 border border-slate-200/60">
             <button
               type="button"
               onClick={() => { setMethod('crypto'); setFeedback(null); }}
@@ -373,6 +434,20 @@ export const PurchaseModal: React.FC<PurchaseModalProps> = ({
             >
               <img src="/assets/logos/usdt.png" alt="Crypto USDT" className="w-4 h-4 object-contain flex-shrink-0" />
               <span className="truncate">{isEn ? 'Crypto' : 'رمزارز آنی'}</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => { setMethod('snapppay'); setFeedback(null); }}
+              className={`py-2 px-2 rounded-xl text-[11px] font-black transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
+                method === 'snapppay'
+                  ? 'bg-white text-emerald-700 shadow-sm ring-1 ring-emerald-300/80'
+                  : 'text-slate-500 hover:text-slate-900'
+              }`}
+            >
+              <span className="inline-flex items-center justify-center w-4 h-4 rounded-md bg-[#00D170] text-white text-[9px] font-black flex-shrink-0">
+                S
+              </span>
+              <span className="truncate">{isEn ? 'SnappPay' : 'اسنپ‌پی'}</span>
             </button>
             <button
               type="button"
@@ -517,6 +592,132 @@ export const PurchaseModal: React.FC<PurchaseModalProps> = ({
                   <ExternalLink className="h-3.5 w-3.5" />
                 </>
               )}
+            </button>
+          </form>
+        ) : !isApk && method === 'snapppay' ? (
+          <form onSubmit={handleSnappPayCheckout} className="mt-5 space-y-4">
+            <div className="rounded-2xl border border-emerald-200/80 bg-gradient-to-br from-emerald-50/80 via-white to-teal-50/40 p-3.5 space-y-1.5">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2 text-emerald-900 text-xs font-black">
+                  <span className="inline-flex items-center justify-center w-5 h-5 rounded-md bg-[#00D170] text-white text-[10px] font-black">
+                    S
+                  </span>
+                  <span>
+                    {isEn ? 'SnappPay Official Gateway & 4-Installment BNPL' : 'درگاه رسمی اسنپ‌پی (پرداخت ۴ قسطه + نقدی)'}
+                  </span>
+                </div>
+                <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-black text-emerald-800">
+                  {isEn ? '0% BNPL' : 'بدون کارمزد'}
+                </span>
+              </div>
+              <p className="text-[11px] font-medium text-slate-600 leading-relaxed">
+                {isEn
+                  ? 'Pay in 4 equal monthly installments (first quarter today) or pay the full Toman amount directly through SnappPay.'
+                  : 'امکان پرداخت اشتراک نرم‌افزاری در ۴ قسط مساوی ماهانه (بدون سود و ضامن) یا پرداخت نقدی یک‌جا از طریق درگاه رسمی اسنپ‌پی.'}
+              </p>
+            </div>
+
+            {/* SnappPay Sub-Mode Toggle: 4 Installments vs Direct Gateway */}
+            <div className="grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                onClick={() => setSnappPayMode('installment_4')}
+                className={`p-3 rounded-2xl border text-start transition-all cursor-pointer space-y-1 ${
+                  snappPayMode === 'installment_4'
+                    ? 'border-[#00D170] bg-emerald-50/70 ring-1 ring-[#00D170]/30'
+                    : 'border-slate-200 bg-white hover:bg-slate-50'
+                }`}
+              >
+                <div className="text-xs font-black text-slate-900">
+                  {isEn ? '4 Monthly Installments' : 'پرداخت ۴ قسطه اسنپ‌پی'}
+                </div>
+                <div className="text-[11px] font-bold text-emerald-700 font-mono">
+                  {installmentToman.toLocaleString(isEn ? 'en-US' : 'fa-IR')} {isEn ? 'Toman / mo' : 'تومان / قسط'}
+                </div>
+                <div className="text-[10px] text-slate-500">
+                  {isEn ? '1st quarter today, 3 monthly' : '۱ قسط امروز + ۳ قسط ماهانه'}
+                </div>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setSnappPayMode('direct')}
+                className={`p-3 rounded-2xl border text-start transition-all cursor-pointer space-y-1 ${
+                  snappPayMode === 'direct'
+                    ? 'border-[#00D170] bg-emerald-50/70 ring-1 ring-[#00D170]/30'
+                    : 'border-slate-200 bg-white hover:bg-slate-50'
+                }`}
+              >
+                <div className="text-xs font-black text-slate-900">
+                  {isEn ? 'SnappPay Direct Gateway' : 'درگاه مستقیم اسنپ‌پی (نقدی)'}
+                </div>
+                <div className="text-[11px] font-bold text-slate-700 font-mono">
+                  {totalToman.toLocaleString(isEn ? 'en-US' : 'fa-IR')} {isEn ? 'Toman' : 'تومان'}
+                </div>
+                <div className="text-[10px] text-slate-500">
+                  {isEn ? 'Single full payment' : 'تسویه یک‌جا و آنی'}
+                </div>
+              </button>
+            </div>
+
+            {/* Mobile input required by SnappPay API */}
+            <div className="space-y-1.5">
+              <label className="text-xs font-bold text-slate-700">
+                {isEn ? 'SnappPay Account Mobile Number' : 'شماره موبایل حساب اسنپ‌پی شما'}
+              </label>
+              <input
+                type="tel"
+                dir="ltr"
+                value={snappPayMobile}
+                onChange={(e) => setSnappPayMobile(e.target.value)}
+                placeholder="09123456789"
+                className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm font-mono text-slate-900 focus:border-[#00D170] focus:outline-none focus:ring-2 focus:ring-[#00D170]/20"
+                required
+              />
+            </div>
+
+            {snappPayConfigured === false && (
+              <div className="rounded-xl border border-amber-200 bg-amber-50/80 p-3 text-[11px] text-amber-900 space-y-1 leading-relaxed">
+                <div className="font-black">
+                  {isEn
+                    ? 'Merchant Activation Required (portal.snapppay.ir)'
+                    : 'در انتظار تکمیل پذیرندگی و کلیدهای رسمی اسنپ‌پی'}
+                </div>
+                <p>
+                  {isEn
+                    ? 'The SnappPay REST extension (OAuth2, Eligibility, Token, Verify & Settle) is ready. Set SNAPPPAY_CLIENT_ID, SNAPPPAY_CLIENT_SECRET, SNAPPPAY_USERNAME, and SNAPPPAY_PASSWORD after merchant approval on '
+                    : 'ماژول رسمی اسنپ‌پی (OAuth2، استعلام، توکن، Verify و Settle) آماده است. پس از تایید اینماد و دریافت کلیدهای پذیرنده از '}
+                  <a
+                    href={snappPayPortalUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="underline font-bold"
+                  >
+                    portal.snapppay.ir
+                  </a>
+                  {isEn ? ' to enable live transactions.' : '، متغیرهای SNAPPPAY_* را در سرور تنظیم کنید.'}
+                </p>
+              </div>
+            )}
+
+            <button
+              type="submit"
+              disabled={isSubmitting || snappPayConfigured === false}
+              className="w-full rounded-xl bg-[#00A859] hover:bg-[#00944e] py-3 text-xs font-black text-white shadow-md transition-all flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer"
+            >
+              <ShieldCheck className="h-4 w-4" />
+              <span>
+                {isSubmitting
+                  ? (isEn ? 'Connecting to SnappPay...' : 'در حال اتصال به درگاه اسنپ‌پی...')
+                  : snappPayMode === 'installment_4'
+                    ? (isEn
+                        ? `Pay 1st Installment (${installmentToman.toLocaleString('en-US')} Toman) via SnappPay`
+                        : `پرداخت قسط اول (${installmentToman.toLocaleString('fa-IR')} تومان) با اسنپ‌پی`)
+                    : (isEn
+                        ? `Pay ${totalToman.toLocaleString('en-US')} Toman via SnappPay`
+                        : `پرداخت نقدی ${totalToman.toLocaleString('fa-IR')} تومان با اسنپ‌پی`)}
+              </span>
+              <ExternalLink className="h-3.5 w-3.5" />
             </button>
           </form>
         ) : isCompanion ? (
