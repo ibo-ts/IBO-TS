@@ -135,7 +135,9 @@ export class SignalsService {
       if (!res.ok) return [];
 
       const data = await res.json();
-      const rawList = Array.isArray(data.trades) ? data.trades : (Array.isArray(data.signals) ? data.signals : (Array.isArray(data) ? data : []));
+      const rawList = Array.isArray(data.history)
+        ? data.history
+        : (Array.isArray(data.trades) ? data.trades : (Array.isArray(data.signals) ? data.signals : (Array.isArray(data) ? data : [])));
 
       return rawList.map((raw: Record<string, unknown>, idx: number) => {
         const entryPrice = Number(raw.entry_price || raw.price || 0);
