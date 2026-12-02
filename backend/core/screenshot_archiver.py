@@ -140,8 +140,9 @@ def _capture_native_tradingview_position(
     entry_price: float,
     tp_price: float,
     sl_price: float,
+    duration_minutes: float = 15.0,
 ) -> Optional[Image.Image]:
-    """Open real TradingView 1m Light chart, place official Long/Short Position tool with exact Entry/TP/SL, and capture."""
+    """Open real TradingView 1m Light chart, place official Long/Short Position tool aligned to Entry->Exit bars, enable Always show stats, and capture."""
     if os.getenv("PYTEST_CURRENT_TEST"):
         return None
     try:
@@ -153,6 +154,9 @@ def _capture_native_tradingview_position(
             "&studies=%5B%5D&hide_side_toolbar=0&hidevolume=1&withdateranges=0"
         )
         tool_name = "LineToolRiskRewardLong" if is_long else "LineToolRiskRewardShort"
+        # Rightmost active candle on TradingView widgetembed sits near ~0.87 width; place entry left of it by duration
+        bars_ratio = min(0.55, max(0.08, (duration_minutes / 90.0) * 0.55))
+        entry_x_ratio = round(0.86 - bars_ratio, 3)
 
         with sync_playwright() as p:
             browser = p.chromium.launch(channel="chrome", headless=True)
@@ -163,16 +167,17 @@ def _capture_native_tradingview_position(
                 canvas.wait_for(timeout=15000)
                 pg.wait_for_timeout(2500)
 
-                # Remove Volume / any extra indicator so chart has 0 indicators
-                for item in pg.locator('[data-name="legend-source-item"]').all():
-                    txt = item.inner_text()
-                    if txt.startswith("Vol") or "Volume" in txt:
-                        item.hover()
-                        pg.wait_for_timeout(150)
-                        del_btn = item.locator('[data-name="legend-delete-action"]')
-                        if del_btn.count() > 0:
-                            del_btn.click(force=True)
-                            pg.wait_for_timeout(200)
+                # Remove Volume / any extra indicator cleanly so chart has 0 indicators
+                pg.evaluate('''() => {
+                  const items = Array.from(document.querySelectorAll('[data-name="legend-source-item"]'));
+                  if (items.length > 1) items[1].click();
+                }''')
+                pg.wait_for_timeout(150)
+                for _btn_sel in ('[data-name="legend-source-item"]:nth-child(2) [data-name="legend-delete-action"]',):
+                    b_del = pg.locator(_btn_sel).first
+                    if b_del.count() > 0:
+                        b_del.click(force=True)
+                        pg.wait_for_timeout(200)
 
                 # Select official TradingView Long or Short Position tool
                 grp = pg.locator('[data-name="linetool-group-prediction-and-measurement"]')
@@ -185,10 +190,10 @@ def _capture_native_tradingview_position(
 
                 box = canvas.bounding_box()
                 if box:
-                    pg.mouse.click(box["x"] + box["width"] * 0.52, box["y"] + box["height"] * 0.5)
+                    pg.mouse.click(box["x"] + box["width"] * entry_x_ratio, box["y"] + box["height"] * 0.5)
                     pg.wait_for_timeout(600)
 
-                # Open Position Properties dialog & inject exact Entry, Profit (TP), Stop (SL)
+                # Open Position Properties dialog -> commit Entry/TP/SL in safe order + turn on Always show stats
                 settings_btn = pg.locator('[data-name="settings"]').first
                 if settings_btn.count() > 0:
                     settings_btn.click(timeout=4000)
@@ -196,19 +201,34 @@ def _capture_native_tradingview_position(
                     dlg_inputs = pg.locator('[role="dialog"] input[type="text"], [data-dialog-name] input[type="text"]')
                     cnt = dlg_inputs.count()
                     if cnt >= 9:
-                        # Exact slots verified from TradingView dialog: 3=Entry, 6=Profit Price, 8=Stop Price
-                        for idx, val in ((3, entry_price), (6, tp_price), (8, sl_price)):
+                        # Move outer bounds first so TradingView never clamps TP/SL against Entry mid-edit
+                        order = ((6, tp_price), (8, sl_price), (3, entry_price), (6, tp_price), (8, sl_price)) if is_long else ((8, sl_price), (6, tp_price), (3, entry_price), (8, sl_price), (6, tp_price))
+                        for idx, val in order:
                             inp = dlg_inputs.nth(idx)
-                            inp.click(click_count=3)
-                            inp.fill(f"{val:g}")
-                        ok_btn = pg.locator('[data-name="submit-button"], button[name="submit"]').first
-                        if ok_btn.count() > 0:
-                            ok_btn.click()
-                        else:
-                            pg.keyboard.press("Enter")
-                        pg.wait_for_timeout(500)
+                            inp.click()
+                            pg.keyboard.press("Control+a")
+                            pg.keyboard.press("Backspace")
+                            pg.keyboard.type(f"{val:g}")
+                            pg.keyboard.press("Tab")
+                            pg.wait_for_timeout(120)
+                    # Enable 'Always show stats' in Style tab so Target/PnL/Stop stay visible on chart
+                    style_tab = pg.locator('[role="dialog"]').get_by_text("Style", exact=True).first
+                    if style_tab.count() > 0:
+                        style_tab.click()
+                        pg.wait_for_timeout(300)
+                        always_lbl = pg.locator('[role="dialog"] label').filter(has_text="Always show stats").first
+                        if always_lbl.count() > 0:
+                            cb = always_lbl.locator("input[type='checkbox']").first
+                            if cb.count() > 0 and not cb.is_checked():
+                                always_lbl.click()
+                                pg.wait_for_timeout(200)
+                    ok_btn = pg.locator('[data-name="submit-button"], button[name="submit"]').first
+                    if ok_btn.count() > 0:
+                        ok_btn.click()
+                    else:
+                        pg.keyboard.press("Enter")
+                    pg.wait_for_timeout(500)
 
-                # Click empty area right of symbol title to deselect drawing & handles cleanly
                 if box:
                     pg.mouse.click(box["x"] + box["width"] * 0.15, box["y"] + box["height"] * 0.85)
                     pg.wait_for_timeout(250)
@@ -254,12 +274,26 @@ def render_trade_screenshot_png(trade: Dict[str, Any]) -> bytes:
     )
     trade_id = str(trade.get("id") or "0")
 
+    duration_minutes = 15.0
+    try:
+        t_en = trade.get("entry_time")
+        t_ex = trade.get("exit_time") or trade.get("time")
+        if t_en and t_ex:
+            dt_en = datetime.fromisoformat(str(t_en).replace("Z", "+00:00"))
+            dt_ex = datetime.fromisoformat(str(t_ex).replace("Z", "+00:00"))
+            diff_m = (dt_ex - dt_en).total_seconds() / 60.0
+            if diff_m > 0:
+                duration_minutes = diff_m
+    except Exception:
+        pass
+
     tv_img = _capture_native_tradingview_position(
         tv_symbol=tv_symbol,
         is_long=is_long,
         entry_price=entry_price,
         tp_price=tp_price,
         sl_price=sl_price,
+        duration_minutes=duration_minutes,
     )
     if tv_img is not None:
         img.paste(tv_img, (0, 68))

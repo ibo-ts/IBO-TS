@@ -32,7 +32,44 @@ from typing import List, Dict, Any, Optional, Tuple, Set
 from dataclasses import dataclass, field, asdict
 from datetime import datetime, timedelta
 
+import urllib.request
+
 logger = logging.getLogger(__name__)
+
+
+def _trigger_close_screenshot(trade: Dict[str, Any]) -> None:
+    """Fire-and-forget capture of the 1m TradingView screenshot right when TP/SL is hit."""
+    if os.getenv("PYTEST_CURRENT_TEST"):
+        return
+
+    payload = {
+        "id": trade.get("id"),
+        "symbol": trade.get("symbol"),
+        "direction": trade.get("direction", "BUY"),
+        "status": trade.get("status"),
+        "pnl_pct": trade.get("pnl_pct"),
+        "entry_price": trade.get("entry_price"),
+        "exit_price": trade.get("exit_price"),
+        "tp_price": trade.get("tp_price"),
+        "sl_price": trade.get("sl_price"),
+        "entry_time": trade.get("entry_time"),
+        "exit_time": trade.get("exit_time"),
+    }
+
+    def _worker() -> None:
+        try:
+            url = os.getenv("BACKEND_SCREENSHOT_URL", "http://127.0.0.1:3001/api/v1/signals/screenshot/capture")
+            req = urllib.request.Request(
+                url,
+                data=json.dumps(payload).encode("utf-8"),
+                headers={"Content-Type": "application/json"},
+                method="POST",
+            )
+            urllib.request.urlopen(req, timeout=25).close()
+        except Exception:
+            pass
+
+    threading.Thread(target=_worker, daemon=True).start()
 
 from models import Candle, Ticker, Signal, SignalDirection
 from strategies.bollinger_tip_strategy import BollingerTipStrategy
@@ -939,6 +976,7 @@ class SmartAnalyzerEngine:
                     cumulative_pnl += live_pnl_pct
                     if live_pnl_pct > best_trade:
                         best_trade = live_pnl_pct
+                    _trigger_close_screenshot(t)
                 elif hit_sl and not is_price_corrupt:
                     status = "SL_HIT"
                     sl_count += 1
@@ -954,6 +992,7 @@ class SmartAnalyzerEngine:
                     cumulative_pnl += live_pnl_pct
                     if live_pnl_pct < worst_trade:
                         worst_trade = live_pnl_pct
+                    _trigger_close_screenshot(t)
                 else:
                     # Still an active OPEN position
                     open_count += 1
