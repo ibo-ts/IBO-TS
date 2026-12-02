@@ -56,7 +56,6 @@ export const TradeScreenshotModal: React.FC<{
 }> = ({ trade, onClose }) => {
   if (!trade) return null;
 
-  const isWin = trade.status === 'TP' || (trade.pnl && !trade.pnl.startsWith('-') && trade.pnl !== '0.00%');
   const isLong = trade.direction === 'BUY';
   const ts = trade.timestamp ? new Date(trade.timestamp) : new Date();
   const validDate = Number.isNaN(ts.getTime()) ? new Date() : ts;
