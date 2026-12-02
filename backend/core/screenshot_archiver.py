@@ -167,16 +167,15 @@ def _capture_native_tradingview_position(
                 canvas.wait_for(timeout=15000)
                 pg.wait_for_timeout(2500)
 
-                # Remove Volume / any extra indicator so chart has 0 indicators
-                for item in pg.locator('[data-name="legend-source-item"]').all():
-                    txt = item.inner_text()
-                    if txt.startswith("Vol") or "Volume" in txt:
-                        item.hover()
-                        pg.wait_for_timeout(150)
-                        del_btn = item.locator('[data-name="legend-delete-action"]')
-                        if del_btn.count() > 0:
-                            del_btn.click(force=True)
-                            pg.wait_for_timeout(200)
+                # Remove Volume indicator cleanly so chart has 0 indicators
+                vol_item = pg.locator('[data-name="legend-source-item"]').nth(1)
+                if vol_item.count() > 0:
+                    vol_item.hover(force=True)
+                    pg.wait_for_timeout(150)
+                    del_btn = vol_item.locator('[data-name="legend-delete-action"]').first
+                    if del_btn.count() > 0:
+                        del_btn.click(force=True)
+                        pg.wait_for_timeout(200)
 
                 # Select official TradingView Long or Short Position tool
                 grp = pg.locator('[data-name="linetool-group-prediction-and-measurement"]')
@@ -189,10 +188,27 @@ def _capture_native_tradingview_position(
 
                 box = canvas.bounding_box()
                 if box:
-                    pg.mouse.click(box["x"] + box["width"] * entry_x_ratio, box["y"] + box["height"] * 0.5)
-                    pg.wait_for_timeout(600)
+                    start_x = box["x"] + box["width"] * entry_x_ratio
+                    mid_y = box["y"] + box["height"] * 0.5
+                    target_end_x = box["x"] + box["width"] * 0.905
+                    pg.mouse.click(start_x, mid_y)
+                    pg.wait_for_timeout(500)
 
-                # Open Position Properties dialog -> set Entry/TP/SL + turn on Always show stats
+                    # Find exact right-edge handle (cursor becomes 'ew-resize') and stretch to rightmost TP/SL candle
+                    handle_x = start_x + 165
+                    for dx in range(130, 220, 4):
+                        pg.mouse.move(start_x + dx, mid_y)
+                        cur = pg.evaluate("() => getComputedStyle(document.querySelector('[data-name=\"pane-canvas\"]')).cursor")
+                        if cur == "ew-resize":
+                            handle_x = start_x + dx
+                            break
+                    pg.mouse.move(handle_x, mid_y)
+                    pg.mouse.down()
+                    pg.mouse.move(target_end_x, mid_y, steps=15)
+                    pg.mouse.up()
+                    pg.wait_for_timeout(400)
+
+                # Open Position Properties dialog -> commit Entry/TP/SL in safe order + turn on Always show stats
                 settings_btn = pg.locator('[data-name="settings"]').first
                 if settings_btn.count() > 0:
                     settings_btn.click(timeout=4000)
@@ -200,10 +216,15 @@ def _capture_native_tradingview_position(
                     dlg_inputs = pg.locator('[role="dialog"] input[type="text"], [data-dialog-name] input[type="text"]')
                     cnt = dlg_inputs.count()
                     if cnt >= 9:
-                        for idx, val in ((3, entry_price), (6, tp_price), (8, sl_price)):
+                        order = ((6, tp_price), (8, sl_price), (3, entry_price), (6, tp_price), (8, sl_price)) if is_long else ((8, sl_price), (6, tp_price), (3, entry_price), (8, sl_price), (6, tp_price))
+                        for idx, val in order:
                             inp = dlg_inputs.nth(idx)
-                            inp.click(click_count=3)
-                            inp.fill(f"{val:g}")
+                            inp.click()
+                            pg.keyboard.press("Control+a")
+                            pg.keyboard.press("Backspace")
+                            pg.keyboard.type(f"{val:g}")
+                            pg.keyboard.press("Tab")
+                            pg.wait_for_timeout(120)
                     # Enable 'Always show stats' in Style tab so Target/PnL/Stop stay visible on chart
                     style_tab = pg.locator('[role="dialog"]').get_by_text("Style", exact=True).first
                     if style_tab.count() > 0:
