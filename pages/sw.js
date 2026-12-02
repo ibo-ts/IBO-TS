@@ -3,24 +3,18 @@
    Offline caching, background sync, and trading signal push notifications
    ========================================================================== */
 
-const CACHE_NAME = 'ibots-pwa-v3.7.0';
+const CACHE_NAME = 'ibots-pwa-v3.7.1';
 const STATIC_ASSETS = [
   '/',
   '/manifest.json',
   '/offline.html',
   '/404.html',
   '/500.html',
-  '/static/css/fonts.css',
-  
-  '/static/assets/fonts/Vazirmatn-Regular.woff2',
-  '/static/assets/fonts/Vazirmatn-Bold.woff2',
-  '/static/assets/fonts/Vazirmatn-Regular.woff2',
-  '/static/assets/fonts/Vazirmatn-Bold.woff2',
-  '/static/assets/fonts/JetBrainsMono-700.woff2',
-  '/static/assets/ibots_logo_transparent.png',
-  '/static/assets/icons/icon-192.png',
-  '/static/assets/icons/icon-512.png',
-  '/static/assets/icons/favicon.png'
+  '/assets/fonts/JetBrainsMono-700.woff2',
+  '/assets/ibots_logo_transparent.png',
+  '/assets/icons/icon-192.png',
+  '/assets/icons/icon-512.png',
+  '/assets/icons/favicon.png'
 ];
 
 // Install: Cache critical shell assets
@@ -128,8 +122,8 @@ self.addEventListener('push', (event) => {
   let data = {
     title: '🔔 پوزیشن معاملاتی جدید ربات IBO-TS',
     body: 'معامله خودکار جدید بر اساس تحلیل ربات ثبت شد.',
-    icon: '/static/assets/icons/icon-192.png',
-    badge: '/static/assets/icons/favicon.png',
+    icon: '/assets/icons/icon-192.png',
+    badge: '/assets/icons/favicon.png',
     url: '/signals'
   };
 
@@ -149,7 +143,7 @@ self.addEventListener('push', (event) => {
       if (b.endsWith(q) && b.length > q.length) { b = b.slice(0, -q.length); break; }
     }
     b = b.replace(/[^A-Z0-9]/g, '').toLowerCase();
-    if (b) data.icon = '/static/assets/symbols/' + b + '.png';
+    if (b) data.icon = '/assets/symbols/' + b + '.png';
   }
 
   if (data.ev_pct !== undefined || data.safe_max_leverage !== undefined) {
@@ -161,8 +155,8 @@ self.addEventListener('push', (event) => {
 
   const options = {
     body: data.body,
-    icon: data.icon || '/static/assets/icons/icon-192.png',
-    badge: data.badge || '/static/assets/icons/favicon.png',
+    icon: data.icon || '/assets/icons/icon-192.png',
+    badge: data.badge || '/assets/icons/favicon.png',
     vibrate: [200, 100, 200, 100, 300],
     data: { url: data.url || '/' },
     actions: [

@@ -43,6 +43,16 @@ from core.vault.models import (
     get_utc_now,
 )
 from api.routes.admin_routes import require_admin_user
+
+
+def _safe_float(val: Any, default: float = 0.0) -> float:
+    """Parse float safely without crashing on malformed CSV timestamps."""
+    try:
+        if val is None or val == "":
+            return default
+        return float(val)
+    except Exception:
+        return default
 from api.routes.admin_config_routes import _atomic_write_env
 
 router = APIRouter(prefix="/api/v1/admin/ops", tags=["Admin Operations & Diagnostics"])
@@ -936,7 +946,7 @@ async def get_signals_and_scanner_hub(
 
     closed_trades = [t for t in live_trades if "OPEN" not in str(t.get("status", "")).upper()]
     open_trades = [t for t in live_trades if "OPEN" in str(t.get("status", "")).upper()]
-    wins = sum(1 for t in closed_trades if float(t.get("pnl_pct") or t.get("pnl") or 0) > 0)
+    wins = sum(1 for t in closed_trades if _safe_float(t.get("pnl_pct") if t.get("pnl_pct") not in (None, "") else t.get("pnl"), 0.0) > 0)
     win_rate = round((wins / len(closed_trades) * 100), 1) if closed_trades else 0.0
 
     return {
