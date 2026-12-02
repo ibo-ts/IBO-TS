@@ -363,6 +363,7 @@ def render_trade_screenshot_png(trade: Dict[str, Any]) -> bytes:
 
 
 _ARCHIVE_LOCK = threading.Lock()
+_GDRIVE_BIN_DIR = Path(r"C:\Users\Administrator\.gemini\antigravity\plugin_data\gdrive\bin")
 _GDRIVE_CANDIDATES = (
     r"C:\Users\Administrator\.gemini\config\plugins\gdrive\skills\gdrive\scripts\gdrive.cmd",
     r"C:\Users\Administrator\.gemini\antigravity\bin\gdrive.cmd",
@@ -370,13 +371,14 @@ _GDRIVE_CANDIDATES = (
 
 
 def _find_gdrive_cmd() -> Optional[str]:
-    found = shutil.which("gdrive")
-    if found:
-        return found
+    if _GDRIVE_BIN_DIR.exists():
+        exes = sorted(_GDRIVE_BIN_DIR.glob("gdrive-*.exe"), reverse=True)
+        if exes:
+            return str(exes[0])
     for cand in _GDRIVE_CANDIDATES:
         if Path(cand).exists():
             return cand
-    return None
+    return shutil.which("gdrive")
 
 
 def _upload_to_gdrive(zip_path: Path) -> bool:

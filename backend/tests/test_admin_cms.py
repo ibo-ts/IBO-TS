@@ -45,3 +45,25 @@ def test_apk_login_and_schema_and_guardrails():
     assert save_data["saved"] is False
     assert save_data["status"] == "blocked"
     assert len(save_data["errors"]) >= 2
+
+
+def test_screenshot_archiver_cut_and_purge_on_upload(monkeypatch, tmp_path):
+    from core import screenshot_archiver as sa
+
+    shot_dir = tmp_path / "shots"
+    out_dir = tmp_path / "outbox"
+    shot_dir.mkdir()
+    for i in range(5):
+        (shot_dir / f"t{i}.png").write_bytes(b"PNGDATA")
+
+    monkeypatch.setattr(sa, "SCREENSHOT_DIR", shot_dir)
+    monkeypatch.setattr(sa, "ARCHIVE_OUTBOX", out_dir)
+    monkeypatch.setattr(sa, "_upload_to_gdrive", lambda zp: True)
+
+    res = sa.archive_if_needed(batch_size=3)
+    assert res["archived"] is True
+    assert res["gdrive_uploaded"] is True
+    assert res["deleted_from_backend"] == 3
+    remaining = sorted(p.name for p in shot_dir.iterdir())
+    assert len(remaining) == 2
+    assert list(out_dir.glob("*.zip")) == []
