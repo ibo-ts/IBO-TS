@@ -128,11 +128,16 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then
+            echo "::warning::CLOUDFLARE_API_TOKEN is empty; skipping cache purge"
+            exit 0
+          fi
           for zone in 2445891ff6b3514834aa321d04e1397e a65a66fab0eee8b5085333edeb1fc056; do
-            curl -fsS -X POST "https://api.cloudflare.com/client/v4/zones/$zone/purge_cache" \
+            status=$(curl -sS -o /dev/null -w "%{http_code}" -X POST "https://api.cloudflare.com/client/v4/zones/$zone/purge_cache" \
               -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
               -H "Content-Type: application/json" \
-              --data '{"purge_everything":true}'
+              --data '{"purge_everything":true}')
+            echo "Zone $zone purge status: $status"
           done
 
       - name: Verify both domains

@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { SignalsService, SignalData } from '../../services/signals';
+import { MiniCandlePreview, TradeScreenshotModal } from '../performance/TradeScreenshotModal';
 import {
   Lock,
   TrendingUp,
@@ -28,6 +29,7 @@ export const SignalsDesk: React.FC<SignalsDeskProps> = ({
   const [filter, setFilter] = useState<'ALL' | 'BUY' | 'SELL'>('ALL');
   const [liveSignals, setLiveSignals] = useState<SignalData[]>([]);
   const [historySignals, setHistorySignals] = useState<SignalData[]>([]);
+  const [selectedHistoryTrade, setSelectedHistoryTrade] = useState<SignalData | null>(null);
   const [isLockedByApi, setIsLockedByApi] = useState(false);
   const [loading, setLoading] = useState(true);
 
@@ -322,16 +324,16 @@ export const SignalsDesk: React.FC<SignalsDeskProps> = ({
               <thead className="bg-slate-50/80 text-slate-700 font-black border-b border-slate-200">
                 <tr>
                   <th className="py-3.5 px-4">{locale === 'fa' ? 'نماد معاملاتی' : 'Symbol'}</th>
-                  <th className="py-3.5 px-4 text-center">{locale === 'fa' ? 'نوع معامله' : 'Side'}</th>
-                  <th className="py-3.5 px-4">{locale === 'fa' ? 'قیمت ورود' : 'Entry Price'}</th>
-                  <th className="py-3.5 px-4">{locale === 'fa' ? 'قیمت خروج' : 'Exit Price'}</th>
-                  <th className="py-3.5 px-4">{locale === 'fa' ? 'نتیجه نهایی' : 'Outcome'}</th>
-                  <th className="py-3.5 px-4 text-center">{locale === 'fa' ? 'سود محقق‌شده' : 'Realized PnL'}</th>
-                  <th className="py-3.5 px-4">{locale === 'fa' ? 'زمان خروج' : 'Exit Time'}</th>
+                  <th className="py-3.5 px-4 text-center">{locale === 'fa' ? 'روند' : 'Trend'}</th>
+                  <th className="py-3.5 px-4 text-center">{locale === 'fa' ? 'نمودار 1 دقیقه' : '1m Snapshot'}</th>
+                  <th className="py-3.5 px-4 text-center">{locale === 'fa' ? 'نتیجه نهایی' : 'Final Result'}</th>
+                  <th className="py-3.5 px-4 text-center">{locale === 'fa' ? 'سود / زیان' : 'PnL'}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 font-sans">
-                {historySignals.map((sig) => (
+                {historySignals.slice(0, 100).map((sig) => {
+                  const isWin = sig.status === 'TP' || (sig.pnl && !sig.pnl.startsWith('-') && sig.pnl !== '0.00%');
+                  return (
                   <tr key={sig.id} className="hover:bg-blue-50/30 transition-colors">
                     <td className="py-3.5 px-4">
                       {symLogo(sig.symbol)}
@@ -351,35 +353,36 @@ export const SignalsDesk: React.FC<SignalsDeskProps> = ({
                         )}
                         <span>
                           {locale === 'fa'
-                            ? (sig.direction === 'BUY' ? 'خرید' : 'فروش')
-                            : sig.direction}
+                            ? (sig.direction === 'BUY' ? 'روند صعودی' : 'روند نزولی')
+                            : (sig.direction === 'BUY' ? 'Trend Up' : 'Trend Down')}
                         </span>
                       </span>
                     </td>
-                    <td className="py-3.5 px-4 font-black text-slate-800 font-mono" dir="ltr">
-                      ${sig.entry_price.toLocaleString('en-US', { minimumFractionDigits: 2 })}
+                    <td className="py-3.5 px-4 text-center">
+                      <MiniCandlePreview trade={sig} onClick={() => setSelectedHistoryTrade(sig)} />
                     </td>
-                    <td className="py-3.5 px-4 font-black text-slate-800 font-mono" dir="ltr">
-                      ${sig.exit_price?.toLocaleString('en-US', { minimumFractionDigits: 2 })}
+                    <td className="py-3.5 px-4 text-center">
+                      <span
+                        className={`inline-flex items-center px-2.5 py-1 rounded-lg text-[11px] font-black ${
+                          isWin
+                            ? 'bg-emerald-100 text-emerald-700 border border-emerald-300'
+                            : 'bg-rose-100 text-rose-700 border border-rose-300'
+                        }`}
+                      >
+                        {isWin ? 'TP' : 'SL'}
+                      </span>
                     </td>
-                    <td className="py-3.5 px-4 text-slate-700 font-bold">
-                      {locale === 'en' && sig.analysis_summary === 'معامله بسته‌شده'
-                        ? 'Closed Position'
-                        : sig.analysis_summary}
-                    </td>
-                    <td className="py-3.5 px-4 text-center font-black text-emerald-600 font-mono" dir="ltr">
-                      {sig.pnl}
-                    </td>
-                    <td className="py-3.5 px-4 text-slate-500 font-mono text-[11px] font-bold" dir="ltr">
-                      {sig.exit_time}
+                    <td className={`py-3.5 px-4 text-center font-black font-mono ${isWin ? 'text-emerald-600' : 'text-rose-600'}`} dir="ltr">
+                      {sig.pnl || (isWin ? 'TP' : 'SL')}
                     </td>
                   </tr>
-                ))}
+                );})}
               </tbody>
             </table>
           </div>
         </div>
       </section>
+      <TradeScreenshotModal trade={selectedHistoryTrade} onClose={() => setSelectedHistoryTrade(null)} />
     </div>
   );
 };

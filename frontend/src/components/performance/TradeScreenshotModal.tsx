@@ -107,46 +107,20 @@ export const TradeScreenshotModal: React.FC<{
           </button>
         </div>
 
-        <div className="p-5 bg-white relative">
-          <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 relative overflow-hidden">
-            <div className="flex items-center justify-between mb-3">
-              <div className="text-xs font-bold text-slate-500">
-                Entry: <span className="text-slate-900 font-mono">{trade.entry_price}</span> ·
-                Exit: <span className="text-slate-900 font-mono">{trade.exit_price ?? trade.tp1}</span>
-              </div>
-              <div
-                className={`text-lg font-black px-3 py-1 rounded-lg ${
-                  isWin
-                    ? 'bg-emerald-100 text-emerald-700 border border-emerald-300'
-                    : 'bg-rose-100 text-rose-700 border border-rose-300'
-                }`}
-              >
-                {trade.pnl || (isWin ? 'TP' : 'SL')} {isWin ? 'TP' : 'SL'}
-              </div>
+        <div className="p-4 bg-white relative">
+          <div className="rounded-xl border border-slate-200 bg-slate-50 p-2 overflow-hidden">
+            <img
+              src={`/api/v1/signals/screenshot/${encodeURIComponent(String(trade.id || '0'))}.png`}
+              alt={`${trade.symbol} 1m TradingView Snapshot`}
+              className="w-full h-auto rounded-lg border border-slate-200 shadow-sm"
+            />
+          </div>
+          <div className="mt-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 text-[11px] text-slate-600 px-1">
+            <div>
+              <span className="font-bold text-slate-800">Global Time:</span> {globalTime}
             </div>
-
-            <div className="h-44 rounded-lg border border-slate-200 bg-white flex flex-col justify-center items-center relative">
-              <div className="w-4/5 h-14 bg-emerald-500/20 border border-emerald-500 flex items-center justify-between px-3 text-[11px] font-bold text-emerald-800">
-                <span>TARGET (TP)</span>
-                <span className="font-mono">{trade.tp1 || trade.exit_price || '-'}</span>
-              </div>
-              <div className="w-4/5 h-0.5 bg-slate-800" />
-              <div className="w-4/5 h-10 bg-rose-500/20 border border-rose-500 flex items-center justify-between px-3 text-[11px] font-bold text-rose-800">
-                <span>STOP (SL)</span>
-                <span className="font-mono">{trade.stop_loss || '-'}</span>
-              </div>
-              <span className="absolute bottom-2 right-3 text-[10px] font-black text-slate-300 tracking-widest">
-                IBO-TS VERIFIED 1M SNAPSHOT
-              </span>
-            </div>
-
-            <div className="mt-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 text-[11px] text-slate-600 border-t border-slate-200 pt-2.5">
-              <div>
-                <span className="font-bold text-slate-800">Global Time:</span> {globalTime}
-              </div>
-              <div dir="rtl">
-                <span className="font-bold text-slate-800">ایران (شمسی):</span> {iranTime}
-              </div>
+            <div dir="rtl">
+              <span className="font-bold text-slate-800">ایران (شمسی):</span> {iranTime}
             </div>
           </div>
         </div>

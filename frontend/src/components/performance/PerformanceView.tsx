@@ -685,24 +685,22 @@ export const PerformanceView: React.FC<PerformanceViewProps> = () => {
               <thead className="bg-slate-50 text-slate-600 font-bold border-b border-slate-200">
                 <tr>
                   <th className="py-3 px-4">{locale === 'fa' ? 'نماد معاملاتی' : 'Symbol'}</th>
-                  <th className="py-3 px-4 text-center">{locale === 'fa' ? 'نوع' : 'Side'}</th>
-                  <th className="py-3 px-4">{locale === 'fa' ? 'قیمت ورود' : 'Entry Price'}</th>
-                  <th className="py-3 px-4">{locale === 'fa' ? 'قیمت خروج' : 'Exit Price'}</th>
-                  <th className="py-3 px-4 text-center">{locale === 'fa' ? 'نتیجه نهایی' : 'Outcome'}</th>
+                  <th className="py-3 px-4 text-center">{locale === 'fa' ? 'روند' : 'Trend'}</th>
+                  <th className="py-3 px-4 text-center">{locale === 'fa' ? 'نمودار 1 دقیقه' : '1m Snapshot'}</th>
+                  <th className="py-3 px-4 text-center">{locale === 'fa' ? 'نتیجه نهایی' : 'Final Result'}</th>
                   <th className="py-3 px-4 text-start">{locale === 'fa' ? 'سود / زیان' : 'PnL'}</th>
-                  <th className="py-3 px-4 text-start">{locale === 'fa' ? 'زمان خروج' : 'Exit Time'}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 font-sans">
                 {loading ? (
                   <tr>
-                    <td colSpan={7} className="py-8 text-center text-slate-400">
+                    <td colSpan={5} className="py-8 text-center text-slate-400">
                       {locale === 'fa' ? 'در حال بارگذاری لیست معاملات بسته‌شده...' : 'Loading closed trades records...'}
                     </td>
                   </tr>
                 ) : trades.length === 0 ? (
                   <tr>
-                    <td colSpan={7} className="py-8 text-center text-slate-400">
+                    <td colSpan={5} className="py-8 text-center text-slate-400">
                       {locale === 'fa' ? 'هیچ معامله بسته‌شده‌ای در این بازه زمانی یافت نشد.' : 'No closed trades recorded in this timeframe.'}
                     </td>
                   </tr>

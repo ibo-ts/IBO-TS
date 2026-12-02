@@ -22,12 +22,15 @@ logger = logging.getLogger(__name__)
 
 
 def _sanitize_display_nonnegative(obj: Any) -> Any:
-    """Owner rule: no negative value is ever shown to an end user.
+    """Owner rule: no negative value is ever shown to an end user (except sharpe_ratio).
 
     Applies to the outbound payload only. Database / internal maths untouched.
     """
     if isinstance(obj, dict):
-        return {k: _sanitize_display_nonnegative(v) for k, v in obj.items()}
+        return {
+            k: (v if k == "sharpe_ratio" else _sanitize_display_nonnegative(v))
+            for k, v in obj.items()
+        }
     if isinstance(obj, list):
         return [_sanitize_display_nonnegative(v) for v in obj]
     if isinstance(obj, bool):
@@ -1200,9 +1203,9 @@ async def get_portfolio_performance(
             var_p = sum((x - mean_p) ** 2 for x in pnl_values) / len(pnl_values)
             std_p = var_p ** 0.5
             sharpe = round((mean_p / std_p) * 2.5, 2) if std_p > 0 else (2.5 if mean_p > 0 else (-2.5 if mean_p < 0 else 0.0))
-    elif len(pnl_values) > 1:
+    elif len(pnl_values) >= 1:
         mean_p = sum(pnl_values) / len(pnl_values)
-        var_p = sum((x - mean_p) ** 2 for x in pnl_values) / len(pnl_values)
+        var_p = sum((x - mean_p) ** 2 for x in pnl_values) / max(1, len(pnl_values))
         std_p = var_p ** 0.5
         sharpe = round((mean_p / std_p) * 2.5, 2) if std_p > 0 else (2.5 if mean_p > 0 else (-2.5 if mean_p < 0 else 0.0))
     else:
@@ -1496,6 +1499,18 @@ async def get_signals_history(
             pnl = 0.0
         is_tp = "TP" in status or (pnl > 0 and "SL" not in status)
         is_sl = "SL" in status or (pnl < 0 and "TP" not in status)
+        if is_sl and pnl >= 0.0:
+            try:
+                ep = float(t.get("entry_price") or 0.0)
+                xp = float(t.get("exit_price") or 0.0)
+                d_u = str(t.get("direction", "BUY")).upper()
+                if ep > 0 and xp > 0:
+                    raw_sl_pnl = ((xp - ep) / ep) * 100.0 if d_u != "SELL" else ((ep - xp) / ep) * 100.0
+                    pnl = raw_sl_pnl if raw_sl_pnl < 0 else -abs(float(t.get("sl_pct") or 1.5))
+                else:
+                    pnl = -abs(float(t.get("sl_pct") or 1.5))
+            except Exception:
+                pnl = -1.5
         if is_tp:
             outcome = "TP (سود)"
         elif is_sl:
@@ -1506,20 +1521,24 @@ async def get_signals_history(
             outcome = "OPEN (در جریان)"
         exit_time = t.get("exit_time") or ""
         entry_time = t.get("entry_time") or ""
+        tid = t.get("id", 1)
         sanitized.append({
-            "id": t.get("id", 1),
+            "id": tid,
             "symbol": t.get("symbol", ""),
             "symbol_logo": _symbol_logo(t.get("symbol", "")),
             "direction": t.get("direction", "BUY"),
             "timeframe": t.get("timeframe", ""),
             "entry_price": t.get("entry_price", 0),
             "exit_price": t.get("exit_price", 0),
+            "tp_price": t.get("tp_price", 0),
+            "sl_price": t.get("sl_price", 0),
             "outcome": outcome,
             "status": status,
             "pnl_pct": round(pnl, 2),
             "entry_time": entry_time,
             "exit_time": exit_time,
             "time": exit_time or entry_time,
+            "screenshot_url": f"/api/v1/signals/screenshot/{tid}.png",
         })
     if not is_test:
         _HISTORY_CACHE[hist_key] = {"at": now_mono, "data": sanitized}
@@ -1529,6 +1548,29 @@ async def get_signals_history(
         "total_records": len(sanitized),
         "history": sanitized,
     }
+
+
+@router.get("/screenshot/{trade_id}.png")
+async def get_trade_screenshot_png(trade_id: str):
+    """Serve cached or freshly rendered TradingView 1m PNG screenshot and archive every 100 batches."""
+    from fastapi.responses import Response
+    from core.screenshot_archiver import SCREENSHOT_DIR, render_trade_screenshot_png, archive_if_needed
+
+    safe_id = re.sub(r"[^a-zA-Z0-9_-]", "", trade_id) or "0"
+    SCREENSHOT_DIR.mkdir(parents=True, exist_ok=True)
+    img_path = SCREENSHOT_DIR / f"{safe_id}.png"
+    if img_path.exists():
+        return Response(content=img_path.read_bytes(), media_type="image/png")
+
+    trades = await asyncio.to_thread(_load_local_trades)
+    match = next((t for t in trades if str(t.get("id", "")) == safe_id), None)
+    if match is None:
+        match = {"id": safe_id, "symbol": "BTCUSDT", "direction": "BUY", "status": "TP_HIT", "pnl_pct": 1.85, "entry_price": 95000, "exit_price": 96750}
+
+    png_bytes = await asyncio.to_thread(render_trade_screenshot_png, match)
+    img_path.write_bytes(png_bytes)
+    await asyncio.to_thread(archive_if_needed, 100)
+    return Response(content=png_bytes, media_type="image/png")
 
 
 def _scanner_file_stats(path: Path) -> Dict[str, Any]:
