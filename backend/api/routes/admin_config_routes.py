@@ -1,3 +1,4 @@
+import logging
 """Admin System Configs & Environment Management Router for IBO-TS.
 
 Provides comprehensive administration for 100% of the platform configurations across:
@@ -33,6 +34,8 @@ from core.vault.models import User
 from api.routes.admin_routes import require_admin_user
 
 router = APIRouter(prefix="/api/v1/admin/configs", tags=["Admin System Configs"])
+
+logger = logging.getLogger(__name__)
 
 BACKEND_DIR = Path(__file__).resolve().parent.parent.parent
 BACKEND_ENV_PATH = BACKEND_DIR / ".env"
@@ -857,7 +860,8 @@ def _atomic_write_env(updates: Dict[str, str]) -> str:
             old = backups.pop(0)
             try:
                 old.unlink()
-            except Exception:
+            except Exception as exc:
+                logger.warning("admin_config_routes suppressed exception: %s", exc)
                 pass
     else:
         original_content = ""

@@ -1,3 +1,4 @@
+import logging
 """GitHub OAuth2 authorization code flow & authentication.
 
 Provides:
@@ -26,6 +27,8 @@ from core.auth_utils import create_access_token
 from core.affiliate_utils import assign_referral_code_if_needed
 
 router = APIRouter(tags=["Authentication & Identity (GitHub)"])
+
+logger = logging.getLogger(__name__)
 
 GITHUB_AUTH_START_ENDPOINT = "https://github.com/login/oauth/authorize"
 GITHUB_TOKEN_EXCHANGE_ENDPOINT = "https://github.com/login/oauth/access_token"
@@ -93,7 +96,8 @@ def _verify_state(signed: str) -> Optional[dict]:
         if time.time() - data.get("vd", 0) > GITHUB_STATE_TTL:
             return None
         return data
-    except Exception:
+    except Exception as exc:
+        logger.warning("auth_github suppressed exception: %s", exc)
         return None
 
 
@@ -164,7 +168,8 @@ def _get_github_credentials(host: str = "") -> tuple[str, str]:
             if ENV_PATH.exists():
                 from dotenv import load_dotenv
                 load_dotenv(dotenv_path=ENV_PATH, override=True)
-        except Exception:
+        except Exception as exc:
+            logger.warning("auth_github suppressed exception: %s", exc)
             pass
 
     host = (host or "").lower()

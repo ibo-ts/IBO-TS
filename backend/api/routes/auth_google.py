@@ -1,3 +1,4 @@
+import logging
 """Google OAuth / SSO endpoints — extracted from auth_routes.py (fix: module split).
 
 Contains:
@@ -29,6 +30,8 @@ from core.auth_utils import create_access_token, verify_access_token
 from core.affiliate_utils import assign_referral_code_if_needed
 
 router = APIRouter(tags=["Authentication & Identity"])
+
+logger = logging.getLogger(__name__)
 
 
 class GoogleAuthRequest(BaseModel):
@@ -114,7 +117,8 @@ def _verify_state(blob: str) -> dict:
         if int(payload.get("vd", 0)) + GOOGLE_STATE_TTL < time.time():
             return {}
         return payload
-    except Exception:
+    except Exception as exc:
+        logger.warning("auth_google suppressed exception: %s", exc)
         return {}
 
 
@@ -151,7 +155,8 @@ async def _verify_google_id_token(id_token: str) -> dict:
             raise HTTPException(status_code=400, detail="توکن گوگل منقضی شده است.")
     except HTTPException:
         raise
-    except Exception:
+    except Exception as exc:
+        logger.warning("auth_google suppressed exception: %s", exc)
         raise HTTPException(status_code=400, detail="توکن گوگل نامعتبر است.")
     email = (data.get("email") or "").lower().strip()
     if not email:
@@ -406,7 +411,8 @@ async def google_auth_callback(request: Request, db: AsyncSession = Depends(get_
                 "grant_type": "authorization_code",
                 "code_verifier": code_verifier,
             })
-    except Exception:
+    except Exception as exc:
+        logger.warning("auth_google suppressed exception: %s", exc)
         raise HTTPException(status_code=400, detail="وسیله تبادل رمز با گوگل برقرار نشد.")
     if res.status_code != 200:
         raise HTTPException(status_code=400, detail="تبادل کد گوگل ناموفق بود.")
