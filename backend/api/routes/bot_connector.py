@@ -16,7 +16,7 @@ from core.exceptions import ExchangeError
 from core.vault.service import VaultService
 from exchanges.registry import create_exchange_instance
 from api.routes.auth_routes import get_current_user
-from api.routes.subscription_routes import require_bot_addon
+from api.routes.subscription_routes import require_bot_addon, require_active_subscription
 from core.vault.models import User
 
 logger = logging.getLogger(__name__)
@@ -153,7 +153,10 @@ async def handle_bot_webhook(
 
 
 @router.get("/spec", response_model=ApiResponse)
-async def get_bot_connector_spec(current_user: User = Depends(get_current_user)):
+async def get_bot_connector_spec(
+    current_user: User = Depends(get_current_user),
+    _sub_ok = Depends(require_active_subscription),
+):
     """
     Returns full machine-readable connection specification for bot integration.
     """

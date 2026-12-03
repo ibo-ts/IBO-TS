@@ -1,3 +1,4 @@
+import logging
 """Admin Operations, Billing Ledger, Trading Control, Communications & Diagnostics Router.
 
 Centralizes backend telemetry and operational management for the specialized Admin CMS sections:
@@ -51,7 +52,8 @@ def _safe_float(val: Any, default: float = 0.0) -> float:
         if val is None or val == "":
             return default
         return float(val)
-    except Exception:
+    except Exception as exc:
+        logger.warning("admin_operations suppressed exception: %s", exc)
         return default
 from api.routes.admin_config_routes import _atomic_write_env
 
@@ -104,7 +106,8 @@ async def get_master_overview(
     for pu, pt in all_paid_subs:
         try:
             total_rev_usdt += float(pu or 0)
-        except Exception:
+        except Exception as exc:
+            logger.warning("admin_operations suppressed exception: %s", exc)
             pass
         total_rev_toman += int(pt or 0)
 
@@ -155,7 +158,8 @@ async def get_master_overview(
     if state_file.exists():
         try:
             autotrade_state = json.loads(state_file.read_text(encoding="utf-8"))
-        except Exception:
+        except Exception as exc:
+            logger.warning("admin_operations suppressed exception: %s", exc)
             pass
 
     email_quota = quota_manager.get_detailed_report()
@@ -412,7 +416,8 @@ async def get_trading_operations(
         try:
             st = json.loads(state_file.read_text(encoding="utf-8"))
             executed_count = len(st.get("executed", {}))
-        except Exception:
+        except Exception as exc:
+            logger.warning("admin_operations suppressed exception: %s", exc)
             pass
 
     signals_file = SCANNER_DIR / "detected_signals.json"
@@ -421,7 +426,8 @@ async def get_trading_operations(
         try:
             with open(signals_file, "r", encoding="utf-8") as f:
                 detected_count = sum(1 for ln in f if ln.strip())
-        except Exception:
+        except Exception as exc:
+            logger.warning("admin_operations suppressed exception: %s", exc)
             pass
 
     return {
@@ -758,7 +764,8 @@ async def get_system_diagnostics(
         try:
             cnt = await db.scalar(text(f"SELECT count(*) FROM {tbl}"))
             table_stats.append({"table": tbl, "rows": int(cnt or 0)})
-        except Exception:
+        except Exception as exc:
+            logger.warning("admin_operations suppressed exception: %s", exc)
             pass
 
     db_file = DATA_DIR / "vault.db"
