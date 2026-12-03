@@ -40,17 +40,51 @@ def verify_password(stored_hash: str, password: str) -> bool:
 # --------------------------------------------------------------------------- #
 # Access tokens are short-lived and typed.  Refresh tokens are long-lived and
 # can never be used as access tokens (the `type` claim is enforced below).
-# Revocation lists are in-process: sufficient for the default single-worker
-# uvicorn deployment.  Move to Redis/DB before running multiple workers.
+# Revocation/epoch state supports shared Redis (multi-worker/HA) with safe
+# in-process fallback for dev/tests when REDIS_URL is unavailable.
 import threading
 
 _REVOKED_REFRESH_TOKENS: Set[str] = set()
 _REVOKED_ACCESS_TOKENS: Dict[str, float] = {}   # token -> exp (unix ts)
 _REFRESH_LOCK = threading.RLock()
 _USER_TOKEN_EPOCH: Dict[str, int] = {}          # user_id -> password/token epoch
+_REDIS_CLIENT = None
+_REDIS_INIT_ATTEMPTED = False
 
 ACCESS_TOKEN_TTL_SECONDS = int(os.getenv("ACCESS_TOKEN_TTL_SECONDS", "86400"))      # 24h
 REFRESH_TOKEN_TTL_SECONDS = int(os.getenv("REFRESH_TOKEN_TTL_SECONDS", "2592000"))  # 30d
+
+
+def _redis():
+    global _REDIS_CLIENT, _REDIS_INIT_ATTEMPTED
+    if _REDIS_CLIENT is not None:
+        return _REDIS_CLIENT
+    if _REDIS_INIT_ATTEMPTED:
+        return None
+    _REDIS_INIT_ATTEMPTED = True
+    url = (os.getenv("REDIS_URL") or "").strip()
+    if not url:
+        return None
+    try:
+        import redis as _redis_mod
+        client = _redis_mod.Redis.from_url(url, decode_responses=True, socket_connect_timeout=0.2, socket_timeout=0.2)
+        client.ping()
+        _REDIS_CLIENT = client
+    except Exception:
+        _REDIS_CLIENT = None
+    return _REDIS_CLIENT
+
+
+def _refresh_rev_key(token: str) -> str:
+    return f"auth:refresh:revoked:{token}"
+
+
+def _access_rev_key(token: str) -> str:
+    return f"auth:access:revoked:{token}"
+
+
+def _user_epoch_key(user_id: str) -> str:
+    return f"auth:user:epoch:{user_id}"
 
 
 def _prune_revoked_access() -> None:
@@ -60,12 +94,26 @@ def _prune_revoked_access() -> None:
 
 
 def get_user_token_epoch(user_id: str) -> int:
+    r = _redis()
+    if r is not None:
+        try:
+            val = r.get(_user_epoch_key(user_id))
+            if val is not None:
+                return int(val)
+        except Exception:
+            pass
     with _REFRESH_LOCK:
         return int(_USER_TOKEN_EPOCH.get(user_id, 0))
 
 
 def revoke_user_tokens(user_id: str) -> int:
     """Invalidates every token previously issued for this user (password change)."""
+    r = _redis()
+    if r is not None:
+        try:
+            return int(r.incr(_user_epoch_key(user_id)))
+        except Exception:
+            pass
     with _REFRESH_LOCK:
         _USER_TOKEN_EPOCH[user_id] = int(_USER_TOKEN_EPOCH.get(user_id, 0)) + 1
         return _USER_TOKEN_EPOCH[user_id]
@@ -75,13 +123,28 @@ def revoke_access_token(token: str) -> bool:
     payload = _decode_token(token)
     if not payload or payload.get("type") == "refresh":
         return False
+    exp = float(payload.get("exp", 0) or 0)
+    ttl = max(1, int(exp - time.time()))
+    r = _redis()
+    if r is not None:
+        try:
+            r.setex(_access_rev_key(token), ttl, "1")
+            return True
+        except Exception:
+            pass
     with _REFRESH_LOCK:
         _prune_revoked_access()
-        _REVOKED_ACCESS_TOKENS[token] = float(payload.get("exp", 0) or 0)
+        _REVOKED_ACCESS_TOKENS[token] = exp
     return True
 
 
 def is_access_token_revoked(token: str) -> bool:
+    r = _redis()
+    if r is not None:
+        try:
+            return bool(r.exists(_access_rev_key(token)))
+        except Exception:
+            pass
     with _REFRESH_LOCK:
         _prune_revoked_access()
         return token in _REVOKED_ACCESS_TOKENS
@@ -175,12 +238,26 @@ def revoke_refresh_token(token: str) -> bool:
     payload = _decode_token(token)
     if not payload or payload.get("type") != "refresh":
         return False
+    ttl = max(1, int(float(payload.get("exp", 0) or 0) - time.time()))
+    r = _redis()
+    if r is not None:
+        try:
+            r.setex(_refresh_rev_key(token), ttl, "1")
+            return True
+        except Exception:
+            pass
     with _REFRESH_LOCK:
         _REVOKED_REFRESH_TOKENS.add(token)
     return True
 
 
 def is_refresh_token_revoked(token: str) -> bool:
+    r = _redis()
+    if r is not None:
+        try:
+            return bool(r.exists(_refresh_rev_key(token)))
+        except Exception:
+            pass
     with _REFRESH_LOCK:
         return token in _REVOKED_REFRESH_TOKENS
 

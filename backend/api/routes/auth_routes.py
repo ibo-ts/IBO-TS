@@ -1,3 +1,4 @@
+import logging
 """Authentication endpoints — email OTP registration/login, JWT dependency,
 profile/password/avatar management.
 
@@ -236,8 +237,8 @@ async def reset_password_with_otp(req: ResetPasswordRequest, request: Request, d
                 full_name=user.full_name or "",
                 domain=target_domain,
             ))
-        except Exception:
-            pass
+        except Exception as exc:
+            logger.warning("welcome email dispatch failed for %s: %s", user.email, exc)
 
     # Password reset invalidates every token issued before this moment.
     revoke_user_tokens(user.id)
@@ -337,8 +338,8 @@ async def verify_email_otp(req: VerifyOtpRequest, request: Request, db: AsyncSes
                 full_name=user.full_name or "",
                 domain=target_domain,
             ))
-        except Exception:
-            pass
+        except Exception as exc:
+            logger.warning("welcome email dispatch failed for %s: %s", user.email, exc)
 
     token = create_access_token(user.id, user.email, role=user.role or "user")
     refresh = create_refresh_token(user.id, user.email, role=user.role or "user")
@@ -615,8 +616,8 @@ async def change_my_password(
             full_name=current_user.full_name or "",
             domain=os.getenv("SITE_DOMAIN", "ibo-ts.ir"),
         )
-    except Exception:
-        pass
+    except Exception as exc:
+        logger.warning("password change alert failed for %s: %s", current_user.email, exc)
 
     # Invalidate every token issued with the old password, then issue a fresh
     # pair so the caller that performed the change stays signed in.
@@ -651,7 +652,8 @@ async def upload_my_avatar(
 
     try:
         raw = b64mod.b64decode(raw_b64, validate=False)
-    except Exception:
+    except Exception as exc:
+        logger.debug("avatar base64 decode failed for %s: %s", current_user.id, exc)
         raise HTTPException(status_code=400, detail="تصویر ارسالی قابل خواندن نیست")
     if not raw:
         raise HTTPException(status_code=400, detail="تصویر ارسالی خالی است")
@@ -675,7 +677,8 @@ async def upload_my_avatar(
         png_bytes = buf.getvalue()
     except HTTPException:
         raise
-    except Exception:
+    except Exception as exc:
+        logger.debug("avatar image processing failed for %s: %s", current_user.id, exc)
         raise HTTPException(status_code=400, detail="تصویر نامعتبر است (فقط PNG/JPG/WebP)")
 
     _AVATARS_DIR.mkdir(parents=True, exist_ok=True)
@@ -814,8 +817,8 @@ async def _execute_account_deletion(
         avatar_path = _AVATARS_DIR / _safe_filename(user_id, "png")
         if avatar_path.exists():
             avatar_path.unlink()
-    except Exception:
-        pass
+    except Exception as exc:
+        logger.warning("avatar cleanup failed for %s: %s", user_id, exc)
 
     # Revoke active JWTs
     revoke_user_tokens(user_id)

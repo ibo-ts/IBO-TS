@@ -319,11 +319,19 @@ def test_signals_history_contains_only_closed_trades():
 
 
 def test_websocket_central_events_requires_admin():
-    """Admin-authenticated clients can use central WS; anonymous is rejected."""
+    """Admin-authenticated clients can use central WS; anonymous/query-token/non-admin rejected (F-09)."""
     from starlette.websockets import WebSocketDisconnect
 
     with pytest.raises(WebSocketDisconnect):
         with client.websocket_connect("/ws/central") as websocket:
+            websocket.receive_json()
+
+    user_token = create_access_token(TEST_USER_ID, "vault-test@ibo-ts.test", role="user")
+    with pytest.raises(WebSocketDisconnect):
+        with client.websocket_connect(f"/ws/central?token={user_token}") as websocket:
+            websocket.receive_json()
+    with pytest.raises(WebSocketDisconnect):
+        with client.websocket_connect("/ws/central", headers={"Authorization": f"Bearer {user_token}"}) as websocket:
             websocket.receive_json()
 
     admin_headers = _auth_headers(ADMIN_USER_ID, "admin@ibo-ts.test", role="admin")
