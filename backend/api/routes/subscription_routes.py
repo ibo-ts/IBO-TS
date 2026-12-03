@@ -528,8 +528,8 @@ async def verify_crypto_payment(
         amount = float(plan.base_price_usdt + (plan.bot_addon_price_usdt if req.has_bot_addon else 0))
         await attribute_subscription_commission(db, current_user, plan_code=plan.code, amount_usdt=amount)
         await db.commit()
-    except Exception:
-        pass
+    except Exception as exc:
+        logger.warning("subscription side-effect failed: %s", exc)
 
     # Dispatch confirmation invoice email asynchronously
     try:
@@ -545,8 +545,8 @@ async def verify_crypto_payment(
             expires_at_jalali=new_sub.expires_at.strftime("%Y-%m-%d %H:%M") if new_sub.expires_at else "",
             order_id=str(new_sub.id or clean_hash[:12])
         ))
-    except Exception:
-        pass
+    except Exception as exc:
+        logger.warning("subscription side-effect failed: %s", exc)
 
     return {
         "status": "success",
@@ -777,7 +777,8 @@ async def oxapay_webhook(request: Request, db: AsyncSession = Depends(get_db)):
 
     try:
         payload = json.loads(raw_body.decode("utf-8"))
-    except Exception:
+    except Exception as exc:
+        logger.warning("subscription handler suppressed exception: %s", exc)
         raise HTTPException(status_code=400, detail="Invalid JSON payload")
 
     track_id = str(payload.get("track_id") or payload.get("trackId") or "").strip()
@@ -833,7 +834,8 @@ async def plisio_webhook(request: Request, db: AsyncSession = Depends(get_db)):
 
     try:
         payload = await request.json()
-    except Exception:
+    except Exception as exc:
+        logger.warning("subscription handler suppressed exception: %s", exc)
         form = await request.form()
         payload = dict(form)
 
@@ -892,7 +894,8 @@ async def cryptocloud_webhook(request: Request, db: AsyncSession = Depends(get_d
 
     try:
         payload = await request.json()
-    except Exception:
+    except Exception as exc:
+        logger.warning("subscription handler suppressed exception: %s", exc)
         form = await request.form()
         payload = dict(form)
 
@@ -1309,7 +1312,8 @@ async def _process_store_purchase(
                     bazaar_payload = {}
                     try:
                         bazaar_payload = verify_res.json()
-                    except Exception:
+                    except Exception as exc:
+                        logger.warning("subscription handler suppressed exception: %s", exc)
                         bazaar_payload = {}
                     if bazaar_payload.get("purchaseState") == 0:
                         purchase_verified = True
@@ -1344,7 +1348,8 @@ async def _process_store_purchase(
                 payload = {}
                 try:
                     payload = res.json()
-                except Exception:
+                except Exception as exc:
+                    logger.warning("subscription handler suppressed exception: %s", exc)
                     payload = {}
                 if res.status_code == 200 and payload.get("purchaseState") == 0:
                     purchase_verified = True
@@ -1358,7 +1363,8 @@ async def _process_store_purchase(
                     legacy_payload = {}
                     try:
                         legacy_payload = legacy.json()
-                    except Exception:
+                    except Exception as exc:
+                        logger.warning("subscription handler suppressed exception: %s", exc)
                         legacy_payload = {}
                     if legacy.status_code == 200 and legacy_payload.get("purchaseState") == 0:
                         purchase_verified = True
@@ -1424,8 +1430,8 @@ async def _process_store_purchase(
                 expires_at_jalali=new_sub.expires_at.strftime("%Y-%m-%d %H:%M") if new_sub.expires_at else "",
                 order_id=str(new_sub.id or token_hash[:12])
             ))
-        except Exception:
-            pass
+        except Exception as exc:
+            logger.warning("subscription callback side-effect failed: %s", exc)
 
     # Myket requires consuming the purchase so the same plan SKU can be bought
     # again after expiry. Server-side only; best-effort after activation commit.
@@ -1690,7 +1696,8 @@ async def snapppay_payment_callback(
         raw_body = b""
         try:
             raw_body = await request.body()
-        except Exception:
+        except Exception as exc:
+            logger.warning("subscription handler suppressed exception: %s", exc)
             raw_body = b""
         if raw_body:
             if "application/json" in content_type:
@@ -1698,8 +1705,8 @@ async def snapppay_payment_callback(
                     body_json = json.loads(raw_body.decode("utf-8", errors="ignore"))
                     if isinstance(body_json, dict):
                         payload.update(body_json)
-                except Exception:
-                    pass
+                except Exception as exc:
+                    logger.warning("subscription referral payout side-effect failed: %s", exc)
             else:
                 try:
                     from urllib.parse import parse_qs
@@ -1707,14 +1714,15 @@ async def snapppay_payment_callback(
                     for k, v in parsed.items():
                         if v:
                             payload[k] = v[-1]
-                except Exception:
-                    pass
+                except Exception as exc:
+                    logger.warning("subscription referral payout side-effect failed: %s", exc)
                 if not any(k in payload for k in ("state", "transactionId")):
                     try:
                         body_json = json.loads(raw_body.decode("utf-8", errors="ignore"))
                         if isinstance(body_json, dict):
                             payload.update(body_json)
-                    except Exception:
+                    except Exception as exc:
+                        logger.warning("subscription handler suppressed exception: %s", exc)
                         pass
 
     state = str(payload.get("state") or "").strip().upper()
