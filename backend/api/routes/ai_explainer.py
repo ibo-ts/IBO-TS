@@ -1,3 +1,4 @@
+import logging
 """
 AI Signal Explainer — LLM-powered signal rationale generator
 ==========================================================
@@ -21,6 +22,8 @@ from api.routes.auth_routes import get_current_user
 
 
 router = APIRouter(prefix="/api/v1/ai", tags=["AI Signal Explainer"])
+logger = logging.getLogger(__name__)
+
 
 
 class SignalExplanationRequest(BaseModel):
@@ -411,13 +414,16 @@ async def run_ai_pretrade_audit(
                 regime_fit = str((ans.get("regime_fit") or {}).get("choice") or regime_fit)
                 try:
                     feasibility = round(float((ans.get("tp_sl_feasibility") or {}).get("noul", feasibility)), 3)
-                except Exception:
+                except Exception as exc:
+                    logger.debug("suppressed exception in ai_explainer.py: %s", exc)
                     pass
                 try:
                     tail_risk = round(float((ans.get("tail_risk_prob") or {}).get("noul", tail_risk)), 3)
-                except Exception:
+                except Exception as exc:
+                    logger.debug("suppressed exception in ai_explainer.py: %s", exc)
                     pass
-        except Exception:
+        except Exception as exc:
+            logger.debug("suppressed exception in ai_explainer.py: %s", exc)
             pass
 
     verdict_fa = {"APPROVE": "تایید ورود", "TIGHTEN_TP": "تایید با کاهش تارگت", "REJECT": "رد به دلیل ریسک بالا"}.get(verdict, verdict)
@@ -557,7 +563,8 @@ async def get_risk_dashboard(
                 recommendations.append(
                     f"پایش AI ({ai_risk.get('model')}): احتمال ریسک دم پرتفوی {round(t_prob * 100, 1)}% — اهرم پیشنهادی حداکثر {safe_lev_hint}x"
                 )
-        except Exception:
+        except Exception as exc:
+            logger.debug("suppressed exception in ai_explainer.py: %s", exc)
             pass
 
     return RiskDashboardResponse(

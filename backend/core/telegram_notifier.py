@@ -1,3 +1,5 @@
+from __future__ import annotations
+import logging
 """Telegram signal notifier.
 
 Watches the scanner journal (detected_signals.json) and pushes every NEW signal to:
@@ -10,7 +12,6 @@ Design notes:
   - First ever run marks existing journal entries as seen (no backfill spam).
   - All failures are contained: the loop never dies; chat blocks deactivate links.
 """
-from __future__ import annotations
 
 import asyncio
 import html
@@ -26,6 +27,7 @@ from sqlalchemy import and_, select
 
 from core.vault.database import async_session
 from core.vault.models import Subscription, TelegramLink, get_utc_now
+logger = logging.getLogger(__name__)
 
 REPO_ROOT = Path(__file__).resolve().parent.parent.parent
 DEFAULT_DATA_DIR = REPO_ROOT / "data"
@@ -53,7 +55,8 @@ def channel_id() -> str:
         return CHANNEL_ID
     try:
         return str(json.loads(CHANNEL_FILE.read_text(encoding="utf-8")).get("chat_id") or "")
-    except Exception:
+    except Exception as exc:
+        logger.debug("suppressed exception in telegram_notifier.py: %s", exc)
         return ""
 
 
@@ -64,7 +67,8 @@ def log(msg: str) -> None:
 def _load_state() -> Dict[str, Any]:
     try:
         return json.loads(STATE_PATH.read_text(encoding="utf-8"))
-    except Exception:
+    except Exception as exc:
+        logger.debug("suppressed exception in telegram_notifier.py: %s", exc)
         return {}
 
 
@@ -82,7 +86,8 @@ def _signal_key(sig: Dict[str, Any]) -> str:
     ts = sig.get("timestamp") or sig.get("entry_time") or 0
     try:
         ts = int(float(ts))
-    except Exception:
+    except Exception as exc:
+        logger.debug("suppressed exception in telegram_notifier.py: %s", exc)
         ts = 0
     return f"{sig.get('id', '')}:{ts}"
 
@@ -96,7 +101,8 @@ def _read_journal(limit: int = 40) -> List[Dict[str, Any]]:
         for ln in read_tail_lines(JOURNAL_PATH, limit=limit):
             try:
                 item = json.loads(ln)
-            except Exception:
+            except Exception as exc:
+                logger.debug("suppressed exception in telegram_notifier.py: %s", exc)
                 continue
             if isinstance(item, dict):
                 out.append(item)
@@ -108,7 +114,8 @@ def _read_journal(limit: int = 40) -> List[Dict[str, Any]]:
 def _num(v: Any, digits: int = 6) -> str:
     try:
         f = float(v)
-    except Exception:
+    except Exception as exc:
+        logger.debug("suppressed exception in telegram_notifier.py: %s", exc)
         return "-"
     if abs(f) >= 100:
         return f"{f:,.2f}"
@@ -125,23 +132,27 @@ def format_signal(sig: Dict[str, Any]) -> str:
     tfs_txt = " + ".join(str(t) for t in tfs[:3])
     try:
         conf = float(sig.get("confidence_score") or 0)
-    except Exception:
+    except Exception as exc:
+        logger.debug("suppressed exception in telegram_notifier.py: %s", exc)
         conf = 0.0
     tp_pct = sig.get("tp_pct")
     sl_pct = sig.get("sl_pct")
     try:
         tp_pct_s = f" ({float(tp_pct):+.2f}%)"
-    except Exception:
+    except Exception as exc:
+        logger.debug("suppressed exception in telegram_notifier.py: %s", exc)
         tp_pct_s = ""
     try:
         sl_pct_s = f" ({float(sl_pct):+.2f}%)"
-    except Exception:
+    except Exception as exc:
+        logger.debug("suppressed exception in telegram_notifier.py: %s", exc)
         sl_pct_s = ""
     t = sig.get("time_str") or ""
     if not t:
         try:
             t = datetime.fromtimestamp(float(sig.get("timestamp") or time.time())).strftime("%H:%M:%S")
-        except Exception:
+        except Exception as exc:
+            logger.debug("suppressed exception in telegram_notifier.py: %s", exc)
             t = ""
     return (
         f"💎 <b>IBO-TS</b> | سیگنال جدید\n"
@@ -278,7 +289,8 @@ async def _active_subscriber_chats(sig: Optional[Dict[str, Any]] = None) -> List
                     continue
                 valid_chats.append(chat_id)
             return valid_chats
-        except Exception:
+        except Exception as exc:
+            logger.debug("suppressed exception in telegram_notifier.py: %s", exc)
             # Fallback to base active subscription query
             res = await db.execute(
                 select(TelegramLink.chat_id).join(
@@ -320,7 +332,8 @@ async def _control_plane_allows_signal_broadcast() -> bool:
             ).scalar_one_or_none()
             if job is not None and job.status != "enabled":
                 return False
-    except Exception:
+    except Exception as exc:
+        logger.debug("suppressed exception in telegram_notifier.py: %s", exc)
         return True
     return True
 

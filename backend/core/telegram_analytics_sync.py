@@ -1,3 +1,5 @@
+from __future__ import annotations
+import logging
 # -*- coding: utf-8 -*-
 """Unified Analytics Sync & Surface Reconciliation (Stage C - P001 Section 10).
 
@@ -9,7 +11,6 @@ Connects and strictly isolates distinct measurement surfaces:
 
 Never fabricates metrics or merges native Telegram views directly into GA4 sessions.
 """
-from __future__ import annotations
 
 import base64
 import json
@@ -28,6 +29,7 @@ from core.ga_measurement_protocol import GAMeasurementProtocolService
 from core.telegram_account_control import inspect_env_surface_readiness
 from core.telegram_control_plane import redact_secrets
 from core.vault.models import Subscription, TelegramApprovalItem, TelegramLink, User
+logger = logging.getLogger(__name__)
 
 GSC_SEARCH_ANALYTICS_URL_TMPL = "https://www.googleapis.com/webmasters/v3/sites/{site_url}/searchAnalytics/query"
 GSC_URL_INSPECT_ENDPOINT = "https://searchconsole.googleapis.com/v1/urlInspection/index:inspect"
@@ -139,7 +141,8 @@ async def query_search_console_performance(
 
     try:
         body = resp.json()
-    except Exception:
+    except Exception as exc:
+        logger.debug("suppressed exception in telegram_analytics_sync.py: %s", exc)
         body = {}
 
     if resp.status_code == 200:
@@ -176,7 +179,8 @@ async def fetch_bot_channel_member_count(
         resp = await client.post(url, json={"chat_id": clean_chat})
     try:
         data = resp.json()
-    except Exception:
+    except Exception as exc:
+        logger.debug("suppressed exception in telegram_analytics_sync.py: %s", exc)
         data = {}
     if resp.status_code == 200 and data.get("ok") is True:
         return {"configured": True, "success": True, "member_count": int(data.get("result") or 0)}

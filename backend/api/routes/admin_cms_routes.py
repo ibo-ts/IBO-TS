@@ -1,5 +1,6 @@
-"""Dedicated APK-only Persian RTL Admin CMS routes with Guardrails & Gemini AI."""
 from __future__ import annotations
+import logging
+"""Dedicated APK-only Persian RTL Admin CMS routes with Guardrails & Gemini AI."""
 
 import hmac
 import json
@@ -15,6 +16,8 @@ from pydantic import BaseModel
 from core.gemini_cms_assistant import auto_fix_config_error, section_ai_chat
 
 router = APIRouter(prefix="/api/v1/admin-cms", tags=["admin-cms"])
+logger = logging.getLogger(__name__)
+
 
 ADMIN_APP_CLIENT_HEADER = "IBO-TS-ADMIN-APK/1.0"
 CMS_STATE_FILE = Path(__file__).resolve().parents[2] / "data" / "admin_cms_state.json"
@@ -104,7 +107,8 @@ def _load_state() -> Dict[str, Any]:
     if CMS_STATE_FILE.exists():
         try:
             return json.loads(CMS_STATE_FILE.read_text(encoding="utf-8"))
-        except Exception:
+        except Exception as exc:
+            logger.debug("suppressed exception in admin_cms_routes.py: %s", exc)
             pass
     return _default_values()
 
@@ -183,7 +187,8 @@ def validate_cms_config(values: Dict[str, Any]) -> List[Dict[str, Any]]:
 
     try:
         conf = float(values.get("scanner_min_confidence", 0))
-    except Exception:
+    except Exception as exc:
+        logger.debug("suppressed exception in admin_cms_routes.py: %s", exc)
         conf = 0
     if conf < 50 or conf > 95:
         errors.append({
@@ -196,7 +201,8 @@ def validate_cms_config(values: Dict[str, Any]) -> List[Dict[str, Any]]:
 
     try:
         lev = float(values.get("scanner_max_leverage", 0))
-    except Exception:
+    except Exception as exc:
+        logger.debug("suppressed exception in admin_cms_routes.py: %s", exc)
         lev = 0
     if lev < 1 or lev > 20:
         errors.append({

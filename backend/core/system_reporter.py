@@ -1,3 +1,4 @@
+import logging
 # -*- coding: utf-8 -*-
 """System Status Reporter & Autonomous Hourly Engineering Pulse for IBO-TS.
 
@@ -34,11 +35,13 @@ try:
     _env_path = Path(__file__).resolve().parent.parent / ".env"
     if _env_path.exists():
         load_dotenv(dotenv_path=_env_path, override=False)
-except Exception:
+except Exception as exc:
+    logger.debug("suppressed exception in system_reporter.py: %s", exc)
     pass
 
 from core.email_quota_manager import quota_manager
 from core.email_service import notify_admin_telegram
+logger = logging.getLogger(__name__)
 
 REPO_ROOT = Path(__file__).resolve().parent.parent.parent
 DATA_DIR = REPO_ROOT / "data"
@@ -64,7 +67,8 @@ def _load_pulse_state() -> Dict[str, Any]:
         if PULSE_STATE_FILE.exists():
             with open(PULSE_STATE_FILE, "r", encoding="utf-8") as f:
                 return json.load(f)
-    except Exception:
+    except Exception as exc:
+        logger.debug("suppressed exception in system_reporter.py: %s", exc)
         pass
     return {}
 
@@ -86,7 +90,8 @@ def _load_history() -> List[Dict[str, Any]]:
             data = json.loads(HISTORY_FILE.read_text(encoding="utf-8"))
             if isinstance(data, list):
                 return data
-    except Exception:
+    except Exception as exc:
+        logger.debug("suppressed exception in system_reporter.py: %s", exc)
         pass
     return []
 
@@ -119,7 +124,8 @@ def _scan_logs_and_db() -> Dict[str, Any]:
                 if "TRACEBACK" in upper or " ERROR " in upper or "CRITICAL" in upper or "500 INTERNAL" in upper:
                     log_errors += 1
                     latest_error_sample = f"{fname}: {ln.strip()[:110]}"
-        except Exception:
+        except Exception as exc:
+            logger.debug("suppressed exception in system_reporter.py: %s", exc)
             pass
 
     db_file = DATA_DIR / "vault.db"
@@ -154,7 +160,8 @@ def _scan_logs_and_db() -> Dict[str, Any]:
                 "SELECT count(*) FROM user_trading_settings WHERE bot_enabled=1"
             ).fetchone()[0]
             con.close()
-        except Exception:
+        except Exception as exc:
+            logger.debug("suppressed exception in system_reporter.py: %s", exc)
             pass
 
     return {
@@ -206,7 +213,8 @@ def _collect_git_progress() -> Dict[str, Any]:
             "recent_commits": out_recent[:3],
             "commits_last_2h_count": len(out_1h),
         }
-    except Exception:
+    except Exception as exc:
+        logger.debug("suppressed exception in system_reporter.py: %s", exc)
         return {"recent_commits": [], "commits_last_2h_count": 0}
 
 
@@ -322,7 +330,8 @@ def generate_system_stats_report(include_ai: bool = True) -> Dict[str, Any]:
         try:
             with open(signals_file, "r", encoding="utf-8") as f:
                 signals_count = sum(1 for line in f if line.strip())
-        except Exception:
+        except Exception as exc:
+            logger.debug("suppressed exception in system_reporter.py: %s", exc)
             pass
 
     history = _load_history()

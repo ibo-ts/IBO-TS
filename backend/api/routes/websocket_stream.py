@@ -135,7 +135,8 @@ async def websocket_portfolio_stream(
     except WebSocketDisconnect:
         manager.disconnect(user_id, websocket)
         push_task.cancel()
-    except Exception:
+    except Exception as exc:
+        logger.debug("suppressed exception in websocket_stream.py: %s", exc)
         manager.disconnect(user_id, websocket)
         push_task.cancel()
 

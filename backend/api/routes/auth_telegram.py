@@ -1,3 +1,4 @@
+import logging
 """Telegram login endpoints — extracted from auth_routes.py (fix: module split).
 
 Contains:
@@ -32,6 +33,8 @@ from core.vault.models import (
 from core.auth_utils import create_access_token
 
 router = APIRouter(tags=["Authentication & Identity"])
+logger = logging.getLogger(__name__)
+
 
 
 class TelegramAuthRequest(BaseModel):
@@ -82,7 +85,8 @@ def _verify_widget_payload(data: dict) -> Optional[dict]:
                 "last_name": data.get("last_name") or "",
                 "username": data.get("username") or "",
                 "photo_url": data.get("photo_url") or ""}
-    except Exception:
+    except Exception as exc:
+        logger.debug("suppressed exception in auth_telegram.py: %s", exc)
         return None
 
 
@@ -164,7 +168,8 @@ async def _send_telegram_welcome(db: AsyncSession, user: User, tg_id: str) -> No
                 "🔒 کانال سیگنال‌ها کاملاً خصوصی بوده و پس از فعال‌سازی اشتراک VIP در دسترس قرار می‌گیرد."
             )
         asyncio.create_task(_send(tg_id, welcome_msg, _app_markup(is_subscribed=is_sub)))
-    except Exception:
+    except Exception as exc:
+        logger.debug("suppressed exception in auth_telegram.py: %s", exc)
         pass
 
 

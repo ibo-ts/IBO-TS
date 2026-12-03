@@ -1,3 +1,4 @@
+import logging
 """Admin Users, Troubleshooting & Subscription Lifecycle Router for IBO-TS.
 
 Provides ultra-flexible enterprise user management:
@@ -42,6 +43,8 @@ from core.vault.service import VaultService
 from api.routes.admin_routes import require_admin_user
 
 router = APIRouter(prefix="/api/v1/admin/users", tags=["Admin Users & Troubleshooting"])
+logger = logging.getLogger(__name__)
+
 
 
 # ==============================================================================
@@ -134,7 +137,8 @@ def _detect_user_issues(
         try:
             decrypt_secret(c.encrypted_api_key)
             decrypt_secret(c.encrypted_secret_key)
-        except Exception:
+        except Exception as exc:
+            logger.debug("suppressed exception in admin_users_routes.py: %s", exc)
             corrupted_creds.append(c.exchange_id)
     if corrupted_creds:
         issues.append({
@@ -593,7 +597,8 @@ async def get_full_user_dossier(
             raw_api = decrypt_secret(c.encrypted_api_key)
             decrypt_secret(c.encrypted_secret_key)
             masked_api = mask_secret(raw_api)
-        except Exception:
+        except Exception as exc:
+            logger.debug("suppressed exception in admin_users_routes.py: %s", exc)
             decrypt_ok = False
         creds_out.append({
             "id": c.id,

@@ -61,14 +61,16 @@ def _extract_json_object(raw_text: str) -> Optional[Dict[str, Any]]:
     try:
         obj = json.loads(txt)
         return obj if isinstance(obj, dict) else None
-    except Exception:
+    except Exception as exc:
+        logger.debug("suppressed exception in auto_switcher.py: %s", exc)
         pass
     m = re.search(r"\{.*\}", txt, flags=re.DOTALL)
     if m:
         try:
             obj = json.loads(m.group(0))
             return obj if isinstance(obj, dict) else None
-        except Exception:
+        except Exception as exc:
+            logger.debug("suppressed exception in auto_switcher.py: %s", exc)
             return None
     return None
 
@@ -95,13 +97,15 @@ def _normalize_fallback_answers(
         elif qtype == "score":
             try:
                 num = float(val)
-            except Exception:
+            except Exception as exc:
+                logger.debug("suppressed exception in auto_switcher.py: %s", exc)
                 num = 0.5
             answers[qid] = {"type": "score", "score": round(max(0.0, min(1.0, num)), 4)}
         else:
             try:
                 num = float(val)
-            except Exception:
+            except Exception as exc:
+                logger.debug("suppressed exception in auto_switcher.py: %s", exc)
                 num = 0.5
             answers[qid] = {"type": "noul", "noul": round(max(0.0, min(1.0, num)), 4)}
     return answers
@@ -178,7 +182,8 @@ class AIAutoSwitcher:
                 "last_synced": datetime.now(timezone.utc).isoformat(),
             }
             KILO_CONFIG_FILE.write_text(json.dumps(kilo_cfg, indent=2), encoding="utf-8")
-        except Exception:
+        except Exception as exc:
+            logger.debug("suppressed exception in auto_switcher.py: %s", exc)
             pass
 
     async def ensure_fresh_catalog(self, force: bool = False) -> None:

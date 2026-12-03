@@ -1,3 +1,4 @@
+import logging
 """Portfolio calculation and aggregation engine for Central Server / Inter-Service Integration."""
 
 import asyncio
@@ -8,6 +9,7 @@ from core.models import MarketType, AccountBalances, Position
 from core.vault.service import VaultService
 from core.vault.models import UserExchangeCredential
 from exchanges.registry import create_exchange_instance
+logger = logging.getLogger(__name__)
 
 
 class PortfolioService:
@@ -52,7 +54,8 @@ class PortfolioService:
             from core.market_service import get_live_usdt_toman_rate
             rate_info = await get_live_usdt_toman_rate()
             usdt_irt_rate = float(rate_info.get("usdt_toman", 65000)) or 65000.0
-        except Exception:
+        except Exception as exc:
+            logger.debug("suppressed exception in portfolio_service.py: %s", exc)
             usdt_irt_rate = 65000.0
 
         for cred in user_creds:
@@ -92,14 +95,16 @@ class PortfolioService:
                                         asset_val = b.total * float(ticker.last_price)
                                         total_usdt += asset_val
                                         total_irt += asset_val * usdt_irt_rate
-                                except Exception:
+                                except Exception as exc:
+                                    logger.debug("suppressed exception in portfolio_service.py: %s", exc)
                                     try:
                                         ticker = await ex.fetch_ticker(f"{b.asset.upper()}/IRT")
                                         if ticker and ticker.last_price:
                                             asset_irt = b.total * float(ticker.last_price)
                                             total_irt += asset_irt
                                             total_usdt += asset_irt / usdt_irt_rate
-                                    except Exception:
+                                    except Exception as exc:
+                                        logger.debug("suppressed exception in portfolio_service.py: %s", exc)
                                         pass
 
                     # 2. Fetch Futures Positions (if supported)
@@ -110,7 +115,8 @@ class PortfolioService:
                                 if abs(p.size) > 0:
                                     all_positions.append(p.model_dump())
                                     unrealized_pnl_total += p.unrealized_pnl
-                        except Exception:
+                        except Exception as exc:
+                            logger.debug("suppressed exception in portfolio_service.py: %s", exc)
                             pass
             except Exception as e:
                 # Log or skip exchange error without crashing the overall portfolio

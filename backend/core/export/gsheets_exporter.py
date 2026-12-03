@@ -1,3 +1,5 @@
+from __future__ import annotations
+import logging
 """
 Google Sheets & External Portfolio Exporter for IBO-TS.
 ======================================================
@@ -11,7 +13,6 @@ Features:
   3. Structured JSON summary objects for automated sheets sync workers
 """
 
-from __future__ import annotations
 
 import csv
 import io
@@ -19,6 +20,7 @@ import json
 import os
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple, Union
+logger = logging.getLogger(__name__)
 
 _BACKEND_DIR = Path(__file__).resolve().parent.parent.parent
 _REPO_ROOT = _BACKEND_DIR.parent
@@ -60,7 +62,8 @@ class GoogleSheetsExporter:
                         if tid not in seen_ids:
                             seen_ids.add(tid)
                             trades.append(dict(row))
-            except Exception:
+            except Exception as exc:
+                logger.debug("suppressed exception in gsheets_exporter.py: %s", exc)
                 pass
 
         if self.live_trades_json_path.exists():
@@ -76,7 +79,8 @@ class GoogleSheetsExporter:
                                     if tid not in seen_ids:
                                         seen_ids.add(tid)
                                         trades.append(item)
-            except Exception:
+            except Exception as exc:
+                logger.debug("suppressed exception in gsheets_exporter.py: %s", exc)
                 pass
 
         return trades
@@ -106,9 +110,11 @@ class GoogleSheetsExporter:
                         signals.append(payload)
                         if len(signals) >= limit:
                             break
-                except Exception:
+                except Exception as exc:
+                    logger.debug("suppressed exception in gsheets_exporter.py: %s", exc)
                     continue
-        except Exception:
+        except Exception as exc:
+            logger.debug("suppressed exception in gsheets_exporter.py: %s", exc)
             pass
 
         return list(reversed(signals))
@@ -127,7 +133,8 @@ class GoogleSheetsExporter:
         for t in closed_trades:
             try:
                 pnl = float(t.get("pnl_pct", 0.0) or 0.0)
-            except Exception:
+            except Exception as exc:
+                logger.debug("suppressed exception in gsheets_exporter.py: %s", exc)
                 pnl = 0.0
 
             total_pnl += pnl

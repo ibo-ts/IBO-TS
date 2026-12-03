@@ -124,7 +124,8 @@ class EmbeddedScannerService:
                 resp = await client.get(f"{scanner_url}/api/status")
                 if resp.status_code == 200 and resp.json().get("is_running"):
                     return True
-        except Exception:
+        except Exception as exc:
+            logger.debug("suppressed exception in scanner_service.py: %s", exc)
             pass
         return False
 
@@ -203,7 +204,8 @@ class EmbeddedScannerService:
                             get_market_memory(self.data_dir).capture(
                                 "embedded", alert, tf_candles, ticker.last_price, ticker.pct_change_24h
                             )
-                        except Exception:
+                        except Exception as exc:
+                            logger.debug("suppressed exception in scanner_service.py: %s", exc)
                             pass
 
                         self._recent_signals.insert(0, alert_dict)

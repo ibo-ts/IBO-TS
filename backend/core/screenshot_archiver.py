@@ -1,5 +1,6 @@
-"""Real TradingView 1m Light-Theme Native Long/Short Position Screenshot & /gdrive Archiver."""
 from __future__ import annotations
+import logging
+"""Real TradingView 1m Light-Theme Native Long/Short Position Screenshot & /gdrive Archiver."""
 
 import hashlib
 import io
@@ -13,6 +14,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
 import httpx
+logger = logging.getLogger(__name__)
 try:
     from PIL import Image, ImageDraw, ImageFont
 except Exception:  # optional dependency in some CI/test envs
@@ -74,7 +76,8 @@ def _resolve_tradingview_symbol(symbol: str) -> str:
                 resolved = f"{ex}:{exact[0].get('symbol', clean)}"
                 _TV_SYMBOL_CACHE[clean] = resolved
                 return resolved
-    except Exception:
+    except Exception as exc:
+        logger.debug("suppressed exception in screenshot_archiver.py: %s", exc)
         pass
 
     return f"BINANCE:{clean}"
@@ -115,7 +118,8 @@ def _format_dual_timestamps(raw_ts: Any) -> Tuple[str, str]:
         try:
             parsed = datetime.fromisoformat(str(raw_ts).replace("Z", "+00:00"))
             dt = parsed.astimezone(timezone.utc) if parsed.tzinfo else parsed.replace(tzinfo=timezone.utc)
-        except Exception:
+        except Exception as exc:
+            logger.debug("suppressed exception in screenshot_archiver.py: %s", exc)
             pass
     global_str = dt.strftime("%Y-%m-%d %H:%M:%S UTC")
     tehran_dt = dt + timedelta(hours=3, minutes=30)
@@ -134,7 +138,8 @@ def _load_font(size: int):
         if Path(candidate).exists():
             try:
                 return ImageFont.truetype(candidate, size)
-            except Exception:
+            except Exception as exc:
+                logger.debug("suppressed exception in screenshot_archiver.py: %s", exc)
                 pass
     if ImageFont is None:
         return None
@@ -260,7 +265,8 @@ def _capture_native_tradingview_position(
                 return Image.open(io.BytesIO(shot)).convert("RGB")
             finally:
                 browser.close()
-    except Exception:
+    except Exception as exc:
+        logger.debug("suppressed exception in screenshot_archiver.py: %s", exc)
         return None
 
 
@@ -278,7 +284,8 @@ def render_trade_screenshot_png(trade: Dict[str, Any]) -> bytes:
     status = str(trade.get("status") or "").upper()
     try:
         pnl = float(trade.get("pnl_pct") or 0.0)
-    except Exception:
+    except Exception as exc:
+        logger.debug("suppressed exception in screenshot_archiver.py: %s", exc)
         pnl = 0.0
     is_sl = "SL" in status or (pnl < 0 and "TP" not in status)
     is_tp = not is_sl
@@ -307,7 +314,8 @@ def render_trade_screenshot_png(trade: Dict[str, Any]) -> bytes:
             diff_m = (dt_ex - dt_en).total_seconds() / 60.0
             if diff_m > 0:
                 duration_minutes = diff_m
-    except Exception:
+    except Exception as exc:
+        logger.debug("suppressed exception in screenshot_archiver.py: %s", exc)
         pass
 
     tv_img = _capture_native_tradingview_position(
@@ -411,7 +419,8 @@ def _upload_to_gdrive(zip_path: Path) -> bool:
             check=False,
         )
         return res.returncode == 0
-    except Exception:
+    except Exception as exc:
+        logger.debug("suppressed exception in screenshot_archiver.py: %s", exc)
         return False
 
 

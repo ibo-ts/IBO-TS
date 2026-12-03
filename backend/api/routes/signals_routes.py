@@ -178,7 +178,8 @@ def _config_fallback_targets() -> tuple[float, float]:
             try:
                 cfg = json.loads(cand.read_text(encoding="utf-8"))
                 return float(cfg.get("tp_pct") or 1.0), float(cfg.get("sl_pct") or 10.0)
-            except Exception:
+            except Exception as exc:
+                logger.debug("suppressed exception in signals_routes.py: %s", exc)
                 pass
     return 1.0, 10.0
 
@@ -188,7 +189,8 @@ def _safe_float(val: Any, default: float = 0.0) -> float:
         if val is None or val == "":
             return default
         return float(val)
-    except Exception:
+    except Exception as exc:
+        logger.debug("suppressed exception in signals_routes.py: %s", exc)
         return default
 
 
@@ -219,14 +221,16 @@ def _parse_ts(value: Any) -> Optional[datetime.datetime]:
     if isinstance(value, (int, float)):
         try:
             return datetime.datetime.fromtimestamp(float(value))
-        except Exception:
+        except Exception as exc:
+            logger.debug("suppressed exception in signals_routes.py: %s", exc)
             return None
     try:
         dt = datetime.datetime.fromisoformat(str(value).replace("Z", "+00:00"))
         if dt.tzinfo is not None:
             dt = dt.astimezone().replace(tzinfo=None)
         return dt
-    except Exception:
+    except Exception as exc:
+        logger.debug("suppressed exception in signals_routes.py: %s", exc)
         return None
 
 
@@ -288,7 +292,8 @@ def _load_local_trades_locked() -> List[Dict[str, Any]]:
                     if clean:
                         key = str(clean.get("id") or f"{clean.get('symbol','')}|{clean.get('entry_time','')}")
                         merged[key] = clean
-        except Exception:
+        except Exception as exc:
+            logger.debug("suppressed exception in signals_routes.py: %s", exc)
             pass
 
     # If merged is empty or in test env, check CSV candidates
@@ -303,7 +308,8 @@ def _load_local_trades_locked() -> List[Dict[str, Any]]:
                                 continue
                             key = str(clean.get("id") or f"{clean.get('symbol','')}|{clean.get('entry_time','')}")
                             merged[key] = _prefer_final_status(merged.get(key), clean)
-                except Exception:
+                except Exception as exc:
+                    logger.debug("suppressed exception in signals_routes.py: %s", exc)
                     pass
 
     # In test env, also check json_candidates to preserve test patching behavior
@@ -322,7 +328,8 @@ def _load_local_trades_locked() -> List[Dict[str, Any]]:
                                 continue
                             key = str(clean.get("id") or f"{clean.get('symbol','')}|{clean.get('entry_time','')}")
                             merged[key] = _prefer_final_status(merged.get(key), clean)
-                except Exception:
+                except Exception as exc:
+                    logger.debug("suppressed exception in signals_routes.py: %s", exc)
                     pass
 
     result = list(merged.values())
@@ -394,7 +401,8 @@ def _load_journal_signals() -> List[Dict[str, Any]]:
                     obj = json.loads(ln)
                     if isinstance(obj, dict):
                         tail_rows.append(obj)
-                except Exception:
+                except Exception as exc:
+                    logger.debug("suppressed exception in signals_routes.py: %s", exc)
                     continue
             rows = JournalSignals(tail_rows, total_lines)
             _JOURNAL_CACHE["mtime"] = current_mtime
@@ -425,7 +433,8 @@ def _load_journal_signals() -> List[Dict[str, Any]]:
                         obj = json.loads(ln)
                         if isinstance(obj, dict):
                             rows.append(obj)
-                    except Exception:
+                    except Exception as exc:
+                        logger.debug("suppressed exception in signals_routes.py: %s", exc)
                         continue
                 _JOURNAL_CACHE["mtime"] = current_mtime
                 _JOURNAL_CACHE["size"] = current_size
@@ -441,7 +450,8 @@ def _load_journal_signals() -> List[Dict[str, Any]]:
                     continue
                 try:
                     row = json.loads(line)
-                except Exception:
+                except Exception as exc:
+                    logger.debug("suppressed exception in signals_routes.py: %s", exc)
                     continue
                 if isinstance(row, dict):
                     rows.append(row)
@@ -452,7 +462,8 @@ def _load_journal_signals() -> List[Dict[str, Any]]:
         _JOURNAL_CACHE["at"] = now_mono
         _JOURNAL_CACHE["data"] = rows
         return rows
-    except Exception:
+    except Exception as exc:
+        logger.debug("suppressed exception in signals_routes.py: %s", exc)
         return []
 
 
@@ -467,7 +478,8 @@ def _journal_entry_time(row: Optional[Dict[str, Any]]) -> str:
     if isinstance(raw, (int, float)):
         try:
             return datetime.datetime.fromtimestamp(float(raw), datetime.timezone.utc).isoformat()
-        except Exception:
+        except Exception as exc:
+            logger.debug("suppressed exception in signals_routes.py: %s", exc)
             return ""
     return str(raw or "")
 
@@ -560,7 +572,8 @@ def _sanitize_signal(raw: Dict[str, Any]) -> Dict[str, Any]:
             try:
                 ev_str = bg_txt.split("EV:", 1)[1].split("%", 1)[0].strip()
                 ev_pct = round(float(ev_str), 2)
-            except Exception:
+            except Exception as exc:
+                logger.debug("suppressed exception in signals_routes.py: %s", exc)
                 ev_pct = ev_default
         else:
             ev_pct = ev_default
@@ -700,7 +713,8 @@ async def get_live_open_signals(
                 continue
             try:
                 item = _sanitize_signal(merged)
-            except Exception:
+            except Exception as exc:
+                logger.debug("suppressed exception in signals_routes.py: %s", exc)
                 continue  # one malformed row must not kill the whole feed
 
             open_items.append(item)
@@ -835,7 +849,8 @@ async def get_portfolio_performance(
         if time.monotonic() - float(_ANALYTICS_CACHE.get("at") or 0) >= _ANALYTICS_TTL_SEC:
             try:
                 asyncio.create_task(_scanner_analytics())
-            except Exception:
+            except Exception as exc:
+                logger.debug("suppressed exception in signals_routes.py: %s", exc)
                 pass
 
     if snapshot:
@@ -916,29 +931,34 @@ async def get_portfolio_performance(
     for idx, t in enumerate(closed_trades, 1):
         try:
             pnl = float(t.get("pnl_pct", 0.0) or 0.0)
-        except Exception:
+        except Exception as exc:
+            logger.debug("suppressed exception in signals_routes.py: %s", exc)
             pnl = 0.0
         if pnl == 0.0:
             try:
                 pnl = float(t.get("live_pnl_pct", 0.0) or 0.0)
-            except Exception:
+            except Exception as exc:
+                logger.debug("suppressed exception in signals_routes.py: %s", exc)
                 pnl = 0.0
         status = str(t.get("status", "")).upper()
         is_tp = "TP" in status or (pnl > 0 and "SL" not in status)
         if pnl == 0.0:
             try:
                 pnl = float(t.get("tp_pct") or fallback_tp) if is_tp else -float(t.get("sl_pct") or fallback_sl)
-            except Exception:
+            except Exception as exc:
+                logger.debug("suppressed exception in signals_routes.py: %s", exc)
                 pnl = 0.0
         elif pnl > 50.0:
             try:
                 pnl = float(t.get("tp_pct") or fallback_tp)
-            except Exception:
+            except Exception as exc:
+                logger.debug("suppressed exception in signals_routes.py: %s", exc)
                 pnl = fallback_tp
         elif pnl < -50.0:
             try:
                 pnl = -float(t.get("sl_pct") or fallback_sl)
-            except Exception:
+            except Exception as exc:
+                logger.debug("suppressed exception in signals_routes.py: %s", exc)
                 pnl = -fallback_sl
         cum_pnl += pnl
         pnl_values.append(pnl)
@@ -1002,7 +1022,8 @@ async def get_portfolio_performance(
     for t in open_trades:
         try:
             open_pnl += float(t.get("live_pnl_pct", 0.0) or 0.0)
-        except Exception:
+        except Exception as exc:
+            logger.debug("suppressed exception in signals_routes.py: %s", exc)
             pass
 
     # Timeframe-aware daily performance table (computed before Sharpe so multi-day windows use annualized daily returns)
@@ -1021,7 +1042,8 @@ async def get_portfolio_performance(
         for x in d_trades:
             try:
                 p_val = float(x.get("pnl_pct") or 0.0)
-            except Exception:
+            except Exception as exc:
+                logger.debug("suppressed exception in signals_routes.py: %s", exc)
                 p_val = 0.0
             if p_val == 0.0:
                 st_u = str(x.get("status", "")).upper()
@@ -1132,7 +1154,8 @@ async def get_portfolio_performance(
             try:
                 c_date = datetime.datetime.strptime(c_str, "%Y-%m-%d").date()
                 diff_days = (today_dt - c_date).days
-            except Exception:
+            except Exception as exc:
+                logger.debug("suppressed exception in signals_routes.py: %s", exc)
                 diff_days = i
 
             if diff_days == 0:
@@ -1504,7 +1527,8 @@ async def get_signals_history(
         status = str(t.get("status", "")).upper()
         try:
             pnl = float(t.get("pnl_pct") or t.get("live_pnl_pct") or 0.0)
-        except Exception:
+        except Exception as exc:
+            logger.debug("suppressed exception in signals_routes.py: %s", exc)
             pnl = 0.0
         is_tp = "TP" in status or (pnl > 0 and "SL" not in status)
         is_sl = "SL" in status or (pnl < 0 and "TP" not in status)
@@ -1518,7 +1542,8 @@ async def get_signals_history(
                     pnl = raw_sl_pnl if raw_sl_pnl < 0 else -abs(float(t.get("sl_pct") or 1.5))
                 else:
                     pnl = -abs(float(t.get("sl_pct") or 1.5))
-            except Exception:
+            except Exception as exc:
+                logger.debug("suppressed exception in signals_routes.py: %s", exc)
                 pnl = -1.5
         if is_tp:
             outcome = "TP (سود)"
@@ -1705,7 +1730,8 @@ async def get_health():
         if resp.status_code == 200:
             scanner_ok = True
             scanner_info = resp.json()
-    except Exception:
+    except Exception as exc:
+        logger.debug("suppressed exception in signals_routes.py: %s", exc)
         pass
 
     elapsed_ms = round((_time.monotonic() - start) * 1000, 1)
@@ -1752,7 +1778,8 @@ def _collect_daily_report_metrics(date: str) -> Dict[str, Any]:
                 is_tp = "TP" in status or "PROFIT" in status
                 pnl_val = float(t.get("tp_pct") or fallback_tp) if is_tp else -float(t.get("sl_pct") or fallback_sl)
             trades.append(pnl_val)
-        except Exception:
+        except Exception as exc:
+            logger.debug("suppressed exception in signals_routes.py: %s", exc)
             continue
 
     pos_list = [p for p in trades if p >= 0]

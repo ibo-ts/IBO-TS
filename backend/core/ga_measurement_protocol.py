@@ -147,7 +147,8 @@ class GAMeasurementProtocolService:
                 data: Dict[str, Any] = {}
                 try:
                     data = res.json()
-                except Exception:
+                except Exception as exc:
+                    logger.debug("suppressed exception in ga_measurement_protocol.py: %s", exc)
                     data = {"text": res.text}
 
                 return {
@@ -205,7 +206,8 @@ class GAMeasurementProtocolService:
                 data: Dict[str, Any] = {}
                 try:
                     data = res.json()
-                except Exception:
+                except Exception as exc:
+                    logger.debug("suppressed exception in ga_measurement_protocol.py: %s", exc)
                     data = {"text": res.text}
 
                 return {

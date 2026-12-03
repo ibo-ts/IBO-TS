@@ -1,3 +1,4 @@
+import logging
 """Async database engine and session factory (SQLite dev / PostgreSQL prod)."""
 
 import asyncio
@@ -5,6 +6,7 @@ import os
 from sqlalchemy.ext.asyncio import create_async_engine, AsyncSession, async_sessionmaker
 from sqlalchemy.orm import declarative_base
 from sqlalchemy import event, text
+logger = logging.getLogger(__name__)
 
 DATABASE_URL = os.getenv("DATABASE_URL", "sqlite+aiosqlite:///./data/vault.db")
 if DATABASE_URL.startswith("postgres://"):
@@ -19,7 +21,8 @@ if "sqlite" in DATABASE_URL and ":///" in DATABASE_URL:
     if db_dir:
         try:
             os.makedirs(db_dir, exist_ok=True)
-        except Exception:
+        except Exception as exc:
+            logger.debug("suppressed exception in database.py: %s", exc)
             pass
 
 engine = create_async_engine(
@@ -44,7 +47,8 @@ if "sqlite" in DATABASE_URL:
             cursor.execute("PRAGMA cache_size = -64000;")
             cursor.execute("PRAGMA temp_store = MEMORY;")
             cursor.close()
-        except Exception:
+        except Exception as exc:
+            logger.debug("suppressed exception in database.py: %s", exc)
             pass
 
 async_session = async_sessionmaker(engine, class_=AsyncSession, expire_on_commit=False)
@@ -94,7 +98,8 @@ async def init_db():
                     for col_name, col_type in new_cols:
                         if col_name not in existing_cols:
                             connection.execute(text(f"ALTER TABLE users ADD COLUMN {col_name} {col_type}"))
-                except Exception:
+                except Exception as exc:
+                    logger.debug("suppressed exception in database.py: %s", exc)
                     pass
             await conn.run_sync(_sync_sqlite_columns)
 

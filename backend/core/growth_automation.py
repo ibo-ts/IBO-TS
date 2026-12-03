@@ -72,7 +72,8 @@ async def run_abandoned_checkout_recovery_once() -> int:
                         f"billing@{domain}",
                     )
                     sent_count += 1
-                except Exception:
+                except Exception as exc:
+                    logger.debug("suppressed exception in growth_automation.py: %s", exc)
                     pass
 
     if sent_count > 0:
@@ -81,7 +82,8 @@ async def run_abandoned_checkout_recovery_once() -> int:
                 notify_admin_telegram,
                 f"🛒 <b>پیگیری سبد رهاشده:</b> {sent_count} یادآور پرداخت برای سفارش‌های معوق ارسال شد.",
             )
-        except Exception:
+        except Exception as exc:
+            logger.debug("suppressed exception in growth_automation.py: %s", exc)
             pass
     return sent_count
 

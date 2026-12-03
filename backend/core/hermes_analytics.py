@@ -42,7 +42,8 @@ def _load_oauth_client() -> Optional[dict[str, Any]]:
     try:
         data = json.loads(OAUTH_CLIENT_PATH.read_text(encoding="utf-8"))
         return data.get("installed") or data.get("web") or data
-    except Exception:
+    except Exception as exc:
+        logger.debug("suppressed exception in hermes_analytics.py: %s", exc)
         return None
 
 
@@ -96,7 +97,8 @@ async def _get_google_access_token() -> Optional[str]:
     if not refresh_token and OAUTH_TOKEN_PATH.exists():
         try:
             refresh_token = json.loads(OAUTH_TOKEN_PATH.read_text(encoding="utf-8")).get("refresh_token", "")
-        except Exception:
+        except Exception as exc:
+            logger.debug("suppressed exception in hermes_analytics.py: %s", exc)
             refresh_token = ""
     if not refresh_token:
         return None

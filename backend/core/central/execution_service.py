@@ -57,7 +57,8 @@ class CentralExecutionService:
         if callable(getter):
             try:
                 allowed_max = await getter(symbol)
-            except Exception:
+            except Exception as exc:
+                logger.debug("suppressed exception in execution_service.py: %s", exc)
                 allowed_max = None
 
         safe_from_sl = int(hard_cap)
@@ -105,7 +106,8 @@ class CentralExecutionService:
                         for a, v in raw_free.items():
                             try:
                                 free_assets[str(a)] = float(v or 0)
-                            except Exception:
+                            except Exception as exc:
+                                logger.debug("suppressed exception in execution_service.py: %s", exc)
                                 pass
             elif isinstance(bal, dict):
                 raw_free = bal.get("free", bal)
@@ -113,14 +115,16 @@ class CentralExecutionService:
                     for a, v in raw_free.items():
                         try:
                             free_assets[str(a)] = float(v or 0)
-                        except Exception:
+                        except Exception as exc:
+                            logger.debug("suppressed exception in execution_service.py: %s", exc)
                             pass
 
             for asset, amount in free_assets.items():
                 asset = (asset or "").upper()
                 try:
                     amt = float(amount or 0)
-                except Exception:
+                except Exception as exc:
+                    logger.debug("suppressed exception in execution_service.py: %s", exc)
                     amt = 0.0
                 if asset in ("USDT", "USDC", "BUSD") or amt <= 0:
                     continue
@@ -204,7 +208,8 @@ class CentralExecutionService:
             if market_type == MarketType.FUTURES and leverage and ex.futures_supported:
                 try:
                     await ex.set_leverage(symbol, leverage)
-                except Exception:
+                except Exception as exc:
+                    logger.debug("suppressed exception in execution_service.py: %s", exc)
                     pass
             return await ex.create_order(req)
 

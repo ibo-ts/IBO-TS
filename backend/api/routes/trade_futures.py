@@ -1,3 +1,4 @@
+import logging
 """Futures & Derivatives Trading Execution Full-Option Endpoints."""
 
 from fastapi import APIRouter, HTTPException, Body, Query, Depends
@@ -13,6 +14,8 @@ from core.exceptions import ExchangeError, MarketNotSupportedError
 from api.routes.auth_routes import get_current_user
 from api.routes.subscription_routes import require_active_subscription
 from exchanges.registry import create_exchange_instance
+
+logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/api/v1/trade/futures", tags=["Futures & Derivatives Trading"],
     dependencies=[
@@ -66,7 +69,8 @@ async def create_futures_order(order: OrderRequest = Body(...)):
             if order.leverage:
                 try:
                     await ex.set_leverage(order.symbol, order.leverage)
-                except Exception:
+                except Exception as exc:
+                    logger.debug("suppressed exception in trade_futures.py: %s", exc)
                     pass
 
             res = await ex.create_order(order)

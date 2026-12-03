@@ -1,3 +1,4 @@
+import logging
 """Authentication utilities: Password hashing, Token generation, Email OTP.
 FIXED: Removed hardcoded AUTH_SECRET fallback. Require env var.
 """
@@ -31,7 +32,8 @@ def verify_password(stored_hash: str, password: str) -> bool:
         salt, key_hex = stored_hash.split(":", 1)
         candidate = hashlib.pbkdf2_hmac("sha256", password.encode(), salt.encode(), 100_000)
         return hmac.compare_digest(candidate.hex(), key_hex)
-    except Exception:
+    except Exception as exc:
+        logger.debug("suppressed exception in auth_utils.py: %s", exc)
         return False
 
 
@@ -43,6 +45,7 @@ def verify_password(stored_hash: str, password: str) -> bool:
 # Revocation/epoch state supports shared Redis (multi-worker/HA) with safe
 # in-process fallback for dev/tests when REDIS_URL is unavailable.
 import threading
+logger = logging.getLogger(__name__)
 
 _REVOKED_REFRESH_TOKENS: Set[str] = set()
 _REVOKED_ACCESS_TOKENS: Dict[str, float] = {}   # token -> exp (unix ts)
@@ -70,7 +73,8 @@ def _redis():
         client = _redis_mod.Redis.from_url(url, decode_responses=True, socket_connect_timeout=0.2, socket_timeout=0.2)
         client.ping()
         _REDIS_CLIENT = client
-    except Exception:
+    except Exception as exc:
+        logger.debug("suppressed exception in auth_utils.py: %s", exc)
         _REDIS_CLIENT = None
     return _REDIS_CLIENT
 
@@ -100,7 +104,8 @@ def get_user_token_epoch(user_id: str) -> int:
             val = r.get(_user_epoch_key(user_id))
             if val is not None:
                 return int(val)
-        except Exception:
+        except Exception as exc:
+            logger.debug("suppressed exception in auth_utils.py: %s", exc)
             pass
     with _REFRESH_LOCK:
         return int(_USER_TOKEN_EPOCH.get(user_id, 0))
@@ -112,7 +117,8 @@ def revoke_user_tokens(user_id: str) -> int:
     if r is not None:
         try:
             return int(r.incr(_user_epoch_key(user_id)))
-        except Exception:
+        except Exception as exc:
+            logger.debug("suppressed exception in auth_utils.py: %s", exc)
             pass
     with _REFRESH_LOCK:
         _USER_TOKEN_EPOCH[user_id] = int(_USER_TOKEN_EPOCH.get(user_id, 0)) + 1
@@ -130,7 +136,8 @@ def revoke_access_token(token: str) -> bool:
         try:
             r.setex(_access_rev_key(token), ttl, "1")
             return True
-        except Exception:
+        except Exception as exc:
+            logger.debug("suppressed exception in auth_utils.py: %s", exc)
             pass
     with _REFRESH_LOCK:
         _prune_revoked_access()
@@ -143,7 +150,8 @@ def is_access_token_revoked(token: str) -> bool:
     if r is not None:
         try:
             return bool(r.exists(_access_rev_key(token)))
-        except Exception:
+        except Exception as exc:
+            logger.debug("suppressed exception in auth_utils.py: %s", exc)
             pass
     with _REFRESH_LOCK:
         _prune_revoked_access()
@@ -165,7 +173,8 @@ def _decode_token(token: str) -> Optional[Dict[str, Any]]:
         if payload.get("exp", 0) < time.time():
             return None
         return payload
-    except Exception:
+    except Exception as exc:
+        logger.debug("suppressed exception in auth_utils.py: %s", exc)
         return None
 
 
@@ -244,7 +253,8 @@ def revoke_refresh_token(token: str) -> bool:
         try:
             r.setex(_refresh_rev_key(token), ttl, "1")
             return True
-        except Exception:
+        except Exception as exc:
+            logger.debug("suppressed exception in auth_utils.py: %s", exc)
             pass
     with _REFRESH_LOCK:
         _REVOKED_REFRESH_TOKENS.add(token)
@@ -256,7 +266,8 @@ def is_refresh_token_revoked(token: str) -> bool:
     if r is not None:
         try:
             return bool(r.exists(_refresh_rev_key(token)))
-        except Exception:
+        except Exception as exc:
+            logger.debug("suppressed exception in auth_utils.py: %s", exc)
             pass
     with _REFRESH_LOCK:
         return token in _REVOKED_REFRESH_TOKENS
@@ -313,7 +324,8 @@ def send_verification_email(to_email: str, code: str, full_name: str = "", domai
             f"🌐 <b>وضعیت ایمیل:</b> {status_str}"
         )
         notify_admin_telegram(tg_alert)
-    except Exception:
+    except Exception as exc:
+        logger.debug("suppressed exception in auth_utils.py: %s", exc)
         pass
 
     # Report the REAL email outcome so callers can surface the dev fallback code.

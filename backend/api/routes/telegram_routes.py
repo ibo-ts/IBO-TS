@@ -1,3 +1,5 @@
+from __future__ import annotations
+import logging
 """Telegram integration endpoints: bot webhook, Mini App linking, status.
 
 Security:
@@ -6,7 +8,6 @@ Security:
       * /link-code     -> deep link t.me/<bot>?start=link_<code> (code TTL 15m)
       * /link-initdata -> direct binding from the Mini App (signed initData)
 """
-from __future__ import annotations
 
 import asyncio
 import hashlib
@@ -32,6 +33,8 @@ from core.vault.models import (
 )
 
 router = APIRouter(prefix="/api/v1/telegram", tags=["Telegram"])
+logger = logging.getLogger(__name__)
+
 
 BOT_TOKEN = os.getenv("TELEGRAM_BOT_TOKEN", "").strip()
 BOT_USERNAME = os.getenv("TELEGRAM_BOT_USERNAME", "IBOTradingSignalsBot").lstrip("@")
@@ -74,7 +77,8 @@ def _channel_link() -> str:
                 return data["invite_link"]
             if data.get("username"):
                 return f"https://t.me/{data['username'].lstrip('@')}"
-    except Exception:
+    except Exception as exc:
+        logger.debug("suppressed exception in telegram_routes.py: %s", exc)
         pass
     return "https://t.me/+9xRSYcpT8RQzNzFk"
 
@@ -98,7 +102,8 @@ def _parse_user(raw: Optional[str]) -> Dict[str, Any]:
     try:
         obj = json.loads(raw or "{}")
         return obj if isinstance(obj, dict) else {}
-    except Exception:
+    except Exception as exc:
+        logger.debug("suppressed exception in telegram_routes.py: %s", exc)
         return {}
 
 
@@ -582,7 +587,8 @@ async def telegram_webhook(
         )
     try:
         update = await request.json()
-    except Exception:
+    except Exception as exc:
+        logger.debug("suppressed exception in telegram_routes.py: %s", exc)
         return {"ok": True}
     cm = update.get("my_chat_member")
     if isinstance(cm, dict):
@@ -658,7 +664,8 @@ async def link_initdata(
         try:
             body = await request.json()
             raw = str(body.get("initData") or "")
-        except Exception:
+        except Exception as exc:
+            logger.debug("suppressed exception in telegram_routes.py: %s", exc)
             raw = ""
     tg_user = verify_init_data(raw) or {}
     if not tg_user.get("id"):

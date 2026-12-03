@@ -1,3 +1,4 @@
+import logging
 """Admin Affiliate CMS Router for IBO-TS.
 
 Provides endpoints for:
@@ -26,6 +27,8 @@ from api.routes.admin_routes import require_admin_user
 from api.routes.affiliate_routes import validate_crypto_address
 
 router = APIRouter(prefix="/api/v1/admin/affiliate", tags=["Admin Affiliate CMS"])
+logger = logging.getLogger(__name__)
+
 
 SETTINGS_FILE = Path(__file__).resolve().parent.parent.parent.parent / "data" / "affiliate_settings.json"
 
@@ -60,7 +63,8 @@ def _load_settings() -> Dict[str, Any]:
                 res = dict(DEFAULT_SETTINGS)
                 res.update(data)
                 return res
-    except Exception:
+    except Exception as exc:
+        logger.debug("suppressed exception in admin_affiliate_routes.py: %s", exc)
         pass
     return dict(DEFAULT_SETTINGS)
 

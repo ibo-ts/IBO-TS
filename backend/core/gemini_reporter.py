@@ -1,3 +1,4 @@
+import logging
 # -*- coding: utf-8 -*-
 """Gemini AI Daily Performance Reporter & Intelligent Model Switcher.
 Provides structured 8-section analytical daily reports using official Google Gemini API.
@@ -11,6 +12,7 @@ import time
 import urllib.request
 from typing import Dict, Any, Optional, Tuple
 from pathlib import Path
+logger = logging.getLogger(__name__)
 
 # Supported, official, verified Google Gemini Models (latest first)
 PRIMARY_MODEL = "gemini-3.5-flash"
@@ -38,7 +40,8 @@ def get_gemini_api_key() -> str:
         try:
             from core.ai_switcher.key_vault import key_vault
             key = key_vault.get_next_healthy_key("gemini") or ""
-        except Exception:
+        except Exception as exc:
+            logger.debug("suppressed exception in gemini_reporter.py: %s", exc)
             key = ""
     return key
 
@@ -119,7 +122,8 @@ def generate_daily_analytical_report(
     if cache_file.exists():
         try:
             return json.loads(cache_file.read_text(encoding="utf-8"))
-        except Exception:
+        except Exception as exc:
+            logger.debug("suppressed exception in gemini_reporter.py: %s", exc)
             pass
 
     win_rate = round((pos_trades / total_trades * 100), 1) if total_trades > 0 else 0.0
@@ -233,7 +237,8 @@ def generate_daily_analytical_report(
                     structured_report["model_used"] = attempt_model
                     cache_file.write_text(json.dumps(structured_report, ensure_ascii=False, indent=2), encoding="utf-8")
                     return structured_report
-            except Exception:
+            except Exception as exc:
+                logger.debug("suppressed exception in gemini_reporter.py: %s", exc)
                 continue
         # Fallback logging
         print(f"[GEMINI SWITCHER] Model {attempt_model} failed: {err}; switching to next fallback...")
