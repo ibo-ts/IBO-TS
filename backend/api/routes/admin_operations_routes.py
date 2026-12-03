@@ -44,6 +44,11 @@ from core.vault.models import (
     get_utc_now,
 )
 from api.routes.admin_routes import require_admin_user
+from api.routes.admin_config_routes import _atomic_write_env
+
+logger = logging.getLogger(__name__)
+
+router = APIRouter(prefix="/api/v1/admin/ops", tags=["Admin Operations & Diagnostics"])
 
 
 def _safe_float(val: Any, default: float = 0.0) -> float:
@@ -55,9 +60,6 @@ def _safe_float(val: Any, default: float = 0.0) -> float:
     except Exception as exc:
         logger.warning("admin_operations suppressed exception: %s", exc)
         return default
-from api.routes.admin_config_routes import _atomic_write_env
-
-router = APIRouter(prefix="/api/v1/admin/ops", tags=["Admin Operations & Diagnostics"])
 
 BACKEND_DIR = Path(__file__).resolve().parent.parent.parent
 REPO_ROOT = BACKEND_DIR.parent
