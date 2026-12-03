@@ -1,3 +1,4 @@
+from __future__ import annotations
 # -*- coding: utf-8 -*-
 """Event-Driven Editorial Engine, UTM Builder & SEO/AEO/GEO Quality Pipeline (Stage B).
 
@@ -9,7 +10,6 @@ Implements P001 Sections 7, 9, and 10:
   absence of keyword stuffing, zero misleading profit guarantees, and zero PII leaks.
 - Queues compliant drafts into Stage A's TelegramApprovalItem queue (never sends live).
 """
-from __future__ import annotations
 
 import re
 from collections import Counter

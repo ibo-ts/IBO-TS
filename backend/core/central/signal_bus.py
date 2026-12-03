@@ -98,7 +98,8 @@ class SignalBus:
         if cls._signal_queue is not None:
             try:
                 cls._signal_queue.put_nowait(signal)
-            except Exception:
+            except Exception as exc:
+                logger.debug("suppressed exception in signal_bus.py: %s", exc)
                 pass
         else:
             # Fallback sync append if loop not running
@@ -127,7 +128,8 @@ class SignalBus:
                     if isinstance(s, dict) and s.get("symbol"):
                         loaded.append(s)
                         cls._recent_signals.append(s)
-                except Exception:
+                except Exception as exc:
+                    logger.debug("suppressed exception in signal_bus.py: %s", exc)
                     continue
         except Exception as e:
             logger.warning(f"Could not seed signals from journal: {e}")

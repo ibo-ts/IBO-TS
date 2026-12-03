@@ -1,10 +1,10 @@
+from __future__ import annotations
 """Supabase JWT verification kept isolated from business authorization.
 
 The verifier validates issuer/audience/expiry and returns only a normalized
 external identity. Subscription, admin, vault and trading permissions remain
 owned by IBO-TS and must resolve through the internal user table.
 """
-from __future__ import annotations
 
 import base64
 import json

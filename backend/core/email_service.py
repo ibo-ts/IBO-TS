@@ -1,3 +1,5 @@
+import logging
+logger = logging.getLogger(__name__)
 # -*- coding: utf-8 -*-
 """Email automation and Telegram Admin Messenger dispatcher for IBO-TS.
 Fully integrated with official responsive email templates and multiple fallbacks.
@@ -15,7 +17,8 @@ try:
     _env_path = Path(__file__).resolve().parent.parent / ".env"
     if _env_path.exists():
         load_dotenv(dotenv_path=_env_path, override=False)
-except Exception:
+except Exception as exc:
+    logger.debug("suppressed exception in email_service.py: %s", exc)
     pass
 
 import smtplib
@@ -130,7 +133,8 @@ def notify_admin_telegram(text: str, reply_markup: Optional[Dict[str, Any]] = No
                             bot_token = ln.split("=", 1)[1].strip().strip('"').strip("'")
                         elif (ln.startswith("TELEGRAM_ADMIN_CHAT_ID=") or ln.startswith("ADMIN_TELEGRAM_CHAT_ID=")) and not admin_chat_id:
                             admin_chat_id = ln.split("=", 1)[1].strip().strip('"').strip("'")
-        except Exception:
+        except Exception as exc:
+            logger.debug("suppressed exception in email_service.py: %s", exc)
             pass
 
     if not bot_token or not admin_chat_id:

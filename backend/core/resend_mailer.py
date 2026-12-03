@@ -1,3 +1,5 @@
+from __future__ import annotations
+import logging
 # -*- coding: utf-8 -*-
 """Resend Transactional Email Transport for IBO-TS.
 
@@ -10,7 +12,7 @@ HTTP 429 rate limit failover, and velocity emergency alerts.
 Sends via Resend REST API v1 (https://api.resend.com/emails).
 """
 
-from __future__ import annotations
+logger = logging.getLogger(__name__)
 
 import json
 import os
@@ -24,7 +26,8 @@ try:
     _env_path = Path(__file__).resolve().parent.parent / ".env"
     if _env_path.exists():
         load_dotenv(dotenv_path=_env_path, override=False)
-except Exception:
+except Exception as exc:
+    logger.debug("suppressed exception in resend_mailer.py: %s", exc)
     pass
 
 from core.email_quota_manager import quota_manager

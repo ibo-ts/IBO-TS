@@ -1,10 +1,10 @@
+from __future__ import annotations
 """Safe mapping from a verified Supabase identity to an IBO-TS user.
 
 Provider claims never grant subscriptions, admin, vault, or trading access.
 Email matching is deliberately not an automatic account merge; an existing
 account must first link the external identity through an authenticated flow.
 """
-from __future__ import annotations
 
 from datetime import datetime, timezone
 from typing import Optional

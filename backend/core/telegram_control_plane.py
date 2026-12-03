@@ -1,3 +1,5 @@
+from __future__ import annotations
+import logging
 # -*- coding: utf-8 -*-
 """Unified Telegram Automation Control Plane (Stage A).
 
@@ -5,7 +7,7 @@ Provides centralized governance, job inventory, kill-switch enforcement,
 secret-redacted audit logging, and staged approval queuing without
 touching the core scanner, analyzer, or trading engines.
 """
-from __future__ import annotations
+logger = logging.getLogger(__name__)
 
 import json
 import re
@@ -104,7 +106,8 @@ def redact_secrets(value: Any) -> str:
     if isinstance(value, (dict, list)):
         try:
             raw = json.dumps(value, ensure_ascii=False, default=str)
-        except Exception:
+        except Exception as exc:
+            logger.debug("suppressed exception in telegram_control_plane.py: %s", exc)
             raw = str(value)
     else:
         raw = str(value)

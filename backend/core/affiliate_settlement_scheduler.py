@@ -1,3 +1,4 @@
+from __future__ import annotations
 """Automated Owner Split-Withdrawal (84%/100%) & Daily 23:00 Affiliate Settlement.
 
 - When a payment confirms on Trybit/CryptoCloud:
@@ -12,7 +13,6 @@
   * Sends a complete summary report to the owner on Telegram (`notify_admin_telegram`).
 """
 
-from __future__ import annotations
 
 import asyncio
 import datetime
@@ -76,7 +76,8 @@ async def dispatch_owner_instant_split(
     )
     try:
         await asyncio.to_thread(notify_admin_telegram, tg_text)
-    except Exception:
+    except Exception as exc:
+        logger.debug("suppressed exception in affiliate_settlement_scheduler.py: %s", exc)
         pass
 
     return {
@@ -175,7 +176,8 @@ async def run_daily_affiliate_settlement(
 
     try:
         await asyncio.to_thread(notify_admin_telegram, "\n".join(lines))
-    except Exception:
+    except Exception as exc:
+        logger.debug("suppressed exception in affiliate_settlement_scheduler.py: %s", exc)
         pass
 
     return {

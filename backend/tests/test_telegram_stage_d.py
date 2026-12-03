@@ -1,6 +1,6 @@
+from __future__ import annotations
 # -*- coding: utf-8 -*-
 """Stage D tests (P001): Real TDLib owner client channel creation, stats, feed read & fail-closed guards."""
-from __future__ import annotations
 
 import asyncio
 from datetime import datetime, timezone

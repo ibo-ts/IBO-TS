@@ -1,3 +1,4 @@
+from __future__ import annotations
 # -*- coding: utf-8 -*-
 """Verified Performance & PNL Trigger Gate (Stage B - P001 Section 8).
 
@@ -6,7 +7,6 @@ Safe-by-default: disabled (`enabled=False`, `formula_approved=False`) until exac
 denominator, fee/funding/slippage accounting, window, and test destination are
 explicitly approved. Never fabricates returns or implies future guarantees.
 """
-from __future__ import annotations
 
 import hashlib
 import json

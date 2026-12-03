@@ -1,6 +1,6 @@
+from __future__ import annotations
 # -*- coding: utf-8 -*-
 """Stage A security, secret-hygiene, RBAC, kill-switch & control-plane tests (P001)."""
-from __future__ import annotations
 
 from pathlib import Path
 import pytest

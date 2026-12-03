@@ -1,3 +1,4 @@
+from __future__ import annotations
 import logging
 # -*- coding: utf-8 -*-
 """System Status Reporter & Autonomous Hourly Engineering Pulse for IBO-TS.
@@ -10,7 +11,6 @@ Compiles a genuinely dynamic, non-repetitive hourly executive report backed by:
   5. Persistent hourly ledger in data/hermes_hourly_history.json
 """
 
-from __future__ import annotations
 
 import asyncio
 import html

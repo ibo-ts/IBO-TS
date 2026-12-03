@@ -1,3 +1,4 @@
+from __future__ import annotations
 # -*- coding: utf-8 -*-
 """Localized renderers for the three Cloudflare-native transactional emails.
 
@@ -5,7 +6,6 @@ Templates live in ``backend/email_templates/`` and are rendered with simple,
 explicit placeholders — matching the luxury IBO-TS dark trading terminal aesthetic.
 """
 
-from __future__ import annotations
 
 import html
 from pathlib import Path

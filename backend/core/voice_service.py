@@ -1,3 +1,4 @@
+from __future__ import annotations
 # -*- coding: utf-8 -*-
 """Groq Whisper Persian Voice Transcription Service.
 
@@ -5,7 +6,6 @@ Transcribes Telegram and app voice notes into Persian text using Groq's
 Whisper Large V3 API with zero latency and ultra-high accuracy.
 """
 
-from __future__ import annotations
 
 import io
 import os

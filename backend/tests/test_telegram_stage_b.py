@@ -1,6 +1,6 @@
+from __future__ import annotations
 # -*- coding: utf-8 -*-
 """Stage B tests (P001): Verified PNL gate, Editorial/UTM/SEO pipeline, Bot API circuit breaker."""
-from __future__ import annotations
 
 import asyncio
 import json

@@ -1,3 +1,4 @@
+from __future__ import annotations
 """Unified Dual-Domain Analytics & Growth Telemetry Engine for Hermes & Admin CMS.
 
 Aggregates live data across both `ibo-ts.com` (Global EN) and `ibo-ts.ir` (Iran FA):
@@ -8,7 +9,6 @@ Aggregates live data across both `ibo-ts.com` (Global EN) and `ibo-ts.ir` (Iran 
 All external APIs fail closed with clear status when credentials/tokens are missing.
 """
 
-from __future__ import annotations
 
 import datetime
 import json

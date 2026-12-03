@@ -125,7 +125,8 @@ def verify_init_data(init_data: str, max_age_sec: int = 3600) -> Optional[Dict[s
         if auth_date and (datetime.now(timezone.utc).timestamp() - auth_date) > max_age_sec:
             return None
         return _parse_user(pairs.get("user"))
-    except Exception:  # noqa: BLE001
+    except Exception as exc:  # noqa: BLE001
+        logger.debug("telegram initData verification failed: %s", exc)
         return None
 
 

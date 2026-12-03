@@ -1,3 +1,4 @@
+from __future__ import annotations
 # -*- coding: utf-8 -*-
 """SEO, GEO (Generative Engine Optimization) & AEO (Answer Engine Optimization) Engine.
 
@@ -8,7 +9,6 @@ Provides:
 4. Autonomous traffic growth ideation matrix for the Strategic Planner agent
 """
 
-from __future__ import annotations
 
 import re
 from typing import Any, Dict, List, Optional

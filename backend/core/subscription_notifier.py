@@ -1,3 +1,4 @@
+from __future__ import annotations
 # -*- coding: utf-8 -*-
 """Subscription expiration scanner and automated countdown email notifier.
 
@@ -6,7 +7,6 @@ expiration warning notifications (5, 4, 3, 2, and 1 days remaining) using the
 Cloudflare-native email transport and Admin Telegram mirroring.
 """
 
-from __future__ import annotations
 
 import asyncio
 import datetime

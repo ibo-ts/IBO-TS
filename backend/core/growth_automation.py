@@ -1,6 +1,6 @@
+from __future__ import annotations
 """Abandoned Checkout Recovery & Daily Hermes Growth/Ad-Window Telegram Reporter."""
 
-from __future__ import annotations
 
 import asyncio
 import datetime

@@ -1,3 +1,5 @@
+import logging
+logger = logging.getLogger(__name__)
 """High-Level Service for Multi-Tenant User Management and Encrypted Credential Vault."""
 
 import json
@@ -187,7 +189,8 @@ class VaultService:
             try:
                 raw_key = decrypt_secret(c.encrypted_api_key)
                 masked_key = mask_secret(raw_key)
-            except Exception:
+            except Exception as exc:
+                logger.debug("suppressed exception in service.py: %s", exc)
                 masked_key = "***"
 
             output.append({

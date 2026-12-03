@@ -1,3 +1,4 @@
+from __future__ import annotations
 """Programmatic SEO/AEO/GEO Landing Pages for all 18 Supported Exchanges.
 
 Serves fast, indexable, dual-domain (EN on ibo-ts.com / FA RTL on ibo-ts.ir)
@@ -5,7 +6,6 @@ HTML5 pages at `/exchange/{slug}` with Schema.org JSON-LD (`SoftwareApplication`
 + `FAQPage`) and direct conversion CTAs to `/pricing`.
 """
 
-from __future__ import annotations
 
 import html
 import json

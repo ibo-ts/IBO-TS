@@ -191,7 +191,8 @@ class AIKeyVault:
                         if status == "RATE_LIMITED":
                             item["status"] = "ACTIVE"
                         dirty = True
-                    except Exception:
+                    except Exception as exc:
+                        logger.debug("suppressed exception in key_vault.py: %s", exc)
                         pass
 
                 cred_until = item.get("credits_exhausted_until")
@@ -204,7 +205,8 @@ class AIKeyVault:
                             item["credits_exhausted_until"] = None
                             item["paid_credits_exhausted"] = False
                             dirty = True
-                    except Exception:
+                    except Exception as exc:
+                        logger.debug("suppressed exception in key_vault.py: %s", exc)
                         pass
                 elif require_paid_credits and item.get("paid_credits_exhausted"):
                     continue

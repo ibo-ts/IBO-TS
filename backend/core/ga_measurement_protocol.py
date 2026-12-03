@@ -1,3 +1,4 @@
+from __future__ import annotations
 # -*- coding: utf-8 -*-
 """Google Analytics 4 (GA4) Server-Side Measurement Protocol Service.
 
@@ -9,7 +10,6 @@ Supports asynchronous (httpx) and synchronous execution with built-in validation
 against GA4 debug endpoints (https://www.google-analytics.com/debug/mp/collect).
 """
 
-from __future__ import annotations
 
 import hashlib
 import json

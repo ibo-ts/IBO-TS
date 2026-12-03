@@ -1,3 +1,5 @@
+from __future__ import annotations
+import logging
 # -*- coding: utf-8 -*-
 """Official Telegram Bot API Transport Adapter & Rate-Limit Circuit Breaker (Stage B).
 
@@ -9,7 +11,7 @@ and zero rate-limit/anti-spam evasion). Fails closed unless:
 - Target surface is authorized and body contains zero leaked secrets
 On HTTP 429 or platform restriction, pauses the job and trips halt without retrying.
 """
-from __future__ import annotations
+logger = logging.getLogger(__name__)
 
 import os
 from typing import Any, Dict, Optional
@@ -108,7 +110,8 @@ async def dispatch_approved_draft(
 
     try:
         data = resp.json()
-    except Exception:
+    except Exception as exc:
+        logger.debug("suppressed exception in telegram_bot_adapter.py: %s", exc)
         data = {"ok": False, "description": resp.text[:300]}
 
     desc_text = redact_secrets(str(data.get("description") or resp.text[:250]))

@@ -1,3 +1,5 @@
+from __future__ import annotations
+import logging
 # -*- coding: utf-8 -*-
 """Owner-Authorized Telegram User Client Engine (TDLib / MTProto via Telethon).
 
@@ -11,7 +13,7 @@ Hard safety & privacy invariants (P001 Sections 3 & 6):
 - Enforces TELEGRAM_SESSION_FILE outside the Git repository and fails closed unless authorized.
 - Never scrapes group member lists, sends unsolicited bulk DMs, or evades FloodWait.
 """
-from __future__ import annotations
+logger = logging.getLogger(__name__)
 
 import os
 from pathlib import Path
@@ -122,7 +124,8 @@ async def create_owner_channel(
                 bot_entity = await client.get_input_entity(bot_user)
                 try:
                     await client(InviteToChannelRequest(channel=channel, users=[bot_entity]))
-                except Exception:
+                except Exception as exc:
+                    logger.debug("suppressed exception in telegram_tdlib_engine.py: %s", exc)
                     pass
                 rights = ChatAdminRights(
                     post_messages=True,

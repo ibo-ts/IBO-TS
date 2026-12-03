@@ -1,6 +1,6 @@
+from __future__ import annotations
 # -*- coding: utf-8 -*-
 """Admin-only Control Plane routes for Telegram Automation & Governance (Stage A)."""
-from __future__ import annotations
 
 from datetime import datetime
 from typing import Any, Dict, List, Optional

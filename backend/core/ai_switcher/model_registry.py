@@ -259,7 +259,8 @@ def _load_cached_discovery() -> List[Dict[str, Any]]:
                 _LIVE_DISCOVERED_MODELS = payload.get("models", [])
                 _LAST_DISCOVERY_TS = float(payload.get("updated_at", 0))
                 return _LIVE_DISCOVERED_MODELS
-        except Exception:
+        except Exception as exc:
+            logger.debug("suppressed exception in model_registry.py: %s", exc)
             pass
     return _LIVE_DISCOVERED_MODELS
 

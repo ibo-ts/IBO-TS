@@ -1,3 +1,4 @@
+from __future__ import annotations
 """SnappPay Official Online Merchant Gateway (Direct + 4-Installment BNPL).
 
 Implements SnappPay's official Online Merchant REST API v1:
@@ -13,7 +14,6 @@ All calls fail closed when merchant credentials (`SNAPPPAY_CLIENT_ID`,
 Never fabricates fake payment links or approvals.
 """
 
-from __future__ import annotations
 
 import logging
 import os

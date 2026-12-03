@@ -17,7 +17,8 @@ import httpx
 logger = logging.getLogger(__name__)
 try:
     from PIL import Image, ImageDraw, ImageFont
-except Exception:  # optional dependency in some CI/test envs
+except Exception as exc:  # optional dependency in some CI/test envs
+    logger.debug("PIL unavailable: %s", exc)
     Image = ImageDraw = ImageFont = None
 
 SCREENSHOT_DIR = Path(__file__).resolve().parents[1] / "data" / "trade_screenshots"

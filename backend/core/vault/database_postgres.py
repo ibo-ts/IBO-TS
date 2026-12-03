@@ -1,3 +1,5 @@
+import logging
+logger = logging.getLogger(__name__)
 """
 PostgreSQL Migration Configuration
 ===================================
@@ -112,7 +114,8 @@ async def check_db_connection() -> bool:
         async with engine.begin() as conn:
             await conn.execute(text("SELECT 1"))
         return True
-    except Exception:
+    except Exception as exc:
+        logger.debug("suppressed exception in database_postgres.py: %s", exc)
         return False
 
 

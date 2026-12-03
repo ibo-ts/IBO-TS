@@ -1,3 +1,5 @@
+from __future__ import annotations
+import logging
 # -*- coding: utf-8 -*-
 """Email Quota and Dynamic Rate-Limiter Manager for IBO-TS.
 
@@ -6,7 +8,7 @@ dynamic auto-switching upon limit exhaustion/HTTP 429, and automated
 Telegram emergency alerts upon critical quota depletion.
 """
 
-from __future__ import annotations
+logger = logging.getLogger(__name__)
 
 import json
 import os
@@ -78,7 +80,8 @@ class EmailQuotaManager:
                     state = json.load(f)
             else:
                 state = {}
-        except Exception:
+        except Exception as exc:
+            logger.debug("suppressed exception in email_quota_manager.py: %s", exc)
             state = {}
 
         return self._sanitize_and_reset_state(state)
@@ -212,7 +215,8 @@ class EmailQuotaManager:
             import core.resend_mailer as rm
             primary_key = rm.get_resend_api_key(primary_from)
             fallback_key = rm.get_resend_api_key(fallback_from)
-        except Exception:
+        except Exception as exc:
+            logger.debug("suppressed exception in email_quota_manager.py: %s", exc)
             primary_key = (
                 os.getenv("RESEND_API_KEY_COM", "").strip()
                 if primary_acc == "com"

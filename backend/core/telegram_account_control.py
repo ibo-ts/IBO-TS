@@ -1,3 +1,5 @@
+from __future__ import annotations
+import logging
 # -*- coding: utf-8 -*-
 """Owner-Controlled Telegram Dual-Surface Governance (Stage C - P001 Sections 3 & 6).
 
@@ -9,7 +11,7 @@ user-session capabilities under strict owner policy and zero secret leakage:
 - Anti-spam invariants (no unsolicited bulk DM, no member scraping, no evasion)
   are permanently locked and cannot be overridden by any configuration update.
 """
-from __future__ import annotations
+logger = logging.getLogger(__name__)
 
 import os
 from datetime import datetime, timedelta, timezone
@@ -217,7 +219,8 @@ async def create_vip_invite_link(
 
     try:
         data = resp.json()
-    except Exception:
+    except Exception as exc:
+        logger.debug("suppressed exception in telegram_account_control.py: %s", exc)
         data = {"ok": False, "description": resp.text[:250]}
 
     if resp.status_code == 200 and data.get("ok") is True:

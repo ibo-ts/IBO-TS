@@ -1,3 +1,4 @@
+from __future__ import annotations
 """No-KYC Instant Crypto Payment Gateway & Automated Payout Service.
 
 Supports:
@@ -9,7 +10,6 @@ Supports:
 All external calls fail closed when API keys are missing or invalid.
 """
 
-from __future__ import annotations
 
 import hashlib
 import hmac
@@ -136,7 +136,8 @@ def verify_cryptocloud_jwt(token: str) -> bool:
         if exp is not None and float(exp) < time.time():
             return False
         return True
-    except Exception:
+    except Exception as exc:
+        logger.debug("suppressed exception in crypto_gateway.py: %s", exc)
         return False
 
 

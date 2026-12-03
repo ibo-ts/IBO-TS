@@ -1,3 +1,4 @@
+from __future__ import annotations
 # -*- coding: utf-8 -*-
 """IBO-TS Official Enterprise Email Template System & React-Matched UI Engine.
 
@@ -21,7 +22,6 @@ Templates Included:
   6. Password Changed Security Alert
 """
 
-from __future__ import annotations
 
 import html
 from typing import Optional, Dict, Any, Tuple

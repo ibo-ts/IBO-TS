@@ -1,6 +1,6 @@
+from __future__ import annotations
 # -*- coding: utf-8 -*-
 """Stage C tests (P001): Owner dual-surface account control, GSC OAuth2 JWT, VIP invites, and Control Plane API."""
-from __future__ import annotations
 
 import asyncio
 import json

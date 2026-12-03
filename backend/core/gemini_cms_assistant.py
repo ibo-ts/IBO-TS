@@ -1,5 +1,7 @@
-"""Gemini Latest Free Auto-Switcher & Scoped CMS AI Assistant."""
 from __future__ import annotations
+import logging
+"""Gemini Latest Free Auto-Switcher & Scoped CMS AI Assistant."""
+logger = logging.getLogger(__name__)
 
 import json
 import os
@@ -99,7 +101,8 @@ async def auto_fix_config_error(
             ),
             "explanation_fa": parsed.get("explanation_fa", "تنظیم پیشنهادی آماده شد."),
         }
-    except Exception:
+    except Exception as exc:
+        logger.debug("suppressed exception in gemini_cms_assistant.py: %s", exc)
         return {
             "ok": True,
             "model": res["model"],

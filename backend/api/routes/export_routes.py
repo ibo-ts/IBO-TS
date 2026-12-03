@@ -1,3 +1,4 @@
+from __future__ import annotations
 """
 FastAPI Export Routes for Google Sheets, CSV, and Analytical Portfolios.
 ========================================================================
@@ -6,7 +7,6 @@ Endpoints:
 - GET /api/v1/export/trades  : Download full trade history in CSV/TSV/JSON.
 """
 
-from __future__ import annotations
 
 import logging
 from typing import Optional

@@ -1,3 +1,5 @@
+import logging
+logger = logging.getLogger(__name__)
 """Abstract Base Exchange Adapter defining the universal multi-exchange interface."""
 
 from abc import ABC, abstractmethod
@@ -132,7 +134,8 @@ class BaseExchange(ABC):
             try:
                 t = await self.fetch_ticker(p, market_type)
                 results.append(t)
-            except Exception:
+            except Exception as exc:
+                logger.debug("suppressed exception in base_exchange.py: %s", exc)
                 pass
         return results
 
@@ -259,7 +262,8 @@ class BaseExchange(ABC):
             try:
                 res = await self.cancel_order(o.symbol, o.order_id, market_type)
                 cancelled.append(res)
-            except Exception:
+            except Exception as exc:
+                logger.debug("suppressed exception in base_exchange.py: %s", exc)
                 pass
         return cancelled
 

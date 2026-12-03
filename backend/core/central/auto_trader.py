@@ -1,3 +1,4 @@
+from __future__ import annotations
 """
 Auto-Trader Execution Worker.
 =============================
@@ -11,7 +12,6 @@ Design & Safety:
   - Risk-managed: Honors user capital_allocation_pct (default 1%).
   - Persistence: State of executed signals saved to disk across restarts.
 """
-from __future__ import annotations
 
 import asyncio
 import json
@@ -182,7 +182,8 @@ async def _calculate_order_quantity(
                     from core.market_service import get_live_usdt_toman_rate
                     rate_info = await get_live_usdt_toman_rate()
                     rate = float(rate_info.get("usdt_toman", 65000)) or 65000.0
-                except Exception:
+                except Exception as exc:
+                    logger.debug("suppressed exception in auto_trader.py: %s", exc)
                     rate = 65000.0
                 usdt_bal = toman_bal / rate
 
