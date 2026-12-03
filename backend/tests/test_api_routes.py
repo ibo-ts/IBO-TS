@@ -101,8 +101,8 @@ def test_futures_funding_rate(auth_headers):
     assert response.status_code in [200, 400, 500, 502]
 
 
-def test_bot_spec_endpoint():
-    response = client.get("/api/v1/bot/spec")
+def test_bot_spec_endpoint(auth_headers):
+    response = client.get("/api/v1/bot/spec", headers=auth_headers)
     assert response.status_code == 200
     data = response.json()
     assert data["success"] is True

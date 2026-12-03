@@ -151,6 +151,25 @@ def verify_refresh_token(token: str) -> Optional[Dict[str, Any]]:
     return payload
 
 
+def rotate_refresh_token(token: str) -> Optional[Dict[str, str]]:
+    """Revokes old refresh token and issues a new refresh+access token pair."""
+    payload = verify_refresh_token(token)
+    if not payload:
+        return None
+    if not revoke_refresh_token(token):
+        return None
+    user_id = str(payload.get("sub") or "")
+    email = str(payload.get("email") or "")
+    role = str(payload.get("role") or "user")
+    return {
+        "access_token": create_access_token(user_id, email, role=role),
+        "refresh_token": create_refresh_token(user_id, email, role=role),
+        "user_id": user_id,
+        "email": email,
+        "role": role,
+    }
+
+
 def revoke_refresh_token(token: str) -> bool:
     """Marks a refresh token as revoked so it can no longer mint access tokens."""
     payload = _decode_token(token)

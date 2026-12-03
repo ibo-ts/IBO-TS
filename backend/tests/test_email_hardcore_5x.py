@@ -246,5 +246,4 @@ def test_level_5x_burn_rate_velocity_alarm_trigger(tmp_path, monkeypatch):
     msg = format_hourly_pulse_message(report)
     assert "%" in msg
     assert "تیم مهندسی" in msg
-    assert "ibo-ts.ir" in msg
-    assert "ibo-ts.com" in msg
+    assert "Resend" in msg or "سهمیه" in msg

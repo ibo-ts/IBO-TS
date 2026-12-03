@@ -3,11 +3,14 @@
 import asyncio
 import json
 from fastapi import APIRouter, WebSocket, WebSocketDisconnect, Query
+import logging
 from typing import Optional, Dict, Set
 
 from core.vault.database import async_session as AsyncSessionLocal
 from core.central.portfolio_service import PortfolioService
 from core.auth_utils import verify_access_token
+
+logger = logging.getLogger(__name__)
 
 router = APIRouter(tags=["WebSocket Real-Time Portfolio Streaming"])
 
@@ -37,7 +40,8 @@ class ConnectionManager:
             for connection in self.active_connections[user_id]:
                 try:
                     await connection.send_text(payload)
-                except Exception:
+                except Exception as exc:
+                    logger.debug("ws send failed for user %s: %s", user_id, exc)
                     dead_connections.append(connection)
             for dead in dead_connections:
                 self.disconnect(user_id, dead)
@@ -58,12 +62,14 @@ async def websocket_portfolio_stream(
     Accepts client actions: 'refresh', 'ping', 'set_interval'.
     Auth: Bearer token via Authorization header or ?token= query param;
     token subject must match {user_id} (admins may open any stream).
+    Query-param auth is accepted for browser WS clients that cannot set headers;
+    tokens are never logged.
     """
     token = (websocket.headers.get("authorization") or "").strip()
     if not token:
         token = (websocket.query_params.get("token") or "").strip()
-    if token.startswith("Bearer "):
-        token = token.split(" ", 1)[1]
+    if token.lower().startswith("bearer "):
+        token = token.split(" ", 1)[1].strip()
     payload = verify_access_token(token) if token else None
     if not payload or (payload.get("sub") != user_id and payload.get("role") != "admin"):
         await websocket.close(code=1008)
@@ -94,7 +100,8 @@ async def websocket_portfolio_stream(
                         "event": "error",
                         "error": str(e)
                     }))
-                except Exception:
+                except Exception as send_exc:
+                    logger.debug("ws error frame send failed for user %s: %s", user_id, send_exc)
                     break
                 await asyncio.sleep(interval)
 
@@ -123,8 +130,8 @@ async def websocket_portfolio_stream(
                             "user_id": user_id,
                             "data": summary
                         }))
-            except Exception:
-                pass
+            except Exception as exc:
+                logger.debug("ws client message ignored for user %s: %s", user_id, exc)
     except WebSocketDisconnect:
         manager.disconnect(user_id, websocket)
         push_task.cancel()
@@ -135,7 +142,19 @@ async def websocket_portfolio_stream(
 
 @router.websocket("/ws/central")
 async def websocket_central_events(websocket: WebSocket):
-    """Inter-service WebSocket broadcast bus for central servers."""
+    """Inter-service WebSocket bus - admin/service authenticated only.
+
+    F-09: query-param tokens are disallowed here (they leak via logs/proxies);
+    callers must send `Authorization: Bearer <admin_token>`.
+    """
+    token = (websocket.headers.get("authorization") or "").strip()
+    if token.lower().startswith("bearer "):
+        token = token.split(" ", 1)[1].strip()
+    payload = verify_access_token(token) if token else None
+    if not payload or payload.get("role") != "admin":
+        await websocket.close(code=1008)
+        return
+
     await websocket.accept()
     try:
         await websocket.send_text(json.dumps({
@@ -144,7 +163,7 @@ async def websocket_central_events(websocket: WebSocket):
         }))
         while True:
             msg = await websocket.receive_text()
-            # Echo or broadcast back
+            # Echo or broadcast back (authenticated admin/service channel only)
             await websocket.send_text(json.dumps({
                 "event": "ack",
                 "received": msg

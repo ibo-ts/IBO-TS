@@ -1,4 +1,4 @@
-"""Seed sample documents into ChromaDB vector database.
+r"""Seed sample documents into ChromaDB vector database.
 
 Run:
     cd backend

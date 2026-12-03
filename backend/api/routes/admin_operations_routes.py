@@ -816,19 +816,29 @@ async def tail_server_log(
         }
 
     try:
-        all_lines = target.read_text(encoding="utf-8", errors="replace").splitlines()
+        def _tail_lines(path: Path, max_lines: int, needle: Optional[str], max_bytes: int = 2_000_000):
+            needle_l = needle.strip().lower() if needle and needle.strip() else None
+            size = path.stat().st_size
+            read_size = min(size, max_bytes)
+            with path.open("rb") as f:
+                if read_size < size:
+                    f.seek(size - read_size)
+                chunk = f.read().decode("utf-8", errors="replace")
+            rows = chunk.splitlines()
+            if read_size < size and rows:
+                rows = rows[1:]  # drop partial first line
+            if needle_l:
+                rows = [ln for ln in rows if needle_l in ln.lower()]
+            return rows[-max_lines:], len(rows)
+
+        tail, total_matched = _tail_lines(target, lines, grep)
     except Exception as exc:
         raise HTTPException(status_code=500, detail=f"خطا در خواندن فایل لاگ: {exc}")
 
-    if grep and grep.strip():
-        needle = grep.strip().lower()
-        all_lines = [ln for ln in all_lines if needle in ln.lower()]
-
-    tail = all_lines[-lines:]
     return {
         "status": "success",
         "file": safe_name,
-        "total_matched": len(all_lines),
+        "total_matched": total_matched,
         "lines": tail,
     }
 

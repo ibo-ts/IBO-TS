@@ -25,6 +25,7 @@ from core.auth_utils import (
     hash_password, verify_password, create_access_token,
     verify_access_token, generate_otp_code, send_verification_email,
     create_refresh_token, verify_refresh_token, revoke_refresh_token,
+    rotate_refresh_token,
     revoke_access_token, revoke_user_tokens,
 )
 from api.middleware.rate_limiter import rate_limit
@@ -257,7 +258,8 @@ async def register_manual_email(req: RegisterRequest, request: Request, db: Asyn
     result = await db.execute(select(User).where(User.email == clean_email))
     existing = result.scalar_one_or_none()
     if existing and existing.is_verified:
-        raise HTTPException(status_code=400, detail="این ایمیل قبلاً ثبت شده است. لطفاً وارد شوید.")
+        # Prevent account enumeration: return generic pending response.
+        return AuthResponse(status="pending_verification", message="اگر اطلاعات وارد شده معتبر باشد، کد تایید ارسال خواهد شد.")
 
     if not existing:
         user_id = f"usr_{int(datetime.datetime.now().timestamp()*1000)}_{secrets.token_hex(3)}"
@@ -266,7 +268,6 @@ async def register_manual_email(req: RegisterRequest, request: Request, db: Asyn
                     password_hash=hash_password(req.password), is_verified=False, is_active=True)
         await assign_referral_code_if_needed(db, user)
 
-        # Associate referrer if provided via body, query, cookie or header
         incoming_ref = (
             req.ref or req.referral_code or
             request.query_params.get("ref") or
@@ -354,24 +355,25 @@ class RefreshTokenRequest(BaseModel):
 @router.post("/refresh", response_model=AuthResponse)
 @rate_limit("auth_refresh", "30/minute")
 async def refresh_access_token(req: RefreshTokenRequest, request: Request, db: AsyncSession = Depends(get_db)):
-    """Mints a fresh access token from a valid, non-revoked refresh token."""
-    payload = verify_refresh_token(req.refresh_token)
-    if not payload:
+    """Rotates refresh token and mints a fresh access token."""
+    rotated = rotate_refresh_token(req.refresh_token)
+    if not rotated:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="توکن تازه‌سازی نامعتبر یا منقضی شده است.",
         )
-    user_id = payload.get("sub")
-    result = await db.execute(select(User).where(User.id == user_id))
+    result = await db.execute(select(User).where(User.id == rotated["user_id"]))
     user = result.scalar_one_or_none()
     if not user or not user.is_active:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED,
                             detail="User not found or inactive.")
-    new_token = create_access_token(user.id, user.email, role=user.role or "user")
-    return AuthResponse(status="success", token=new_token,
-                        user={"id": user.id, "email": user.email, "full_name": user.full_name,
-                              "role": user.role},
-                        message="توکن دسترسی تازه‌سازی شد.")
+    return AuthResponse(
+        status="success",
+        token=rotated["access_token"],
+        refresh_token=rotated["refresh_token"],
+        user={"id": user.id, "email": user.email, "full_name": user.full_name, "role": user.role},
+        message="توکن دسترسی تازه‌سازی شد.",
+    )
 
 
 @router.post("/revoke", response_model=AuthResponse)
@@ -391,12 +393,11 @@ async def resend_email_otp(req: ResendOtpRequest, request: Request, db: AsyncSes
     clean_email = req.email.lower().strip()
     result = await db.execute(select(User).where(User.email == clean_email))
     user = result.scalar_one_or_none()
-    if not user:
-        raise HTTPException(status_code=404, detail="کاربری با این ایمیل یافت نشد.")
-    if user.is_verified:
-        raise HTTPException(status_code=400, detail="این حساب قبلاً تایید شده است. لطفاً وارد شوید.")
-
     target_domain = "ibo-ts.com" if "com" in (request.headers.get("host") or "").lower() else "ibo-ts.ir"
+    if not user or user.is_verified:
+        # Generic response to prevent account enumeration.
+        return AuthResponse(status="pending_verification", message="اگر حسابی با این ایمیل وجود داشته باشد، کد تایید ارسال خواهد شد.")
+
     msg, dev_code = await _issue_email_otp(db, clean_email, user.full_name or "", domain=target_domain)
     return AuthResponse(status="pending_verification", message="کد تایید جدید " + msg, dev_otp=dev_code)
 
@@ -711,15 +712,23 @@ class LogoutRequest(BaseModel):
 
 @router.post("/logout")
 async def logout(
+    request: Request,
     payload: Optional[LogoutRequest] = None,
     authorization: Optional[str] = Header(None),
 ):
-    """Revokes the presented access token (and refresh token, when supplied)."""
+    """Revokes presented tokens and clears session cookie."""
+    from fastapi.responses import JSONResponse
+
     if authorization and authorization.startswith("Bearer "):
         revoke_access_token(authorization.split(" ", 1)[1])
     if payload and payload.refresh_token:
         revoke_refresh_token(payload.refresh_token)
-    return {"status": "success", "message": "با موفقیت خارج شدید."}
+
+    response = JSONResponse({"status": "success", "message": "خروج با موفقیت انجام شد."})
+    host = (request.headers.get("x-forwarded-host") or request.headers.get("host") or "").lower()
+    secure = not ("localhost" in host or "127.0.0.1" in host)
+    response.delete_cookie("ibots_session_jwt", path="/", secure=secure, samesite="lax")
+    return response
 
 
 class AccountDeleteRequest(BaseModel):

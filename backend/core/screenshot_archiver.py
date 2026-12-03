@@ -13,7 +13,10 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
 import httpx
-from PIL import Image, ImageDraw, ImageFont
+try:
+    from PIL import Image, ImageDraw, ImageFont
+except Exception:  # optional dependency in some CI/test envs
+    Image = ImageDraw = ImageFont = None
 
 SCREENSHOT_DIR = Path(__file__).resolve().parents[1] / "data" / "trade_screenshots"
 ARCHIVE_OUTBOX = Path(__file__).resolve().parents[1] / "data" / "gdrive_archive_outbox"
@@ -121,7 +124,7 @@ def _format_dual_timestamps(raw_ts: Any) -> Tuple[str, str]:
     return global_str, iran_str
 
 
-def _load_font(size: int) -> ImageFont.FreeTypeFont | ImageFont.ImageFont:
+def _load_font(size: int):
     for candidate in (
         "C:/Windows/Fonts/arialbd.ttf",
         "C:/Windows/Fonts/arial.ttf",
@@ -133,6 +136,8 @@ def _load_font(size: int) -> ImageFont.FreeTypeFont | ImageFont.ImageFont:
                 return ImageFont.truetype(candidate, size)
             except Exception:
                 pass
+    if ImageFont is None:
+        return None
     return ImageFont.load_default()
 
 
@@ -143,7 +148,7 @@ def _capture_native_tradingview_position(
     tp_price: float,
     sl_price: float,
     duration_minutes: float = 15.0,
-) -> Optional[Image.Image]:
+):
     """Open real TradingView 1m Light chart, place official Long/Short Position tool aligned to Entry->Exit bars, enable Always show stats, and capture."""
     if os.getenv("PYTEST_CURRENT_TEST"):
         return None
@@ -262,6 +267,8 @@ def _capture_native_tradingview_position(
 def render_trade_screenshot_png(trade: Dict[str, Any]) -> bytes:
     """Capture real TradingView 1m chart + official Long/Short Position tool and add IBO-TS branding."""
     width, height = 1200, 700
+    if Image is None:
+        return b""
     img = Image.new("RGB", (width, height), (255, 255, 255))
 
     raw_symbol = str(trade.get("symbol") or "BTCUSDT").upper()

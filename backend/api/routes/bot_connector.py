@@ -1,3 +1,4 @@
+import logging
 """Bot Connector and Webhook Relay Endpoints for External Trading Bots."""
 
 import os
@@ -15,7 +16,10 @@ from core.exceptions import ExchangeError
 from core.vault.service import VaultService
 from exchanges.registry import create_exchange_instance
 from api.routes.auth_routes import get_current_user
+from api.routes.subscription_routes import require_bot_addon
 from core.vault.models import User
+
+logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/api/v1/bot", tags=["Bot & Webhook Connector"])
 
@@ -43,6 +47,7 @@ class BotSignalPayload(BaseModel):
 async def handle_bot_webhook(
     signal: BotSignalPayload = Body(...),
     current_user: User = Depends(get_current_user),
+    _bot_ok = Depends(require_bot_addon),
     db: AsyncSession = Depends(get_db),
 ):
     """
@@ -50,15 +55,14 @@ async def handle_bot_webhook(
     Receives JSON signals from TradingView alerts, custom Python/Node bots, or webhooks,
     translates them into standardized exchange requests, and executes them instantly.
 
-    SECURITY: this endpoint is now gated behind the standard JWT (role == admin or
-    active subscriber with bot addon). The webhook secret is MANDATORY and per-request
-    arbitrary credentials are rejected — only vault-stored credentials scoped to the
-    authenticated caller may be used.
+    SECURITY: gated behind JWT + active subscription with bot addon (admins bypass).
+    The webhook secret is MANDATORY and per-request arbitrary credentials are rejected —
+    only vault-stored credentials scoped to the authenticated caller may be used.
     """
-    webhook_secret = os.getenv("BOT_WEBHOOK_SECRET") or settings.GATEWAY_SECRET_KEY
+    webhook_secret = (os.getenv("BOT_WEBHOOK_SECRET") or "").strip()
     if not webhook_secret:
-        raise HTTPException(status_code=500, detail="BOT_WEBHOOK_SECRET not configured")
-    if signal.secret_token != webhook_secret:
+        raise HTTPException(status_code=503, detail="BOT_WEBHOOK_SECRET not configured")
+    if not signal.secret_token or signal.secret_token != webhook_secret:
         raise HTTPException(status_code=401, detail="Invalid webhook secret")
 
     # Reject per-request arbitrary credentials: require vault-stored credentials
@@ -75,7 +79,8 @@ async def handle_bot_webhook(
             creds = await VaultService.get_decrypted_credentials(
                 session=db, user_id=current_user.id, exchange_id=signal.exchange
             )
-        except Exception:
+        except Exception as exc:
+            logger.warning("bot_webhook credential lookup failed for %s/%s: %s", current_user.id, signal.exchange, exc)
             creds = None
         if not creds:
             raise HTTPException(
@@ -112,8 +117,8 @@ async def handle_bot_webhook(
                             else:
                                 side = OrderSide.SELL
                             break
-                except Exception:
-                    pass
+                except Exception as exc:
+                    logger.warning("bot_webhook close-position lookup failed for %s: %s", signal.symbol, exc)
 
             order_req = OrderRequest(
                 exchange=signal.exchange,
@@ -132,8 +137,8 @@ async def handle_bot_webhook(
             if signal.market_type == MarketType.FUTURES and signal.leverage:
                 try:
                     await ex.set_leverage(signal.symbol, signal.leverage)
-                except Exception:
-                    pass
+                except Exception as exc:
+                    logger.warning("bot_webhook set_leverage failed for %s on %s: %s", signal.symbol, signal.exchange, exc)
 
             order_resp = await ex.create_order(order_req)
             return ApiResponse(
@@ -148,7 +153,7 @@ async def handle_bot_webhook(
 
 
 @router.get("/spec", response_model=ApiResponse)
-async def get_bot_connector_spec():
+async def get_bot_connector_spec(current_user: User = Depends(get_current_user)):
     """
     Returns full machine-readable connection specification for bot integration.
     """
@@ -200,7 +205,7 @@ async def get_bot_connector_spec():
             "bot_webhook": {
                 "method": "POST",
                 "path": "/api/v1/bot/webhook",
-                "body": {"exchange": "str", "symbol": "str", "action": "buy|sell|close", "quantity": "float", "market_type": "spot|futures", "credentials": "object"}
+                "body": {"exchange": "str", "symbol": "str", "action": "buy|sell|close", "quantity": "float", "market_type": "spot|futures", "secret_token": "str"}
             }
         }
     }

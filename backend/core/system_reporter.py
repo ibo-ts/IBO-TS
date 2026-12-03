@@ -277,7 +277,7 @@ def _generate_ai_insights(
     # Deterministic rotating engineering insights (never identical hour-to-hour)
     idea_idx = cycle_num % len(_CURATED_REACT_IDEAS)
     recs = stats.get("seo_audit", {}).get("top_recommendations", [])
-    seo_tip = recs[0] if recs else "تست متاتگ‌های hreflang بین ibo-ts.com و ibo-ts.ir و بهینه‌سازی اسکیمای FAQPage"
+    seo_tip = recs[0] if recs else "تست متاتگ‌های hreflang و بهینه‌سازی اسکیمای FAQPage برای دامنه‌های فعال"
 
     issues_found = []
     if db_an.get("locked_users", 0) > 0:
@@ -426,7 +426,7 @@ def format_hourly_pulse_message(stats: Optional[Dict[str, Any]] = None) -> str:
         "🗓 <b>برنامه ساعت آینده:</b>",
         f"  • {html.escape(ai.get('next_hour_plan', 'پایش سلامت و بهینه‌سازی'))}",
         "━━━━━━━━━━━━━━━━━━━━━━",
-        f"📧 <b>سهمیه Resend:</b> 🇮🇷 {acc_ir.get('daily_sent', 0)}/{acc_ir.get('daily_limit', 100)} (<b>{acc_ir.get('daily_pct', 0)}%</b>) | 🌐 {acc_com.get('daily_sent', 0)}/{acc_com.get('daily_limit', 100)} (<b>{acc_com.get('daily_pct', 0)}%</b>)",
+        f"📧 <b>سهمیه Resend (.ir/.com):</b> 🇮🇷 {acc_ir.get('daily_sent', 0)}/{acc_ir.get('daily_limit', 100)} (<b>{acc_ir.get('daily_pct', 0)}%</b>) | 🌐 {acc_com.get('daily_sent', 0)}/{acc_com.get('daily_limit', 100)} (<b>{acc_com.get('daily_pct', 0)}%</b>)",
         f"  • <b>نرخ مصرف:</b> 🇮🇷 <code>{acc_ir.get('burn_rate_per_hour', 0)}</code> ایمیل/ساعت | 🌐 <code>{acc_com.get('burn_rate_per_hour', 0)}</code> ایمیل/ساعت",
         f"🗄 <b>DB:</b> <code>{s['database']['size_kb']} KB</code> | 📡 <b>اسکنر:</b> <code>{s['scanner']['signals_detected_total']}</code> سیگنال",
     ]

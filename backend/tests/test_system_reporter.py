@@ -199,9 +199,8 @@ class TestHourlyPulseMessageFormatting:
 
         # Must contain percentage indicators
         assert "%" in msg
-        # Must reference both domains
-        assert "ibo-ts.ir" in msg
-        assert "ibo-ts.com" in msg
+        # Must reference both domain quota labels
+        assert "Resend (.ir/.com)" in msg
         # Must contain Persian team reference
         assert "تیم مهندسی" in msg
         # Must contain database and scanner references

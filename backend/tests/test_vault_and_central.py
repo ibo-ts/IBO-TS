@@ -120,8 +120,8 @@ def setup_database():
     asyncio.run(_seed())
 
 
-def _auth_headers(user_id: str = TEST_USER_ID, email: str = "trader101@gmail.com") -> dict:
-    return {"Authorization": f"Bearer {create_access_token(user_id=user_id, email=email)}"}
+def _auth_headers(user_id: str = TEST_USER_ID, email: str = "trader101@gmail.com", role: str = "user") -> dict:
+    return {"Authorization": f"Bearer {create_access_token(user_id=user_id, email=email, role=role)}"}
 
 
 def test_vault_user_sync():
@@ -318,9 +318,17 @@ def test_signals_history_contains_only_closed_trades():
 
 
 
-def test_websocket_central_events():
-    """Test WebSocket inter-service connection and ping-pong message."""
-    with client.websocket_connect("/ws/central") as websocket:
+def test_websocket_central_events_requires_admin():
+    """Admin-authenticated clients can use central WS; anonymous is rejected."""
+    from starlette.websockets import WebSocketDisconnect
+
+    with pytest.raises(WebSocketDisconnect):
+        with client.websocket_connect("/ws/central") as websocket:
+            websocket.receive_json()
+
+    admin_headers = _auth_headers(ADMIN_USER_ID, "admin@ibo-ts.test", role="admin")
+    token = admin_headers["Authorization"].split(" ", 1)[1]
+    with client.websocket_connect("/ws/central", headers={"Authorization": f"Bearer {token}"}) as websocket:
         initial = websocket.receive_json()
         assert initial["event"] == "connected"
         websocket.send_text("hello_central")

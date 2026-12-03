@@ -1686,16 +1686,36 @@ async def snapppay_payment_callback(
 
     payload: dict = dict(request.query_params)
     if request.method == "POST":
+        content_type = (request.headers.get("content-type") or "").lower()
+        raw_body = b""
         try:
-            body_json = await request.json()
-            if isinstance(body_json, dict):
-                payload.update(body_json)
+            raw_body = await request.body()
         except Exception:
-            try:
-                form = await request.form()
-                payload.update(dict(form))
-            except Exception:
-                pass
+            raw_body = b""
+        if raw_body:
+            if "application/json" in content_type:
+                try:
+                    body_json = json.loads(raw_body.decode("utf-8", errors="ignore"))
+                    if isinstance(body_json, dict):
+                        payload.update(body_json)
+                except Exception:
+                    pass
+            else:
+                try:
+                    from urllib.parse import parse_qs
+                    parsed = parse_qs(raw_body.decode("utf-8", errors="ignore"), keep_blank_values=True)
+                    for k, v in parsed.items():
+                        if v:
+                            payload[k] = v[-1]
+                except Exception:
+                    pass
+                if not any(k in payload for k in ("state", "transactionId")):
+                    try:
+                        body_json = json.loads(raw_body.decode("utf-8", errors="ignore"))
+                        if isinstance(body_json, dict):
+                            payload.update(body_json)
+                    except Exception:
+                        pass
 
     state = str(payload.get("state") or "").strip().upper()
     tx_id = str(payload.get("transactionId") or "").strip()

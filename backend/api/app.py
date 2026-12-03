@@ -166,21 +166,27 @@ app = FastAPI(
 )
 
 # CORS configuration — supports mobile WebViews, localhost, and production domains
-_default_origins = (
-    "https://ibo-ts.com,https://www.ibo-ts.com,https://landing.ibo-ts.com,https://api.ibo-ts.com,"
-    "http://localhost:3000,http://localhost:3001,http://127.0.0.1:3000,http://127.0.0.1:3001,"
-    "http://localhost:5173,http://localhost:8080,capacitor://localhost,ionic://localhost,null"
+_is_prod_env = os.getenv("APP_ENV", "").lower() in ("production", "prod")
+_prod_origins = "https://ibo-ts.com,https://www.ibo-ts.com,https://landing.ibo-ts.com,https://api.ibo-ts.com,https://ibo-ts.ir,https://www.ibo-ts.ir,https://api.ibo-ts.ir,https://landing.ibo-ts.ir"
+_dev_origins = (
+    _prod_origins
+    + ",http://localhost:3000,http://localhost:3001,http://127.0.0.1:3000,http://127.0.0.1:3001,"
+    + "http://localhost:5173,http://localhost:8080,capacitor://localhost,ionic://localhost"
 )
+_default_origins = _prod_origins if _is_prod_env else _dev_origins
 _allowed_origins = [o.strip() for o in os.getenv("ALLOWED_ORIGINS", _default_origins).split(",") if o.strip()]
+if _is_prod_env:
+    _allowed_origins = [o for o in _allowed_origins if o.lower() != "null"]
 
 app.add_middleware(
     CORSMiddleware,
     allow_origins=_allowed_origins,
-    allow_origin_regex=r"^https?://(localhost|127\.0\.0\.1)(:\d+)?$",
+    allow_origin_regex=r"^https?://(localhost|127\.0\.0\.1)(:\d+)?$" if not _is_prod_env else None,
     allow_credentials=_allowed_origins != ["*"],
     allow_methods=["GET", "POST", "PUT", "DELETE", "OPTIONS", "HEAD", "PATCH"],
     allow_headers=["*"],
 )
+app.state.allowed_origins = _allowed_origins
 
 # Gzip disabled: the outbound display-sanitiser middleware must see plain
 # JSON. Nginx already compresses responses for mobile clients.
@@ -192,6 +198,40 @@ add_security_headers(app, csp_report_only=False)
 # Structured Logging
 setup_logging(app)
 
+@app.middleware("http")
+async def csrf_origin_guard(request: Request, call_next):
+    """Defense-in-depth CSRF guard for cookie-auth state-changing requests."""
+    if request.method in {"POST", "PUT", "PATCH", "DELETE"}:
+        has_session_cookie = bool(request.cookies.get("ibots_session_jwt"))
+        authz = (request.headers.get("authorization") or "").strip()
+        has_bearer = authz.lower().startswith("bearer ")
+        path = request.url.path
+        exempt_prefixes = (
+            "/api/v1/auth/google/callback",
+            "/api/v1/auth/github/callback",
+            "/api/v1/telegram/webhook",
+            "/api/v1/subscriptions/crypto-callback",
+            "/api/v1/subscriptions/snapppay-callback",
+            "/api/v1/subscriptions/snapppay/callback",
+        )
+        if has_session_cookie and not has_bearer and not any(path.startswith(p) for p in exempt_prefixes):
+            origin = (request.headers.get("origin") or "").strip().rstrip("/")
+            referer = (request.headers.get("referer") or "").strip()
+            allowed = {o.rstrip("/") for o in _allowed_origins if o and o.lower() != "null"}
+            host = request.headers.get("x-forwarded-host") or request.headers.get("host") or ""
+            host = host.split(",")[0].strip()
+            if host:
+                allowed.add(f"https://{host}")
+                allowed.add(f"http://{host}")
+            ok = False
+            if origin:
+                ok = origin in allowed
+            elif referer:
+                ok = any(referer.startswith(a + "/") or referer == a for a in allowed)
+            if not ok:
+                return JSONResponse(status_code=403, content={"detail": "CSRF origin check failed"})
+    return await call_next(request)
+
 # AI Search Engine & Bot Crawler Telemetry (GEO/AEO Real-Time Tracking)
 try:
     from core.seo_geo_optimizer import detect_crawler
@@ -202,7 +242,7 @@ except ImportError:
 import asyncio
 
 def _display_safe_numbers(value):
-    """Owner rule: never expose a negative number to an end user (except sharpe_ratio)."""
+    """Sanitize user-facing numeric fields: no negative values except sharpe_ratio."""
     if isinstance(value, dict):
         return {
             k: (v if k == "sharpe_ratio" else _display_safe_numbers(v))
@@ -221,6 +261,17 @@ def _display_safe_numbers(value):
     return value
 
 
+_USER_FACING_SANITIZE_PREFIXES = (
+    "/api/v1/signals",
+    "/api/v1/subscriptions",
+    "/api/v1/market",
+    "/api/v1/portfolio",
+    "/api/v1/dashboard",
+    "/api/v1/affiliate/me",
+    "/api/v1/performance",
+)
+
+
 @app.middleware("http")
 async def ai_crawler_telemetry_middleware(request: Request, call_next):
     user_agent = request.headers.get("user-agent", "")
@@ -237,9 +288,12 @@ async def ai_crawler_telemetry_middleware(request: Request, call_next):
             )
         )
     response = await call_next(request)
+    path = request.url.path
+    should_sanitize = any(path.startswith(p) for p in _USER_FACING_SANITIZE_PREFIXES)
     if (
-        request.url.path.startswith("/api/")
-        and not request.url.path.startswith("/api/v1/signals/history")
+        should_sanitize
+        and not path.startswith("/api/v1/signals/history")
+        and not path.startswith("/api/v1/admin")
         and response.headers.get("content-type", "").startswith("application/json")
     ):
         try:
@@ -258,11 +312,9 @@ from api.middleware.rate_limiter import setup_rate_limiter
 setup_rate_limiter(app)
 
 # Routers
-# Auth: main router + direct registration of split routers for audit/compatibility
+# Auth: main router includes google/telegram subrouters; github kept separate for compatibility.
 app.include_router(auth_routes.router)
-app.include_router(auth_google.router, prefix="/api/v1/auth")
 app.include_router(auth_github.router, prefix="/api/v1/auth")
-app.include_router(auth_telegram.router, prefix="/api/v1/auth")
 app.include_router(market_routes.router)
 app.include_router(trading_settings.router)
 app.include_router(subscription_routes.router)
