@@ -42,3 +42,16 @@ def test_revocation_falls_back_when_redis_errors(monkeypatch):
     assert e2 >= e1 + 1
     h = au.get_token_state_health()
     assert h["redis_errors"] >= 1
+
+
+def test_health_endpoint_reports_token_state():
+    from fastapi.testclient import TestClient
+    from api.app import app
+    c = TestClient(app)
+    r = c.get("/api/v1/health")
+    assert r.status_code in (200, 503)
+    body = r.json()
+    assert "token_state" in body
+    ts = body["token_state"]
+    assert "backend" in ts
+    assert "redis_available" in ts
