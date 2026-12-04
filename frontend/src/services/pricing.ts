@@ -657,32 +657,13 @@ export class PricingService {
       requirements_fa: string[];
     };
   }> {
-    try {
-      const qs = amountToman && amountToman > 0
-        ? `?amount_toman=${encodeURIComponent(String(amountToman))}&payment_mode=${encodeURIComponent(paymentMode)}`
-        : '';
-      const res = await fetch(`${this.API_URL}/snapppay/status${qs}`);
-      if (!res.ok) {
-        return { configured: false, supported_modes: ['installment_4', 'direct'], installment_count: 4 };
-      }
-      const data = await res.json();
-      return {
-        configured: Boolean(data?.configured),
-        supported_modes: data?.supported_modes || ['installment_4', 'direct'],
-        installment_count: Number(data?.installment_count || 4),
-        eligibility: data?.eligibility || null,
-        onboarding: data?.onboarding,
-      };
-    } catch {
-      return { configured: false, supported_modes: ['installment_4', 'direct'], installment_count: 4 };
-    }
+    return { configured: false, supported_modes: ['installment_4', 'direct'], installment_count: 4, eligibility: null };
   }
 
   /**
-   * Initializes a SnappPay checkout session (4-installment BNPL or direct gateway).
-   * Route: POST /api/v1/subscriptions/snapppay/checkout
+   * Initializes a SnappPay checkout session (temporarily hidden).
    */
-  static async createSnappPayCheckout(req: {
+  static async createSnappPayCheckout(_req: {
     plan_code: string;
     has_bot_addon?: boolean;
     mobile: string;
@@ -696,28 +677,7 @@ export class PricingService {
     installment_amount_toman?: number;
     message?: string;
   }> {
-    const token = AuthService.getToken();
-    if (!token) {
-      return { success: false, message: 'لطفاً ابتدا وارد حساب کاربری خود شوید.' };
-    }
-
-    try {
-      const res = await AuthService.authFetch(`${this.API_URL}/snapppay/checkout`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          plan_code: req.plan_code,
-          has_bot_addon: req.has_bot_addon ?? true,
-          mobile: req.mobile.trim(),
-          payment_mode: req.payment_mode,
-        }),
-      });
-      const data = await res.json().catch(() => ({}));
-      if (res.ok && data?.status === 'success' && data?.payment_url) {
-        return {
-          success: true,
-          payment_url: data.payment_url,
-          order_id: data.order_id,
+    return { success: false, message: 'درگاه اسنپ‌پی موقتاً غیرفعال است.' };
           transaction_id: data.transaction_id,
           amount_toman: data.amount_toman,
           installment_amount_toman: data.installment_amount_toman,
