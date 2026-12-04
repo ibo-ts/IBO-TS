@@ -385,8 +385,8 @@ const AppContent: React.FC = () => {
                   <ShieldCheck className="h-5 w-5 text-slate-400" />
                 </div>
                 <div>
-                  <h3 className="text-xs font-black text-slate-900">{t('common.guest')}</h3>
-                  <span className="text-[11px] font-semibold text-slate-500">{t('common.guestSubtitle')}</span>
+                  <p className="text-xs font-black text-slate-900">{t('common.guest')}</p>
+                  <p className="text-[11px] font-semibold text-slate-500">{t('common.guestSubtitle')}</p>
                 </div>
               </div>
             )}
