@@ -1,0 +1,51 @@
+MANDATORY PREFLIGHT — ALL THREE POLICY FILES ARE REQUIRED
+Before any work, every participating agent/subagent must read in full:
+- `00_MANDATORY_SKILLS_AND_AGENTIC_WORKFLOW.txt`
+- `00B_MANDATORY_PROJECT_OWNED_AUTOMATION_POLICY.txt`
+- `00C_MANDATORY_PERSISTENT_AUTOMATION_ARCHITECTURE.txt`
+Discover relevant Skills first; the pack authorizes project-local installation of required relevant Skills from verified official sources at startup. Verify that they load and read their full instructions. Global/user-wide, paid, unrelated, unknown-source or sensitive-permission installs still require separate owner approval. For IBO-TS automations, implement real repository-owned scripts/configuration and select an independent runtime if execution must continue while OpenCode or Codespaces is offline. A script inside a stopped Codespace cannot run. If any mandatory file is missing/unreadable, stop and report BLOCKED.
+
+---
+
+MANDATORY PREFLIGHT — BOTH POLICY FILES ARE REQUIRED
+Before doing any work in this phase, every participating agent/subagent must read these files in full:
+- `00_MANDATORY_SKILLS_AND_AGENTIC_WORKFLOW.txt`
+- `00B_MANDATORY_PROJECT_OWNED_AUTOMATION_POLICY.txt`
+Follow both policies throughout this phase. Any IBO-TS-owned tool, hook, event, scheduler, cron job, recurring task, webhook, or integration must be implemented as version-controlled code/configuration in the appropriate project/backend/frontend/deployment structure, never as a private assistant-owned automation. If either file is missing or unreadable, stop and report BLOCKED.
+
+PHASE 16 — ACCESSIBILITY, PERFORMANCE AND VISUAL REGRESSION
+
+Perform a regression pass on both domains and all important public routes.
+
+Visual:
+- Compare screenshots against the Phase 02 baseline at mobile, tablet and desktop widths.
+- No intentional changes to layout, colors, typography, spacing, component shape, navigation or responsive behavior.
+- Investigate any unexpected pixel/layout differences.
+
+Accessibility:
+- keyboard navigation;
+- visible focus;
+- semantic headings and landmarks;
+- link names;
+- image alt text;
+- language and direction;
+- contrast where existing tooling identifies a defect;
+- no duplicate IDs or invalid interactive nesting.
+
+Performance:
+- check build size and console errors;
+- avoid adding large dependencies;
+- inspect Core Web Vitals where live data is actually available;
+- do not claim lab metrics are field metrics.
+
+Functional regression:
+- navigation;
+- forms;
+- login entry points (do not test with real user credentials);
+- subscription page display;
+- PWA installability;
+- WebView compatibility where test tooling exists.
+
+Do not test or execute real trades, payments, exchange API calls, or production account actions. Report unavailable test environments honestly. Stop for approval.
+
+CONTINUATION: Phase 17 is in the next file: 17_17_FULL_SEO_CRAWL_AND_ACCEPTANCE.txt

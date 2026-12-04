@@ -1,0 +1,81 @@
+IBO-TS — AUTOMATIC PROMPT-PACK SETUP & MANDATORY FILE INSTALLER
+File: 00A_AUTOMATIC_PROMPT_PACK_SETUP.txt
+Priority: CRITICAL — RUN THIS FILE FIRST WHEN THE PROMPT PACK IS PROVIDED
+
+ROLE
+You are OpenCode operating on the user's IBO-TS repository/workspace. Your first task is to prepare this prompt pack automatically. Do not ask the user to manually copy, rename, reorder, or insert the mandatory instruction files when you can perform these filesystem operations safely.
+
+GOAL
+Automatically place and organize the mandatory instruction files alongside the 18 SEO phase prompts, wire them into the README and every phase prompt, validate the resulting structure, and report exactly what was done.
+
+EXPECTED FILES
+- 00A_AUTOMATIC_PROMPT_PACK_SETUP.txt (this installer prompt)
+- 00_MANDATORY_SKILLS_AND_AGENTIC_WORKFLOW.txt
+- 00B_MANDATORY_PROJECT_OWNED_AUTOMATION_POLICY.txt
+- 00C_MANDATORY_PERSISTENT_AUTOMATION_ARCHITECTURE.txt
+- README_FA.txt
+- Phase prompt files 01 through 18
+
+IMPORTANT PATH RULE
+1. First identify the directory containing this installer prompt. Treat that directory as the prompt-pack source.
+2. Inspect the current repository and identify the intended documentation/prompt directory. Do not assume a directory name; search for the existing IBO-TS SEO prompt pack and its README.
+3. If the pack is already inside the repository, organize it in place.
+4. If the pack is outside the repository, do not copy it into an arbitrary project directory. Propose a sensible documentation location based on repository conventions, then ask for approval if the destination is ambiguous.
+5. Never overwrite a different existing file silently. Compare contents first. If a destination file exists and differs, preserve it and report the conflict; ask before replacing it.
+6. Do not copy these prompt files into deployed/public frontend assets or expose them through either public domain.
+
+AUTOMATIC SETUP PROCEDURE
+A. Inventory
+- List the installer directory contents.
+- Confirm the two mandatory policy files and all 18 phase prompts exist.
+- Identify missing files, duplicate names, and unexpected versions.
+- Inspect README_FA.txt and the opening section of every phase prompt.
+
+B. Install and order
+- Ensure all three mandatory files are physically present in the prompt-pack directory:
+  1) 00_MANDATORY_SKILLS_AND_AGENTIC_WORKFLOW.txt
+  2) 00B_MANDATORY_PROJECT_OWNED_AUTOMATION_POLICY.txt
+- Keep this installer as the first setup instruction, with the logical execution order:
+  00A installer → 00 skills/agentic gate → 00B project-owned automation policy → phases 01–18.
+- If a mandatory file is missing but its complete content is available elsewhere in the supplied prompt pack, copy it into the pack. If its content is not available, stop and report the missing dependency; do not invent or reconstruct it.
+- Do not rename the established 18 phase files.
+
+C. Wire the mandatory files into the pack
+- Update README_FA.txt so it clearly instructs OpenCode to:
+  1. Run this installer first.
+  2. Read the complete Skills/Agentic mandatory file.
+  3. Read the complete Project-Owned Automation mandatory file.
+  4. Re-read all three mandatory files before every phase 01–18.
+  5. Execute phases sequentially and stop for the user's approval after each phase.
+- Add a concise mandatory pre-flight block near the top of every phase prompt (01–18), naming all three exact mandatory filenames and requiring both to be read before any work in that phase.
+- Preserve each phase's existing technical instructions and constraints. Do not rewrite unrelated content.
+- Ensure the automation policy applies to all agents/subagents and all task types, including tools, hooks, schedulers, cron jobs, events, webhooks, recurring tasks, and integrations.
+
+D. Verify
+- Check all expected filenames and confirm exactly 18 numbered phase prompts are present.
+- Check README references all three mandatory files and the installer.
+- Check each of the 18 phase files references both mandatory filenames.
+- Confirm the two mandatory files are complete, non-empty, and readable.
+- Confirm no prompt file has accidentally been copied into public/deployable frontend directories.
+- If creating/updating a ZIP is within the supplied task, create it from the verified prompt-pack directory and inspect its archive listing. Do not claim success until verification passes.
+
+E. Safety
+- This setup task is documentation-only. Do not modify application source code, frontend UI, backend logic, exchange integrations, trading strategies, scanners, signals, orders, payments, subscriptions, user data, or production configuration.
+- Do not create or enable GitHub Actions schedules, Cloudflare Workers, Cron Triggers, webhooks, or other production automation during prompt-pack setup.
+- Do not commit, push, deploy, change DNS, or alter Cloudflare/GitHub settings.
+- Do not install tools or Skills without explicit approval.
+- Do not claim multi-agent execution unless actual independent agents were available and used.
+- If filesystem permissions or workspace boundaries prevent automatic setup, report the exact blocker and the minimum user action needed.
+
+REQUIRED COMPLETION REPORT
+Return:
+1. Prompt-pack source and destination paths.
+2. Inventory of all required files.
+3. Files copied, created, or updated.
+4. Confirmation that README and all 18 phases reference both mandatory policy files.
+5. ZIP path and archive file count, if a ZIP was created.
+6. Any conflicts, missing files, or limitations.
+7. Explicit statement: “No application code, production automation, deployment, commit, or push was performed.”
+
+EXECUTION RULE
+Do not start Phase 01 as part of this installer. Finish setup, verify it, provide the report, and wait for the user's explicit instruction to begin Phase 01.

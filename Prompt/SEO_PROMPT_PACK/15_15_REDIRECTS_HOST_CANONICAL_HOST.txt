@@ -1,0 +1,66 @@
+MANDATORY PREFLIGHT — ALL THREE POLICY FILES ARE REQUIRED
+Before any work, every participating agent/subagent must read in full:
+- `00_MANDATORY_SKILLS_AND_AGENTIC_WORKFLOW.txt`
+- `00B_MANDATORY_PROJECT_OWNED_AUTOMATION_POLICY.txt`
+- `00C_MANDATORY_PERSISTENT_AUTOMATION_ARCHITECTURE.txt`
+Discover relevant Skills first; the pack authorizes project-local installation of required relevant Skills from verified official sources at startup. Verify that they load and read their full instructions. Global/user-wide, paid, unrelated, unknown-source or sensitive-permission installs still require separate owner approval. For IBO-TS automations, implement real repository-owned scripts/configuration and select an independent runtime if execution must continue while OpenCode or Codespaces is offline. A script inside a stopped Codespace cannot run. If any mandatory file is missing/unreadable, stop and report BLOCKED.
+
+---
+
+MANDATORY PREFLIGHT — BOTH POLICY FILES ARE REQUIRED
+Before doing any work in this phase, every participating agent/subagent must read these files in full:
+- `00_MANDATORY_SKILLS_AND_AGENTIC_WORKFLOW.txt`
+- `00B_MANDATORY_PROJECT_OWNED_AUTOMATION_POLICY.txt`
+Follow both policies throughout this phase. Any IBO-TS-owned tool, hook, event, scheduler, cron job, recurring task, webhook, or integration must be implemented as version-controlled code/configuration in the appropriate project/backend/frontend/deployment structure, never as a private assistant-owned automation. If either file is missing or unreadable, stop and report BLOCKED.
+
+PHASE 15 — HTTPS AND PREFERRED-HOST REDIRECT CONSISTENCY
+
+Inspect actual deployed behavior and configuration before editing.
+
+Preferred hosts:
+- `https://ibo-ts.com/`
+- `https://ibo-ts.ir/`
+
+If the owner confirms non-www as canonical:
+- `http://ibo-ts.com/*` => HTTPS .com
+- `https://www.ibo-ts.com/*` => `https://ibo-ts.com/*`
+- `http://ibo-ts.ir/*` => HTTPS .ir
+- `https://www.ibo-ts.ir/*` => `https://ibo-ts.ir/*`
+
+Preserve paths and necessary query parameters appropriately. Avoid loops, chains and cross-domain language redirects.
+
+Do not change DNS, nameservers, Cloudflare account settings, SSL mode, origin server or production routing without explicit approval. Make configuration changes in repository files only if they are clearly part of the project's existing deployment system and are safe.
+
+Test status codes and Location headers for HTTP/HTTPS, www/non-www and representative nested routes. Distinguish source-level configuration from verified live behavior. Stop for approval.
+
+CONTINUATION: Phase 16 is in the next file: 16_16_ACCESSIBILITY_PERFORMANCE_VISUAL_QA.txt# IBO-TS — OpenCode SEO Prompt Pack
+
+## ترتیب اجرای خودکار و فایل‌های اجباری
+
+**برای چیدن فایل‌ها هیچ کپی یا مرتب‌سازی دستی لازم نیست.** ابتدا فایل `00A_AUTOMATIC_PROMPT_PACK_SETUP.txt` را به OpenCode بده تا ساختار بسته را بررسی و فایل‌های اجباری را در همین پوشه مرتب کند، README و ابتدای هر 18 مرحله را به‌روزرسانی کند و صحت همه ارجاعات را بررسی کند.
+
+پس از اتمام موفق نصب‌کننده، ترتیب الزامی اجرای مراحل چنین است:
+
+1. `00A_AUTOMATIC_PROMPT_PACK_SETUP.txt` — آماده‌سازی خودکار بسته؛ فقط یک بار در شروع یا پس از جابه‌جایی بسته.
+2. `00_MANDATORY_SKILLS_AND_AGENTIC_WORKFLOW.txt` — کشف و اجرای Skills و قابلیت‌های Agentic واقعی.
+3. `00B_MANDATORY_PROJECT_OWNED_AUTOMATION_POLICY.txt` — الزام پیاده‌سازی ابزارها، Hookها، تسک‌ها و زمان‌بندی‌های متعلق به IBO-TS در ساختار خود پروژه.
+4. `00C_MANDATORY_PERSISTENT_AUTOMATION_ARCHITECTURE.txt` — الزام اجرای مستقل و ماندگار حتی هنگام آفلاین بودن OpenCode/Codespaces؛ با تفکیک GitHub Actions، Cloudflare Workers و میزبان دائمی.
+5. فایل‌های مرحله‌ای `01` تا `18` به ترتیب.
+
+**قبل از هر مرحله از 01 تا 18، OpenCode باید هر سه فایل اجباری شماره 00، 00B و 00C را دوباره کامل بخواند.** این قانون برای تمام Agentها و Subagentها نیز لازم‌الاجراست. Skills مرتبط در شروع کار کشف و Skills ضروری به‌صورت پروژه‌محور از منبع رسمی نصب و بارگذاری می‌شوند؛ نصب سراسری، پولی، غیرمرتبط یا نیازمند دسترسی حساس، تأیید جداگانه می‌خواهد.
+
+## توقف و تأیید
+
+- هر فایل فقط یک مرحله را اجرا می‌کند.
+- بعد از هر مرحله گزارش PASS/FAIL/BLOCKED و فهرست فایل‌های تغییرکرده ارائه شود.
+- تا وقتی مالک پروژه صریحاً مرحله بعد را تأیید نکرده، ادامه نده.
+- هیچ‌کدام از این پرامپت‌ها اجازه commit، push یا deploy نمی‌دهند.
+- نصب‌کننده فقط فایل‌های مستنداتی همین بسته را مرتب می‌کند؛ نباید کد برنامه یا تنظیمات تولید را تغییر دهد.
+
+## اصل محتوایی
+
+متن کامل پیشنهادی صفحه اصلی انگلیسی و فارسی داخل فایل Phase 04 نوشته شده است. در مراحل بعدی OpenCode باید همان متن تأییدشده را استفاده کند و برای سایر صفحات نیز متن واقعی و کامل بنویسد؛ نه placeholder و نه متن ساختگی.
+
+## نکته مهم
+
+متن‌های پیشنهادی باید با امکانات واقعی مخزن تطبیق داده شوند. هر ادعای تأییدنشده باید حذف یا برای تأیید مالک علامت‌گذاری شود. این بسته بر اساس یافته‌های گزارش‌های SEO مورخ 2026-12-03 تنظیم شده و OpenCode موظف است وضعیت فعلی را دوباره بررسی کند.

@@ -9,11 +9,11 @@
     <link id="seo-alt-default" rel="alternate" hreflang="x-default" href="https://ibo-ts.com/" />
     <link id="pwa-manifest" rel="manifest" href="/manifest.json" />
     <script>
-      // The same SPA shell is served on both domains. Keep the static tags above
-      // as a crawler-visible fallback, then make them domain-correct here.
+      // The same SPA shell is served on both domains. Domain/hostname is authoritative.
       (function () {
         var host = (location.hostname || '').toLowerCase();
         var isIr = host.indexOf('ibo-ts.ir') !== -1;
+        var isCom = host.indexOf('ibo-ts.com') !== -1;
         var path = (location.pathname || '/').replace(/\/+$/, '') || '/';
         var pagePath = path === '/' ? '/' : path + '/';
         var selfUrl = (isIr ? 'https://ibo-ts.ir' : 'https://ibo-ts.com') + pagePath;
@@ -31,8 +31,8 @@
         var tu = document.querySelector('meta[property="twitter:url"]');
         if (tu) tu.content = selfUrl;
 
-        var isCom = host.indexOf('ibo-ts.com') !== -1;
-        var userLang = (localStorage.getItem('ibo_lang') || '').toLowerCase();
+        var userLang = '';
+        try { userLang = (localStorage.getItem('ibo_lang') || '').toLowerCase(); } catch (e) {}
         var isEn = isCom ? true : (isIr ? false : (userLang === 'en'));
         if (isEn) {
           var enTitle = 'IBO-TS — AI Auto-Trader, 18 Exchanges, 15% Instant Crypto Affiliate & 12.82 Sharpe Ratio';
@@ -53,6 +53,7 @@
         if (manifestLink && isCom) manifestLink.href = '/manifest.en.json';
         document.documentElement.lang = isEn ? 'en' : 'fa';
         document.documentElement.dir = isEn ? 'ltr' : 'rtl';
+        document.documentElement.dataset.domainLocale = isEn ? 'en' : 'fa';
       })();
     </script>
     

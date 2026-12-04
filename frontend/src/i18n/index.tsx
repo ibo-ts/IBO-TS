@@ -5,51 +5,41 @@ import { PricingService } from '../services/pricing';
 
 const I18nContext = createContext<I18nContextType | undefined>(undefined);
 
-function detectInitialLocale(): Locale {
-  if (typeof window === 'undefined') return 'fa';
+export function resolveLocaleForHost(hostname: string, opts?: { isApk?: boolean; apkSessionLang?: string | null; queryLang?: string | null; savedLang?: string | null }): Locale {
+  const host = (hostname || '').toLowerCase();
 
-  // 1. In APK mode:
-  if (PricingService.isMyketApp()) {
-    // Check if user manually changed language within the current session:
-    try {
-      const sess = sessionStorage.getItem('ibo_apk_lang')?.toLowerCase();
-      if (sess === 'en' || sess === 'fa') {
-        return sess as Locale;
-      }
-    } catch {}
-    // Whenever APK is opened afresh (closed & reopened), ALWAYS start in Persian (fa):
+  if (opts?.isApk) {
+    const sess = (opts.apkSessionLang || '').toLowerCase();
+    if (sess === 'en' || sess === 'fa') return sess as Locale;
     return 'fa';
   }
 
-  // 2. Query param ?lang=en or ?lang=fa (for testing / direct links)
-  try {
-    const params = new URLSearchParams(window.location.search);
-    const qLang = params.get('lang')?.toLowerCase();
-    if (qLang === 'en' || qLang === 'fa') {
-      return qLang as Locale;
-    }
-  } catch {}
+  // Production domains are authoritative by hostname.
+  if (host.includes('ibo-ts.ir')) return 'fa';
+  if (host.includes('ibo-ts.com')) return 'en';
 
-  // 3. Web mode: Domain strictly determines language (ibo-ts.ir -> fa, ibo-ts.com -> en)
-  try {
-    const host = window.location.hostname.toLowerCase();
-    if (host.includes('ibo-ts.ir')) {
-      return 'fa';
-    }
-    if (host.includes('ibo-ts.com')) {
-      return 'en';
-    }
-  } catch {}
+  const qLang = (opts?.queryLang || '').toLowerCase();
+  if (qLang === 'en' || qLang === 'fa') return qLang as Locale;
 
-  // 4. Fallback for localhost / local dev: respect localStorage if set, else fa
-  try {
-    const saved = localStorage.getItem('ibo_lang')?.toLowerCase();
-    if (saved === 'en' || saved === 'fa') {
-      return saved as Locale;
-    }
-  } catch {}
+  const saved = (opts?.savedLang || '').toLowerCase();
+  if (saved === 'en' || saved === 'fa') return saved as Locale;
 
   return 'fa';
+}
+
+function detectInitialLocale(): Locale {
+  if (typeof window === 'undefined') return 'fa';
+  try {
+    const params = new URLSearchParams(window.location.search);
+    return resolveLocaleForHost(window.location.hostname, {
+      isApk: PricingService.isMyketApp(),
+      apkSessionLang: sessionStorage.getItem('ibo_apk_lang'),
+      queryLang: params.get('lang'),
+      savedLang: localStorage.getItem('ibo_lang'),
+    });
+  } catch {
+    return resolveLocaleForHost(window.location.hostname);
+  }
 }
 
 export const I18nProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {

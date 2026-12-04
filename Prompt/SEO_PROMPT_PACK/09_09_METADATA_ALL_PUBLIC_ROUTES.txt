@@ -1,0 +1,38 @@
+MANDATORY PREFLIGHT — ALL THREE POLICY FILES ARE REQUIRED
+Before any work, every participating agent/subagent must read in full:
+- `00_MANDATORY_SKILLS_AND_AGENTIC_WORKFLOW.txt`
+- `00B_MANDATORY_PROJECT_OWNED_AUTOMATION_POLICY.txt`
+- `00C_MANDATORY_PERSISTENT_AUTOMATION_ARCHITECTURE.txt`
+Discover relevant Skills first; the pack authorizes project-local installation of required relevant Skills from verified official sources at startup. Verify that they load and read their full instructions. Global/user-wide, paid, unrelated, unknown-source or sensitive-permission installs still require separate owner approval. For IBO-TS automations, implement real repository-owned scripts/configuration and select an independent runtime if execution must continue while OpenCode or Codespaces is offline. A script inside a stopped Codespace cannot run. If any mandatory file is missing/unreadable, stop and report BLOCKED.
+
+---
+
+MANDATORY PREFLIGHT — BOTH POLICY FILES ARE REQUIRED
+Before doing any work in this phase, every participating agent/subagent must read these files in full:
+- `00_MANDATORY_SKILLS_AND_AGENTIC_WORKFLOW.txt`
+- `00B_MANDATORY_PROJECT_OWNED_AUTOMATION_POLICY.txt`
+Follow both policies throughout this phase. Any IBO-TS-owned tool, hook, event, scheduler, cron job, recurring task, webhook, or integration must be implemented as version-controlled code/configuration in the appropriate project/backend/frontend/deployment structure, never as a private assistant-owned automation. If either file is missing or unreadable, stop and report BLOCKED.
+
+PHASE 09 — UNIQUE PAGE METADATA FOR ALL PUBLIC ROUTES
+
+Implement metadata per public route and locale.
+
+Homepage titles must be exactly:
+.com: `IBO-TS | Algorithmic Trading & Market Analysis`
+.ir: `IBO-TS | تحلیل بازار و معاملات الگوریتمی`
+
+Homepage descriptions must use the exact approved copy from Phase 04.
+
+For other routes:
+- Write complete, accurate localized titles and descriptions.
+- Keep titles concise and descriptive; do not target a fixed pixel width as an absolute ranking rule.
+- Avoid duplicate titles/descriptions across unrelated pages.
+- Do not keyword-stuff.
+- Do not use promotional claims unsupported by product evidence.
+- Ensure metadata is rendered in the initial HTML when feasible.
+- Ensure metadata updates correctly on direct navigation and client-side route changes.
+- Do not emit multiple conflicting title, description, canonical or social tags.
+
+Provide a route/locale metadata table and automated assertions. Stop for approval.
+
+CONTINUATION: Phase 10 is in the next file: 10_10_CANONICAL_HREFLANG.txt

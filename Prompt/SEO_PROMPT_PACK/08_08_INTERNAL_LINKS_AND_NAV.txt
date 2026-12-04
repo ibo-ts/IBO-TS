@@ -1,0 +1,44 @@
+MANDATORY PREFLIGHT — ALL THREE POLICY FILES ARE REQUIRED
+Before any work, every participating agent/subagent must read in full:
+- `00_MANDATORY_SKILLS_AND_AGENTIC_WORKFLOW.txt`
+- `00B_MANDATORY_PROJECT_OWNED_AUTOMATION_POLICY.txt`
+- `00C_MANDATORY_PERSISTENT_AUTOMATION_ARCHITECTURE.txt`
+Discover relevant Skills first; the pack authorizes project-local installation of required relevant Skills from verified official sources at startup. Verify that they load and read their full instructions. Global/user-wide, paid, unrelated, unknown-source or sensitive-permission installs still require separate owner approval. For IBO-TS automations, implement real repository-owned scripts/configuration and select an independent runtime if execution must continue while OpenCode or Codespaces is offline. A script inside a stopped Codespace cannot run. If any mandatory file is missing/unreadable, stop and report BLOCKED.
+
+---
+
+MANDATORY PREFLIGHT — BOTH POLICY FILES ARE REQUIRED
+Before doing any work in this phase, every participating agent/subagent must read these files in full:
+- `00_MANDATORY_SKILLS_AND_AGENTIC_WORKFLOW.txt`
+- `00B_MANDATORY_PROJECT_OWNED_AUTOMATION_POLICY.txt`
+Follow both policies throughout this phase. Any IBO-TS-owned tool, hook, event, scheduler, cron job, recurring task, webhook, or integration must be implemented as version-controlled code/configuration in the appropriate project/backend/frontend/deployment structure, never as a private assistant-owned automation. If either file is missing or unreadable, stop and report BLOCKED.
+
+PHASE 08 — CRAWLABLE INTERNAL LINKS AND PUBLIC NAVIGATION
+
+Inspect existing public routes and implement real anchor links using `<a href="...">` or the framework's accessible link component that renders a real anchor.
+
+Use only routes that exist. Expected public areas to verify include:
+- Home
+- Features
+- How It Works
+- Subscription Plans
+- Blog
+- Documentation
+- About
+- FAQ
+- Contact
+
+Do not create a route merely because it appears in this list.
+
+Requirements:
+- English labels on .com and Persian labels on .ir.
+- Link to the correct language counterpart when it exists.
+- Meaningful anchor text, not repeated generic “click here”.
+- Add useful contextual links within relevant public copy.
+- Keep private dashboard/admin/authentication destinations out of public SEO navigation unless they are intentionally public.
+- Preserve current menu appearance and responsive behavior.
+- Do not replace working buttons that perform actions with links; use anchors for navigation and buttons for actions.
+
+Run a link crawler and report broken links, redirect chains, orphan pages and pages with no incoming links. Stop for approval.
+
+CONTINUATION: Phase 09 is in the next file: 09_09_METADATA_ALL_PUBLIC_ROUTES.txt

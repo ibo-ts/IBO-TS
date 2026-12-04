@@ -1,0 +1,33 @@
+MANDATORY PREFLIGHT — ALL THREE POLICY FILES ARE REQUIRED
+Before any work, every participating agent/subagent must read in full:
+- `00_MANDATORY_SKILLS_AND_AGENTIC_WORKFLOW.txt`
+- `00B_MANDATORY_PROJECT_OWNED_AUTOMATION_POLICY.txt`
+- `00C_MANDATORY_PERSISTENT_AUTOMATION_ARCHITECTURE.txt`
+Discover relevant Skills first; the pack authorizes project-local installation of required relevant Skills from verified official sources at startup. Verify that they load and read their full instructions. Global/user-wide, paid, unrelated, unknown-source or sensitive-permission installs still require separate owner approval. For IBO-TS automations, implement real repository-owned scripts/configuration and select an independent runtime if execution must continue while OpenCode or Codespaces is offline. A script inside a stopped Codespace cannot run. If any mandatory file is missing/unreadable, stop and report BLOCKED.
+
+---
+
+MANDATORY PREFLIGHT — BOTH POLICY FILES ARE REQUIRED
+Before doing any work in this phase, every participating agent/subagent must read these files in full:
+- `00_MANDATORY_SKILLS_AND_AGENTIC_WORKFLOW.txt`
+- `00B_MANDATORY_PROJECT_OWNED_AUTOMATION_POLICY.txt`
+Follow both policies throughout this phase. Any IBO-TS-owned tool, hook, event, scheduler, cron job, recurring task, webhook, or integration must be implemented as version-controlled code/configuration in the appropriate project/backend/frontend/deployment structure, never as a private assistant-owned automation. If either file is missing or unreadable, stop and report BLOCKED.
+
+PHASE 05 — PAGE-BY-PAGE PUBLIC CONTENT LOCALIZATION
+
+Using the approved copy master from Phase 04, implement accurate English and Persian copy for the public routes that actually exist.
+
+Rules:
+- Use exact approved homepage text from Phase 04 where applicable.
+- For other pages, author complete English and Persian copy inside the code changes; do not leave placeholders or ask the app to generate copy at runtime.
+- Keep factual meaning equivalent across languages, not necessarily word-for-word.
+- Use only verified product capabilities and repository-backed information.
+- Preserve brand name IBO-TS, actual route names, and technical product names.
+- Do not translate code, API identifiers, exchange names, or proper product names incorrectly.
+- Keep page-specific titles and descriptions unique and accurate.
+- Do not create thin duplicate pages or pages whose only purpose is keyword targeting.
+- Keep all private/authenticated content out of public marketing copy.
+
+Deliver a route-by-route bilingual content matrix, then implement only approved, verified content. Test for accidental mixed-language strings and broken layouts. Stop for approval.
+
+CONTINUATION: Phase 06 is in the next file: 06_06_SEMANTIC_HTML_HEADINGS.txt

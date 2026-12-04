@@ -1,0 +1,45 @@
+IBO-TS — MANDATORY PERSISTENT AUTOMATION & RUNTIME ARCHITECTURE
+File: 00C_MANDATORY_PERSISTENT_AUTOMATION_ARCHITECTURE.txt
+Priority: CRITICAL — applies whenever an IBO-TS tool/hook/event/scheduler/automation is requested.
+
+1) REQUIRED OUTCOME
+Implement real IBO-TS-owned code/configuration in the repository and intended deployment runtime—not as an OpenCode personal/background task. It must remain stored and independently triggerable after OpenCode/editor/agent session closes or goes offline. A script in a repository is not automatically running; an undeployed workflow is not active; a local process is not a persistent service.
+
+2) DISCOVER BEFORE CHOOSING
+Inspect the actual repository, backend framework, existing task systems, GitHub Actions, Codespaces settings, Cloudflare Pages/Workers configuration, account features/limits, secrets, logs, and deployment topology. Verify platform capabilities against official docs for the installed versions. Classify the request as one-time, CI, scheduled finite job, always-on worker, edge schedule, frontend event, webhook, or development-only OpenCode capability.
+
+3) CODESPACES LIMIT — NON-NEGOTIABLE
+Codespaces can stop or become unavailable. If the backend process is only inside a stopped Codespace, no cron loop or script inside it can execute at its scheduled time. Never promise 24/7 execution from a Codespace. Repository storage alone does not keep a process alive.
+
+For work that must run while OpenCode and Codespaces are offline, choose an independent runtime:
+A. GitHub Actions scheduled workflow for bounded finite jobs, not a permanent daemon. Verify schedule delays, concurrency, timeouts, permissions, secrets, quotas, repository visibility and plan limits.
+B. Cloudflare Worker with Cron Trigger for suitable edge jobs if the account/project supports it. Cloudflare Pages static hosting alone is not a persistent scheduler. Distinguish Pages Functions from a separately deployed Worker; verify bindings, secrets, limits and billing.
+C. A genuinely persistent backend host/service for continuous workers, queue consumers, or tasks requiring reliable backend state. If Codespaces is the only backend runtime, offline execution cannot be guaranteed without an approved independent runtime.
+D. Existing production scheduler/queue only if repository evidence proves it is configured and operational.
+
+A shared backend job for both domains should normally run once, not once per hostname, unless a proven domain-specific requirement exists.
+
+4) IMPLEMENT, NOT JUST DESCRIBE
+When implementation is requested and architecture approved, create the actual task code, trigger/scheduler config, runtime deployment config, safe secret references, idempotency/concurrency controls, logs/health reporting, tests, and run/disable/rollback/recovery documentation. Do not stop at a proposal if implementation is authorized. Do not enable production triggers, deploy infrastructure, create secrets, or spend money without explicit approval under policy 00B.
+
+Never substitute fake simulation for a requested real operation. Clearly label dry-run/simulation and never report it as a live action. No simulated financial/exchange action may be mistaken for actual execution.
+
+5) FRONTEND/BACKEND RESPONSIBILITIES
+- Frontend for https://ibo-ts.com/ and https://ibo-ts.ir/ runs on Cloudflare Pages. Browser code handles UI events and public-safe requests only; no secrets or privileged credentials.
+- Backend source is in GitHub and Codespaces is the current development/runtime environment; inspect whether a separate production runtime exists before relying on it.
+- Protected business logic, private data, exchange credentials, account operations, payments and privileged integrations remain server-side.
+- Preserve .com English and .ir Persian localization. Do not create duplicate schedulers for both domains.
+- Frontend must not run privileged jobs or aggressive duplicate polling.
+
+6) EACH JOB MUST DEFINE
+Unique name/owner; exact trigger/cadence/timezone; runtime; proof it is independent of OpenCode; inputs/outputs; idempotency; locking/concurrency; bounded retries/recovery; timeout/resource limits; secrets and least-privilege permissions; logs/last-run/next-run/status; alerts; pause/disable/rollback. Use UTC internally where practical. Ask one concise clarification if cadence is essential and unclear.
+
+7) VERIFICATION
+Before coding, present runtime choice, alternatives and limitations. After approval, implement in repository files, validate config, run tests and safe dry-run, verify deployment/trigger registration, and verify one real run only when safe and approved. Provide evidence such as workflow run ID/logs, Worker trigger status, or backend health/last-run record.
+Use status labels precisely: CREATED, CONFIGURED, DEPLOYED, ENABLED, VERIFIED. Never say active/running/persistent/24-7/deployed unless independently configured and verified. Explain what happens if OpenCode, Codespaces, Cloudflare, GitHub Actions or backend is unavailable.
+
+8) SAFETY
+No live trade/order/transfer, leverage change, payment, subscription mutation or account action without separate explicit request and approval. SEO-only phases may audit automation architecture but must not create unrelated operational jobs. No trading strategy/scanner/signal/order changes. No commit/push/deploy, settings change, new secret, paid service or production trigger without approval.
+
+STOP CONDITION
+If a task must run while Codespaces is stopped and there is no independent approved runtime, state that it cannot be guaranteed in the current topology. Present minimum viable options and wait for the owner's decision.

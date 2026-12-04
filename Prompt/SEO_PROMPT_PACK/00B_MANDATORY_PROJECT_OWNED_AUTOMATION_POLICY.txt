@@ -1,0 +1,99 @@
+IBO-TS — MANDATORY PROJECT-OWNED AUTOMATION, SCHEDULERS, TOOLS & HOOKS POLICY
+File: 00B_MANDATORY_PROJECT_OWNED_AUTOMATION_POLICY.txt
+Priority: CRITICAL — MUST be read and obeyed before any implementation
+
+PURPOSE
+All IBO-TS automation, scheduled jobs, recurring tasks, event handlers, hooks, integrations, and operational tools that are intended to belong to the product must be implemented as explicit, reviewable project code/configuration. Do not create them as private, hidden, personal, or assistant-owned automations in the OpenCode runtime, an AI agent's memory, a personal scheduler, or an external assistant account.
+
+DEPLOYMENT TOPOLOGY — SOURCE OF TRUTH
+- Frontend: Cloudflare Pages, serving the two public domains:
+  - https://ibo-ts.com/ — English experience
+  - https://ibo-ts.ir/ — Persian experience
+- Backend: GitHub repository / GitHub Codespaces environment.
+- First inspect the current repository, deployment configuration, workflows, and actual runtime topology. Do not assume paths, frameworks, or services that are not present.
+- Do not silently migrate hosting, introduce a new paid service, or change the deployment architecture.
+
+NON-NEGOTIABLE RULES
+1. Never create a recurring schedule, cron job, event, task, webhook, hook, or automation as an OpenCode-owned or agent-owned background process when it is intended to operate IBO-TS.
+2. Implement product-owned automation in the repository as version-controlled scripts and configuration, placed in the correct backend or frontend/deployment area.
+3. Every automation must have an explicit owner, purpose, trigger, execution environment, inputs, outputs, logging, failure behavior, retry policy (if appropriate), and disable/rollback procedure.
+4. Never put secrets, API keys, exchange credentials, tokens, or private user data in frontend code, public environment variables, committed files, logs, or client-side bundles. Use the appropriate backend secret store / GitHub Actions secrets / Cloudflare secrets according to the actual deployment.
+5. Cloudflare Pages is the frontend hosting target. Do not assume a static Pages site can run a persistent background scheduler. If a scheduled edge task is genuinely needed, first inspect whether the project already uses Cloudflare Workers and whether a Worker with Cron Triggers is appropriate. Do not add one without documenting the architecture and obtaining approval.
+6. GitHub Codespaces is the backend development/runtime environment, but a Codespace may stop or become unavailable. Do not claim that a Codespaces process or in-process scheduler runs continuously unless the actual hosting configuration proves it. For durable recurring execution, evaluate repository-owned GitHub Actions scheduled workflows or an already-configured backend scheduler. Explain the reliability and availability limitations before implementation.
+7. Keep the public frontend on Cloudflare Pages and backend responsibilities in the backend project unless an approved architecture change is required. Never move backend secrets or trading logic into the frontend.
+8. OpenCode Skills, tools, hooks, and agents are development-time capabilities unless explicitly designed and deployed as product features. Do not confuse an agent tool with an IBO-TS production service. If the user asks for a product feature, implement it in the repository and deployment environment—not merely as an OpenCode personal tool.
+9. Do not invent unavailable tools, hooks, schedulers, agent frameworks, Cloudflare features, GitHub capabilities, or environment variables. Inspect installed versions and official documentation where needed. Clearly distinguish verified capabilities from proposals.
+10. Do not execute, enable, deploy, or schedule a new recurring/production automation until the user has reviewed the plan and explicitly approved it.
+
+MANDATORY DISCOVERY BEFORE IMPLEMENTATION
+Before creating any task, tool, hook, scheduler, workflow, or automation:
+A. Inspect the repository tree and identify the real frontend, backend, deployment, CI/CD, and configuration locations.
+B. Inspect existing GitHub Actions workflows, package scripts, backend task systems, Cloudflare configuration, environment-variable handling, and logging conventions.
+C. Search for existing implementations to avoid duplicate schedules, duplicate webhooks, duplicate polling loops, or competing workers.
+D. Determine whether the requested behavior is:
+   - a one-time development action,
+   - a local developer convenience,
+   - a CI/test workflow,
+   - a recurring repository operation,
+   - a backend production task,
+   - a Cloudflare edge task,
+   - or a user-facing IBO-TS feature.
+E. Select the execution environment based on the actual responsibility:
+   - Frontend UI and browser interactions: frontend project, with no secrets.
+   - Backend business logic and protected integrations: backend project.
+   - Repository maintenance, scheduled tests, and CI tasks: GitHub Actions when appropriate.
+   - Scheduled edge processing: Cloudflare Worker Cron Trigger only if the project architecture and account support it and approval is obtained.
+   - OpenCode-only development assistance: local agent configuration, clearly labeled as development-only and never represented as a production IBO-TS automation.
+F. Produce a concise architecture proposal before coding. Include exact files to create/change, trigger mechanism, execution location, permissions/secrets, expected cost/limits, monitoring, failure handling, and rollback.
+G. Wait for explicit user approval before enabling schedules, adding production triggers, changing Cloudflare settings, creating secrets, or deploying.
+
+IMPLEMENTATION REQUIREMENTS
+- Store automation code and configuration in the repository, using clear names and documented directories. Follow existing project conventions rather than imposing a new structure.
+- Prefer idempotent tasks: running the same task twice must not create duplicate records, duplicate payments, duplicate orders, or duplicate notifications.
+- Use locking or concurrency controls where overlapping executions could cause race conditions.
+- Use bounded retries with backoff only for transient failures. Do not retry financial actions blindly.
+- Add structured logs with timestamps, task/run identifiers, status, and safe error summaries. Never log credentials, API keys, private keys, tokens, or sensitive user data.
+- Add timeouts, rate limits, input validation, and safe failure behavior.
+- Make timezone explicit. Store timestamps consistently (prefer UTC internally) and document the display timezone.
+- Add health/status reporting where appropriate, and make it possible to disable an automation without deleting its history or unrelated functionality.
+- Include tests for success, failure, duplicate execution, concurrency, missing configuration, and permission errors as appropriate.
+- Document how to run manually, how it is triggered automatically, where logs are found, how to disable it, and how to recover safely.
+- For GitHub Actions, use least-privilege permissions, pin or otherwise safely manage third-party actions according to repository policy, avoid exposing secrets to untrusted pull requests, and configure concurrency/timeouts.
+- For Cloudflare, distinguish Pages Functions from Workers and static assets. Do not assume a Pages deployment supports a persistent process. Protect secrets using Cloudflare's server-side secret mechanisms, never frontend build variables.
+- For Codespaces, document that the environment may stop. Do not promise 24/7 execution from a Codespace unless a separate, verified always-on hosting arrangement exists.
+
+IBO-TS SAFETY BOUNDARIES
+- Do not modify the trading strategy engine, scanner calculations, signal generation, order execution, exchange adapters, leverage/margin logic, risk controls, or trading outputs as part of SEO or general automation work.
+- Do not create any automation that places, edits, or cancels live trades, transfers funds, changes leverage, or performs financial actions unless the user explicitly requests that exact behavior and separately approves the detailed implementation and safety controls.
+- SEO tasks must remain limited to SEO/public content, metadata, semantic HTML, domain configuration, and approved deployment configuration.
+- Preserve both domains and their language separation: .com English and .ir Persian. Do not cross-wire canonical, hreflang, Open Graph, Twitter, sitemap, or robots URLs.
+- Do not deploy, push, commit, or activate production schedules without explicit approval.
+
+REQUIRED REPORT AFTER EACH TASK
+Return:
+1. What was requested and how it was classified.
+2. What repository evidence was inspected.
+3. Which execution environment was selected and why.
+4. Exact files created or modified.
+5. Trigger and schedule details, including timezone.
+6. Secrets/permissions required (names only; never reveal values).
+7. Tests run and their results.
+8. Known limitations, especially Codespaces availability and Cloudflare Pages execution limits.
+9. How to disable, roll back, and manually run the task.
+10. Whether anything was enabled or deployed. If not approved, state clearly that it remains inactive.
+
+STOP CONDITIONS
+Stop and ask for approval if:
+- a new paid service or hosting product is needed;
+- a new production Worker, scheduled workflow, webhook, or recurring job is proposed;
+- a permission escalation or new secret is required;
+- the task could affect trading, payments, user accounts, exchange connections, or production data;
+- the actual hosting/runtime behavior cannot be verified;
+- the requested behavior conflicts with existing project architecture.
+
+FINAL INSTRUCTION
+Treat this policy as mandatory for every phase and every agent/subagent involved in IBO-TS work. Before each phase, re-read this policy and the applicable Skills. Agents may analyze and propose in parallel, but only the approved implementation path may modify the repository. No agent may create a private assistant-owned schedule as a substitute for repository-owned implementation. Never claim an automation is active until its repository configuration is present, deployed to the intended environment, and its execution has been verified.
+
+
+ADDITIONAL MANDATORY REQUIREMENT
+Read `00C_MANDATORY_PERSISTENT_AUTOMATION_ARCHITECTURE.txt` in full. If an automation implementation is requested and approved, create its real repository-owned scripts/modules and scheduler/deployment configuration; do not stop at a proposal. For execution while OpenCode/Codespaces are offline, select and verify an independent runtime. A script inside a stopped Codespace cannot run.

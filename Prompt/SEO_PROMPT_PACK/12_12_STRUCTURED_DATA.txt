@@ -1,0 +1,37 @@
+MANDATORY PREFLIGHT — ALL THREE POLICY FILES ARE REQUIRED
+Before any work, every participating agent/subagent must read in full:
+- `00_MANDATORY_SKILLS_AND_AGENTIC_WORKFLOW.txt`
+- `00B_MANDATORY_PROJECT_OWNED_AUTOMATION_POLICY.txt`
+- `00C_MANDATORY_PERSISTENT_AUTOMATION_ARCHITECTURE.txt`
+Discover relevant Skills first; the pack authorizes project-local installation of required relevant Skills from verified official sources at startup. Verify that they load and read their full instructions. Global/user-wide, paid, unrelated, unknown-source or sensitive-permission installs still require separate owner approval. For IBO-TS automations, implement real repository-owned scripts/configuration and select an independent runtime if execution must continue while OpenCode or Codespaces is offline. A script inside a stopped Codespace cannot run. If any mandatory file is missing/unreadable, stop and report BLOCKED.
+
+---
+
+MANDATORY PREFLIGHT — BOTH POLICY FILES ARE REQUIRED
+Before doing any work in this phase, every participating agent/subagent must read these files in full:
+- `00_MANDATORY_SKILLS_AND_AGENTIC_WORKFLOW.txt`
+- `00B_MANDATORY_PROJECT_OWNED_AUTOMATION_POLICY.txt`
+Follow both policies throughout this phase. Any IBO-TS-owned tool, hook, event, scheduler, cron job, recurring task, webhook, or integration must be implemented as version-controlled code/configuration in the appropriate project/backend/frontend/deployment structure, never as a private assistant-owned automation. If either file is missing or unreadable, stop and report BLOCKED.
+
+PHASE 12 — STRUCTURED DATA / JSON-LD
+
+Inspect existing structured data before editing.
+
+Implement only schema types that accurately describe the visible page and actual business, such as:
+- Organization
+- WebSite
+- SoftwareApplication (only if the properties are factually supported)
+- BreadcrumbList (only on pages with visible breadcrumbs)
+
+Requirements:
+- Use the correct domain-specific URL and language.
+- Use stable, verified brand identity and logo assets.
+- Do not invent a postal address, phone number, legal entity, ratings, reviews, price, awards, certifications, or support hours.
+- Do not add Review or AggregateRating markup without genuine eligible visible reviews.
+- Do not mark hidden or misleading content as structured data.
+- Keep JSON-LD valid and avoid duplicate entities with contradictory identifiers.
+- Do not imply Google rich-result eligibility or ranking guarantees.
+
+Run a JSON parser and the available schema validation tool. Report warnings separately from errors. Stop for approval.
+
+CONTINUATION: Phase 13 is in the next file: 13_13_ROBOTS_SITEMAPS.txt

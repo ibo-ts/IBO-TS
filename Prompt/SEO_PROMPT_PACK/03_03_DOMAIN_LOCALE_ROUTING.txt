@@ -1,0 +1,33 @@
+MANDATORY PREFLIGHT — ALL THREE POLICY FILES ARE REQUIRED
+Before any work, every participating agent/subagent must read in full:
+- `00_MANDATORY_SKILLS_AND_AGENTIC_WORKFLOW.txt`
+- `00B_MANDATORY_PROJECT_OWNED_AUTOMATION_POLICY.txt`
+- `00C_MANDATORY_PERSISTENT_AUTOMATION_ARCHITECTURE.txt`
+Discover relevant Skills first; the pack authorizes project-local installation of required relevant Skills from verified official sources at startup. Verify that they load and read their full instructions. Global/user-wide, paid, unrelated, unknown-source or sensitive-permission installs still require separate owner approval. For IBO-TS automations, implement real repository-owned scripts/configuration and select an independent runtime if execution must continue while OpenCode or Codespaces is offline. A script inside a stopped Codespace cannot run. If any mandatory file is missing/unreadable, stop and report BLOCKED.
+
+---
+
+MANDATORY PREFLIGHT — BOTH POLICY FILES ARE REQUIRED
+Before doing any work in this phase, every participating agent/subagent must read these files in full:
+- `00_MANDATORY_SKILLS_AND_AGENTIC_WORKFLOW.txt`
+- `00B_MANDATORY_PROJECT_OWNED_AUTOMATION_POLICY.txt`
+Follow both policies throughout this phase. Any IBO-TS-owned tool, hook, event, scheduler, cron job, recurring task, webhook, or integration must be implemented as version-controlled code/configuration in the appropriate project/backend/frontend/deployment structure, never as a private assistant-owned automation. If either file is missing or unreadable, stop and report BLOCKED.
+
+PHASE 03 — DOMAIN-BASED LOCALE AND DIRECTION
+
+Implement the smallest safe domain-to-locale mapping using the existing architecture:
+- `ibo-ts.com` => English (`en`), LTR.
+- `ibo-ts.ir` => Persian (`fa-IR`), RTL.
+
+Requirements:
+- Resolve locale from the actual request hostname, not solely browser language, localStorage, or a cookie.
+- Set the document language accurately (`lang="en"` or `lang="fa"` as appropriate) and correct direction (`ltr` / `rtl`).
+- Ensure direct visits, refreshes, nested public routes, and client-side navigation retain the correct locale.
+- Preserve existing font choices and typography configuration.
+- Do not force a redirect between domains merely because the visitor's browser language differs.
+- Keep language switching on equivalent translated routes when such a route exists; otherwise use the appropriate homepage without creating a broken URL.
+- Do not change private dashboard behavior unless a verified locale defect requires a minimal presentation-only fix.
+
+Do not translate any copy in this phase. Add tests for both hostnames, nested routes, refresh, direction and language switching. Stop for approval.
+
+CONTINUATION: Phase 04 is in the next file: 04_04_PUBLIC_COPY_MASTER.txt

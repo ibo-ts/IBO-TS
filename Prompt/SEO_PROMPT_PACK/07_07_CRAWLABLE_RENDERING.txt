@@ -1,0 +1,39 @@
+MANDATORY PREFLIGHT — ALL THREE POLICY FILES ARE REQUIRED
+Before any work, every participating agent/subagent must read in full:
+- `00_MANDATORY_SKILLS_AND_AGENTIC_WORKFLOW.txt`
+- `00B_MANDATORY_PROJECT_OWNED_AUTOMATION_POLICY.txt`
+- `00C_MANDATORY_PERSISTENT_AUTOMATION_ARCHITECTURE.txt`
+Discover relevant Skills first; the pack authorizes project-local installation of required relevant Skills from verified official sources at startup. Verify that they load and read their full instructions. Global/user-wide, paid, unrelated, unknown-source or sensitive-permission installs still require separate owner approval. For IBO-TS automations, implement real repository-owned scripts/configuration and select an independent runtime if execution must continue while OpenCode or Codespaces is offline. A script inside a stopped Codespace cannot run. If any mandatory file is missing/unreadable, stop and report BLOCKED.
+
+---
+
+MANDATORY PREFLIGHT — BOTH POLICY FILES ARE REQUIRED
+Before doing any work in this phase, every participating agent/subagent must read these files in full:
+- `00_MANDATORY_SKILLS_AND_AGENTIC_WORKFLOW.txt`
+- `00B_MANDATORY_PROJECT_OWNED_AUTOMATION_POLICY.txt`
+Follow both policies throughout this phase. Any IBO-TS-owned tool, hook, event, scheduler, cron job, recurring task, webhook, or integration must be implemented as version-controlled code/configuration in the appropriate project/backend/frontend/deployment structure, never as a private assistant-owned automation. If either file is missing or unreadable, stop and report BLOCKED.
+
+PHASE 07 — CRAWLABLE INITIAL HTML / RENDERING STRATEGY
+
+Investigate the actual response HTML for both domains and all important public routes.
+
+Goal: important public content must be available to crawlers without depending solely on client-side JavaScript.
+
+Before changing rendering:
+- Identify current CSR/SSR/SSG/prerender setup.
+- Check framework compatibility and Cloudflare/hosting constraints.
+- Check whether current JavaScript hydration, routing, forms, and PWA behavior depend on the current shell.
+- Propose the smallest compatible solution.
+
+If implementation is safe and supported, make public marketing content available in initial HTML or a verified prerendered response while preserving hydration.
+
+Do not:
+- replace the app framework;
+- add a heavy rendering dependency without approval;
+- expose private dashboard data;
+- create different deceptive content for bots and users;
+- break client-side navigation or the Android WebView/PWA.
+
+Validate by fetching raw HTML and inspecting the response source, not merely the browser DOM after JavaScript. Compare raw HTML and rendered DOM. Stop if deployment infrastructure cannot support the solution safely and report BLOCKED. Stop for approval.
+
+CONTINUATION: Phase 08 is in the next file: 08_08_INTERNAL_LINKS_AND_NAV.txt

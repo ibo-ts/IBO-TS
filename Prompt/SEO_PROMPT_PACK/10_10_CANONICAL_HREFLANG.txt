@@ -1,0 +1,33 @@
+MANDATORY PREFLIGHT — ALL THREE POLICY FILES ARE REQUIRED
+Before any work, every participating agent/subagent must read in full:
+- `00_MANDATORY_SKILLS_AND_AGENTIC_WORKFLOW.txt`
+- `00B_MANDATORY_PROJECT_OWNED_AUTOMATION_POLICY.txt`
+- `00C_MANDATORY_PERSISTENT_AUTOMATION_ARCHITECTURE.txt`
+Discover relevant Skills first; the pack authorizes project-local installation of required relevant Skills from verified official sources at startup. Verify that they load and read their full instructions. Global/user-wide, paid, unrelated, unknown-source or sensitive-permission installs still require separate owner approval. For IBO-TS automations, implement real repository-owned scripts/configuration and select an independent runtime if execution must continue while OpenCode or Codespaces is offline. A script inside a stopped Codespace cannot run. If any mandatory file is missing/unreadable, stop and report BLOCKED.
+
+---
+
+MANDATORY PREFLIGHT — BOTH POLICY FILES ARE REQUIRED
+Before doing any work in this phase, every participating agent/subagent must read these files in full:
+- `00_MANDATORY_SKILLS_AND_AGENTIC_WORKFLOW.txt`
+- `00B_MANDATORY_PROJECT_OWNED_AUTOMATION_POLICY.txt`
+Follow both policies throughout this phase. Any IBO-TS-owned tool, hook, event, scheduler, cron job, recurring task, webhook, or integration must be implemented as version-controlled code/configuration in the appropriate project/backend/frontend/deployment structure, never as a private assistant-owned automation. If either file is missing or unreadable, stop and report BLOCKED.
+
+PHASE 10 — CANONICAL AND RECIPROCAL HREFLANG
+
+For every indexable public page:
+- Emit one canonical URL pointing to that same page on its own preferred domain.
+- .com canonicals must use `https://ibo-ts.com/`.
+- .ir canonicals must use `https://ibo-ts.ir/`.
+- Preserve the corresponding path for inner pages; do not canonicalize all routes to the homepage.
+- Emit reciprocal `hreflang="en"` and `hreflang="fa-IR"` references only when both translated equivalents exist.
+- Each page must include a self-reference.
+- Add `hreflang="x-default"` pointing to the intended default page only if that behavior is deliberate and consistent.
+- Use absolute HTTPS URLs.
+- Ensure alternate URLs return successful responses and are indexable.
+- Do not include query strings or tracking parameters in canonical URLs unless there is a documented reason.
+- Do not generate hreflang for private, noindex, missing, or unrelated pages.
+
+Test both directions for every mapped route. Detect mismatched pairs, missing self-reference, loops and broken URLs. Stop for approval.
+
+CONTINUATION: Phase 11 is in the next file: 11_11_OPEN_GRAPH_TWITTER.txt

@@ -1,0 +1,44 @@
+MANDATORY PREFLIGHT — ALL THREE POLICY FILES ARE REQUIRED
+Before any work, every participating agent/subagent must read in full:
+- `00_MANDATORY_SKILLS_AND_AGENTIC_WORKFLOW.txt`
+- `00B_MANDATORY_PROJECT_OWNED_AUTOMATION_POLICY.txt`
+- `00C_MANDATORY_PERSISTENT_AUTOMATION_ARCHITECTURE.txt`
+Discover relevant Skills first; the pack authorizes project-local installation of required relevant Skills from verified official sources at startup. Verify that they load and read their full instructions. Global/user-wide, paid, unrelated, unknown-source or sensitive-permission installs still require separate owner approval. For IBO-TS automations, implement real repository-owned scripts/configuration and select an independent runtime if execution must continue while OpenCode or Codespaces is offline. A script inside a stopped Codespace cannot run. If any mandatory file is missing/unreadable, stop and report BLOCKED.
+
+---
+
+MANDATORY PREFLIGHT — BOTH POLICY FILES ARE REQUIRED
+Before doing any work in this phase, every participating agent/subagent must read these files in full:
+- `00_MANDATORY_SKILLS_AND_AGENTIC_WORKFLOW.txt`
+- `00B_MANDATORY_PROJECT_OWNED_AUTOMATION_POLICY.txt`
+Follow both policies throughout this phase. Any IBO-TS-owned tool, hook, event, scheduler, cron job, recurring task, webhook, or integration must be implemented as version-controlled code/configuration in the appropriate project/backend/frontend/deployment structure, never as a private assistant-owned automation. If either file is missing or unreadable, stop and report BLOCKED.
+
+PHASE 18 — FINAL HANDOVER AND DEPLOYMENT READINESS (NO DEPLOYMENT)
+
+Prepare the final engineering handover.
+
+Include:
+1. Executive summary.
+2. All 18 phase outcomes.
+3. Every changed file and purpose.
+4. Every test command and actual output/status.
+5. Before/after SEO findings by domain.
+6. Remaining warnings, limitations and blocked items.
+7. Rollback instructions with exact files/commands.
+8. Build instructions for the existing deployment environment.
+9. A pre-deployment checklist.
+10. A post-deployment verification checklist.
+11. Explicit confirmation that protected trading, payment, authentication, API and strategy systems were not intentionally modified.
+
+Do not commit, push, deploy, change DNS, or alter production settings.
+
+If the build fails, do not conceal it or mark the project ready. Identify the failure and stop.
+
+Finish with one of:
+- READY FOR OWNER REVIEW
+- NOT READY — FAILURES REMAIN
+- BLOCKED — OWNER INPUT REQUIRED
+
+Wait for explicit deployment authorization.
+
+This is the final phase. No deployment is authorized by this prompt.

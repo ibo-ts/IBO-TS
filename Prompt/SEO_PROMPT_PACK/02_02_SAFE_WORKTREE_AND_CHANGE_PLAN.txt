@@ -1,0 +1,30 @@
+MANDATORY PREFLIGHT — ALL THREE POLICY FILES ARE REQUIRED
+Before any work, every participating agent/subagent must read in full:
+- `00_MANDATORY_SKILLS_AND_AGENTIC_WORKFLOW.txt`
+- `00B_MANDATORY_PROJECT_OWNED_AUTOMATION_POLICY.txt`
+- `00C_MANDATORY_PERSISTENT_AUTOMATION_ARCHITECTURE.txt`
+Discover relevant Skills first; the pack authorizes project-local installation of required relevant Skills from verified official sources at startup. Verify that they load and read their full instructions. Global/user-wide, paid, unrelated, unknown-source or sensitive-permission installs still require separate owner approval. For IBO-TS automations, implement real repository-owned scripts/configuration and select an independent runtime if execution must continue while OpenCode or Codespaces is offline. A script inside a stopped Codespace cannot run. If any mandatory file is missing/unreadable, stop and report BLOCKED.
+
+---
+
+MANDATORY PREFLIGHT — BOTH POLICY FILES ARE REQUIRED
+Before doing any work in this phase, every participating agent/subagent must read these files in full:
+- `00_MANDATORY_SKILLS_AND_AGENTIC_WORKFLOW.txt`
+- `00B_MANDATORY_PROJECT_OWNED_AUTOMATION_POLICY.txt`
+Follow both policies throughout this phase. Any IBO-TS-owned tool, hook, event, scheduler, cron job, recurring task, webhook, or integration must be implemented as version-controlled code/configuration in the appropriate project/backend/frontend/deployment structure, never as a private assistant-owned automation. If either file is missing or unreadable, stop and report BLOCKED.
+
+PHASE 02 — SAFE WORKTREE, BACKUP AND CHANGE PLAN
+
+Before any implementation:
+- Run `git status --short --branch` and inspect existing diffs.
+- Identify uncommitted work and do not reset, stash, discard, or overwrite it.
+- Identify the correct branch and current commit; do not create commits.
+- Confirm build/test commands from package manifests and project docs.
+- Create a change plan mapping each SEO requirement to exact files and tests.
+- Identify any shared code that serves both domains and any domain-specific configuration.
+- Establish a visual regression baseline using existing screenshots/tests if available. If no screenshot tooling exists, record that limitation; do not add a dependency without approval.
+- Do not make application code changes in this phase.
+
+Write `SEO_WORK/PHASE_02_CHANGE_PLAN.md` with the baseline, safety checks, planned files, rollback method, and test plan. Stop for approval.
+
+CONTINUATION: Phase 03 is in the next file: 03_03_DOMAIN_LOCALE_ROUTING.txt
