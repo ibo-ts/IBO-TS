@@ -1892,6 +1892,9 @@ async def get_journal_article_html_page(date: str = Query(..., description="Repo
   <meta name="description" content="روایت مستند و مقاله دایره‌المعارفی 24 ساعته بازار کریپتو در تاریخ {date} توسط پلتفرم معاملاتی IBO-TS با تحلیل عمیق جریان سفارشات 18 صرافی.">
   <meta name="keywords" content="ژورنال معاملاتی {date}, تحلیل کوانتومی IBO-TS, نرخ برد معاملات کریپتو, آربیتراژ 18 صرافی, مهار افت سرمایه">
   <link rel="canonical" href="https://ibo-ts.com/performance/journal-article?date={date}">
+  <link rel="alternate" hreflang="fa-IR" href="https://ibo-ts.ir/performance/journal-article?date={date}">
+  <link rel="alternate" hreflang="en" href="https://ibo-ts.com/performance/journal-article?date={date}">
+  <link rel="alternate" hreflang="x-default" href="https://ibo-ts.com/performance/journal-article?date={date}">
   <meta property="og:type" content="article">
   <meta property="og:title" content="ژورنال روزنامه‌ای و وقایع‌نگاری تحلیلی دوره {date} — IBO-TS">
   <meta property="og:description" content="تحلیل عمیق و داستان‌گونه بازار مالی دیجیتال با راستی‌آزمایی محاسباتی قطعی در 18 صرافی همگام.">

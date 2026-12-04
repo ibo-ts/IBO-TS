@@ -108,8 +108,9 @@ async def exchange_seo_landing_page(slug: str, request: Request):
   <title>{html.escape(title)}</title>
   <meta name="description" content="{html.escape(desc)}" />
   <link rel="canonical" href="{canonical}" />
+  <link rel="alternate" hreflang="fa-IR" href="https://ibo-ts.ir/exchange/{key}" />
   <link rel="alternate" hreflang="en" href="https://ibo-ts.com/exchange/{key}" />
-  <link rel="alternate" hreflang="fa" href="https://ibo-ts.ir/exchange/{key}" />
+  <link rel="alternate" hreflang="x-default" href="https://ibo-ts.com/exchange/{key}" />
   <script type="application/ld+json">{json.dumps(schema, ensure_ascii=False)}</script>
   <style>
     body {{ font-family: system-ui, -apple-system, sans-serif; background: #f8fafc; color: #0f172a; margin: 0; padding: 32px 16px; }}
