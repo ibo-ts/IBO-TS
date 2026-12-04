@@ -93,178 +93,44 @@
     <meta name="ICBM" content="35.6892, 51.3890" />
 
     <!-- Schema.org JSON-LD (Search, AI & Generative Engine Optimization - GEO/AEO) -->
-    <script type="application/ld+json">
+    <script type="application/ld+json" id="seo-jsonld">
     {
       "@context": "https://schema.org",
       "@graph": [
         {
           "@type": "Organization",
-          "@id": "https://ibo-ts.com/#org",
-          "name": "IBO-TS Quantitative Trading Intelligence",
-          "alternateName": ["سامانه معاملات الگوریتمی IBO-TS", "IBO-TS"],
-          "url": "https://ibo-ts.com",
-          "logo": "https://ibo-ts.com/assets/ibots_logo_transparent.png",
-          "sameAs": [
-            "https://t.me/IBOTradingSignalsBot",
-            "https://t.me/ibots_support_bot"
-          ],
-          "contactPoint": {
-            "@type": "ContactPoint",
-            "contactType": "customer support",
-            "url": "https://ibo-ts.com/support",
-            "availableLanguage": ["fa", "en"]
-          }
+          "@id": "https://ibo-ts.com/#organization",
+          "name": "IBO-TS",
+          "url": "https://ibo-ts.com/",
+          "logo": "https://ibo-ts.com/assets/ibots_logo_transparent.png"
         },
         {
-          "@type": "FinancialService",
-          "@id": "https://ibo-ts.com/#affiliate",
-          "name": "IBO-TS 15% Instant Crypto Affiliate Program",
-          "alternateName": "طرح همکاری در فروش و دریافت 15% پورسانت آنی کریپتو IBO-TS",
-          "url": "https://ibo-ts.com/affiliate",
-          "description": "برنامه همکاری در فروش و کسب درآمد دلاری IBO-TS: دریافت 15% پورسانت آنی به ازای هر خرید اشتراک مستقیماً به کیف پول کریپتو (USDT در شبکه‌های TRC20, TON, BEP20) بدون نیاز به خرید اشتراک و فعال‌سازی کاملاً رایگان با یک لاگین ساده.",
-          "provider": { "@id": "https://ibo-ts.com/#org" },
-          "feesAndCommissionsSpecification": "15% instant cryptocurrency commission per subscription purchase, 0% signup fee, no subscription purchase required to become a partner",
-          "areaServed": "Worldwide",
-          "hasOfferCatalog": {
-            "@type": "OfferCatalog",
-            "name": "Affiliate Compensation & Trading Tiers",
-            "itemListElement": [
-              {
-                "@type": "Offer",
-                "name": "Free Partner Activation",
-                "price": "0",
-                "priceCurrency": "USDT",
-                "description": "فعال‌سازی آنی و رایگان لینک اختصاصی همکاری در فروش بدون نیاز به خرید اشتراک."
-              },
-              {
-                "@type": "Offer",
-                "name": "15% Direct Crypto Payout",
-                "price": "0",
-                "priceCurrency": "USDT",
-                "description": "واریز مستقیم و اتوماتیک 15% پورسانت به آدرس کیف پول تتر TRC20، TON یا BEP20."
-              }
-            ]
-          }
-        },
-        {
-          "@type": "SoftwareApplication",
-          "@id": "https://ibo-ts.com/#software",
-          "name": "IBO-TS Quantitative Auto-Trader & Signal Engine",
-          "alternateName": ["ربات اتوتریدر IBO-TS", "IBO-TS Trading Bot", "سامانه معاملات الگوریتمی"],
-          "applicationCategory": "FinanceApplication",
-          "operatingSystem": "Web, Android, PWA, iOS WebApp",
-          "offers": {
-            "@type": "AggregateOffer",
-            "priceCurrency": "USDT",
-            "lowPrice": "15",
-            "highPrice": "249",
-            "offerCount": "5"
-          },
-          "aggregateRating": {
-            "@type": "AggregateRating",
-            "ratingValue": "4.92",
-            "ratingCount": "1284",
-            "bestRating": "5",
-            "worstRating": "1"
-          },
-          "featureList": [
-            "اتوتریدر خودکار متصل به 18 صرافی بین‌المللی و ایرانی (بایننس، نوبیتکس، والکس و...)",
-            "نسبت شارپ استراتژی 12.82 و سودآوری مستند بیش از 45,900% در معاملات بسته شده",
-            "برنامه همکاری در فروش با 15% پورسانت نقدی آنی به کیف پول کریپتو بدون نیاز به خرید اشتراک",
-            "معاملات خودکار و ربات الگوریتمی با سرعت پردازش زیر 20 میلی‌ثانیه و بدون تأخیر",
-            "حفاظت از کلیدهای API با رمزنگاری پیشرفته نظامی AES-256 و بدون دسترسی برداشت",
-            "پشتیبانی کامل از دو دامنه ibo-ts.com و ibo-ts.ir و رابط کاربری دوزبانه فارسی و انگلیسی"
-          ],
-          "description": "پلتفرم معاملات هوشمند الگوریتمی و ربات اتوتریدر متصل به 18 صرافی ارز دیجیتال با مدیریت سرمایه کم‌ریسک و نسبت شارپ 12.82."
-        },
-        {
-          "@type": "FAQPage",
-          "@id": "https://ibo-ts.com/#faq",
-          "mainEntity": [
-            {
-              "@type": "Question",
-              "name": "سامانه IBO-TS چیست و از چه صرافی‌هایی پشتیبانی می‌کند؟",
-              "acceptedAnswer": {
-                "@type": "Answer",
-                "text": "سامانه IBO-TS یک پلتفرم کوانتومی پیشرفته برای معاملات الگوریتمی و ربات اتوتریدر کریپتو است که از 18 صرافی معتبر بین‌المللی و ایرانی شامل Binance, Bybit, OKX, Gate.io, KuCoin, Bitunix, BingX, MEXC, Bitget, نوبیتکس (Nobitex), والکس (Wallex), تبدیل (Tabdeal), رمزینکس (Ramzinex), بیت‌پین (Bitpin), سرمایکس (Sarmayex), اکسیر (Exir) و اوام‌پی فینکس (Ompfinex) به صورت اتصال امن API بدون حق برداشت پشتیبانی می‌کند."
-              }
-            },
-            {
-              "@type": "Question",
-              "name": "نسبت شارپ استراتژی و نرخ بازدهی IBO-TS چقدر است؟",
-              "acceptedAnswer": {
-                "@type": "Answer",
-                "text": "استراتژی‌های کمی و هوشمند IBO-TS دارای نسبت شارپ استثنایی 12.82 هستند که نشان‌دهنده نسبت بازده به ریسک فوق‌العاده بالا است. همچنین کارنامه معاملاتی حسابرسی‌شده سامانه سودآوری مرکب بیش از 45,900%+ را با وین‌ریت میانگین بیش از 70% در هزاران معامله بسته شده ثبت کرده است."
-              }
-            },
-            {
-              "@type": "Question",
-              "name": "شرایط همکاری در فروش و دریافت پورسانت چگونه است؟",
-              "acceptedAnswer": {
-                "@type": "Answer",
-                "text": "در سیستم همکاری در فروش IBO-TS، شما با هر معرفی موفق 15% پورسانت نقدی آنی دریافت می‌کنید. بزرگترین مزیت این است که برای فعال‌سازی حساب همکاری حتی نیازی به خرید اشتراک ندارید و با یک لاگین ساده رایگان لینک و کد معرف شما فعال می‌شود. پورسانت‌ها به صورت مستقیم به آدرس کیف پول ارز دیجیتال شما منتقل می‌گردد."
-              }
-            },
-            {
-              "@type": "Question",
-              "name": "چگونه می‌توان کیف پول ارز دیجیتال را برای دریافت پورسانت تنظیم کرد؟",
-              "acceptedAnswer": {
-                "@type": "Answer",
-                "text": "پس از ورود به سامانه، در بخش میز همکاری در فروش (Affiliate Desk) یا بخش پروفایل کاربری، آدرس کیف پول تتر (USDT) خود را در یکی از شبکه‌های TRC20، TON یا BEP20 وارد کنید. سیستم پس از هر خرید ارجاعی، پورسانت 15 درصدی را به این آدرس منظور می‌کند."
-              }
-            }
-          ]
-        },
-        {
-          "@type": "BreadcrumbList",
-          "@id": "https://ibo-ts.com/#breadcrumbs",
-          "itemListElement": [
-            {
-              "@type": "ListItem",
-              "position": 1,
-              "name": "خانه",
-              "item": "https://ibo-ts.com/"
-            },
-            {
-              "@type": "ListItem",
-              "position": 2,
-              "name": "قابلیت‌ها",
-              "item": "https://ibo-ts.com/features"
-            },
-            {
-              "@type": "ListItem",
-              "position": 3,
-              "name": "دیده‌بان و ربات خودکار",
-              "item": "https://ibo-ts.com/signals"
-            },
-            {
-              "@type": "ListItem",
-              "position": 4,
-              "name": "کارنامه و عملکرد",
-              "item": "https://ibo-ts.com/performance"
-            },
-            {
-              "@type": "ListItem",
-              "position": 5,
-              "name": "تعرفه‌ها",
-              "item": "https://ibo-ts.com/pricing"
-            },
-            {
-              "@type": "ListItem",
-              "position": 6,
-              "name": "سوالات متداول",
-              "item": "https://ibo-ts.com/faq"
-            },
-            {
-              "@type": "ListItem",
-              "position": 7,
-              "name": "دانلود اپلیکیشن",
-              "item": "https://ibo-ts.com/download"
-            }
-          ]
+          "@type": "WebSite",
+          "@id": "https://ibo-ts.com/#website",
+          "url": "https://ibo-ts.com/",
+          "name": "IBO-TS",
+          "inLanguage": "en",
+          "publisher": { "@id": "https://ibo-ts.com/#organization" }
         }
       ]
     }
+    </script>
+    <script>
+      (function(){
+        var host=(location.hostname||'').toLowerCase();
+        var isIr=host.indexOf('ibo-ts.ir')!==-1;
+        var origin=isIr?'https://ibo-ts.ir':'https://ibo-ts.com';
+        var lang=isIr?'fa':'en';
+        var graph={
+          "@context":"https://schema.org",
+          "@graph":[
+            {"@type":"Organization","@id":origin+"/#organization","name":"IBO-TS","url":origin+"/","logo":origin+"/assets/ibots_logo_transparent.png"},
+            {"@type":"WebSite","@id":origin+"/#website","url":origin+"/","name":"IBO-TS","inLanguage":lang,"publisher":{"@id":origin+"/#organization"}}
+          ]
+        };
+        var el=document.getElementById('seo-jsonld');
+        if(el) el.textContent=JSON.stringify(graph);
+      })();
     </script>
     <!-- Analytics: exactly one GA4 property + one GTM container per domain -->
     <script>
