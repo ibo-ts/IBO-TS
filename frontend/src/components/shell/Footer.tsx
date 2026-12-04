@@ -19,30 +19,9 @@ export const Footer: React.FC<FooterProps> = ({ onNavigateTab }) => {
           <div className="space-y-3">
             <h3 className="font-bold text-slate-900 text-sm">{t('footer.sections')}</h3>
             <ul className="space-y-2">
-              <li>
-                <button
-                  onClick={() => onNavigateTab('features')}
-                  className="hover:text-brand-600 transition-colors"
-                >
-                  {t('nav.features')}
-                </button>
-              </li>
-              <li>
-                <button
-                  onClick={() => onNavigateTab('performance')}
-                  className="hover:text-brand-600 transition-colors"
-                >
-                  {t('nav.performance')}
-                </button>
-              </li>
-              <li>
-                <button
-                  onClick={() => onNavigateTab('pricing')}
-                  className="hover:text-brand-600 transition-colors"
-                >
-                  {t('nav.pricing')}
-                </button>
-              </li>
+              <li><a href="/features" onClick={(e)=>{e.preventDefault(); onNavigateTab('features');}} className="hover:text-brand-600 transition-colors">{t('nav.features')}</a></li>
+              <li><a href="/performance" onClick={(e)=>{e.preventDefault(); onNavigateTab('performance');}} className="hover:text-brand-600 transition-colors">{t('nav.performance')}</a></li>
+              <li><a href="/pricing" onClick={(e)=>{e.preventDefault(); onNavigateTab('pricing');}} className="hover:text-brand-600 transition-colors">{t('nav.pricing')}</a></li>
               {canAccessAffiliate && (
                 <li>
                   <button
@@ -75,54 +54,12 @@ export const Footer: React.FC<FooterProps> = ({ onNavigateTab }) => {
           <div className="space-y-3">
             <h3 className="font-bold text-slate-900 text-sm">{t('footer.legal')}</h3>
             <ul className="space-y-2">
-              <li>
-                <button
-                  onClick={() => onNavigateTab('privacy')}
-                  className="hover:text-brand-600 transition-colors text-start"
-                >
-                  {t('footer.privacy')}
-                </button>
-              </li>
-              <li>
-                <button
-                  onClick={() => onNavigateTab('terms')}
-                  className="hover:text-brand-600 transition-colors text-start"
-                >
-                  {t('footer.terms')}
-                </button>
-              </li>
-              <li>
-                <button
-                  onClick={() => onNavigateTab('about')}
-                  className="hover:text-brand-600 transition-colors text-start"
-                >
-                  {t('footer.about')}
-                </button>
-              </li>
-              <li>
-                <button
-                  onClick={() => onNavigateTab('faq')}
-                  className="hover:text-brand-600 transition-colors text-start"
-                >
-                  {t('footer.faq')}
-                </button>
-              </li>
-              <li>
-                <button
-                  onClick={() => onNavigateTab('ai')}
-                  className="hover:text-brand-600 transition-colors text-start"
-                >
-                  {t('footer.ai')}
-                </button>
-              </li>
-              <li>
-                <button
-                  onClick={() => onNavigateTab('support')}
-                  className="hover:text-brand-600 transition-colors text-start"
-                >
-                  {t('common.support')}
-                </button>
-              </li>
+              <li><a href="/privacy" onClick={(e)=>{e.preventDefault(); onNavigateTab('privacy');}} className="hover:text-brand-600 transition-colors text-start">{t('footer.privacy')}</a></li>
+              <li><a href="/terms" onClick={(e)=>{e.preventDefault(); onNavigateTab('terms');}} className="hover:text-brand-600 transition-colors text-start">{t('footer.terms')}</a></li>
+              <li><a href="/about" onClick={(e)=>{e.preventDefault(); onNavigateTab('about');}} className="hover:text-brand-600 transition-colors text-start">{t('footer.about')}</a></li>
+              <li><a href="/faq" onClick={(e)=>{e.preventDefault(); onNavigateTab('faq');}} className="hover:text-brand-600 transition-colors text-start">{t('footer.faq')}</a></li>
+              <li><a href="/ai" onClick={(e)=>{e.preventDefault(); onNavigateTab('ai');}} className="hover:text-brand-600 transition-colors text-start">{t('footer.ai')}</a></li>
+              <li><a href="/support" onClick={(e)=>{e.preventDefault(); onNavigateTab('support');}} className="hover:text-brand-600 transition-colors text-start">{t('common.support')}</a></li>
             </ul>
           </div>
 
