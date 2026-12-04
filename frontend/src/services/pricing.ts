@@ -638,8 +638,8 @@ export class PricingService {
    * Route: GET /api/v1/subscriptions/snapppay/status
    */
   static async getSnappPayStatus(
-    amountToman?: number,
-    paymentMode: 'installment_4' | 'direct' = 'installment_4'
+    _amountToman?: number,
+    _paymentMode: 'installment_4' | 'direct' = 'installment_4'
   ): Promise<{
     configured: boolean;
     supported_modes: string[];
@@ -678,18 +678,6 @@ export class PricingService {
     message?: string;
   }> {
     return { success: false, message: 'درگاه اسنپ‌پی موقتاً غیرفعال است.' };
-          transaction_id: data.transaction_id,
-          amount_toman: data.amount_toman,
-          installment_amount_toman: data.installment_amount_toman,
-        };
-      }
-      return {
-        success: false,
-        message: data?.detail || data?.message || 'خطا در اتصال به درگاه اسنپ‌پی.',
-      };
-    } catch {
-      return { success: false, message: 'خطا در برقراری ارتباط با درگاه اسنپ‌پی.' };
-    }
   }
 
   /**
