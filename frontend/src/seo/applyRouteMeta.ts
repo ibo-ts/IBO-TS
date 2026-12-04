@@ -48,8 +48,11 @@ export function applyRouteMeta(pathname: string, locale: 'en' | 'fa') {
   upsertMeta('meta[property="twitter:url"]', { property: 'twitter:url' }, selfUrl);
   upsertMeta('meta[name="robots"]', { name: 'robots' }, meta?.indexable === false ? 'noindex, nofollow' : 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1');
 
+  // Canonical & reciprocal hreflang: same-path equivalents only for indexable public routes.
   upsertLink('seo-canonical', 'canonical', selfUrl);
-  upsertLink('seo-alt-self', 'alternate', selfUrl, { hreflang: isIr ? 'fa-IR' : 'en' });
-  upsertLink('seo-alt-other', 'alternate', otherUrl, { hreflang: isIr ? 'en' : 'fa-IR' });
-  upsertLink('seo-alt-default', 'alternate', `${other === 'https://ibo-ts.com' ? otherUrl : selfUrl}`.replace('https://ibo-ts.ir', 'https://ibo-ts.com'), { hreflang: 'x-default' });
+  if (meta?.indexable !== false) {
+    upsertLink('seo-alt-self', 'alternate', selfUrl, { hreflang: isIr ? 'fa-IR' : 'en' });
+    upsertLink('seo-alt-other', 'alternate', otherUrl, { hreflang: isIr ? 'en' : 'fa-IR' });
+    upsertLink('seo-alt-default', 'alternate', `https://ibo-ts.com${pagePath}`, { hreflang: 'x-default' });
+  }
 }
