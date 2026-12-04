@@ -1,6 +1,7 @@
 # IBO-TS — Full machine-readable reference
 
 > Official domain: https://ibo-ts.com
+> Persian domain: https://ibo-ts.ir
 > Entity: IBO-TS (IBO-TS TRADING SIGNALS)
 > Category: algorithmic crypto trading platform / financial technology
 > Language: Persian (fa-IR)

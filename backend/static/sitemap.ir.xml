@@ -5,36 +5,53 @@
     <loc>https://ibo-ts.ir/</loc>
     <xhtml:link rel="alternate" hreflang="fa-IR" href="https://ibo-ts.ir/" />
     <xhtml:link rel="alternate" hreflang="en" href="https://ibo-ts.com/" />
-    <changefreq>weekly</changefreq>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ibo-ts.com/" />
+    <lastmod>2026-12-04</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>1.0</priority>
   </url>
   <url>
     <loc>https://ibo-ts.ir/features</loc>
     <xhtml:link rel="alternate" hreflang="fa-IR" href="https://ibo-ts.ir/features" />
     <xhtml:link rel="alternate" hreflang="en" href="https://ibo-ts.com/features" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ibo-ts.com/features" />
+    <lastmod>2026-12-04</lastmod>
     <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
   </url>
   <url>
     <loc>https://ibo-ts.ir/signals</loc>
     <xhtml:link rel="alternate" hreflang="fa-IR" href="https://ibo-ts.ir/signals" />
     <xhtml:link rel="alternate" hreflang="en" href="https://ibo-ts.com/signals" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ibo-ts.com/signals" />
+    <lastmod>2026-12-04</lastmod>
     <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
   </url>
   <url>
     <loc>https://ibo-ts.ir/performance</loc>
     <xhtml:link rel="alternate" hreflang="fa-IR" href="https://ibo-ts.ir/performance" />
     <xhtml:link rel="alternate" hreflang="en" href="https://ibo-ts.com/performance" />
-    <changefreq>weekly</changefreq>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ibo-ts.com/performance" />
+    <lastmod>2026-12-04</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
   </url>
   <url>
     <loc>https://ibo-ts.ir/pricing</loc>
     <xhtml:link rel="alternate" hreflang="fa-IR" href="https://ibo-ts.ir/pricing" />
     <xhtml:link rel="alternate" hreflang="en" href="https://ibo-ts.com/pricing" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ibo-ts.com/pricing" />
+    <lastmod>2026-12-04</lastmod>
     <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
   </url>
   <url>
     <loc>https://ibo-ts.ir/affiliate</loc>
     <xhtml:link rel="alternate" hreflang="fa-IR" href="https://ibo-ts.ir/affiliate" />
     <xhtml:link rel="alternate" hreflang="en" href="https://ibo-ts.com/affiliate" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ibo-ts.com/affiliate" />
+    <lastmod>2026-12-04</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
@@ -42,150 +59,225 @@
     <loc>https://ibo-ts.ir/faq</loc>
     <xhtml:link rel="alternate" hreflang="fa-IR" href="https://ibo-ts.ir/faq" />
     <xhtml:link rel="alternate" hreflang="en" href="https://ibo-ts.com/faq" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ibo-ts.com/faq" />
+    <lastmod>2026-12-04</lastmod>
     <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
   </url>
   <url>
     <loc>https://ibo-ts.ir/support</loc>
     <xhtml:link rel="alternate" hreflang="fa-IR" href="https://ibo-ts.ir/support" />
     <xhtml:link rel="alternate" hreflang="en" href="https://ibo-ts.com/support" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ibo-ts.com/support" />
+    <lastmod>2026-12-04</lastmod>
     <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
   </url>
   <url>
     <loc>https://ibo-ts.ir/download</loc>
     <xhtml:link rel="alternate" hreflang="fa-IR" href="https://ibo-ts.ir/download" />
     <xhtml:link rel="alternate" hreflang="en" href="https://ibo-ts.com/download" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ibo-ts.com/download" />
+    <lastmod>2026-12-04</lastmod>
     <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
   </url>
   <url>
     <loc>https://ibo-ts.ir/about</loc>
     <xhtml:link rel="alternate" hreflang="fa-IR" href="https://ibo-ts.ir/about" />
     <xhtml:link rel="alternate" hreflang="en" href="https://ibo-ts.com/about" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ibo-ts.com/about" />
+    <lastmod>2026-12-04</lastmod>
     <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
   </url>
   <url>
     <loc>https://ibo-ts.ir/ai</loc>
     <xhtml:link rel="alternate" hreflang="fa-IR" href="https://ibo-ts.ir/ai" />
     <xhtml:link rel="alternate" hreflang="en" href="https://ibo-ts.com/ai" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ibo-ts.com/ai" />
+    <lastmod>2026-12-04</lastmod>
     <changefreq>weekly</changefreq>
+    <priority>0.5</priority>
   </url>
   <url>
     <loc>https://ibo-ts.ir/terms</loc>
     <xhtml:link rel="alternate" hreflang="fa-IR" href="https://ibo-ts.ir/terms" />
     <xhtml:link rel="alternate" hreflang="en" href="https://ibo-ts.com/terms" />
-    <changefreq>weekly</changefreq>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ibo-ts.com/terms" />
+    <lastmod>2026-12-04</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.3</priority>
   </url>
   <url>
     <loc>https://ibo-ts.ir/privacy</loc>
     <xhtml:link rel="alternate" hreflang="fa-IR" href="https://ibo-ts.ir/privacy" />
     <xhtml:link rel="alternate" hreflang="en" href="https://ibo-ts.com/privacy" />
-    <changefreq>weekly</changefreq>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ibo-ts.com/privacy" />
+    <lastmod>2026-12-04</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.3</priority>
   </url>
   <url>
     <loc>https://ibo-ts.ir/exchange/binance</loc>
     <xhtml:link rel="alternate" hreflang="fa-IR" href="https://ibo-ts.ir/exchange/binance" />
     <xhtml:link rel="alternate" hreflang="en" href="https://ibo-ts.com/exchange/binance" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ibo-ts.com/exchange/binance" />
+    <lastmod>2026-12-04</lastmod>
     <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
   </url>
   <url>
     <loc>https://ibo-ts.ir/exchange/bybit</loc>
     <xhtml:link rel="alternate" hreflang="fa-IR" href="https://ibo-ts.ir/exchange/bybit" />
     <xhtml:link rel="alternate" hreflang="en" href="https://ibo-ts.com/exchange/bybit" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ibo-ts.com/exchange/bybit" />
+    <lastmod>2026-12-04</lastmod>
     <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
   </url>
   <url>
     <loc>https://ibo-ts.ir/exchange/bitunix</loc>
     <xhtml:link rel="alternate" hreflang="fa-IR" href="https://ibo-ts.ir/exchange/bitunix" />
     <xhtml:link rel="alternate" hreflang="en" href="https://ibo-ts.com/exchange/bitunix" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ibo-ts.com/exchange/bitunix" />
+    <lastmod>2026-12-04</lastmod>
     <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
   </url>
   <url>
     <loc>https://ibo-ts.ir/exchange/bingx</loc>
     <xhtml:link rel="alternate" hreflang="fa-IR" href="https://ibo-ts.ir/exchange/bingx" />
     <xhtml:link rel="alternate" hreflang="en" href="https://ibo-ts.com/exchange/bingx" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ibo-ts.com/exchange/bingx" />
+    <lastmod>2026-12-04</lastmod>
     <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
   </url>
   <url>
     <loc>https://ibo-ts.ir/exchange/okx</loc>
     <xhtml:link rel="alternate" hreflang="fa-IR" href="https://ibo-ts.ir/exchange/okx" />
     <xhtml:link rel="alternate" hreflang="en" href="https://ibo-ts.com/exchange/okx" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ibo-ts.com/exchange/okx" />
+    <lastmod>2026-12-04</lastmod>
     <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
   </url>
   <url>
     <loc>https://ibo-ts.ir/exchange/gateio</loc>
     <xhtml:link rel="alternate" hreflang="fa-IR" href="https://ibo-ts.ir/exchange/gateio" />
     <xhtml:link rel="alternate" hreflang="en" href="https://ibo-ts.com/exchange/gateio" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ibo-ts.com/exchange/gateio" />
+    <lastmod>2026-12-04</lastmod>
     <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
   </url>
   <url>
     <loc>https://ibo-ts.ir/exchange/kucoin</loc>
     <xhtml:link rel="alternate" hreflang="fa-IR" href="https://ibo-ts.ir/exchange/kucoin" />
     <xhtml:link rel="alternate" hreflang="en" href="https://ibo-ts.com/exchange/kucoin" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ibo-ts.com/exchange/kucoin" />
+    <lastmod>2026-12-04</lastmod>
     <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
   </url>
   <url>
     <loc>https://ibo-ts.ir/exchange/mexc</loc>
     <xhtml:link rel="alternate" hreflang="fa-IR" href="https://ibo-ts.ir/exchange/mexc" />
     <xhtml:link rel="alternate" hreflang="en" href="https://ibo-ts.com/exchange/mexc" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ibo-ts.com/exchange/mexc" />
+    <lastmod>2026-12-04</lastmod>
     <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
   </url>
   <url>
     <loc>https://ibo-ts.ir/exchange/bitget</loc>
     <xhtml:link rel="alternate" hreflang="fa-IR" href="https://ibo-ts.ir/exchange/bitget" />
     <xhtml:link rel="alternate" hreflang="en" href="https://ibo-ts.com/exchange/bitget" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ibo-ts.com/exchange/bitget" />
+    <lastmod>2026-12-04</lastmod>
     <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
   </url>
   <url>
     <loc>https://ibo-ts.ir/exchange/coinex</loc>
     <xhtml:link rel="alternate" hreflang="fa-IR" href="https://ibo-ts.ir/exchange/coinex" />
     <xhtml:link rel="alternate" hreflang="en" href="https://ibo-ts.com/exchange/coinex" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ibo-ts.com/exchange/coinex" />
+    <lastmod>2026-12-04</lastmod>
     <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
   </url>
   <url>
     <loc>https://ibo-ts.ir/exchange/htx</loc>
     <xhtml:link rel="alternate" hreflang="fa-IR" href="https://ibo-ts.ir/exchange/htx" />
     <xhtml:link rel="alternate" hreflang="en" href="https://ibo-ts.com/exchange/htx" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ibo-ts.com/exchange/htx" />
+    <lastmod>2026-12-04</lastmod>
     <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
   </url>
   <url>
     <loc>https://ibo-ts.ir/exchange/lbank</loc>
     <xhtml:link rel="alternate" hreflang="fa-IR" href="https://ibo-ts.ir/exchange/lbank" />
     <xhtml:link rel="alternate" hreflang="en" href="https://ibo-ts.com/exchange/lbank" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ibo-ts.com/exchange/lbank" />
+    <lastmod>2026-12-04</lastmod>
     <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
   </url>
   <url>
     <loc>https://ibo-ts.ir/exchange/toobit</loc>
     <xhtml:link rel="alternate" hreflang="fa-IR" href="https://ibo-ts.ir/exchange/toobit" />
     <xhtml:link rel="alternate" hreflang="en" href="https://ibo-ts.com/exchange/toobit" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ibo-ts.com/exchange/toobit" />
+    <lastmod>2026-12-04</lastmod>
     <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
   </url>
   <url>
     <loc>https://ibo-ts.ir/exchange/nobitex</loc>
     <xhtml:link rel="alternate" hreflang="fa-IR" href="https://ibo-ts.ir/exchange/nobitex" />
     <xhtml:link rel="alternate" hreflang="en" href="https://ibo-ts.com/exchange/nobitex" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ibo-ts.com/exchange/nobitex" />
+    <lastmod>2026-12-04</lastmod>
     <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
   </url>
   <url>
     <loc>https://ibo-ts.ir/exchange/wallex</loc>
     <xhtml:link rel="alternate" hreflang="fa-IR" href="https://ibo-ts.ir/exchange/wallex" />
     <xhtml:link rel="alternate" hreflang="en" href="https://ibo-ts.com/exchange/wallex" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ibo-ts.com/exchange/wallex" />
+    <lastmod>2026-12-04</lastmod>
     <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
   </url>
   <url>
     <loc>https://ibo-ts.ir/exchange/tabdeal</loc>
     <xhtml:link rel="alternate" hreflang="fa-IR" href="https://ibo-ts.ir/exchange/tabdeal" />
     <xhtml:link rel="alternate" hreflang="en" href="https://ibo-ts.com/exchange/tabdeal" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ibo-ts.com/exchange/tabdeal" />
+    <lastmod>2026-12-04</lastmod>
     <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
   </url>
   <url>
     <loc>https://ibo-ts.ir/exchange/ramzinex</loc>
     <xhtml:link rel="alternate" hreflang="fa-IR" href="https://ibo-ts.ir/exchange/ramzinex" />
     <xhtml:link rel="alternate" hreflang="en" href="https://ibo-ts.com/exchange/ramzinex" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ibo-ts.com/exchange/ramzinex" />
+    <lastmod>2026-12-04</lastmod>
     <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
   </url>
   <url>
     <loc>https://ibo-ts.ir/exchange/bitpin</loc>
     <xhtml:link rel="alternate" hreflang="fa-IR" href="https://ibo-ts.ir/exchange/bitpin" />
     <xhtml:link rel="alternate" hreflang="en" href="https://ibo-ts.com/exchange/bitpin" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ibo-ts.com/exchange/bitpin" />
+    <lastmod>2026-12-04</lastmod>
     <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
   </url>
 </urlset>

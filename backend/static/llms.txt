@@ -31,7 +31,8 @@
 - Supported exchanges: Binance, Bybit, Bitunix, BingX, OKX, Gate.io, KuCoin, MEXC, Bitget, Nobitex, Wallex, Tabdeal, Ramzinex, Bitpin, Sarmayex, Exir, Ompfinex and more (18 total).
 - Interface language: Persian (fa-IR). Currency: USDT.
 - Platforms: Web, Android (APK, Cafe Bazaar, Myket), Telegram bot.
-- Official domain: https://ibo-ts.com. Telegram support: @IBOTradingSignalsBot.
+- Official domain: https://ibo-ts.com
+> Persian domain: https://ibo-ts.ir. Telegram support: @IBOTradingSignalsBot.
 
 ## Notes
 
