@@ -60,20 +60,27 @@ async def websocket_portfolio_stream(
     Real-time continuous WebSocket stream of a user's portfolio state.
     Periodically emits Net Asset Value (NAV), balances, active positions, and unrealized PnL.
     Accepts client actions: 'refresh', 'ping', 'set_interval'.
-    Auth: Bearer token via Authorization header or ?token= query param;
-    token subject must match {user_id} (admins may open any stream).
-    Query-param auth is accepted for browser WS clients that cannot set headers;
-    tokens are never logged.
+    Auth (F-09): prefer Authorization: Bearer <token>, then ibots_session_jwt cookie.
+    Query param ?token= is accepted only as migration fallback for legacy browser
+    clients that cannot set headers/cookies; tokens are never logged or echoed.
+    Token subject must match {user_id} (admins may open any stream).
     """
     token = (websocket.headers.get("authorization") or "").strip()
+    auth_source = "header"
+    if not token:
+        token = (websocket.cookies.get("ibots_session_jwt") or "").strip()
+        auth_source = "cookie"
     if not token:
         token = (websocket.query_params.get("token") or "").strip()
+        auth_source = "query"
     if token.lower().startswith("bearer "):
         token = token.split(" ", 1)[1].strip()
     payload = verify_access_token(token) if token else None
     if not payload or (payload.get("sub") != user_id and payload.get("role") != "admin"):
         await websocket.close(code=1008)
         return
+    if auth_source == "query":
+        logger.info("ws portfolio auth via query token (migration fallback) for user_id=%s", user_id)
     await manager.connect(user_id, websocket)
     interval = 3.0  # default stream cadence in seconds
 

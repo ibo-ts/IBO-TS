@@ -344,3 +344,49 @@ def test_websocket_central_events_requires_admin():
         assert ack["event"] == "ack"
         assert ack["received"] == "hello_central"
 
+
+def test_websocket_portfolio_authz_and_query_fallback(monkeypatch):
+    """F-09: portfolio WS requires subject/admin; accepts header/cookie and query fallback (migration)."""
+    from starlette.websockets import WebSocketDisconnect
+    import api.routes.websocket_stream as ws_mod
+
+    async def fake_summary(*args, **kwargs):
+        return {"nav": 1.0, "positions": []}
+
+    class FakeSession:
+        async def __aenter__(self):
+            return object()
+        async def __aexit__(self, exc_type, exc, tb):
+            return False
+
+    monkeypatch.setattr(ws_mod.PortfolioService, "get_user_portfolio_summary", fake_summary)
+    monkeypatch.setattr(ws_mod, "AsyncSessionLocal", lambda: FakeSession())
+
+    with pytest.raises(WebSocketDisconnect):
+        with client.websocket_connect(f"/ws/portfolio/{TEST_USER_ID}") as websocket:
+            websocket.receive_json()
+
+    other_token = create_access_token("usr_other", "other@ibo-ts.test", role="user")
+    with pytest.raises(WebSocketDisconnect):
+        with client.websocket_connect(f"/ws/portfolio/{TEST_USER_ID}", headers={"Authorization": f"Bearer {other_token}"}) as websocket:
+            websocket.receive_json()
+
+    own_token = create_access_token(TEST_USER_ID, "vault-test@ibo-ts.test", role="user")
+    with client.websocket_connect(f"/ws/portfolio/{TEST_USER_ID}", headers={"Authorization": f"Bearer {own_token}"}) as websocket:
+        msg = websocket.receive_json()
+        assert msg["event"] == "portfolio_update"
+        assert msg["user_id"] == TEST_USER_ID
+
+    with client.websocket_connect(f"/ws/portfolio/{TEST_USER_ID}?token={own_token}") as websocket:
+        msg = websocket.receive_json()
+        assert msg["event"] == "portfolio_update"
+
+    with client.websocket_connect(f"/ws/portfolio/{TEST_USER_ID}", headers={"Cookie": f"ibots_session_jwt={own_token}"}) as websocket:
+        msg = websocket.receive_json()
+        assert msg["event"] == "portfolio_update"
+
+    admin_token = create_access_token(ADMIN_USER_ID, "admin@ibo-ts.test", role="admin")
+    with client.websocket_connect(f"/ws/portfolio/{TEST_USER_ID}", headers={"Authorization": f"Bearer {admin_token}"}) as websocket:
+        msg = websocket.receive_json()
+        assert msg["event"] == "portfolio_update"
+

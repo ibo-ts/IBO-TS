@@ -97,7 +97,7 @@ async def get_system_datasheet():
             {"method": "POST", "path": "/api/v1/central/close-position", "group": "Central Relay", "auth": True, "description": "Close active futures position (full/partial)"},
             {"method": "POST", "path": "/api/v1/central/kill-switch", "group": "Central Relay", "auth": True, "description": "Emergency mass cancel all open orders across user exchanges"},
             {"method": "GET", "path": "/api/v1/central/portfolio/{user_id}", "group": "Central Relay", "auth": True, "description": "Calculate aggregate portfolio NAV, balances, and PnL"},
-            {"method": "WS", "path": "/ws/portfolio/{user_id}", "group": "WebSocket Stream", "auth": True, "description": "Real-time continuous portfolio and position PnL stream (Bearer token required)"},
+            {"method": "WS", "path": "/ws/portfolio/{user_id}", "group": "WebSocket Stream", "auth": True, "description": "Real-time portfolio stream; prefers Bearer/cookie auth, query token migration fallback"},
             {"method": "WS", "path": "/ws/central", "group": "WebSocket Stream", "auth": False, "description": "Inter-service event broadcast bus"}
         ],
         "cryptographic_signing": {
