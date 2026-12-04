@@ -164,51 +164,67 @@ async def get_bot_connector_spec(
         "engine_version": "1.0.0",
         "description": "Multi-Exchange Spot & Futures Trading Engine API Gateway",
         "supported_exchanges_count": 18,
+        "auth_policy": {
+            "bot_spec": "Bearer JWT + active subscription required",
+            "bot_webhook": "Bearer JWT + active subscription with bot addon + BOT_WEBHOOK_SECRET required; per-request credentials rejected; vault credentials only",
+            "standard_trade_endpoints": "Bearer JWT and endpoint-specific authZ/validation; never send raw exchange secrets in webhook payloads",
+        },
         "standard_endpoints": {
             "market_ticker": {
                 "method": "GET",
                 "path": "/api/v1/market/ticker",
-                "params": ["exchange", "symbol", "market_type"]
+                "params": ["exchange", "symbol", "market_type"],
+                "auth": "public_or_endpoint_policy"
             },
             "market_orderbook": {
                 "method": "GET",
                 "path": "/api/v1/market/orderbook",
-                "params": ["exchange", "symbol", "market_type", "limit"]
+                "params": ["exchange", "symbol", "market_type", "limit"],
+                "auth": "public_or_endpoint_policy"
             },
             "account_balances": {
                 "method": "POST",
                 "path": "/api/v1/account/balances",
-                "body": {"exchange": "str", "market_type": "str", "credentials": "object"}
+                "body": {"exchange": "str", "market_type": "str"},
+                "auth": "bearer_jwt+endpoint_policy",
+                "notes": "Use vault-scoped credentials; raw credentials not accepted by bot webhook."
             },
             "spot_create_order": {
                 "method": "POST",
                 "path": "/api/v1/trade/spot/order",
-                "body": {"exchange": "str", "symbol": "str", "side": "buy|sell", "order_type": "limit|market", "quantity": "float", "price": "float", "credentials": "object"}
+                "body": {"exchange": "str", "symbol": "str", "side": "buy|sell", "order_type": "limit|market", "quantity": "float", "price": "float"},
+                "auth": "bearer_jwt+endpoint_policy"
             },
             "spot_cancel_order": {
                 "method": "POST",
                 "path": "/api/v1/trade/spot/cancel",
-                "body": {"exchange": "str", "symbol": "str", "order_id": "str", "credentials": "object"}
+                "body": {"exchange": "str", "symbol": "str", "order_id": "str"},
+                "auth": "bearer_jwt+endpoint_policy"
             },
             "futures_create_order": {
                 "method": "POST",
                 "path": "/api/v1/trade/futures/order",
-                "body": {"exchange": "str", "symbol": "str", "side": "buy|sell", "order_type": "limit|market", "quantity": "float", "price": "float", "leverage": "int", "credentials": "object"}
+                "body": {"exchange": "str", "symbol": "str", "side": "buy|sell", "order_type": "limit|market", "quantity": "float", "price": "float", "leverage": "int"},
+                "auth": "bearer_jwt+endpoint_policy"
             },
             "futures_cancel_order": {
                 "method": "POST",
                 "path": "/api/v1/trade/futures/cancel",
-                "body": {"exchange": "str", "symbol": "str", "order_id": "str", "credentials": "object"}
+                "body": {"exchange": "str", "symbol": "str", "order_id": "str"},
+                "auth": "bearer_jwt+endpoint_policy"
             },
             "futures_positions": {
                 "method": "POST",
                 "path": "/api/v1/trade/futures/positions",
-                "body": {"exchange": "str", "symbol": "str?", "credentials": "object"}
+                "body": {"exchange": "str", "symbol": "str?"},
+                "auth": "bearer_jwt+endpoint_policy"
             },
             "bot_webhook": {
                 "method": "POST",
                 "path": "/api/v1/bot/webhook",
-                "body": {"exchange": "str", "symbol": "str", "action": "buy|sell|close", "quantity": "float", "market_type": "spot|futures", "secret_token": "str"}
+                "body": {"exchange": "str", "symbol": "str", "action": "buy|sell|close", "quantity": "float", "market_type": "spot|futures", "secret_token": "str"},
+                "auth": "bearer_jwt+active_subscription+bot_addon+BOT_WEBHOOK_SECRET",
+                "notes": "Per-request credentials rejected; uses vault-stored credentials for authenticated user."
             }
         }
     }
