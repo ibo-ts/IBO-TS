@@ -627,6 +627,12 @@ async def api_health():
     except Exception:
         pass
 
+    try:
+        from core.auth_utils import get_token_state_health
+        token_state = get_token_state_health()
+    except Exception:
+        token_state = {"backend": "unknown", "redis_available": False}
+
     healthy = db_ok and scanner_ok
     return JSONResponse(
         status_code=200 if healthy else 503,
@@ -635,7 +641,8 @@ async def api_health():
             "db": db_ok,
             "scanner": scanner_ok,
             "scanner_last_write_age_seconds": scanner_age_seconds,
-            "checks": {"database": "select-1", "scanner": str(signal_file)},
+            "token_state": token_state,
+            "checks": {"database": "select-1", "scanner": str(signal_file), "token_state": token_state.get("backend")},
         },
     )
 

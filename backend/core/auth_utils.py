@@ -53,28 +53,65 @@ _REFRESH_LOCK = threading.RLock()
 _USER_TOKEN_EPOCH: Dict[str, int] = {}          # user_id -> password/token epoch
 _REDIS_CLIENT = None
 _REDIS_INIT_ATTEMPTED = False
+_REDIS_LAST_ERROR = ""
+_TOKEN_STATE_STATS = {
+    "backend": "memory",
+    "redis_available": False,
+    "redis_errors": 0,
+    "fallback_reads": 0,
+    "fallback_writes": 0,
+}
 
 ACCESS_TOKEN_TTL_SECONDS = int(os.getenv("ACCESS_TOKEN_TTL_SECONDS", "86400"))      # 24h
 REFRESH_TOKEN_TTL_SECONDS = int(os.getenv("REFRESH_TOKEN_TTL_SECONDS", "2592000"))  # 30d
 
 
+def _mark_redis_error(exc: Exception) -> None:
+    global _REDIS_LAST_ERROR
+    _REDIS_LAST_ERROR = f"{type(exc).__name__}"
+    _TOKEN_STATE_STATS["redis_errors"] = int(_TOKEN_STATE_STATS.get("redis_errors", 0)) + 1
+    _TOKEN_STATE_STATS["redis_available"] = False
+    _TOKEN_STATE_STATS["backend"] = "memory-fallback"
+    logger.warning("auth token-state redis error; using memory fallback: %s", exc)
+
+
+def get_token_state_health() -> Dict[str, Any]:
+    r = _redis()
+    return {
+        "backend": "redis" if r is not None else "memory",
+        "redis_configured": bool((os.getenv("REDIS_URL") or "").strip()),
+        "redis_available": r is not None,
+        "redis_last_error": _REDIS_LAST_ERROR,
+        "revoked_access_tokens_memory": len(_REVOKED_ACCESS_TOKENS),
+        "revoked_refresh_tokens_memory": len(_REVOKED_REFRESH_TOKENS),
+        "user_epochs_memory": len(_USER_TOKEN_EPOCH),
+        **_TOKEN_STATE_STATS,
+    }
+
+
 def _redis():
     global _REDIS_CLIENT, _REDIS_INIT_ATTEMPTED
     if _REDIS_CLIENT is not None:
+        _TOKEN_STATE_STATS["redis_available"] = True
+        _TOKEN_STATE_STATS["backend"] = "redis"
         return _REDIS_CLIENT
     if _REDIS_INIT_ATTEMPTED:
         return None
     _REDIS_INIT_ATTEMPTED = True
     url = (os.getenv("REDIS_URL") or "").strip()
     if not url:
+        _TOKEN_STATE_STATS["backend"] = "memory"
+        _TOKEN_STATE_STATS["redis_available"] = False
         return None
     try:
         import redis as _redis_mod
         client = _redis_mod.Redis.from_url(url, decode_responses=True, socket_connect_timeout=0.2, socket_timeout=0.2)
         client.ping()
         _REDIS_CLIENT = client
+        _TOKEN_STATE_STATS["redis_available"] = True
+        _TOKEN_STATE_STATS["backend"] = "redis"
     except Exception as exc:
-        logger.debug("suppressed exception in auth_utils.py: %s", exc)
+        _mark_redis_error(exc)
         _REDIS_CLIENT = None
     return _REDIS_CLIENT
 
@@ -105,8 +142,8 @@ def get_user_token_epoch(user_id: str) -> int:
             if val is not None:
                 return int(val)
         except Exception as exc:
-            logger.debug("suppressed exception in auth_utils.py: %s", exc)
-            pass
+            _mark_redis_error(exc)
+    _TOKEN_STATE_STATS["fallback_reads"] = int(_TOKEN_STATE_STATS.get("fallback_reads", 0)) + 1
     with _REFRESH_LOCK:
         return int(_USER_TOKEN_EPOCH.get(user_id, 0))
 
@@ -118,8 +155,8 @@ def revoke_user_tokens(user_id: str) -> int:
         try:
             return int(r.incr(_user_epoch_key(user_id)))
         except Exception as exc:
-            logger.debug("suppressed exception in auth_utils.py: %s", exc)
-            pass
+            _mark_redis_error(exc)
+    _TOKEN_STATE_STATS["fallback_writes"] = int(_TOKEN_STATE_STATS.get("fallback_writes", 0)) + 1
     with _REFRESH_LOCK:
         _USER_TOKEN_EPOCH[user_id] = int(_USER_TOKEN_EPOCH.get(user_id, 0)) + 1
         return _USER_TOKEN_EPOCH[user_id]
@@ -137,8 +174,8 @@ def revoke_access_token(token: str) -> bool:
             r.setex(_access_rev_key(token), ttl, "1")
             return True
         except Exception as exc:
-            logger.debug("suppressed exception in auth_utils.py: %s", exc)
-            pass
+            _mark_redis_error(exc)
+    _TOKEN_STATE_STATS["fallback_writes"] = int(_TOKEN_STATE_STATS.get("fallback_writes", 0)) + 1
     with _REFRESH_LOCK:
         _prune_revoked_access()
         _REVOKED_ACCESS_TOKENS[token] = exp
@@ -151,8 +188,8 @@ def is_access_token_revoked(token: str) -> bool:
         try:
             return bool(r.exists(_access_rev_key(token)))
         except Exception as exc:
-            logger.debug("suppressed exception in auth_utils.py: %s", exc)
-            pass
+            _mark_redis_error(exc)
+    _TOKEN_STATE_STATS["fallback_reads"] = int(_TOKEN_STATE_STATS.get("fallback_reads", 0)) + 1
     with _REFRESH_LOCK:
         _prune_revoked_access()
         return token in _REVOKED_ACCESS_TOKENS
@@ -254,8 +291,8 @@ def revoke_refresh_token(token: str) -> bool:
             r.setex(_refresh_rev_key(token), ttl, "1")
             return True
         except Exception as exc:
-            logger.debug("suppressed exception in auth_utils.py: %s", exc)
-            pass
+            _mark_redis_error(exc)
+    _TOKEN_STATE_STATS["fallback_writes"] = int(_TOKEN_STATE_STATS.get("fallback_writes", 0)) + 1
     with _REFRESH_LOCK:
         _REVOKED_REFRESH_TOKENS.add(token)
     return True
@@ -267,8 +304,8 @@ def is_refresh_token_revoked(token: str) -> bool:
         try:
             return bool(r.exists(_refresh_rev_key(token)))
         except Exception as exc:
-            logger.debug("suppressed exception in auth_utils.py: %s", exc)
-            pass
+            _mark_redis_error(exc)
+    _TOKEN_STATE_STATS["fallback_reads"] = int(_TOKEN_STATE_STATS.get("fallback_reads", 0)) + 1
     with _REFRESH_LOCK:
         return token in _REVOKED_REFRESH_TOKENS
 
