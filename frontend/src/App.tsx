@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { I18nProvider, useI18n } from './i18n';
+import { applyRouteMeta } from './seo/applyRouteMeta';
 import { EnglishOverlay } from './i18n/EnglishOverlay';
 import { Header } from './components/shell/Header';
 import { BottomDock } from './components/shell/BottomDock';
@@ -108,6 +109,13 @@ const AppContent: React.FC = () => {
   useEffect(() => {
     isAuthOpenRef.current = isAuthOpen;
   }, [isAuthOpen]);
+
+  useEffect(() => {
+    try {
+      const path = window.location.pathname || '/';
+      applyRouteMeta(path, locale === 'en' ? 'en' : 'fa');
+    } catch {}
+  }, [activeTab, locale]);
 
   // Security Invariant: Iranian store APKs (Cafe Bazaar and Myket) are strictly forbidden from viewing the affiliate desk
   useEffect(() => {
