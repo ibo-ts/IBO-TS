@@ -110,6 +110,9 @@ python main.py
     - `ibo-ts.com` (Global): Must ALWAYS send from `@ibo-ts.com` in English (`en`, LTR, Inter) via `RESEND_API_KEY_COM`.
     - `ibo-ts.ir` (Iran): Must ALWAYS send from `@ibo-ts.ir` in Persian (`fa`, RTL, Vazirmatn) via `RESEND_API_KEY_IR`.
     - Both use the unified React Light UI design system ([email_templates.py](file:///c:/Users/Administrator/Downloads/IBO-TS/backend/core/email_templates.py)).
+12. **SnappPay Gate**: Public Snapppay endpoints/UI are hidden by default; enable only with `SNAPPPAY_PUBLIC_ENABLED=1`. Callback path remains for configured flows.
+13. **WS AuthZ (F-09)**: `/ws/central` is admin Bearer-header only. `/ws/portfolio/{user_id}` requires matching subject/admin; accepts Bearer/cookie, and `?token=` only as migration fallback with audit log (no token logging).
+14. **Token-State HA (F-15)**: Access/refresh revocation and user token epoch use Redis when `REDIS_URL` is configured, with safe in-memory fallback and observability via `/api/v1/health.token_state`.
 
 ## Common Issues & Fixes
 
