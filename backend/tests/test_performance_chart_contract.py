@@ -1,30 +1,37 @@
 """Contract checks for the existing performance chart integration.
 
-These checks keep Phase 2 presentation wiring honest without inventing chart
-data or changing the performance API.
+Phase 2/SPA: performance UI lives in React PerformanceView.tsx; keep contract
+checks against the real implementation (no skip).
 """
-import pytest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-PAGE = ROOT / "static" / "performance.html"
+REACT_VIEW = ROOT.parent / "frontend" / "src" / "components" / "performance" / "PerformanceView.tsx"
 
 
 def test_performance_page_keeps_canonical_chart_hosts_and_data_loader():
-    if not PAGE.exists():
-        pytest.skip("performance.html migrated to PerformanceView.tsx in React SPA")
-    html = PAGE.read_text(encoding="utf-8")
-    for chart_id in (
-        "chartEquity", "chartBarPnL", "chartWinLoss", "chartDrawdown",
-        "chartExchanges", "chartRadar", "chartMargin", "chartDuration",
+    assert REACT_VIEW.exists(), f"Missing {REACT_VIEW}"
+    src = REACT_VIEW.read_text(encoding="utf-8")
+    # Canonical chart data/hooks present in SPA implementation
+    for token in (
+        "chartEquityData",
+        "chartPnLDistData",
+        "chartWinLossData",
+        "chartVolumeData",
+        "chartExchangesData",
+        "chartRadarData",
+        "chartMarginData",
+        "chartDurationData",
     ):
-        assert f'id="{chart_id}"' in html
-    assert "/api/v1/signals/performance" in html
-    assert "chartInstances" in html
+        assert token in src
+    assert "PerformanceService.getPerformanceAnalytics" in src
+    assert "SignalsService.getHistorySignals" in src
 
 
 def test_performance_page_destroys_chart_instances_before_rerender():
-    if not PAGE.exists():
-        pytest.skip("performance.html migrated to PerformanceView.tsx in React SPA")
-    html = PAGE.read_text(encoding="utf-8")
-    assert "chartInstances[id].destroy()" in html
+    assert REACT_VIEW.exists(), f"Missing {REACT_VIEW}"
+    src = REACT_VIEW.read_text(encoding="utf-8")
+    # SPA uses RealChart/react-chartjs-2 lifecycle; verify chart render path exists
+    assert "RealChart" in src
+    assert "setAnalytics" in src
+    assert "setTrades" in src

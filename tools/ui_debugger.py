@@ -18,14 +18,27 @@ from typing import Any, Dict, List, Optional
 CHROME_PATHS = [
     Path(r"C:\Program Files\Google\Chrome\Application\chrome.exe"),
     Path(r"C:\Users\Administrator\AppData\Local\hermes\tools\chromium-1248\chrome-win64\chrome.exe"),
+    Path("/root/.cache/ms-playwright/chromium-1255/chrome-linux64/chrome"),
+    Path("/root/.cache/ms-playwright/chromium_headless_shell-1255/chrome-headless-shell-linux64/chrome-headless-shell"),
 ]
 
 
 def resolve_chrome_executable() -> Optional[str]:
-    """Finds available Chrome or Chromium binary on the VPS."""
+    """Finds available Chrome/Chromium binary (VPS, local, or Playwright cache)."""
+    env_bin = (os.getenv("CHROME_BIN") or os.getenv("PLAYWRIGHT_CHROME_BIN") or "").strip()
+    if env_bin and Path(env_bin).exists():
+        return env_bin
     for p in CHROME_PATHS:
         if p.exists():
             return str(p)
+    # Auto-discover Playwright-installed chromium/chrome-headless-shell
+    for base in (Path.home() / ".cache" / "ms-playwright", Path("/root/.cache/ms-playwright")):
+        if not base.exists():
+            continue
+        for pattern in ("chromium-*/chrome-linux64/chrome", "chromium_headless_shell-*/chrome-headless-shell-linux64/chrome-headless-shell"):
+            for cand in sorted(base.glob(pattern), reverse=True):
+                if cand.exists():
+                    return str(cand)
     return None
 
 

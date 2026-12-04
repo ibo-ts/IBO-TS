@@ -42,6 +42,8 @@ export const PurchaseModal: React.FC<PurchaseModalProps> = ({
   const isBazaarApk = isApk && isBazaar;
   const isMyketApk = isApk && market === 'myket';
   const isCompanion = PricingService.isCompanionOnlyStore();
+  // SnappPay temporarily hidden (feature-flagged off)
+  const SNAPPPAY_ENABLED = false;
   const [method, setMethod] = useState<'crypto' | 'snapppay' | 'bazaar' | 'myket'>(
     isApk ? (isBazaar ? 'bazaar' : 'myket') : 'crypto'
   );
@@ -422,7 +424,7 @@ export const PurchaseModal: React.FC<PurchaseModalProps> = ({
 
         {/* Method Toggle (PWA / Web on both domains unlocks all gateways: Crypto + SnappPay + Cafe Bazaar + Myket) */}
         {!isApk && (
-          <div className="mt-5 grid grid-cols-2 sm:grid-cols-4 gap-1.5 p-1 rounded-2xl bg-slate-100/80 border border-slate-200/60">
+          <div className="mt-5 grid grid-cols-2 sm:grid-cols-3 gap-1.5 p-1 rounded-2xl bg-slate-100/80 border border-slate-200/60">
             <button
               type="button"
               onClick={() => { setMethod('crypto'); setFeedback(null); }}
@@ -435,6 +437,7 @@ export const PurchaseModal: React.FC<PurchaseModalProps> = ({
               <img src="/assets/logos/usdt.png" alt="Crypto USDT" className="w-4 h-4 object-contain flex-shrink-0" />
               <span className="truncate">{isEn ? 'Crypto' : 'رمزارز آنی'}</span>
             </button>
+            {SNAPPPAY_ENABLED && (
             <button
               type="button"
               onClick={() => { setMethod('snapppay'); setFeedback(null); }}
@@ -449,6 +452,7 @@ export const PurchaseModal: React.FC<PurchaseModalProps> = ({
               </span>
               <span className="truncate">{isEn ? 'SnappPay' : 'اسنپ‌پی'}</span>
             </button>
+            )}
             <button
               type="button"
               onClick={() => { setMethod('bazaar'); setFeedback(null); }}
@@ -594,7 +598,7 @@ export const PurchaseModal: React.FC<PurchaseModalProps> = ({
               )}
             </button>
           </form>
-        ) : !isApk && method === 'snapppay' ? (
+        ) : SNAPPPAY_ENABLED && !isApk && method === 'snapppay' ? (
           <form onSubmit={handleSnappPayCheckout} className="mt-5 space-y-4">
             <div className="rounded-2xl border border-emerald-200/80 bg-gradient-to-br from-emerald-50/80 via-white to-teal-50/40 p-3.5 space-y-1.5">
               <div className="flex items-center justify-between">

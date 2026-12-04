@@ -36,6 +36,7 @@ def test_normalize_iran_mobile():
 
 @pytest.mark.asyncio
 async def test_snapppay_status_and_fail_closed_without_credentials(client, monkeypatch):
+    monkeypatch.setenv("SNAPPPAY_PUBLIC_ENABLED", "1")
     for var in ("SNAPPPAY_CLIENT_ID", "SNAPPPAY_CLIENT_SECRET", "SNAPPPAY_USERNAME", "SNAPPPAY_PASSWORD"):
         monkeypatch.delenv(var, raising=False)
 
@@ -66,6 +67,7 @@ async def test_snapppay_status_and_fail_closed_without_credentials(client, monke
 
 @pytest.mark.asyncio
 async def test_snapppay_checkout_installment_and_callback_verify_settle(client, monkeypatch):
+    monkeypatch.setenv("SNAPPPAY_PUBLIC_ENABLED", "1")
     monkeypatch.setenv("SNAPPPAY_CLIENT_ID", "cid-test")
     monkeypatch.setenv("SNAPPPAY_CLIENT_SECRET", "csec-test")
     monkeypatch.setenv("SNAPPPAY_USERNAME", "user-test")

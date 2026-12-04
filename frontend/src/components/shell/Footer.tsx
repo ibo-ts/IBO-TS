@@ -174,7 +174,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigateTab }) => {
                   <a
                     href="https://ibo-ts.ir"
                     target="_blank"
-                    rel="noopener"
+                    rel="noopener noreferrer"
                     className="hover:text-slate-900 font-mono font-bold"
                   >
                     ibo-ts.ir
@@ -183,7 +183,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigateTab }) => {
                   <a
                     href="https://ibo-ts.com"
                     target="_blank"
-                    rel="noopener"
+                    rel="noopener noreferrer"
                     className="hover:text-slate-900 font-mono font-bold"
                   >
                     ibo-ts.com

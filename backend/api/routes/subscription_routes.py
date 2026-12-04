@@ -1484,12 +1484,18 @@ def _resolve_public_origin(request: Request) -> tuple[str, str]:
     return base_url, domain
 
 
+def _snapppay_public_enabled() -> bool:
+    return os.getenv("SNAPPPAY_PUBLIC_ENABLED", "0").lower() in ("1","true","yes","on")
+
+
 @router.get("/snapppay/status")
 async def get_snapppay_gateway_status(
     amount_toman: Optional[int] = None,
     payment_mode: Literal["installment_4", "direct"] = "installment_4",
 ):
     """Return SnappPay merchant configuration status, supported modes, and onboarding rules."""
+    if not _snapppay_public_enabled():
+        raise HTTPException(status_code=404, detail="SnappPay is temporarily unavailable")
     from core.snapppay_gateway import (
         check_eligibility,
         get_snapppay_base_url,
@@ -1541,6 +1547,8 @@ async def check_snapppay_plan_eligibility(
     db: AsyncSession = Depends(get_db),
 ):
     """Check SnappPay BNPL/direct eligibility for a given plan in IRR."""
+    if not _snapppay_public_enabled():
+        raise HTTPException(status_code=404, detail="SnappPay is temporarily unavailable")
     from core.snapppay_gateway import check_eligibility, is_snapppay_configured
 
     plan_result = await db.execute(select(PricingPlan).where(PricingPlan.code == req.plan_code))
@@ -1587,6 +1595,8 @@ async def create_snapppay_checkout(
     db: AsyncSession = Depends(get_db),
 ):
     """Initialize a SnappPay payment (4-installment BNPL or direct gateway)."""
+    if not _snapppay_public_enabled():
+        raise HTTPException(status_code=404, detail="SnappPay is temporarily unavailable")
     from core.snapppay_gateway import (
         is_snapppay_configured,
         normalize_iran_mobile,
