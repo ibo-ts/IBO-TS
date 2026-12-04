@@ -100,9 +100,8 @@ def test_frontend_index_splash_and_schemas():
         assert "18 EXCHANGES" in content
         assert "SHARPE: 12.82" in content
 
-        # SEO / AEO / GEO assertions
+        # SEO / AEO / GEO assertions (conservative, no fabricated claims)
         assert "geo.region" in content
-        assert "SoftwareApplication" in content
-        assert "FAQPage" in content
-        assert "12.82" in content
-        assert "BreadcrumbList" in content
+        assert "application/ld+json" in content
+        assert '"Organization"' in content or 'Organization' in content
+        assert '"WebSite"' in content or 'WebSite' in content
