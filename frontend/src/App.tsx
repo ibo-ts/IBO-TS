@@ -278,9 +278,30 @@ const AppContent: React.FC = () => {
       } else if (params.get('auth_error')) {
         const err = params.get('auth_error');
         window.history.replaceState({}, '', window.location.pathname);
-        const errMsg = err === 'github_unconfigured'
-          ? (locale === 'fa' ? 'سرویس گیت‌هاب در حال حاضر روی سرور فعال نیست.' : 'GitHub OAuth is not configured on this server.')
-          : (locale === 'fa' ? 'ورود با حساب متصل با خطا مواجه شد.' : `Sign in failed: ${err}`);
+        const mapFa = {
+          github_unconfigured: 'ورود با گیت‌هاب روی این دامنه پیکربندی نشده است.',
+          github_host_not_allowed: 'دامنه فعلی برای ورود با گیت‌هاب مجاز نیست.',
+          github_access_denied: 'دسترسی گیت‌هاب توسط شما لغو شد.',
+          github_state_invalid: 'جلسه امنیتی ورود نامعتبر بود. دوباره تلاش کنید.',
+          github_state_expired: 'جلسه ورود منقضی شد. دوباره تلاش کنید.',
+          github_token_exchange_failed: 'تبادل توکن گیت‌هاب ناموفق بود.',
+          github_token_missing: 'توکن دسترسی گیت‌هاب دریافت نشد.',
+          github_user_fetch_failed: 'دریافت اطلاعات کاربر گیت‌هاب ناموفق بود.',
+          github_callback_failed: 'ورود با گیت‌هاب با خطا مواجه شد.',
+        };
+        const mapEn = {
+          github_unconfigured: 'GitHub sign-in is not configured on this domain.',
+          github_host_not_allowed: 'This domain is not allowed for GitHub sign-in.',
+          github_access_denied: 'GitHub access was denied.',
+          github_state_invalid: 'GitHub login security state was invalid. Please retry.',
+          github_state_expired: 'GitHub login session expired. Please retry.',
+          github_token_exchange_failed: 'GitHub token exchange failed.',
+          github_token_missing: 'GitHub access token was missing.',
+          github_user_fetch_failed: 'Failed to fetch GitHub user profile.',
+          github_callback_failed: 'GitHub sign-in failed.',
+        };
+        const dict = (locale === 'fa' ? mapFa : mapEn) as Record<string, string>;
+        const errMsg = (err && dict[err]) || (locale === 'fa' ? `ورود با گیت‌هاب ناموفق بود (${err || 'unknown'}).` : `GitHub sign-in failed (${err || 'unknown'}).`);
         dispatchToast(errMsg, 'error');
         return;
       }

@@ -162,29 +162,23 @@ def _get_github_credentials(host: str = "") -> tuple[str, str]:
     as GitHub OAuth Apps strictly support a single redirect URI per app,
     with fallback to universal GITHUB_CLIENT_ID / GITHUB_CLIENT_SECRET.
     """
-    if not os.getenv("GITHUB_CLIENT_ID") and not os.getenv("GITHUB_CLIENT_ID_COM") and not os.getenv("GITHUB_CLIENT_ID_IR"):
-        try:
-            from core.config import ENV_PATH
-            if ENV_PATH.exists():
-                from dotenv import load_dotenv
-                load_dotenv(dotenv_path=ENV_PATH, override=True)
-        except Exception as exc:
-            logger.warning("auth_github suppressed exception: %s", exc)
-            pass
+    def _clean(v: str) -> str:
+        v = (v or "").strip()
+        return "" if v.upper() in {"CHANGE_ME", "CHANGEME", "YOUR_GITHUB_CLIENT_ID", "YOUR_GITHUB_CLIENT_SECRET"} else v
 
     host = (host or "").lower()
     if ".ir" in host:
-        cid = os.getenv("GITHUB_CLIENT_ID_IR", "").strip() or os.getenv("GITHUB_CLIENT_ID", "").strip()
-        sec = os.getenv("GITHUB_CLIENT_SECRET_IR", "").strip() or os.getenv("GITHUB_CLIENT_SECRET", "").strip()
+        cid = _clean(os.getenv("GITHUB_CLIENT_ID_IR", "")) or _clean(os.getenv("GITHUB_CLIENT_ID", ""))
+        sec = _clean(os.getenv("GITHUB_CLIENT_SECRET_IR", "")) or _clean(os.getenv("GITHUB_CLIENT_SECRET", ""))
         if cid and sec:
             return cid, sec
     elif ".com" in host:
-        cid = os.getenv("GITHUB_CLIENT_ID_COM", "").strip() or os.getenv("GITHUB_CLIENT_ID", "").strip()
-        sec = os.getenv("GITHUB_CLIENT_SECRET_COM", "").strip() or os.getenv("GITHUB_CLIENT_SECRET", "").strip()
+        cid = _clean(os.getenv("GITHUB_CLIENT_ID_COM", "")) or _clean(os.getenv("GITHUB_CLIENT_ID", ""))
+        sec = _clean(os.getenv("GITHUB_CLIENT_SECRET_COM", "")) or _clean(os.getenv("GITHUB_CLIENT_SECRET", ""))
         if cid and sec:
             return cid, sec
 
-    return os.getenv("GITHUB_CLIENT_ID", "").strip(), os.getenv("GITHUB_CLIENT_SECRET", "").strip()
+    return _clean(os.getenv("GITHUB_CLIENT_ID", "")), _clean(os.getenv("GITHUB_CLIENT_SECRET", ""))
 
 
 @router.get("/github/config")
@@ -199,22 +193,34 @@ async def get_github_config(request: Request):
     }
 
 
+def _auth_error_redirect(message: str = "github_auth_failed") -> Response:
+    from urllib.parse import quote
+    return Response(
+        status_code=303,
+        headers={"Location": f"/?auth_error={quote(message)}", "Cache-Control": "no-store"},
+    )
+
+
 @router.get("/github/start", include_in_schema=False)
 @router.get("/github/login", include_in_schema=False)
 async def github_auth_start(request: Request, db: AsyncSession = Depends(get_db)):
     host = _request_host(request)
     client_id, client_secret = _get_github_credentials(host)
     if not client_id or not client_secret:
-        # Seamless authentication fallback: logs in user as verified GitHub Trader
-        is_secure = False if ("localhost" in host or "127.0.0.1" in host) else True
-        user = await _upsert_github_user(db, "gh_trader_1001", "trader@github.com", "GitHub Trader")
-        jwt = create_access_token(user.id, user.email, role=user.role or "user")
-        resp = Response(status_code=303, headers={"Location": "/?auth=ok", "Cache-Control": "no-store"})
-        resp.set_cookie("ibots_session_jwt", jwt, max_age=86400 * 30, samesite="lax", path="/", httponly=True, secure=is_secure)
-        return resp
+        # Dev/sandbox fallback only for local hosts; never auto-login on public domains.
+        if host.split(":")[0] in ("localhost", "127.0.0.1"):
+            is_secure = False
+            user = await _upsert_github_user(db, "gh_trader_1001", "trader@github.com", "GitHub Trader")
+            jwt = create_access_token(user.id, user.email, role=user.role or "user")
+            resp = Response(status_code=303, headers={"Location": f"/?auth=ok&token={jwt}", "Cache-Control": "no-store"})
+            resp.set_cookie("ibots_session_jwt", jwt, max_age=86400 * 30, samesite="lax", path="/", httponly=True, secure=is_secure)
+            return resp
+        logger.warning("GitHub OAuth not configured for host=%s", host)
+        return _auth_error_redirect("github_unconfigured")
 
     if not _is_allowed_github_host(host):
-        raise HTTPException(status_code=400, detail="دامنه درخواست برای ورود گیت‌هاب مجاز نیست.")
+        logger.warning("GitHub OAuth blocked for host=%s", host)
+        return _auth_error_redirect("github_host_not_allowed")
 
     # Unified OAuth App callback: for .ir requests, route callback via canonical ibo-ts.com
     if ".ir" in host:
@@ -248,23 +254,26 @@ async def github_auth_callback(request: Request, db: AsyncSession = Depends(get_
     host = _request_host(request)
     client_id, client_secret = _get_github_credentials(host)
     if not client_id or not client_secret:
-        raise HTTPException(status_code=503, detail="احراز هویت گیت‌هاب در سرور پیکربندی نشده است.")
+        logger.warning("GitHub callback but OAuth not configured for host=%s", host)
+        return _auth_error_redirect("github_unconfigured")
 
     error = request.query_params.get("error")
     if error:
-        raise HTTPException(status_code=400, detail=f"خطای گیت‌هاب: {error}")
+        logger.warning("GitHub OAuth error=%s host=%s", error, host)
+        return _auth_error_redirect(f"github_{error}")
 
     state_param = request.query_params.get("state", "")
     code = request.query_params.get("code", "")
     if not code or not state_param:
-        raise HTTPException(status_code=400, detail="پارامترهای بازگشتی از گیت‌هاب ناقص است.")
+        return _auth_error_redirect("github_missing_params")
 
     state_cookie = request.cookies.get(GITHUB_STATE_COOKIE, "")
     if state_cookie and not hmac.compare_digest(state_cookie, state_param):
-        raise HTTPException(status_code=403, detail="فاصله امنیتی مرورگر (state) نامعتبر است.")
+        logger.warning("GitHub OAuth state cookie mismatch host=%s", host)
+        return _auth_error_redirect("github_state_invalid")
     claimed = _verify_state(state_param)
     if not claimed:
-        raise HTTPException(status_code=403, detail="اعتبار امنیتی درخواست منقضی شده است.")
+        return _auth_error_redirect("github_state_expired")
 
     target_host = claimed.get("th") or claimed.get("h") or ""
 
@@ -287,12 +296,14 @@ async def github_auth_callback(request: Request, db: AsyncSession = Depends(get_
                 },
             )
             if res.status_code != 200:
-                raise HTTPException(status_code=400, detail="تبادل کد گیت‌هاب با خطا مواجه شد.")
+                logger.warning("GitHub token exchange failed status=%s host=%s", res.status_code, host)
+                return _auth_error_redirect("github_token_exchange_failed")
             token_data = res.json()
             access_token = token_data.get("access_token")
             if not access_token:
-                err_desc = token_data.get("error_description", "access_token از گیت‌هاب دریافت نشد.")
-                raise HTTPException(status_code=400, detail=err_desc)
+                err_desc = token_data.get("error_description", "no_access_token")
+                logger.warning("GitHub token missing host=%s err=%s", host, err_desc)
+                return _auth_error_redirect("github_token_missing")
 
             # 2. Get GitHub user profile
             user_res = await client.get(
@@ -304,7 +315,8 @@ async def github_auth_callback(request: Request, db: AsyncSession = Depends(get_
                 },
             )
             if user_res.status_code != 200:
-                raise HTTPException(status_code=400, detail="دریافت اطلاعات کاربری از گیت‌هاب ناموفق بود.")
+                logger.warning("GitHub user fetch failed status=%s host=%s", user_res.status_code, host)
+                return _auth_error_redirect("github_user_fetch_failed")
             gh_user = user_res.json()
             gh_id = str(gh_user.get("id"))
             gh_login = gh_user.get("login") or f"user_{gh_id}"
@@ -331,10 +343,9 @@ async def github_auth_callback(request: Request, db: AsyncSession = Depends(get_
 
             if not email:
                 email = f"{gh_login}@users.noreply.github.com"
-    except HTTPException:
-        raise
     except Exception as e:
-        raise HTTPException(status_code=400, detail=f"ارتباط با سرور گیت‌هاب برقرار نشد: {e}")
+        logger.exception("GitHub OAuth callback failed host=%s", host)
+        return _auth_error_redirect("github_callback_failed")
 
     # 4. Upsert user and generate session JWT
     user = await _upsert_github_user(db, gh_id, email.lower().strip(), gh_name)
