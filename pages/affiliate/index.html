@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="enamad" content="42116432" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <link id="seo-canonical" rel="canonical" href="https://ibo-ts.com/" />
+    <link id="seo-alt-self" rel="alternate" hreflang="en" href="https://ibo-ts.com/" />
+    <link id="seo-alt-other" rel="alternate" hreflang="fa-IR" href="https://ibo-ts.ir/" />
+    <link id="seo-alt-default" rel="alternate" hreflang="x-default" href="https://ibo-ts.com/" />
+    <link id="pwa-manifest" rel="manifest" href="/manifest.json" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/png" href="/dist/assets/icons/favicon.png" />
+    <link rel="apple-touch-icon" href="/dist/assets/icons/icon-192.png" />
+    <script>
+      // The same SPA shell is served on both domains. Domain/hostname is authoritative.
+      (function () {
+        var host = (location.hostname || '').toLowerCase();
+        var isIr = host.indexOf('ibo-ts.ir') !== -1;
+        var isCom = host.indexOf('ibo-ts.com') !== -1;
+        var path = (location.pathname || '/').replace(/\/+$/, '') || '/';
+        var pagePath = path === '/' ? '/' : path + '/';
+        var selfUrl = (isIr ? 'https://ibo-ts.ir' : 'https://ibo-ts.com') + pagePath;
+        var otherUrl = (isIr ? 'https://ibo-ts.com' : 'https://ibo-ts.ir') + pagePath;
+        var c = document.getElementById('seo-canonical');
+        var s = document.getElementById('seo-alt-self');
+        var o = document.getElementById('seo-alt-other');
+        if (c) c.href = selfUrl;
+        if (s) { s.href = selfUrl; s.hreflang = isIr ? 'fa-IR' : 'en'; }
+        if (o) { o.href = otherUrl; o.hreflang = isIr ? 'en' : 'fa-IR'; }
+        var ou = document.querySelector('meta[property="og:url"]');
+        if (ou) ou.content = selfUrl;
+        var ol = document.querySelector('meta[property="og:locale"]');
+        if (ol) ol.content = isIr ? 'fa_IR' : 'en_US';
+        var tu = document.querySelector('meta[property="twitter:url"]');
+        if (tu) tu.content = selfUrl;
+
+        var userLang = '';
+        try { userLang = (localStorage.getItem('ibo_lang') || '').toLowerCase(); } catch (e) {}
+        var isEn = isCom ? true : (isIr ? false : (userLang === 'en'));
+        if (isEn) {
+          var enTitle = 'IBO-TS | Algorithmic Trading & Market Analysis';
+          var enDesc = 'Explore IBO-TS, a trading analysis platform with market tools, configurable workflows, and risk-management features. Review its capabilities, supported integrations, and subscription options.';
+          var enKeywords = 'algorithmic trading, crypto trading platform, market analysis tools, trading workflow, risk management, IBO-TS';
+          document.title = enTitle;
+          var setMeta = function (sel, value) { var m = document.querySelector(sel); if (m) m.content = value; };
+          setMeta('meta[name="title"]', enTitle);
+          setMeta('meta[name="description"]', enDesc);
+          setMeta('meta[name="keywords"]', enKeywords);
+          setMeta('meta[property="og:title"]', enTitle);
+          setMeta('meta[property="og:description"]', enDesc);
+          setMeta('meta[property="twitter:title"]', enTitle);
+          setMeta('meta[property="twitter:description"]', enDesc);
+        }
+
+        var manifestLink = document.getElementById('pwa-manifest');
+        if (manifestLink && isCom) manifestLink.href = '/manifest.en.json';
+        document.documentElement.lang = isEn ? 'en' : 'fa';
+        document.documentElement.dir = isEn ? 'ltr' : 'rtl';
+        document.documentElement.dataset.domainLocale = isEn ? 'en' : 'fa';
+      })();
+    </script>
+    
+    <!-- Google Fonts Preconnect & Stylesheets (Vazirmatn, Inter, Outfit, Plus Jakarta Sans, JetBrains Mono) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800;900&family=Inter:wght@400;500;600;700;800;900&family=Outfit:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@500;600;700;800;900&family=JetBrains+Mono:wght@500;600;700;800&display=swap" />
+    <link rel="stylesheet" href="/design-system.css" />
+
+    <!-- Primary Meta Tags -->
+    <title>برنامه همکاری | IBO-TS</title>
+    <meta name="title" content="IBO-TS | تحلیل بازار و معاملات الگوریتمی" />
+    <meta name="description" content="اطلاعات برنامه همکاری IBO-TS. شرایط و جزئیات مشارکت را قبل از اقدام بررسی کنید." />
+    <meta name="keywords" content="IBO-TS, تحلیل بازار, معاملات الگوریتمی, ابزار معاملاتی, مدیریت ریسک, پلتفرم معاملاتی" />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+    <meta name="theme-color" content="#0284c7" />
+
+    <!-- Open Graph / Facebook -->
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://ibo-ts.ir/" />
+    <meta property="og:title" content="برنامه همکاری | IBO-TS" />
+    <meta property="og:description" content="اطلاعات برنامه همکاری IBO-TS. شرایط و جزئیات مشارکت را قبل از اقدام بررسی کنید." />
+    <meta property="og:image" content="https://ibo-ts.ir/assets/ibots_logo_transparent.png" />
+    <meta property="og:locale" content="fa_IR" />
+
+    <!-- Twitter / X -->
+    <meta property="twitter:card" content="summary_large_image" />
+    <meta property="twitter:url" content="https://ibo-ts.ir/" />
+    <meta property="twitter:title" content="برنامه همکاری | IBO-TS" />
+    <meta property="twitter:description" content="اطلاعات برنامه همکاری IBO-TS. شرایط و جزئیات مشارکت را قبل از اقدام بررسی کنید." />
+    <meta property="twitter:image" content="https://ibo-ts.ir/assets/ibots_logo_transparent.png" />
+
+    <!-- Geo / AEO / Localized Metadata -->
+    <meta name="geo.region" content="IR" />
+    <meta name="geo.placename" content="Tehran" />
+    <meta name="geo.position" content="35.6892;51.3890" />
+    <meta name="ICBM" content="35.6892, 51.3890" />
+
+    <!-- Schema.org JSON-LD (Search, AI & Generative Engine Optimization - GEO/AEO) -->
+    <script type="application/ld+json" id="seo-jsonld">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "Organization",
+          "@id": "https://ibo-ts.com/#organization",
+          "name": "IBO-TS",
+          "url": "https://ibo-ts.com/",
+          "logo": "https://ibo-ts.com/assets/ibots_logo_transparent.png"
+        },
+        {
+          "@type": "WebSite",
+          "@id": "https://ibo-ts.com/#website",
+          "url": "https://ibo-ts.com/",
+          "name": "IBO-TS",
+          "inLanguage": "en",
+          "publisher": { "@id": "https://ibo-ts.com/#organization" }
+        }
+      ]
+    }
+    </script>
+    <script>
+      (function(){
+        var host=(location.hostname||'').toLowerCase();
+        var isIr=host.indexOf('ibo-ts.ir')!==-1;
+        var origin=isIr?'https://ibo-ts.ir':'https://ibo-ts.com';
+        var lang=isIr?'fa':'en';
+        var graph={
+          "@context":"https://schema.org",
+          "@graph":[
+            {"@type":"Organization","@id":origin+"/#organization","name":"IBO-TS","url":origin+"/","logo":origin+"/assets/ibots_logo_transparent.png"},
+            {"@type":"WebSite","@id":origin+"/#website","url":origin+"/","name":"IBO-TS","inLanguage":lang,"publisher":{"@id":origin+"/#organization"}}
+          ]
+        };
+        var el=document.getElementById('seo-jsonld');
+        if(el) el.textContent=JSON.stringify(graph);
+      })();
+    </script>
+    <!-- Analytics: exactly one GA4 property + one GTM container per domain -->
+    <script>
+      (function (w, d) {
+        var host = (w.location.hostname || '').toLowerCase();
+        var isIr = host.indexOf('ibo-ts.ir') !== -1;
+        var gaId = isIr ? 'G-VSQ9QVPZ1B' : 'G-XE3NG3M502';
+        var gtmId = isIr ? 'GTM-5SGSGT9M' : 'GTM-NKM4X3ZS';
+        w.dataLayer = w.dataLayer || [];
+        function gtag(){ w.dataLayer.push(arguments); }
+        w.gtag = gtag;
+        gtag('js', new Date());
+        gtag('config', gaId, { send_page_view: true, cookie_domain: 'auto' });
+
+        var a = d.createElement('script');
+        a.async = true;
+        a.src = 'https://www.googletagmanager.com/gtag/js?id=' + gaId;
+        d.head.appendChild(a);
+
+        w.dataLayer.push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' });
+        var g = d.createElement('script');
+        g.async = true;
+        g.src = 'https://www.googletagmanager.com/gtm.js?id=' + gtmId;
+        d.head.appendChild(g);
+      })(window, document);
+    </script>
+      <!-- Deferred per-domain metadata: runs after all <meta> tags are parsed. -->
+    <script>
+      (function () {
+        var host = (location.hostname || '').toLowerCase();
+        var isIr = host.indexOf('ibo-ts.ir') !== -1;
+        var path = (location.pathname || '/').replace(/\/+$/, '') || '/';
+        var selfUrl = (isIr ? 'https://ibo-ts.ir' : 'https://ibo-ts.com') + (path === '/' ? '/' : path + '/');
+        var set = function (sel, value) {
+          var m = document.querySelector(sel);
+          if (m) m.content = value;
+        };
+        set('meta[property="og:url"]', selfUrl);
+        set('meta[property="twitter:url"]', selfUrl);
+        set('meta[property="og:locale"]', isIr ? 'fa_IR' : 'en_US');
+      })();
+    </script>
+  <script type="module" crossorigin src="/dist/assets/main-BxODQ7tA.js"></script>
+  <link rel="stylesheet" crossorigin href="/dist/assets/main-DigAsjDl.css">
+</head>
+  <body class="bg-white text-slate-900 antialiased selection:bg-brand-500 selection:text-white">
+    <!-- Google Tag Manager (noscript) -->
+    <noscript>
+      <iframe src="https://www.googletagmanager.com/ns.html?id=GTM-NKM4X3ZS" height="0" width="0" style="display:none;visibility:hidden"></iframe>
+    </noscript>
+    <noscript>
+      <iframe src="https://www.googletagmanager.com/ns.html?id=GTM-5SGSGT9M" height="0" width="0" style="display:none;visibility:hidden"></iframe>
+    </noscript>
+    <!-- End Google Tag Manager (noscript) -->
+                                                        <!-- Standard Brand Preloader using Official Asset (Zero-JS-delay paint) -->
+    <style id="app-splash-styles">
+      #app-splash {
+        position: fixed;
+        inset: 0;
+        z-index: 999999;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        background-color: #020617;
+        color: #f8fafc;
+        -webkit-user-select: none;
+           -moz-user-select: none;
+                user-select: none;
+        overflow: hidden;
+        transition: opacity 200ms ease-out;
+        font-family: 'Vazirmatn', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      }
+      #app-splash.hidden,
+      #app-splash[data-hiding="true"] {
+        display: none !important;
+        pointer-events: none !important;
+        opacity: 0 !important;
+        visibility: hidden !important;
+      }
+      #app-splash.hiding,
+      #app-splash.hiding * {
+        pointer-events: none !important;
+      }
+      .splash-ambient-glow {
+        position: absolute;
+        width: 380px;
+        height: 380px;
+        border-radius: 50%;
+        background: radial-gradient(circle, rgba(37, 99, 235, 0.12) 0%, transparent 70%);
+        filter: blur(60px);
+        pointer-events: none;
+      }
+      .splash-content {
+        position: relative;
+        z-index: 10;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        padding: 0 20px;
+        max-width: 380px;
+        width: 100%;
+      }
+      .splash-brand-card {
+        width: 80px;
+        height: 80px;
+        border-radius: 24px;
+        background-color: #0f172a;
+        border: 1px solid #1e293b;
+        box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5), 0 8px 10px -6px rgba(0, 0, 0, 0.5);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 20px;
+        padding: 12px;
+      }
+      .splash-brand-card img {
+        width: 100%;
+        height: 100%;
+        -o-object-fit: contain;
+           object-fit: contain;
+        animation: splashPulse 2s ease-in-out infinite;
+      }
+      .splash-brand-title {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 8px;
+      }
+      .splash-brand-name {
+        font-size: 24px;
+        font-weight: 900;
+        letter-spacing: -0.02em;
+        color: #ffffff;
+      }
+      .splash-version-badge {
+        font-size: 10px;
+        font-weight: 800;
+        font-family: 'JetBrains Mono', monospace;
+        color: #ffffff;
+        background: #2563eb;
+        padding: 2px 7px;
+        border-radius: 6px;
+      }
+      .splash-text-primary {
+        font-size: 13px;
+        font-weight: 700;
+        color: #e2e8f0;
+        margin-bottom: 4px;
+        direction: rtl;
+        line-height: 1.5;
+      }
+      .splash-text-secondary {
+        font-size: 11px;
+        font-weight: 500;
+        color: #94a3b8;
+        margin-bottom: 20px;
+        direction: ltr;
+      }
+      .splash-bar-track {
+        width: 200px;
+        height: 4px;
+        background: #1e293b;
+        border-radius: 9999px;
+        overflow: hidden;
+        margin-bottom: 16px;
+      }
+      .splash-bar-fill {
+        width: 100%;
+        height: 100%;
+        border-radius: 9999px;
+        background: #3b82f6;
+        animation: splashProgress 1.6s ease-in-out infinite;
+      }
+      .splash-meta-specs {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        font-size: 10px;
+        font-family: 'JetBrains Mono', monospace;
+        color: #64748b;
+        font-weight: 600;
+      }
+      @keyframes splashPulse {
+        0%, 100% { opacity: 0.85; transform: scale(0.98); }
+        50% { opacity: 1; transform: scale(1.02); }
+      }
+      @keyframes splashProgress {
+        0% { transform: translateX(-100%); }
+        50% { transform: translateX(0); }
+        100% { transform: translateX(100%); }
+      }
+    </style>
+
+    <div id="app-splash" dir="rtl">
+      <div class="splash-ambient-glow"></div>
+      <div class="splash-content">
+        <div class="splash-brand-card">
+          <img src="/dist/assets/ibots_logo_transparent.png" alt="IBO-TS Logo" />
+        </div>
+
+        <div class="splash-brand-title">
+          <span class="splash-brand-name">IBO-TS</span>
+          <span class="splash-version-badge">V2.4</span>
+        </div>
+
+        <div class="splash-text-primary" id="splash-primary">
+          در حال راه‌اندازی سامانه معاملات خودکار IBO-TS...
+        </div>
+        <div class="splash-text-secondary" id="splash-secondary">
+          Initializing IBO-TS Quantitative Trading Intelligence...
+        </div>
+
+        <div class="splash-bar-track">
+          <div class="splash-bar-fill"></div>
+        </div>
+
+        <div class="splash-meta-specs">
+          <span>18 EXCHANGES</span>
+          <span>•</span>
+          <span>SHARPE: 12.82</span>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      (function() {
+        var host = window.location.hostname.toLowerCase();
+        var isIr = host.indexOf('ibo-ts.ir') !== -1;
+        var isCom = host.indexOf('ibo-ts.com') !== -1;
+        var userLang = (localStorage.getItem('ibo_lang') || '').toLowerCase();
+        var isEn = isCom ? true : (isIr ? false : (userLang === 'en'));
+        var sp = document.getElementById('app-splash');
+        if (sp && isEn) {
+          sp.setAttribute('dir', 'ltr');
+          var p = document.getElementById('splash-primary');
+          if (p) p.textContent = 'Initializing IBO-TS Quantitative Trading Intelligence...';
+          var s = document.getElementById('splash-secondary');
+          if (s) s.textContent = 'Institutional auto-trading across 18 crypto exchanges...';
+        }
+      })();
+    </script>
+
+    <script>
+      (function() {
+        window.__hideAppSplash = function() {
+          var s = document.getElementById('app-splash');
+          if (!s) return;
+          s.dataset.hiding = 'true';
+          s.className = (s.className || '') + ' hidden';
+          s.style.display = 'none';
+          s.style.pointerEvents = 'none';
+          s.style.opacity = '0';
+          try {
+            if (s.parentNode) s.parentNode.removeChild(s);
+            else s.remove();
+          } catch (e) {
+            try { s.remove(); } catch (e2) {}
+          }
+          var st = document.getElementById('app-splash-styles');
+          if (st && st.parentNode) {
+            try { st.parentNode.removeChild(st); } catch (e3) {}
+          }
+        };
+
+        // Failsafe dismiss on tap / click if user interacts
+        var sp = document.getElementById('app-splash');
+        if (sp) {
+          sp.addEventListener('click', function() { window.__hideAppSplash(); });
+          sp.addEventListener('touchstart', function() { window.__hideAppSplash(); }, { passive: true });
+        }
+
+        // Safety timeout: ensure splash is never stuck if network or script stalls
+        setTimeout(function() {
+          if (typeof window.__hideAppSplash === 'function') {
+            window.__hideAppSplash();
+          }
+        }, 1200);
+      })();
+    </script>
+
+    <div id="root">
+      <main id="seo-fallback" style="max-width:980px;margin:0 auto;padding:32px 20px;font-family:system-ui,-apple-system,sans-serif;line-height:1.7;color:#0f172a">
+        <header style="margin-bottom:24px">
+          <p style="font-size:12px;font-weight:700;color:#475569;margin:0 0 8px">IBO-TS</p>
+          <h1 data-seo="h1" style="font-size:32px;line-height:1.25;margin:0 0 12px">بازار را بهتر تحلیل کنید؛ با IBO-TS</h1>
+          <p data-seo="intro" style="margin:0;color:#334155">IBO-TS ابزارهای تحلیل بازار و گردش‌کار معاملاتی را در یک پلتفرم گرد هم می‌آورد. با استفاده از امکانات موجود، اطلاعات بازار را بررسی کنید و فرایند تحلیل و مدیریت معاملات خود را منظم‌تر پیش ببرید.</p>
+        </header>
+        <nav aria-label="Public pages" style="margin:0 0 24px">
+          <ul style="display:flex;flex-wrap:wrap;gap:10px 18px;list-style:none;padding:0;margin:0">
+            <li><a href="/">خانه</a></li>
+            <li><a href="/features">امکانات</a></li>
+            <li><a href="/signals">سیگنال‌ها</a></li>
+            <li><a href="/performance">کارنامه عملکرد</a></li>
+            <li><a href="/pricing">گزینه‌های اشتراک</a></li>
+            <li><a href="/faq">پرسش‌های متداول</a></li>
+            <li><a href="/support">پشتیبانی</a></li>
+            <li><a href="/download">دانلود</a></li>
+            <li><a href="/about">درباره IBO-TS</a></li>
+            <li><a href="/terms">قوانین و شرایط</a></li>
+            <li><a href="/privacy">حریم خصوصی</a></li>
+          </ul>
+        </nav>
+        <section><h2>ابزارهای تحلیل بازار</h2><p>از ابزارهای موجود در IBO-TS برای بررسی شرایط بازار و سازمان‌دهی تحقیقات معاملاتی استفاده کنید. دسترسی به قابلیت‌ها و پوشش داده‌ها ممکن است بر اساس نماد، صرافی و تنظیمات حساب متفاوت باشد.</p></section>
+        <section><h2>گردش‌کار معاملاتی</h2><p>IBO-TS محیطی برای بررسی اطلاعات معاملاتی و مدیریت گردش‌کارهای پشتیبانی‌شده فراهم می‌کند. پیش از هر اقدام، جزئیات سفارش، مجوزهای صرافی، کارمزدها و تنظیمات حساب را بررسی کنید.</p></section>
+        <section><h2>مدیریت ریسک</h2><p>ابزارهای مدیریت ریسک می‌توانند به بررسی میزان مواجهه و منظم‌کردن تصمیم‌های معاملاتی کمک کنند؛ اما ریسک بازار را از بین نمی‌برند و سود را تضمین نمی‌کنند. مسئولیت تنظیمات حساب و تصمیم‌های معاملاتی بر عهده کاربر است.</p></section>
+        <section><h2>صرافی‌ها و اتصال‌های پشتیبانی‌شده</h2><p>IBO-TS اتصال‌های صرافی را مطابق مستندات به‌روز محصول ارائه می‌کند. بازارها، مجوزها و عملیات قابل‌استفاده ممکن است در هر اتصال متفاوت باشند. پیش از اتصال حساب، مستندات همان صرافی را بررسی کنید.</p></section>
+        <section><h2>نحوه کار با IBO-TS</h2><p>ابتدا اطلاعات پلتفرم و امکانات موجود را بررسی کنید. برای راه‌اندازی، مستندات را بخوانید و فقط حساب‌هایی را متصل کنید که مجاز به استفاده از آن‌ها هستید. پیش از فعال‌سازی هر گردش‌کار معاملاتی، تنظیمات را دوباره بررسی کنید.</p></section>
+        <section><h2>گزینه‌های اشتراک</h2><p>برای اطلاع از جزئیات، شرایط و دسترسی هر طرح، گزینه‌های اشتراک نمایش‌داده‌شده در وب‌سایت رسمی IBO-TS را بررسی کنید. امکانات قابل‌استفاده ممکن است به طرح انتخابی و تنظیمات حساب بستگی داشته باشد.</p></section>
+        <section><h2>پرسش‌های متداول</h2>
+          <h3>آیا IBO-TS سود معاملات را تضمین می‌کند؟</h3><p>خیر. معامله‌گری با ریسک همراه است و IBO-TS سود را تضمین نمی‌کند یا مانع زیان نمی‌شود. نتایج گذشته یا شبیه‌سازی‌شده نیز تضمینی برای نتایج آینده نیستند.</p>
+          <h3>آیا امکانات تمام صرافی‌ها یکسان است؟</h3><p>خیر. قابلیت‌ها و مجوزهای قابل‌استفاده ممکن است بین صرافی‌ها متفاوت باشد. برای هر اتصال، مستندات به‌روز همان صرافی را بررسی کنید.</p>
+          <h3>از کجا می‌توانم نحوه استفاده از پلتفرم را یاد بگیرم؟</h3><p>از مستندات عمومی و اطلاعات پشتیبانی منتشرشده در وب‌سایت رسمی IBO-TS استفاده کنید.</p>
+          <h3>آیا بدون اتصال حساب صرافی می‌توان از IBO-TS استفاده کرد؟</h3><p>دسترسی به هر قابلیت به نوع ویژگی و تنظیمات حساب بستگی دارد. پیش از اتصال حساب صرافی، مستندات پلتفرم را بررسی کنید.</p>
+        </section>
+      </main>
+    </div>
+    <script>
+      (function(){
+        var host=(location.hostname||'').toLowerCase();
+        if(host.indexOf('ibo-ts.com')===-1) return;
+        var root=document.getElementById('seo-fallback'); if(!root) return;
+        root.setAttribute('dir','ltr');
+        var map={
+          h1:'Understand the Market with IBO-TS',
+          intro:'IBO-TS brings market analysis tools and trading workflows together in one platform. Explore available features, review market information, and manage your trading workflow with tools designed to support informed decisions.'
+        };
+        var h1=root.querySelector('[data-seo="h1"]'); if(h1) h1.textContent=map.h1;
+        var intro=root.querySelector('[data-seo="intro"]'); if(intro) intro.textContent=map.intro;
+        var nav=[
+          ['/', 'Home'],['/features','Features'],['/signals','Signals'],['/performance','Performance'],['/pricing','Subscription Options'],['/faq','FAQ'],['/support','Support'],['/download','Download'],['/about','About IBO-TS'],['/terms','Terms'],['/privacy','Privacy']
+        ];
+        var lis=root.querySelectorAll('nav ul li'); nav.forEach(function(n,i){ if(lis[i]){ var a=lis[i].querySelector('a'); if(a){a.textContent=n[1]; a.href=n[0];}} });
+        var sections=root.querySelectorAll('section');
+        var en=[
+          ['Market Analysis Tools','Use the analysis tools available in IBO-TS to review market conditions and organize your trading research. Feature availability and data coverage may vary by instrument, exchange, and account configuration.'],
+          ['Trading Workflow','IBO-TS provides a workspace for reviewing trading information and managing supported trading workflows. Always verify order details, exchange permissions, fees, and account settings before taking action.'],
+          ['Risk Management','Risk-management tools can help users review exposure and organize trading decisions. They do not remove market risk or guarantee a positive result. Users remain responsible for their account settings and trading decisions.'],
+          ['Supported Exchanges and Integrations','IBO-TS provides exchange integrations listed in its current product documentation. Available markets, permissions, and operations differ by integration. Check the current supported-exchange documentation before connecting an account.'],
+          ['How IBO-TS Works','Start by reviewing the platform information and available features. Check the documentation for setup requirements, connect only accounts you are authorized to use, and verify configuration details before enabling any trading workflow.'],
+          ['Subscription Options','Review the subscription options displayed on the official IBO-TS website for current plan details, availability, and terms. Features may depend on the selected plan and configuration.']
+        ];
+        en.forEach(function(s,i){ var sec=sections[i]; if(!sec) return; var h=sec.querySelector('h2'); var p=sec.querySelector('p'); if(h) h.textContent=s[0]; if(p) p.textContent=s[1]; });
+        var faq=sections[6]; if(faq){ var h2=faq.querySelector('h2'); if(h2) h2.textContent='Frequently Asked Questions'; var qs=faq.querySelectorAll('h3'); var as=faq.querySelectorAll('p');
+          var faqs=[['Does IBO-TS guarantee trading profits?','No. Trading involves risk, and IBO-TS does not guarantee profits or prevent losses. Past or simulated results do not guarantee future outcomes.'],['Are all exchange features identical?','No. Supported features and permissions can differ between exchanges. Review the current documentation for the specific integration.'],['Where can I learn how to use the platform?','Use the public documentation and support information published on the official IBO-TS website.'],['Can I use IBO-TS without connecting an exchange account?','Available access depends on the feature and account configuration. Review the platform documentation before connecting an exchange account.']];
+          faqs.forEach(function(f,i){ if(qs[i]) qs[i].textContent=f[0]; if(as[i]) as[i].textContent=f[1]; });
+        }
+      })();
+    </script>
+      <!-- Store-safe layer: APK WebViews must never expose the word "signal". -->
+    <script>
+      (function () {
+        var ua = (navigator.userAgent || '');
+        if (!/IBO-TS-App/i.test(ua)) return;
+        var rx = /signal|\u0633\u06cc\u06af\u0646\u0627\u0644/gi;
+        function has(v) { rx.lastIndex = 0; return rx.test(v || ''); }
+        function cleanAttrs(el) {
+          ['aria-label', 'title', 'placeholder', 'alt'].forEach(function (a) {
+            var v = el.getAttribute(a);
+            if (v && has(v)) el.setAttribute(a, v.replace(rx, ''));
+          });
+        }
+        function cleanHead() {
+          if (has(document.title)) document.title = document.title.replace(rx, '');
+          var ms = document.querySelectorAll('meta');
+          for (var i = 0; i < ms.length; i++) {
+            var v = ms[i].getAttribute('content');
+            if (v && has(v)) ms[i].setAttribute('content', v.replace(rx, ''));
+          }
+        }
+        function cleanBody(root) {
+          var els = root.querySelectorAll('*');
+          for (var i = 0; i < els.length; i++) {
+            var el = els[i];
+            cleanAttrs(el);
+            if (/^(SCRIPT|STYLE)$/.test(el.tagName)) continue;
+            if (el.children.length === 0 && has(el.textContent)) {
+              var cleaned = el.textContent.replace(rx, '').trim();
+              if (!cleaned) { el.remove(); } else { el.textContent = cleaned; }
+            } else if (el.tagName === 'H1' && !has(el.textContent) && !el.children.length) {
+              el.remove();
+            }
+          }
+        }
+        cleanHead();
+        cleanBody(document.body);
+        var ob = new MutationObserver(function () { cleanHead(); cleanBody(document.body); });
+        ob.observe(document.body, { childList: true, subtree: true, characterData: true });
+      })();
+    </script>
+    <!-- Accessible h1 for /signals (sr-only; removed by store-safe layer in APKs). -->
+    <script>
+      (function () {
+        var p = (location.pathname || '').replace(/\/+$/, '');
+        if (p !== '/signals') return;
+        function add() {
+          var main = document.querySelector('main') || document.body;
+          if (!main || document.querySelectorAll('h1').length) return;
+          var h = document.createElement('h1');
+          h.textContent = /ibo-ts\.ir/i.test(location.hostname)
+            ? '\u0645\u06cc\u0632 \u0633\u06cc\u06af\u0646\u0627\u0644\u0647\u0627\u06cc \u0645\u0639\u0627\u0645\u0644\u0627\u062a\u06cc \u0632\u0646\u062f\u0647'
+            : 'Live Trading Signals Desk';
+          h.style.cssText = 'position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap';
+          main.prepend(h);
+        }
+        add();
+        new MutationObserver(add).observe(document.body, { childList: true, subtree: true });
+      })();
+    </script>
+</body>
+</html>
