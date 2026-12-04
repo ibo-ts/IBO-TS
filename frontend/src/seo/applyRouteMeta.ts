@@ -39,13 +39,19 @@ export function applyRouteMeta(pathname: string, locale: 'en' | 'fa') {
   document.title = title;
   upsertMeta('meta[name="title"]', { name: 'title' }, title);
   upsertMeta('meta[name="description"]', { name: 'description' }, description);
+  const socialImage = `${origin}/assets/ibots_logo_transparent.png`;
   upsertMeta('meta[property="og:title"]', { property: 'og:title' }, title);
   upsertMeta('meta[property="og:description"]', { property: 'og:description' }, description);
+  upsertMeta('meta[property="og:type"]', { property: 'og:type' }, 'website');
   upsertMeta('meta[property="og:url"]', { property: 'og:url' }, selfUrl);
+  upsertMeta('meta[property="og:site_name"]', { property: 'og:site_name' }, 'IBO-TS');
   upsertMeta('meta[property="og:locale"]', { property: 'og:locale' }, isIr ? 'fa_IR' : 'en_US');
+  upsertMeta('meta[property="og:image"]', { property: 'og:image' }, socialImage);
+  upsertMeta('meta[property="twitter:card"]', { property: 'twitter:card' }, 'summary_large_image');
   upsertMeta('meta[property="twitter:title"]', { property: 'twitter:title' }, title);
   upsertMeta('meta[property="twitter:description"]', { property: 'twitter:description' }, description);
   upsertMeta('meta[property="twitter:url"]', { property: 'twitter:url' }, selfUrl);
+  upsertMeta('meta[property="twitter:image"]', { property: 'twitter:image' }, socialImage);
   upsertMeta('meta[name="robots"]', { name: 'robots' }, meta?.indexable === false ? 'noindex, nofollow' : 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1');
 
   // Canonical & reciprocal hreflang: same-path equivalents only for indexable public routes.
