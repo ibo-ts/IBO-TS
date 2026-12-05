@@ -11,7 +11,7 @@
     <priority>1.0</priority>
   </url>
   <url>
-    <loc>https://ibo-ts.com/features</loc>
+    <loc>https://ibo-ts.com/features/</loc>
     <xhtml:link rel="alternate" hreflang="fa-IR" href="https://ibo-ts.ir/features" />
     <xhtml:link rel="alternate" hreflang="en" href="https://ibo-ts.com/features" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://ibo-ts.com/features" />
@@ -20,100 +20,100 @@
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://ibo-ts.com/signals</loc>
-    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://ibo-ts.ir/signals" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://ibo-ts.com/signals" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://ibo-ts.com/signals" />
+    <loc>https://ibo-ts.com/signals/</loc>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://ibo-ts.ir/signals/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://ibo-ts.com/signals/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ibo-ts.com/signals/" />
     <lastmod>2026-12-04</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://ibo-ts.com/performance</loc>
-    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://ibo-ts.ir/performance" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://ibo-ts.com/performance" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://ibo-ts.com/performance" />
+    <loc>https://ibo-ts.com/performance/</loc>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://ibo-ts.ir/performance/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://ibo-ts.com/performance/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ibo-ts.com/performance/" />
     <lastmod>2026-12-04</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://ibo-ts.com/pricing</loc>
-    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://ibo-ts.ir/pricing" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://ibo-ts.com/pricing" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://ibo-ts.com/pricing" />
+    <loc>https://ibo-ts.com/pricing/</loc>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://ibo-ts.ir/pricing/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://ibo-ts.com/pricing/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ibo-ts.com/pricing/" />
     <lastmod>2026-12-04</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://ibo-ts.com/affiliate</loc>
-    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://ibo-ts.ir/affiliate" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://ibo-ts.com/affiliate" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://ibo-ts.com/affiliate" />
+    <loc>https://ibo-ts.com/affiliate/</loc>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://ibo-ts.ir/affiliate/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://ibo-ts.com/affiliate/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ibo-ts.com/affiliate/" />
     <lastmod>2026-12-04</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://ibo-ts.com/faq</loc>
-    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://ibo-ts.ir/faq" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://ibo-ts.com/faq" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://ibo-ts.com/faq" />
+    <loc>https://ibo-ts.com/faq/</loc>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://ibo-ts.ir/faq/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://ibo-ts.com/faq/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ibo-ts.com/faq/" />
     <lastmod>2026-12-04</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://ibo-ts.com/support</loc>
-    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://ibo-ts.ir/support" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://ibo-ts.com/support" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://ibo-ts.com/support" />
+    <loc>https://ibo-ts.com/support/</loc>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://ibo-ts.ir/support/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://ibo-ts.com/support/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ibo-ts.com/support/" />
     <lastmod>2026-12-04</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://ibo-ts.com/download</loc>
-    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://ibo-ts.ir/download" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://ibo-ts.com/download" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://ibo-ts.com/download" />
+    <loc>https://ibo-ts.com/download/</loc>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://ibo-ts.ir/download/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://ibo-ts.com/download/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ibo-ts.com/download/" />
     <lastmod>2026-12-04</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://ibo-ts.com/about</loc>
-    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://ibo-ts.ir/about" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://ibo-ts.com/about" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://ibo-ts.com/about" />
+    <loc>https://ibo-ts.com/about/</loc>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://ibo-ts.ir/about/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://ibo-ts.com/about/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ibo-ts.com/about/" />
     <lastmod>2026-12-04</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://ibo-ts.com/ai</loc>
-    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://ibo-ts.ir/ai" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://ibo-ts.com/ai" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://ibo-ts.com/ai" />
+    <loc>https://ibo-ts.com/ai/</loc>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://ibo-ts.ir/ai/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://ibo-ts.com/ai/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ibo-ts.com/ai/" />
     <lastmod>2026-12-04</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.5</priority>
   </url>
   <url>
-    <loc>https://ibo-ts.com/terms</loc>
-    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://ibo-ts.ir/terms" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://ibo-ts.com/terms" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://ibo-ts.com/terms" />
+    <loc>https://ibo-ts.com/terms/</loc>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://ibo-ts.ir/terms/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://ibo-ts.com/terms/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ibo-ts.com/terms/" />
     <lastmod>2026-12-04</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.3</priority>
   </url>
   <url>
-    <loc>https://ibo-ts.com/privacy</loc>
-    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://ibo-ts.ir/privacy" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://ibo-ts.com/privacy" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://ibo-ts.com/privacy" />
+    <loc>https://ibo-ts.com/privacy/</loc>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://ibo-ts.ir/privacy/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://ibo-ts.com/privacy/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ibo-ts.com/privacy/" />
     <lastmod>2026-12-04</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.3</priority>
