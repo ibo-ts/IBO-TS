@@ -102,5 +102,7 @@ export async function onRequest(context) {
   if (!ct.includes('text/html')) return res;
   const html = await res.text();
   const out = rewriteSeo(html, url);
-  return new Response(out, { status: res.status, statusText: res.statusText, headers: res.headers });
+  const headers = new Headers(res.headers);
+  headers.set('x-seo-mw', '1');
+  return new Response(out, { status: res.status, statusText: res.statusText, headers });
 }
