@@ -66,6 +66,58 @@ function rewriteSeo(html, url) {
     html = html.replace(/(<meta property="twitter:title" content=")[^"]*(")/i, `$1${title}$2`);
     html = html.replace(/(<meta property="twitter:description" content=")[^"]*(")/i, `$1${desc}$2`);
   }
+
+  // Crawl-visible fallback body (static shell is shared). Keep conservative, no fake claims.
+  const h1 = isIr ? {
+    '/':'بازار را بهتر تحلیل کنید؛ با IBO-TS',
+    '/features':'امکانات IBO-TS برای تحلیل و مدیریت گردش‌کار معاملاتی',
+    '/signals':'سیگنال‌ها و تحلیل در IBO-TS',
+    '/performance':'گزارش‌ها و نمای کلی عملکرد',
+    '/pricing':'پلن‌ها و قیمت‌گذاری IBO-TS',
+    '/affiliate':'برنامه همکاری IBO-TS',
+    '/faq':'سوالات متداول IBO-TS',
+    '/support':'پشتیبانی IBO-TS',
+    '/download':'دانلود و دسترسی به IBO-TS',
+    '/about':'درباره IBO-TS',
+    '/ai':'ابزارهای هوش مصنوعی در IBO-TS',
+    '/terms':'شرایط استفاده',
+    '/privacy':'سیاست حریم خصوصی',
+  } : {
+    '/':'Analyze markets with more clarity — IBO-TS',
+    '/features':'IBO-TS features for analysis and trading workflows',
+    '/signals':'Signals and analysis in IBO-TS',
+    '/performance':'Performance overview and reports',
+    '/pricing':'IBO-TS plans and pricing',
+    '/affiliate':'IBO-TS affiliate program',
+    '/faq':'IBO-TS frequently asked questions',
+    '/support':'IBO-TS support',
+    '/download':'Download and access IBO-TS',
+    '/about':'About IBO-TS',
+    '/ai':'AI tools in IBO-TS',
+    '/terms':'Terms of use',
+    '/privacy':'Privacy policy',
+  };
+  const intro = isIr
+    ? 'IBO-TS ابزارهای تحلیل بازار و گردش‌کار معاملاتی را در یک پلتفرم گرد هم می‌آورد. امکانات، مستندات و شرایط استفاده را پیش از تصمیم‌گیری بررسی کنید.'
+    : 'IBO-TS brings market analysis and trading workflow tools into one platform. Review features, documentation, and terms before making decisions.';
+  const h1Text = h1[key] || (isIr ? h1['/'] : h1['/']);
+  html = html.replace(/(<h1[^>]*data-seo="h1"[^>]*>).*?(<\/h1>)/i, `$1${h1Text}$2`);
+  html = html.replace(/(<p[^>]*data-seo="intro"[^>]*>).*?(<\/p>)/i, `$1${intro}$2`);
+  if (!isIr) {
+    html = html.replace(/>\s*خانه\s*</g, '>Home<')
+               .replace(/>\s*امکانات\s*</g, '>Features<')
+               .replace(/>\s*سیگنال‌ها\s*</g, '>Signals<')
+               .replace(/>\s*کارنامه عملکرد\s*</g, '>Performance<')
+               .replace(/>\s*پلن‌ها\s*</g, '>Pricing<')
+               .replace(/>\s*همکاری در فروش\s*</g, '>Affiliate<')
+               .replace(/>\s*سوالات متداول\s*</g, '>FAQ<')
+               .replace(/>\s*پشتیبانی\s*</g, '>Support<')
+               .replace(/>\s*دانلود\s*</g, '>Download<')
+               .replace(/>\s*درباره ما\s*</g, '>About<')
+               .replace(/>\s*هوش مصنوعی\s*</g, '>AI<')
+               .replace(/>\s*شرایط استفاده\s*</g, '>Terms<')
+               .replace(/>\s*حریم خصوصی\s*</g, '>Privacy<');
+  }
   return { html, isIr };
 }
 
