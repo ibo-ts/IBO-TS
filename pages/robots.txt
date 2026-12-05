@@ -2,9 +2,9 @@ User-agent: *
 Allow: /
 Disallow: /api/
 Disallow: /admin/
-Disallow: /admin
 Disallow: /settings
-Disallow: /settings.html
+Disallow: /profile
+Disallow: /dashboard
 
 Sitemap: https://ibo-ts.com/sitemap.xml
-Sitemap: https://ibo-ts.ir/sitemap.xml
+Sitemap: https://ibo-ts.ir/sitemap.ir.xml
