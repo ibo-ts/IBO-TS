@@ -66,43 +66,63 @@ function rewriteSeo(html, url) {
     html = html.replace(/(<meta property="twitter:title" content=")[^"]*(")/i, `$1${title}$2`);
     html = html.replace(/(<meta property="twitter:description" content=")[^"]*(")/i, `$1${desc}$2`);
   }
-  return html;
+  return { html, isIr };
 }
 
-export async function onRequest(context) {
-  const url = new URL(context.request.url);
-  const host = url.hostname.toLowerCase();
-  const path = url.pathname;
+export default {
+  async fetch(request, env) {
+    const url = new URL(request.url);
+    const host = url.hostname.toLowerCase();
+    const path = url.pathname;
 
-  if (host === 'www.ibo-ts.com') return Response.redirect(`https://ibo-ts.com${url.pathname}${url.search}`, 301);
-  if (host === 'www.ibo-ts.ir') return Response.redirect(`https://ibo-ts.ir${url.pathname}${url.search}`, 301);
+    // www -> apex (301)
+    if (host === 'www.ibo-ts.com') {
+      return Response.redirect(`https://ibo-ts.com${url.pathname}${url.search}`, 301);
+    }
+    if (host === 'www.ibo-ts.ir') {
+      return Response.redirect(`https://ibo-ts.ir${url.pathname}${url.search}`, 301);
+    }
 
-  const isIr = host === 'ibo-ts.ir' || host.endsWith('.ibo-ts.ir');
-  if (path === '/robots.txt') {
-    const body = isIr
-      ? `User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /admin/\nDisallow: /settings\nDisallow: /profile\nDisallow: /dashboard\n\nSitemap: https://ibo-ts.ir/sitemap.ir.xml\nSitemap: https://ibo-ts.com/sitemap.xml\n`
-      : `User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /admin/\nDisallow: /settings\nDisallow: /profile\nDisallow: /dashboard\n\nSitemap: https://ibo-ts.com/sitemap.xml\nSitemap: https://ibo-ts.ir/sitemap.ir.xml\n`;
-    return new Response(body, { headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'public, max-age=3600', 'x-seo-mw': '1' } });
+    const isIr = host === 'ibo-ts.ir' || host.endsWith('.ibo-ts.ir');
+
+    // Domain-aware robots
+    if (path === '/robots.txt') {
+      const body = isIr
+        ? `User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /admin/\nDisallow: /settings\nDisallow: /profile\nDisallow: /dashboard\n\nSitemap: https://ibo-ts.ir/sitemap.ir.xml\nSitemap: https://ibo-ts.com/sitemap.xml\n`
+        : `User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /admin/\nDisallow: /settings\nDisallow: /profile\nDisallow: /dashboard\n\nSitemap: https://ibo-ts.com/sitemap.xml\nSitemap: https://ibo-ts.ir/sitemap.ir.xml\n`;
+      return new Response(body, { headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'public, max-age=3600', 'x-seo-mw': '1' } });
+    }
+
+    // Domain-aware sitemap.xml
+    if (path === '/sitemap.xml' && isIr) {
+      const irUrl = new URL(url.toString());
+      irUrl.pathname = '/sitemap.ir.xml';
+      const irRes = await env.ASSETS.fetch(new Request(irUrl.toString(), request));
+      const body = await irRes.text();
+      return new Response(body, { status: 200, headers: { 'content-type': 'application/xml; charset=utf-8', 'cache-control': 'public, max-age=3600', 'x-seo-mw': '1' } });
+    }
+
+    // API proxy (same-origin /api/* on pages domain)
+    if (path.startsWith('/api/')) {
+      const targetUrl = `https://api.ibo-ts.com${url.pathname}${url.search}`;
+      const headers = new Headers(request.headers);
+      headers.set('X-Forwarded-Host', url.hostname);
+      const init = { method: request.method, headers, redirect: 'manual' };
+      if (!['GET', 'HEAD'].includes(request.method)) init.body = request.body;
+      return fetch(targetUrl, init);
+    }
+
+    // Static assets passthrough
+    const res = await env.ASSETS.fetch(request);
+    const ct = res.headers.get('content-type') || '';
+    if (!ct.includes('text/html')) return res;
+
+    const html = await res.text();
+    const { html: out } = rewriteSeo(html, url);
+    const headers = new Headers(res.headers);
+    headers.set('x-seo-mw', '1');
+    headers.set('content-language', isIr ? 'fa-IR' : 'en');
+    headers.set('vary', 'Accept-Language');
+    return new Response(out, { status: res.status, statusText: res.statusText, headers });
   }
-  if (path === '/sitemap.xml' && isIr) {
-    const irUrl = new URL(url.toString());
-    irUrl.pathname = '/sitemap.ir.xml';
-    const req = new Request(irUrl.toString(), { method: 'GET', headers: context.request.headers });
-    const irRes = context.env && context.env.ASSETS ? await context.env.ASSETS.fetch(req) : await fetch(req);
-    const body = await irRes.text();
-    return new Response(body, { status: 200, headers: { 'content-type': 'application/xml; charset=utf-8', 'cache-control': 'public, max-age=3600', 'x-seo-mw': '1' } });
-  }
-
-  if (path.startsWith('/api/')) return context.next();
-  if (path.match(/\.(js|css|png|jpg|jpeg|webp|svg|ico|json|txt|xml|webmanifest|map|woff2?|gif)$/i)) return context.next();
-
-  const res = await context.next();
-  const ct = res.headers.get('content-type') || '';
-  if (!ct.includes('text/html')) return res;
-  const html = await res.text();
-  const out = rewriteSeo(html, url);
-  const headers = new Headers(res.headers);
-  headers.set('x-seo-mw', '1');
-  headers.set('content-language', isIr ? 'fa-IR' : 'en');
-  return new Response(out, { status: res.status, statusText: res.statusText, headers });
-}
+};
