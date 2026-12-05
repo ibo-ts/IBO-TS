@@ -10,9 +10,9 @@ function rewriteSeo(html, url) {
   if (!path.startsWith('/')) path = '/' + path;
   // normalize trailing slash for route pages (keep root)
   const pagePath = path === '/' ? '/' : (path.endsWith('/') ? path : path + '/');
-  const selfUrl = `${origin}${pagePath === '/' ? '/' : pagePath.slice(0,-1)}`; // no trailing slash in canonicals per our sitemap
-  const otherUrl = `${other}${pagePath === '/' ? '/' : pagePath.slice(0,-1)}`;
-  const defaultUrl = `https://ibo-ts.com${pagePath === '/' ? '/' : pagePath.slice(0,-1)}`;
+  const selfUrl = `${origin}${pagePath}`;
+  const otherUrl = `${other}${pagePath}`;
+  const defaultUrl = `https://ibo-ts.com${pagePath}`;
 
   // lang/dir
   html = html.replace(/<html([^>]*?)lang="[^"]*"([^>]*?)dir="[^"]*"/i, `<html$1lang="${locale === 'fa' ? 'fa' : 'en'}"$2dir="${locale === 'fa' ? 'rtl' : 'ltr'}"`);
