@@ -64,7 +64,24 @@ async def _run_alembic_migrations():
         def _upgrade():
             alembic_cfg = Config("alembic.ini")
             alembic_cfg.set_main_option("script_location", "alembic")
-            command.upgrade(alembic_cfg, "head")
+            try:
+                command.upgrade(alembic_cfg, "head")
+            except Exception as first_exc:
+                # Self-heal: if Alembic's own version table was never stamped
+                # (e.g. tables were created by an earlier metadata.create_all
+                # fallback run before the migration driver was available), a
+                # fresh "upgrade head" tries to replay the whole history and
+                # fails on "already exists" for tables/columns that are
+                # already there. In that case, stamp the schema at the last
+                # revision whose objects clearly already exist, then retry
+                # the upgrade so any genuinely new revisions still apply.
+                msg = str(first_exc).lower()
+                if "already exists" in msg:
+                    print(f"[Alembic] Initial upgrade hit pre-existing schema objects ({first_exc}); stamping baseline and retrying.")
+                    command.stamp(alembic_cfg, "5f6a7b8c9d01")
+                    command.upgrade(alembic_cfg, "head")
+                else:
+                    raise
 
         await asyncio.to_thread(_upgrade)
         print("[Alembic] Migrations applied successfully")
