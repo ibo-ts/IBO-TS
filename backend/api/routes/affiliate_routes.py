@@ -49,11 +49,19 @@ class ReferralLogItem(BaseModel):
     id: int
     referral_code: str
     status: str
+    level: int = 1
     plan_code: Optional[str] = None
     order_amount_usdt: float = 0.0
     commission_amount_usdt: float = 0.0
     created_at: str
     converted_at: Optional[str] = None
+
+
+class MlmLevelBreakdown(BaseModel):
+    level: int
+    commission_rate_pct: int
+    team_size: int = 0
+    earnings_usdt: float = 0.0
 
 
 class WalletInfo(BaseModel):
@@ -80,6 +88,7 @@ class AffiliateMeResponse(BaseModel):
     pending_earnings_usdt: float = 0.0
     referrals: List[ReferralLogItem] = []
     payouts: List[PayoutLogItem] = []
+    mlm_levels: List[MlmLevelBreakdown] = []
 
 
 # ==============================================================================
@@ -145,9 +154,14 @@ def validate_crypto_address(address: str, network: str) -> tuple[bool, str]:
 @router.get("/public-info")
 async def get_affiliate_public_info():
     """Public endpoint returning terms, commission percentage, and supported payout networks."""
+    from core.affiliate_utils import MLM_COMMISSION_SCHEDULE_PCT
     return {
         "status": "success",
         "commission_rate_pct": 15,
+        "mlm_levels": [
+            {"level": lvl, "commission_rate_pct": pct}
+            for lvl, pct in sorted(MLM_COMMISSION_SCHEDULE_PCT.items())
+        ],
         "payout_asset": "USDT / Crypto",
         "supported_currencies": ["USDT", "TON", "TRX", "BTC", "ETH"],
         "supported_networks": ["TRC20", "TON", "BEP20", "ERC20"],
@@ -299,6 +313,7 @@ async def get_my_affiliate_dashboard(
             id=r.id,
             referral_code=r.referral_code,
             status=r.status,
+            level=r.level or 1,
             plan_code=r.plan_code,
             order_amount_usdt=float(r.order_amount_usdt or 0.0),
             commission_amount_usdt=float(r.commission_amount_usdt or 0.0),
@@ -306,6 +321,31 @@ async def get_my_affiliate_dashboard(
             converted_at=r.converted_at.isoformat() if r.converted_at else None
         )
         for r in recent_refs_res.scalars().all()
+    ]
+
+    # MLM per-level breakdown: how many distinct downline members and how much
+    # was earned at each depth (1 = direct invites, 2 = their invites, 3 = next tier).
+    from core.affiliate_utils import MLM_COMMISSION_SCHEDULE_PCT
+
+    level_rows_res = await db.execute(
+        select(
+            AffiliateReferral.level,
+            func.count(func.distinct(AffiliateReferral.referred_user_id)),
+            func.coalesce(func.sum(AffiliateReferral.commission_amount_usdt), 0.0)
+        ).where(
+            AffiliateReferral.referrer_user_id == current_user.id
+        ).group_by(AffiliateReferral.level)
+    )
+    level_data = {row[0]: (row[1], float(row[2] or 0.0)) for row in level_rows_res.all()}
+
+    mlm_levels = [
+        MlmLevelBreakdown(
+            level=lvl,
+            commission_rate_pct=pct,
+            team_size=level_data.get(lvl, (0, 0.0))[0],
+            earnings_usdt=round(level_data.get(lvl, (0, 0.0))[1], 2)
+        )
+        for lvl, pct in sorted(MLM_COMMISSION_SCHEDULE_PCT.items())
     ]
 
     # Fetch recent payouts
@@ -343,7 +383,8 @@ async def get_my_affiliate_dashboard(
         total_paid_usdt=round(total_paid_usdt, 2),
         pending_earnings_usdt=round(pending_earnings_usdt, 2),
         referrals=referral_items,
-        payouts=payout_items
+        payouts=payout_items,
+        mlm_levels=mlm_levels
     )
 
 
