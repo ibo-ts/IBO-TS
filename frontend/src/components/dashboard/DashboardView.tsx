@@ -2,6 +2,7 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { DashboardService, DashboardKpi } from '../../services/dashboard';
 import { dispatchToast } from '../../services/toast';
 import { RealChart } from '../common/RealChart';
+import ScrollStory from './ScrollStory';
 import { useI18n } from '../../i18n';
 import {
   Gem,
@@ -480,6 +481,9 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         <div className="absolute -top-24 -left-24 w-72 h-72 bg-gradient-to-br from-blue-400/20 via-indigo-400/15 to-transparent rounded-full blur-3xl pointer-events-none" />
         <div className="absolute -bottom-24 -right-24 w-72 h-72 bg-gradient-to-tl from-emerald-400/20 via-teal-400/10 to-transparent rounded-full blur-3xl pointer-events-none" />
       </div>
+
+      {/* Scroll-driven narrative: chart draws and captions change as the page scrolls */}
+      <ScrollStory />
 
       {/* 4 Proven Value Metrics Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
