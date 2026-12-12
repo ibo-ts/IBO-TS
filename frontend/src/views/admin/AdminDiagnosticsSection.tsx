@@ -104,7 +104,7 @@ export const AdminDiagnosticsSection: React.FC = () => {
       <div className="bg-white rounded-3xl border border-slate-200 p-6 shadow-sm space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
-            <Zap className="h-5 w-5 text-indigo-600" />
+            <Zap className="h-5 w-5 text-brand-600" />
             <div>
               <h3 className="text-sm font-black text-slate-900">
                 {isEn ? 'Live Infrastructure & API Scorecard' : 'پایش سلامت زنده تمامی ۱۰ سرویس و زیرساخت'}
@@ -118,7 +118,7 @@ export const AdminDiagnosticsSection: React.FC = () => {
           <button
             disabled={probingAll}
             onClick={handleRunAllProbes}
-            className="flex items-center gap-2 px-5 py-2.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-black cursor-pointer disabled:opacity-50"
+            className="flex items-center gap-2 px-5 py-2.5 rounded-2xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-black cursor-pointer disabled:opacity-50"
           >
             <RefreshCw className={`h-4 w-4 ${probingAll ? 'animate-spin' : ''}`} />
             <span>{probingAll ? 'در حال پینگ همه سرویس‌ها...' : 'اجرای تست جامع همه سرویس‌ها'}</span>
@@ -212,7 +212,7 @@ export const AdminDiagnosticsSection: React.FC = () => {
         <div className="bg-white rounded-3xl border border-slate-200 p-6 shadow-sm space-y-3">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2 font-black text-sm text-slate-900">
-              <Database className="h-5 w-5 text-indigo-600" />
+              <Database className="h-5 w-5 text-brand-600" />
               <span>بازرسی جداول پایگاه داده ({diag?.database.size_kb || 0} KB)</span>
             </div>
             <button onClick={loadDiag} className="p-1.5 rounded-lg border border-slate-200 cursor-pointer">
@@ -223,7 +223,7 @@ export const AdminDiagnosticsSection: React.FC = () => {
             {(diag?.database.tables || []).map((tb) => (
               <div key={tb.table} className="p-2.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between">
                 <span className="font-mono text-[10px] font-bold text-slate-700 truncate">{tb.table}</span>
-                <span className="font-mono font-black text-indigo-600">{tb.rows}</span>
+                <span className="font-mono font-black text-brand-600">{tb.rows}</span>
               </div>
             ))}
           </div>

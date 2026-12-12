@@ -59,10 +59,10 @@ export const AdminHermesSection: React.FC = () => {
   return (
     <div className="space-y-6">
       {/* Header & Instant Trigger */}
-      <div className="rounded-3xl border border-indigo-200 bg-gradient-to-br from-indigo-900 via-slate-900 to-slate-950 p-6 sm:p-8 text-white shadow-xl space-y-6">
+      <div className="rounded-3xl border border-brand-200 bg-gradient-to-br from-brand-900 via-slate-900 to-slate-950 p-6 sm:p-8 text-white shadow-xl space-y-6">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div className="space-y-2">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/20 border border-indigo-400/30 text-indigo-300 text-xs font-bold">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-brand-500/20 border border-brand-400/30 text-brand-300 text-xs font-bold">
               <Bot className="h-3.5 w-3.5" />
               <span>Hermes Dynamic Engineering & AI Strategist</span>
             </div>
@@ -99,7 +99,7 @@ export const AdminHermesSection: React.FC = () => {
               href="/admin/hermes/"
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-2 rounded-2xl bg-indigo-600 hover:bg-indigo-500 px-4 py-3 text-xs font-black text-white transition-all"
+              className="inline-flex items-center gap-2 rounded-2xl bg-brand-600 hover:bg-brand-500 px-4 py-3 text-xs font-black text-white transition-all"
             >
               <span>داشبورد ۹۱۱۹</span>
               <ExternalLink className="h-4 w-4" />
@@ -124,7 +124,7 @@ export const AdminHermesSection: React.FC = () => {
             </div>
             <div className="bg-white/5 rounded-2xl p-3.5 border border-white/5">
               <div className="text-slate-400 font-bold">تغییرات اخیر Git</div>
-              <div className="text-lg font-black text-indigo-300 mt-1">{commits.length} کامیت</div>
+              <div className="text-lg font-black text-brand-300 mt-1">{commits.length} کامیت</div>
             </div>
             <div className="bg-white/5 rounded-2xl p-3.5 border border-white/5">
               <div className="text-slate-400 font-bold">چرخه‌های ثبت‌شده</div>
@@ -137,7 +137,7 @@ export const AdminHermesSection: React.FC = () => {
       {/* Hourly History Feed */}
       <div className="bg-white rounded-3xl border border-slate-200 p-6 shadow-sm space-y-4 text-xs">
         <div className="flex items-center gap-2 font-black text-sm text-slate-900">
-          <Sparkles className="h-5 w-5 text-indigo-600" />
+          <Sparkles className="h-5 w-5 text-brand-600" />
           <span>تاریخچه گزارش‌های هوشمند ساعتی (بدون تکرار)</span>
         </div>
 
@@ -155,7 +155,7 @@ export const AdminHermesSection: React.FC = () => {
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="font-black text-slate-900">
                       چرخه #{h.cycle_number} •{' '}
-                      <span className="font-mono text-indigo-600">{ai.source || 'local'}</span>
+                      <span className="font-mono text-brand-600">{ai.source || 'local'}</span>
                     </span>
                     <span className="font-mono text-[11px] text-slate-500">
                       SEO: {sc.seo ?? 0}% | GEO: {sc.geo ?? 0}% | AEO: {sc.aeo ?? 0}% •{' '}
@@ -172,7 +172,7 @@ export const AdminHermesSection: React.FC = () => {
                       <span className="text-slate-700 block">{ai.seo_action || '—'}</span>
                     </div>
                     <div className="p-2.5 rounded-xl bg-white border border-slate-200">
-                      <span className="font-black text-indigo-700 inline-flex items-center gap-1 mb-0.5"><Sparkles className="w-3.5 h-3.5" /> ایده React UI/UX:</span>
+                      <span className="font-black text-brand-700 inline-flex items-center gap-1 mb-0.5"><Sparkles className="w-3.5 h-3.5" /> ایده React UI/UX:</span>
                       <span className="text-slate-700 block">{ai.react_ui_idea || '—'}</span>
                     </div>
                     <div className="p-2.5 rounded-xl bg-white border border-slate-200">

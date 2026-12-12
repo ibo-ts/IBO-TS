@@ -91,7 +91,7 @@ export const ConfigGuardrailModal: React.FC<ConfigGuardrailModalProps> = ({
                   type="button"
                   onClick={() => handleAutoAi(err)}
                   disabled={fixingField === err.field}
-                  className="rounded-lg bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 disabled:opacity-50 px-3 py-1 text-xs font-bold text-white"
+                  className="rounded-lg bg-gradient-to-r from-brand-600 to-brand-600 hover:from-brand-500 hover:to-brand-500 disabled:opacity-50 px-3 py-1 text-xs font-bold text-white"
                 >
                   {fixingField === err.field ? 'در حال اصلاح...' : '✨ Auto AI'}
                 </button>
@@ -106,7 +106,7 @@ export const ConfigGuardrailModal: React.FC<ConfigGuardrailModalProps> = ({
                 <strong>پیشنهاد سیستم:</strong> {String(err.recommended_value)}
               </p>
               {aiNotes[err.field] && (
-                <p className="text-[11px] text-cyan-300 bg-cyan-950/40 rounded p-2">
+                <p className="text-[11px] text-brand-300 bg-brand-950/40 rounded p-2">
                   {aiNotes[err.field]}
                 </p>
               )}

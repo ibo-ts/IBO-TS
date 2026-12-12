@@ -84,7 +84,7 @@ export const Header: React.FC<HeaderProps> = ({
             {!isApk && (
               <button
                 onClick={() => (onOpenDownload ? onOpenDownload() : onNavigateTab('download'))}
-                className="hidden sm:inline-flex items-center gap-2 rounded-2xl bg-gradient-to-r from-brand-600 via-indigo-600 to-purple-600 animate-gradient-flow text-white px-4 py-2 text-xs font-black shadow-md hover:shadow-lg transition-all transform hover:-translate-y-0.5 cursor-pointer"
+                className="hidden sm:inline-flex items-center gap-2 rounded-2xl bg-gradient-to-r from-brand-600 via-brand-600 to-purple-600 animate-gradient-flow text-white px-4 py-2 text-xs font-black shadow-md hover:shadow-lg transition-all transform hover:-translate-y-0.5 cursor-pointer"
               >
                 <Download className="h-4 w-4" />
                 <span>{t('nav.download')}</span>
@@ -101,7 +101,7 @@ export const Header: React.FC<HeaderProps> = ({
                   <span className="text-base font-black text-slate-900 tracking-tight leading-none">
                     {title}
                   </span>
-                  <span className="rounded bg-gradient-to-r from-brand-600 via-indigo-600 to-purple-600 px-1.5 py-0.5 text-[9px] font-black text-white uppercase tracking-wider shadow-sm animate-gradient-flow">
+                  <span className="rounded bg-gradient-to-r from-brand-600 via-brand-600 to-purple-600 px-1.5 py-0.5 text-[9px] font-black text-white uppercase tracking-wider shadow-sm animate-gradient-flow">
                     {locale === 'fa' ? 'نسخه 2.4' : 'V2.4'}
                   </span>
                 </div>
@@ -121,7 +121,7 @@ export const Header: React.FC<HeaderProps> = ({
                     }
                   }}
                 />
-                <div className="hidden h-9 w-9 items-center justify-center rounded-2xl bg-gradient-to-tr from-brand-700 to-indigo-600 text-white shadow-sm font-black text-lg">
+                <div className="hidden h-9 w-9 items-center justify-center rounded-2xl bg-gradient-to-tr from-brand-700 to-brand-600 text-white shadow-sm font-black text-lg">
                   IB
                 </div>
               </div>

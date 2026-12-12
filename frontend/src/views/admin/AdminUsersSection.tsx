@@ -316,7 +316,7 @@ export const AdminUsersSection: React.FC = () => {
         </div>
         <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
           <div className="text-[11px] font-bold text-slate-500">{isEn ? 'Active Bots' : 'ربات روشن'}</div>
-          <div className="text-xl font-black text-indigo-600 mt-1">{summary.active_bots}</div>
+          <div className="text-xl font-black text-brand-600 mt-1">{summary.active_bots}</div>
         </div>
         <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
           <div className="text-[11px] font-bold text-slate-500">{isEn ? 'Locked Accounts' : 'قفل‌شده (Brute)'}</div>
@@ -350,7 +350,7 @@ export const AdminUsersSection: React.FC = () => {
                     ? 'Search email, user ID, name, referral code, wallet...'
                     : 'جستجو بر اساس ایمیل، شناسه، نام، کد معرف یا آدرس کیف‌پول...'
                 }
-                className="w-full pr-10 pl-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-indigo-500 text-xs font-bold text-slate-900 outline-none"
+                className="w-full pr-10 pl-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-brand-500 text-xs font-bold text-slate-900 outline-none"
               />
             </div>
             <button
@@ -384,7 +384,7 @@ export const AdminUsersSection: React.FC = () => {
 
             <button
               onClick={() => setCreateOpen(true)}
-              className="flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-black shadow-sm transition-all cursor-pointer"
+              className="flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-black shadow-sm transition-all cursor-pointer"
             >
               <UserCheck className="h-4 w-4" />
               <span>{isEn ? '+ Create User' : '+ ایجاد کاربر جدید'}</span>
@@ -441,7 +441,7 @@ export const AdminUsersSection: React.FC = () => {
 
       {/* Bulk Action Bar (when rows selected) */}
       {selectedIds.length > 0 && (
-        <div className="bg-indigo-950 text-white p-3.5 rounded-2xl shadow-lg flex flex-wrap items-center justify-between gap-3 text-xs">
+        <div className="bg-brand-950 text-white p-3.5 rounded-2xl shadow-lg flex flex-wrap items-center justify-between gap-3 text-xs">
           <span className="font-black inline-flex items-center gap-1.5">
             <Check className="w-4 h-4 text-emerald-400" /> {selectedIds.length} کاربر انتخاب شده است
           </span>
@@ -463,7 +463,7 @@ export const AdminUsersSection: React.FC = () => {
             <button
               disabled={bulkBusy}
               onClick={() => handleBulkAction('activate')}
-              className="px-3 py-1.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-black cursor-pointer disabled:opacity-40 inline-flex items-center gap-1"
+              className="px-3 py-1.5 rounded-xl bg-brand-500 hover:bg-brand-400 text-slate-950 font-black cursor-pointer disabled:opacity-40 inline-flex items-center gap-1"
             >
               <CheckCircle2 className="w-3.5 h-3.5" /> فعال‌سازی گروهی
             </button>
@@ -514,7 +514,7 @@ export const AdminUsersSection: React.FC = () => {
               {loading ? (
                 <tr>
                   <td colSpan={6} className="py-12 text-center text-slate-400 font-bold">
-                    <RefreshCw className="h-6 w-6 animate-spin mx-auto mb-2 text-indigo-500" />
+                    <RefreshCw className="h-6 w-6 animate-spin mx-auto mb-2 text-brand-500" />
                     {isEn ? 'Loading users...' : 'در حال بارگذاری لیست کاربران...'}
                   </td>
                 </tr>
@@ -544,7 +544,7 @@ export const AdminUsersSection: React.FC = () => {
                       <div className="flex items-center gap-2">
                         <span className="font-black text-slate-900">{u.full_name || '—'}</span>
                         {u.role === 'admin' && (
-                          <span className="px-2 py-0.5 rounded-md bg-indigo-100 text-indigo-700 text-[10px] font-black">
+                          <span className="px-2 py-0.5 rounded-md bg-brand-100 text-brand-700 text-[10px] font-black">
                             ADMIN
                           </span>
                         )}
@@ -568,7 +568,7 @@ export const AdminUsersSection: React.FC = () => {
                           </span>
                         )}
                         {u.is_verified ? (
-                          <span className="px-2 py-0.5 rounded-lg bg-sky-50 text-sky-700 border border-sky-200 text-[10px] font-bold inline-flex items-center gap-1">
+                          <span className="px-2 py-0.5 rounded-lg bg-brand-50 text-brand-700 border border-brand-200 text-[10px] font-bold inline-flex items-center gap-1">
                             <Check className="w-3 h-3" /> تایید
                           </span>
                         ) : (
@@ -596,7 +596,7 @@ export const AdminUsersSection: React.FC = () => {
                             {u.active_plan_title || 'Active'}
                           </span>
                           {u.has_bot_addon && (
-                            <span className="mr-1 px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-700 text-[10px] font-bold">
+                            <span className="mr-1 px-1.5 py-0.5 rounded bg-brand-100 text-brand-700 text-[10px] font-bold">
                               +Bot
                             </span>
                           )}
@@ -618,7 +618,7 @@ export const AdminUsersSection: React.FC = () => {
                         <span
                           className={`px-2 py-0.5 rounded-lg text-[10px] font-bold inline-flex items-center gap-1 ${
                             u.bot_enabled
-                              ? 'bg-indigo-50 text-indigo-700 border border-indigo-200'
+                              ? 'bg-brand-50 text-brand-700 border border-brand-200'
                               : 'bg-slate-100 text-slate-500'
                           }`}
                         >
@@ -629,7 +629,7 @@ export const AdminUsersSection: React.FC = () => {
                         </span>
                       </div>
                       {u.telegram_linked && (
-                        <div className="text-[10px] text-sky-600 font-bold mt-1 inline-flex items-center gap-1">
+                        <div className="text-[10px] text-brand-600 font-bold mt-1 inline-flex items-center gap-1">
                           <Send className="w-3 h-3" /> @{u.telegram_username || 'Linked'}
                         </div>
                       )}
@@ -638,7 +638,7 @@ export const AdminUsersSection: React.FC = () => {
                     <td className="py-3.5 px-4 text-end">
                       <button
                         onClick={() => openUserDossier(u.id)}
-                        className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-600 text-indigo-700 hover:text-white border border-indigo-200 font-black transition-all cursor-pointer"
+                        className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-brand-50 hover:bg-brand-600 text-brand-700 hover:text-white border border-brand-200 font-black transition-all cursor-pointer"
                       >
                         <Sliders className="h-3.5 w-3.5" />
                         <span>{isEn ? 'Manage / Debug' : 'پرونده ۳۶۰° و ویرایش'}</span>
@@ -778,7 +778,7 @@ export const AdminUsersSection: React.FC = () => {
               <button
                 onClick={handleCreateUser}
                 disabled={creating}
-                className="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-black cursor-pointer disabled:opacity-50"
+                className="px-5 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-black cursor-pointer disabled:opacity-50"
               >
                 {creating ? 'در حال ایجاد...' : isEn ? 'Create Account' : 'ایجاد حساب'}
               </button>
@@ -833,7 +833,7 @@ export const AdminUsersSection: React.FC = () => {
                   onClick={() => setDossierTab(t.id as DossierTab)}
                   className={`px-3.5 py-2 rounded-xl font-black transition-all cursor-pointer ${
                     dossierTab === t.id
-                      ? 'bg-indigo-600 text-white shadow-sm'
+                      ? 'bg-brand-600 text-white shadow-sm'
                       : 'bg-white text-slate-600 hover:text-slate-900 border border-slate-200'
                   }`}
                 >
@@ -846,7 +846,7 @@ export const AdminUsersSection: React.FC = () => {
             <div className="p-5 sm:p-6 overflow-y-auto flex-1 space-y-5 text-xs">
               {dossierLoading || !dossier ? (
                 <div className="py-16 text-center text-slate-400">
-                  <RefreshCw className="h-7 w-7 animate-spin mx-auto mb-2 text-indigo-600" />
+                  <RefreshCw className="h-7 w-7 animate-spin mx-auto mb-2 text-brand-600" />
                   در حال بارگذاری کامل پرونده...
                 </div>
               ) : (
@@ -873,7 +873,7 @@ export const AdminUsersSection: React.FC = () => {
                                   ? 'bg-rose-50 border-rose-200 text-rose-900'
                                   : iss.severity === 'warning'
                                   ? 'bg-amber-50 border-amber-200 text-amber-900'
-                                  : 'bg-sky-50 border-sky-200 text-sky-900'
+                                  : 'bg-brand-50 border-brand-200 text-brand-900'
                               }`}
                             >
                               <div>
@@ -902,9 +902,9 @@ export const AdminUsersSection: React.FC = () => {
                             <button
                               disabled={actionBusy}
                               onClick={() => handleQuickAction('unlock')}
-                              className="px-3 py-2 rounded-xl bg-white border border-slate-200 hover:border-indigo-400 font-bold cursor-pointer inline-flex items-center gap-1.5"
+                              className="px-3 py-2 rounded-xl bg-white border border-slate-200 hover:border-brand-400 font-bold cursor-pointer inline-flex items-center gap-1.5"
                             >
-                              <KeyRound className="w-3.5 h-3.5 text-indigo-600" /> رفع قفل و صفر خطای ورود ({dossier.user.failed_login_attempts})
+                              <KeyRound className="w-3.5 h-3.5 text-brand-600" /> رفع قفل و صفر خطای ورود ({dossier.user.failed_login_attempts})
                             </button>
                             <button
                               disabled={actionBusy}
@@ -943,7 +943,7 @@ export const AdminUsersSection: React.FC = () => {
                             <button
                               disabled={actionBusy || newPasswordInput.length < 8}
                               onClick={() => handleQuickAction('reset_password', { new_password: newPasswordInput })}
-                              className="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-black cursor-pointer disabled:opacity-40"
+                              className="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-black cursor-pointer disabled:opacity-40"
                             >
                               ثبت رمز جدید
                             </button>
@@ -1068,7 +1068,7 @@ export const AdminUsersSection: React.FC = () => {
                         <button
                           disabled={actionBusy}
                           onClick={handleSaveProfile}
-                          className="px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-black cursor-pointer disabled:opacity-50"
+                          className="px-6 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-black cursor-pointer disabled:opacity-50"
                         >
                           {actionBusy ? 'در حال ذخیره...' : 'ذخیره تغییرات پروفایل'}
                         </button>
@@ -1080,8 +1080,8 @@ export const AdminUsersSection: React.FC = () => {
                   {dossierTab === 'subscriptions' && (
                     <div className="space-y-5">
                       {/* Grant Form */}
-                      <div className="p-4 rounded-2xl bg-indigo-50/70 border border-indigo-200 space-y-3">
-                        <h4 className="font-black text-indigo-950">اعطای دستی / هدیه اشتراک جدید به کاربر</h4>
+                      <div className="p-4 rounded-2xl bg-brand-50/70 border border-brand-200 space-y-3">
+                        <h4 className="font-black text-brand-950">اعطای دستی / هدیه اشتراک جدید به کاربر</h4>
                         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                           <div>
                             <label className="font-bold text-slate-600 block mb-1">مدت (روز)</label>
@@ -1091,7 +1091,7 @@ export const AdminUsersSection: React.FC = () => {
                               max={3650}
                               value={grantSubForm.duration_days}
                               onChange={(e) => setGrantSubForm({ ...grantSubForm, duration_days: parseInt(e.target.value) || 30 })}
-                              className="w-full px-3 py-2 rounded-xl border border-indigo-200 bg-white font-mono"
+                              className="w-full px-3 py-2 rounded-xl border border-brand-200 bg-white font-mono"
                             />
                           </div>
                           <div>
@@ -1099,7 +1099,7 @@ export const AdminUsersSection: React.FC = () => {
                             <select
                               value={grantSubForm.plan_code}
                               onChange={(e) => setGrantSubForm({ ...grantSubForm, plan_code: e.target.value })}
-                              className="w-full px-3 py-2 rounded-xl border border-indigo-200 bg-white font-bold"
+                              className="w-full px-3 py-2 rounded-xl border border-brand-200 bg-white font-bold"
                             >
                               <option value="1w">1w (هفتگی)</option>
                               <option value="1m">1m (ماهانه)</option>
@@ -1115,11 +1115,11 @@ export const AdminUsersSection: React.FC = () => {
                               type="text"
                               value={grantSubForm.plan_title}
                               onChange={(e) => setGrantSubForm({ ...grantSubForm, plan_title: e.target.value })}
-                              className="w-full px-3 py-2 rounded-xl border border-indigo-200 bg-white"
+                              className="w-full px-3 py-2 rounded-xl border border-brand-200 bg-white"
                             />
                           </div>
                           <div className="flex items-end pb-1">
-                            <label className="flex items-center gap-2 font-black text-indigo-900">
+                            <label className="flex items-center gap-2 font-black text-brand-900">
                               <input
                                 type="checkbox"
                                 checked={grantSubForm.has_bot_addon}
@@ -1132,7 +1132,7 @@ export const AdminUsersSection: React.FC = () => {
                         <button
                           disabled={actionBusy}
                           onClick={handleGrantSubscription}
-                          className="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-black cursor-pointer"
+                          className="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-black cursor-pointer"
                         >
                           ثبت و فعال‌سازی آنی اشتراک
                         </button>
@@ -1152,7 +1152,7 @@ export const AdminUsersSection: React.FC = () => {
                                   {s.payment_status} {s.is_currently_valid ? '(جاری)' : ''}
                                 </span>
                                 {s.has_bot_addon && (
-                                  <span className="px-2 py-0.5 rounded-lg bg-indigo-100 text-indigo-700 text-[10px] font-bold">
+                                  <span className="px-2 py-0.5 rounded-lg bg-brand-100 text-brand-700 text-[10px] font-bold">
                                     <span className="inline-flex items-center gap-0.5">Bot Addon <Check className="w-3 h-3" /></span>
                                   </span>
                                 )}
@@ -1179,7 +1179,7 @@ export const AdminUsersSection: React.FC = () => {
                               <button
                                 disabled={actionBusy}
                                 onClick={() => handlePatchSubscription(s.id, { has_bot_addon: !s.has_bot_addon })}
-                                className="px-2.5 py-1.5 rounded-lg bg-indigo-50 text-indigo-700 border border-indigo-200 font-bold cursor-pointer"
+                                className="px-2.5 py-1.5 rounded-lg bg-brand-50 text-brand-700 border border-brand-200 font-bold cursor-pointer"
                               >
                                 {s.has_bot_addon ? 'حذف ربات' : '+افزودن ربات'}
                               </button>
@@ -1221,7 +1221,7 @@ export const AdminUsersSection: React.FC = () => {
                                 <button
                                   disabled={actionBusy}
                                   onClick={() => handleQuickAction('test_credential', { exchange_id: c.exchange_id })}
-                                  className="px-3 py-1.5 rounded-xl bg-sky-50 text-sky-700 border border-sky-200 font-bold cursor-pointer"
+                                  className="px-3 py-1.5 rounded-xl bg-brand-50 text-brand-700 border border-brand-200 font-bold cursor-pointer"
                                 >
                                   تست زنده اتصال
                                 </button>
@@ -1340,7 +1340,7 @@ export const AdminUsersSection: React.FC = () => {
                             {dossier.audit_logs.map((a) => (
                               <div key={a.id} className="p-2.5 rounded-xl border border-slate-200 text-[11px]">
                                 <div className="flex justify-between font-bold">
-                                  <span className="font-mono text-indigo-700">{a.action}</span>
+                                  <span className="font-mono text-brand-700">{a.action}</span>
                                   <span className="text-slate-400 font-mono">
                                     {a.timestamp ? new Date(a.timestamp).toLocaleString('fa-IR') : ''}
                                   </span>

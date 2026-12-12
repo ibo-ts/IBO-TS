@@ -161,10 +161,10 @@ export const FaqView: React.FC<FaqViewProps> = ({ onNavigateTab }) => {
     <div className="space-y-6 max-w-4xl mx-auto py-2 font-sans">
       {/* Hero Badge & Title */}
       <div className="text-center space-y-3">
-        <div className="inline-flex items-center gap-2 rounded-full border border-sky-200/80 bg-gradient-to-r from-sky-50 via-indigo-50 to-purple-50 px-4 py-1 text-xs font-black text-brand-700 shadow-sm animate-gradient-flow">
+        <div className="inline-flex items-center gap-2 rounded-full border border-brand-200/80 bg-gradient-to-r from-brand-50 via-brand-50 to-purple-50 px-4 py-1 text-xs font-black text-brand-700 shadow-sm animate-gradient-flow">
           <span className="h-2 w-2 rounded-full bg-emerald-500 animate-ping" />
           <span>{isEn ? 'Clear & Authoritative Answers — IBO-TS User Guide' : 'پاسخ‌های شفاف و رسمی — راهنمای جامع کاربران IBO-TS'}</span>
-          <span className="h-2 w-2 rounded-full bg-indigo-500" />
+          <span className="h-2 w-2 rounded-full bg-brand-500" />
         </div>
         <h1 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
           {isEn ? 'Frequently Asked Questions' : 'پاسخ‌های قطعی به سوال‌های واقعی کاربران'}
@@ -200,7 +200,7 @@ export const FaqView: React.FC<FaqViewProps> = ({ onNavigateTab }) => {
                 }`}
               >
                 <div className="flex items-center gap-2.5">
-                  <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-sky-50 text-brand-600">
+                  <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-brand-50 text-brand-600">
                     <HelpCircle className="h-4 w-4" />
                   </div>
                   <span>{faq.question}</span>
@@ -225,7 +225,7 @@ export const FaqView: React.FC<FaqViewProps> = ({ onNavigateTab }) => {
       <div className="text-center pt-4">
         <button
           onClick={() => onNavigateTab('support')}
-          className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-brand-600 via-indigo-600 to-purple-600 animate-gradient-flow text-white px-5 py-2.5 text-xs font-black shadow-md hover:shadow-lg transition-all"
+          className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-brand-600 via-brand-600 to-purple-600 animate-gradient-flow text-white px-5 py-2.5 text-xs font-black shadow-md hover:shadow-lg transition-all"
         >
           <Headphones className="h-4 w-4" />
           <span>{isEn ? 'Need More Help? Contact Support' : 'سوال دیگری دارید؟ صفحه پشتیبانی'}</span>

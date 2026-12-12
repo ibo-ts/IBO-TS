@@ -68,7 +68,7 @@ export const SectionAiChatBox: React.FC<SectionAiChatBoxProps> = ({
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
-        className="text-xs font-semibold text-cyan-400 hover:text-cyan-300 flex items-center gap-1.5"
+        className="text-xs font-semibold text-brand-400 hover:text-brand-300 flex items-center gap-1.5"
       >
         <span>🤖</span>
         <span>{open ? 'بستن دستیار AI این بخش' : `Auto with AI — دستیار اختصاصی «${sectionTitle}»`}</span>
@@ -87,7 +87,7 @@ export const SectionAiChatBox: React.FC<SectionAiChatBoxProps> = ({
                 key={idx}
                 className={`p-2 rounded-lg whitespace-pre-wrap ${
                   m.role === 'user'
-                    ? 'bg-cyan-950/60 text-cyan-100 border border-cyan-800/40'
+                    ? 'bg-brand-950/60 text-brand-100 border border-brand-800/40'
                     : 'bg-slate-800/80 text-slate-100 border border-slate-700/60'
                 }`}
               >
@@ -106,13 +106,13 @@ export const SectionAiChatBox: React.FC<SectionAiChatBoxProps> = ({
               onChange={(e) => setInput(e.target.value)}
               onKeyDown={(e) => e.key === 'Enter' && sendMessage()}
               placeholder="مثلاً: بهترین تنظیم امن برای این بخش چیست؟"
-              className="flex-1 rounded-lg bg-slate-950 border border-slate-700 px-3 py-1.5 text-xs text-white focus:outline-none focus:border-cyan-500"
+              className="flex-1 rounded-lg bg-slate-950 border border-slate-700 px-3 py-1.5 text-xs text-white focus:outline-none focus:border-brand-500"
             />
             <button
               type="button"
               onClick={sendMessage}
               disabled={loading}
-              className="rounded-lg bg-cyan-600 hover:bg-cyan-500 disabled:opacity-50 px-3 py-1.5 text-xs font-semibold text-white"
+              className="rounded-lg bg-brand-600 hover:bg-brand-500 disabled:opacity-50 px-3 py-1.5 text-xs font-semibold text-white"
             >
               {loading ? '...' : 'ارسال'}
             </button>

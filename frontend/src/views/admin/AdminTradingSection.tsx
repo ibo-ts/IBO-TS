@@ -76,7 +76,7 @@ export const AdminTradingSection: React.FC = () => {
   return (
     <div className="space-y-6">
       {/* Auto-Trader Engine Control Banner */}
-      <div className="bg-gradient-to-br from-slate-900 via-slate-800 to-indigo-950 rounded-3xl p-6 sm:p-8 text-white shadow-xl border border-slate-700">
+      <div className="bg-gradient-to-br from-slate-900 via-slate-800 to-brand-950 rounded-3xl p-6 sm:p-8 text-white shadow-xl border border-slate-700">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
           <div className="space-y-2">
             <div className="flex items-center gap-2">
@@ -170,7 +170,7 @@ export const AdminTradingSection: React.FC = () => {
       <div className="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
         <div className="p-5 border-b border-slate-100 flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <Bot className="h-5 w-5 text-indigo-600" />
+            <Bot className="h-5 w-5 text-brand-600" />
             <h3 className="text-sm font-black text-slate-900">
               {isEn ? 'Configured User Trading Bots' : 'وضعیت ربات‌های اتوترید کاربران'} ({data?.bots.length || 0})
             </h3>
@@ -258,7 +258,7 @@ export const AdminTradingSection: React.FC = () => {
       {/* Vault Security Audit Logs */}
       <div className="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 space-y-4">
         <div className="flex items-center gap-2">
-          <History className="h-5 w-5 text-indigo-600" />
+          <History className="h-5 w-5 text-brand-600" />
           <h3 className="text-sm font-black text-slate-900">
             {isEn ? 'Recent Vault & Admin Security Audit Stream' : 'جریان ممیزی امنیتی خزانه و تغییرات مدیریتی'}
           </h3>
@@ -268,7 +268,7 @@ export const AdminTradingSection: React.FC = () => {
             <div key={log.id} className="p-3 rounded-2xl border border-slate-200 bg-slate-50/70 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <div className="space-y-0.5">
                 <div className="flex items-center gap-2">
-                  <span className="px-2 py-0.5 rounded bg-indigo-100 text-indigo-800 font-mono font-black text-[10px]">
+                  <span className="px-2 py-0.5 rounded bg-brand-100 text-brand-800 font-mono font-black text-[10px]">
                     {log.action}
                   </span>
                   <span className="font-mono font-bold text-slate-800">{log.user_email}</span>

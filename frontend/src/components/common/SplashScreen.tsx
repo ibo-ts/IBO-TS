@@ -54,7 +54,7 @@ export const SplashScreen: React.FC<SplashScreenProps> = ({
     >
       {/* Ambient background glow */}
       <div className="absolute inset-0 pointer-events-none overflow-hidden flex items-center justify-center">
-        <div className="w-96 h-96 rounded-full bg-blue-600/10 blur-3xl animate-pulse" />
+        <div className="w-96 h-96 rounded-full bg-brand-600/10 blur-3xl animate-pulse" />
       </div>
 
       {/* Center Brand Card using Official Asset */}
@@ -77,7 +77,7 @@ export const SplashScreen: React.FC<SplashScreenProps> = ({
           <span className="text-2xl font-black text-white tracking-tight">
             IBO-TS
           </span>
-          <span className="px-2 py-0.5 text-[10px] font-mono font-bold bg-blue-600 text-white rounded-md shadow-sm">
+          <span className="px-2 py-0.5 text-[10px] font-mono font-bold bg-brand-600 text-white rounded-md shadow-sm">
             V2.4
           </span>
         </div>
@@ -92,7 +92,7 @@ export const SplashScreen: React.FC<SplashScreenProps> = ({
 
         {/* Standard Tailwind Loading Indicator */}
         <div className="w-48 h-1.5 bg-slate-800 rounded-full overflow-hidden mb-5">
-          <div className="h-full bg-blue-500 rounded-full animate-pulse w-full" />
+          <div className="h-full bg-brand-500 rounded-full animate-pulse w-full" />
         </div>
 
         {/* Official Platform Invariants */}

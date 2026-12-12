@@ -74,7 +74,7 @@ export const AdminSignalsSection: React.FC = () => {
   return (
     <div className="space-y-6">
       {/* Scanner Runtime Header */}
-      <div className="bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 rounded-3xl p-6 sm:p-8 text-white shadow-xl border border-slate-800">
+      <div className="bg-gradient-to-br from-slate-900 via-brand-950 to-slate-900 rounded-3xl p-6 sm:p-8 text-white shadow-xl border border-slate-800">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div className="space-y-2">
             <div className="flex items-center gap-2 flex-wrap">
@@ -135,7 +135,7 @@ export const AdminSignalsSection: React.FC = () => {
             </div>
             <div className="bg-white/5 rounded-2xl p-3.5 border border-white/5">
               <div className="text-slate-400 font-bold">پوزیشن‌های باز (Open)</div>
-              <div className="text-xl font-black text-sky-400 mt-1">{stats.open_trades_count.toLocaleString()}</div>
+              <div className="text-xl font-black text-brand-400 mt-1">{stats.open_trades_count.toLocaleString()}</div>
             </div>
             <div className="bg-white/5 rounded-2xl p-3.5 border border-white/5">
               <div className="text-slate-400 font-bold">نرخ برد معاملات</div>
@@ -157,7 +157,7 @@ export const AdminSignalsSection: React.FC = () => {
           <button
             onClick={() => setViewMode('trades')}
             className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-black cursor-pointer ${
-              viewMode === 'trades' ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+              viewMode === 'trades' ? 'bg-brand-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
             }`}
           >
             <TrendingUp className="h-4 w-4" />
@@ -166,7 +166,7 @@ export const AdminSignalsSection: React.FC = () => {
           <button
             onClick={() => setViewMode('signals')}
             className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-black cursor-pointer ${
-              viewMode === 'signals' ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+              viewMode === 'signals' ? 'bg-brand-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
             }`}
           >
             <Activity className="h-4 w-4" />

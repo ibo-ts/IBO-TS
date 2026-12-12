@@ -502,7 +502,7 @@ export const PurchaseModal: React.FC<PurchaseModalProps> = ({
         {!isApk && method === 'crypto' ? (
           <form onSubmit={handleInstantCryptoCheckout} className="mt-5 space-y-4">
             {/* Instant No-KYC Gateway Info Banner */}
-            <div className="rounded-2xl border border-emerald-200/80 bg-gradient-to-br from-emerald-50/70 via-white to-blue-50/50 p-3.5 space-y-1.5">
+            <div className="rounded-2xl border border-emerald-200/80 bg-gradient-to-br from-emerald-50/70 via-white to-brand-50/50 p-3.5 space-y-1.5">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-1.5 text-emerald-800 text-xs font-black">
                   <img src="/assets/logos/usdt.png" alt="Crypto" className="w-4 h-4 object-contain flex-shrink-0" />
@@ -558,18 +558,18 @@ export const PurchaseModal: React.FC<PurchaseModalProps> = ({
 
             {/* Active Invoice Link & Live Polling Indicator */}
             {invoiceUrl && (
-              <div className="rounded-2xl border border-blue-200 bg-blue-50/60 p-3.5 space-y-2.5">
-                <div className="flex items-center justify-between text-xs font-bold text-blue-900">
+              <div className="rounded-2xl border border-brand-200 bg-brand-50/60 p-3.5 space-y-2.5">
+                <div className="flex items-center justify-between text-xs font-bold text-brand-900">
                   <span>
                     {isEn ? 'Waiting for instant confirmation...' : 'در انتظار تایید آنی تراکنش از درگاه...'}
                   </span>
-                  <span className="h-2.5 w-2.5 rounded-full bg-blue-600 animate-ping" />
+                  <span className="h-2.5 w-2.5 rounded-full bg-brand-600 animate-ping" />
                 </div>
                 <a
                   href={invoiceUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-blue-600 hover:bg-blue-500 py-2.5 text-xs font-black text-white shadow-sm transition-all"
+                  className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-brand-600 hover:bg-brand-500 py-2.5 text-xs font-black text-white shadow-sm transition-all"
                 >
                   <span>{isEn ? 'Open Payment Page' : 'باز کردن صفحه پرداخت درگاه'}</span>
                   <ExternalLink className="h-3.5 w-3.5" />
@@ -742,8 +742,8 @@ export const PurchaseModal: React.FC<PurchaseModalProps> = ({
             const activeIsBazaar = activeStore === 'bazaar';
             return (
               <div className="mt-5 space-y-4">
-                <div className="rounded-2xl border border-sky-100 bg-sky-50/50 p-4 space-y-2">
-                  <div className="flex items-center gap-2 text-sky-900 font-bold text-xs">
+                <div className="rounded-2xl border border-brand-100 bg-brand-50/50 p-4 space-y-2">
+                  <div className="flex items-center gap-2 text-brand-900 font-bold text-xs">
                     <img
                       src={activeIsBazaar ? '/assets/logos/bazaar.png' : '/assets/logos/myket.png'}
                       alt={activeIsBazaar ? 'Cafe Bazaar' : 'Myket'}
@@ -769,14 +769,14 @@ export const PurchaseModal: React.FC<PurchaseModalProps> = ({
                         })}
                   </p>
                   {isBazaarApk && liveBazaarPrice && (
-                    <p className="text-[11px] font-bold text-sky-800">
+                    <p className="text-[11px] font-bold text-brand-800">
                       {isEn
                         ? `Live Cafe Bazaar Store Price: ${liveBazaarPrice}`
                         : `قیمت لحظه‌ای ثبت‌شده در کافه‌بازار: ${liveBazaarPrice}`}
                     </p>
                   )}
                   {isMyketApk && liveMyketPrice && (
-                    <p className="text-[11px] font-bold text-sky-800">
+                    <p className="text-[11px] font-bold text-brand-800">
                       {isEn
                         ? `Live Myket Store Price: ${liveMyketPrice}`
                         : `قیمت لحظه‌ای ثبت‌شده در مایکت: ${liveMyketPrice}`}

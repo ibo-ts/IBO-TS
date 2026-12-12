@@ -125,7 +125,7 @@ export default function ScrollStory() {
           </div>
 
           {/* Live-feel chart side, driven purely by scroll progress */}
-          <div className="relative bg-gradient-to-br from-slate-50 to-blue-50/60 p-6 sm:p-10 flex items-center justify-center min-h-[260px]">
+          <div className="relative bg-gradient-to-br from-slate-50 to-brand-50/60 p-6 sm:p-10 flex items-center justify-center min-h-[260px]">
             <svg viewBox="0 0 600 190" className="w-full h-auto" role="img" aria-label={locale === 'fa' ? 'نمودار نمایشی' : 'Illustrative chart'}>
               <polyline points={CHART_POINTS} fill="none" stroke="#e2e8f0" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
               <polyline

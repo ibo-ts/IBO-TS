@@ -226,14 +226,14 @@ export const AdminConfigSection: React.FC = () => {
   return (
     <div className="space-y-6">
       {/* 1. Header Banner & Health Overview */}
-      <div className="bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 rounded-3xl p-6 sm:p-8 text-white shadow-xl relative overflow-hidden border border-slate-800">
-        <div className="absolute top-0 right-0 -mr-20 -mt-20 w-80 h-80 bg-indigo-500/10 rounded-full blur-3xl pointer-events-none" />
+      <div className="bg-gradient-to-br from-slate-900 via-brand-950 to-slate-900 rounded-3xl p-6 sm:p-8 text-white shadow-xl relative overflow-hidden border border-slate-800">
+        <div className="absolute top-0 right-0 -mr-20 -mt-20 w-80 h-80 bg-brand-500/10 rounded-full blur-3xl pointer-events-none" />
         <div className="absolute bottom-0 left-0 -ml-20 -mb-20 w-80 h-80 bg-purple-500/10 rounded-full blur-3xl pointer-events-none" />
 
         <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
           <div className="space-y-2">
             <div className="flex flex-wrap items-center gap-3">
-              <span className="px-3 py-1 rounded-full text-xs font-black bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">
+              <span className="px-3 py-1 rounded-full text-xs font-black bg-brand-500/20 text-brand-300 border border-brand-500/30">
                 IBO-TS Master Config Hub
               </span>
               <span className="px-3 py-1 rounded-full text-xs font-black bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 flex items-center gap-1.5">
@@ -299,7 +299,7 @@ export const AdminConfigSection: React.FC = () => {
               <span className="text-[11px] font-bold text-slate-400 block">
                 {isEn ? 'Active Configured' : 'پارامترهای فعال'}
               </span>
-              <span className="text-xl sm:text-2xl font-black text-indigo-300 mt-1 block">
+              <span className="text-xl sm:text-2xl font-black text-brand-300 mt-1 block">
                 {stats.configured_count}
               </span>
             </div>
@@ -336,7 +336,7 @@ export const AdminConfigSection: React.FC = () => {
           onClick={() => setSelectedCategory('all')}
           className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-black transition-all cursor-pointer ${
             selectedCategory === 'all'
-              ? 'bg-white text-indigo-600 shadow-sm border border-slate-200'
+              ? 'bg-white text-brand-600 shadow-sm border border-slate-200'
               : 'text-slate-600 hover:text-slate-900 hover:bg-white/50'
           }`}
         >
@@ -356,7 +356,7 @@ export const AdminConfigSection: React.FC = () => {
               onClick={() => setSelectedCategory(cat.id)}
               className={`flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-xs font-black transition-all cursor-pointer ${
                 isSelected
-                  ? 'bg-white text-indigo-600 shadow-sm border border-slate-200'
+                  ? 'bg-white text-brand-600 shadow-sm border border-slate-200'
                   : 'text-slate-600 hover:text-slate-900 hover:bg-white/50'
               }`}
             >
@@ -385,7 +385,7 @@ export const AdminConfigSection: React.FC = () => {
                 ? 'Search keys (e.g. RESEND, KEYSTORE, TELEGRAM, MYKET, OAUTH)...'
                 : 'جستجوی نام کلید، برچسب یا کاربرد (مثلاً RESEND, KEYSTORE, OAUTH, MYKET)...'
             }
-            className="w-full pl-4 pr-10 py-2.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-900 outline-none focus:border-indigo-500 bg-slate-50 focus:bg-white transition-all"
+            className="w-full pl-4 pr-10 py-2.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-900 outline-none focus:border-brand-500 bg-slate-50 focus:bg-white transition-all"
           />
         </div>
 
@@ -404,7 +404,7 @@ export const AdminConfigSection: React.FC = () => {
               onClick={() => setSelectedTag(tag.id)}
               className={`px-3 py-1.5 rounded-xl text-[11px] font-bold transition-all cursor-pointer ${
                 selectedTag === tag.id
-                  ? 'bg-indigo-600 text-white shadow-sm'
+                  ? 'bg-brand-600 text-white shadow-sm'
                   : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
               }`}
             >
@@ -417,7 +417,7 @@ export const AdminConfigSection: React.FC = () => {
       {/* 4. Configurations List */}
       {loading ? (
         <div className="p-12 text-center bg-white rounded-3xl border border-slate-200 shadow-sm">
-          <RefreshCw className="h-8 w-8 text-indigo-600 animate-spin mx-auto mb-3" />
+          <RefreshCw className="h-8 w-8 text-brand-600 animate-spin mx-auto mb-3" />
           <p className="text-xs font-bold text-slate-500">
             {isEn ? 'Loading system configurations...' : 'در حال بارگذاری متغیرهای سیستم...'}
           </p>
@@ -455,7 +455,7 @@ export const AdminConfigSection: React.FC = () => {
                 key={item.key}
                 className={`bg-white rounded-2xl p-5 border transition-all ${
                   hasDraft
-                    ? 'border-indigo-400 ring-2 ring-indigo-500/10 shadow-md'
+                    ? 'border-brand-400 ring-2 ring-brand-500/10 shadow-md'
                     : 'border-slate-200 hover:border-slate-300 shadow-sm'
                 }`}
               >
@@ -483,7 +483,7 @@ export const AdminConfigSection: React.FC = () => {
                       </span>
                     )}
                     {hasDraft && (
-                      <span className="text-[10px] font-black text-indigo-700 bg-indigo-50 border border-indigo-200 px-2 py-0.5 rounded-lg animate-pulse">
+                      <span className="text-[10px] font-black text-brand-700 bg-brand-50 border border-brand-200 px-2 py-0.5 rounded-lg animate-pulse">
                         {isEn ? 'Modified' : 'ویرایش‌شده'}
                       </span>
                     )}
@@ -528,8 +528,8 @@ export const AdminConfigSection: React.FC = () => {
                       placeholder={item.is_secret ? '••••••••••••••••' : 'مقدار خالی'}
                       className={`w-full px-4 py-2.5 rounded-xl border text-xs font-mono font-bold text-slate-900 outline-none transition-all ${
                         hasDraft
-                          ? 'border-indigo-500 bg-indigo-50/30'
-                          : 'border-slate-200 bg-slate-50 focus:bg-white focus:border-indigo-500'
+                          ? 'border-brand-500 bg-brand-50/30'
+                          : 'border-slate-200 bg-slate-50 focus:bg-white focus:border-brand-500'
                       }`}
                     />
                   </div>
@@ -544,9 +544,9 @@ export const AdminConfigSection: React.FC = () => {
                         className="p-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 transition-all cursor-pointer"
                       >
                         {isRevealing ? (
-                          <RefreshCw className="h-4 w-4 animate-spin text-indigo-600" />
+                          <RefreshCw className="h-4 w-4 animate-spin text-brand-600" />
                         ) : isRevealed ? (
-                          <EyeOff className="h-4 w-4 text-indigo-600" />
+                          <EyeOff className="h-4 w-4 text-brand-600" />
                         ) : (
                           <Eye className="h-4 w-4" />
                         )}
@@ -592,7 +592,7 @@ export const AdminConfigSection: React.FC = () => {
                             ? 'bg-emerald-50 text-emerald-700 border border-emerald-300 hover:bg-emerald-100'
                             : testResult && !testResult.success
                             ? 'bg-rose-50 text-rose-700 border border-rose-300 hover:bg-rose-100'
-                            : 'bg-indigo-50 text-indigo-700 border border-indigo-200 hover:bg-indigo-100'
+                            : 'bg-brand-50 text-brand-700 border border-brand-200 hover:bg-brand-100'
                         } disabled:opacity-50`}
                       >
                         <RefreshCw className={`h-3.5 w-3.5 ${isTesting ? 'animate-spin' : ''}`} />
@@ -672,7 +672,7 @@ export const AdminConfigSection: React.FC = () => {
       {showConfirmModal && (
         <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
           <div className="bg-white rounded-3xl p-6 sm:p-8 max-w-lg w-full shadow-2xl border border-slate-200 space-y-5 animate-in fade-in zoom-in-95 duration-150">
-            <div className="flex items-center gap-3 text-indigo-600">
+            <div className="flex items-center gap-3 text-brand-600">
               <ShieldCheck className="h-6 w-6" />
               <h3 className="text-lg font-black text-slate-900">
                 {isEn ? 'Confirm Platform Configuration Update' : 'تایید ذخیره و اعمال امن تنظیمات'}
@@ -690,7 +690,7 @@ export const AdminConfigSection: React.FC = () => {
               {Object.keys(draftValues).map((k) => (
                 <div key={k} className="flex items-center justify-between text-xs font-mono">
                   <span className="font-bold text-slate-800">{k}</span>
-                  <span className="text-[10px] text-indigo-600 font-bold bg-indigo-50 px-2 py-0.5 rounded-md">
+                  <span className="text-[10px] text-brand-600 font-bold bg-brand-50 px-2 py-0.5 rounded-md">
                     {isEn ? 'New Value' : 'مقدار جدید'}
                   </span>
                 </div>
@@ -708,7 +708,7 @@ export const AdminConfigSection: React.FC = () => {
               <button
                 onClick={handleSaveConfigs}
                 disabled={isSaving}
-                className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-xs font-black text-white shadow-md shadow-indigo-500/25 transition-all cursor-pointer disabled:opacity-50"
+                className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-xs font-black text-white shadow-md shadow-brand-500/25 transition-all cursor-pointer disabled:opacity-50"
               >
                 {isSaving ? (
                   <RefreshCw className="h-4 w-4 animate-spin" />

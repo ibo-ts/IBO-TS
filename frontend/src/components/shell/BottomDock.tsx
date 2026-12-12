@@ -24,7 +24,7 @@ export const BottomDock: React.FC<BottomDockProps> = ({
   const { t } = useI18n();
 
   return (
-    <nav className="fixed bottom-4 inset-x-0 mx-auto w-[94%] sm:w-auto sm:min-w-[500px] max-w-xl z-50 rounded-3xl border border-blue-200/90 bg-white/95 backdrop-blur-2xl shadow-[0_16px_50px_rgba(2,132,199,0.18)] p-1.5 pb-safe transition-all hover:shadow-[0_20px_60px_rgba(2,132,199,0.25)]">
+    <nav className="fixed bottom-4 inset-x-0 mx-auto w-[94%] sm:w-auto sm:min-w-[500px] max-w-xl z-50 rounded-3xl border border-brand-200/90 bg-white/95 backdrop-blur-2xl shadow-[0_16px_50px_rgba(2,132,199,0.18)] p-1.5 pb-safe transition-all hover:shadow-[0_20px_60px_rgba(2,132,199,0.25)]">
       <div className="flex h-14 items-center justify-around px-2 gap-1 sm:gap-2">
         {/* 1. کارنامه (Performance) */}
         <button
@@ -36,7 +36,7 @@ export const BottomDock: React.FC<BottomDockProps> = ({
           }`}
         >
           {activeTab === 'performance' && (
-            <span className="absolute -top-1 inset-x-3 h-1 bg-gradient-to-r from-brand-600 via-indigo-600 to-purple-600 animate-gradient-flow rounded-full shadow-sm shadow-brand-500/50" />
+            <span className="absolute -top-1 inset-x-3 h-1 bg-gradient-to-r from-brand-600 via-brand-600 to-purple-600 animate-gradient-flow rounded-full shadow-sm shadow-brand-500/50" />
           )}
           <Trophy
             className={`h-5 w-5 ${
@@ -62,7 +62,7 @@ export const BottomDock: React.FC<BottomDockProps> = ({
           }`}
         >
           {activeTab === 'signals' && (
-            <span className="absolute -top-1 inset-x-3 h-1 bg-gradient-to-r from-brand-600 via-indigo-600 to-purple-600 animate-gradient-flow rounded-full shadow-sm shadow-brand-500/50" />
+            <span className="absolute -top-1 inset-x-3 h-1 bg-gradient-to-r from-brand-600 via-brand-600 to-purple-600 animate-gradient-flow rounded-full shadow-sm shadow-brand-500/50" />
           )}
           <Radio
             className={`h-5 w-5 ${
@@ -88,12 +88,12 @@ export const BottomDock: React.FC<BottomDockProps> = ({
           }`}
         >
           {activeTab === 'dashboard' && (
-            <span className="absolute -top-1 inset-x-3 h-1 bg-gradient-to-r from-brand-600 via-indigo-600 to-purple-600 animate-gradient-flow rounded-full shadow-sm shadow-brand-500/50" />
+            <span className="absolute -top-1 inset-x-3 h-1 bg-gradient-to-r from-brand-600 via-brand-600 to-purple-600 animate-gradient-flow rounded-full shadow-sm shadow-brand-500/50" />
           )}
           <div
             className={`flex items-center justify-center ${
               activeTab === 'dashboard'
-                ? 'p-1 rounded-xl bg-gradient-to-br from-brand-50 to-indigo-50 border border-brand-200/80 shadow-sm'
+                ? 'p-1 rounded-xl bg-gradient-to-br from-brand-50 to-brand-50 border border-brand-200/80 shadow-sm'
                 : ''
             }`}
           >
@@ -122,7 +122,7 @@ export const BottomDock: React.FC<BottomDockProps> = ({
           }`}
         >
           {activeTab === 'pricing' && (
-            <span className="absolute -top-1 inset-x-3 h-1 bg-gradient-to-r from-brand-600 via-indigo-600 to-purple-600 animate-gradient-flow rounded-full shadow-sm shadow-brand-500/50" />
+            <span className="absolute -top-1 inset-x-3 h-1 bg-gradient-to-r from-brand-600 via-brand-600 to-purple-600 animate-gradient-flow rounded-full shadow-sm shadow-brand-500/50" />
           )}
           <Gem
             className={`h-5 w-5 ${
@@ -148,7 +148,7 @@ export const BottomDock: React.FC<BottomDockProps> = ({
           }`}
         >
           {activeTab === 'support' && (
-            <span className="absolute -top-1 inset-x-3 h-1 bg-gradient-to-r from-brand-600 via-indigo-600 to-purple-600 animate-gradient-flow rounded-full shadow-sm shadow-brand-500/50" />
+            <span className="absolute -top-1 inset-x-3 h-1 bg-gradient-to-r from-brand-600 via-brand-600 to-purple-600 animate-gradient-flow rounded-full shadow-sm shadow-brand-500/50" />
           )}
           <Headphones
             className={`h-5 w-5 ${

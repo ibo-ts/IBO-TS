@@ -198,13 +198,13 @@ export const PricingView: React.FC<PricingViewProps> = () => {
                 key={p.code}
                 className={`relative flex flex-col justify-between rounded-2xl border p-5 sm:p-6 transition-all ${
                   p.is_popular
-                    ? 'border-blue-500 ring-2 ring-blue-500/20 bg-white shadow-md'
+                    ? 'border-brand-500 ring-2 ring-brand-500/20 bg-white shadow-md'
                     : 'border-slate-200 bg-white shadow-sm hover:shadow-md'
                 }`}
               >
                 {p.is_popular && (
                   <div className="mb-3">
-                    <span className="inline-flex items-center rounded-full bg-blue-50 px-2.5 py-0.5 text-[11px] font-bold text-blue-700 border border-blue-200">
+                    <span className="inline-flex items-center rounded-full bg-brand-50 px-2.5 py-0.5 text-[11px] font-bold text-brand-700 border border-brand-200">
                       {isEn ? 'Most Popular' : 'محبوب‌ترین پلن'}
                     </span>
                   </div>
@@ -266,8 +266,8 @@ export const PricingView: React.FC<PricingViewProps> = () => {
                         {isEn ? `${p.duration_days} Days Full Access` : PLAN_DURATIONS_FA[p.code] || `مدت ${p.duration_days.toLocaleString('fa-IR')} روز اعتبار`}
                       </span>
                     </li>
-                    <li className="flex items-center gap-2 text-blue-700 font-black">
-                      <Check className="h-4 w-4 text-blue-600 flex-shrink-0" />
+                    <li className="flex items-center gap-2 text-brand-700 font-black">
+                      <Check className="h-4 w-4 text-brand-600 flex-shrink-0" />
                       <span>{isEn ? 'Full Platform + Auto-Trader Bot' : 'اشتراک کامل پلتفرم + ربات اتوتریدر'}</span>
                     </li>
                   </ul>
@@ -279,7 +279,7 @@ export const PricingView: React.FC<PricingViewProps> = () => {
                       setSelectedPlan(p);
                       setIsPurchaseModalOpen(true);
                     }}
-                    className="w-full rounded-xl bg-blue-600 hover:bg-blue-500 py-3 text-xs font-black text-white shadow-sm transition-all flex items-center justify-center gap-2 hover:scale-[1.01]"
+                    className="w-full rounded-xl bg-brand-600 hover:bg-brand-500 py-3 text-xs font-black text-white shadow-sm transition-all flex items-center justify-center gap-2 hover:scale-[1.01]"
                   >
                     <CreditCard className="h-4 w-4" />
                     <span>

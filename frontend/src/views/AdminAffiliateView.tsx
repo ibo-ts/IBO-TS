@@ -336,15 +336,15 @@ export const AdminAffiliateView: React.FC = () => {
   return (
     <div className="w-full max-w-7xl mx-auto px-4 py-8 space-y-8" dir={isEn ? 'ltr' : 'rtl'}>
       {/* 1. Header & Categorized Enterprise Navigation Dock */}
-      <div className="rounded-3xl border border-slate-200/90 bg-gradient-to-br from-white via-slate-50 to-indigo-50/40 p-5 sm:p-7 shadow-sm space-y-5">
+      <div className="rounded-3xl border border-slate-200/90 bg-gradient-to-br from-white via-slate-50 to-brand-50/40 p-5 sm:p-7 shadow-sm space-y-5">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="flex items-center gap-4">
-            <div className="h-14 w-14 rounded-2xl bg-gradient-to-tr from-indigo-600 to-blue-600 text-white flex items-center justify-center shadow-lg shadow-indigo-500/20 shrink-0">
+            <div className="h-14 w-14 rounded-2xl bg-gradient-to-tr from-brand-600 to-brand-600 text-white flex items-center justify-center shadow-lg shadow-brand-500/20 shrink-0">
               <ShieldCheck className="h-7 w-7" />
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <span className="text-xs font-bold uppercase tracking-widest text-indigo-600 bg-indigo-50 px-2.5 py-0.5 rounded-full border border-indigo-200">
+                <span className="text-xs font-bold uppercase tracking-widest text-brand-600 bg-brand-50 px-2.5 py-0.5 rounded-full border border-brand-200">
                   {isEn ? 'Enterprise Master CMS' : 'سامانه جامع مدیریت و عملیات ارشد'}
                 </span>
                 <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
@@ -399,7 +399,7 @@ export const AdminAffiliateView: React.FC = () => {
               <button
                 onClick={() => switchSection('users')}
                 className={`flex-1 flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-xl text-[11px] font-black transition-all cursor-pointer ${
-                  activeSection === 'users' ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-100'
+                  activeSection === 'users' ? 'bg-brand-600 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-100'
                 }`}
               >
                 <Users className="h-3.5 w-3.5" />
@@ -408,7 +408,7 @@ export const AdminAffiliateView: React.FC = () => {
               <button
                 onClick={() => switchSection('subscriptions')}
                 className={`flex-1 flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-xl text-[11px] font-black transition-all cursor-pointer ${
-                  activeSection === 'subscriptions' ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-100'
+                  activeSection === 'subscriptions' ? 'bg-brand-600 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-100'
                 }`}
               >
                 <CreditCard className="h-3.5 w-3.5" />
@@ -444,7 +444,7 @@ export const AdminAffiliateView: React.FC = () => {
               <button
                 onClick={() => switchSection('support')}
                 className={`flex-1 flex items-center justify-center gap-1 px-2 py-2 rounded-xl text-[11px] font-black transition-all cursor-pointer ${
-                  activeSection === 'support' ? 'bg-sky-600 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-100'
+                  activeSection === 'support' ? 'bg-brand-600 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-100'
                 }`}
               >
                 <Mail className="h-3.5 w-3.5" />
@@ -453,7 +453,7 @@ export const AdminAffiliateView: React.FC = () => {
               <button
                 onClick={() => switchSection('notifications')}
                 className={`flex-1 flex items-center justify-center gap-1 px-2 py-2 rounded-xl text-[11px] font-black transition-all cursor-pointer ${
-                  activeSection === 'notifications' ? 'bg-sky-600 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-100'
+                  activeSection === 'notifications' ? 'bg-brand-600 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-100'
                 }`}
               >
                 <Bell className="h-3.5 w-3.5" />
@@ -462,7 +462,7 @@ export const AdminAffiliateView: React.FC = () => {
               <button
                 onClick={() => switchSection('telegram-control')}
                 className={`flex-1 flex items-center justify-center gap-1 px-2 py-2 rounded-xl text-[11px] font-black transition-all cursor-pointer ${
-                  activeSection === 'telegram-control' ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-100'
+                  activeSection === 'telegram-control' ? 'bg-brand-600 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-100'
                 }`}
               >
                 <ShieldCheck className="h-3.5 w-3.5" />
@@ -539,7 +539,7 @@ export const AdminAffiliateView: React.FC = () => {
                 onClick={() => switchSection('hermes')}
                 className={`flex-1 flex items-center justify-center gap-1 px-2 py-2 rounded-xl text-[11px] font-black transition-all cursor-pointer ${
                   activeSection === 'hermes'
-                    ? 'bg-gradient-to-r from-indigo-600 to-purple-600 text-white shadow-sm'
+                    ? 'bg-gradient-to-r from-brand-600 to-purple-600 text-white shadow-sm'
                     : 'text-slate-600 hover:bg-slate-100'
                 }`}
               >
@@ -572,10 +572,10 @@ export const AdminAffiliateView: React.FC = () => {
         <div className="space-y-6">
           {/* Top 4 Financial Metric Cards */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <div className="rounded-2xl border border-blue-200/90 bg-gradient-to-br from-blue-50/50 to-white p-5 shadow-sm">
+            <div className="rounded-2xl border border-brand-200/90 bg-gradient-to-br from-brand-50/50 to-white p-5 shadow-sm">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-black text-blue-700">{isEn ? 'Referred Revenue' : 'کل فروش ناخالص همکاران'}</span>
-                <span className="p-2 rounded-xl bg-blue-100 text-blue-700"><TrendingUp className="h-4 w-4" /></span>
+                <span className="text-xs font-black text-brand-700">{isEn ? 'Referred Revenue' : 'کل فروش ناخالص همکاران'}</span>
+                <span className="p-2 rounded-xl bg-brand-100 text-brand-700"><TrendingUp className="h-4 w-4" /></span>
               </div>
               <div className="mt-3 flex items-baseline gap-2">
                 <span className="text-2xl font-black text-slate-900">
@@ -588,10 +588,10 @@ export const AdminAffiliateView: React.FC = () => {
               </p>
             </div>
 
-            <div className="rounded-2xl border border-indigo-200/90 bg-gradient-to-br from-indigo-50/50 to-white p-5 shadow-sm">
+            <div className="rounded-2xl border border-brand-200/90 bg-gradient-to-br from-brand-50/50 to-white p-5 shadow-sm">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-black text-indigo-700">{isEn ? 'Commissions Generated' : 'کل پورسانت‌های تعلق‌گرفته'}</span>
-                <span className="p-2 rounded-xl bg-indigo-100 text-indigo-700"><CreditCard className="h-4 w-4" /></span>
+                <span className="text-xs font-black text-brand-700">{isEn ? 'Commissions Generated' : 'کل پورسانت‌های تعلق‌گرفته'}</span>
+                <span className="p-2 rounded-xl bg-brand-100 text-brand-700"><CreditCard className="h-4 w-4" /></span>
               </div>
               <div className="mt-3 flex items-baseline gap-2">
                 <span className="text-2xl font-black text-slate-900">
@@ -675,7 +675,7 @@ export const AdminAffiliateView: React.FC = () => {
                       note: '',
                     })
                   }
-                  className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-500 hover:to-blue-500 px-4 py-2.5 text-xs font-black text-white shadow-md shadow-indigo-500/20 transition-all cursor-pointer"
+                  className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-brand-600 to-brand-600 hover:from-brand-500 hover:to-brand-500 px-4 py-2.5 text-xs font-black text-white shadow-md shadow-brand-500/20 transition-all cursor-pointer"
                 >
                   <Zap className="h-4 w-4" />
                   <span>{isEn ? 'New Manual Payout' : 'ثبت تسویه‌حساب دستی'}</span>
@@ -712,7 +712,7 @@ export const AdminAffiliateView: React.FC = () => {
                         <td className="px-4 py-3">
                           <div className="font-bold text-slate-900">{p.user_email}</div>
                           {p.referral_code && (
-                            <span className="text-[10px] font-mono text-indigo-600 bg-indigo-50 px-1.5 py-0.5 rounded">
+                            <span className="text-[10px] font-mono text-brand-600 bg-brand-50 px-1.5 py-0.5 rounded">
                               {p.referral_code}
                             </span>
                           )}
@@ -725,7 +725,7 @@ export const AdminAffiliateView: React.FC = () => {
                             <span className="truncate max-w-[140px]">{p.wallet_address}</span>
                             <button
                               onClick={() => copyText(p.wallet_address)}
-                              className="text-slate-400 hover:text-indigo-600"
+                              className="text-slate-400 hover:text-brand-600"
                               title="Copy"
                             >
                               <Copy className="h-3 w-3" />
@@ -833,7 +833,7 @@ export const AdminAffiliateView: React.FC = () => {
                       ? 'Search by partner email, referral code (IBO-XXXX), wallet address, or ID...'
                       : 'جستجو بر اساس ایمیل همکار، کد معرف (IBO-XXXX)، آدرس کیف‌پول یا شناسه...'
                   }
-                  className="w-full pr-10 pl-4 py-2.5 rounded-2xl border border-slate-200 bg-slate-50 text-xs font-semibold text-slate-900 focus:bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 outline-none transition-all"
+                  className="w-full pr-10 pl-4 py-2.5 rounded-2xl border border-slate-200 bg-slate-50 text-xs font-semibold text-slate-900 focus:bg-white focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 outline-none transition-all"
                 />
               </div>
 
@@ -865,7 +865,7 @@ export const AdminAffiliateView: React.FC = () => {
                 <button
                   onClick={loadUsers}
                   disabled={usersLoading}
-                  className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 px-4 py-2.5 text-xs font-black text-white shadow-md shadow-indigo-500/20 transition-all cursor-pointer"
+                  className="inline-flex items-center gap-2 rounded-xl bg-brand-600 hover:bg-brand-500 px-4 py-2.5 text-xs font-black text-white shadow-md shadow-brand-500/20 transition-all cursor-pointer"
                 >
                   <Search className="h-3.5 w-3.5" />
                   <span>{isEn ? 'Search' : 'جستجو'}</span>
@@ -905,7 +905,7 @@ export const AdminAffiliateView: React.FC = () => {
                           <div className="text-[11px] text-slate-400 font-mono">{u.id}</div>
                         </td>
                         <td className="px-4 py-3">
-                          <span className="font-mono font-black text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded border border-indigo-200">
+                          <span className="font-mono font-black text-brand-600 bg-brand-50 px-2 py-0.5 rounded border border-brand-200">
                             {u.referral_code}
                           </span>
                         </td>
@@ -946,7 +946,7 @@ export const AdminAffiliateView: React.FC = () => {
                           <div className="flex items-center justify-center gap-2">
                             <button
                               onClick={() => openUserDossier(u.id)}
-                              className="px-3 py-1.5 rounded-xl border border-indigo-200 bg-indigo-50/50 hover:bg-indigo-100/70 text-indigo-700 text-[11px] font-black transition-all cursor-pointer"
+                              className="px-3 py-1.5 rounded-xl border border-brand-200 bg-brand-50/50 hover:bg-brand-100/70 text-brand-700 text-[11px] font-black transition-all cursor-pointer"
                             >
                               {isEn ? 'Dossier' : 'پرونده مالی'}
                             </button>
@@ -1022,9 +1022,9 @@ export const AdminAffiliateView: React.FC = () => {
                           default_commission_rate_pct: parseInt(e.target.value) || 15,
                         })
                       }
-                      className="flex-1 accent-indigo-600"
+                      className="flex-1 accent-brand-600"
                     />
-                    <span className="w-16 px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 text-center font-mono font-black text-indigo-600 text-sm">
+                    <span className="w-16 px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 text-center font-mono font-black text-brand-600 text-sm">
                       {settingsForm.default_commission_rate_pct}%
                     </span>
                   </div>
@@ -1048,7 +1048,7 @@ export const AdminAffiliateView: React.FC = () => {
                         min_payout_amount_usdt: parseFloat(e.target.value) || 20,
                       })
                     }
-                    className="w-full px-4 py-2 rounded-xl border border-slate-200 text-xs font-mono font-bold text-slate-900 outline-none focus:border-indigo-500"
+                    className="w-full px-4 py-2 rounded-xl border border-slate-200 text-xs font-mono font-bold text-slate-900 outline-none focus:border-brand-500"
                   />
                   <p className="text-[11px] text-slate-400 font-medium">
                     {isEn ? 'Affiliates must accumulate this balance before payout.' : 'حداقل مبلغی که موجودی همکار باید برای تسویه به آن برسد.'}
@@ -1076,7 +1076,7 @@ export const AdminAffiliateView: React.FC = () => {
                       }
                       className="sr-only peer"
                     />
-                    <div className="w-11 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-indigo-600"></div>
+                    <div className="w-11 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-brand-600"></div>
                   </label>
                 </div>
 
@@ -1118,7 +1118,7 @@ export const AdminAffiliateView: React.FC = () => {
                               copy[idx].rate_pct = parseInt(e.target.value) || 15;
                               setSettingsForm({ ...settingsForm, tiers: copy });
                             }}
-                            className="w-16 px-2 py-1.5 rounded-xl border border-slate-200 text-xs font-mono font-bold text-indigo-600 text-center bg-white"
+                            className="w-16 px-2 py-1.5 rounded-xl border border-slate-200 text-xs font-mono font-bold text-brand-600 text-center bg-white"
                           />
                         </div>
                         <button
@@ -1140,7 +1140,7 @@ export const AdminAffiliateView: React.FC = () => {
                         ];
                         setSettingsForm({ ...settingsForm, tiers: copy });
                       }}
-                      className="px-3 py-1.5 rounded-xl border border-dashed border-indigo-300 text-indigo-600 text-xs font-bold hover:bg-indigo-50 transition-all cursor-pointer"
+                      className="px-3 py-1.5 rounded-xl border border-dashed border-brand-300 text-brand-600 text-xs font-bold hover:bg-brand-50 transition-all cursor-pointer"
                     >
                       + {isEn ? 'Add Tier' : 'افزودن سطح جدید'}
                     </button>
@@ -1191,7 +1191,7 @@ export const AdminAffiliateView: React.FC = () => {
                           }}
                           className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
                             active
-                              ? 'bg-indigo-600 text-white border-indigo-600 shadow-sm'
+                              ? 'bg-brand-600 text-white border-brand-600 shadow-sm'
                               : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'
                           }`}
                         >
@@ -1239,7 +1239,7 @@ export const AdminAffiliateView: React.FC = () => {
                 <button
                   onClick={handleSaveSettings}
                   disabled={settingsSaving}
-                  className="inline-flex items-center gap-2 rounded-2xl bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-500 hover:to-blue-500 px-8 py-3 text-sm font-black text-white shadow-lg shadow-indigo-500/25 transition-all cursor-pointer"
+                  className="inline-flex items-center gap-2 rounded-2xl bg-gradient-to-r from-brand-600 to-brand-600 hover:from-brand-500 hover:to-brand-500 px-8 py-3 text-sm font-black text-white shadow-lg shadow-brand-500/25 transition-all cursor-pointer"
                 >
                   <Check className="h-4 w-4" />
                   <span>{settingsSaving ? (isEn ? 'Saving...' : 'در حال ذخیره‌سازی...') : (isEn ? 'Save Changes' : 'ذخیره تنظیمات')}</span>
@@ -1290,7 +1290,7 @@ export const AdminAffiliateView: React.FC = () => {
                 </div>
                 <div className="flex justify-between">
                   <span className="text-slate-500">{isEn ? 'Amount:' : 'مبلغ:'}</span>
-                  <span className="font-mono font-black text-indigo-600 text-sm">
+                  <span className="font-mono font-black text-brand-600 text-sm">
                     {actionModal.payout.amount_usdt.toFixed(2)} USDT
                   </span>
                 </div>
@@ -1316,7 +1316,7 @@ export const AdminAffiliateView: React.FC = () => {
                     value={actionModal.txHash}
                     onChange={(e) => setActionModal({ ...actionModal, txHash: e.target.value })}
                     placeholder="e.g. 0x8a9f... or TronScan tx hash"
-                    className="w-full px-4 py-2.5 rounded-xl border border-slate-200 font-mono text-xs text-slate-900 outline-none focus:border-indigo-500"
+                    className="w-full px-4 py-2.5 rounded-xl border border-slate-200 font-mono text-xs text-slate-900 outline-none focus:border-brand-500"
                   />
                   <p className="text-[11px] text-slate-400">
                     {isEn ? 'Recorded as immutable proof in user dossier.' : 'جهت اثبات شفاف پرداخت در پنل همکار ثبت می‌گردد.'}
@@ -1475,7 +1475,7 @@ export const AdminAffiliateView: React.FC = () => {
               </button>
               <button
                 onClick={handleCreateManualPayout}
-                className="px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs font-black text-white shadow-md shadow-indigo-500/20 cursor-pointer"
+                className="px-6 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-500 text-xs font-black text-white shadow-md shadow-brand-500/20 cursor-pointer"
               >
                 {isEn ? 'Create Settlement' : 'صدور و ثبت تسویه'}
               </button>
@@ -1492,7 +1492,7 @@ export const AdminAffiliateView: React.FC = () => {
           <div className="w-full max-w-3xl max-h-[85vh] flex flex-col rounded-3xl bg-white shadow-2xl border border-slate-200 overflow-hidden">
             <div className="p-6 border-b border-slate-100 flex items-center justify-between bg-slate-50">
               <div className="flex items-center gap-3">
-                <div className="h-10 w-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-black">
+                <div className="h-10 w-10 rounded-xl bg-brand-600 text-white flex items-center justify-center font-black">
                   {selectedUserDossier.user.email.slice(0, 2).toUpperCase()}
                 </div>
                 <div>
@@ -1500,7 +1500,7 @@ export const AdminAffiliateView: React.FC = () => {
                   <div className="flex items-center gap-2 text-[11px] text-slate-500 font-mono">
                     <span>{selectedUserDossier.user.id}</span>
                     <span>•</span>
-                    <span className="text-indigo-600 font-bold">{selectedUserDossier.user.referral_code}</span>
+                    <span className="text-brand-600 font-bold">{selectedUserDossier.user.referral_code}</span>
                   </div>
                 </div>
               </div>
@@ -1516,9 +1516,9 @@ export const AdminAffiliateView: React.FC = () => {
             <div className="p-6 overflow-y-auto space-y-6 flex-1 text-xs">
               {/* Financial Summary */}
               <div className="grid grid-cols-3 gap-3">
-                <div className="bg-indigo-50/50 p-4 rounded-2xl border border-indigo-100">
+                <div className="bg-brand-50/50 p-4 rounded-2xl border border-brand-100">
                   <span className="text-slate-500">{isEn ? 'Total Earned' : 'کل پورسانت‌های ثبت‌شده'}</span>
-                  <div className="text-lg font-black text-indigo-700 mt-1 font-mono">
+                  <div className="text-lg font-black text-brand-700 mt-1 font-mono">
                     {selectedUserDossier.summary.total_earnings_usdt.toFixed(2)} USDT
                   </div>
                 </div>
@@ -1567,7 +1567,7 @@ export const AdminAffiliateView: React.FC = () => {
                             </td>
                             <td className="px-3 py-2 font-semibold text-slate-700">{r.plan_code || '—'}</td>
                             <td className="px-3 py-2 font-mono">{r.order_amount_usdt.toFixed(2)} USDT</td>
-                            <td className="px-3 py-2 font-mono font-bold text-indigo-600">+{r.commission_amount_usdt.toFixed(2)} USDT</td>
+                            <td className="px-3 py-2 font-mono font-bold text-brand-600">+{r.commission_amount_usdt.toFixed(2)} USDT</td>
                             <td className="px-3 py-2 font-mono text-slate-400 text-[10px]">{r.created_at.slice(0, 10)}</td>
                           </tr>
                         ))

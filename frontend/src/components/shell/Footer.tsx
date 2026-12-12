@@ -85,7 +85,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigateTab }) => {
               href="https://t.me/IBOTradingSignalsBot"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 rounded-full bg-sky-50 px-3 py-1 font-bold text-sky-700 hover:bg-sky-100 transition-colors"
+              className="inline-flex items-center gap-1.5 rounded-full bg-brand-50 px-3 py-1 font-bold text-brand-700 hover:bg-brand-100 transition-colors"
             >
               <span>{t('footer.telegramBot')}</span>
               <ExternalLink className="h-3 w-3" />
