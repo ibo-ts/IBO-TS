@@ -3,6 +3,7 @@ import { DashboardService, DashboardKpi } from '../../services/dashboard';
 import { dispatchToast } from '../../services/toast';
 import { RealChart } from '../common/RealChart';
 import ScrollStory from './ScrollStory';
+import Button from '../common/Button';
 import { useI18n } from '../../i18n';
 import {
   Gem,
@@ -442,38 +443,23 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           </p>
 
           <div className="flex items-center gap-3 flex-wrap pt-2">
-            <button
-              onClick={() => onNavigateTab('pricing')}
-              className="rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 px-5 py-3 text-xs font-black text-white shadow-md shadow-emerald-500/20 transition-all flex items-center gap-2"
-            >
-              <Zap className="h-4 w-4" />
-              <span>{t('dashboard.ctaUpgradePlan')}</span>
-            </button>
+            <Button variant="primary" icon={<Zap className="h-4 w-4" />} onClick={() => onNavigateTab('pricing')}>
+              {t('dashboard.ctaUpgradePlan')}
+            </Button>
 
             {isLoggedIn ? (
-              <button
-                onClick={() => onNavigateTab('profile')}
-                className="rounded-2xl bg-gradient-to-r from-brand-600 via-brand-600 to-brand-700 hover:from-brand-500 hover:to-brand-500 px-5 py-3 text-xs font-black text-white shadow-md shadow-brand-500/20 transition-all flex items-center gap-2 cursor-pointer"
-              >
-                <User className="h-4 w-4" />
-                <span>{t('nav.profile')}</span>
-              </button>
+              <Button variant="secondary" icon={<User className="h-4 w-4" />} onClick={() => onNavigateTab('profile')}>
+                {t('nav.profile')}
+              </Button>
             ) : (
-              <button
-                onClick={onOpenAuth}
-                className="rounded-2xl bg-gradient-to-r from-brand-600 via-brand-600 to-brand-700 hover:from-brand-500 hover:to-brand-500 px-5 py-3 text-xs font-black text-white shadow-md shadow-brand-500/20 transition-all flex items-center gap-2 cursor-pointer"
-              >
-                <LogIn className="h-4 w-4" />
-                <span>{t('dashboard.ctaLoginRegister')}</span>
-              </button>
+              <Button variant="secondary" icon={<LogIn className="h-4 w-4" />} onClick={onOpenAuth}>
+                {t('dashboard.ctaLoginRegister')}
+              </Button>
             )}
 
-            <button
-              onClick={() => onNavigateTab('features')}
-              className="rounded-2xl border border-slate-200 bg-white hover:bg-slate-50 px-4 py-3 text-xs font-black text-slate-700 shadow-sm transition-all"
-            >
-              <span>{t('dashboard.ctaExploreFeatures')}</span>
-            </button>
+            <Button variant="ghost" onClick={() => onNavigateTab('features')}>
+              {t('dashboard.ctaExploreFeatures')}
+            </Button>
           </div>
         </div>
 
