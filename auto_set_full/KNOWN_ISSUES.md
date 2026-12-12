@@ -7,10 +7,15 @@ in progress / partially done.
 - [~] ~38 frontend files still have hand-rolled buttons/cards instead of
   the shared `Button`/`Card` components (`frontend/src/components/
   common/`). Done so far: `DashboardView.tsx`, `AffiliateView.tsx`.
-  Remaining (not exhaustive, check `grep -rn "<button" frontend/src`):
-  `PerformanceView.tsx`, `SettingsView.tsx`, `SignalsDesk.tsx`,
+  `PerformanceView.tsx` checked: its one "button" is a timeframe pill/
+  segmented-control, not a CTA -- doesn't fit Button's variants as-is;
+  a future `toggle`/`segmented` variant could cover this pattern if it
+  recurs elsewhere. Remaining (not exhaustive, check `grep -rn
+  "<button" frontend/src`): `SettingsView.tsx`, `SignalsDesk.tsx`,
   `App.tsx`, all of `views/admin/*.tsx`, `components/info/*.tsx`,
   `PurchaseModal.tsx`, `NavigationMenuSheet.tsx`.
+- [x] Stray off-brand `purple-600` in `PerformanceView.tsx`'s timeframe
+  selector gradient — fixed, see changelog 2026-12-12.
 - [ ] Only the dashboard (guest landing) has the real scroll-driven
   story treatment. Owner asked for the same caliber of design across
   "100% of the project" — Features, Pricing, Performance, Signals,

@@ -1,5 +1,10 @@
 # CHANGELOG — newest first. Plain language. Append, don't rewrite history.
 
+## 2026-12-12 — Minor off-brand color fix
+Fixed a stray `purple-600` in the performance page's timeframe selector
+gradient (missed by the earlier mechanical pass since it wasn't `blue/
+indigo/sky/cyan`). Full build + deploy verified SUCCESS on Railway.
+
 ## 2026-12-12 — auto_set_full control room created
 Created this whole directory: `autorun.md` (onboarding for any future AI
 agent), `RULES.md`, `ROLES.md`, `SKILLS_AND_TOOLS.md`, this file, and
