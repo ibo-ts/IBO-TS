@@ -296,7 +296,7 @@ export const PerformanceView: React.FC<PerformanceViewProps> = () => {
               onClick={() => setTimeframe(tf.id)}
               className={`rounded-2xl px-4 py-2 text-xs font-black transition-all ${
                 timeframe === tf.id
-                  ? 'bg-gradient-to-r from-brand-600 via-brand-600 to-purple-600 text-white shadow-md shadow-brand-500/20'
+                  ? 'bg-gradient-to-r from-brand-600 via-brand-600 to-brand-800 text-white shadow-md shadow-brand-500/20'
                   : 'border border-brand-100 bg-white text-slate-700 hover:border-brand-300 hover:bg-brand-50/50'
               }`}
             >
