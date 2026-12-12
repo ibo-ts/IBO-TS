@@ -2,6 +2,7 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { useI18n } from '../../i18n';
 import { AffiliateService, AffiliateInfo, AffiliatePublicInfo } from '../../services/affiliate';
 import { dispatchToast } from '../../services/toast';
+import Button from '../common/Button';
 import {
   Wallet,
   Sparkles,
@@ -347,12 +348,9 @@ export const AffiliateView: React.FC<AffiliateViewProps> = ({
             </div>
 
             {affiliateInfo?.wallet && !isEditingWallet && (
-              <button
-                onClick={() => setIsEditingWallet(true)}
-                className="self-start sm:self-auto rounded-2xl border border-slate-200 bg-slate-50 hover:bg-slate-100 px-4 py-2 text-xs font-black text-slate-700 transition-colors shadow-sm"
-              >
+              <Button variant="secondary" size="sm" onClick={() => setIsEditingWallet(true)}>
                 {isEn ? 'Edit Wallet' : 'ویرایش آدرس کیف پول'}
-              </button>
+              </Button>
             )}
           </div>
 
@@ -368,12 +366,9 @@ export const AffiliateView: React.FC<AffiliateViewProps> = ({
                     : 'برای واریز آنی پورسانت‌های 15% به حساب شما، لطفاً آدرس کیف پول خود را وارد نمایید.'}
                 </span>
               </div>
-              <button
-                onClick={() => setIsEditingWallet(true)}
-                className="rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white px-5 py-2.5 text-xs font-black shadow-md shadow-emerald-500/20 transition-all self-start sm:self-auto shrink-0"
-              >
+              <Button variant="success" className="self-start sm:self-auto shrink-0" onClick={() => setIsEditingWallet(true)}>
                 {isEn ? 'Set Up Payout Wallet' : 'ثبت آدرس کیف پول'}
-              </button>
+              </Button>
             </div>
           ) : isEditingWallet ? (
             <form onSubmit={handleSaveWallet} className="space-y-4 max-w-2xl">
@@ -433,24 +428,16 @@ export const AffiliateView: React.FC<AffiliateViewProps> = ({
               </div>
 
               <div className="flex items-center gap-2 pt-2">
-                <button
-                  type="submit"
-                  disabled={isSavingWallet}
-                  className="rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white px-6 py-2.5 text-xs font-black shadow-md shadow-emerald-500/20 transition-all disabled:opacity-50"
-                >
+                <Button type="submit" variant="success" disabled={isSavingWallet}>
                   {isSavingWallet
                     ? (isEn ? 'Saving Wallet...' : 'در حال ثبت...')
                     : (isEn ? 'Save Payout Wallet' : 'ذخیره کیف پول پورسانت')}
-                </button>
+                </Button>
 
                 {affiliateInfo?.wallet && (
-                  <button
-                    type="button"
-                    onClick={() => setIsEditingWallet(false)}
-                    className="rounded-2xl border border-slate-200 bg-white hover:bg-slate-50 px-4 py-2.5 text-xs font-bold text-slate-600 transition-colors"
-                  >
+                  <Button type="button" variant="secondary" onClick={() => setIsEditingWallet(false)}>
                     {isEn ? 'Cancel' : 'انصراف'}
-                  </button>
+                  </Button>
                 )}
               </div>
             </form>
@@ -486,13 +473,14 @@ export const AffiliateView: React.FC<AffiliateViewProps> = ({
                 : 'جهت دریافت لینک اختصاصی خود و ثبت آدرس کیف پول ابتدا وارد حساب کاربری شوید.'}
             </p>
           </div>
-          <button
+          <Button
+            variant="primary"
+            icon={<LogIn className="h-4 w-4" />}
+            className="self-start sm:self-auto shrink-0"
             onClick={onOpenAuth}
-            className="rounded-2xl bg-gradient-to-r from-brand-600 to-brand-600 hover:from-brand-500 hover:to-brand-500 text-white px-6 py-2.5 text-xs font-black shadow-md shadow-brand-500/20 transition-all flex items-center gap-2 self-start sm:self-auto shrink-0"
           >
-            <LogIn className="h-4 w-4" />
-            <span>{t('common.loginRegister')}</span>
-          </button>
+            {t('common.loginRegister')}
+          </Button>
         </div>
       )}
 

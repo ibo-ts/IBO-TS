@@ -1,7 +1,7 @@
 import React from 'react';
 import clsx from 'clsx';
 
-type Variant = 'primary' | 'secondary' | 'ghost' | 'danger';
+type Variant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'success';
 type Size = 'sm' | 'md' | 'lg';
 
 export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
@@ -27,6 +27,10 @@ const VARIANT_CLASSES: Record<Variant, string> = {
     'bg-transparent hover:bg-brand-50 text-brand-700',
   danger:
     'bg-gradient-to-r from-rose-600 to-red-600 hover:from-rose-500 hover:to-red-500 text-white shadow-md shadow-red-500/20',
+  // Reserved for money-moving / earnings actions (payout wallet, affiliate
+  // payouts) where green carries real meaning -- not a decorative choice.
+  success:
+    'bg-emerald-600 hover:bg-emerald-500 text-white shadow-md shadow-emerald-500/20',
 };
 
 const SIZE_CLASSES: Record<Size, string> = {
