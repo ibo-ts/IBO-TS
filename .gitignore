@@ -136,3 +136,4 @@ opencode.json
 scanner/engine/new_engine/adaptive_state.json
 
 backend/credentials/
+frontend/tsconfig.tsbuildinfo
