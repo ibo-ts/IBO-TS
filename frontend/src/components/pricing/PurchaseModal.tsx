@@ -10,6 +10,7 @@ import {
 } from '../common/TailwindIcons';
 import { PricingService, SubscriptionPlan, DepositWallets } from '../../services/pricing';
 import { useI18n } from '../../i18n';
+import Button from '../common/Button';
 
 interface PurchaseModalProps {
   isOpen: boolean;
@@ -373,12 +374,13 @@ export const PurchaseModal: React.FC<PurchaseModalProps> = ({
             <CreditCard className="h-5 w-5 text-brand-600" />
             <h2 className="text-base font-black text-slate-900">{t('modal.title')}</h2>
           </div>
-          <button
+          <Button
+            variant="ghost"
+            size="sm"
+            className="!p-1.5 !rounded-full text-slate-400 hover:!bg-slate-100 hover:!text-slate-700"
             onClick={onClose}
-            className="rounded-full p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700 transition-colors"
-          >
-            <X className="h-5 w-5" />
-          </button>
+            icon={<X className="h-5 w-5" />}
+          />
         </div>
 
         {/* Plan Summary Card */}
@@ -578,15 +580,11 @@ export const PurchaseModal: React.FC<PurchaseModalProps> = ({
             )}
 
             {/* Submit Button */}
-            <button
-              type="submit"
-              disabled={isSubmitting}
-              className="w-full rounded-xl bg-gradient-to-r from-emerald-600 to-emerald-700 hover:from-emerald-500 hover:to-emerald-600 py-3 text-xs font-black text-white shadow-md transition-all flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer"
-            >
+            <Button type="submit" variant="success" fullWidth disabled={isSubmitting}>
               {isSubmitting ? (
                 <span>{isEn ? 'Creating Instant Invoice...' : 'در حال صدور فاکتور آنی...'}</span>
               ) : (
-                <>
+                <span className="inline-flex items-center gap-2">
                   <ShieldCheck className="h-4 w-4" />
                   <span>
                     {invoiceUrl
@@ -594,9 +592,9 @@ export const PurchaseModal: React.FC<PurchaseModalProps> = ({
                       : (isEn ? 'Pay Instantly & Auto-Activate' : 'پرداخت آنی و فعال‌سازی خودکار')}
                   </span>
                   <ExternalLink className="h-3.5 w-3.5" />
-                </>
+                </span>
               )}
-            </button>
+            </Button>
           </form>
         ) : SNAPPPAY_ENABLED && !isApk && method === 'snapppay' ? (
           <form onSubmit={handleSnappPayCheckout} className="mt-5 space-y-4">
@@ -792,20 +790,23 @@ export const PurchaseModal: React.FC<PurchaseModalProps> = ({
                   </div>
                 )}
 
-                <button
+                <Button
                   type="button"
-                  onClick={() => handleStorePurchase(activeStore)}
+                  variant="primary"
+                  fullWidth
+                  icon={<CreditCard className="h-4 w-4" />}
                   disabled={isSubmitting}
-                  className="w-full rounded-xl bg-brand-600 hover:bg-brand-500 py-3 text-xs font-black text-white shadow-md transition-all flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer"
+                  onClick={() => handleStorePurchase(activeStore)}
                 >
-                  <CreditCard className="h-4 w-4" />
-                  <span>
-                    {isApk
-                      ? (activeIsBazaar ? t('modal.bazaarBtnApk') : t('modal.myketBtnApk'))
-                      : (activeIsBazaar ? t('modal.bazaarBtnWeb') : t('modal.myketBtnWeb'))}
+                  <span className="inline-flex items-center gap-2">
+                    <span>
+                      {isApk
+                        ? (activeIsBazaar ? t('modal.bazaarBtnApk') : t('modal.myketBtnApk'))
+                        : (activeIsBazaar ? t('modal.bazaarBtnWeb') : t('modal.myketBtnWeb'))}
+                    </span>
+                    <ExternalLink className="h-3.5 w-3.5" />
                   </span>
-                  <ExternalLink className="h-3.5 w-3.5" />
-                </button>
+                </Button>
               </div>
             );
           })()

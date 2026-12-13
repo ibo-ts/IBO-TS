@@ -43,12 +43,20 @@ file is old).
   "button" is a timeframe segmented-control, not a CTA, intentionally
   left as-is (see KNOWN_ISSUES.md). Its off-brand `purple-600` gradient
   was fixed separately.
+- [x] `components/pricing/PricingView.tsx` (1/1 button migrated — the
+  "Select & Pay" / "Plan Details" CTA).
 
 ### Not started — ordered roughly by traffic/visibility (do the top of
 this list first; re-order if you learn something that changes priority)
 
-- [ ] `components/pricing/PricingView.tsx` (1) + `PurchaseModal.tsx`
-  (11) — money flow, high visibility, do early.
+- [x] `components/pricing/PurchaseModal.tsx` — close button, crypto
+  "Pay Instantly" submit, and store-purchase (Bazaar/Myket) submit
+  migrated to `Button` (3 of 11 raw buttons). The other 8 are
+  selection-toggle pills (payment method, coin, SnappPay installment
+  mode) — intentionally left raw, same reasoning as PerformanceView's
+  segmented control. SnappPay's own submit button was intentionally
+  left with its hardcoded `#00A859` brand green (third-party payment
+  provider's own button-color convention, not our brand).
 - [ ] `components/signals/SignalsDesk.tsx` (8)
 - [ ] `components/profile/ProfileView.tsx` (7)
 - [ ] `components/settings/SettingsView.tsx` (10)
