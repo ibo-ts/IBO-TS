@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useI18n } from '../../i18n';
 import { PricingService, SubscriptionPlan, UserOrder, DepositWallets } from '../../services/pricing';
 import { PurchaseModal } from './PurchaseModal';
+import Button from '../common/Button';
 import {
   Check,
   ShieldCheck,
@@ -274,20 +275,19 @@ export const PricingView: React.FC<PricingViewProps> = () => {
                 </div>
 
                 <div className="pt-6">
-                  <button
+                  <Button
+                    variant="primary"
+                    fullWidth
+                    icon={<CreditCard className="h-4 w-4" />}
                     onClick={() => {
                       setSelectedPlan(p);
                       setIsPurchaseModalOpen(true);
                     }}
-                    className="w-full rounded-xl bg-brand-600 hover:bg-brand-500 py-3 text-xs font-black text-white shadow-sm transition-all flex items-center justify-center gap-2 hover:scale-[1.01]"
                   >
-                    <CreditCard className="h-4 w-4" />
-                    <span>
-                      {isCompanion
-                        ? (isEn ? 'Plan Details' : 'مشاهده جزئیات')
-                        : (isEn ? 'Select & Pay' : 'انتخاب و پرداخت')}
-                    </span>
-                  </button>
+                    {isCompanion
+                      ? (isEn ? 'Plan Details' : 'مشاهده جزئیات')
+                      : (isEn ? 'Select & Pay' : 'انتخاب و پرداخت')}
+                  </Button>
                 </div>
               </div>
             );
