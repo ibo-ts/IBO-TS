@@ -50,12 +50,16 @@ You very likely already have everything you need natively:
    schema) that still needs a human "go".
 3. `auto_set_full/SKILLS_AND_TOOLS.md` — what tools, MCP servers, scripts
    and automation already exist for this project and how to invoke them.
-4. `auto_set_full/CHANGELOG.md` — newest entries first. This is the
+4. `auto_set_full/TODO.md` — the live, checkbox-level task list for
+   whatever multi-session work is currently in progress. If it has
+   unchecked items, that IS the current priority — resume it rather
+   than asking the human what to do next.
+5. `auto_set_full/CHANGELOG.md` — newest entries first. This is the
    project's real history in plain language; read at least the last ~20
    entries fully, skim older ones.
-5. `auto_set_full/KNOWN_ISSUES.md` — the standing "don't forget this"
+6. `auto_set_full/KNOWN_ISSUES.md` — the standing "don't forget this"
    list. Anything still unchecked here is live and not fixed.
-6. `auto_set_full/SELF_UPDATE_PROTOCOL.md` — the rule that you must keep
+7. `auto_set_full/SELF_UPDATE_PROTOCOL.md` — the rule that you must keep
    all of the above current. Read it now so you remember to apply it at
    the end of every piece of work, not just today.
 
