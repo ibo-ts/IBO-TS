@@ -57,8 +57,18 @@ this list first; re-order if you learn something that changes priority)
   segmented control. SnappPay's own submit button was intentionally
   left with its hardcoded `#00A859` brand green (third-party payment
   provider's own button-color convention, not our brand).
-- [ ] `components/signals/SignalsDesk.tsx` (8)
-- [ ] `components/profile/ProfileView.tsx` (7)
+- [x] `components/signals/SignalsDesk.tsx` — 4 of 8 migrated (back-to-
+  dashboard, profile/sign-in, view-plans CTA). Also fixed an off-brand
+  `yellow-400` (not in palette at all) on the back button. Left: 3
+  ALL/BUY/SELL filter-toggle pills (segmented control, same precedent
+  as PerformanceView) and the "Full Audited Performance" link, which is
+  styled as an inline text link, not a button shape — forcing it into
+  `Button` would add unwanted padding/border, so left as a plain
+  `<button>` with link-like classes.
+- [x] `components/profile/ProfileView.tsx` — 7/7 buttons migrated (sign
+  in, admin-affiliate hub, sign out, update password, delete-account
+  open/confirm/cancel). Also fixed an off-brand `purple-600` in the
+  admin-affiliate hub button's gradient.
 - [ ] `components/settings/SettingsView.tsx` (10)
 - [ ] `components/shell/Header.tsx` (3), `BottomDock.tsx` (5),
   `Footer.tsx` (3), `NavigationMenuSheet.tsx` (6) — global chrome, every

@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useI18n } from '../../i18n';
 import { UserMe, AuthService } from '../../services/auth';
 import { dispatchToast } from '../../services/toast';
+import Button from '../common/Button';
 import {
   User,
   Shield,
@@ -123,12 +124,9 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
           <p className="text-xs text-slate-500 max-w-sm mx-auto">
             {isEn ? 'Access to security settings, passwords, and active subscriptions requires sign-in.' : 'دسترسی به اطلاعات امنیتی، رمز عبور و اشتراک نیازمند ورود به حساب کاربری است.'}
           </p>
-          <button
-            onClick={onOpenAuth}
-            className="rounded-xl bg-brand-600 px-6 py-2.5 text-xs font-bold text-white shadow-sm hover:bg-brand-500 transition-colors"
-          >
+          <Button variant="primary" onClick={onOpenAuth}>
             {isEn ? 'Sign In to Account' : 'ورود به حساب کاربری'}
-          </button>
+          </Button>
         </div>
       </div>
     );
@@ -198,22 +196,14 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
           </div>
 
           {currentUser.role === 'admin' && onNavigateTab && (
-            <button
-              onClick={() => onNavigateTab('admin-affiliate')}
-              className="w-full flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-brand-600 to-purple-600 hover:from-brand-500 hover:to-purple-500 py-2.5 text-xs font-black text-white shadow-md shadow-brand-500/20 transition-all cursor-pointer"
-            >
-              <Shield className="h-4 w-4" />
-              <span>{isEn ? 'Affiliate CMS & Operations Hub' : 'پنل مدیریت و حساب‌وکتاب افیلیت'}</span>
-            </button>
+            <Button variant="primary" fullWidth icon={<Shield className="h-4 w-4" />} onClick={() => onNavigateTab('admin-affiliate')}>
+              {isEn ? 'Affiliate CMS & Operations Hub' : 'پنل مدیریت و حساب‌وکتاب افیلیت'}
+            </Button>
           )}
 
-          <button
-            onClick={() => AuthService.logout()}
-            className="w-full flex items-center justify-center gap-1.5 rounded-xl border border-red-200 bg-red-50 py-2.5 text-xs font-bold text-red-600 hover:bg-red-100 transition-colors"
-          >
-            <LogOut className="h-3.5 w-3.5" />
-            <span>{isEn ? 'Sign Out' : 'خروج از حساب کاربری'}</span>
-          </button>
+          <Button variant="danger" fullWidth icon={<LogOut className="h-3.5 w-3.5" />} onClick={() => AuthService.logout()}>
+            {isEn ? 'Sign Out' : 'خروج از حساب کاربری'}
+          </Button>
         </div>
 
         {/* Change Password Form */}
@@ -268,13 +258,9 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
               </div>
             </div>
 
-            <button
-              type="submit"
-              disabled={loading}
-              className="rounded-xl bg-brand-600 px-6 py-2.5 text-xs font-bold text-white shadow-sm hover:bg-brand-500 transition-colors disabled:opacity-50"
-            >
+            <Button type="submit" variant="primary" disabled={loading}>
               {loading ? (isEn ? 'Saving...' : 'در حال ثبت...') : (isEn ? 'Update Password' : 'به‌روزرسانی رمز عبور')}
-            </button>
+            </Button>
           </form>
 
           {/* Account Deletion / Privacy Compliance (Huawei Section 7.6, Samsung, GDPR) */}
@@ -292,13 +278,9 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                   </p>
                 </div>
                 {!deleteOpen && (
-                  <button
-                    type="button"
-                    onClick={() => setDeleteOpen(true)}
-                    className="self-start sm:self-auto rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2 text-[11px] font-bold text-rose-700 hover:bg-rose-100 transition-colors"
-                  >
+                  <Button variant="danger" size="sm" className="self-start sm:self-auto" onClick={() => setDeleteOpen(true)}>
                     {isEn ? 'Delete Account' : 'درخواست حذف حساب'}
-                  </button>
+                  </Button>
                 )}
               </div>
 
@@ -319,20 +301,12 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                       className="flex-1 rounded-xl border border-rose-200 bg-white px-3 py-2 text-xs font-mono text-slate-900 focus:border-rose-500 focus:outline-none"
                       required
                     />
-                    <button
-                      type="submit"
-                      disabled={deleteLoading}
-                      className="rounded-xl bg-rose-600 hover:bg-rose-500 px-4 py-2 text-xs font-bold text-white transition-colors disabled:opacity-50"
-                    >
+                    <Button type="submit" variant="danger" size="sm" disabled={deleteLoading}>
                       {deleteLoading ? (isEn ? 'Deleting...' : 'در حال حذف...') : (isEn ? 'Confirm Delete' : 'تایید حذف دائم')}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => { setDeleteOpen(false); setDeleteInput(''); }}
-                      className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50"
-                    >
+                    </Button>
+                    <Button type="button" variant="secondary" size="sm" onClick={() => { setDeleteOpen(false); setDeleteInput(''); }}>
                       {isEn ? 'Cancel' : 'انصراف'}
-                    </button>
+                    </Button>
                   </div>
                 </form>
               )}

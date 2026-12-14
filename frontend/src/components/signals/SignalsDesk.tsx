@@ -11,6 +11,7 @@ import {
   User
 } from '../common/TailwindIcons';
 import { useI18n } from '../../i18n';
+import Button from '../common/Button';
 
 interface SignalsDeskProps {
   isLoggedIn?: boolean;
@@ -137,13 +138,15 @@ export const SignalsDesk: React.FC<SignalsDeskProps> = ({
             </div>
 
             {onNavigateTab && (
-              <button
+              <Button
+                variant="secondary"
+                size="sm"
+                iconPosition="end"
+                icon={<ArrowRight className={`h-3.5 w-3.5 ${locale === 'fa' ? '' : 'rotate-180'}`} />}
                 onClick={() => onNavigateTab('dashboard')}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-yellow-400 hover:bg-yellow-300 active:bg-yellow-500 text-slate-950 px-4 py-2 text-xs font-black shadow-md border border-yellow-500/30 transition-all hover:scale-[1.02] active:scale-[0.98]"
               >
-                <span>{locale === 'fa' ? 'بازگشت به داشبورد' : 'Back to Dashboard'}</span>
-                <ArrowRight className={`h-3.5 w-3.5 ${locale === 'fa' ? '' : 'rotate-180'}`} />
-              </button>
+                {locale === 'fa' ? 'بازگشت به داشبورد' : 'Back to Dashboard'}
+              </Button>
             )}
           </div>
         </div>
@@ -266,30 +269,17 @@ export const SignalsDesk: React.FC<SignalsDeskProps> = ({
               </div>
               <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
                 {isLoggedIn ? (
-                  <button
-                    onClick={() => onNavigateTab ? onNavigateTab('profile') : undefined}
-                    className="inline-flex items-center gap-1.5 rounded-2xl border border-brand-200 bg-white px-5 py-2.5 text-xs font-black text-brand-700 shadow-sm hover:bg-brand-50 transition-all cursor-pointer"
-                  >
-                    <User className="h-4 w-4" />
-                    <span>{t('nav.profile')}</span>
-                  </button>
+                  <Button variant="secondary" icon={<User className="h-4 w-4" />} onClick={() => onNavigateTab ? onNavigateTab('profile') : undefined}>
+                    {t('nav.profile')}
+                  </Button>
                 ) : (
-                  <button
-                    onClick={onOpenAuth}
-                    className="rounded-2xl border border-brand-200 bg-white px-5 py-2.5 text-xs font-black text-brand-700 shadow-sm hover:bg-brand-50 transition-all cursor-pointer"
-                  >
+                  <Button variant="secondary" onClick={onOpenAuth}>
                     {locale === 'fa' ? 'ورود به حساب کاربری' : 'Sign In'}
-                  </button>
+                  </Button>
                 )}
-                <button
-                  onClick={() => onNavigateTab ? onNavigateTab('pricing') : undefined}
-                  className="rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 px-5 py-2.5 text-xs font-black text-white shadow-md shadow-emerald-500/20 transition-all hover:scale-105"
-                >
-                  <span className="flex items-center gap-1.5">
-                    <Gem className="h-4 w-4" />
-                    <span>{locale === 'fa' ? 'مشاهده پلن‌ها و فعال‌سازی ربات' : 'View Plans & Activate'}</span>
-                  </span>
-                </button>
+                <Button variant="success" icon={<Gem className="h-4 w-4" />} onClick={() => onNavigateTab ? onNavigateTab('pricing') : undefined}>
+                  {locale === 'fa' ? 'مشاهده پلن‌ها و فعال‌سازی ربات' : 'View Plans & Activate'}
+                </Button>
               </div>
             </div>
           )}

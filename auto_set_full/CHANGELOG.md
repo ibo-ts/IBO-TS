@@ -1,5 +1,15 @@
 # CHANGELOG — newest first. Plain language. Append, don't rewrite history.
 
+## 2026-12-13 — Button migration: SignalsDesk + ProfileView (+PricingView, PurchaseModal from the previous entry's follow-up)
+`PricingView.tsx` (1/1), `PurchaseModal.tsx` (3/11, rest are intentional
+toggle pills / a third-party SnappPay-branded button), `SignalsDesk.tsx`
+(4/8, rest are filter pills + one intentional text-link), `ProfileView.tsx`
+(7/7 — fully done) all migrated to the shared `Button`. Also fixed two
+more stray off-brand colors found along the way: a `yellow-400` (not in
+the palette at all) on Signals' back-to-dashboard button, and a
+`purple-600` gradient on Profile's admin-affiliate hub button. All
+builds clean, deployed, Railway status SUCCESS after each.
+
 ## 2026-12-12 — Minor off-brand color fix
 Fixed a stray `purple-600` in the performance page's timeframe selector
 gradient (missed by the earlier mechanical pass since it wasn't `blue/
