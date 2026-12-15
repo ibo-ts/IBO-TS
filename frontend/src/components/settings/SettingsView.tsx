@@ -15,6 +15,7 @@ import {
   Sliders
 } from '../common/TailwindIcons';
 import { useI18n } from '../../i18n';
+import Button from '../common/Button';
 
 interface SettingsViewProps {
   isLoggedIn?: boolean;
@@ -165,31 +166,19 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
         </p>
 
         <div className="pt-4 flex flex-wrap items-center justify-center gap-3">
-          <button
-            onClick={() => onNavigateTab ? onNavigateTab('pricing') : undefined}
-            className="inline-flex items-center gap-2 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 px-6 py-3 text-xs sm:text-sm font-black text-white shadow-lg shadow-emerald-500/25 transition-all hover:scale-105"
-          >
-            <Gem className="h-4 w-4" />
-            <span>{locale === 'fa' ? 'مشاهده پلن‌ها و فعال‌سازی اشتراک' : 'View Plans & Activate'}</span>
-          </button>
+          <Button variant="success" icon={<Gem className="h-4 w-4" />} onClick={() => onNavigateTab ? onNavigateTab('pricing') : undefined}>
+            {locale === 'fa' ? 'مشاهده پلن‌ها و فعال‌سازی اشتراک' : 'View Plans & Activate'}
+          </Button>
 
           {isLoggedIn ? (
-            <button
-              onClick={() => onNavigateTab ? onNavigateTab('profile') : undefined}
-              className="inline-flex items-center gap-2 rounded-2xl border border-brand-200 bg-white px-5 py-3 text-xs sm:text-sm font-black text-brand-700 shadow-sm hover:bg-brand-50 transition-all cursor-pointer"
-            >
-              <User className="h-4 w-4" />
-              <span>{t('nav.profile')}</span>
-            </button>
+            <Button variant="secondary" icon={<User className="h-4 w-4" />} onClick={() => onNavigateTab ? onNavigateTab('profile') : undefined}>
+              {t('nav.profile')}
+            </Button>
           ) : (
             onOpenAuth && (
-              <button
-                onClick={onOpenAuth}
-                className="inline-flex items-center gap-2 rounded-2xl border border-brand-200 bg-white px-5 py-3 text-xs sm:text-sm font-black text-brand-700 shadow-sm hover:bg-brand-50 transition-all cursor-pointer"
-              >
-                <LogIn className="h-4 w-4" />
-                <span>{locale === 'fa' ? 'ورود به حساب کاربری' : 'Sign In'}</span>
-              </button>
+              <Button variant="secondary" icon={<LogIn className="h-4 w-4" />} onClick={onOpenAuth}>
+                {locale === 'fa' ? 'ورود به حساب کاربری' : 'Sign In'}
+              </Button>
             )
           )}
         </div>
@@ -446,22 +435,15 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
 
             {/* Action Buttons */}
             <div className="flex flex-wrap items-center gap-3 pt-2">
-              <button
-                onClick={handleTestConnection}
-                disabled={testing}
-                className="rounded-2xl border border-brand-200 bg-white px-6 py-3 text-xs font-black text-slate-800 shadow-sm hover:bg-brand-50 transition-all disabled:opacity-50"
-              >
+              <Button variant="secondary" disabled={testing} onClick={handleTestConnection}>
                 {testing
                   ? (locale === 'fa' ? 'در حال آزمایش اتصال...' : 'Testing...')
                   : (locale === 'fa' ? 'آزمایش اتصال زنده' : 'Test Live Connection')}
-              </button>
+              </Button>
 
-              <button
-                onClick={handleSaveCredentials}
-                className="rounded-2xl bg-gradient-to-r from-brand-600 to-brand-600 hover:from-brand-500 hover:to-brand-500 px-6 py-3 text-xs font-black text-white shadow-md shadow-brand-500/25 transition-all"
-              >
+              <Button variant="primary" onClick={handleSaveCredentials}>
                 {locale === 'fa' ? 'ذخیره در گاوصندوق امن' : 'Save to Vault'}
-              </button>
+              </Button>
             </div>
           </div>
         )

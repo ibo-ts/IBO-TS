@@ -94,28 +94,29 @@ export default function ScrollStory() {
   );
 
   return (
-    <div ref={stageRef} className="relative" style={{ height: '260vh' }}>
+    <div ref={stageRef} className="relative" style={{ height: '200vh' }}>
       <div className="sticky top-16 overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-0">
           {/* Narrative side */}
-          <div className="p-6 sm:p-10 flex flex-col justify-center min-h-[280px]">
-            {steps.map((s, i) => (
-              <div
-                key={i}
-                className="transition-opacity duration-500 absolute lg:static"
-                style={{
-                  opacity: activeStepIdx === i ? 1 : 0,
-                  pointerEvents: activeStepIdx === i ? 'auto' : 'none',
-                  position: activeStepIdx === i ? 'static' : 'absolute',
-                }}
-              >
-                <div className="text-xs font-black text-brand-600 mb-2">
-                  {String(i + 1).padStart(2, '0')} / {String(steps.length).padStart(2, '0')}
+          <div className="p-6 sm:p-10 flex flex-col justify-center">
+            <div className="relative" style={{ minHeight: 160 }}>
+              {steps.map((s, i) => (
+                <div
+                  key={i}
+                  className="absolute inset-0 transition-opacity duration-500 ease-out"
+                  style={{
+                    opacity: activeStepIdx === i ? 1 : 0,
+                    pointerEvents: activeStepIdx === i ? 'auto' : 'none',
+                  }}
+                >
+                  <div className="text-xs font-black text-brand-600 mb-2">
+                    {String(i + 1).padStart(2, '0')} / {String(steps.length).padStart(2, '0')}
+                  </div>
+                  <h3 className="text-xl sm:text-2xl font-black text-slate-900 mb-3">{s.title}</h3>
+                  <p className="text-sm text-slate-600 leading-relaxed max-w-sm">{s.body}</p>
                 </div>
-                <h3 className="text-xl sm:text-2xl font-black text-slate-900 mb-3">{s.title}</h3>
-                <p className="text-sm text-slate-600 leading-relaxed max-w-sm">{s.body}</p>
-              </div>
-            ))}
+              ))}
+            </div>
             <div className="mt-8 h-1.5 w-full max-w-xs rounded-full bg-slate-100 overflow-hidden">
               <div
                 className="h-full rounded-full bg-gradient-to-r from-brand-600 to-brand-400"
