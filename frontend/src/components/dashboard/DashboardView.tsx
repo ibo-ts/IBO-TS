@@ -2,6 +2,8 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { DashboardService, DashboardKpi } from '../../services/dashboard';
 import { dispatchToast } from '../../services/toast';
 import { RealChart } from '../common/RealChart';
+import ScrollStory from './ScrollStory';
+import Button from '../common/Button';
 import { useI18n } from '../../i18n';
 import {
   Gem,
@@ -195,13 +197,13 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           {/* Card 1: Subscription Status */}
           <div
             onClick={() => onNavigateTab('pricing')}
-            className="cursor-pointer rounded-3xl border border-blue-200/90 bg-gradient-to-br from-blue-50/80 via-white to-indigo-50/60 p-5 shadow-sm space-y-2 hover:shadow-md hover:border-blue-400 transition-all"
+            className="cursor-pointer rounded-3xl border border-brand-200/90 bg-gradient-to-br from-brand-50/80 via-white to-brand-50/60 p-5 shadow-sm space-y-2 hover:shadow-md hover:border-brand-400 transition-all"
           >
             <div className="flex items-center justify-between text-slate-400">
               <span className="text-xs font-black text-slate-700">
                 {locale === 'fa' ? 'وضعیت اشتراک' : 'Subscription Status'}
               </span>
-              <div className="p-2 rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white shadow-md shadow-blue-500/20">
+              <div className="p-2 rounded-2xl bg-gradient-to-br from-brand-600 to-brand-600 text-white shadow-md shadow-brand-500/20">
                 <Gem className="h-5 w-5" />
               </div>
             </div>
@@ -216,13 +218,13 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           {/* Card 2: Exchange Balance */}
           <div
             onClick={() => onNavigateTab('settings')}
-            className="cursor-pointer rounded-3xl border border-sky-200/90 bg-gradient-to-br from-sky-50/80 via-white to-cyan-50/60 p-5 shadow-sm space-y-2 hover:shadow-md hover:border-sky-400 transition-all"
+            className="cursor-pointer rounded-3xl border border-brand-200/90 bg-gradient-to-br from-brand-50/80 via-white to-brand-50/60 p-5 shadow-sm space-y-2 hover:shadow-md hover:border-brand-400 transition-all"
           >
             <div className="flex items-center justify-between text-slate-400">
               <span className="text-xs font-black text-slate-700">
                 {t('dashboard.kpiBalance')}
               </span>
-              <div className="p-2 rounded-2xl bg-gradient-to-br from-sky-600 to-cyan-600 text-white shadow-md shadow-sky-500/20">
+              <div className="p-2 rounded-2xl bg-gradient-to-br from-brand-600 to-brand-600 text-white shadow-md shadow-brand-500/20">
                 <Wallet className="h-5 w-5" />
               </div>
             </div>
@@ -260,7 +262,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           {/* Card 4: Strategy Success Rate */}
           <div
             onClick={() => onNavigateTab('performance')}
-            className="cursor-pointer rounded-3xl border border-amber-200/90 bg-gradient-to-br from-amber-50/80 via-white to-indigo-50/60 p-5 shadow-sm space-y-2 hover:shadow-md hover:border-amber-400 transition-all"
+            className="cursor-pointer rounded-3xl border border-amber-200/90 bg-gradient-to-br from-amber-50/80 via-white to-brand-50/60 p-5 shadow-sm space-y-2 hover:shadow-md hover:border-amber-400 transition-all"
           >
             <div className="flex items-center justify-between text-slate-400">
               <span className="text-xs font-black text-slate-700">
@@ -280,10 +282,10 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         </div>
 
         {/* Real Performance Equity Curve Chart */}
-        <div className="rounded-3xl border border-blue-200/80 bg-gradient-to-br from-white via-blue-50/20 to-indigo-50/30 p-6 shadow-sm space-y-4">
+        <div className="rounded-3xl border border-brand-200/80 bg-gradient-to-br from-white via-brand-50/20 to-brand-50/30 p-6 shadow-sm space-y-4">
           <div className="flex items-center justify-between flex-wrap gap-2">
             <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white shadow-md shadow-blue-500/20">
+              <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-br from-brand-600 to-brand-600 text-white shadow-md shadow-brand-500/20">
                 <TrendingUp className="h-5 w-5" />
               </div>
               <div>
@@ -299,7 +301,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             </div>
             <button
               onClick={() => onNavigateTab('performance')}
-              className="inline-flex items-center gap-1.5 rounded-2xl border border-blue-200 bg-white px-4 py-2 text-xs font-black text-blue-700 hover:bg-blue-50 shadow-sm transition-all"
+              className="inline-flex items-center gap-1.5 rounded-2xl border border-brand-200 bg-white px-4 py-2 text-xs font-black text-brand-700 hover:bg-brand-50 shadow-sm transition-all"
             >
               <span>{t('dashboard.ctaViewPerformance')}</span>
               <ArrowUpRight className="h-4 w-4" />
@@ -362,10 +364,10 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             {/* Bento 2: Performance Analytics */}
             <div
               onClick={() => onNavigateTab('performance')}
-              className="cursor-pointer rounded-3xl border border-slate-200/90 bg-gradient-to-br from-white via-sky-50/20 to-white p-5 shadow-sm hover:shadow-md transition-all space-y-3 group hover:border-sky-300"
+              className="cursor-pointer rounded-3xl border border-slate-200/90 bg-gradient-to-br from-white via-brand-50/20 to-white p-5 shadow-sm hover:shadow-md transition-all space-y-3 group hover:border-brand-300"
             >
               <div className="flex items-center justify-between">
-                <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-sky-50 text-sky-600 border border-sky-100">
+                <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-brand-50 text-brand-600 border border-brand-100">
                   <BarChart3 className="h-6 w-6" />
                 </div>
                 <ChevronLeft className="h-5 w-5 text-slate-400 rtl:rotate-0 ltr:rotate-180 rtl:group-hover:-translate-x-1 ltr:group-hover:translate-x-1 transition-transform" />
@@ -385,10 +387,10 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             {/* Bento 3: Settings & Vault */}
             <div
               onClick={() => onNavigateTab('settings')}
-              className="cursor-pointer rounded-3xl border border-slate-200/90 bg-gradient-to-br from-white via-indigo-50/20 to-white p-5 shadow-sm hover:shadow-md transition-all space-y-3 group hover:border-indigo-300"
+              className="cursor-pointer rounded-3xl border border-slate-200/90 bg-gradient-to-br from-white via-brand-50/20 to-white p-5 shadow-sm hover:shadow-md transition-all space-y-3 group hover:border-brand-300"
             >
               <div className="flex items-center justify-between">
-                <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-600 border border-indigo-100">
+                <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-brand-50 text-brand-600 border border-brand-100">
                   <Sliders className="h-6 w-6" />
                 </div>
                 <ChevronLeft className="h-5 w-5 text-slate-400 rtl:rotate-0 ltr:rotate-180 rtl:group-hover:-translate-x-1 ltr:group-hover:translate-x-1 transition-transform" />
@@ -416,10 +418,10 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   return (
     <div className="space-y-8 font-sans">
       {/* Hero Showcase Banner */}
-      <div className="rounded-3xl border border-blue-200/90 bg-gradient-to-br from-blue-50/90 via-white to-indigo-50/70 p-6 sm:p-8 shadow-sm relative overflow-hidden">
+      <div className="rounded-3xl border border-brand-200/90 bg-gradient-to-br from-brand-50/90 via-white to-brand-50/70 p-6 sm:p-8 shadow-sm relative overflow-hidden">
         <div className="relative z-10 space-y-4">
           <div className="flex items-center gap-2 flex-wrap">
-            <div className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-blue-600 to-indigo-600 px-4 py-1.5 text-xs font-black text-white shadow-md shadow-blue-500/20 animate-gradient-flow">
+            <div className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-brand-600 to-brand-600 px-4 py-1.5 text-xs font-black text-white shadow-md shadow-brand-500/20 animate-gradient-flow">
               <Sparkles className="h-4 w-4" />
               <span>{t('dashboard.guestHeroBadge')}</span>
             </div>
@@ -441,62 +443,50 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           </p>
 
           <div className="flex items-center gap-3 flex-wrap pt-2">
-            <button
-              onClick={() => onNavigateTab('pricing')}
-              className="rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 px-5 py-3 text-xs font-black text-white shadow-md shadow-emerald-500/20 transition-all flex items-center gap-2"
-            >
-              <Zap className="h-4 w-4" />
-              <span>{t('dashboard.ctaUpgradePlan')}</span>
-            </button>
+            <Button variant="primary" icon={<Zap className="h-4 w-4" />} onClick={() => onNavigateTab('pricing')}>
+              {t('dashboard.ctaUpgradePlan')}
+            </Button>
 
             {isLoggedIn ? (
-              <button
-                onClick={() => onNavigateTab('profile')}
-                className="rounded-2xl bg-gradient-to-r from-blue-600 via-indigo-600 to-blue-700 hover:from-blue-500 hover:to-indigo-500 px-5 py-3 text-xs font-black text-white shadow-md shadow-blue-500/20 transition-all flex items-center gap-2 cursor-pointer"
-              >
-                <User className="h-4 w-4" />
-                <span>{t('nav.profile')}</span>
-              </button>
+              <Button variant="secondary" icon={<User className="h-4 w-4" />} onClick={() => onNavigateTab('profile')}>
+                {t('nav.profile')}
+              </Button>
             ) : (
-              <button
-                onClick={onOpenAuth}
-                className="rounded-2xl bg-gradient-to-r from-blue-600 via-indigo-600 to-blue-700 hover:from-blue-500 hover:to-indigo-500 px-5 py-3 text-xs font-black text-white shadow-md shadow-blue-500/20 transition-all flex items-center gap-2 cursor-pointer"
-              >
-                <LogIn className="h-4 w-4" />
-                <span>{t('dashboard.ctaLoginRegister')}</span>
-              </button>
+              <Button variant="secondary" icon={<LogIn className="h-4 w-4" />} onClick={onOpenAuth}>
+                {t('dashboard.ctaLoginRegister')}
+              </Button>
             )}
 
-            <button
-              onClick={() => onNavigateTab('features')}
-              className="rounded-2xl border border-slate-200 bg-white hover:bg-slate-50 px-4 py-3 text-xs font-black text-slate-700 shadow-sm transition-all"
-            >
-              <span>{t('dashboard.ctaExploreFeatures')}</span>
-            </button>
+            <Button variant="ghost" onClick={() => onNavigateTab('features')}>
+              {t('dashboard.ctaExploreFeatures')}
+            </Button>
           </div>
         </div>
 
         {/* Ambient Decorative Gradient Blob */}
-        <div className="absolute -top-24 -left-24 w-72 h-72 bg-gradient-to-br from-blue-400/20 via-indigo-400/15 to-transparent rounded-full blur-3xl pointer-events-none" />
+        <div className="absolute -top-24 -left-24 w-72 h-72 bg-gradient-to-br from-brand-400/20 via-brand-400/15 to-transparent rounded-full blur-3xl pointer-events-none" />
         <div className="absolute -bottom-24 -right-24 w-72 h-72 bg-gradient-to-tl from-emerald-400/20 via-teal-400/10 to-transparent rounded-full blur-3xl pointer-events-none" />
       </div>
+
+      {/* Scroll-driven narrative: chart draws and captions change as the page scrolls */}
+      <ScrollStory />
 
       {/* 4 Proven Value Metrics Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {/* Metric 1: Cumulative Return */}
         <div
           onClick={() => onNavigateTab('performance')}
-          className="cursor-pointer rounded-3xl border border-blue-200/90 bg-gradient-to-br from-blue-500/10 via-indigo-500/5 to-cyan-500/15 p-5 shadow-sm space-y-2 hover:shadow-md hover:border-blue-400 transition-all"
+          className="cursor-pointer rounded-3xl border border-brand-200/90 bg-gradient-to-br from-brand-500/10 via-brand-500/5 to-brand-500/15 p-5 shadow-sm space-y-2 hover:shadow-md hover:border-brand-400 transition-all"
         >
           <div className="flex items-center justify-between text-slate-400">
             <span className="text-xs font-black text-slate-700">
               {t('dashboard.kpiCumGrowth')}
             </span>
-            <div className="p-2 rounded-2xl bg-gradient-to-br from-blue-600 to-cyan-600 text-white shadow-md shadow-blue-500/20">
+            <div className="p-2 rounded-2xl bg-gradient-to-br from-brand-600 to-brand-600 text-white shadow-md shadow-brand-500/20">
               <TrendingUp className="h-5 w-5" />
             </div>
           </div>
-          <div className="text-2xl font-black text-blue-700 font-mono" dir="ltr">
+          <div className="text-2xl font-black text-brand-700 font-mono" dir="ltr">
             {kpi?.cumulativePnl || '+45,403.4%'}
           </div>
           <div className="text-xs font-semibold text-slate-500">
@@ -549,17 +539,17 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         {/* Metric 4: Sharpe Ratio */}
         <div
           onClick={() => onNavigateTab('performance')}
-          className="cursor-pointer rounded-3xl border border-indigo-200/90 bg-gradient-to-br from-indigo-500/10 via-purple-500/5 to-pink-500/15 p-5 shadow-sm space-y-2 hover:shadow-md hover:border-indigo-400 transition-all"
+          className="cursor-pointer rounded-3xl border border-brand-200/90 bg-gradient-to-br from-brand-500/10 via-purple-500/5 to-pink-500/15 p-5 shadow-sm space-y-2 hover:shadow-md hover:border-brand-400 transition-all"
         >
           <div className="flex items-center justify-between text-slate-400">
             <span className="text-xs font-black text-slate-700">
               {t('dashboard.kpiSharpe')}
             </span>
-            <div className="p-2 rounded-2xl bg-gradient-to-br from-indigo-600 to-purple-600 text-white shadow-md shadow-indigo-500/20">
+            <div className="p-2 rounded-2xl bg-gradient-to-br from-brand-600 to-purple-600 text-white shadow-md shadow-brand-500/20">
               <Zap className="h-5 w-5" />
             </div>
           </div>
-          <div className="text-2xl font-black text-indigo-700 font-mono" dir="ltr">
+          <div className="text-2xl font-black text-brand-700 font-mono" dir="ltr">
             {kpi?.sharpeRatio || '12.82'}
           </div>
           <div className="text-xs font-semibold text-slate-500">
@@ -569,10 +559,10 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       </div>
 
       {/* Cumulative Capital Growth Chart */}
-      <div className="rounded-3xl border border-blue-200/80 bg-gradient-to-br from-white via-blue-50/20 to-indigo-50/30 p-6 shadow-sm space-y-4">
+      <div className="rounded-3xl border border-brand-200/80 bg-gradient-to-br from-white via-brand-50/20 to-brand-50/30 p-6 shadow-sm space-y-4">
         <div className="flex items-center justify-between flex-wrap gap-2">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white shadow-md shadow-blue-500/20">
+            <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-br from-brand-600 to-brand-600 text-white shadow-md shadow-brand-500/20">
               <TrendingUp className="h-5 w-5" />
             </div>
             <div>
@@ -588,7 +578,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           </div>
           <button
             onClick={() => onNavigateTab('performance')}
-            className="inline-flex items-center gap-1.5 rounded-2xl border border-blue-200 bg-white px-4 py-2 text-xs font-black text-blue-700 hover:bg-blue-50 shadow-sm transition-all"
+            className="inline-flex items-center gap-1.5 rounded-2xl border border-brand-200 bg-white px-4 py-2 text-xs font-black text-brand-700 hover:bg-brand-50 shadow-sm transition-all"
           >
             <span>{t('dashboard.ctaViewPerformance')}</span>
             <ArrowUpRight className="h-4 w-4" />
@@ -634,9 +624,9 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           {/* Pillar 1: No Emotion */}
           <div
             onClick={() => onNavigateTab('features')}
-            className="cursor-pointer rounded-3xl border border-sky-200/80 bg-gradient-to-br from-sky-50/70 via-white to-blue-50/50 p-6 shadow-sm space-y-3 hover:shadow-md hover:border-sky-400 hover:scale-[1.01] transition-all"
+            className="cursor-pointer rounded-3xl border border-brand-200/80 bg-gradient-to-br from-brand-50/70 via-white to-brand-50/50 p-6 shadow-sm space-y-3 hover:shadow-md hover:border-brand-400 hover:scale-[1.01] transition-all"
           >
-            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-sky-500 to-blue-600 text-white shadow-md shadow-sky-500/20">
+            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-brand-500 to-brand-600 text-white shadow-md shadow-brand-500/20">
               <Zap className="h-6 w-6" />
             </div>
             <h3 className="text-base font-black text-slate-900">
@@ -666,9 +656,9 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           {/* Pillar 3: Compound Growth */}
           <div
             onClick={() => onNavigateTab('pricing')}
-            className="cursor-pointer rounded-3xl border border-indigo-200/80 bg-gradient-to-br from-indigo-50/70 via-white to-purple-50/50 p-6 shadow-sm space-y-3 hover:shadow-md hover:border-indigo-400 hover:scale-[1.01] transition-all"
+            className="cursor-pointer rounded-3xl border border-brand-200/80 bg-gradient-to-br from-brand-50/70 via-white to-purple-50/50 p-6 shadow-sm space-y-3 hover:shadow-md hover:border-brand-400 hover:scale-[1.01] transition-all"
           >
-            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-500 to-purple-600 text-white shadow-md shadow-indigo-500/20">
+            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-brand-500 to-purple-600 text-white shadow-md shadow-brand-500/20">
               <Sparkles className="h-6 w-6" />
             </div>
             <h3 className="text-base font-black text-slate-900">
@@ -684,7 +674,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       {/* Interactive FAQ Section */}
       <div className="space-y-4">
         <div className="flex items-center gap-2.5">
-          <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
+          <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-brand-50 text-brand-600">
             <HelpCircle className="h-5 w-5" />
           </div>
           <div>
@@ -714,7 +704,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               >
                 <span>{item.q}</span>
                 {openFaq === idx ? (
-                  <ChevronUp className="h-4 w-4 text-blue-600 shrink-0" />
+                  <ChevronUp className="h-4 w-4 text-brand-600 shrink-0" />
                 ) : (
                   <ChevronDown className="h-4 w-4 text-slate-400 shrink-0" />
                 )}
@@ -730,12 +720,12 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       </div>
 
       {/* High-Converting Bottom Action Banner */}
-      <div className="rounded-3xl border border-blue-300 bg-gradient-to-r from-blue-600 via-indigo-600 to-blue-700 p-6 sm:p-8 text-white shadow-xl shadow-blue-600/20 flex flex-col md:flex-row items-center justify-between gap-6 animate-gradient-flow">
+      <div className="rounded-3xl border border-brand-300 bg-gradient-to-r from-brand-600 via-brand-600 to-brand-700 p-6 sm:p-8 text-white shadow-xl shadow-brand-600/20 flex flex-col md:flex-row items-center justify-between gap-6 animate-gradient-flow">
         <div className="space-y-2 text-center md:text-start">
           <h3 className="text-lg sm:text-xl font-black text-white">
             {t('dashboard.ctaBannerTitle')}
           </h3>
-          <p className="text-xs sm:text-sm font-semibold text-blue-100 max-w-xl">
+          <p className="text-xs sm:text-sm font-semibold text-brand-100 max-w-xl">
             {t('dashboard.ctaBannerSubtitle')}
           </p>
         </div>
@@ -743,7 +733,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         <div className="flex items-center gap-3 shrink-0 flex-wrap justify-center">
           <button
             onClick={() => onNavigateTab('pricing')}
-            className="rounded-2xl bg-white px-6 py-3 text-xs font-black text-blue-700 shadow-md hover:bg-slate-50 transition-all"
+            className="rounded-2xl bg-white px-6 py-3 text-xs font-black text-brand-700 shadow-md hover:bg-slate-50 transition-all"
           >
             {t('dashboard.ctaBannerBtn')}
           </button>

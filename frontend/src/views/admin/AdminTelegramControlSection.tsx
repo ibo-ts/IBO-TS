@@ -352,10 +352,10 @@ export const AdminTelegramControlSection: React.FC = () => {
           <div className="bg-white rounded-3xl border border-slate-200 p-6 shadow-sm space-y-4">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2 font-black text-sm text-slate-900">
-                <Sliders className="h-5 w-5 text-indigo-600" />
+                <Sliders className="h-5 w-5 text-brand-600" />
                 <span>اختیارات ۱۰۰٪ اکانت تلگرام مالک (Bot API + TDLib)</span>
               </div>
-              <span className="px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 font-bold">
+              <span className="px-2.5 py-1 rounded-lg bg-brand-50 text-brand-700 font-bold">
                 {accountCtrl.surface_mode}
               </span>
             </div>
@@ -461,7 +461,7 @@ export const AdminTelegramControlSection: React.FC = () => {
               <button
                 disabled={busyAction}
                 onClick={handleSaveOwnerPolicy}
-                className="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-black cursor-pointer disabled:opacity-50"
+                className="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-black cursor-pointer disabled:opacity-50"
               >
                 ذخیره اختیارات مالک
               </button>
@@ -471,7 +471,7 @@ export const AdminTelegramControlSection: React.FC = () => {
           {/* Live Environment & Session Readiness + VIP Invite Link Generator */}
           <div className="bg-white rounded-3xl border border-slate-200 p-6 shadow-sm space-y-4">
             <div className="flex items-center gap-2 font-black text-sm text-slate-900">
-              <Radio className="h-5 w-5 text-sky-600" />
+              <Radio className="h-5 w-5 text-brand-600" />
               <span>وضعیت واقعی اتصال Bot API، سشن TDLib و Search Console</span>
             </div>
 
@@ -591,7 +591,7 @@ export const AdminTelegramControlSection: React.FC = () => {
                 <button
                   disabled={busyAction}
                   onClick={handleCreateInvite}
-                  className="px-3 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-black cursor-pointer disabled:opacity-50"
+                  className="px-3 py-1.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-black cursor-pointer disabled:opacity-50"
                 >
                   تولید لینک دعوت
                 </button>
@@ -605,7 +605,7 @@ export const AdminTelegramControlSection: React.FC = () => {
       {/* 3. Unified Jobs Inventory */}
       <div className="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
         <div className="p-5 border-b border-slate-100 font-black text-sm text-slate-900 flex items-center gap-2">
-          <FileText className="h-4 w-4 text-indigo-600" />
+          <FileText className="h-4 w-4 text-brand-600" />
           <span>فهرست یکپارچه اسکریپت‌ها، زمان‌بندها و شنونده‌های رویداد ({overview?.jobs.length || 0})</span>
         </div>
         <div className="overflow-x-auto">
@@ -671,7 +671,7 @@ export const AdminTelegramControlSection: React.FC = () => {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <div className="bg-white rounded-3xl border border-slate-200 p-6 shadow-sm space-y-3">
           <div className="font-black text-sm text-slate-900 flex items-center gap-2">
-            <Globe className="h-4 w-4 text-sky-600" />
+            <Globe className="h-4 w-4 text-brand-600" />
             <span>ثبت رویداد تاییدشده با بررسی SEO/AEO/GEO و تگ UTM</span>
           </div>
           <div className="grid grid-cols-2 gap-2">
@@ -735,7 +735,7 @@ export const AdminTelegramControlSection: React.FC = () => {
           <button
             disabled={busyAction}
             onClick={handleQueueEvent}
-            className="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-black cursor-pointer disabled:opacity-50"
+            className="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-black cursor-pointer disabled:opacity-50"
           >
             ارزیابی کیفیت و افزودن به صف تایید
           </button>
@@ -772,7 +772,7 @@ export const AdminTelegramControlSection: React.FC = () => {
                   {item.approval_status === 'approved' && (
                     <button
                       onClick={() => handleDispatchLive(item.id)}
-                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-sky-600 text-white font-bold cursor-pointer"
+                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-brand-600 text-white font-bold cursor-pointer"
                     >
                       <Send className="h-3.5 w-3.5" /> ارسال واقعی به کانال مجاز
                     </button>
@@ -835,7 +835,7 @@ export const AdminTelegramControlSection: React.FC = () => {
                   <td className="py-2 px-4 font-mono">{ev.actor}</td>
                   <td className="py-2 px-4 font-bold text-slate-800">{ev.action}</td>
                   <td className="py-2 px-4 font-mono text-slate-600">{ev.resource}</td>
-                  <td className="py-2 px-4 font-black text-indigo-700">{ev.decision}</td>
+                  <td className="py-2 px-4 font-black text-brand-700">{ev.decision}</td>
                 </tr>
               ))}
             </tbody>

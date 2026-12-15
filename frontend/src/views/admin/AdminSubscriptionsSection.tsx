@@ -119,7 +119,7 @@ export const AdminSubscriptionsSection: React.FC = () => {
             onClick={() => setSubTab('ledger')}
             className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-black transition-all cursor-pointer ${
               subTab === 'ledger'
-                ? 'bg-indigo-600 text-white shadow-sm'
+                ? 'bg-brand-600 text-white shadow-sm'
                 : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
             }`}
           >
@@ -130,7 +130,7 @@ export const AdminSubscriptionsSection: React.FC = () => {
             onClick={() => setSubTab('plans')}
             className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-black transition-all cursor-pointer ${
               subTab === 'plans'
-                ? 'bg-indigo-600 text-white shadow-sm'
+                ? 'bg-brand-600 text-white shadow-sm'
                 : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
             }`}
           >
@@ -200,7 +200,7 @@ export const AdminSubscriptionsSection: React.FC = () => {
                   value={q}
                   onChange={(e) => setQ(e.target.value)}
                   placeholder={isEn ? 'Search user email, TX hash, plan code...' : 'جستجوی ایمیل، هش تراکنش (TXID) یا کد پلن...'}
-                  className="w-full pr-10 pl-4 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold outline-none focus:border-indigo-500"
+                  className="w-full pr-10 pl-4 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold outline-none focus:border-brand-500"
                 />
               </div>
               <button
@@ -254,7 +254,7 @@ export const AdminSubscriptionsSection: React.FC = () => {
                   {loading ? (
                     <tr>
                       <td colSpan={5} className="py-12 text-center text-slate-400">
-                        <RefreshCw className="h-6 w-6 animate-spin mx-auto mb-2 text-indigo-600" />
+                        <RefreshCw className="h-6 w-6 animate-spin mx-auto mb-2 text-brand-600" />
                         در حال دریافت لیست اشتراک‌ها...
                       </td>
                     </tr>
@@ -278,7 +278,7 @@ export const AdminSubscriptionsSection: React.FC = () => {
                               {s.plan_code}
                             </span>
                             {s.has_bot_addon && (
-                              <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-indigo-100 text-indigo-700">
+                              <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-brand-100 text-brand-700">
                                 +Bot Addon
                               </span>
                             )}
@@ -329,7 +329,7 @@ export const AdminSubscriptionsSection: React.FC = () => {
                             <button
                               disabled={busyId === s.id}
                               onClick={() => handlePatchSub(s.id, { has_bot_addon: !s.has_bot_addon })}
-                              className="px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 border border-indigo-200 font-bold cursor-pointer"
+                              className="px-2.5 py-1 rounded-lg bg-brand-50 text-brand-700 border border-brand-200 font-bold cursor-pointer"
                             >
                               {s.has_bot_addon ? 'حذف ربات' : '+ربات'}
                             </button>
@@ -396,7 +396,7 @@ export const AdminSubscriptionsSection: React.FC = () => {
               <div key={plan.id} className="bg-white rounded-3xl border border-slate-200 p-6 shadow-sm space-y-4 text-xs">
                 <div className="flex items-center justify-between">
                   <div>
-                    <span className="font-mono text-[11px] font-black px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 border border-indigo-200">
+                    <span className="font-mono text-[11px] font-black px-2.5 py-1 rounded-lg bg-brand-50 text-brand-700 border border-brand-200">
                       {plan.code} • {plan.duration_days} روز
                     </span>
                     <h4 className="text-base font-black text-slate-900 mt-2">{plan.title_fa}</h4>
@@ -502,7 +502,7 @@ export const AdminSubscriptionsSection: React.FC = () => {
                   <button
                     disabled={savingPlanId === plan.id}
                     onClick={() => handleSavePlan(plan)}
-                    className="flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-black cursor-pointer disabled:opacity-50"
+                    className="flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-black cursor-pointer disabled:opacity-50"
                   >
                     <Check className="h-4 w-4" />
                     <span>{savingPlanId === plan.id ? 'در حال ذخیره...' : 'ذخیره تعرفه پلن'}</span>

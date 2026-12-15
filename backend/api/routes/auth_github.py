@@ -363,8 +363,13 @@ async def github_auth_callback(request: Request, db: AsyncSession = Depends(get_
         )
 
     is_secure = False if ("localhost" in host or "127.0.0.1" in host) else True
+    # The frontend (ibo-ts.com / ibo-ts.ir) and the API (api.ibo-ts.com) are
+    # different sites, so this session cookie must be sent cross-site.
+    # SameSite=None requires Secure=True, which `is_secure` already is in
+    # production; only fall back to Lax for local/dev where it isn't.
+    session_samesite = "none" if is_secure else "lax"
     resp = Response(status_code=303, headers={"Location": f"/?auth=ok&token={jwt}", "Cache-Control": "no-store"})
-    resp.set_cookie("ibots_session_jwt", jwt, max_age=86400 * 30, samesite="lax",
+    resp.set_cookie("ibots_session_jwt", jwt, max_age=86400 * 30, samesite=session_samesite,
                     path="/", httponly=True, secure=is_secure)
     resp.delete_cookie(GITHUB_STATE_COOKIE, path="/api/v1/auth")
     return resp

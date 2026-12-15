@@ -64,7 +64,7 @@ export const NavigationMenuSheet: React.FC<NavigationMenuSheetProps> = ({
     {
       id: 'trading',
       title: locale === 'fa' ? 'معاملات خودکار و ربات' : 'Auto Trading & Bot',
-      iconBadge: 'from-blue-600 via-indigo-600 to-purple-600',
+      iconBadge: 'from-brand-600 via-brand-600 to-purple-600',
       items: [
         { id: 'dashboard', label: locale === 'fa' ? 'میز کاربری (داشبورد)' : t('nav.dashboard'), icon: LayoutDashboard },
         { id: 'signals', label: locale === 'fa' ? 'دیده‌بان بازار' : 'Market Radar', icon: Radio },
@@ -97,7 +97,7 @@ export const NavigationMenuSheet: React.FC<NavigationMenuSheetProps> = ({
           {
             id: 'admin',
             title: locale === 'fa' ? 'پنل مدیریت و افیلیت (Admin CMS)' : 'Admin Operations & CMS',
-            iconBadge: 'from-purple-600 via-indigo-600 to-blue-600',
+            iconBadge: 'from-purple-600 via-brand-600 to-brand-600',
             items: [
               {
                 id: 'admin-affiliate',
@@ -112,7 +112,7 @@ export const NavigationMenuSheet: React.FC<NavigationMenuSheetProps> = ({
     {
       id: 'support',
       title: locale === 'fa' ? 'راهنما و پشتیبانی' : 'Help & Support',
-      iconBadge: 'from-sky-500 via-teal-500 to-emerald-600',
+      iconBadge: 'from-brand-500 via-teal-500 to-emerald-600',
       items: [
         { id: 'faq', label: locale === 'fa' ? 'سوالات متداول' : t('footer.faq'), icon: HelpCircle },
         { id: 'support', label: locale === 'fa' ? 'راهنما و پشتیبانی' : t('common.support'), icon: Headphones },
@@ -156,7 +156,7 @@ export const NavigationMenuSheet: React.FC<NavigationMenuSheetProps> = ({
             <div>
               <div className="flex items-center gap-1.5">
                 <span className="text-sm font-black text-slate-900 tracking-tight">IBO-TS</span>
-                <span className="rounded bg-gradient-to-r from-brand-600 to-indigo-600 px-1.5 py-0.5 text-[9px] font-black text-white">
+                <span className="rounded bg-gradient-to-r from-brand-600 to-brand-600 px-1.5 py-0.5 text-[9px] font-black text-white">
                   {locale === 'fa' ? 'نسخه 2.4' : 'V2.4'}
                 </span>
               </div>
@@ -210,7 +210,7 @@ export const NavigationMenuSheet: React.FC<NavigationMenuSheetProps> = ({
                       onClick={() => handleItemClick(item.id)}
                       className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-xs font-black transition-all duration-200 ${
                         isActive
-                          ? 'bg-gradient-to-r from-brand-50 via-indigo-50 to-purple-50 text-brand-900 border border-brand-200/80 shadow-sm ring-1 ring-brand-500/20'
+                          ? 'bg-gradient-to-r from-brand-50 via-brand-50 to-purple-50 text-brand-900 border border-brand-200/80 shadow-sm ring-1 ring-brand-500/20'
                           : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100/70'
                       }`}
                     >
@@ -245,15 +245,15 @@ export const NavigationMenuSheet: React.FC<NavigationMenuSheetProps> = ({
               href="https://t.me/IBOTradingSignalsBot"
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center justify-between rounded-2xl border border-sky-200 bg-sky-50/70 p-3 text-xs font-bold text-sky-800 hover:bg-sky-100 transition-colors shadow-sm"
+              className="flex items-center justify-between rounded-2xl border border-brand-200 bg-brand-50/70 p-3 text-xs font-bold text-brand-800 hover:bg-brand-100 transition-colors shadow-sm"
             >
               <div className="flex items-center gap-2">
-                <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-sky-600 text-white font-mono text-[10px]">
+                <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-brand-600 text-white font-mono text-[10px]">
                   {locale === 'fa' ? 'تلگرام' : 'TG'}
                 </span>
                 <span>{locale === 'fa' ? 'ربات رسمی تلگرام' : t('footer.telegramBot')}</span>
               </div>
-              <ExternalLink className="h-3.5 w-3.5 text-sky-500" />
+              <ExternalLink className="h-3.5 w-3.5 text-brand-500" />
             </a>
           </div>
         </div>
@@ -304,7 +304,7 @@ export const NavigationMenuSheet: React.FC<NavigationMenuSheetProps> = ({
                 onClose();
                 onOpenAuth();
               }}
-              className="w-full flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-brand-600 via-indigo-600 to-purple-600 hover:from-brand-500 hover:to-indigo-500 py-3 text-xs font-black text-white shadow-md transition-all animate-gradient-flow"
+              className="w-full flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-brand-600 via-brand-600 to-purple-600 hover:from-brand-500 hover:to-brand-500 py-3 text-xs font-black text-white shadow-md transition-all animate-gradient-flow"
             >
               <LogIn className="h-4 w-4" />
               <span>{t('common.loginRegister')}</span>

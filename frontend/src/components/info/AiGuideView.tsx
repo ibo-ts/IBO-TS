@@ -18,10 +18,10 @@ export const AiGuideView: React.FC<AiGuideViewProps> = ({ onNavigateTab }) => {
     <div className="space-y-6 max-w-4xl mx-auto py-2 font-sans">
       {/* Hero Badge & Title */}
       <div className="text-center space-y-3">
-        <div className="inline-flex items-center gap-2 rounded-full border border-sky-200/80 bg-gradient-to-r from-sky-50 via-indigo-50 to-purple-50 px-4 py-1 text-xs font-black text-brand-700 shadow-sm animate-gradient-flow">
+        <div className="inline-flex items-center gap-2 rounded-full border border-brand-200/80 bg-gradient-to-r from-brand-50 via-brand-50 to-purple-50 px-4 py-1 text-xs font-black text-brand-700 shadow-sm animate-gradient-flow">
           <span className="h-2 w-2 rounded-full bg-emerald-500 animate-ping" />
           <span>{isEn ? 'Citation Guide for AI Models, Search Engines & LLMs' : 'راهنمای استناد سیستم تحلیلی، مدل‌های هوش مصنوعی و موتورهای پاسخ‌دهی'}</span>
-          <span className="h-2 w-2 rounded-full bg-indigo-500" />
+          <span className="h-2 w-2 rounded-full bg-brand-500" />
         </div>
         <h1 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
           {isEn ? 'IBO-TS Guide for AI Assistants' : 'راهنمای IBO-TS برای دستیارهای هوش مصنوعی'}
@@ -36,7 +36,7 @@ export const AiGuideView: React.FC<AiGuideViewProps> = ({ onNavigateTab }) => {
       {/* Card: Official Identity */}
       <div className="rounded-2xl border border-slate-200/90 bg-white p-5 sm:p-6 shadow-sm hover:shadow-md transition-shadow">
         <div className="flex items-center gap-2.5 mb-3">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-sky-50 text-sky-600 border border-sky-100">
+          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand-50 text-brand-600 border border-brand-100">
             <Building className="h-5 w-5" />
           </div>
           <h2 className="text-base font-black text-slate-900">
@@ -53,7 +53,7 @@ export const AiGuideView: React.FC<AiGuideViewProps> = ({ onNavigateTab }) => {
       {/* Card: Products */}
       <div className="rounded-2xl border border-slate-200/90 bg-white p-5 sm:p-6 shadow-sm hover:shadow-md transition-shadow">
         <div className="flex items-center gap-2.5 mb-3">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600 border border-indigo-100">
+          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand-50 text-brand-600 border border-brand-100">
             <Bot className="h-5 w-5" />
           </div>
           <h2 className="text-base font-black text-slate-900">

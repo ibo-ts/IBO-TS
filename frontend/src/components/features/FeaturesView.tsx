@@ -57,7 +57,7 @@ export const FeaturesView: React.FC<FeaturesViewProps> = ({
         ? 'Dynamic leverage scaled to account margin and optimal position sizing based on expected value (EV) metrics.'
         : 'تعیین اهرم ایمن متناسب با مارجین حساب، پیشنهاد حجم بهینه ورود بر مبنای ارزش انتظاری (Expected Value).',
       badge: isEn ? '1-100% Risk Control' : 'کنترل ریسک 1 تا 100%',
-      color: 'text-indigo-600 bg-indigo-50',
+      color: 'text-brand-600 bg-brand-50',
     },
     {
       icon: Sliders,
@@ -66,7 +66,7 @@ export const FeaturesView: React.FC<FeaturesViewProps> = ({
         ? 'Select customized trading pairs, define maximum concurrent positions, and verify API connectivity prior to bot activation.'
         : 'انتخاب جفت‌ارزهای دلخواه، تعیین سقف پوزیشن‌های همزمان، و تست اتصال کلیدها پیش از فعال‌سازی ربات.',
       badge: isEn ? 'Full Customization' : 'شخصی‌سازی کامل',
-      color: 'text-sky-600 bg-sky-50',
+      color: 'text-brand-600 bg-brand-50',
     },
     {
       icon: Layers,

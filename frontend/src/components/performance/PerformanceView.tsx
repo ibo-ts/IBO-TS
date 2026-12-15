@@ -248,10 +248,10 @@ export const PerformanceView: React.FC<PerformanceViewProps> = () => {
   return (
     <div className="space-y-8 font-sans">
       {/* Header */}
-      <div className="border-b border-blue-100 pb-4">
+      <div className="border-b border-brand-100 pb-4">
         <div className="flex items-center gap-2 flex-wrap mb-2">
-          <div className="inline-flex items-center gap-1.5 rounded-full bg-blue-50 border border-blue-200/80 px-3 py-0.5 text-xs font-black text-blue-700">
-            <span className="h-2 w-2 rounded-full bg-blue-600 animate-pulse" />
+          <div className="inline-flex items-center gap-1.5 rounded-full bg-brand-50 border border-brand-200/80 px-3 py-0.5 text-xs font-black text-brand-700">
+            <span className="h-2 w-2 rounded-full bg-brand-600 animate-pulse" />
             <span>{locale === 'fa' ? 'گزارش رسمی و شفاف عملکرد هوشمند IBO-TS' : 'Official Verified IBO-TS Performance Audit'}</span>
           </div>
           <div className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 border border-emerald-200/80 px-2.5 py-0.5 text-[11px] font-black text-emerald-700 shadow-sm">
@@ -296,8 +296,8 @@ export const PerformanceView: React.FC<PerformanceViewProps> = () => {
               onClick={() => setTimeframe(tf.id)}
               className={`rounded-2xl px-4 py-2 text-xs font-black transition-all ${
                 timeframe === tf.id
-                  ? 'bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 text-white shadow-md shadow-blue-500/20'
-                  : 'border border-blue-100 bg-white text-slate-700 hover:border-blue-300 hover:bg-blue-50/50'
+                  ? 'bg-gradient-to-r from-brand-600 via-brand-600 to-brand-800 text-white shadow-md shadow-brand-500/20'
+                  : 'border border-brand-100 bg-white text-slate-700 hover:border-brand-300 hover:bg-brand-50/50'
               }`}
             >
               {locale === 'fa' ? tf.labelFa : tf.labelEn}
@@ -337,12 +337,12 @@ export const PerformanceView: React.FC<PerformanceViewProps> = () => {
         </div>
 
         {/* Cumulative PnL */}
-        <div className="rounded-3xl border border-blue-200/90 bg-gradient-to-br from-white via-blue-50/40 to-indigo-50/30 p-5 shadow-lg shadow-blue-500/5 hover:shadow-xl hover:shadow-blue-500/10 transition-all relative overflow-hidden group">
-          <div className="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-blue-600 via-cyan-400 to-indigo-600 animate-gradient-flow" />
-          <span className="text-[11px] font-black text-blue-800">
+        <div className="rounded-3xl border border-brand-200/90 bg-gradient-to-br from-white via-brand-50/40 to-brand-50/30 p-5 shadow-lg shadow-brand-500/5 hover:shadow-xl hover:shadow-brand-500/10 transition-all relative overflow-hidden group">
+          <div className="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-brand-600 via-brand-400 to-brand-600 animate-gradient-flow" />
+          <span className="text-[11px] font-black text-brand-800">
             {locale === 'fa' ? 'سود تجمعی کل' : 'Total Cumulative Return'}
           </span>
-          <div className="text-2xl sm:text-3xl font-black text-blue-600 font-mono mt-1">
+          <div className="text-2xl sm:text-3xl font-black text-brand-600 font-mono mt-1">
             {metrics ? `+${metrics.cumulative_pnl_pct.toLocaleString('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}%` : '+45,403.4%'}
           </div>
           <span className="text-[10px] text-slate-500 font-bold mt-1 block">
@@ -351,12 +351,12 @@ export const PerformanceView: React.FC<PerformanceViewProps> = () => {
         </div>
 
         {/* Profit Factor */}
-        <div className="rounded-3xl border border-indigo-200/90 bg-gradient-to-br from-white via-indigo-50/40 to-purple-50/30 p-5 shadow-lg shadow-indigo-500/5 hover:shadow-xl hover:shadow-indigo-500/10 transition-all relative overflow-hidden group">
-          <div className="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-indigo-500 via-purple-500 to-blue-600" />
-          <span className="text-[11px] font-black text-indigo-800">
+        <div className="rounded-3xl border border-brand-200/90 bg-gradient-to-br from-white via-brand-50/40 to-purple-50/30 p-5 shadow-lg shadow-brand-500/5 hover:shadow-xl hover:shadow-brand-500/10 transition-all relative overflow-hidden group">
+          <div className="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-brand-500 via-purple-500 to-brand-600" />
+          <span className="text-[11px] font-black text-brand-800">
             {locale === 'fa' ? 'ضریب سودآوری' : 'Profit Factor'}
           </span>
-          <div className="text-2xl sm:text-3xl font-black text-indigo-600 font-mono mt-1">
+          <div className="text-2xl sm:text-3xl font-black text-brand-600 font-mono mt-1">
             {metrics ? `${metrics.profit_factor.toFixed(2)}x` : '4.85x'}
           </div>
           <span className="text-[10px] text-slate-500 font-bold mt-1 block">
@@ -365,9 +365,9 @@ export const PerformanceView: React.FC<PerformanceViewProps> = () => {
         </div>
 
         {/* Capital Protection Rate (replaces Drawdown completely) */}
-        <div className="rounded-3xl border border-sky-200/90 bg-gradient-to-br from-white via-sky-50/40 to-blue-50/30 p-5 shadow-lg shadow-sky-500/5 hover:shadow-xl hover:shadow-sky-500/10 transition-all relative overflow-hidden group">
-          <div className="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-sky-400 via-teal-400 to-blue-600" />
-          <span className="text-[11px] font-black text-sky-800">
+        <div className="rounded-3xl border border-brand-200/90 bg-gradient-to-br from-white via-brand-50/40 to-brand-50/30 p-5 shadow-lg shadow-brand-500/5 hover:shadow-xl hover:shadow-brand-500/10 transition-all relative overflow-hidden group">
+          <div className="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-brand-400 via-teal-400 to-brand-600" />
+          <span className="text-[11px] font-black text-brand-800">
             {locale === 'fa' ? 'ضریب حفاظت از سرمایه' : 'Capital Protection Rate'}
           </span>
           <div className="text-2xl sm:text-3xl font-black text-teal-600 font-mono mt-1">
@@ -409,13 +409,13 @@ export const PerformanceView: React.FC<PerformanceViewProps> = () => {
         </div>
 
         {/* Chart 2: PnL Distribution (chartBarPnL) */}
-        <div className="rounded-3xl border border-blue-100/90 bg-gradient-to-br from-white via-blue-50/30 to-indigo-50/20 p-5 shadow-md hover:shadow-xl transition-all space-y-2 flex flex-col justify-between">
+        <div className="rounded-3xl border border-brand-100/90 bg-gradient-to-br from-white via-brand-50/30 to-brand-50/20 p-5 shadow-md hover:shadow-xl transition-all space-y-2 flex flex-col justify-between">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-1.5 text-xs font-black text-slate-900">
-              <BarChart2 className="h-4 w-4 text-blue-600" />
+              <BarChart2 className="h-4 w-4 text-brand-600" />
               <span>{locale === 'fa' ? 'توزیع سود معاملات' : 'Profit Distribution Histogram'}</span>
             </div>
-            <span className="text-[10px] font-mono font-bold text-blue-600 bg-blue-50 px-2 py-0.5 rounded-full border border-blue-200">
+            <span className="text-[10px] font-mono font-bold text-brand-600 bg-brand-50 px-2 py-0.5 rounded-full border border-brand-200">
               {locale === 'fa' ? 'هیستوگرام' : 'Histogram'}
             </span>
           </div>
@@ -436,13 +436,13 @@ export const PerformanceView: React.FC<PerformanceViewProps> = () => {
         </div>
 
         {/* Chart 3: Win/Loss Ratio (chartWinLoss) */}
-        <div className="rounded-3xl border border-indigo-100/90 bg-gradient-to-br from-white via-indigo-50/30 to-purple-50/20 p-5 shadow-md hover:shadow-xl transition-all space-y-2 flex flex-col justify-between">
+        <div className="rounded-3xl border border-brand-100/90 bg-gradient-to-br from-white via-brand-50/30 to-purple-50/20 p-5 shadow-md hover:shadow-xl transition-all space-y-2 flex flex-col justify-between">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-1.5 text-xs font-black text-slate-900">
-              <PieChart className="h-4 w-4 text-indigo-600" />
+              <PieChart className="h-4 w-4 text-brand-600" />
               <span>{locale === 'fa' ? 'نسبت معاملات سودده' : 'Win Rate Proportion'}</span>
             </div>
-            <span className="text-[10px] font-mono font-bold text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded-full border border-indigo-200">
+            <span className="text-[10px] font-mono font-bold text-brand-600 bg-brand-50 px-2 py-0.5 rounded-full border border-brand-200">
               {metrics ? `${metrics.win_rate_pct.toFixed(1)}%` : '94.2%'}
             </span>
           </div>
@@ -464,13 +464,13 @@ export const PerformanceView: React.FC<PerformanceViewProps> = () => {
         </div>
 
         {/* Chart 4: Daily Trading Volume & Turnover */}
-        <div className="rounded-3xl border border-sky-100/90 bg-gradient-to-br from-white via-sky-50/30 to-blue-50/20 p-5 shadow-md hover:shadow-xl transition-all space-y-2 flex flex-col justify-between">
+        <div className="rounded-3xl border border-brand-100/90 bg-gradient-to-br from-white via-brand-50/30 to-brand-50/20 p-5 shadow-md hover:shadow-xl transition-all space-y-2 flex flex-col justify-between">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-1.5 text-xs font-black text-slate-900">
-              <TrendingUp className="h-4 w-4 text-sky-600" />
+              <TrendingUp className="h-4 w-4 text-brand-600" />
               <span>{locale === 'fa' ? 'حجم معاملات و گردش سرمایه روزانه' : 'Daily Trading Volume & Turnover'}</span>
             </div>
-            <span className="text-[10px] font-mono font-bold text-sky-600 bg-sky-50 px-2 py-0.5 rounded-full border border-sky-200">
+            <span className="text-[10px] font-mono font-bold text-brand-600 bg-brand-50 px-2 py-0.5 rounded-full border border-brand-200">
               USDT
             </span>
           </div>
@@ -491,13 +491,13 @@ export const PerformanceView: React.FC<PerformanceViewProps> = () => {
         </div>
 
         {/* Chart 5: Exchange Breakdown (chartExchanges) */}
-        <div className="rounded-3xl border border-blue-100/90 bg-gradient-to-br from-white via-blue-50/30 to-indigo-50/20 p-5 shadow-md hover:shadow-xl transition-all space-y-2 flex flex-col justify-between">
+        <div className="rounded-3xl border border-brand-100/90 bg-gradient-to-br from-white via-brand-50/30 to-brand-50/20 p-5 shadow-md hover:shadow-xl transition-all space-y-2 flex flex-col justify-between">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-1.5 text-xs font-black text-slate-900">
-              <Layers className="h-4 w-4 text-sky-600" />
+              <Layers className="h-4 w-4 text-brand-600" />
               <span>{locale === 'fa' ? 'عملکرد تفکیکی صرافی‌ها' : 'Exchange Performance Breakdown'}</span>
             </div>
-            <span className="text-[10px] font-mono font-bold text-sky-600 bg-sky-50 px-1.5 py-0.5 rounded">
+            <span className="text-[10px] font-mono font-bold text-brand-600 bg-brand-50 px-1.5 py-0.5 rounded">
               {locale === 'fa' ? '18 صرافی' : '18 Exchanges'}
             </span>
           </div>
@@ -520,7 +520,7 @@ export const PerformanceView: React.FC<PerformanceViewProps> = () => {
         </div>
 
         {/* Chart 6: Quantum Radar (chartRadar) */}
-        <div className="rounded-3xl border border-purple-100/90 bg-gradient-to-br from-white via-purple-50/30 to-indigo-50/20 p-5 shadow-md hover:shadow-xl transition-all space-y-2 flex flex-col justify-between">
+        <div className="rounded-3xl border border-purple-100/90 bg-gradient-to-br from-white via-purple-50/30 to-brand-50/20 p-5 shadow-md hover:shadow-xl transition-all space-y-2 flex flex-col justify-between">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-1.5 text-xs font-black text-slate-900">
               <Activity className="h-4 w-4 text-purple-600" />
@@ -574,13 +574,13 @@ export const PerformanceView: React.FC<PerformanceViewProps> = () => {
         </div>
 
         {/* Chart 8: Trade Duration (chartDuration) */}
-        <div className="rounded-3xl border border-sky-100/90 bg-gradient-to-br from-white via-sky-50/30 to-blue-50/20 p-5 shadow-md hover:shadow-xl transition-all space-y-2 flex flex-col justify-between">
+        <div className="rounded-3xl border border-brand-100/90 bg-gradient-to-br from-white via-brand-50/30 to-brand-50/20 p-5 shadow-md hover:shadow-xl transition-all space-y-2 flex flex-col justify-between">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-1.5 text-xs font-black text-slate-900">
-              <Clock className="h-4 w-4 text-sky-600" />
+              <Clock className="h-4 w-4 text-brand-600" />
               <span>{locale === 'fa' ? 'طول مدت پوزیشن‌ها' : 'Position Holding Duration'}</span>
             </div>
-            <span className="text-[10px] font-mono font-bold text-sky-600 bg-sky-50 px-2 py-0.5 rounded-full border border-sky-200">
+            <span className="text-[10px] font-mono font-bold text-brand-600 bg-brand-50 px-2 py-0.5 rounded-full border border-brand-200">
               Avg: {analytics?.avg_duration_h ?? 4.2}h
             </span>
           </div>
@@ -603,17 +603,17 @@ export const PerformanceView: React.FC<PerformanceViewProps> = () => {
 
       {/* ================= DAILY PERFORMANCE TABLE ================= */}
       <section className="space-y-4 pt-4">
-        <div className="flex items-center gap-2 border-b border-blue-100 pb-3">
-          <Calendar className="h-5 w-5 text-blue-600" />
+        <div className="flex items-center gap-2 border-b border-brand-100 pb-3">
+          <Calendar className="h-5 w-5 text-brand-600" />
           <h2 className="text-base sm:text-lg font-black text-slate-900">
             {locale === 'fa' ? 'کارنامه روزانه عملکرد' : 'Daily Performance Table'}
           </h2>
         </div>
 
-        <div className="rounded-3xl border border-blue-100/90 bg-white shadow-xl shadow-blue-500/5 overflow-hidden">
+        <div className="rounded-3xl border border-brand-100/90 bg-white shadow-xl shadow-brand-500/5 overflow-hidden">
           <div className="overflow-x-auto">
             <table className={`w-full ${locale === 'fa' ? 'text-right' : 'text-left'} text-xs`}>
-              <thead className="bg-gradient-to-r from-blue-50/60 via-indigo-50/40 to-slate-50 text-slate-700 font-black border-b border-blue-100">
+              <thead className="bg-gradient-to-r from-brand-50/60 via-brand-50/40 to-slate-50 text-slate-700 font-black border-b border-brand-100">
                 <tr>
                   <th className="py-3.5 px-4">{locale === 'fa' ? 'روز و تاریخ' : 'Date'}</th>
                   <th className="py-3.5 px-4 text-center">{locale === 'fa' ? 'تعداد معاملات' : 'Trades'}</th>
@@ -637,7 +637,7 @@ export const PerformanceView: React.FC<PerformanceViewProps> = () => {
                   </tr>
                 ) : (
                   analytics.daily_table.map((row: DailyPerformanceItem, idx: number) => (
-                    <tr key={idx} className="hover:bg-blue-50/40 transition-colors">
+                    <tr key={idx} className="hover:bg-brand-50/40 transition-colors">
                       <td className="py-3.5 px-4 font-mono font-bold text-slate-900" dir="ltr">
                         {row.date}
                       </td>
@@ -672,8 +672,8 @@ export const PerformanceView: React.FC<PerformanceViewProps> = () => {
 
       {/* ================= CLOSED TRADES HISTORY TABLE ================= */}
       <section className="space-y-4 pt-4 pb-8">
-        <div className="flex items-center gap-2 border-b border-blue-100 pb-3">
-          <FileText className="h-5 w-5 text-indigo-600" />
+        <div className="flex items-center gap-2 border-b border-brand-100 pb-3">
+          <FileText className="h-5 w-5 text-brand-600" />
           <h2 className="text-base sm:text-lg font-black text-slate-900">
             {locale === 'fa' ? 'تاریخچه معاملات بسته‌شده' : 'Closed Trades History'}
           </h2>

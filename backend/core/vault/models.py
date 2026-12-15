@@ -318,6 +318,8 @@ class AffiliateReferral(Base):
     referral_code = Column(String(16), nullable=False, index=True)
     status = Column(String(30), default="registered", index=True, doc="clicked | registered | converted")
     commission_rate_pct = Column(Integer, default=15, nullable=False, doc="Instant commission percentage")
+    level = Column(Integer, default=1, nullable=False, index=True, doc="MLM depth: 1=direct referral, 2=sub-referral, 3=sub-sub-referral")
+    purchaser_user_id = Column(String(64), ForeignKey("users.id", ondelete="SET NULL"), nullable=True, index=True, doc="User whose purchase generated this commission (may differ from referred_user_id for level>1)")
     plan_code = Column(String(20), nullable=True)
     order_amount_usdt = Column(Float, default=0.0)
     commission_amount_usdt = Column(Float, default=0.0)

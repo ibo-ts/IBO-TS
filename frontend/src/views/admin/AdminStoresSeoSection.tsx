@@ -66,7 +66,7 @@ export const AdminStoresSeoSection: React.FC = () => {
         <div className="bg-white rounded-3xl border border-slate-200 p-6 shadow-sm space-y-3">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2 font-black text-sm text-slate-900">
-              <Key className="h-5 w-5 text-indigo-600" />
+              <Key className="h-5 w-5 text-brand-600" />
               <span>امضا و امنیت بیلد Android APK</span>
             </div>
             <button onClick={load} className="p-1.5 rounded-lg border border-slate-200 cursor-pointer">
@@ -131,7 +131,7 @@ export const AdminStoresSeoSection: React.FC = () => {
         {/* Dual-Domain GTM/GA4 Matrix */}
         <div className="bg-white rounded-3xl border border-slate-200 p-6 shadow-sm space-y-3">
           <div className="flex items-center gap-2 font-black text-sm text-slate-900">
-            <Globe className="h-5 w-5 text-sky-600" />
+            <Globe className="h-5 w-5 text-brand-600" />
             <span>معماری سئو و تلمتری دو دامنه</span>
           </div>
           {data && (
@@ -142,7 +142,7 @@ export const AdminStoresSeoSection: React.FC = () => {
                   <div key={k} className="p-3 rounded-2xl bg-slate-50 border border-slate-100 space-y-1">
                     <div className="flex items-center justify-between font-black text-slate-900">
                       <span>{k === 'ir' ? '🇮🇷' : '🌐'} {dom.domain}</span>
-                      <span className="text-[10px] px-2 py-0.5 rounded bg-indigo-100 text-indigo-700">
+                      <span className="text-[10px] px-2 py-0.5 rounded bg-brand-100 text-brand-700">
                         {dom.language.toUpperCase()} • {dom.dir}
                       </span>
                     </div>
@@ -161,7 +161,7 @@ export const AdminStoresSeoSection: React.FC = () => {
       <div className="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
         <div className="p-5 border-b border-slate-100 flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <Smartphone className="h-5 w-5 text-indigo-600" />
+            <Smartphone className="h-5 w-5 text-brand-600" />
             <h3 className="text-sm font-black text-slate-900">
               {isEn ? '10-Store Android APK Release & Compliance Matrix' : 'جدول انطباق و توزیع ۱۰ نسخه استور اندروید (APKs)'}
             </h3>
@@ -194,7 +194,7 @@ export const AdminStoresSeoSection: React.FC = () => {
                         ✓ ایزوله (Store Safe)
                       </span>
                     ) : (
-                      <span className="px-2 py-0.5 rounded bg-indigo-50 text-indigo-700 border border-indigo-200 text-[10px] font-bold">
+                      <span className="px-2 py-0.5 rounded bg-brand-50 text-brand-700 border border-brand-200 text-[10px] font-bold">
                         باز (Full Crypto + Affiliate)
                       </span>
                     )}
@@ -227,7 +227,7 @@ export const AdminStoresSeoSection: React.FC = () => {
       {/* SEO / AEO / GEO Crawl & Manifest Files Inspector */}
       <div className="bg-white rounded-3xl border border-slate-200 p-6 shadow-sm space-y-4 text-xs">
         <div className="flex items-center gap-2 font-black text-sm text-slate-900">
-          <FileText className="h-5 w-5 text-indigo-600" />
+          <FileText className="h-5 w-5 text-brand-600" />
           <span>وضعیت فایل‌های سئو، PWA و استانداردهای موتورهای هوش مصنوعی (LLM / AEO / GEO)</span>
         </div>
         <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3">

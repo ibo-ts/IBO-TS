@@ -11,6 +11,7 @@ import {
   User
 } from '../common/TailwindIcons';
 import { useI18n } from '../../i18n';
+import Button from '../common/Button';
 
 interface SignalsDeskProps {
   isLoggedIn?: boolean;
@@ -50,7 +51,7 @@ export const SignalsDesk: React.FC<SignalsDeskProps> = ({
     const initials = cleanSym.substring(0, 3).toUpperCase();
     return (
       <div className="flex items-center gap-2">
-        <div className="relative flex h-8 w-8 items-center justify-center rounded-2xl bg-gradient-to-tr from-slate-100 to-blue-50 border border-slate-200 overflow-hidden flex-shrink-0 shadow-sm">
+        <div className="relative flex h-8 w-8 items-center justify-center rounded-2xl bg-gradient-to-tr from-slate-100 to-brand-50 border border-slate-200 overflow-hidden flex-shrink-0 shadow-sm">
           <img
             src={`/assets/symbols/${cleanSym}.png`}
             alt={symbol}
@@ -62,7 +63,7 @@ export const SignalsDesk: React.FC<SignalsDeskProps> = ({
               }
             }}
           />
-          <span className="hidden items-center justify-center text-[9px] font-black text-blue-700">
+          <span className="hidden items-center justify-center text-[9px] font-black text-brand-700">
             {initials}
           </span>
         </div>
@@ -103,12 +104,12 @@ export const SignalsDesk: React.FC<SignalsDeskProps> = ({
 
           <div className="flex items-center gap-3 flex-wrap">
             {/* Filter Buttons */}
-            <div className="inline-flex rounded-2xl border border-blue-200/90 bg-white p-1 shadow-sm">
+            <div className="inline-flex rounded-2xl border border-brand-200/90 bg-white p-1 shadow-sm">
               <button
                 onClick={() => setFilter('ALL')}
                 className={`rounded-xl px-3.5 py-1.5 text-xs font-black transition-all ${
                   filter === 'ALL'
-                    ? 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-md shadow-blue-500/20'
+                    ? 'bg-gradient-to-r from-brand-600 to-brand-600 text-white shadow-md shadow-brand-500/20'
                     : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
@@ -137,19 +138,21 @@ export const SignalsDesk: React.FC<SignalsDeskProps> = ({
             </div>
 
             {onNavigateTab && (
-              <button
+              <Button
+                variant="secondary"
+                size="sm"
+                iconPosition="end"
+                icon={<ArrowRight className={`h-3.5 w-3.5 ${locale === 'fa' ? '' : 'rotate-180'}`} />}
                 onClick={() => onNavigateTab('dashboard')}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-yellow-400 hover:bg-yellow-300 active:bg-yellow-500 text-slate-950 px-4 py-2 text-xs font-black shadow-md border border-yellow-500/30 transition-all hover:scale-[1.02] active:scale-[0.98]"
               >
-                <span>{locale === 'fa' ? 'بازگشت به داشبورد' : 'Back to Dashboard'}</span>
-                <ArrowRight className={`h-3.5 w-3.5 ${locale === 'fa' ? '' : 'rotate-180'}`} />
-              </button>
+                {locale === 'fa' ? 'بازگشت به داشبورد' : 'Back to Dashboard'}
+              </Button>
             )}
           </div>
         </div>
 
         {/* Live Bot Positions Table Card */}
-        <div className="relative rounded-3xl border border-blue-200/90 bg-white shadow-sm overflow-hidden">
+        <div className="relative rounded-3xl border border-brand-200/90 bg-white shadow-sm overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-start text-xs">
               <thead className="bg-slate-50/80 text-slate-700 font-black border-b border-slate-200">
@@ -186,7 +189,7 @@ export const SignalsDesk: React.FC<SignalsDeskProps> = ({
                   </tr>
                 ) : (
                   filteredSignals.map((sig) => (
-                    <tr key={sig.id} className="hover:bg-blue-50/30 transition-colors">
+                    <tr key={sig.id} className="hover:bg-brand-50/30 transition-colors">
                       <td className="py-3.5 px-4">
                         {symLogo(sig.symbol)}
                       </td>
@@ -225,7 +228,7 @@ export const SignalsDesk: React.FC<SignalsDeskProps> = ({
                       <td className="py-3.5 px-4 text-center font-black text-slate-700 font-mono" dir="ltr">
                         {sig.safe_leverage}
                       </td>
-                      <td className="py-3.5 px-4 text-center font-black text-blue-700 font-mono" dir="ltr">
+                      <td className="py-3.5 px-4 text-center font-black text-brand-700 font-mono" dir="ltr">
                         {sig.grid_ev}
                       </td>
                       <td className="py-3.5 px-4 text-slate-500 font-mono text-[11px] font-bold" dir="ltr">
@@ -249,7 +252,7 @@ export const SignalsDesk: React.FC<SignalsDeskProps> = ({
           {/* Strict Subscription Paywall Overlay */}
           {(!isSubscribed || isLockedByApi) && (
             <div className="absolute inset-0 z-20 flex flex-col items-center justify-center p-6 text-center bg-white/90 backdrop-blur-md space-y-4">
-              <div className="flex h-16 w-16 items-center justify-center rounded-3xl bg-gradient-to-tr from-blue-600 to-indigo-600 text-white shadow-xl shadow-blue-500/25 animate-pulse">
+              <div className="flex h-16 w-16 items-center justify-center rounded-3xl bg-gradient-to-tr from-brand-600 to-brand-600 text-white shadow-xl shadow-brand-500/25 animate-pulse">
                 <Lock className="h-8 w-8" />
               </div>
               <div className="max-w-md space-y-2">
@@ -266,30 +269,17 @@ export const SignalsDesk: React.FC<SignalsDeskProps> = ({
               </div>
               <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
                 {isLoggedIn ? (
-                  <button
-                    onClick={() => onNavigateTab ? onNavigateTab('profile') : undefined}
-                    className="inline-flex items-center gap-1.5 rounded-2xl border border-blue-200 bg-white px-5 py-2.5 text-xs font-black text-blue-700 shadow-sm hover:bg-blue-50 transition-all cursor-pointer"
-                  >
-                    <User className="h-4 w-4" />
-                    <span>{t('nav.profile')}</span>
-                  </button>
+                  <Button variant="secondary" icon={<User className="h-4 w-4" />} onClick={() => onNavigateTab ? onNavigateTab('profile') : undefined}>
+                    {t('nav.profile')}
+                  </Button>
                 ) : (
-                  <button
-                    onClick={onOpenAuth}
-                    className="rounded-2xl border border-blue-200 bg-white px-5 py-2.5 text-xs font-black text-blue-700 shadow-sm hover:bg-blue-50 transition-all cursor-pointer"
-                  >
+                  <Button variant="secondary" onClick={onOpenAuth}>
                     {locale === 'fa' ? 'ورود به حساب کاربری' : 'Sign In'}
-                  </button>
+                  </Button>
                 )}
-                <button
-                  onClick={() => onNavigateTab ? onNavigateTab('pricing') : undefined}
-                  className="rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 px-5 py-2.5 text-xs font-black text-white shadow-md shadow-emerald-500/20 transition-all hover:scale-105"
-                >
-                  <span className="flex items-center gap-1.5">
-                    <Gem className="h-4 w-4" />
-                    <span>{locale === 'fa' ? 'مشاهده پلن‌ها و فعال‌سازی ربات' : 'View Plans & Activate'}</span>
-                  </span>
-                </button>
+                <Button variant="success" icon={<Gem className="h-4 w-4" />} onClick={() => onNavigateTab ? onNavigateTab('pricing') : undefined}>
+                  {locale === 'fa' ? 'مشاهده پلن‌ها و فعال‌سازی ربات' : 'View Plans & Activate'}
+                </Button>
               </div>
             </div>
           )}
@@ -311,14 +301,14 @@ export const SignalsDesk: React.FC<SignalsDeskProps> = ({
           </div>
           <button
             onClick={() => onNavigateTab ? onNavigateTab('performance') : undefined}
-            className="inline-flex items-center gap-1.5 text-xs font-black text-blue-700 hover:text-blue-800"
+            className="inline-flex items-center gap-1.5 text-xs font-black text-brand-700 hover:text-brand-800"
           >
             <span>{locale === 'fa' ? 'کارنامه کامل و منحنی سود' : 'Full Audited Performance'}</span>
             <ArrowUpRight className="h-3.5 w-3.5" />
           </button>
         </div>
 
-        <div className="rounded-3xl border border-blue-200/90 bg-white shadow-sm overflow-hidden">
+        <div className="rounded-3xl border border-brand-200/90 bg-white shadow-sm overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-start text-xs">
               <thead className="bg-slate-50/80 text-slate-700 font-black border-b border-slate-200">
@@ -334,7 +324,7 @@ export const SignalsDesk: React.FC<SignalsDeskProps> = ({
                 {historySignals.slice(0, 100).map((sig) => {
                   const isWin = sig.status === 'TP' || (sig.pnl && !sig.pnl.startsWith('-') && sig.pnl !== '0.00%');
                   return (
-                  <tr key={sig.id} className="hover:bg-blue-50/30 transition-colors">
+                  <tr key={sig.id} className="hover:bg-brand-50/30 transition-colors">
                     <td className="py-3.5 px-4">
                       {symLogo(sig.symbol)}
                     </td>

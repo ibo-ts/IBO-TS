@@ -130,14 +130,14 @@ export const AdminCmsShell: React.FC<{ initialToken: string; username: string }>
         <div className="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-3">
           <div>
             <div className="flex items-center gap-2">
-              <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-cyan-600 text-xs font-black text-white">
+              <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-brand-600 text-xs font-black text-white">
                 CMS
               </span>
               <h1 className="text-base md:text-lg font-black text-white">
                 پنل مدیریت جامع IBO-TS
               </h1>
             </div>
-            <p className="text-[11px] text-cyan-400 mt-0.5">
+            <p className="text-[11px] text-brand-400 mt-0.5">
               مالک سیستم: {username} | ایزوله در APK بیومتریک (بدون دسترسی وب)
             </p>
           </div>
@@ -161,7 +161,7 @@ export const AdminCmsShell: React.FC<{ initialToken: string; username: string }>
               onClick={() => setActiveTab(tab.id)}
               className={`shrink-0 rounded-xl px-3 py-1.5 text-xs font-bold transition flex items-center gap-1.5 border ${
                 activeTab === tab.id
-                  ? 'bg-cyan-600 text-white border-cyan-500 shadow'
+                  ? 'bg-brand-600 text-white border-brand-500 shadow'
                   : 'bg-slate-900 text-slate-300 border-slate-800 hover:border-slate-700'
               }`}
             >
@@ -292,7 +292,7 @@ export const AdminCmsShell: React.FC<{ initialToken: string; username: string }>
                               onChange={(e) =>
                                 setValues((prev) => ({ ...prev, [f.key]: e.target.checked }))
                               }
-                              className="h-4 w-4 accent-cyan-500"
+                              className="h-4 w-4 accent-brand-500"
                             />
                             <span className="text-xs text-slate-400">
                               {Boolean(val) ? 'فعال' : 'غیرفعال'}

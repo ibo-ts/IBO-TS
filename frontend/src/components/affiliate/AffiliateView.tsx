@@ -2,6 +2,7 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { useI18n } from '../../i18n';
 import { AffiliateService, AffiliateInfo, AffiliatePublicInfo } from '../../services/affiliate';
 import { dispatchToast } from '../../services/toast';
+import Button from '../common/Button';
 import {
   Wallet,
   Sparkles,
@@ -147,8 +148,8 @@ export const AffiliateView: React.FC<AffiliateViewProps> = ({
             </span>
             <span>{isEn ? '15% Instant Crypto Payout' : 'پورسانت آنی 15% به کیف پول کریپتو'}</span>
           </span>
-          <span className="inline-flex items-center gap-1 rounded-full bg-blue-50 border border-blue-200/80 px-2.5 py-0.5 text-[11px] font-bold text-blue-700">
-            <Sparkles className="h-3 w-3 text-blue-600" />
+          <span className="inline-flex items-center gap-1 rounded-full bg-brand-50 border border-brand-200/80 px-2.5 py-0.5 text-[11px] font-bold text-brand-700">
+            <Sparkles className="h-3 w-3 text-brand-600" />
             <span>{isEn ? 'Zero Subscription Required' : 'بدون نیاز به خرید اشتراک'}</span>
           </span>
         </div>
@@ -208,7 +209,7 @@ export const AffiliateView: React.FC<AffiliateViewProps> = ({
             </div>
 
             <div className="rounded-2xl border border-slate-800 bg-slate-900/60 p-3 flex items-center gap-3">
-              <div className="h-9 w-9 rounded-xl bg-blue-500/20 flex items-center justify-center text-blue-400 border border-blue-500/30">
+              <div className="h-9 w-9 rounded-xl bg-brand-500/20 flex items-center justify-center text-brand-400 border border-brand-500/30">
                 <Wallet className="h-4 w-4" />
               </div>
               <div>
@@ -237,7 +238,7 @@ export const AffiliateView: React.FC<AffiliateViewProps> = ({
 
         {/* Ambient background blur */}
         <div className="absolute -top-24 -right-24 w-80 h-80 bg-emerald-500/15 rounded-full blur-3xl pointer-events-none" />
-        <div className="absolute -bottom-24 -left-24 w-80 h-80 bg-blue-500/15 rounded-full blur-3xl pointer-events-none" />
+        <div className="absolute -bottom-24 -left-24 w-80 h-80 bg-brand-500/15 rounded-full blur-3xl pointer-events-none" />
       </div>
 
       {/* ── 4 KPI Stats Cards ── */}
@@ -248,7 +249,7 @@ export const AffiliateView: React.FC<AffiliateViewProps> = ({
             <span className="text-xs font-black text-slate-700">
               {isEn ? 'Total Referrals' : 'کل کاربران معرفی‌شده'}
             </span>
-            <div className="p-2 rounded-2xl bg-blue-50 text-blue-600 border border-blue-100">
+            <div className="p-2 rounded-2xl bg-brand-50 text-brand-600 border border-brand-100">
               <Trophy className="h-4 w-4" />
             </div>
           </div>
@@ -347,12 +348,9 @@ export const AffiliateView: React.FC<AffiliateViewProps> = ({
             </div>
 
             {affiliateInfo?.wallet && !isEditingWallet && (
-              <button
-                onClick={() => setIsEditingWallet(true)}
-                className="self-start sm:self-auto rounded-2xl border border-slate-200 bg-slate-50 hover:bg-slate-100 px-4 py-2 text-xs font-black text-slate-700 transition-colors shadow-sm"
-              >
+              <Button variant="secondary" size="sm" onClick={() => setIsEditingWallet(true)}>
                 {isEn ? 'Edit Wallet' : 'ویرایش آدرس کیف پول'}
-              </button>
+              </Button>
             )}
           </div>
 
@@ -368,12 +366,9 @@ export const AffiliateView: React.FC<AffiliateViewProps> = ({
                     : 'برای واریز آنی پورسانت‌های 15% به حساب شما، لطفاً آدرس کیف پول خود را وارد نمایید.'}
                 </span>
               </div>
-              <button
-                onClick={() => setIsEditingWallet(true)}
-                className="rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white px-5 py-2.5 text-xs font-black shadow-md shadow-emerald-500/20 transition-all self-start sm:self-auto shrink-0"
-              >
+              <Button variant="success" className="self-start sm:self-auto shrink-0" onClick={() => setIsEditingWallet(true)}>
                 {isEn ? 'Set Up Payout Wallet' : 'ثبت آدرس کیف پول'}
-              </button>
+              </Button>
             </div>
           ) : isEditingWallet ? (
             <form onSubmit={handleSaveWallet} className="space-y-4 max-w-2xl">
@@ -433,24 +428,16 @@ export const AffiliateView: React.FC<AffiliateViewProps> = ({
               </div>
 
               <div className="flex items-center gap-2 pt-2">
-                <button
-                  type="submit"
-                  disabled={isSavingWallet}
-                  className="rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white px-6 py-2.5 text-xs font-black shadow-md shadow-emerald-500/20 transition-all disabled:opacity-50"
-                >
+                <Button type="submit" variant="success" disabled={isSavingWallet}>
                   {isSavingWallet
                     ? (isEn ? 'Saving Wallet...' : 'در حال ثبت...')
                     : (isEn ? 'Save Payout Wallet' : 'ذخیره کیف پول پورسانت')}
-                </button>
+                </Button>
 
                 {affiliateInfo?.wallet && (
-                  <button
-                    type="button"
-                    onClick={() => setIsEditingWallet(false)}
-                    className="rounded-2xl border border-slate-200 bg-white hover:bg-slate-50 px-4 py-2.5 text-xs font-bold text-slate-600 transition-colors"
-                  >
+                  <Button type="button" variant="secondary" onClick={() => setIsEditingWallet(false)}>
                     {isEn ? 'Cancel' : 'انصراف'}
-                  </button>
+                  </Button>
                 )}
               </div>
             </form>
@@ -475,7 +462,7 @@ export const AffiliateView: React.FC<AffiliateViewProps> = ({
         </div>
       ) : (
         /* Guest Banner to Prompt Login */
-        <div className="rounded-3xl border border-blue-200/90 bg-gradient-to-br from-blue-50/50 via-white to-indigo-50/50 p-6 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="rounded-3xl border border-brand-200/90 bg-gradient-to-br from-brand-50/50 via-white to-brand-50/50 p-6 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="space-y-1">
             <h3 className="text-sm font-black text-slate-900">
               {isEn ? 'Get Your Unique Referral Link & Wallet Setup' : 'دریافت لینک اختصاصی و ثبت کیف پول واریز'}
@@ -486,13 +473,14 @@ export const AffiliateView: React.FC<AffiliateViewProps> = ({
                 : 'جهت دریافت لینک اختصاصی خود و ثبت آدرس کیف پول ابتدا وارد حساب کاربری شوید.'}
             </p>
           </div>
-          <button
+          <Button
+            variant="primary"
+            icon={<LogIn className="h-4 w-4" />}
+            className="self-start sm:self-auto shrink-0"
             onClick={onOpenAuth}
-            className="rounded-2xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white px-6 py-2.5 text-xs font-black shadow-md shadow-blue-500/20 transition-all flex items-center gap-2 self-start sm:self-auto shrink-0"
           >
-            <LogIn className="h-4 w-4" />
-            <span>{t('common.loginRegister')}</span>
-          </button>
+            {t('common.loginRegister')}
+          </Button>
         </div>
       )}
 
@@ -582,7 +570,7 @@ export const AffiliateView: React.FC<AffiliateViewProps> = ({
                     )}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 rounded-2xl bg-sky-500 hover:bg-sky-400 text-white px-3.5 py-2 text-xs font-bold shadow-sm transition-all"
+                    className="inline-flex items-center gap-1.5 rounded-2xl bg-brand-500 hover:bg-brand-400 text-white px-3.5 py-2 text-xs font-bold shadow-sm transition-all"
                   >
                     <span>Telegram</span>
                     <ExternalLink className="h-3.5 w-3.5" />
@@ -649,7 +637,7 @@ export const AffiliateView: React.FC<AffiliateViewProps> = ({
             </p>
             <button
               onClick={onOpenAuth}
-              className="inline-flex items-center gap-2 rounded-2xl bg-blue-600 hover:bg-blue-500 text-white px-5 py-2.5 text-xs font-black shadow-md shadow-blue-500/20 transition-all"
+              className="inline-flex items-center gap-2 rounded-2xl bg-brand-600 hover:bg-brand-500 text-white px-5 py-2.5 text-xs font-black shadow-md shadow-brand-500/20 transition-all"
             >
               <LogIn className="h-4 w-4" />
               <span>{isEn ? 'Sign In to Account' : 'ورود به حساب کاربری'}</span>
@@ -659,10 +647,10 @@ export const AffiliateView: React.FC<AffiliateViewProps> = ({
       </div>
 
       {/* ── Interactive 15% Commission Calculator ── */}
-      <div className="rounded-3xl border border-blue-200/80 bg-gradient-to-br from-white via-blue-50/20 to-indigo-50/30 p-6 shadow-sm space-y-5">
+      <div className="rounded-3xl border border-brand-200/80 bg-gradient-to-br from-white via-brand-50/20 to-brand-50/30 p-6 shadow-sm space-y-5">
         <div className="flex items-center justify-between flex-wrap gap-2">
           <div className="flex items-center gap-3">
-            <div className="h-10 w-10 rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white flex items-center justify-center shadow-md shadow-blue-500/20">
+            <div className="h-10 w-10 rounded-2xl bg-gradient-to-br from-brand-600 to-brand-600 text-white flex items-center justify-center shadow-md shadow-brand-500/20">
               <Sparkles className="h-5 w-5" />
             </div>
             <div>
@@ -686,7 +674,7 @@ export const AffiliateView: React.FC<AffiliateViewProps> = ({
             <div>
               <div className="flex items-center justify-between text-xs font-black text-slate-700 mb-2">
                 <span>{isEn ? 'Total Monthly Purchases by Referrals:' : 'حجم خرید کاربران معرفی‌شده در ماه:'}</span>
-                <span className="font-mono text-blue-700 text-sm font-black">${calcSalesVolume} USDT</span>
+                <span className="font-mono text-brand-700 text-sm font-black">${calcSalesVolume} USDT</span>
               </div>
               <input
                 type="range"
@@ -695,7 +683,7 @@ export const AffiliateView: React.FC<AffiliateViewProps> = ({
                 step="10"
                 value={calcSalesVolume}
                 onChange={(e) => setCalcSalesVolume(Number(e.target.value))}
-                className="w-full accent-blue-600 cursor-pointer h-2 bg-slate-200 rounded-lg"
+                className="w-full accent-brand-600 cursor-pointer h-2 bg-slate-200 rounded-lg"
               />
             </div>
 
@@ -708,7 +696,7 @@ export const AffiliateView: React.FC<AffiliateViewProps> = ({
                   onClick={() => setCalcSalesVolume(preset)}
                   className={`rounded-xl px-3 py-1 text-xs font-bold transition-colors ${
                     calcSalesVolume === preset
-                      ? 'bg-blue-600 text-white'
+                      ? 'bg-brand-600 text-white'
                       : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-50'
                   }`}
                 >
@@ -738,7 +726,7 @@ export const AffiliateView: React.FC<AffiliateViewProps> = ({
       {/* ── Affiliate Terms & FAQ Accordion ── */}
       <div className="rounded-3xl border border-slate-200/90 bg-white p-6 shadow-sm space-y-4">
         <div className="flex items-center gap-2.5 border-b border-slate-100 pb-3">
-          <HelpCircle className="h-5 w-5 text-blue-600" />
+          <HelpCircle className="h-5 w-5 text-brand-600" />
           <h3 className="text-base font-black text-slate-900">
             {isEn ? 'Affiliate Program Guidelines & FAQ' : 'شرایط و سوالات متداول همکاری در فروش'}
           </h3>

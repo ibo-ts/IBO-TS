@@ -15,6 +15,7 @@ import {
   Sliders
 } from '../common/TailwindIcons';
 import { useI18n } from '../../i18n';
+import Button from '../common/Button';
 
 interface SettingsViewProps {
   isLoggedIn?: boolean;
@@ -138,17 +139,17 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
 
   // Helper paywall card for locked features
   const renderLockedPaywall = (title: string, subtitle: string, desc: string, badgeText: string) => (
-    <div className="rounded-3xl border border-blue-200/90 bg-gradient-to-br from-white via-blue-50/40 to-indigo-50/30 p-8 sm:p-12 shadow-sm text-center relative overflow-hidden space-y-6">
-      <div className="absolute -right-16 -top-16 h-48 w-48 rounded-full bg-blue-500/10 blur-3xl pointer-events-none" />
-      <div className="absolute -left-16 -bottom-16 h-48 w-48 rounded-full bg-indigo-500/10 blur-3xl pointer-events-none" />
+    <div className="rounded-3xl border border-brand-200/90 bg-gradient-to-br from-white via-brand-50/40 to-brand-50/30 p-8 sm:p-12 shadow-sm text-center relative overflow-hidden space-y-6">
+      <div className="absolute -right-16 -top-16 h-48 w-48 rounded-full bg-brand-500/10 blur-3xl pointer-events-none" />
+      <div className="absolute -left-16 -bottom-16 h-48 w-48 rounded-full bg-brand-500/10 blur-3xl pointer-events-none" />
 
       <div className="relative z-10 space-y-4 max-w-xl mx-auto">
-        <div className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-blue-600 to-indigo-600 px-4 py-1.5 text-xs font-black text-white shadow-md shadow-blue-500/20">
+        <div className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-brand-600 to-brand-600 px-4 py-1.5 text-xs font-black text-white shadow-md shadow-brand-500/20">
           <Lock className="h-4 w-4" />
           <span>{badgeText}</span>
         </div>
 
-        <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-3xl bg-gradient-to-tr from-blue-600 via-indigo-600 to-purple-600 text-white shadow-xl shadow-blue-500/30 animate-pulse">
+        <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-3xl bg-gradient-to-tr from-brand-600 via-brand-600 to-purple-600 text-white shadow-xl shadow-brand-500/30 animate-pulse">
           <Key className="h-10 w-10" />
         </div>
 
@@ -156,7 +157,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
           {title}
         </h3>
 
-        <p className="text-sm font-black text-blue-700">
+        <p className="text-sm font-black text-brand-700">
           {subtitle}
         </p>
 
@@ -165,31 +166,19 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
         </p>
 
         <div className="pt-4 flex flex-wrap items-center justify-center gap-3">
-          <button
-            onClick={() => onNavigateTab ? onNavigateTab('pricing') : undefined}
-            className="inline-flex items-center gap-2 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 px-6 py-3 text-xs sm:text-sm font-black text-white shadow-lg shadow-emerald-500/25 transition-all hover:scale-105"
-          >
-            <Gem className="h-4 w-4" />
-            <span>{locale === 'fa' ? 'مشاهده پلن‌ها و فعال‌سازی اشتراک' : 'View Plans & Activate'}</span>
-          </button>
+          <Button variant="success" icon={<Gem className="h-4 w-4" />} onClick={() => onNavigateTab ? onNavigateTab('pricing') : undefined}>
+            {locale === 'fa' ? 'مشاهده پلن‌ها و فعال‌سازی اشتراک' : 'View Plans & Activate'}
+          </Button>
 
           {isLoggedIn ? (
-            <button
-              onClick={() => onNavigateTab ? onNavigateTab('profile') : undefined}
-              className="inline-flex items-center gap-2 rounded-2xl border border-blue-200 bg-white px-5 py-3 text-xs sm:text-sm font-black text-blue-700 shadow-sm hover:bg-blue-50 transition-all cursor-pointer"
-            >
-              <User className="h-4 w-4" />
-              <span>{t('nav.profile')}</span>
-            </button>
+            <Button variant="secondary" icon={<User className="h-4 w-4" />} onClick={() => onNavigateTab ? onNavigateTab('profile') : undefined}>
+              {t('nav.profile')}
+            </Button>
           ) : (
             onOpenAuth && (
-              <button
-                onClick={onOpenAuth}
-                className="inline-flex items-center gap-2 rounded-2xl border border-blue-200 bg-white px-5 py-3 text-xs sm:text-sm font-black text-blue-700 shadow-sm hover:bg-blue-50 transition-all cursor-pointer"
-              >
-                <LogIn className="h-4 w-4" />
-                <span>{locale === 'fa' ? 'ورود به حساب کاربری' : 'Sign In'}</span>
-              </button>
+              <Button variant="secondary" icon={<LogIn className="h-4 w-4" />} onClick={onOpenAuth}>
+                {locale === 'fa' ? 'ورود به حساب کاربری' : 'Sign In'}
+              </Button>
             )
           )}
         </div>
@@ -202,7 +191,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
       {/* Header */}
       <div className="border-b border-slate-200 pb-4">
         <div className="flex items-center gap-2 mb-1">
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-blue-600 to-indigo-600 px-3 py-0.5 text-[11px] font-black text-white shadow-sm">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-brand-600 to-brand-600 px-3 py-0.5 text-[11px] font-black text-white shadow-sm">
             <Sliders className="h-3.5 w-3.5" />
             <span>{locale === 'fa' ? 'میز تنظیمات هوشمند' : 'Smart Settings Desk'}</span>
           </span>
@@ -230,12 +219,12 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
 
       {/* Segmented Navigation Tabs */}
       <div className="flex justify-center">
-        <div className="inline-flex rounded-2xl border border-blue-200/90 bg-white p-1.5 gap-1.5 shadow-sm overflow-x-auto max-w-full">
+        <div className="inline-flex rounded-2xl border border-brand-200/90 bg-white p-1.5 gap-1.5 shadow-sm overflow-x-auto max-w-full">
           <button
             onClick={() => setActiveTab('exchange')}
             className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-black transition-all ${
               activeTab === 'exchange'
-                ? 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-md shadow-blue-500/25'
+                ? 'bg-gradient-to-r from-brand-600 to-brand-600 text-white shadow-md shadow-brand-500/25'
                 : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
             }`}
           >
@@ -248,7 +237,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             onClick={() => setActiveTab('bot')}
             className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-black transition-all ${
               activeTab === 'bot'
-                ? 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-md shadow-blue-500/25'
+                ? 'bg-gradient-to-r from-brand-600 to-brand-600 text-white shadow-md shadow-brand-500/25'
                 : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
             }`}
           >
@@ -261,7 +250,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             onClick={() => setActiveTab('alerts')}
             className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-black transition-all ${
               activeTab === 'alerts'
-                ? 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-md shadow-blue-500/25'
+                ? 'bg-gradient-to-r from-brand-600 to-brand-600 text-white shadow-md shadow-brand-500/25'
                 : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
             }`}
           >
@@ -274,7 +263,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             onClick={() => setActiveTab('account')}
             className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-black transition-all ${
               activeTab === 'account'
-                ? 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-md shadow-blue-500/25'
+                ? 'bg-gradient-to-r from-brand-600 to-brand-600 text-white shadow-md shadow-brand-500/25'
                 : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
             }`}
           >
@@ -300,10 +289,10 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             locale === 'fa' ? 'نیاز به اشتراک فعال' : 'Active Subscription Required'
           )
         ) : (
-          <div className="rounded-3xl border border-blue-200/90 bg-white p-6 sm:p-8 shadow-sm space-y-6">
+          <div className="rounded-3xl border border-brand-200/90 bg-white p-6 sm:p-8 shadow-sm space-y-6">
             <div className="flex items-center justify-between border-b border-slate-100 pb-4">
               <div className="flex items-center gap-3">
-                <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-tr from-blue-600 to-indigo-600 text-white shadow-md shadow-blue-500/20">
+                <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-tr from-brand-600 to-brand-600 text-white shadow-md shadow-brand-500/20">
                   <ShieldCheck className="h-6 w-6" />
                 </div>
                 <div>
@@ -333,7 +322,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                 <select
                   value={exchange}
                   onChange={(e) => setExchange(e.target.value)}
-                  className="w-full rounded-2xl border border-blue-200 bg-slate-50/70 px-4 py-3 text-xs font-black text-slate-900 focus:border-blue-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 transition-all"
+                  className="w-full rounded-2xl border border-brand-200 bg-slate-50/70 px-4 py-3 text-xs font-black text-slate-900 focus:border-brand-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500/20 transition-all"
                 >
                   <optgroup label={locale === 'fa' ? 'صرافی‌های بین‌المللی' : 'Global Exchanges'}>
                     <option value="coinex">{locale === 'fa' ? 'کوینکس CoinEx' : 'CoinEx'}</option>
@@ -358,7 +347,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                   id="testnetCheckbox"
                   checked={testnet}
                   onChange={(e) => setTestnet(e.target.checked)}
-                  className="h-4 w-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500"
+                  className="h-4 w-4 rounded border-slate-300 text-brand-600 focus:ring-brand-500"
                 />
                 <label htmlFor="testnetCheckbox" className="text-xs font-black text-slate-700 cursor-pointer">
                   {locale === 'fa'
@@ -377,7 +366,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                   placeholder={locale === 'fa' ? 'کلید API صرافی خود را وارد کنید...' : 'Paste your exchange API Key...'}
                   value={apiKey}
                   onChange={(e) => setApiKey(e.target.value)}
-                  className="w-full rounded-2xl border border-blue-200 bg-slate-50/70 px-4 py-3 text-xs font-mono font-bold text-slate-900 focus:border-blue-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 transition-all"
+                  className="w-full rounded-2xl border border-brand-200 bg-slate-50/70 px-4 py-3 text-xs font-mono font-bold text-slate-900 focus:border-brand-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500/20 transition-all"
                 />
               </div>
 
@@ -389,7 +378,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                   placeholder={locale === 'fa' ? 'کلید Secret صرافی خود را وارد کنید...' : 'Paste your exchange Secret Key...'}
                   value={secretKey}
                   onChange={(e) => setSecretKey(e.target.value)}
-                  className="w-full rounded-2xl border border-blue-200 bg-slate-50/70 px-4 py-3 text-xs font-mono font-bold text-slate-900 focus:border-blue-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 transition-all"
+                  className="w-full rounded-2xl border border-brand-200 bg-slate-50/70 px-4 py-3 text-xs font-mono font-bold text-slate-900 focus:border-brand-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500/20 transition-all"
                 />
               </div>
 
@@ -405,7 +394,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                   placeholder="Passphrase..."
                   value={passphrase}
                   onChange={(e) => setPassphrase(e.target.value)}
-                  className="w-full rounded-2xl border border-blue-200 bg-slate-50/70 px-4 py-3 text-xs font-mono font-bold text-slate-900 focus:border-blue-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 transition-all"
+                  className="w-full rounded-2xl border border-brand-200 bg-slate-50/70 px-4 py-3 text-xs font-mono font-bold text-slate-900 focus:border-brand-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500/20 transition-all"
                 />
               </div>
             </div>
@@ -446,22 +435,15 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
 
             {/* Action Buttons */}
             <div className="flex flex-wrap items-center gap-3 pt-2">
-              <button
-                onClick={handleTestConnection}
-                disabled={testing}
-                className="rounded-2xl border border-blue-200 bg-white px-6 py-3 text-xs font-black text-slate-800 shadow-sm hover:bg-blue-50 transition-all disabled:opacity-50"
-              >
+              <Button variant="secondary" disabled={testing} onClick={handleTestConnection}>
                 {testing
                   ? (locale === 'fa' ? 'در حال آزمایش اتصال...' : 'Testing...')
                   : (locale === 'fa' ? 'آزمایش اتصال زنده' : 'Test Live Connection')}
-              </button>
+              </Button>
 
-              <button
-                onClick={handleSaveCredentials}
-                className="rounded-2xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 px-6 py-3 text-xs font-black text-white shadow-md shadow-blue-500/25 transition-all"
-              >
+              <Button variant="primary" onClick={handleSaveCredentials}>
                 {locale === 'fa' ? 'ذخیره در گاوصندوق امن' : 'Save to Vault'}
-              </button>
+              </Button>
             </div>
           </div>
         )
@@ -483,7 +465,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             locale === 'fa' ? 'نیازمند اشتراک فعال' : 'Subscription Required'
           )
         ) : (
-          <div className="rounded-3xl border border-blue-200/90 bg-white p-6 sm:p-8 shadow-sm space-y-6">
+          <div className="rounded-3xl border border-brand-200/90 bg-white p-6 sm:p-8 shadow-sm space-y-6">
             <div className="flex items-center gap-3 border-b border-slate-100 pb-4">
               <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-tr from-emerald-600 to-teal-600 text-white shadow-md shadow-emerald-500/20">
                 <Bot className="h-6 w-6" />
@@ -506,7 +488,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                   {locale === 'fa' ? 'درصد ورود به هر پوزیشن' : 'Capital Allocation per Trade'}
                 </label>
                 <div className="flex items-center gap-2">
-                  <span className="text-sm font-black text-blue-700 font-mono">1.0% - 2.5%</span>
+                  <span className="text-sm font-black text-brand-700 font-mono">1.0% - 2.5%</span>
                   <span className="text-[11px] font-semibold text-slate-500">
                     {locale === 'fa' ? 'مدیریت ریسک هوشمند' : 'Dynamic Risk Control'}
                   </span>
@@ -545,7 +527,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             locale === 'fa' ? 'نیازمند اشتراک فعال' : 'Subscription Required'
           )
         ) : (
-          <div className="rounded-3xl border border-blue-200/90 bg-white p-6 sm:p-8 shadow-sm space-y-6">
+          <div className="rounded-3xl border border-brand-200/90 bg-white p-6 sm:p-8 shadow-sm space-y-6">
             <div className="flex items-center gap-3 border-b border-slate-100 pb-4">
               <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-tr from-amber-500 to-orange-600 text-white shadow-md shadow-amber-500/20">
                 <Bell className="h-6 w-6" />
@@ -590,9 +572,9 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
 
       {/* Tab 4: Account Panel */}
       {activeTab === 'account' && (
-        <div className="rounded-3xl border border-blue-200/90 bg-white p-6 sm:p-8 shadow-sm space-y-6">
+        <div className="rounded-3xl border border-brand-200/90 bg-white p-6 sm:p-8 shadow-sm space-y-6">
           <div className="flex items-center gap-3 border-b border-slate-100 pb-4">
-            <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-tr from-indigo-600 to-purple-600 text-white shadow-md shadow-indigo-500/20">
+            <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-tr from-brand-600 to-purple-600 text-white shadow-md shadow-brand-500/20">
               <User className="h-6 w-6" />
             </div>
             <div>
@@ -607,7 +589,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             </div>
           </div>
 
-          <div className="p-5 rounded-2xl border border-blue-100 bg-gradient-to-br from-blue-50/50 via-white to-indigo-50/30 space-y-3">
+          <div className="p-5 rounded-2xl border border-brand-100 bg-gradient-to-br from-brand-50/50 via-white to-brand-50/30 space-y-3">
             <div className="flex items-center justify-between">
               <span className="text-xs font-black text-slate-700">
                 {locale === 'fa' ? 'وضعیت دسترسی اشتراک' : 'Subscription Status'}
@@ -629,7 +611,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
               <div className="pt-2">
                 <button
                   onClick={() => onNavigateTab ? onNavigateTab('pricing') : undefined}
-                  className="w-full inline-flex items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-blue-600 to-indigo-600 px-4 py-2.5 text-xs font-black text-white shadow-md shadow-blue-500/20 hover:from-blue-500 hover:to-indigo-500 transition-all"
+                  className="w-full inline-flex items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-brand-600 to-brand-600 px-4 py-2.5 text-xs font-black text-white shadow-md shadow-brand-500/20 hover:from-brand-500 hover:to-brand-500 transition-all"
                 >
                   <Gem className="h-4 w-4" />
                   <span>{locale === 'fa' ? 'مشاهده پلن‌ها و ارتقای اشتراک' : 'Upgrade Plan'}</span>

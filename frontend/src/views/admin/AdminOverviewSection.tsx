@@ -56,7 +56,7 @@ export const AdminOverviewSection: React.FC<Props> = ({ onNavigateSection }) => 
   return (
     <div className="space-y-6">
       {/* Top Hero Banner */}
-      <div className="rounded-3xl bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 p-6 sm:p-8 text-white shadow-xl border border-slate-800">
+      <div className="rounded-3xl bg-gradient-to-br from-slate-900 via-brand-950 to-slate-900 p-6 sm:p-8 text-white shadow-xl border border-slate-800">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="space-y-2">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/30 text-emerald-300 text-xs font-bold">
@@ -91,7 +91,7 @@ export const AdminOverviewSection: React.FC<Props> = ({ onNavigateSection }) => 
             >
               <div className="flex items-center justify-between text-xs text-slate-400 font-bold">
                 <span>{isEn ? 'Total Users' : 'کل کاربران سامانه'}</span>
-                <Users className="h-4 w-4 text-indigo-400" />
+                <Users className="h-4 w-4 text-brand-400" />
               </div>
               <div className="text-2xl font-black mt-1">{kpis.total_users.toLocaleString()}</div>
               <div className="text-[11px] text-emerald-400 mt-0.5 inline-flex items-center gap-1">
@@ -140,11 +140,11 @@ export const AdminOverviewSection: React.FC<Props> = ({ onNavigateSection }) => 
             >
               <div className="flex items-center justify-between text-xs text-slate-400 font-bold">
                 <span>{isEn ? 'Inbox & Comms' : 'تیکت و ایمیل ۲۴س'}</span>
-                <Mail className="h-4 w-4 text-sky-400" />
+                <Mail className="h-4 w-4 text-brand-400" />
               </div>
               <div className="text-2xl font-black mt-1">{kpis.unread_tickets}</div>
               <div className="text-[11px] text-slate-300 mt-0.5 inline-flex items-center gap-1">
-                {isEn ? 'Unread tickets' : 'تیکت باز'} • {kpis.sent_emails_24h} <Mail className="w-3 h-3 text-sky-400" />
+                {isEn ? 'Unread tickets' : 'تیکت باز'} • {kpis.sent_emails_24h} <Mail className="w-3 h-3 text-brand-400" />
               </div>
             </button>
           </div>
@@ -194,7 +194,7 @@ export const AdminOverviewSection: React.FC<Props> = ({ onNavigateSection }) => 
                     ? 'bg-rose-50 border-rose-200 text-rose-800'
                     : an.severity === 'warning'
                     ? 'bg-amber-50 border-amber-200 text-amber-900'
-                    : 'bg-sky-50 border-sky-200 text-sky-900';
+                    : 'bg-brand-50 border-brand-200 text-brand-900';
                 return (
                   <div
                     key={an.id}
@@ -221,7 +221,7 @@ export const AdminOverviewSection: React.FC<Props> = ({ onNavigateSection }) => 
         <div className="bg-white rounded-3xl border border-slate-200 p-6 shadow-sm space-y-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2.5">
-              <div className="h-9 w-9 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center border border-indigo-200">
+              <div className="h-9 w-9 rounded-xl bg-brand-50 text-brand-600 flex items-center justify-center border border-brand-200">
                 <Globe className="h-5 w-5" />
               </div>
               <div>
@@ -243,8 +243,8 @@ export const AdminOverviewSection: React.FC<Props> = ({ onNavigateSection }) => 
               return (
                 <div key={domKey} className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
                   <div className="flex items-center justify-between text-xs font-black text-slate-800">
-                    <span className="inline-flex items-center gap-1.5"><Globe className="w-3.5 h-3.5 text-indigo-600" /> {domKey === 'ir' ? 'ibo-ts.ir (Persian RTL)' : 'ibo-ts.com (Global LTR)'}</span>
-                    <span className="font-mono text-indigo-600">
+                    <span className="inline-flex items-center gap-1.5"><Globe className="w-3.5 h-3.5 text-brand-600" /> {domKey === 'ir' ? 'ibo-ts.ir (Persian RTL)' : 'ibo-ts.com (Global LTR)'}</span>
+                    <span className="font-mono text-brand-600">
                       {acc.daily_sent || 0} / {acc.daily_limit || 100} {isEn ? 'today' : 'امروز'} ({dailyPct}%)
                     </span>
                   </div>
@@ -273,9 +273,9 @@ export const AdminOverviewSection: React.FC<Props> = ({ onNavigateSection }) => 
             <div className="grid grid-cols-3 gap-2 pt-2">
               <button
                 onClick={() => onNavigateSection('notifications')}
-                className="p-3 rounded-2xl bg-sky-50 hover:bg-sky-100 border border-sky-200 text-center transition-all cursor-pointer"
+                className="p-3 rounded-2xl bg-brand-50 hover:bg-brand-100 border border-brand-200 text-center transition-all cursor-pointer"
               >
-                <Send className="h-4 w-4 text-sky-600 mx-auto mb-1" />
+                <Send className="h-4 w-4 text-brand-600 mx-auto mb-1" />
                 <div className="text-sm font-black text-slate-900">{kpis.telegram_linked}</div>
                 <div className="text-[10px] font-bold text-slate-600">{isEn ? 'Telegram Linked' : 'اتصال تلگرام'}</div>
               </button>
@@ -309,7 +309,7 @@ export const AdminOverviewSection: React.FC<Props> = ({ onNavigateSection }) => 
           {[
             {
               id: 'users',
-              icon: <Users className="h-5 w-5 text-indigo-600" />,
+              icon: <Users className="h-5 w-5 text-brand-600" />,
               title: isEn ? 'Ultra-Flexible Users' : 'مدیریت منعطف کاربران',
               desc: isEn ? '360° user dossier, issue fix, unlock, edit, grant sub' : 'پرونده ۳۶۰ درجه، ویرایش، رفع قفل، عیب‌یابی و تمدید دستی',
             },
@@ -327,13 +327,13 @@ export const AdminOverviewSection: React.FC<Props> = ({ onNavigateSection }) => 
             },
             {
               id: 'support',
-              icon: <MessageSquare className="h-5 w-5 text-sky-600" />,
+              icon: <MessageSquare className="h-5 w-5 text-brand-600" />,
               title: isEn ? 'Support & Email Logs' : 'پشتیبانی و ایمیل‌ها',
               desc: isEn ? 'Ticket inbox, Resend telemetry, failed log inspector' : 'پاسخ به تیکت‌ها، مانیتورینگ ایمیل‌های ناموفق و ارسال مستقیم',
             },
             {
               id: 'notifications',
-              icon: <Send className="h-5 w-5 text-blue-600" />,
+              icon: <Send className="h-5 w-5 text-brand-600" />,
               title: isEn ? 'Telegram & Web Push' : 'تلگرام و نوتیفیکیشن',
               desc: isEn ? 'Linked TG users, Web Push subscribers & live send' : 'کاربران متصل تلگرام، پوش وب و ارسال پیام فوری به کانال',
             },
@@ -371,7 +371,7 @@ export const AdminOverviewSection: React.FC<Props> = ({ onNavigateSection }) => 
             <button
               key={card.id}
               onClick={() => onNavigateSection(card.id)}
-              className="text-start p-4 rounded-2xl border border-slate-200 hover:border-indigo-400 hover:shadow-md bg-slate-50/60 hover:bg-white transition-all cursor-pointer space-y-2"
+              className="text-start p-4 rounded-2xl border border-slate-200 hover:border-brand-400 hover:shadow-md bg-slate-50/60 hover:bg-white transition-all cursor-pointer space-y-2"
             >
               <div className="flex items-center gap-2">
                 {card.icon}

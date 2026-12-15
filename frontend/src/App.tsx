@@ -393,7 +393,7 @@ const AppContent: React.FC = () => {
               <>
                 <button
                   onClick={() => navigateToTab('profile')}
-                  className="flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-tr from-blue-600 to-indigo-600 border border-blue-500 text-white shadow-md shadow-blue-500/20 hover:scale-105 transition-all"
+                  className="flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-tr from-brand-600 to-brand-600 border border-brand-500 text-white shadow-md shadow-brand-500/20 hover:scale-105 transition-all"
                   title={t('nav.profile')}
                 >
                   <User className="h-5 w-5" />
@@ -535,8 +535,8 @@ const AppContent: React.FC = () => {
               onNavigateTab={(tab) => navigateToTab(tab as any)}
             />
           ) : (
-            <div className="rounded-3xl border border-blue-200/90 bg-gradient-to-br from-blue-50/50 via-white to-indigo-50/50 p-8 text-center space-y-4 max-w-lg mx-auto shadow-sm">
-              <div className="h-14 w-14 rounded-2xl bg-gradient-to-tr from-blue-600 to-indigo-600 text-white flex items-center justify-center mx-auto shadow-md shadow-blue-500/20">
+            <div className="rounded-3xl border border-brand-200/90 bg-gradient-to-br from-brand-50/50 via-white to-brand-50/50 p-8 text-center space-y-4 max-w-lg mx-auto shadow-sm">
+              <div className="h-14 w-14 rounded-2xl bg-gradient-to-tr from-brand-600 to-brand-600 text-white flex items-center justify-center mx-auto shadow-md shadow-brand-500/20">
                 <User className="h-7 w-7" />
               </div>
               <h2 className="text-lg font-black text-slate-900">
@@ -549,7 +549,7 @@ const AppContent: React.FC = () => {
               </p>
               <button
                 onClick={openAuth}
-                className="inline-flex items-center gap-2 rounded-2xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 px-6 py-2.5 text-xs font-black text-white shadow-md shadow-blue-500/20 transition-all cursor-pointer"
+                className="inline-flex items-center gap-2 rounded-2xl bg-gradient-to-r from-brand-600 to-brand-600 hover:from-brand-500 hover:to-brand-500 px-6 py-2.5 text-xs font-black text-white shadow-md shadow-brand-500/20 transition-all cursor-pointer"
               >
                 <LogIn className="h-4 w-4" />
                 <span>{t('common.loginRegister')}</span>
@@ -618,7 +618,7 @@ const AppContent: React.FC = () => {
           ) : (
             <div className="min-h-[50vh] flex items-center justify-center p-6 text-center">
               <div className="p-8 rounded-2xl border border-slate-200 bg-white max-w-sm space-y-3 shadow-sm">
-                <div className="flex justify-center"><Lock className="w-8 h-8 text-indigo-600" /></div>
+                <div className="flex justify-center"><Lock className="w-8 h-8 text-brand-600" /></div>
                 <h3 className="text-sm font-bold text-slate-800">
                   {locale === 'fa' ? 'صفحه مورد نظر یافت نشد (۴۰۴)' : 'Page Not Found (404)'}
                 </h3>
@@ -627,7 +627,7 @@ const AppContent: React.FC = () => {
                 </p>
                 <button
                   onClick={() => navigateToTab('dashboard')}
-                  className="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold transition-all cursor-pointer"
+                  className="px-5 py-2 rounded-xl bg-brand-600 hover:bg-brand-500 text-white text-xs font-bold transition-all cursor-pointer"
                 >
                   {locale === 'fa' ? 'بازگشت به داشبورد' : 'Back to Dashboard'}
                 </button>

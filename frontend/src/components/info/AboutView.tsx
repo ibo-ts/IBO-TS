@@ -19,10 +19,10 @@ export const AboutView: React.FC<AboutViewProps> = ({ onNavigateTab }) => {
     <div className="space-y-6 max-w-4xl mx-auto py-2 font-sans">
       {/* Hero Badge & Title */}
       <div className="text-center space-y-3">
-        <div className="inline-flex items-center gap-2 rounded-full border border-sky-200/80 bg-gradient-to-r from-sky-50 via-indigo-50 to-purple-50 px-4 py-1 text-xs font-black text-brand-700 shadow-sm animate-gradient-flow">
+        <div className="inline-flex items-center gap-2 rounded-full border border-brand-200/80 bg-gradient-to-r from-brand-50 via-brand-50 to-purple-50 px-4 py-1 text-xs font-black text-brand-700 shadow-sm animate-gradient-flow">
           <span className="h-2 w-2 rounded-full bg-emerald-500 animate-ping" />
           <span>{isEn ? 'Proprietary Quantitative Algorithmic Trading Platform' : 'درباره سامانه انحصاری معاملات الگوریتمی IBO-TS'}</span>
-          <span className="h-2 w-2 rounded-full bg-indigo-500" />
+          <span className="h-2 w-2 rounded-full bg-brand-500" />
         </div>
         <h1 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
           {isEn ? 'About ' : 'درباره '}
@@ -38,7 +38,7 @@ export const AboutView: React.FC<AboutViewProps> = ({ onNavigateTab }) => {
       {/* Card: What is IBO-TS */}
       <div className="rounded-2xl border border-slate-200/90 bg-white p-5 sm:p-6 shadow-sm hover:shadow-md transition-shadow">
         <div className="flex items-center gap-2.5 mb-3">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-sky-50 text-sky-600 border border-sky-100">
+          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand-50 text-brand-600 border border-brand-100">
             <Sparkles className="h-5 w-5" />
           </div>
           <h2 className="text-base font-black text-slate-900">
@@ -59,7 +59,7 @@ export const AboutView: React.FC<AboutViewProps> = ({ onNavigateTab }) => {
       {/* Card: Transparent Stats */}
       <div className="rounded-2xl border border-slate-200/90 bg-white p-5 sm:p-6 shadow-sm hover:shadow-md transition-shadow">
         <div className="flex items-center gap-2.5 mb-3">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600 border border-indigo-100">
+          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand-50 text-brand-600 border border-brand-100">
             <Trophy className="h-5 w-5" />
           </div>
           <h2 className="text-base font-black text-slate-900">
@@ -119,7 +119,7 @@ export const AboutView: React.FC<AboutViewProps> = ({ onNavigateTab }) => {
       <div className="flex flex-wrap items-center justify-center gap-3 pt-4">
         <button
           onClick={() => onNavigateTab('pricing')}
-          className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-brand-600 via-indigo-600 to-purple-600 animate-gradient-flow text-white px-5 py-2.5 text-xs font-black shadow-md hover:shadow-lg transition-all"
+          className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-brand-600 via-brand-600 to-purple-600 animate-gradient-flow text-white px-5 py-2.5 text-xs font-black shadow-md hover:shadow-lg transition-all"
         >
           <Gem className="h-4 w-4" />
           <span>{isEn ? 'View Pricing' : 'مشاهده پلن‌ها'}</span>
@@ -135,7 +135,7 @@ export const AboutView: React.FC<AboutViewProps> = ({ onNavigateTab }) => {
           onClick={() => onNavigateTab('features')}
           className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-5 py-2.5 text-xs font-black text-slate-700 shadow-sm hover:bg-slate-50 transition-all"
         >
-          <Cpu className="h-4 w-4 text-indigo-600" />
+          <Cpu className="h-4 w-4 text-brand-600" />
           <span>{isEn ? 'Platform Features' : 'امکانات سامانه'}</span>
         </button>
       </div>

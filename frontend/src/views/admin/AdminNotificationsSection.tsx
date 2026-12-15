@@ -74,7 +74,7 @@ export const AdminNotificationsSection: React.FC = () => {
         <div className="bg-white rounded-3xl border border-slate-200 p-6 shadow-sm space-y-3 text-xs">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2 font-black text-sm text-slate-900">
-              <Send className="h-5 w-5 text-sky-600" />
+              <Send className="h-5 w-5 text-brand-600" />
               <span>زیرساخت ربات و کانال تلگرام</span>
             </div>
             <button onClick={load} className="p-2 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer">
@@ -89,7 +89,7 @@ export const AdminNotificationsSection: React.FC = () => {
               </div>
               <div className="p-3 rounded-2xl bg-slate-50 border border-slate-100">
                 <div className="text-slate-500 font-bold">کاربران متصل</div>
-                <div className="text-lg font-black text-sky-600 mt-0.5">{data.telegram.linked_count}</div>
+                <div className="text-lg font-black text-brand-600 mt-0.5">{data.telegram.linked_count}</div>
               </div>
               <div className="p-3 rounded-2xl bg-slate-50 border border-slate-100">
                 <div className="text-slate-500 font-bold">ورود با تلگرام</div>
@@ -170,7 +170,7 @@ export const AdminNotificationsSection: React.FC = () => {
               <button
                 disabled={sending}
                 onClick={handleSendTelegram}
-                className="px-5 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-black cursor-pointer disabled:opacity-50"
+                className="px-5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-black cursor-pointer disabled:opacity-50"
               >
                 {sending ? '...' : 'ارسال آنی'}
               </button>
@@ -199,7 +199,7 @@ export const AdminNotificationsSection: React.FC = () => {
                 <tr key={tl.id} className="hover:bg-slate-50">
                   <td className="py-3 px-4 font-mono font-bold text-slate-800">{tl.user_email}</td>
                   <td className="py-3 px-4">
-                    <span className="font-bold text-sky-700">@{tl.tg_username || '—'}</span>{' '}
+                    <span className="font-bold text-brand-700">@{tl.tg_username || '—'}</span>{' '}
                     <span className="text-slate-500">({tl.tg_first_name || '—'})</span>
                   </td>
                   <td className="py-3 px-4 font-mono text-slate-600">{tl.chat_id}</td>

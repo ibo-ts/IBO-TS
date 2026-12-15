@@ -439,8 +439,12 @@ async def google_auth_callback(request: Request, db: AsyncSession = Depends(get_
         )
 
     is_secure = False if ("localhost" in host or "127.0.0.1" in host) else True
+    # Cross-site cookie: api.ibo-ts.com is a different site from the frontend
+    # domains, so SameSite=None (+ the Secure flag it requires) is needed in
+    # production for the browser to send it back at all.
+    session_samesite = "none" if is_secure else "lax"
     resp = Response(status_code=303, headers={"Location": f"/?auth=ok&token={jwt}", "Cache-Control": "no-store"})
-    resp.set_cookie("ibots_session_jwt", jwt, max_age=86400*30, samesite="lax",
+    resp.set_cookie("ibots_session_jwt", jwt, max_age=86400*30, samesite=session_samesite,
                     path="/", httponly=True, secure=is_secure)
     # one-time use cookies are consumed
     resp.delete_cookie(GOOGLE_STATE_COOKIE, path="/api/v1/auth")

@@ -10,6 +10,7 @@ import {
 } from '../common/TailwindIcons';
 import { PricingService, SubscriptionPlan, DepositWallets } from '../../services/pricing';
 import { useI18n } from '../../i18n';
+import Button from '../common/Button';
 
 interface PurchaseModalProps {
   isOpen: boolean;
@@ -373,12 +374,13 @@ export const PurchaseModal: React.FC<PurchaseModalProps> = ({
             <CreditCard className="h-5 w-5 text-brand-600" />
             <h2 className="text-base font-black text-slate-900">{t('modal.title')}</h2>
           </div>
-          <button
+          <Button
+            variant="ghost"
+            size="sm"
+            className="!p-1.5 !rounded-full text-slate-400 hover:!bg-slate-100 hover:!text-slate-700"
             onClick={onClose}
-            className="rounded-full p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700 transition-colors"
-          >
-            <X className="h-5 w-5" />
-          </button>
+            icon={<X className="h-5 w-5" />}
+          />
         </div>
 
         {/* Plan Summary Card */}
@@ -502,7 +504,7 @@ export const PurchaseModal: React.FC<PurchaseModalProps> = ({
         {!isApk && method === 'crypto' ? (
           <form onSubmit={handleInstantCryptoCheckout} className="mt-5 space-y-4">
             {/* Instant No-KYC Gateway Info Banner */}
-            <div className="rounded-2xl border border-emerald-200/80 bg-gradient-to-br from-emerald-50/70 via-white to-blue-50/50 p-3.5 space-y-1.5">
+            <div className="rounded-2xl border border-emerald-200/80 bg-gradient-to-br from-emerald-50/70 via-white to-brand-50/50 p-3.5 space-y-1.5">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-1.5 text-emerald-800 text-xs font-black">
                   <img src="/assets/logos/usdt.png" alt="Crypto" className="w-4 h-4 object-contain flex-shrink-0" />
@@ -558,18 +560,18 @@ export const PurchaseModal: React.FC<PurchaseModalProps> = ({
 
             {/* Active Invoice Link & Live Polling Indicator */}
             {invoiceUrl && (
-              <div className="rounded-2xl border border-blue-200 bg-blue-50/60 p-3.5 space-y-2.5">
-                <div className="flex items-center justify-between text-xs font-bold text-blue-900">
+              <div className="rounded-2xl border border-brand-200 bg-brand-50/60 p-3.5 space-y-2.5">
+                <div className="flex items-center justify-between text-xs font-bold text-brand-900">
                   <span>
                     {isEn ? 'Waiting for instant confirmation...' : 'در انتظار تایید آنی تراکنش از درگاه...'}
                   </span>
-                  <span className="h-2.5 w-2.5 rounded-full bg-blue-600 animate-ping" />
+                  <span className="h-2.5 w-2.5 rounded-full bg-brand-600 animate-ping" />
                 </div>
                 <a
                   href={invoiceUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-blue-600 hover:bg-blue-500 py-2.5 text-xs font-black text-white shadow-sm transition-all"
+                  className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-brand-600 hover:bg-brand-500 py-2.5 text-xs font-black text-white shadow-sm transition-all"
                 >
                   <span>{isEn ? 'Open Payment Page' : 'باز کردن صفحه پرداخت درگاه'}</span>
                   <ExternalLink className="h-3.5 w-3.5" />
@@ -578,15 +580,11 @@ export const PurchaseModal: React.FC<PurchaseModalProps> = ({
             )}
 
             {/* Submit Button */}
-            <button
-              type="submit"
-              disabled={isSubmitting}
-              className="w-full rounded-xl bg-gradient-to-r from-emerald-600 to-emerald-700 hover:from-emerald-500 hover:to-emerald-600 py-3 text-xs font-black text-white shadow-md transition-all flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer"
-            >
+            <Button type="submit" variant="success" fullWidth disabled={isSubmitting}>
               {isSubmitting ? (
                 <span>{isEn ? 'Creating Instant Invoice...' : 'در حال صدور فاکتور آنی...'}</span>
               ) : (
-                <>
+                <span className="inline-flex items-center gap-2">
                   <ShieldCheck className="h-4 w-4" />
                   <span>
                     {invoiceUrl
@@ -594,9 +592,9 @@ export const PurchaseModal: React.FC<PurchaseModalProps> = ({
                       : (isEn ? 'Pay Instantly & Auto-Activate' : 'پرداخت آنی و فعال‌سازی خودکار')}
                   </span>
                   <ExternalLink className="h-3.5 w-3.5" />
-                </>
+                </span>
               )}
-            </button>
+            </Button>
           </form>
         ) : SNAPPPAY_ENABLED && !isApk && method === 'snapppay' ? (
           <form onSubmit={handleSnappPayCheckout} className="mt-5 space-y-4">
@@ -742,8 +740,8 @@ export const PurchaseModal: React.FC<PurchaseModalProps> = ({
             const activeIsBazaar = activeStore === 'bazaar';
             return (
               <div className="mt-5 space-y-4">
-                <div className="rounded-2xl border border-sky-100 bg-sky-50/50 p-4 space-y-2">
-                  <div className="flex items-center gap-2 text-sky-900 font-bold text-xs">
+                <div className="rounded-2xl border border-brand-100 bg-brand-50/50 p-4 space-y-2">
+                  <div className="flex items-center gap-2 text-brand-900 font-bold text-xs">
                     <img
                       src={activeIsBazaar ? '/assets/logos/bazaar.png' : '/assets/logos/myket.png'}
                       alt={activeIsBazaar ? 'Cafe Bazaar' : 'Myket'}
@@ -769,14 +767,14 @@ export const PurchaseModal: React.FC<PurchaseModalProps> = ({
                         })}
                   </p>
                   {isBazaarApk && liveBazaarPrice && (
-                    <p className="text-[11px] font-bold text-sky-800">
+                    <p className="text-[11px] font-bold text-brand-800">
                       {isEn
                         ? `Live Cafe Bazaar Store Price: ${liveBazaarPrice}`
                         : `قیمت لحظه‌ای ثبت‌شده در کافه‌بازار: ${liveBazaarPrice}`}
                     </p>
                   )}
                   {isMyketApk && liveMyketPrice && (
-                    <p className="text-[11px] font-bold text-sky-800">
+                    <p className="text-[11px] font-bold text-brand-800">
                       {isEn
                         ? `Live Myket Store Price: ${liveMyketPrice}`
                         : `قیمت لحظه‌ای ثبت‌شده در مایکت: ${liveMyketPrice}`}
@@ -792,20 +790,23 @@ export const PurchaseModal: React.FC<PurchaseModalProps> = ({
                   </div>
                 )}
 
-                <button
+                <Button
                   type="button"
-                  onClick={() => handleStorePurchase(activeStore)}
+                  variant="primary"
+                  fullWidth
+                  icon={<CreditCard className="h-4 w-4" />}
                   disabled={isSubmitting}
-                  className="w-full rounded-xl bg-brand-600 hover:bg-brand-500 py-3 text-xs font-black text-white shadow-md transition-all flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer"
+                  onClick={() => handleStorePurchase(activeStore)}
                 >
-                  <CreditCard className="h-4 w-4" />
-                  <span>
-                    {isApk
-                      ? (activeIsBazaar ? t('modal.bazaarBtnApk') : t('modal.myketBtnApk'))
-                      : (activeIsBazaar ? t('modal.bazaarBtnWeb') : t('modal.myketBtnWeb'))}
+                  <span className="inline-flex items-center gap-2">
+                    <span>
+                      {isApk
+                        ? (activeIsBazaar ? t('modal.bazaarBtnApk') : t('modal.myketBtnApk'))
+                        : (activeIsBazaar ? t('modal.bazaarBtnWeb') : t('modal.myketBtnWeb'))}
+                    </span>
+                    <ExternalLink className="h-3.5 w-3.5" />
                   </span>
-                  <ExternalLink className="h-3.5 w-3.5" />
-                </button>
+                </Button>
               </div>
             );
           })()

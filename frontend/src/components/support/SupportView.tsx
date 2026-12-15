@@ -96,7 +96,7 @@ export const SupportView: React.FC<SupportViewProps> = () => {
             className="flex items-center justify-between p-4 rounded-2xl border border-slate-200 bg-white hover:border-brand-500 hover:shadow-md transition-all group"
           >
             <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-sky-50 text-sky-600 group-hover:bg-brand-600 group-hover:text-white transition-colors">
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-50 text-brand-600 group-hover:bg-brand-600 group-hover:text-white transition-colors">
                 <Send className="h-5 w-5" />
               </div>
               <div>

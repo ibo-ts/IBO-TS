@@ -616,8 +616,11 @@ async def api_health():
     except Exception:
         db_ok = False
 
-    scanner_dir = Path(os.getenv("SCANNER_SIGNALS_DIR",
-                                 str(Path(__file__).resolve().parents[2] / "scanner_data")))
+    scanner_dir = Path(
+        os.getenv("SCANNER_DATA_DIR", "").strip()
+        or os.getenv("SCANNER_SIGNALS_DIR", "").strip()
+        or str(Path(__file__).resolve().parents[2] / "scanner_data")
+    )
     signal_file = scanner_dir / "detected_signals.json"
     scanner_ok = False
     scanner_age_seconds = None
