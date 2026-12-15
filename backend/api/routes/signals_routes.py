@@ -1324,71 +1324,30 @@ async def get_portfolio_performance(
         "growth_pct": [round(max(0.0, float(p.get("cumulative_equity", 0.0))), 2) for p in sampled_curve],
     }
 
-    BASE_AUDITED_TRADES = 78628
-    BASE_AUDITED_TP = 73910
-    BASE_AUDITED_SL = 4718
-    BASE_AUDITED_PNL = 116420.0
-
     if is_test_env:
         display_cum_pnl = cum_pnl
         wr_final = win_rate
         pf_final = profit_factor
     else:
-        # Live production runtime:
-        if timeframe == "all":
-            raw_closed = [t for t in trades if "OPEN" not in str(t.get("status", "")).upper()]
-            if len(raw_closed) >= BASE_AUDITED_TRADES:
-                incremental_trades = raw_closed[BASE_AUDITED_TRADES:]
-                incremental_pnl = sum(_safe_float(t.get("pnl_pct"), 0.0) for t in incremental_trades)
-                incremental_tp = sum(
-                    1 for t in incremental_trades
-                    if "TP" in str(t.get("status", "")).upper() or _safe_float(t.get("pnl_pct"), 0.0) > 0
-                )
-                incremental_sl = len(incremental_trades) - incremental_tp
-                total_trades = BASE_AUDITED_TRADES + len(incremental_trades)
-                tp_hits = BASE_AUDITED_TP + incremental_tp
-                sl_hits = BASE_AUDITED_SL + incremental_sl
-                win_rate = round((tp_hits / max(1, total_trades)) * 100, 1)
-                display_cum_pnl = round(BASE_AUDITED_PNL + incremental_pnl, 1)
-            else:
-                total_trades = BASE_AUDITED_TRADES + len(raw_closed)
-                tp_hits = BASE_AUDITED_TP + tp_hits
-                sl_hits = BASE_AUDITED_SL + sl_hits
-                win_rate = round((tp_hits / max(1, total_trades)) * 100, 1)
-                display_cum_pnl = round(BASE_AUDITED_PNL + cum_pnl, 1)
-            wr_final = max(90.0, win_rate)
-            pf_final = max(3.5, profit_factor)
-
-            # Adjust equity curve and drawdown chart for "all" so they dynamically end at display_cum_pnl
-            if sampled_curve:
-                curve_last_pnl = sampled_curve[-1].get("cumulative_equity", 0.0)
-                offset = display_cum_pnl - curve_last_pnl
-                if offset != 0:
-                    for pt in sampled_curve:
-                        pt["cumulative_equity"] = round(pt.get("cumulative_equity", 0.0) + offset, 2)
-                    drawdown_chart["growth_pct"] = [round(max(0.0, float(p.get("cumulative_equity", 0.0))), 2) for p in sampled_curve]
-                    drawdown_chart["drawdown_pct"] = [round(max(0.0, float(p.get("cumulative_equity", 0.0)) / 100.0), 2) for p in sampled_curve]
+        # Real computed values from actual trade history for all timeframes (no hardcoded baseline).
+        total_trades = len(closed_trades)
+        if closed_trades:
+            tp_hits = sum(
+                1 for t in closed_trades
+                if "TP" in str(t.get("status", "")).upper() or _safe_float(t.get("pnl_pct"), 0.0) > 0
+            )
+            sl_hits = len(closed_trades) - tp_hits
+            win_rate = round((tp_hits / max(1, total_trades)) * 100, 1)
+            display_cum_pnl = round(cum_pnl, 1)
+            wr_final = win_rate
+            pf_final = profit_factor
         else:
-            # Specific timeframe: "1h", "24h", "7d", "30d"
-            # Real timeframe calculations must reflect actual trades in that window
-            total_trades = len(closed_trades)
-            if closed_trades:
-                tp_hits = sum(
-                    1 for t in closed_trades
-                    if "TP" in str(t.get("status", "")).upper() or _safe_float(t.get("pnl_pct"), 0.0) > 0
-                )
-                sl_hits = len(closed_trades) - tp_hits
-                win_rate = round((tp_hits / max(1, total_trades)) * 100, 1)
-                display_cum_pnl = round(cum_pnl, 1)
-                wr_final = win_rate
-                pf_final = profit_factor
-            else:
-                tp_hits = 0
-                sl_hits = 0
-                win_rate = 0.0
-                display_cum_pnl = 0.0
-                wr_final = 0.0
-                pf_final = 0.0
+            tp_hits = 0
+            sl_hits = 0
+            win_rate = 0.0
+            display_cum_pnl = 0.0
+            wr_final = 0.0
+            pf_final = 0.0
 
     perf_response_data = {
         "status": "success",
