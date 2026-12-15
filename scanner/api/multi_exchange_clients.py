@@ -379,6 +379,36 @@ class GateioDiscovery:
 # Registry
 # --------------------------------------------------------------------------- #
 
+
+class BingXDiscovery:
+    BASE = "https://open-api.bingx.com"
+
+    @staticmethod
+    def discover(market_type: str = "all") -> List[str]:
+        out: List[str] = []
+        try:
+            data = _safe_get(f"{BingXDiscovery.BASE}/openApi/swap/v2/quote/contracts", timeout=10)
+            if data and data.get("code") == 0 and isinstance(data.get("data"), list):
+                for item in data["data"]:
+                    sym = item.get("symbol")
+                    if sym:
+                        out.append(_normalize_symbol(str(sym)))
+        except Exception as exc:
+            logger.warning("BingX swap discovery failed: %s", exc)
+
+        try:
+            data = _safe_get(f"{BingXDiscovery.BASE}/openApi/spot/v1/symbols", timeout=10)
+            if data and data.get("code") == 0 and isinstance(data.get("data"), list):
+                for item in data["data"]:
+                    sym = item.get("symbol")
+                    if sym:
+                        out.append(_normalize_symbol(str(sym)))
+        except Exception:
+            pass
+
+        return _dedup(out)
+
+
 DISCOVERY_REGISTRY: Dict[str, Any] = {
     "bitunix": BitunixDiscovery,
     "coinex": CoinExDiscovery,
@@ -423,31 +453,3 @@ def discover_all_symbols(exchange_ids: Optional[List[str]] = None) -> Dict[str, 
 # --------------------------------------------------------------------------- #
 # BingX (spot + swap/futures)
 # --------------------------------------------------------------------------- #
-
-class BingXDiscovery:
-    BASE = "https://open-api.bingx.com"
-
-    @staticmethod
-    def discover(market_type: str = "all") -> List[str]:
-        out: List[str] = []
-        try:
-            data = _safe_get(f"{BingXDiscovery.BASE}/openApi/swap/v2/quote/contracts", timeout=10)
-            if data and data.get("code") == 0 and isinstance(data.get("data"), list):
-                for item in data["data"]:
-                    sym = item.get("symbol")
-                    if sym:
-                        out.append(_normalize_symbol(str(sym)))
-        except Exception as exc:
-            logger.warning("BingX swap discovery failed: %s", exc)
-
-        try:
-            data = _safe_get(f"{BingXDiscovery.BASE}/openApi/spot/v1/symbols", timeout=10)
-            if data and data.get("code") == 0 and isinstance(data.get("data"), list):
-                for item in data["data"]:
-                    sym = item.get("symbol")
-                    if sym:
-                        out.append(_normalize_symbol(str(sym)))
-        except Exception:
-            pass
-
-        return _dedup(out)
