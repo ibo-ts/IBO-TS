@@ -999,7 +999,7 @@ async def store_purchase_intent(
                 detail="توکن درگاه وب بازارپی (BAZAARPAY_TOKEN) روی سرور تنظیم نشده است. لطفاً BAZAARPAY_TOKEN را در فایل .env سرور وارد کنید.",
             )
         plan_res = await db.execute(
-            select(SubscriptionPlan).where(SubscriptionPlan.code == req.plan_code.lower().strip())
+            select(PricingPlan).where(PricingPlan.code == req.plan_code.lower().strip())
         )
         plan = plan_res.scalars().first()
         if not plan:
@@ -1154,7 +1154,7 @@ async def commit_bazaarpay_payment(
         raise HTTPException(status_code=400, detail="checkout_token الزامی است.")
 
     existing = await db.execute(
-        select(UserSubscription).where(UserSubscription.tx_hash == f"bazaarpay:{token_val}")
+        select(Subscription).where(Subscription.tx_hash == f"bazaarpay:{token_val}")
     )
     if existing.scalars().first():
         return {"status": "success", "message": "این تراکنش قبلاً تایید و فعال شده است."}
@@ -1173,14 +1173,14 @@ async def commit_bazaarpay_payment(
         raise HTTPException(status_code=400, detail="تراکنش بازارپی تایید نشد یا منقضی شده است.")
 
     plan_res = await db.execute(
-        select(SubscriptionPlan).where(SubscriptionPlan.code == req.plan_code.lower().strip())
+        select(PricingPlan).where(PricingPlan.code == req.plan_code.lower().strip())
     )
     plan = plan_res.scalars().first()
     if not plan:
         raise HTTPException(status_code=404, detail="پلن انتخابی یافت نشد.")
 
-    now = datetime.now(timezone.utc)
-    sub = UserSubscription(
+        now = datetime.now(datetime.timezone.utc)
+    sub = Subscription(
         user_id=current_user.id,
         plan_id=plan.id,
         has_bot_addon=bool(req.has_bot_addon),
@@ -1190,7 +1190,7 @@ async def commit_bazaarpay_payment(
         price_usdt=float(plan.base_price_usdt or 0) + (float(plan.bot_addon_price_usdt or 0) if req.has_bot_addon else 0.0),
         price_toman=int(plan.base_price_toman or 0) + (int(plan.bot_addon_price_toman or 0) if req.has_bot_addon else 0),
         starts_at=now,
-        expires_at=now + timedelta(days=int(plan.duration_days or 30)),
+            expires_at=now + datetime.timedelta(days=int(plan.duration_days or 30)),
     )
     db.add(sub)
     await db.commit()

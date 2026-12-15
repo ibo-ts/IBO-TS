@@ -124,6 +124,7 @@ async def _get_active_bot_traders(db: AsyncSession) -> List[Dict[str, Any]]:
             and_(
                 UserTradingSettings.bot_enabled == True,
                 Subscription.payment_status == "active",
+                Subscription.has_bot_addon == True,
             )
         )
     )

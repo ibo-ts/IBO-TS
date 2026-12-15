@@ -15,7 +15,9 @@ def test_web_browser_blocked_from_admin_cms():
     assert res.status_code == 403
 
 
-def test_apk_login_and_schema_and_guardrails():
+def test_apk_login_and_schema_and_guardrails(monkeypatch):
+    monkeypatch.setenv("ADMIN_CMS_USERNAME", "Ali.khani0916")
+    monkeypatch.setenv("ADMIN_CMS_PASSWORD", "Ali0916/")
     login_res = client.post(
         "/api/v1/admin-cms/login",
         headers=APK_HEADERS,

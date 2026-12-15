@@ -19,41 +19,65 @@ depends_on: Union[str, Sequence[str], None] = None
 
 
 def upgrade() -> None:
-    op.add_column(
-        "affiliate_referrals",
-        sa.Column("level", sa.Integer(), nullable=False, server_default="1"),
-    )
-    op.add_column(
-        "affiliate_referrals",
-        sa.Column("purchaser_user_id", sa.String(length=64), nullable=True),
-    )
-    op.create_index(
-        "ix_affiliate_referrals_level",
-        "affiliate_referrals",
-        ["level"],
-    )
-    op.create_index(
-        "ix_affiliate_referrals_purchaser_user_id",
-        "affiliate_referrals",
-        ["purchaser_user_id"],
-    )
-    op.create_foreign_key(
-        "fk_affiliate_referrals_purchaser_user_id",
-        "affiliate_referrals",
-        "users",
-        ["purchaser_user_id"],
-        ["id"],
-        ondelete="SET NULL",
-    )
+    bind = op.get_bind()
+    insp = sa.inspect(bind)
+    if "affiliate_referrals" not in insp.get_table_names():
+        # Table may be created by ORM metadata in fresh envs; skip if absent.
+        return
+    cols = {c["name"] for c in insp.get_columns("affiliate_referrals")}
+    indexes = {idx["name"] for idx in insp.get_indexes("affiliate_referrals")}
+    fks = {fk["name"] for fk in insp.get_foreign_keys("affiliate_referrals")}
+
+    if "level" not in cols:
+        op.add_column(
+            "affiliate_referrals",
+            sa.Column("level", sa.Integer(), nullable=False, server_default="1"),
+        )
+    if "purchaser_user_id" not in cols:
+        op.add_column(
+            "affiliate_referrals",
+            sa.Column("purchaser_user_id", sa.String(length=64), nullable=True),
+        )
+    if "ix_affiliate_referrals_level" not in indexes:
+        op.create_index(
+            "ix_affiliate_referrals_level",
+            "affiliate_referrals",
+            ["level"],
+        )
+    if "ix_affiliate_referrals_purchaser_user_id" not in indexes:
+        op.create_index(
+            "ix_affiliate_referrals_purchaser_user_id",
+            "affiliate_referrals",
+            ["purchaser_user_id"],
+        )
+    if "fk_affiliate_referrals_purchaser_user_id" not in fks:
+        op.create_foreign_key(
+            "fk_affiliate_referrals_purchaser_user_id",
+            "affiliate_referrals",
+            "users",
+            ["purchaser_user_id"],
+            ["id"],
+            ondelete="SET NULL",
+        )
 
 
 def downgrade() -> None:
-    op.drop_constraint(
-        "fk_affiliate_referrals_purchaser_user_id",
-        "affiliate_referrals",
-        type_="foreignkey",
-    )
-    op.drop_index("ix_affiliate_referrals_purchaser_user_id", table_name="affiliate_referrals")
-    op.drop_index("ix_affiliate_referrals_level", table_name="affiliate_referrals")
-    op.drop_column("affiliate_referrals", "purchaser_user_id")
-    op.drop_column("affiliate_referrals", "level")
+    bind = op.get_bind()
+    insp = sa.inspect(bind)
+    if "affiliate_referrals" not in insp.get_table_names():
+        return
+    cols = {c["name"] for c in insp.get_columns("affiliate_referrals")}
+    indexes = {idx["name"] for idx in insp.get_indexes("affiliate_referrals")}
+    fks = {fk.get("name") for fk in insp.get_foreign_keys("affiliate_referrals")}
+
+    with op.batch_alter_table("affiliate_referrals") as batch_op:
+        if "fk_affiliate_referrals_purchaser_user_id" in fks:
+            batch_op.drop_constraint("fk_affiliate_referrals_purchaser_user_id", type_="foreignkey")
+        if "ix_affiliate_referrals_purchaser_user_id" in indexes:
+            batch_op.drop_index("ix_affiliate_referrals_purchaser_user_id")
+        if "ix_affiliate_referrals_level" in indexes:
+            batch_op.drop_index("ix_affiliate_referrals_level")
+        if "purchaser_user_id" in cols:
+            batch_op.drop_column("purchaser_user_id")
+        if "level" in cols:
+            batch_op.drop_column("level")

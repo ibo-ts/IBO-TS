@@ -47,6 +47,7 @@ def check_declared_packages(req_file: Path) -> dict:
                 "pywebpush": "pywebpush",
                 "dkimpy": "dkim",
                 "pydantic": "pydantic",
+                "psycopg2_binary": "psycopg2",
             }.get(pkg.lower(), pkg.lower())
             
             spec = importlib.util.find_spec(import_name)

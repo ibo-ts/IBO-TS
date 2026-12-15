@@ -126,6 +126,10 @@ class AiSignalVetter:
             allow_free_llm_fallback=True,
         )
 
+    def vet(self, state: Dict[str, Any], config: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+        """Backward-compatible alias used by continuous_scanner."""
+        return self.vet_signal(state, config)
+
     def vet_signal(self, state: Dict[str, Any], config: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
         """Evaluate a candidate signal via AI System-1 decisions with caching and safe fallback."""
         cfg = config or {}

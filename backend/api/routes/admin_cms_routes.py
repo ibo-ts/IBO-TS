@@ -123,7 +123,8 @@ def _save_state(values: Dict[str, Any]) -> None:
 def _require_apk_client(
     x_admin_app_client: Optional[str] = Header(default=None, alias="X-Admin-App-Client"),
 ) -> None:
-    if x_admin_app_client != ADMIN_APP_CLIENT_HEADER:
+    provided = (x_admin_app_client or "").strip()
+    if not provided or not hmac.compare_digest(provided, ADMIN_APP_CLIENT_HEADER):
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="دسترسی به پنل مدیریت فقط از طریق اپلیکیشن اندروید ادمین مجاز است.",
@@ -250,8 +251,10 @@ async def admin_cms_login(
     body: AdminLoginRequest,
     _: None = Depends(_require_apk_client),
 ) -> Dict[str, Any]:
-    expected_user = os.getenv("ADMIN_CMS_USERNAME", "Ali.khani0916")
-    expected_pass = os.getenv("ADMIN_CMS_PASSWORD", "Ali0916/")
+    expected_user = (os.getenv("ADMIN_CMS_USERNAME") or "").strip()
+    expected_pass = os.getenv("ADMIN_CMS_PASSWORD") or ""
+    if not expected_user or not expected_pass:
+        raise HTTPException(status_code=503, detail="ورود ادمین CMS روی سرور پیکربندی نشده است.")
 
     user_ok = hmac.compare_digest(body.username.strip(), expected_user)
     pass_ok = hmac.compare_digest(body.password, expected_pass)

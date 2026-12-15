@@ -137,7 +137,7 @@ def test_dependency_manager_tool():
     assert status["total"] > 20
     # In minimal CI/dev sandboxes some heavy optional deps may be absent.
     env_tolerated_missing = {
-        "pillow", "uvicorn", "websockets", "asyncpg", "chromadb", "dkimpy", "gunicorn", "psutil"
+        "pillow", "uvicorn", "websockets", "asyncpg", "chromadb", "dkimpy", "gunicorn", "psutil", "psycopg2_binary", "psycopg2-binary"
     }
     missing = set(status["missing"]) - env_tolerated_missing
     assert not missing, f"unexpected missing packages: {sorted(missing)}"
