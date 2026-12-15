@@ -1,5 +1,45 @@
 # CHANGELOG — newest first. Plain language. Append, don't rewrite history.
 
+## 2026-12-15 — Critical fix: cross-site login was broken on both domains
+Root cause found: `api.ibo-ts.com` is a different site from both
+`ibo-ts.com` and `ibo-ts.ir` (different hosts = different "site" for
+cookie purposes even though `.com` shares the registrable domain, the
+exact-host cookie + browser's site-for-cookies check still treats the
+API subdomain as cross-site relative to the apex). The Google/GitHub
+OAuth session cookie (`ibots_session_jwt`) was set with `SameSite=Lax`,
+which browsers do NOT send on cross-site `fetch`/XHR calls (only on
+top-level navigation). So the session cookie set after OAuth login was
+never actually sent back on the API calls the frontend makes afterward
+-> users appeared logged out immediately. Fixed: `SameSite=None` (with
+`Secure=True`, already true in production) for that cookie specifically
+in `auth_google.py` and `auth_github.py`; left OAuth state/PKCE cookies
+alone since those only need to survive a top-level redirect, not a
+cross-site XHR.
+
+**This is very likely also why the dashboard/performance pages looked
+empty despite the backend emitting real signals**: that data is
+auth-gated (`signals.ts` marks responses `is_locked` on 401/403), so a
+user who can never stay logged in would always see the locked/empty
+state regardless of whether the scanner is producing data. It may also
+explain "I don't see any fundamental change anywhere" — most of the
+redesign work landed in authenticated views (dashboard content, settings,
+affiliate panel) that a perpetually-logged-out visitor would never
+actually reach.
+
+Also fixed in the same push: `ScrollStory.tsx`'s narrative crossfade was
+toggling between `position: static` and `position: absolute` with no
+`top`/`left` set, which caused visible jumping/overlap ("ugly and
+incomplete" per the owner's report) — replaced with a standard
+`inset-0` absolute-stack + opacity crossfade, and reduced the scroll
+stage from 260vh to 200vh (felt unnecessarily long/empty). `SettingsView.
+tsx`'s remaining CTAs were also migrated to the shared `Button`
+(an import was accidentally left out in the previous session and caught
+by the build before it was ever pushed — no broken code reached
+production from that).
+
+**Still open, not yet addressed this round**: "affiliate has no proper
+explanation" (content/copy gap, not a bug) — see KNOWN_ISSUES.md.
+
 ## 2026-12-13 — Button migration: SignalsDesk + ProfileView (+PricingView, PurchaseModal from the previous entry's follow-up)
 `PricingView.tsx` (1/1), `PurchaseModal.tsx` (3/11, rest are intentional
 toggle pills / a third-party SnappPay-branded button), `SignalsDesk.tsx`

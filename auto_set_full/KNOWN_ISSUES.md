@@ -24,6 +24,21 @@ in progress / partially done.
   leftover generic/placeholder-feeling sections).
 
 ## Infra / ops
+- [x] Cross-site login (SameSite cookie) bug — fixed 2026-12-15, see
+  CHANGELOG. **Needs a real human test** on both `ibo-ts.com` and
+  `ibo-ts.ir` with Google/GitHub OAuth before fully trusting it's
+  resolved — only verified by code review + successful deploy, not by
+  an actual browser login attempt (no browser available to this
+  session).
+- [ ] Manual email/password login was NOT touched by the above fix (it
+  returns the JWT in the response body, not a cookie, so it shouldn't
+  have the same cross-site problem) — but it also wasn't specifically
+  verified. If email/password login is still broken after the cookie
+  fix, it's a different root cause and needs its own investigation.
+- [ ] Affiliate page has no proper explanatory copy (owner's words: "no
+  real explanation"). Not yet addressed — needs actual content written
+  (what the 3-tier MLM commission structure means, how payout works,
+  etc.), not just a functional/visual fix.
 - [ ] The `psycopg2` Alembic warning's self-heal (stamp + retry) has
   only been exercised once in production. If a *future* new migration
   ever fails for a genuinely different reason, don't assume it's the
