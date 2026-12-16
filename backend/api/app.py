@@ -21,6 +21,9 @@ from starlette.middleware.gzip import GZipMiddleware
 mimetypes.add_type("font/woff2", ".woff2")
 mimetypes.add_type("font/woff", ".woff")
 
+import logging
+logger = logging.getLogger(__name__)
+
 from core.config import settings
 from core.exceptions import ExchangeError
 from core.vault.database import init_db
