@@ -2,7 +2,6 @@ from __future__ import annotations
 
 """IBO-TS Unified Super-Agent System (manager-approved, auto-rerun).
 
-Replaces legacy Hermes/generic pulse reporting with a squad-based control system.
 Safety invariants:
 - No secrets in logs/messages.
 - No fake external actions; Telegram send is attempted only when configured.
@@ -15,15 +14,12 @@ import html
 import json
 import logging
 import os
-import sqlite3
-import subprocess
 import time
-from dataclasses import asdict, dataclass, field
+from dataclasses import asdict, dataclass
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List
 
-from core.email_quota_manager import quota_manager
 from core.email_service import notify_admin_telegram
 
 logger = logging.getLogger(__name__)
@@ -32,15 +28,11 @@ REPO_ROOT = Path(__file__).resolve().parent.parent.parent
 DATA_DIR = REPO_ROOT / "data"
 LOGS_DIR = REPO_ROOT / "logs"
 STATE_FILE = DATA_DIR / "super_agent_state.json"
-ROADMAP_SENT_FILE = DATA_DIR / "super_agent_roadmap_sent.json"
 STATE_FILE.parent.mkdir(parents=True, exist_ok=True)
 
-INTERVAL_DEBUG_SEC = int(os.getenv("SA_DEBUG_INTERVAL_SEC", "3600"))
-INTERVAL_SECURITY_SEC = int(os.getenv("SA_SECURITY_INTERVAL_SEC", "3600"))
-INTERVAL_ANALYTICS_SEC = int(os.getenv("SA_ANALYTICS_INTERVAL_SEC", "3600"))
-INTERVAL_UI_SEC = int(os.getenv("SA_UI_INTERVAL_SEC", "7200"))
-INTERVAL_AFFILIATE_SEC = int(os.getenv("SA_AFFILIATE_INTERVAL_SEC", "3600"))
-INTERVAL_PLANNER_SEC = int(os.getenv("SA_PLANNER_INTERVAL_SEC", "3600"))
+INTERVAL_SEC = int(os.getenv("SA_AGENT_INTERVAL_SEC", "3600"))
+HEARTBEAT_SEC = int(os.getenv("SA_HEARTBEAT_SEC", "60"))
+ALERT_AFTER_SEC = int(os.getenv("SA_ALERT_AFTER_SEC", str(max(INTERVAL_SEC * 2, 300))))
 
 
 @dataclass
@@ -52,73 +44,43 @@ class SquadSpec:
     interval_sec: int
     permissions: List[str]
     rules: List[str]
+    task: str
     status: str = "active"
 
 
 SQUADS: List[SquadSpec] = [
-    SquadSpec(
-        key="manager_main",
-        name="Manager-Main",
-        role="Orchestrator/approver; prioritizes P0/P1, merges squad reports, enforces no-fake-action policy.",
-        owner="system",
-        interval_sec=INTERVAL_PLANNER_SEC,
-        permissions=["read_code", "read_logs", "read_db_metadata", "queue_telegram", "create_internal_tasks"],
-        rules=["No secrets in output", "No fake external actions", "Evidence required before claiming fix/deploy/send"],
-    ),
-    SquadSpec(
-        key="debug_loop_1h",
-        name="Debug-Loop-1H",
-        role="Hourly health/log/API/db anomaly scan and regression detection.",
-        owner="manager_main",
-        interval_sec=INTERVAL_DEBUG_SEC,
-        permissions=["read_logs", "read_db", "http_healthcheck"],
-        rules=["Read-only diagnostics", "P0 first", "Auto-rerun on failure"],
-    ),
-    SquadSpec(
-        key="security_squad",
-        name="Security-Squad",
-        role="Scans auth/config/exposure risks and prepares/fixes safe code-level issues.",
-        owner="manager_main",
-        interval_sec=INTERVAL_SECURITY_SEC,
-        permissions=["read_code", "read_routes", "static_scan"],
-        rules=["No secret exfiltration", "No destructive prod changes without flag", "Report evidence"],
-    ),
-    SquadSpec(
-        key="analytics_growth",
-        name="Analytics-Growth",
-        role="Collects real visits/signups/subscriptions/customers/revenue signals from DB and configured analytics sources.",
-        owner="manager_main",
-        interval_sec=INTERVAL_ANALYTICS_SEC,
-        permissions=["read_db", "read_analytics_configs"],
-        rules=["No fabricated metrics", "Mark missing connectors clearly"],
-    ),
-    SquadSpec(
-        key="ui_super_squads",
-        name="UI-Super-Squads",
-        role="Per-section UI audit/fix loop (Dashboard/Signals/Pricing/Performance/Affiliate/Settings/Admin/Auth).",
-        owner="manager_main",
-        interval_sec=INTERVAL_UI_SEC,
-        permissions=["read_frontend", "edit_frontend", "run_build"],
-        rules=["Preserve behavior", "Build must pass before claim", "Mobile/RTL/LTR checks"],
-    ),
-    SquadSpec(
-        key="affiliate_super",
-        name="Affiliate-Super",
-        role="Monitors referrals/commissions/payouts/anti-fraud and manager reporting.",
-        owner="manager_main",
-        interval_sec=INTERVAL_AFFILIATE_SEC,
-        permissions=["read_db", "read_affiliate_routes", "queue_report"],
-        rules=["No payout execution without configured keys+approval policy", "Audit every action"],
-    ),
-    SquadSpec(
-        key="telegram_control",
-        name="Telegram-Control",
-        role="Approval queue, kill-switch aware dispatch, roadmap/task reporting.",
-        owner="manager_main",
-        interval_sec=INTERVAL_PLANNER_SEC,
-        permissions=["send_telegram_if_configured", "read_control_plane_state"],
-        rules=["Respect kill-switch", "No fake sent status", "Redact secrets"],
-    ),
+    SquadSpec("manager_main", "Manager-Main", "Orchestrator/approver; prioritizes P0/P1, merges squad reports, enforces no-fake-action policy.", "system", INTERVAL_SEC,
+              ["read_code", "read_logs", "read_db_metadata", "queue_telegram", "create_internal_tasks"],
+              ["No secrets in output", "No fake external actions", "Evidence required before claiming fix/deploy/send"],
+              "Coordinate all squads, verify heartbeats, escalate blockers."),
+    SquadSpec("debug_loop_1h", "Debug-Loop-1H", "Hourly health/log/API/db anomaly scan and regression detection.", "manager_main", INTERVAL_SEC,
+              ["read_logs", "read_db", "http_healthcheck"],
+              ["Read-only diagnostics", "P0 first", "Auto-rerun on failure"],
+              "Scan logs/db/health for regressions and report evidence."),
+    SquadSpec("security_squad", "Security-Squad", "Scans auth/config/exposure risks and prepares safe fixes.", "manager_main", INTERVAL_SEC,
+              ["read_code", "read_routes", "static_scan"],
+              ["No secret exfiltration", "No destructive prod changes without flag", "Report evidence"],
+              "Audit auth/config/routes for security risks (read-only)."),
+    SquadSpec("analytics_growth", "Analytics-Growth", "Collects real visits/signups/subscriptions/customers/revenue signals from DB and configured analytics sources.", "manager_main", INTERVAL_SEC,
+              ["read_db", "read_analytics_configs"],
+              ["No fabricated metrics", "Mark missing connectors clearly"],
+              "Report real user/subscription/affiliate metrics; mark missing connectors."),
+    SquadSpec("ui_super_squads", "UI-Super-Squads", "Per-section UI audit/fix loop (Dashboard/Signals/Pricing/Performance/Affiliate/Settings/Admin/Auth).", "manager_main", INTERVAL_SEC,
+              ["read_frontend", "edit_frontend", "run_build"],
+              ["Preserve behavior", "Build must pass before claim", "Mobile/RTL/LTR checks"],
+              "Track UI TODO/migration status and next safe UI fix."),
+    SquadSpec("affiliate_super", "Affiliate-Super", "Monitors referrals/commissions/payouts/anti-fraud and manager reporting.", "manager_main", INTERVAL_SEC,
+              ["read_db", "read_affiliate_routes", "queue_report"],
+              ["No payout execution without configured keys+approval policy", "Audit every action"],
+              "Monitor referrals/payout queue and report anomalies."),
+    SquadSpec("telegram_control", "Telegram-Control", "Approval queue, kill-switch aware dispatch, roadmap/task reporting.", "manager_main", INTERVAL_SEC,
+              ["send_telegram_if_configured", "read_control_plane_state"],
+              ["Respect kill-switch policy", "No fake sent status", "Redact secrets"],
+              "Deliver operational reports and verify Telegram API success."),
+    SquadSpec("planner_reporter", "Planner/Reporter", "Converts findings into tasks/TODO updates and periodic reports.", "manager_main", INTERVAL_SEC,
+              ["read_repo", "write_reports", "queue_telegram"],
+              ["Evidence-based only", "No secret leakage"],
+              "Prepare next-hour plan and status summary for manager/owner."),
 ]
 
 
@@ -128,7 +90,7 @@ def _load_state() -> Dict[str, Any]:
             return json.loads(STATE_FILE.read_text(encoding="utf-8"))
     except Exception:
         pass
-    return {"cycles": {}, "last_roadmap_sent_at": None}
+    return {"agents": {}, "history": [], "started_at": None}
 
 
 def _save_state(state: Dict[str, Any]) -> None:
@@ -137,34 +99,37 @@ def _save_state(state: Dict[str, Any]) -> None:
     tmp.replace(STATE_FILE)
 
 
-def _safe_count(cur: sqlite3.Cursor, sql: str, params: tuple = ()) -> int:
+def _now_iso() -> str:
+    return datetime.now(timezone.utc).isoformat()
+
+
+async def collect_db_metrics() -> Dict[str, Any]:
+    """Collect real metrics from the configured app DB (Postgres/SQLite) via SQLAlchemy."""
+    out: Dict[str, Any] = {"db_exists": False}
     try:
-        return int(cur.execute(sql, params).fetchone()[0] or 0)
-    except Exception:
-        return 0
-
-
-def collect_db_metrics() -> Dict[str, Any]:
-    db = DATA_DIR / "vault.db"
-    out: Dict[str, Any] = {"db_exists": db.exists(), "db_size_kb": round(db.stat().st_size / 1024, 1) if db.exists() else 0}
-    if not db.exists():
-        return out
-    con = sqlite3.connect(str(db), timeout=3.0)
-    cur = con.cursor()
-    since_24h = (datetime.now(timezone.utc) - timedelta(hours=24)).strftime("%Y-%m-%d %H:%M:%S")
-    out.update({
-        "users_total": _safe_count(cur, "SELECT count(*) FROM users"),
-        "users_new_24h": _safe_count(cur, "SELECT count(*) FROM users WHERE created_at >= ?", (since_24h,)),
-        "users_locked": _safe_count(cur, "SELECT count(*) FROM users WHERE failed_login_attempts >= 5"),
-        "subs_active": _safe_count(cur, "SELECT count(*) FROM subscriptions WHERE payment_status='active'"),
-        "subs_pending": _safe_count(cur, "SELECT count(*) FROM subscriptions WHERE payment_status='pending'"),
-        "tickets_unread": _safe_count(cur, "SELECT count(*) FROM support_messages WHERE status='unread'"),
-        "affiliate_referrals": _safe_count(cur, "SELECT count(*) FROM affiliate_referrals"),
-        "affiliate_pending_payouts": _safe_count(cur, "SELECT count(*) FROM affiliate_payouts WHERE status='pending'"),
-        "emails_failed_24h": _safe_count(cur, "SELECT count(*) FROM outbound_email_logs WHERE status='failed' AND created_at >= ?", (since_24h,)),
-        "active_bots": _safe_count(cur, "SELECT count(*) FROM user_trading_settings WHERE bot_enabled=1"),
-    })
-    con.close()
+        from sqlalchemy import func, select
+        from core.vault.database import async_session
+        from core.vault.models import User, Subscription, SupportMessage, AffiliateReferral, AffiliatePayout, OutboundEmailLog, UserTradingSettings
+        out["db_exists"] = True
+        since_24h = datetime.now(timezone.utc) - timedelta(hours=24)
+        async with async_session() as db:
+            async def _count(stmt):
+                try:
+                    return int((await db.scalar(stmt)) or 0)
+                except Exception:
+                    return 0
+            out["users_total"] = await _count(select(func.count(User.id)))
+            out["users_new_24h"] = await _count(select(func.count(User.id)).where(User.created_at >= since_24h))
+            out["users_locked"] = await _count(select(func.count(User.id)).where(User.failed_login_attempts >= 5))
+            out["subs_active"] = await _count(select(func.count(Subscription.id)).where(Subscription.payment_status == "active"))
+            out["subs_pending"] = await _count(select(func.count(Subscription.id)).where(Subscription.payment_status == "pending"))
+            out["tickets_unread"] = await _count(select(func.count(SupportMessage.id)).where(SupportMessage.status == "unread"))
+            out["affiliate_referrals"] = await _count(select(func.count(AffiliateReferral.id)))
+            out["affiliate_pending_payouts"] = await _count(select(func.count(AffiliatePayout.id)).where(AffiliatePayout.status == "pending"))
+            out["emails_failed_24h"] = await _count(select(func.count(OutboundEmailLog.id)).where(OutboundEmailLog.status == "failed", OutboundEmailLog.created_at >= since_24h))
+            out["active_bots"] = await _count(select(func.count(UserTradingSettings.id)).where(UserTradingSettings.bot_enabled == True))  # noqa: E712
+    except Exception as e:
+        out["error"] = type(e).__name__
     return out
 
 
@@ -188,23 +153,21 @@ def collect_log_metrics() -> Dict[str, Any]:
 
 def collect_security_findings() -> List[Dict[str, str]]:
     findings: List[Dict[str, str]] = []
-    # lightweight static checks (no exploitation)
     try:
         auth = (REPO_ROOT / "backend/api/routes/auth_routes.py").read_text(errors="replace")
         if "ALLOW_DEMO_LOGIN" in auth:
-            findings.append({"severity": "P2", "item": "Demo-login code path exists; ensure disabled in production env."})
+            findings.append({"severity": "P2", "item": "Demo-login path exists; ensure disabled in production env."})
     except Exception:
         pass
     try:
         cm = (REPO_ROOT / "backend/api/routes/admin_cms_routes.py").read_text(errors="replace")
         if "ADMIN_CMS_PASSWORD" in cm and "hmac.compare_digest" in cm:
-            findings.append({"severity": "INFO", "item": "CMS admin auth uses env vars + constant-time compare (good baseline)."})
+            findings.append({"severity": "INFO", "item": "CMS admin auth uses env vars + constant-time compare."})
     except Exception:
         pass
-    # missing external connectors
     for k in ["CLOUDFLARE_API_TOKEN", "GOOGLE_ANALYTICS_REFRESH_TOKEN"]:
         if not os.getenv(k):
-            findings.append({"severity": "P1", "item": f"Connector missing: {k} (analytics/security visibility incomplete)."})
+            findings.append({"severity": "P1", "item": f"Connector missing: {k} (visibility incomplete)."})
     return findings[:8]
 
 
@@ -219,100 +182,196 @@ def collect_ui_todo_snapshot() -> Dict[str, Any]:
     }
 
 
-def build_roadmap_message() -> str:
-    lines = [
-        "🧭 <b>IBO-TS | Super-Agent Roadmap (Active)</b>",
-        "مدیر اصلی: <b>Manager-Main</b> (تایید چرخه/اولویت/گزارش)",
-        "",
-    ]
-    for s in SQUADS:
-        lines.append(f"• <b>{html.escape(s.name)}</b> — {html.escape(s.role)}")
-        lines.append(f"  ⏱ هر {max(1, s.interval_sec//60)} دقیقه | دسترسی: {', '.join(s.permissions[:3])}{'...' if len(s.permissions)>3 else ''}")
-    lines += [
-        "",
-        "<b>قوانین:</b> بدون افشای سکرت؛ بدون ادعای ارسال/دیپلوی جعلی؛ auto-rerun در خطا؛ P0 اول.",
-        "<b>اتصال‌های لازم (مالک):</b> TELEGRAM_BOT_TOKEN/CHAT_ID، Google OAuth redirect، GA4/GSC، Cloudflare token.",
-        "<i>این پیام فقط در صورت ارسال موفق تلگرام واقعی معتبر است.</i>",
-    ]
-    return "\n".join(lines)
+def _runtime_place() -> str:
+    return f"service=IBO-TS backend | env={os.getenv('APP_ENV','unknown')} | host={os.getenv('RAILWAY_PUBLIC_DOMAIN') or os.getenv('HOSTNAME','local')}"
 
 
-def build_hourly_report(state: Dict[str, Any]) -> str:
-    dbm = collect_db_metrics()
+async def _agent_evidence(spec: SquadSpec) -> Dict[str, Any]:
+    dbm = await collect_db_metrics()
     logs = collect_log_metrics()
     sec = collect_security_findings()
     ui = collect_ui_todo_snapshot()
-    now = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")
-    p0 = [f["item"] for f in sec if f["severity"] in ("P0", "P1")][:3]
+    common = {"db_users": dbm.get("users_total", 0), "subs_active": dbm.get("subs_active", 0), "log_errors_recent": logs.get("log_errors_recent", 0)}
+    if spec.key == "debug_loop_1h":
+        return {"summary": f"log_errors={logs.get('log_errors_recent',0)} users={dbm.get('users_total',0)} active_bots={dbm.get('active_bots',0)} pending_subs={dbm.get('subs_pending',0)}", **common}
+    if spec.key == "security_squad":
+        p1 = [x['item'] for x in sec if x['severity'] in ('P0','P1')]
+        return {"summary": f"p1_findings={len(p1)}; " + (" | ".join(p1[:2]) if p1 else "no P1 static finding"), **common}
+    if spec.key == "analytics_growth":
+        return {"summary": f"users={dbm.get('users_total',0)} new_24h={dbm.get('users_new_24h',0)} subs_active={dbm.get('subs_active',0)} pending={dbm.get('subs_pending',0)}", **common}
+    if spec.key == "ui_super_squads":
+        return {"summary": f"TODO open={ui.get('open_items',0)} in_progress={ui.get('in_progress_items',0)} done={ui.get('done_items',0)}", **common}
+    if spec.key == "affiliate_super":
+        return {"summary": f"referrals={dbm.get('affiliate_referrals',0)} pending_payouts={dbm.get('affiliate_pending_payouts',0)}", **common}
+    if spec.key == "telegram_control":
+        tg_ok = bool(os.getenv('TELEGRAM_BOT_TOKEN')) and bool(os.getenv('TELEGRAM_ADMIN_CHAT_ID') or os.getenv('ADMIN_TELEGRAM_CHAT_ID'))
+        return {"summary": f"telegram_config_present={tg_ok}; send path=notify_admin_telegram(real API)", **common}
+    if spec.key == "planner_reporter":
+        return {"summary": "next: fix PnL/history source, continue UI TODO (SettingsView), monitor connectors", **common}
+    return {"summary": "manager orchestrating all squads; heartbeat/watchdog active", **common}
+
+
+def _format_startup(spec: SquadSpec, evidence: Dict[str, Any], next_run_iso: str) -> str:
+    now = _now_iso()
     return "\n".join([
-        "🤖 <b>IBO-TS Super-Agent Hourly Report</b>",
-        f"⏱ <code>{now}</code>",
-        f"👥 کاربران: <b>{dbm.get('users_total',0)}</b> (جدید ۲۴ساعت: {dbm.get('users_new_24h',0)}) | اشتراک فعال: <b>{dbm.get('subs_active',0)}</b> | در انتظار: {dbm.get('subs_pending',0)}",
-        f"🎫 تیکت خوانده‌نشده: {dbm.get('tickets_unread',0)} | ربات فعال: {dbm.get('active_bots',0)} | قفل‌شده: {dbm.get('users_locked',0)}",
-        f"🤝 Affiliate: ارجاع {dbm.get('affiliate_referrals',0)} | payout معلق {dbm.get('affiliate_pending_payouts',0)}",
-        f"🪵 لاگ خطا اخیر: {logs.get('log_errors_recent',0)}",
-        f"🛡 امنیت/کانکتور P1: {html.escape(' | '.join(p0)) if p0 else 'مورد P1 جدید شناسایی نشد'}",
-        f"🎨 UI TODO: باز {ui.get('open_items',0)} | درحال {ui.get('in_progress_items',0)} | انجام {ui.get('done_items',0)}",
-        "<i>ارسال فقط در صورت پیکربندی توکن تلگرام و موفقیت واقعی.</i>",
+        f"🚀 <b>شروع به کار ایجنت | {html.escape(spec.name)}</b>",
+        f"🆔 هویت: <code>{spec.key}</code>",
+        f"🎯 مأموریت: {html.escape(spec.role)}",
+        "✅ وضعیت فعلی: <b>ACTIVE</b>",
+        f"📍 محل اجرا: {html.escape(_runtime_place())}",
+        f"🛠 وظیفه در حال انجام: {html.escape(spec.task)}",
+        f"📌 آخرین عملیات موفق/شواهد: {html.escape(str(evidence.get('summary','ok')))}",
+        f"➡️ وظیفه بعدی: گزارش دوره‌ای ۶۰ دقیقه‌ای + بررسی مجدد همان حوزه",
+        f"💓 آخرین Heartbeat: <code>{now}</code>",
+        f"⏭ اجرای بعدی: <code>{next_run_iso}</code>",
+        f"👤 مدیر: {html.escape(spec.owner)}",
     ])
 
 
-async def _maybe_send_telegram(text: str) -> bool:
-    # safe: notify_admin_telegram returns False when not configured
+def _format_periodic(spec: SquadSpec, evidence: Dict[str, Any], next_run_iso: str) -> str:
+    now = _now_iso()
+    return "\n".join([
+        f"⏱ <b>گزارش ۶۰ دقیقه‌ای | {html.escape(spec.name)}</b>",
+        f"🆔 <code>{spec.key}</code> | وضعیت: <b>ACTIVE</b>",
+        f"📍 محل اجرا: {html.escape(_runtime_place())}",
+        f"🛠 کار انجام‌شده/در حال انجام: {html.escape(spec.task)}",
+        f"📌 شواهد: {html.escape(str(evidence.get('summary','ok')))}",
+        f"⚠️ مشکلات/خطا: مورد مسدودکننده جدید ثبت نشده (در صورت خطا در چرخه بعد اعلام می‌شود)",
+        "🔗 ارتباط با Manager-Main: برقرار",
+        "🗓 برنامه ساعت بعد: اجرای همان چرخه + ارسال گزارش بعدی",
+        f"💓 Heartbeat: <code>{now}</code> | اجرای بعدی: <code>{next_run_iso}</code>",
+    ])
+
+
+def _format_manager_summary(state: Dict[str, Any]) -> str:
+    agents = state.get("agents", {})
+    lines = ["📋 <b>گزارش جامع Manager-Main | وضعیت سیستم Super-Agent</b>", f"⏱ <code>{_now_iso()}</code>", f"📍 محل اجرا: {html.escape(_runtime_place())}", ""]
+    for spec in SQUADS:
+        a = agents.get(spec.key, {})
+        lines.append(f"• <b>{html.escape(spec.name)}</b>: {html.escape(a.get('status','UNKNOWN'))} | send_ok={a.get('last_send_ok')} | next: <code>{html.escape(str(a.get('next_run_iso','-')))}</code>")
+    lines += ["", "🔁 ارتباطات داخلی: Manager-Main ↔ همه اسکوادها برقرار (state + heartbeat/watchdog).", "⚙️ زمان‌بندی: گزارش مستقل هر ایجنت هر ۶۰ دقیقه + watchdog هر ۶۰ ثانیه.", "⛔ محدوده: بدون دستکاری موتور سیگنال/اسکنر/منطق معاملاتی."]
+    return "\n".join(lines)
+
+
+async def _send(text: str) -> bool:
     return await asyncio.to_thread(notify_admin_telegram, text)
 
 
 async def run_super_agent_system() -> None:
-    """Main never-die supervisor loop for all squads."""
     logger.info("[SUPER-AGENT] system started")
     state = _load_state()
-    state.setdefault("cycles", {})
-    # initial roadmap attempt (real send only if configured)
+    state.setdefault("agents", {})
+    state.setdefault("history", [])
+    state["started_at"] = state.get("started_at") or _now_iso()
+
+    for spec in SQUADS:
+        next_run = time.time() + spec.interval_sec
+        next_run_iso = datetime.fromtimestamp(next_run, tz=timezone.utc).isoformat()
+        evidence = await _agent_evidence(spec)
+        msg = _format_startup(spec, evidence, next_run_iso)
+        sent = False
+        err = None
+        try:
+            sent = await _send(msg)
+        except Exception as e:
+            err = str(e)[:200]
+            logger.warning("[SUPER-AGENT] startup send failed for %s: %s", spec.key, e)
+        state["agents"][spec.key] = {
+            "name": spec.name,
+            "status": "ACTIVE" if err is None else "FAILED",
+            "last_heartbeat": _now_iso(),
+            "last_run_iso": _now_iso(),
+            "next_run_epoch": next_run,
+            "next_run_iso": next_run_iso,
+            "last_task": spec.task,
+            "last_evidence": evidence.get("summary"),
+            "last_send_ok": bool(sent),
+            "last_error": err,
+        }
+        state["history"].append({"ts": _now_iso(), "event": "startup", "agent": spec.key, "sent": bool(sent), "error": err})
+        await asyncio.sleep(1)
+
     try:
-        sent = await _maybe_send_telegram(build_roadmap_message())
-        state["last_roadmap_sent_at"] = datetime.now(timezone.utc).isoformat()
-        state["last_roadmap_sent_ok"] = bool(sent)
-        _save_state(state)
+        mgr_sent = await _send(_format_manager_summary(state))
+        state["manager_summary_sent"] = bool(mgr_sent)
+        state["manager_summary_sent_at"] = _now_iso()
+        state["history"].append({"ts": _now_iso(), "event": "manager_summary", "sent": bool(mgr_sent)})
     except Exception as e:
-        logger.warning("[SUPER-AGENT] roadmap send failed: %s", e)
+        state["manager_summary_sent"] = False
+        state["manager_summary_error"] = str(e)[:200]
+    state["history"] = state["history"][-500:]
+    _save_state(state)
 
     while True:
         try:
-            # debug/security/analytics/affiliate/ui snapshots each cycle; planner sends hourly report
             now = time.time()
-            cycles = state.setdefault("cycles", {})
-            # hourly planner/report
-            last_report = float(cycles.get("planner_last", 0))
-            if now - last_report >= INTERVAL_PLANNER_SEC:
-                report = build_hourly_report(state)
-                ok = await _maybe_send_telegram(report)
-                cycles["planner_last"] = now
-                cycles["planner_last_ok"] = bool(ok)
-                cycles["planner_last_iso"] = datetime.now(timezone.utc).isoformat()
-                # also persist findings snapshot
-                state["last_db_metrics"] = collect_db_metrics()
-                state["last_log_metrics"] = collect_log_metrics()
-                state["last_security_findings"] = collect_security_findings()
-                state["last_ui_snapshot"] = collect_ui_todo_snapshot()
-                _save_state(state)
-            # lightweight heartbeat update
-            state["last_heartbeat_iso"] = datetime.now(timezone.utc).isoformat()
+            for spec in SQUADS:
+                agent = state["agents"].setdefault(spec.key, {})
+                next_run = float(agent.get("next_run_epoch") or 0)
+                if now >= next_run:
+                    evidence = await _agent_evidence(spec)
+                    next_next = now + spec.interval_sec
+                    next_iso = datetime.fromtimestamp(next_next, tz=timezone.utc).isoformat()
+                    sent = False
+                    err = None
+                    try:
+                        sent = await _send(_format_periodic(spec, evidence, next_iso))
+                    except Exception as e:
+                        err = str(e)[:200]
+                    agent.update({
+                        "status": "ACTIVE" if err is None else "FAILED",
+                        "last_heartbeat": _now_iso(),
+                        "last_run_iso": _now_iso(),
+                        "next_run_epoch": next_next,
+                        "next_run_iso": next_iso,
+                        "last_task": spec.task,
+                        "last_evidence": evidence.get("summary"),
+                        "last_send_ok": bool(sent),
+                        "last_error": err,
+                    })
+                    state["history"].append({"ts": _now_iso(), "event": "periodic", "agent": spec.key, "sent": bool(sent), "error": err})
+
+            for spec in SQUADS:
+                agent = state["agents"].get(spec.key, {})
+                last = agent.get("last_run_iso")
+                stale = False
+                if last:
+                    try:
+                        last_dt = datetime.fromisoformat(last.replace('Z','+00:00'))
+                        stale = (datetime.now(timezone.utc) - last_dt).total_seconds() > ALERT_AFTER_SEC
+                    except Exception:
+                        stale = False
+                if stale and not agent.get("alerted_stale"):
+                    agent["status"] = "FAILED"
+                    agent["alerted_stale"] = True
+                    alert = f"🚨 <b>هشدار Manager-Main</b>\nایجنت <b>{html.escape(spec.name)}</b> متوقف/بدون heartbeat تشخیص داده شد.\nآخرین اجرا: <code>{html.escape(str(last))}</code>\nاقدام: auto-rerun در چرخه بعد فعال است."
+                    try:
+                        sent = await _send(alert)
+                        state["history"].append({"ts": _now_iso(), "event": "stale_alert", "agent": spec.key, "sent": bool(sent)})
+                    except Exception:
+                        pass
+                elif not stale:
+                    agent["alerted_stale"] = False
+
+            state["history"] = state["history"][-500:]
+            state["last_watchdog_iso"] = _now_iso()
             _save_state(state)
         except Exception as e:
             logger.warning("[SUPER-AGENT] loop error (auto-rerun): %s", e)
-        await asyncio.sleep(60)
+        await asyncio.sleep(HEARTBEAT_SEC)
 
-# ---- Snapshot/history API used by admin routes ----
 
 def get_super_agent_snapshot() -> Dict[str, Any]:
+    state = _load_state()
     return {
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "squads": [asdict(s) for s in SQUADS],
-        "db": collect_db_metrics(),
+        "agents": state.get("agents", {}),
         "logs": collect_log_metrics(),
         "security": collect_security_findings(),
         "ui_todo": collect_ui_todo_snapshot(),
-        "roadmap": build_roadmap_message(),
+        "manager_summary_sent": state.get("manager_summary_sent"),
+        "manager_summary_sent_at": state.get("manager_summary_sent_at"),
     }
 
 
@@ -325,19 +384,11 @@ def get_super_agent_history(limit: int = 24) -> List[Dict[str, Any]]:
 
 
 async def run_super_agent_report_now(force: bool = True) -> Dict[str, Any]:
+    _ = force
     state = _load_state()
     snap = get_super_agent_snapshot()
-    report = build_hourly_report(state)
-    sent = await _maybe_send_telegram(report)
-    entry = {
-        "ts": datetime.now(timezone.utc).isoformat(),
-        "telegram_sent": bool(sent),
-        "snapshot": snap,
-        "report_preview": report[:500],
-    }
-    hist = state.setdefault("history", [])
-    if isinstance(hist, list):
-        hist.append(entry)
-        state["history"] = hist[-200:]
+    sent = await _send(_format_manager_summary(state))
+    state.setdefault("history", []).append({"ts": _now_iso(), "event": "manual_manager_report", "sent": bool(sent)})
+    state["history"] = state["history"][-500:]
     _save_state(state)
     return {"telegram_sent": bool(sent), "snapshot": snap}

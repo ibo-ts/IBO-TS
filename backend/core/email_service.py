@@ -114,7 +114,11 @@ def send_via_smtp(
 
 
 def notify_admin_telegram(text: str, reply_markup: Optional[Dict[str, Any]] = None) -> bool:
-    """Delivers real-time messenger alerts to Admin Telegram."""
+    """Delivers real-time messenger alerts to Admin Telegram.
+
+    Safety: only reads configured env values; never logs secrets.
+    Returns True only when Telegram API confirms ok=true.
+    """
     bot_token = os.getenv("TELEGRAM_BOT_TOKEN", "").strip() or globals().get("BOT_TOKEN") or ""
     admin_chat_id = (
         os.getenv("TELEGRAM_ADMIN_CHAT_ID", "").strip()
@@ -150,8 +154,9 @@ def notify_admin_telegram(text: str, reply_markup: Optional[Dict[str, Any]] = No
             payload["reply_markup"] = reply_markup
         data = json.dumps(payload).encode("utf-8")
         req = urllib.request.Request(url, data=data, headers={"Content-Type": "application/json"})
-        with urllib.request.urlopen(req, timeout=8) as resp:
-            return resp.status == 200
+        with urllib.request.urlopen(req, timeout=12) as resp:
+            body = resp.read().decode("utf-8", errors="replace")
+            return resp.status == 200 and '"ok":true' in body.lower()
     except Exception as e:
         print(f"[TELEGRAM ADMIN NOTIFY ERROR] {e}")
         return False
