@@ -34,3 +34,23 @@ gunicorn>=21.2.0
 
 # Operational & Automation dependencies
 psutil>=5.9.0
+
+# OpenTelemetry tracing (Railway exports via OTEL_* variables set on deploy)
+opentelemetry-distro>=0.67b0
+opentelemetry-exporter-otlp>=1.46.0
+opentelemetry-instrumentation-fastapi>=0.67b0
+opentelemetry-instrumentation-starlette>=0.67b0
+opentelemetry-instrumentation-asgi>=0.67b0
+opentelemetry-instrumentation-asyncpg>=0.67b0
+opentelemetry-instrumentation-psycopg2>=0.67b0
+opentelemetry-instrumentation-sqlalchemy>=0.67b0
+opentelemetry-instrumentation-sqlite3>=0.67b0
+opentelemetry-instrumentation-redis>=0.67b0
+opentelemetry-instrumentation-httpx>=0.67b0
+opentelemetry-instrumentation-requests>=0.67b0
+opentelemetry-instrumentation-urllib3>=0.67b0
+opentelemetry-instrumentation-urllib>=0.67b0
+opentelemetry-instrumentation-aiohttp-client>=0.67b0
+opentelemetry-instrumentation-dbapi>=0.67b0
+opentelemetry-instrumentation-logging>=0.67b0
+opentelemetry-instrumentation-threading>=0.67b0
