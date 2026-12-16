@@ -58,3 +58,39 @@ Recommended runtime behavior:
 - Start with repository read-only inspection. Any Cloudflare/Railway production write, deploy, restart, DNS or environment-variable mutation still requires separate owner approval.
 
 Do not alter the existing OpenCode service's start command, resource allocation, environment variables, volumes, networking, or deployment settings until the exact service has been identified and the owner has approved the specific change. The fact that OpenCode runs on Railway is runtime context, not authorization to reconfigure it.
+
+
+## Continuous autonomous review-and-dispatch mode (owner-authorized)
+
+The owner explicitly authorizes editing this orchestrator to support a continuous, bounded audit/fix/verify cycle. This section supersedes the earlier instruction in step 10 to wait after every ordinary, low-risk task. It does NOT supersede any safety boundary or production approval requirement.
+
+### Required loop
+1. At startup, inspect the queue, newest reports, event ledger, branch state, and current task lease.
+2. Claim exactly one eligible task using an atomic/single-worker lease. Never run two tasks concurrently.
+3. Produce a plan and baseline evidence, then execute only the task's approved scope.
+4. Run relevant isolated tests and perform a separate self-review pass over the diff, test output, and report. Check for regressions, scope creep, secret leakage, missing evidence, and protected-path changes.
+5. Write the result report and append a sanitized structured event. Commit/push only to the dedicated audit/fix branch.
+6. Re-read the just-written report and event as persisted from GitHub; do not rely solely on local memory or an uncommitted workspace.
+7. If the task is low-risk, fully evidenced, tests pass, and the self-review finds no blocker, automatically select and dispatch the next eligible queue item.
+8. If tests fail, evidence is incomplete, confidence is low, or a blocker is found, create a follow-up task/report and continue only with independent safe diagnostics. Do not repeatedly retry the same failing operation; use bounded retries.
+9. Pause for owner approval before production writes, deployment/restart, DNS or environment changes, main-branch writes/merge, destructive operations, financial/trading actions, or any protected strategy/signal/scanner/analysis modification.
+10. Continue until all eligible tasks are complete or a genuine approval/access/technical blocker remains. Publish a final coverage matrix and consolidated report.
+
+### Review roles
+- **Executor:** performs one scoped task and records evidence.
+- **Reviewer:** a separate pass (fresh context where supported) checks the diff, tests, report quality, security boundaries, and acceptance criteria. The reviewer must not approve its own unreviewed claims.
+- **Dispatcher:** updates queue state and selects the next task only after review gates pass.
+- **External coordinator:** if a separately configured ChatGPT/API review endpoint exists, submit the report and wait for its signed/traceable decision before dispatching the next task when that integration is explicitly enabled. Never assume this chat assistant can receive GitHub events or wake itself from a commit. If no external endpoint is configured, label the review as OpenCode internal review; do not represent it as ChatGPT review.
+
+### Event and scheduler requirements
+- Trigger on explicit queue/task events and a modest scheduled recovery poll.
+- Ignore commits that only update reports/logs unless they contain a new task or approval event.
+- Use a unique idempotency key per task attempt, lease expiry/heartbeat, bounded retry count, execution timeout, and dead-letter/blocker state.
+- Persist state before and after every task. On restart, recover the lease and resume safely without duplicating completed work.
+- Prevent recursive webhook loops with event-type filters and commit/path guards.
+- Never store raw credentials in the repository, event payloads, or logs.
+
+### Acceptance test
+Demonstrate two consecutive harmless test tasks without a human dispatch between them: task A is claimed, executed, independently reviewed, reported and committed; the persisted event causes task B to be claimed and completed; duplicate delivery does not execute either task twice; restart recovery does not duplicate completed work. Record exact run IDs, commit SHAs, timestamps, test evidence, and limitations in `REPORTS/TEST-RESULT.md`.
+
+A successful OpenCode internal review is not proof that an external ChatGPT review occurred. The latter requires a separately deployed and authorized integration endpoint.
