@@ -984,20 +984,17 @@ async def get_signals_and_scanner_hub(
 
 
 # ==============================================================================
-# 9. HERMES HOURLY ENGINEERING INTELLIGENCE & ON-DEMAND PULSE
+# 9. SUPER-AGENT SYSTEM (replaces legacy Hermes pulse)
 # ==============================================================================
 
 @router.get("/hermes-intelligence")
 async def get_hermes_intelligence_feed(admin: User = Depends(require_admin_user)):
-    """Returns current real-time audit snapshot + persistent hourly report history."""
+    """Returns current real-time Super-Agent snapshot + persistent history (legacy path kept for UI compatibility)."""
     import asyncio
-    from core.system_reporter import (
-        generate_system_stats_report,
-        get_hermes_intelligence_history,
-    )
+    from core.super_agent_system import get_super_agent_snapshot, get_super_agent_history
 
-    current_snapshot = await asyncio.to_thread(generate_system_stats_report, False)
-    history = await asyncio.to_thread(get_hermes_intelligence_history, 24)
+    current_snapshot = await asyncio.to_thread(get_super_agent_snapshot)
+    history = await asyncio.to_thread(get_super_agent_history, 24)
     return {
         "status": "success",
         "current_snapshot": current_snapshot,
@@ -1007,20 +1004,20 @@ async def get_hermes_intelligence_feed(admin: User = Depends(require_admin_user)
 
 @router.post("/hermes-pulse-now")
 async def trigger_hermes_pulse_now(admin: User = Depends(require_admin_user)):
-    """Runs real bug scan, SEO/GEO/AEO audit, Git delta, Groq AI ideation, and sends to Telegram."""
+    """Runs Super-Agent audit/report now and attempts real Telegram send when configured."""
     import asyncio
-    from core.system_reporter import send_hourly_telegram_report, get_hermes_intelligence_history
+    from core.super_agent_system import run_super_agent_report_now, get_super_agent_history
 
-    sent = await asyncio.to_thread(send_hourly_telegram_report, True)
-    history = await asyncio.to_thread(get_hermes_intelligence_history, 1)
-    latest = history[0] if history else None
+    result = await run_super_agent_report_now(force=True)
+    history = await asyncio.to_thread(get_super_agent_history, 1)
+    latest = history[0] if history else result.get("snapshot")
     return {
-        "status": "success" if sent else "warning",
-        "telegram_sent": sent,
+        "status": "success" if result.get("telegram_sent") else "warning",
+        "telegram_sent": bool(result.get("telegram_sent")),
         "message": (
-            "اسکن واقعی باگ‌ها، ممیزی SEO/GEO/AEO، ایده‌پردازی React و گزارش تلگرام با موفقیت اجرا و ارسال شد."
-            if sent
-            else "اسکن انجام شد اما ارسال تلگرام ناموفق بود (تنظیمات توکن/چت تلگرام را بررسی کنید)."
+            "گزارش سوپرایجنت اجرا شد و ارسال تلگرام واقعی موفق بود."
+            if result.get("telegram_sent")
+            else "گزارش سوپرایجنت اجرا شد؛ ارسال تلگرام واقعی انجام نشد (توکن/چت/kill-switch را بررسی کنید). هیچ ارسال جعلی ثبت نشده است."
         ),
         "latest": latest,
     }

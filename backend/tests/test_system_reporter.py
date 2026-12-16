@@ -20,6 +20,7 @@ from core.system_reporter import (
     generate_system_stats_report,
     format_hourly_pulse_message,
     send_hourly_telegram_report,
+    get_hermes_intelligence_history,
     _load_pulse_state,
     _save_pulse_state,
     PULSE_STATE_FILE,

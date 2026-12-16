@@ -110,8 +110,8 @@ async def lifespan(app: FastAPI):
     from core.subscription_notifier import run_subscription_expiry_notifier
     sub_notifier_task = asyncio.create_task(run_subscription_expiry_notifier())
 
-    from core.system_reporter import run_hourly_pulse_loop
-    hourly_pulse_task = asyncio.create_task(run_hourly_pulse_loop())
+    from core.super_agent_system import run_super_agent_system
+    super_agent_task = asyncio.create_task(run_super_agent_system())
 
     from core.affiliate_settlement_scheduler import run_daily_affiliate_scheduler_loop
     affiliate_daily_task = asyncio.create_task(run_daily_affiliate_scheduler_loop())
@@ -138,8 +138,8 @@ async def lifespan(app: FastAPI):
         tg_task.cancel()
         autotrade_task.cancel()
         sub_notifier_task.cancel()
-        if hourly_pulse_task:
-            hourly_pulse_task.cancel()
+        if super_agent_task:
+            super_agent_task.cancel()
         if affiliate_daily_task:
             affiliate_daily_task.cancel()
         if growth_automation_task:
@@ -147,7 +147,7 @@ async def lifespan(app: FastAPI):
         # Await the cancellations so no "Task was destroyed but it is pending"
         # noise is emitted at shutdown and in-flight work unwinds cleanly.
         import asyncio as _asyncio
-        pending = [t for t in (ping_task, git_watcher_task, tg_task, autotrade_task, sub_notifier_task, hourly_pulse_task, affiliate_daily_task, growth_automation_task) if t]
+        pending = [t for t in (ping_task, git_watcher_task, tg_task, autotrade_task, sub_notifier_task, super_agent_task, affiliate_daily_task, growth_automation_task) if t]
         if pending:
             await _asyncio.gather(*pending, return_exceptions=True)
         await close_rate_limiter()
