@@ -123,3 +123,8 @@ The repository owner states they are willing to make the following MCP integrati
 - If access is unavailable, state exactly which connector/action is missing and continue with independent repository-only work.
 
 The owner is prepared to provide the necessary MCP access and relevant non-secret project context when requested. OpenCode should identify the exact connector, resource, permission level, and reason before asking, rather than requesting broad credentials or unrestricted access.
+
+
+## Confirmed execution environment
+
+The owner confirms OpenCode is already running continuously on Railway. Use that existing Railway-hosted OpenCode runtime as the intended worker host. First identify the exact Railway project/environment/service and verify that it is the OpenCode runner, not the IBO-TS production API service. No Railway settings, deployment, environment variables, volumes, or production resources are to be changed without separate explicit approval. The scheduler/worker is not considered active merely because OpenCode itself is online; its event trigger, durable task state, lock, and bounded execution loop must be configured and tested separately.
