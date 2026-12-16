@@ -99,3 +99,27 @@ This handoff is a starting point, not a claim that all files have already been i
 ## First task
 
 Start by obtaining the complete tracked-file inventory and repository history. Then inspect the frontend build/sync pipeline and setup script as initial high-value targets. Report any inability to inspect a file or run a test explicitly. Do not modify the trading/analysis engine.
+
+
+## Owner-provided MCP access and collaboration authorization
+
+The repository owner states they are willing to make the following MCP integrations available to OpenCode for this audit and subsequent authorized maintenance:
+
+- GitHub MCP, including the private IBO-TS repository and the `main` branch context.
+- Cloudflare MCP for relevant project resources, configuration, deployments, logs, and diagnostics.
+- Railway MCP for the IBO-TS backend service, deployment metadata, logs, health checks, and diagnostics.
+- Any additional project data or MCP integration genuinely required to diagnose and manage IBO-TS.
+
+**Important: willingness to provide access is not a blanket approval for destructive or production-changing actions.** OpenCode must request the required connection/permission through the supported MCP approval flow, explain the exact scope, and wait for the owner's approval. Do not assume a connector is already connected merely because the owner is willing to connect it.
+
+### Access and change policy
+
+- Read-only inspection of repository code, Git history, Cloudflare configuration/diagnostics, Railway service metadata/logs, and non-secret operational data is preferred first.
+- Ask for explicit approval before writing to `main`, merging pull requests, changing DNS, Cloudflare settings, Railway variables, production services, domains, billing, or deployment configuration.
+- Never request or expose raw passwords, API keys, tokens, private keys, signing keys, or secret environment values in chat, logs, commits, or reports. Use the platform's secure authorization/secret mechanisms.
+- Use dedicated branches and reviewable commits for code changes. Keep the production `main` branch stable.
+- Do not restart, redeploy, scale, suspend, or otherwise disrupt the currently running production backend as part of diagnostics without explicit approval.
+- Never modify trading strategies, scanner calculations, signal logic, or market-analysis outputs.
+- If access is unavailable, state exactly which connector/action is missing and continue with independent repository-only work.
+
+The owner is prepared to provide the necessary MCP access and relevant non-secret project context when requested. OpenCode should identify the exact connector, resource, permission level, and reason before asking, rather than requesting broad credentials or unrestricted access.
