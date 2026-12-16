@@ -89,22 +89,9 @@ async def run_abandoned_checkout_recovery_once() -> int:
 
 
 async def send_daily_hermes_growth_telegram() -> None:
-    """Send daily live GA4 + Search Console + Cloudflare growth summary to admin Telegram."""
-    try:
-        from core.seo_geo_optimizer import generate_live_analytics_growth_plan
-
-        plan = await generate_live_analytics_growth_plan(days=7)
-        lines = ["📈 <b>گزارش روزانه رشد ارگانیک و تبلیغات هرمس (۷ روز اخیر)</b>"]
-        for rec in plan.get("recommendations") or []:
-            lines.append(
-                f"\n🌐 <b>{rec['domain']}</b>\n"
-                f"• بازدید یکتا (CF): <code>{rec['cloudflare_uniques']}</code> | درخواست: <code>{rec['cloudflare_requests']}</code>\n"
-                f"• سشن GA4: مستقیم <code>{rec['ga4_direct_sessions']}</code> | ارگانیک <code>{rec['ga4_organic_sessions']}</code>\n"
-                f"• کشورهای برتر: <code>{', '.join(rec['top_countries']) or '-'}</code>"
-            )
-        await asyncio.to_thread(notify_admin_telegram, "\n".join(lines))
-    except Exception as exc:
-        logger.warning("Daily Hermes growth Telegram report error: %s", exc)
+    """Legacy Hermes daily report disabled; replaced by Super-Agent system."""
+    logger.info("Legacy Hermes growth telegram report is disabled (replaced by Super-Agent system).") 
+    return
 
 
 async def run_growth_automation_loop() -> None:

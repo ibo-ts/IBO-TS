@@ -38,7 +38,7 @@ _SECRET_PATTERNS = [
 DEFAULT_CONTROL_JOBS: List[Dict[str, Any]] = [
     {
         "job_key": "telegram_signal_notifier",
-        "owner_agent": "telegram-super-agent",
+        "owner_agent": "telegram-control",
         "purpose": "Existing read-only signal broadcaster (detected_signals.json -> channel & subscribers)",
         "trigger_type": "schedule",
         "schedule_or_event": "poll:15s",
@@ -49,15 +49,15 @@ DEFAULT_CONTROL_JOBS: List[Dict[str, Any]] = [
         "status": "enabled",
     },
     {
-        "job_key": "hourly_system_pulse",
-        "owner_agent": "orchestrator",
-        "purpose": "Autonomous hourly telemetry status report to admin Telegram",
+        "job_key": "super_agent_system",
+        "owner_agent": "manager_main",
+        "purpose": "Unified Super-Agent system: debug/security/analytics/ui/affiliate/planner loops with Telegram reporting (real send only when configured)",
         "trigger_type": "schedule",
-        "schedule_or_event": "interval:3600s",
-        "permission_scope": "bot_api:admin_notify_readonly",
-        "rate_limit_per_min": 2,
+        "schedule_or_event": "interval:60s_supervisor+hourly_reports",
+        "permission_scope": "read_only_plus_admin_notify",
+        "rate_limit_per_min": 4,
         "concurrency_limit": 1,
-        "timeout_sec": 60,
+        "timeout_sec": 120,
         "status": "enabled",
     },
     {
@@ -74,8 +74,8 @@ DEFAULT_CONTROL_JOBS: List[Dict[str, Any]] = [
     },
     {
         "job_key": "p001_event_editorial_pipeline",
-        "owner_agent": "telegram-super-agent",
-        "purpose": "Event-driven content drafting, SEO/AEO/GEO check, and approval queue (P001)",
+        "owner_agent": "telegram-control",
+        "purpose": "Event-driven content drafting, SEO/AEO/GEO check, and approval queue (disabled by default)",
         "trigger_type": "event",
         "schedule_or_event": "verified_market_or_platform_event",
         "permission_scope": "draft_and_queue_only",
@@ -86,7 +86,7 @@ DEFAULT_CONTROL_JOBS: List[Dict[str, Any]] = [
     },
     {
         "job_key": "p001_pnl_trigger_monitor",
-        "owner_agent": "telegram-super-agent",
+        "owner_agent": "telegram-control",
         "purpose": "Verified PNL threshold announcement monitor (disabled pending formula & test channel sign-off)",
         "trigger_type": "event",
         "schedule_or_event": "verified_pnl_threshold",
