@@ -205,8 +205,8 @@ async def get_admin_analytics_summary(
     days: int = 7,
     admin: User = Depends(require_admin_user),
 ):
-    """Unified dual-domain Cloudflare + GA4 + Search Console summary for Hermes & CMS."""
-    from core.hermes_analytics import get_dual_domain_analytics_summary
+    """Unified dual-domain Cloudflare + GA4 + Search Console summary for Super-Agent & CMS."""
+    from core.super_agent_analytics import get_dual_domain_analytics_summary
     return await get_dual_domain_analytics_summary(days=days)
 
 
@@ -230,6 +230,6 @@ async def exchange_admin_google_oauth(
     admin: User = Depends(require_admin_user),
 ):
     """Exchanges a 1-time Google OAuth2 authorization code for a refresh token."""
-    from core.hermes_analytics import exchange_google_oauth_code
+    from core.super_agent_analytics import exchange_google_oauth_code
     return await exchange_google_oauth_code(req.code)
 

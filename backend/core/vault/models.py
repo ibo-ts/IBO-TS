@@ -277,6 +277,41 @@ class TelegramLoginSession(Base):
     created_at = Column(DateTime(timezone=True), default=get_utc_now)
 
 
+class TelegramAiSession(Base):
+    """Persistent admin AI chat sessions for Telegram (New Session / History Session)."""
+    __tablename__ = "telegram_ai_sessions"
+
+    id = Column(String(64), primary_key=True)
+    admin_chat_id = Column(String(64), index=True, nullable=False)
+    title = Column(String(200), nullable=False, default="New Session")
+    status = Column(String(20), default="active", index=True)  # active | closed
+    created_at = Column(DateTime(timezone=True), default=get_utc_now)
+    updated_at = Column(DateTime(timezone=True), default=get_utc_now, onupdate=get_utc_now)
+    last_message_at = Column(DateTime(timezone=True), default=get_utc_now)
+
+
+class TelegramAiMessage(Base):
+    """Messages inside a persistent Telegram AI session."""
+    __tablename__ = "telegram_ai_messages"
+
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    session_id = Column(String(64), ForeignKey("telegram_ai_sessions.id", ondelete="CASCADE"), index=True, nullable=False)
+    role = Column(String(16), nullable=False)  # user | assistant | system
+    content = Column(Text, nullable=False)
+    created_at = Column(DateTime(timezone=True), default=get_utc_now)
+
+class TelegramAdminUiState(Base):
+    """Per-admin Telegram UI state (menu/session navigation)."""
+    __tablename__ = "telegram_admin_ui_state"
+
+    admin_chat_id = Column(String(64), primary_key=True)
+    mode = Column(String(32), default="menu", index=True)  # menu | ai_chat | history
+    active_session_id = Column(String(64), ForeignKey("telegram_ai_sessions.id", ondelete="SET NULL"), nullable=True)
+    history_page = Column(Integer, default=0)
+    updated_at = Column(DateTime(timezone=True), default=get_utc_now, onupdate=get_utc_now)
+
+
+
 class OutboundEmailLog(Base):
     """Permanent log of all outbound transactional automated emails (No inbox required)."""
     __tablename__ = "outbound_email_logs"

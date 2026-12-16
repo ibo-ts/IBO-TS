@@ -312,7 +312,7 @@ def generate_growth_ideation_matrix() -> Dict[str, Any]:
 
 async def generate_live_analytics_growth_plan(days: int = 7) -> Dict[str, Any]:
     """Combine live Cloudflare, GA4, and Search Console metrics into actionable SEO/GEO/Ad recommendations."""
-    from core.hermes_analytics import get_dual_domain_analytics_summary
+    from core.super_agent_analytics import get_dual_domain_analytics_summary
 
     summary = await get_dual_domain_analytics_summary(days=days)
     domains = summary.get("domains") or {}

@@ -27,16 +27,7 @@ DEFAULT_MODEL = "whisper-large-v3-turbo"
 
 
 def get_groq_api_key() -> str:
-    key = os.getenv("GROQ_API_KEY", "").strip()
-    if not key:
-        # Check ~/.hermes/.env as fallback
-        hermes_env = Path(os.path.expanduser(r"~\AppData\Local\hermes\.env"))
-        if hermes_env.exists():
-            for line in hermes_env.read_text(encoding="utf-8").splitlines():
-                if line.startswith("GROQ_API_KEY="):
-                    key = line.split("=", 1)[1].strip().strip('"').strip("'")
-                    break
-    return key
+    return os.getenv("GROQ_API_KEY", "").strip()
 
 
 def transcribe_audio(
@@ -62,7 +53,7 @@ def transcribe_audio(
     """
     key = get_groq_api_key()
     if not key:
-        raise ValueError("GROQ_API_KEY is not configured in backend/.env or hermes/.env")
+        raise ValueError("GROQ_API_KEY is not configured")
 
     if isinstance(audio_data_or_path, (str, Path)):
         p = Path(audio_data_or_path)
@@ -89,7 +80,7 @@ def transcribe_audio(
     }
     headers = {
         "Authorization": f"Bearer {key}",
-        "User-Agent": "IBO-TS-Hermes/1.0",
+        "User-Agent": "IBO-TS-SuperAgent/1.0",
     }
 
     with httpx.Client(timeout=timeout) as client:
@@ -109,7 +100,7 @@ async def transcribe_audio_async(
     """Async variant of transcribe_audio."""
     key = get_groq_api_key()
     if not key:
-        raise ValueError("GROQ_API_KEY is not configured in backend/.env or hermes/.env")
+        raise ValueError("GROQ_API_KEY is not configured")
 
     if isinstance(audio_data_or_path, (str, Path)):
         p = Path(audio_data_or_path)
@@ -135,7 +126,7 @@ async def transcribe_audio_async(
     }
     headers = {
         "Authorization": f"Bearer {key}",
-        "User-Agent": "IBO-TS-Hermes/1.0",
+        "User-Agent": "IBO-TS-SuperAgent/1.0",
     }
 
     async with httpx.AsyncClient(timeout=timeout) as client:

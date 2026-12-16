@@ -8,7 +8,7 @@ import { AdminTelegramControlSection } from '../admin/AdminTelegramControlSectio
 import { AdminSupportCommsSection } from '../admin/AdminSupportCommsSection';
 import { AdminNotificationsSection } from '../admin/AdminNotificationsSection';
 import { AdminStoresSeoSection } from '../admin/AdminStoresSeoSection';
-import { AdminHermesSection } from '../admin/AdminHermesSection';
+import { AdminSuperAgentSection } from '../admin/AdminSuperAgentSection';
 import { AdminDiagnosticsSection } from '../admin/AdminDiagnosticsSection';
 import { AdminConfigSection } from '../AdminConfigSection';
 import { AdminAffiliateView } from '../AdminAffiliateView';
@@ -119,7 +119,7 @@ export const AdminCmsShell: React.FC<{ initialToken: string; username: string }>
   const handleOverviewNav = (sec: string) => {
     if (sec === 'users' || sec === 'subscriptions' || sec === 'signals' || sec === 'trading' || sec === 'telegram' || sec === 'affiliate' || sec === 'support') {
       setActiveTab(sec as CmsTabId);
-    } else if (sec === 'config' || sec === 'diagnostics' || sec === 'hermes' || sec === 'stores') {
+    } else if (sec === 'config' || sec === 'diagnostics' || sec === 'super-agent' || sec === 'hermes' || sec === 'stores') {
       setActiveTab('system');
     }
   };
@@ -241,7 +241,7 @@ export const AdminCmsShell: React.FC<{ initialToken: string; username: string }>
               <AdminStoresSeoSection />
             </div>
             <div className="rounded-2xl bg-slate-900/70 border border-slate-800 p-4">
-              <AdminHermesSection />
+              <AdminSuperAgentSection />
             </div>
             <div className="rounded-2xl bg-slate-900/70 border border-slate-800 p-4">
               <AdminDiagnosticsSection />

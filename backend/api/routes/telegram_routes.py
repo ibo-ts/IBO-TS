@@ -29,7 +29,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from api.routes.auth_routes import User, get_current_user
 from core.vault.database import get_db
 from core.vault.models import (
-    Subscription, TelegramLink, TelegramLinkCode, TelegramLoginSession, SupportMessage, EmailOtp, get_utc_now, ensure_aware,
+    Subscription, TelegramLink, TelegramLinkCode, TelegramLoginSession, SupportMessage, EmailOtp, TelegramAiSession, TelegramAiMessage, TelegramAdminUiState, get_utc_now, ensure_aware,
 )
 
 router = APIRouter(prefix="/api/v1/telegram", tags=["Telegram"])
@@ -391,19 +391,148 @@ async def _discover_channel(chat: Dict[str, Any]) -> None:
 
 
 ADMIN_CHAT_ID = os.getenv("TELEGRAM_ADMIN_CHAT_ID", "8952731444").strip()
+AI_SESSION_PAGE_SIZE = 6
 
 def _admin_navbar_markup() -> Dict[str, Any]:
     return {
         "keyboard": [
-            [{"text": "🎙 ارتباط صوتی / متنی با ارکستراتور هوشمند"}],
-            [{"text": "🧠 وضعیت تفکر و تصمیم‌گیری ارکستراتور"}, {"text": "🤖 لیست سوپر-ایجنت‌ها و وضعیت"}],
+            [{"text": "🆕 New Session"}, {"text": "🕘 History Session"}],
+            [{"text": "🤖 وضعیت سوپر-ایجنت‌ها"}, {"text": "📊 گزارش وضعیت سرور"}],
             [{"text": "📬 صندوق تیکت‌ها و پیام‌ها"}, {"text": "🔑 آخرین کدهای تأیید 6 رقمی"}],
-            [{"text": "✉️ ارسال ایمیل رسمی"}, {"text": "🌐 وضعیت هاست ایمیل و کلودفلر"}],
-            [{"text": "📊 گزارش وضعیت سرور"}, {"text": "🎧 تست پیام‌رسان هوشمند"}]
+            [{"text": "✉️ ارسال ایمیل رسمی"}, {"text": "🌐 وضعیت ایمیل/کلودفلر"}],
+            [{"text": "🏠 Main Menu"}]
         ],
         "resize_keyboard": True,
         "is_persistent": True
     }
+
+def _admin_session_markup() -> Dict[str, Any]:
+    return {
+        "keyboard": [
+            [{"text": "💬 Continue Session"}, {"text": "🕘 History Session"}],
+            [{"text": "🆕 New Session"}, {"text": "🏠 Main Menu"}],
+            [{"text": "⬅️ Back"}, {"text": "❌ Cancel"}]
+        ],
+        "resize_keyboard": True,
+        "is_persistent": True
+    }
+
+def _admin_history_markup() -> Dict[str, Any]:
+    return {
+        "keyboard": [
+            [{"text": "⬅️ Previous Page"}, {"text": "➡️ Next Page"}],
+            [{"text": "🆕 New Session"}, {"text": "🏠 Main Menu"}],
+            [{"text": "⬅️ Back"}, {"text": "❌ Cancel"}]
+        ],
+        "resize_keyboard": True,
+        "is_persistent": True
+    }
+
+async def _get_or_create_admin_ui_state(db: AsyncSession, admin_chat_id: str) -> TelegramAdminUiState:
+    st = (await db.execute(select(TelegramAdminUiState).where(TelegramAdminUiState.admin_chat_id == str(admin_chat_id)))).scalar_one_or_none()
+    if st is None:
+        st = TelegramAdminUiState(admin_chat_id=str(admin_chat_id), mode="menu", history_page=0)
+        db.add(st)
+        await db.commit()
+        await db.refresh(st)
+    return st
+
+async def _set_admin_ui_state(db: AsyncSession, admin_chat_id: str, *, mode: Optional[str]=None, active_session_id: Any = ..., history_page: Optional[int]=None) -> TelegramAdminUiState:
+    st = await _get_or_create_admin_ui_state(db, admin_chat_id)
+    if mode is not None:
+        st.mode = mode
+    if active_session_id is not ...:
+        st.active_session_id = active_session_id
+    if history_page is not None:
+        st.history_page = max(0, int(history_page))
+    st.updated_at = get_utc_now()
+    await db.commit()
+    await db.refresh(st)
+    return st
+
+def _new_session_title(text: str) -> str:
+    base = " ".join((text or "").strip().split())
+    base = base[:48] if base else "جلسه جدید"
+    return f"{base} | {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M UTC')}"
+
+async def _create_ai_session(db: AsyncSession, admin_chat_id: str, first_user_text: str = "") -> TelegramAiSession:
+    sid = secrets.token_hex(16)
+    sess = TelegramAiSession(id=sid, admin_chat_id=str(admin_chat_id), title=_new_session_title(first_user_text or "New Session"), status="active")
+    db.add(sess)
+    await db.commit()
+    await db.refresh(sess)
+    return sess
+
+async def _list_ai_sessions(db: AsyncSession, admin_chat_id: str, page: int) -> tuple[list[TelegramAiSession], int, int]:
+    q = select(TelegramAiSession).where(TelegramAiSession.admin_chat_id == str(admin_chat_id)).order_by(TelegramAiSession.updated_at.desc())
+    rows = (await db.execute(q)).scalars().all()
+    total = len(rows)
+    pages = max(1, (total + AI_SESSION_PAGE_SIZE - 1) // AI_SESSION_PAGE_SIZE)
+    p = max(0, min(page, pages - 1))
+    start = p * AI_SESSION_PAGE_SIZE
+    return rows[start:start+AI_SESSION_PAGE_SIZE], p, pages
+
+async def _load_ai_messages(db: AsyncSession, session_id: str, limit: int = 30) -> list[TelegramAiMessage]:
+    rows = (await db.execute(select(TelegramAiMessage).where(TelegramAiMessage.session_id == session_id).order_by(TelegramAiMessage.id.desc()).limit(limit))).scalars().all()
+    return list(reversed(rows))
+
+async def _append_ai_message(db: AsyncSession, session_id: str, role: str, content: str) -> None:
+    db.add(TelegramAiMessage(session_id=session_id, role=role, content=(content or "")[:8000]))
+    sess = (await db.execute(select(TelegramAiSession).where(TelegramAiSession.id == session_id))).scalar_one_or_none()
+    if sess:
+        sess.updated_at = get_utc_now()
+        sess.last_message_at = get_utc_now()
+        if role == "user" and (sess.title.startswith("New Session") or sess.title.startswith("جلسه جدید")):
+            sess.title = _new_session_title(content)
+    await db.commit()
+
+async def _call_openai_chat(messages: list[dict[str,str]]) -> tuple[bool, str]:
+    api_key = os.getenv("OPENAI_API_KEY", "").strip()
+    base_url = os.getenv("OPENAI_BASE_URL", "https://api.openai.com/v1").rstrip("/")
+    model = os.getenv("OPENAI_MODEL", "gpt-4o-mini").strip() or "gpt-4o-mini"
+    if not api_key:
+        # fallback to existing auto_switcher infra when available
+        try:
+            from core.ai_switcher import auto_switcher
+            # build a prompt from messages
+            sys = next((m["content"] for m in messages if m["role"]=="system"), "")
+            user = "\n\n".join([f"{m['role']}: {m['content']}" for m in messages if m["role"]!="system"][-12:])
+            res = await auto_switcher.execute_completion(prompt=user, system_prompt=sys, max_tokens=700, timeout=20.0)
+            if res.get("ok") and res.get("text"):
+                return True, str(res["text"]).strip()
+            err = "; ".join(res.get("errors") or [])[:180]
+            return False, f"اتصال OpenAI تنظیم نشده است (`OPENAI_API_KEY` موجود نیست) و fallback هوش مصنوعی داخلی هم در دسترس نبود. خطا: {err or 'نامشخص'}"
+        except Exception as e:
+            return False, f"اتصال OpenAI تنظیم نشده است (`OPENAI_API_KEY` موجود نیست) و اتصال fallback داخلی هم شکست خورد: {type(e).__name__}"
+    try:
+        async with httpx.AsyncClient(timeout=30.0) as client:
+            resp = await client.post(
+                f"{base_url}/chat/completions",
+                headers={"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"},
+                json={"model": model, "messages": messages[-20:], "temperature": 0.4, "max_tokens": 900},
+            )
+        if resp.status_code >= 400:
+            return False, f"پاسخ OpenAI ناموفق بود (HTTP {resp.status_code})."
+        data = resp.json()
+        text = (((data.get("choices") or [{}])[0].get("message") or {}).get("content") or "").strip()
+        if not text:
+            return False, "OpenAI پاسخ خالی برگرداند."
+        return True, text
+    except Exception as e:
+        return False, f"خطا در اتصال به OpenAI: {type(e).__name__}"
+
+async def _render_history_page(db: AsyncSession, admin_chat_id: str, page: int) -> tuple[str, Dict[str,Any], int]:
+    rows, p, pages = await _list_ai_sessions(db, admin_chat_id, page)
+    if not rows:
+        return ("🕘 هنوز جلسه‌ای ذخیره نشده است.\nاز «🆕 New Session» یک جلسه جدید شروع کنید.", _admin_navbar_markup(), 0)
+    lines = [f"🕘 <b>History Session</b> (صفحه {p+1}/{pages})", "برای باز کردن جلسه، شماره را بفرستید (مثلاً <code>1</code>).", ""]
+    for i, s in enumerate(rows, start=1):
+        title = _html.escape((s.title or 'جلسه')[:70])
+        when = str(s.updated_at or s.created_at)[:19]
+        lines.append(f"{i}. <b>{title}</b>\n   🆔 <code>{s.id[:8]}</code> | 🕒 {when}")
+    lines.append("\nدستورها: شماره جلسه برای باز کردن، یا دکمه‌های پایین.")
+    return ("\n".join(lines), _admin_history_markup(), p)
+
 
 async def _handle_admin_message(db: AsyncSession, msg: Dict[str, Any], text: str) -> bool:
     chat_id = str((msg.get("chat") or {}).get("id") or "")
@@ -413,6 +542,96 @@ async def _handle_admin_message(db: AsyncSession, msg: Dict[str, Any], text: str
     clean_text = text.strip()
     cmd, _, payload = clean_text.partition(" ")
     cmd = cmd.split("@")[0].lower()
+
+    # --- AI session controls (New Session / History Session) ---
+    if clean_text in ("🏠 Main Menu", "/menu", "/start_admin"):
+        await _set_admin_ui_state(db, chat_id, mode="menu", active_session_id=None)
+        await _send(chat_id, "🎛 <b>منوی اصلی مدیریت IBO-TS</b>\nیکی از گزینه‌ها را انتخاب کنید.", _admin_navbar_markup())
+        return True
+    if clean_text in ("❌ Cancel", "/cancel"):
+        await _set_admin_ui_state(db, chat_id, mode="menu", active_session_id=None)
+        await _send(chat_id, "عملیات لغو شد. به منوی اصلی برگشتید.", _admin_navbar_markup())
+        return True
+    if clean_text in ("⬅️ Back", "/back"):
+        st = await _get_or_create_admin_ui_state(db, chat_id)
+        if st.mode in ("ai_chat", "history"):
+            await _set_admin_ui_state(db, chat_id, mode="menu")
+            await _send(chat_id, "به منوی اصلی برگشتید.", _admin_navbar_markup())
+        else:
+            await _send(chat_id, "در منوی اصلی هستید.", _admin_navbar_markup())
+        return True
+    if clean_text in ("🆕 New Session", "/newsession"):
+        sess = await _create_ai_session(db, chat_id)
+        await _set_admin_ui_state(db, chat_id, mode="ai_chat", active_session_id=sess.id)
+        await _send(chat_id,
+            "🆕 <b>جلسه جدید هوش مصنوعی ساخته شد.</b>\n"
+            f"🆔 <code>{sess.id[:8]}</code>\n"
+            "پیام خود را بفرستید تا پاسخ واقعی از مدل متصل دریافت شود.\n"
+            "برای خروج: Main Menu / Cancel",
+            _admin_session_markup())
+        return True
+    if clean_text in ("🕘 History Session", "/history"):
+        st = await _set_admin_ui_state(db, chat_id, mode="history", history_page=0)
+        text_out, markup, p = await _render_history_page(db, chat_id, st.history_page or 0)
+        await _set_admin_ui_state(db, chat_id, mode="history", history_page=p)
+        await _send(chat_id, text_out, markup)
+        return True
+    if clean_text in ("⬅️ Previous Page", "➡️ Next Page"):
+        st = await _get_or_create_admin_ui_state(db, chat_id)
+        page = (st.history_page or 0) + (-1 if "Previous" in clean_text or "⬅️ Previous" in clean_text else 1)
+        text_out, markup, p = await _render_history_page(db, chat_id, page)
+        await _set_admin_ui_state(db, chat_id, mode="history", history_page=p)
+        await _send(chat_id, text_out, markup)
+        return True
+    if clean_text in ("💬 Continue Session", "/continue"):
+        st = await _get_or_create_admin_ui_state(db, chat_id)
+        if st.active_session_id:
+            sess = (await db.execute(select(TelegramAiSession).where(TelegramAiSession.id == st.active_session_id))).scalar_one_or_none()
+            if sess:
+                await _set_admin_ui_state(db, chat_id, mode="ai_chat", active_session_id=sess.id)
+                msgs = await _load_ai_messages(db, sess.id, limit=8)
+                tail = "\n".join([f"{'👤' if m.role=='user' else '🤖'} {_html.escape((m.content or '')[:180])}" for m in msgs[-6:]]) or "(بدون پیام)"
+                await _send(chat_id, f"💬 <b>ادامه جلسه</b>\nعنوان: <b>{_html.escape(sess.title[:80])}</b>\n\n{tail}\n\nپیام جدید را بفرستید.", _admin_session_markup())
+                return True
+        await _send(chat_id, "جلسه فعالی پیدا نشد. از History Session یکی را انتخاب کنید یا New Session بزنید.", _admin_navbar_markup())
+        return True
+
+    # history selection by number
+    st = await _get_or_create_admin_ui_state(db, chat_id)
+    if st.mode == "history" and clean_text.isdigit():
+        page_rows, p, _pages = await _list_ai_sessions(db, chat_id, st.history_page or 0)
+        idx = int(clean_text) - 1
+        if 0 <= idx < len(page_rows):
+            sess = page_rows[idx]
+            await _set_admin_ui_state(db, chat_id, mode="ai_chat", active_session_id=sess.id)
+            msgs = await _load_ai_messages(db, sess.id, limit=10)
+            tail = "\n".join([f"{'👤' if m.role=='user' else '🤖'} {_html.escape((m.content or '')[:220])}" for m in msgs[-8:]]) or "(هنوز پیامی ثبت نشده)"
+            await _send(chat_id, f"🕘 <b>جلسه باز شد</b>\nعنوان: <b>{_html.escape(sess.title[:90])}</b>\n🆔 <code>{sess.id[:8]}</code>\n\n{tail}\n\nبرای ادامه پیام بفرستید.", _admin_session_markup())
+            return True
+        await _send(chat_id, "شماره جلسه نامعتبر است. دوباره شماره را از لیست انتخاب کنید.", _admin_history_markup())
+        return True
+
+    # active AI chat message (admin-only, real model call)
+    if st.mode == "ai_chat" and st.active_session_id and clean_text and not clean_text.startswith("/"):
+        # avoid hijacking known button labels handled above
+        sess = (await db.execute(select(TelegramAiSession).where(TelegramAiSession.id == st.active_session_id))).scalar_one_or_none()
+        if not sess:
+            await _set_admin_ui_state(db, chat_id, mode="menu", active_session_id=None)
+            await _send(chat_id, "جلسه پیدا نشد. یک New Session بسازید.", _admin_navbar_markup())
+            return True
+        await _append_ai_message(db, sess.id, "user", clean_text)
+        history_msgs = await _load_ai_messages(db, sess.id, limit=20)
+        llm_messages = [{"role":"system","content":"You are IBO-TS admin assistant. Reply clearly and safely. Never reveal secrets/tokens/keys. If asked for trading/financial destructive action, refuse and suggest safe admin review."}]
+        for m in history_msgs:
+            if m.role in ("user","assistant"):
+                llm_messages.append({"role": m.role, "content": m.content})
+        ok, answer = await _call_openai_chat(llm_messages)
+        if ok:
+            await _append_ai_message(db, sess.id, "assistant", answer)
+            await _send(chat_id, f"🤖 {_html.escape(answer[:3800])}", _admin_session_markup())
+        else:
+            await _send(chat_id, f"⚠️ {_html.escape(answer[:1000])}", _admin_session_markup())
+        return True
 
     if clean_text in ("📬 صندوق تیکت‌ها و پیام‌ها", "/tickets"):
         res = await db.execute(select(SupportMessage).order_by(SupportMessage.id.desc()).limit(5))
@@ -512,26 +731,36 @@ async def _handle_admin_message(db: AsyncSession, msg: Dict[str, Any], text: str
         )
         return True
 
-    elif clean_text in ("🌐 وضعیت هاست ایمیل و کلودفلر", "/email_status"):
+    elif clean_text in ("🌐 وضعیت ایمیل/کلودفلر", "🌐 وضعیت هاست ایمیل و کلودفلر", "/email_status"):
         smtp_configured = bool(os.getenv("SMTP_HOST") and os.getenv("SMTP_USER"))
+        resend_ir = "set" if os.getenv("RESEND_API_KEY_IR") else "missing"
+        resend_com = "set" if os.getenv("RESEND_API_KEY_COM") else "missing"
         status_text = (
-            "🌐 <b>وضعیت سیستم یکپارچه ایمیل و کلودفلر IBO-TS</b>\n\n"
-            "📨 <b>دامنه رسمی:</b> ibo-ts.com\n\n"
-            "📬 <b>روتینگ دریافت ایمیل در کلودفلر:</b>\n"
-            "تمامی پیام‌های دریافتی از کاربران به آدرس‌های زیر بلافاصله به جیمیل شخصی شما منتقل می‌شوند:\n"
-            "• info@ibo-ts.com\n"
-            "• support@ibo-ts.com\n"
-            "• admin@ibo-ts.com\n"
-            "• inbox@ibo-ts.com\n"
-            "• welcome@ibo-ts.com\n"
-            "• *@ibo-ts.com (تمام پیشوندهای دلخواه)\n\n"
-            "🎯 <b>مقصد انتقال خودکار:</b>\n"
-            "<code>iran.coin0916@gmail.com</code>\n\n"
-            "⚙️ <b>وضعیت ارسال خروجی SMTP:</b>\n"
-            f"{'فعال و متصل' if smtp_configured else 'در انتظار درج پسورد اختصاصی جیمیل یا رله'}\n\n"
-            "📱 <b>پیام‌رسان متصل:</b> تلگرام ادمین با شناسه 8952731444 به صورت لحظه‌ای متصل است."
+            "🌐 <b>وضعیت ایمیل / دامنه</b>\n\n"
+            f"• SMTP: {'فعال' if smtp_configured else 'تنظیم نشده/ناقص'}\n"
+            f"• RESEND_API_KEY_IR: {resend_ir}\n"
+            f"• RESEND_API_KEY_COM: {resend_com}\n"
+            "• دامنه ایران: ibo-ts.ir (FA/RTL)\n"
+            "• دامنه بین‌الملل: ibo-ts.com (EN/LTR)\n"
+            "• مقصد Forward ثبت‌شده در کد: iran.coin0916@gmail.com\n\n"
+            "برای وضعیت واقعی لحظه‌ای Cloudflare/Resend، بررسی داشبورد/لاگ لازم است (این پیام فقط وضعیت تنظیمات محیط را نشان می‌دهد)."
         )
         await _send(chat_id, status_text, _admin_navbar_markup())
+        return True
+
+    elif clean_text in ("🤖 وضعیت سوپر-ایجنت‌ها", "/agents"):
+        try:
+            from core.super_agent_system import super_agent_system
+            st = super_agent_system.status()
+            agents = st.get("agents") or {}
+            lines = ["🤖 <b>وضعیت سوپر-ایجنت‌ها (Super-Agent)</b>\n"]
+            for name, a in list(agents.items())[:12]:
+                icon = "✅" if a.get("ok") else "⚠️"
+                lines.append(f"{icon} <b>{_html.escape(name)}</b> — {_html.escape(str(a.get('last_result') or 'idle')[:120])}")
+            lines.append(f"\n🕒 آخرین تیک: {_html.escape(str(st.get('last_tick_iso') or '-'))}")
+            await _send(chat_id, "\n".join(lines), _admin_navbar_markup())
+        except Exception as e:
+            await _send(chat_id, f"⚠️ خواندن وضعیت Super-Agent ممکن نشد: {_html.escape(type(e).__name__)}", _admin_navbar_markup())
         return True
 
     elif clean_text in ("📊 گزارش وضعیت سرور", "/stats"):
@@ -560,10 +789,14 @@ async def _handle_admin_message(db: AsyncSession, msg: Dict[str, Any], text: str
         return True
 
     elif cmd in ("/admin", "/menu") or (cmd == "/start" and not payload):
+        await _set_admin_ui_state(db, chat_id, mode="menu")
         await _send(
             chat_id,
-            "🎛 <b>منوی مدیریت و پیام‌رسان هوشمند IBO-TS</b>\n\n"
-            "به پنل کنترل خوش آمدید. از دکمه‌های ناوبری زیر برای مدیریت تیکت‌ها، مشاهده کدهای 6 رقمی و ارسال ایمیل استفاده فرمایید.",
+            "🎛 <b>منوی مدیریت IBO-TS</b>\n\n"
+            "از دکمه‌ها استفاده کنید:\n"
+            "• 🆕 New Session: شروع گفت‌وگوی واقعی AI\n"
+            "• 🕘 History Session: دیدن/ادامه جلسه‌های قبلی\n"
+            "• سایر دکمه‌ها: وضعیت سیستم، تیکت، OTP، ایمیل.",
             _admin_navbar_markup()
         )
         return True

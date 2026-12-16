@@ -59,7 +59,7 @@ async def seo_status(request: Request) -> Dict[str, Any]:
         "version": "4.0.0",
         "skills_available": len(skills_map),
         "skills": skills_map,
-        "integration": "ibo-ts-hermes-squad",
+        "integration": "ibo-ts-super-agent-squad",
         "entry_point": "$seo",
         "aeo_readiness": "100%",
         "geo_readiness": "100%",
@@ -109,7 +109,7 @@ async def get_direct_facts(request: Request, domain: Optional[str] = None) -> Di
 
 @router.get("/ideation-matrix", response_model=Dict[str, Any], include_in_schema=False)
 async def get_ideation_matrix() -> Dict[str, Any]:
-    """Return the active traffic growth and SEO/GEO/AEO ideation matrix for Hermes squad."""
+    """Return the active traffic growth and SEO/GEO/AEO ideation matrix for Super-Agent squad."""
     return generate_growth_ideation_matrix()
 
 
