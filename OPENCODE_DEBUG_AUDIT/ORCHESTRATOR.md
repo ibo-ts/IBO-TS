@@ -39,3 +39,22 @@ A scheduler must not recursively trigger itself on its own log/report commits. U
 
 ## Completion criteria
 A task is complete only when its result report exists, tests and evidence are recorded, no protected trading/analysis logic was changed, and the corresponding queue item is marked complete. Overall audit completion additionally requires complete file coverage and a final consolidated report.
+
+
+## Execution runtime — Railway (owner-confirmed)
+
+The owner confirms that OpenCode is already running continuously on Railway. Treat that existing Railway-hosted OpenCode runtime as the intended execution host; do not propose GitHub Actions, Colab, or a new server as the default runtime.
+
+Before enabling the worker loop, identify the exact Railway project, environment, service, start command, persistent-storage needs, and current resource limits. Do not assume the OpenCode runner is the IBO-TS production API service: verify service identity and keep the agent runner isolated from the production backend where possible.
+
+Recommended runtime behavior:
+- Run one bounded audit task per worker dispatch, then return to an idle/polling state.
+- Use a durable task ledger (GitHub queue/report commits or a dedicated durable store) so restarts do not lose task state.
+- Use a single-worker lock/lease, idempotency key per task, bounded retries, timeout, and heartbeat.
+- Trigger on queue changes and/or a modest scheduled poll; ignore the worker's own report/log commits as triggers unless they represent a new explicit task event.
+- Persist sanitized logs and reports in this repository's `OPENCODE_DEBUG_AUDIT/REPORTS/` and `LOGS/` paths.
+- If Railway restarts the worker, resume from the last durable task state; never rerun a completed task automatically.
+- Keep GitHub, Cloudflare and Railway credentials in Railway's secure variables/secret facilities or native MCP connection flow. Never write secret values to Git.
+- Start with repository read-only inspection. Any Cloudflare/Railway production write, deploy, restart, DNS or environment-variable mutation still requires separate owner approval.
+
+Do not alter the existing OpenCode service's start command, resource allocation, environment variables, volumes, networking, or deployment settings until the exact service has been identified and the owner has approved the specific change. The fact that OpenCode runs on Railway is runtime context, not authorization to reconfigure it.
