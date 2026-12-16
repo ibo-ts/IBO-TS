@@ -28,11 +28,13 @@ REPO_ROOT = Path(__file__).resolve().parent.parent.parent
 DATA_DIR = REPO_ROOT / "data"
 LOGS_DIR = REPO_ROOT / "logs"
 STATE_FILE = DATA_DIR / "super_agent_state.json"
+MEMORY_FILE = DATA_DIR / "super_agent_memory.json"
 STATE_FILE.parent.mkdir(parents=True, exist_ok=True)
 
 INTERVAL_SEC = int(os.getenv("SA_AGENT_INTERVAL_SEC", "3600"))
 HEARTBEAT_SEC = int(os.getenv("SA_HEARTBEAT_SEC", "60"))
 ALERT_AFTER_SEC = int(os.getenv("SA_ALERT_AFTER_SEC", str(max(INTERVAL_SEC * 2, 300))))
+STARTUP_NOTIFY = os.getenv("SA_STARTUP_NOTIFY", "true").strip().lower() not in {"0", "false", "no"}
 
 
 @dataclass
@@ -81,6 +83,10 @@ SQUADS: List[SquadSpec] = [
               ["read_repo", "write_reports", "queue_telegram"],
               ["Evidence-based only", "No secret leakage"],
               "Prepare next-hour plan and status summary for manager/owner."),
+    SquadSpec("resource_guard", "Resource-Guard", "Monitors CPU/RAM/disk/log growth and prevents runaway loops/resource exhaustion; auto-rerun safe.", "manager_main", HEARTBEAT_SEC,
+              ["read_proc", "read_logs", "read_disk"],
+              ["No destructive kill without policy", "No secrets", "Auto-rerun on failure"],
+              "Detect resource pressure early and report/recover safely."),
 ]
 
 
@@ -151,6 +157,62 @@ def collect_log_metrics() -> Dict[str, Any]:
     return {"log_errors_recent": errors, "latest_error_sample": sample}
 
 
+def collect_resource_metrics() -> Dict[str, Any]:
+    out: Dict[str, Any] = {}
+    try:
+        import shutil
+        du = shutil.disk_usage(str(REPO_ROOT))
+        out["disk_free_mb"] = int(du.free / 1024 / 1024)
+        out["disk_total_mb"] = int(du.total / 1024 / 1024)
+        out["disk_used_pct"] = round((du.used / du.total) * 100, 2) if du.total else None
+    except Exception as e:
+        out["disk_error"] = type(e).__name__
+    try:
+        mem = {}
+        p = Path('/proc/meminfo')
+        if p.exists():
+            for line in p.read_text(errors='replace').splitlines()[:10]:
+                if ':' in line:
+                    k, v = line.split(':', 1)
+                    mem[k.strip()] = v.strip()
+            mt = int(mem.get('MemTotal', '0 kB').split()[0])
+            ma = int(mem.get('MemAvailable', mem.get('MemFree', '0 kB')).split()[0])
+            out['mem_total_mb'] = mt // 1024
+            out['mem_available_mb'] = ma // 1024
+            out['mem_used_pct'] = round(((mt - ma) / mt) * 100, 2) if mt else None
+    except Exception as e:
+        out['mem_error'] = type(e).__name__
+    try:
+        load1, load5, load15 = os.getloadavg()
+        out['load_1m'] = round(load1, 2)
+        out['load_5m'] = round(load5, 2)
+        out['load_15m'] = round(load15, 2)
+        out['cpu_count'] = os.cpu_count()
+    except Exception:
+        pass
+    try:
+        sizes = {}
+        for name in ('backend.log', 'scanner.log'):
+            p = LOGS_DIR / name
+            if p.exists():
+                sizes[name] = p.stat().st_size
+        out['log_sizes_bytes'] = sizes
+        if STATE_FILE.exists():
+            out['state_file_bytes'] = STATE_FILE.stat().st_size
+    except Exception:
+        pass
+    flags = []
+    if isinstance(out.get('disk_used_pct'), (int, float)) and out['disk_used_pct'] > 90:
+        flags.append('disk_high')
+    if isinstance(out.get('mem_used_pct'), (int, float)) and out['mem_used_pct'] > 92:
+        flags.append('memory_high')
+    if isinstance(out.get('load_1m'), (int, float)) and out.get('cpu_count') and out['load_1m'] > out['cpu_count'] * 2:
+        flags.append('cpu_load_high')
+    out['pressure_flags'] = flags
+    out['status'] = 'PRESSURE' if flags else 'OK'
+    return out
+
+
 def collect_security_findings() -> List[Dict[str, str]]:
     findings: List[Dict[str, str]] = []
     try:
@@ -191,11 +253,12 @@ async def _agent_evidence(spec: SquadSpec) -> Dict[str, Any]:
     logs = collect_log_metrics()
     sec = collect_security_findings()
     ui = collect_ui_todo_snapshot()
+    resm = collect_resource_metrics()
     common = {"db_users": dbm.get("users_total", 0), "subs_active": dbm.get("subs_active", 0), "log_errors_recent": logs.get("log_errors_recent", 0)}
     if spec.key == "debug_loop_1h":
         return {"summary": f"log_errors={logs.get('log_errors_recent',0)} users={dbm.get('users_total',0)} active_bots={dbm.get('active_bots',0)} pending_subs={dbm.get('subs_pending',0)}", **common}
     if spec.key == "security_squad":
-        p1 = [x['item'] for x in sec if x['severity'] in ('P0','P1')]
+        p1 = [x["item"] for x in sec if x.get("severity") in ("P0", "P1")]
         return {"summary": f"p1_findings={len(p1)}; " + (" | ".join(p1[:2]) if p1 else "no P1 static finding"), **common}
     if spec.key == "analytics_growth":
         return {"summary": f"users={dbm.get('users_total',0)} new_24h={dbm.get('users_new_24h',0)} subs_active={dbm.get('subs_active',0)} pending={dbm.get('subs_pending',0)}", **common}
@@ -204,10 +267,13 @@ async def _agent_evidence(spec: SquadSpec) -> Dict[str, Any]:
     if spec.key == "affiliate_super":
         return {"summary": f"referrals={dbm.get('affiliate_referrals',0)} pending_payouts={dbm.get('affiliate_pending_payouts',0)}", **common}
     if spec.key == "telegram_control":
-        tg_ok = bool(os.getenv('TELEGRAM_BOT_TOKEN')) and bool(os.getenv('TELEGRAM_ADMIN_CHAT_ID') or os.getenv('ADMIN_TELEGRAM_CHAT_ID'))
+        tg_ok = bool(os.getenv("TELEGRAM_BOT_TOKEN")) and bool(os.getenv("TELEGRAM_ADMIN_CHAT_ID") or os.getenv("ADMIN_TELEGRAM_CHAT_ID"))
         return {"summary": f"telegram_config_present={tg_ok}; send path=notify_admin_telegram(real API)", **common}
     if spec.key == "planner_reporter":
         return {"summary": "next: fix PnL/history source, continue UI TODO (SettingsView), monitor connectors", **common}
+    if spec.key == "resource_guard":
+        flags = resm.get("pressure_flags") or []
+        return {"summary": f"status={resm.get('status')} flags={','.join(flags) if flags else 'none'} mem_used_pct={resm.get('mem_used_pct')} disk_used_pct={resm.get('disk_used_pct')} load1={resm.get('load_1m')}", **common}
     return {"summary": "manager orchestrating all squads; heartbeat/watchdog active", **common}
 
 
@@ -258,11 +324,14 @@ async def _send(text: str) -> bool:
 
 
 async def run_super_agent_system() -> None:
-    logger.info("[SUPER-AGENT] system started")
+    logger.info("[SUPER-AGENT] system started (squads=%s interval=%ss heartbeat=%ss)", len(SQUADS), INTERVAL_SEC, HEARTBEAT_SEC)
     state = _load_state()
     state.setdefault("agents", {})
     state.setdefault("history", [])
     state["started_at"] = state.get("started_at") or _now_iso()
+    state["last_boot_iso"] = _now_iso()
+    state["boot_count"] = int(state.get("boot_count") or 0) + 1
+    _save_state(state)
 
     for spec in SQUADS:
         next_run = time.time() + spec.interval_sec
@@ -271,14 +340,17 @@ async def run_super_agent_system() -> None:
         msg = _format_startup(spec, evidence, next_run_iso)
         sent = False
         err = None
-        try:
-            sent = await _send(msg)
-        except Exception as e:
-            err = str(e)[:200]
-            logger.warning("[SUPER-AGENT] startup send failed for %s: %s", spec.key, e)
+        if STARTUP_NOTIFY:
+            try:
+                sent = await _send(msg)
+            except Exception as e:
+                err = str(e)[:200]
+                logger.warning("[SUPER-AGENT] startup send failed for %s: %s", spec.key, e)
+        else:
+            err = "startup_notify_disabled"
         state["agents"][spec.key] = {
             "name": spec.name,
-            "status": "ACTIVE" if err is None else "FAILED",
+            "status": "ACTIVE" if err in (None, "startup_notify_disabled") else "FAILED",
             "last_heartbeat": _now_iso(),
             "last_run_iso": _now_iso(),
             "next_run_epoch": next_run,
@@ -289,16 +361,19 @@ async def run_super_agent_system() -> None:
             "last_error": err,
         }
         state["history"].append({"ts": _now_iso(), "event": "startup", "agent": spec.key, "sent": bool(sent), "error": err})
-        await asyncio.sleep(1)
+        logger.info("[SUPER-AGENT] startup agent=%s sent=%s err=%s", spec.key, sent, err)
+        await asyncio.sleep(0.2)
 
     try:
-        mgr_sent = await _send(_format_manager_summary(state))
+        mgr_sent = await _send(_format_manager_summary(state)) if STARTUP_NOTIFY else False
         state["manager_summary_sent"] = bool(mgr_sent)
         state["manager_summary_sent_at"] = _now_iso()
         state["history"].append({"ts": _now_iso(), "event": "manager_summary", "sent": bool(mgr_sent)})
+        logger.info("[SUPER-AGENT] startup manager summary sent=%s", mgr_sent)
     except Exception as e:
         state["manager_summary_sent"] = False
         state["manager_summary_error"] = str(e)[:200]
+        logger.warning("[SUPER-AGENT] manager summary failed: %s", e)
     state["history"] = state["history"][-500:]
     _save_state(state)
 
