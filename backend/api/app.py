@@ -112,6 +112,7 @@ async def lifespan(app: FastAPI):
 
     from core.super_agent_system import run_super_agent_system
     super_agent_task = asyncio.create_task(run_super_agent_system())
+    logger.info("[SUPER-AGENT] background task created")
 
     from core.affiliate_settlement_scheduler import run_daily_affiliate_scheduler_loop
     affiliate_daily_task = asyncio.create_task(run_daily_affiliate_scheduler_loop())
