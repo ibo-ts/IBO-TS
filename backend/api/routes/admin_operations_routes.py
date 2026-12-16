@@ -984,12 +984,12 @@ async def get_signals_and_scanner_hub(
 
 
 # ==============================================================================
-# 9. SUPER-AGENT SYSTEM (replaces legacy Hermes pulse)
+# 9. SUPER-AGENT SYSTEM (legacy endpoint aliases kept for UI compatibility)
 # ==============================================================================
 
-@router.get("/hermes-intelligence")
-async def get_hermes_intelligence_feed(admin: User = Depends(require_admin_user)):
-    """Returns current real-time Super-Agent snapshot + persistent history (legacy path kept for UI compatibility)."""
+@router.get("/super-agent/status")
+async def get_super_agent_status(admin: User = Depends(require_admin_user)):
+    """Returns current real-time Super-Agent snapshot + persistent history."""
     import asyncio
     from core.super_agent_system import get_super_agent_snapshot, get_super_agent_history
 
@@ -1002,8 +1002,8 @@ async def get_hermes_intelligence_feed(admin: User = Depends(require_admin_user)
     }
 
 
-@router.post("/hermes-pulse-now")
-async def trigger_hermes_pulse_now(admin: User = Depends(require_admin_user)):
+@router.post("/super-agent/report-now")
+async def trigger_super_agent_report_now(admin: User = Depends(require_admin_user)):
     """Runs Super-Agent audit/report now and attempts real Telegram send when configured."""
     import asyncio
     from core.super_agent_system import run_super_agent_report_now, get_super_agent_history
@@ -1021,3 +1021,15 @@ async def trigger_hermes_pulse_now(admin: User = Depends(require_admin_user)):
         ),
         "latest": latest,
     }
+
+
+@router.get("/hermes-intelligence")
+async def get_super_agent_legacy_status_feed(admin: User = Depends(require_admin_user)):
+    """Legacy compatibility alias for older admin UI clients."""
+    return await get_super_agent_status(admin)
+
+
+@router.post("/hermes-pulse-now")
+async def trigger_super_agent_legacy_report_now(admin: User = Depends(require_admin_user)):
+    """Legacy compatibility alias for older admin UI clients."""
+    return await trigger_super_agent_report_now(admin)

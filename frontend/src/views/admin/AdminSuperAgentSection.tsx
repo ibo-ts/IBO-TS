@@ -13,7 +13,7 @@ import {
   TrendingUp,
 } from '../../components/common/TailwindIcons';
 
-export const AdminHermesSection: React.FC = () => {
+export const AdminSuperAgentSection: React.FC = () => {
   const { locale } = useI18n();
   const isEn = locale === 'en';
 
@@ -25,11 +25,11 @@ export const AdminHermesSection: React.FC = () => {
   const load = useCallback(async () => {
     setLoading(true);
     try {
-      const res = await AdminMasterService.getHermesIntelligence();
+      const res = await AdminMasterService.getSuperAgentIntelligence();
       setSnapshot(res.current_snapshot);
       setHistory(res.history || []);
     } catch (err: any) {
-      dispatchToast(err.message || 'Failed to load Hermes intelligence', 'error');
+      dispatchToast(err.message || 'Failed to load Super-Agent intelligence', 'error');
     } finally {
       setLoading(false);
     }
@@ -42,7 +42,7 @@ export const AdminHermesSection: React.FC = () => {
   const handleRunPulseNow = async () => {
     setPulsing(true);
     try {
-      const res = await AdminMasterService.triggerHermesPulseNow();
+      const res = await AdminMasterService.triggerSuperAgentReportNow();
       dispatchToast(res.message, res.telegram_sent ? 'success' : 'warning');
       await load();
     } catch (err: any) {
@@ -64,15 +64,15 @@ export const AdminHermesSection: React.FC = () => {
           <div className="space-y-2">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-brand-500/20 border border-brand-400/30 text-brand-300 text-xs font-bold">
               <Bot className="h-3.5 w-3.5" />
-              <span>Hermes Dynamic Engineering & AI Strategist</span>
+              <span>Super-Agent Dynamic Engineering & AI Strategist</span>
             </div>
             <h3 className="text-2xl font-black">
-              {isEn ? 'Hermes AI Operations & Hourly Intelligence' : 'گزارش‌گر هوشمند ساعتی هرمس، باگ‌یاب و ایده‌پرداز React / SEO'}
+              {isEn ? 'Super-Agent Operations & Hourly Intelligence' : 'گزارش‌گر هوشمند ساعتی Super-Agent، باگ‌یاب و ایده‌پرداز React / SEO'}
             </h3>
             <p className="text-xs text-slate-300 max-w-2xl leading-relaxed">
               {isEn
-                ? 'Every hour, Hermes runs real log/DB bug scans, deterministic SEO/GEO/AEO audits, Git delta tracking, and non-repetitive Groq Llama-3.3 ideation.'
-                : 'هر ۱ ساعت به صورت خودکار لاگ‌های سرور و دیتابیس را برای یافتن باگ اسکن کرده، امتیاز واقعی SEO/GEO/AEO و تغییرات Git را بررسی می‌کند و با هوش مصنوعی ایده‌های غیرتکراری React و برنامه ساعت آینده را به تلگرام می‌فرستد.'}
+                ? 'هر ساعت Super-Agent اسکن باگ، ممیزی SEO/GEO/AEO، تغییرات Git و ایده‌های غیرتکراری را اجرا می‌کند و گزارش انسانی فارسی ارسال می‌کند.'
+                : 'هر ساعت به‌صورت خودکار لاگ/دیتابیس اسکن می‌شود، امتیاز واقعی SEO/GEO/AEO و تغییرات Git بررسی می‌شود و گزارش عملیاتی غیرتکراری به تلگرام ارسال می‌شود.'}
             </p>
           </div>
 
@@ -96,12 +96,12 @@ export const AdminHermesSection: React.FC = () => {
             </button>
 
             <a
-              href="/admin/hermes/"
+              href="/admin/ops/super-agent/status"
               target="_blank"
               rel="noreferrer"
               className="inline-flex items-center gap-2 rounded-2xl bg-brand-600 hover:bg-brand-500 px-4 py-3 text-xs font-black text-white transition-all"
             >
-              <span>داشبورد ۹۱۱۹</span>
+              <span>وضعیت Super-Agent</span>
               <ExternalLink className="h-4 w-4" />
             </a>
           </div>

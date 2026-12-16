@@ -1,5 +1,5 @@
 from __future__ import annotations
-"""Abandoned Checkout Recovery & Daily Hermes Growth/Ad-Window Telegram Reporter."""
+"""Abandoned Checkout Recovery & Daily Super-Agent Growth/Ad-Window Telegram Reporter."""
 
 
 import asyncio
@@ -88,16 +88,16 @@ async def run_abandoned_checkout_recovery_once() -> int:
     return sent_count
 
 
-async def send_daily_hermes_growth_telegram() -> None:
-    """Legacy Hermes daily report disabled; replaced by Super-Agent system."""
-    logger.info("Legacy Hermes growth telegram report is disabled (replaced by Super-Agent system).") 
+async def send_daily_super_agent_growth_telegram() -> None:
+    """Legacy daily growth telegram report disabled; replaced by Super-Agent system."""
+    logger.info("Legacy growth telegram report is disabled (replaced by Super-Agent system).") 
     return
 
 
 async def run_growth_automation_loop() -> None:
-    """Runs abandoned-checkout recovery every 30m and Hermes growth report daily at 10:00."""
+    """Runs abandoned-checkout recovery every 30m and Super-Agent growth report daily at 10:00."""
     last_report_date: datetime.date | None = None
-    target_hour = int(os.getenv("HERMES_GROWTH_REPORT_HOUR", "10"))
+    target_hour = int(os.getenv("SUPER_AGENT_GROWTH_REPORT_HOUR", os.getenv("HERMES_GROWTH_REPORT_HOUR", "10")))
 
     while True:
         try:
@@ -105,7 +105,7 @@ async def run_growth_automation_loop() -> None:
             now = datetime.datetime.now()
             if now.hour == target_hour and last_report_date != now.date():
                 last_report_date = now.date()
-                await send_daily_hermes_growth_telegram()
+                await send_daily_super_agent_growth_telegram()
         except asyncio.CancelledError:
             raise
         except Exception as exc:

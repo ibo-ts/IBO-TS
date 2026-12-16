@@ -1,14 +1,14 @@
 from __future__ import annotations
 import logging
 # -*- coding: utf-8 -*-
-"""System Status Reporter & Autonomous Hourly Engineering Pulse for IBO-TS.
+"""System Status Reporter & Autonomous Hourly Engineering Pulse for IBO-TS (Super-Agent).
 
 Compiles a genuinely dynamic, non-repetitive hourly executive report backed by:
   1. Real log & database bug/anomaly scanning (backend.log, scanner.log, vault.db)
   2. Real SEO / GEO / AEO deterministic scoring via core.audit_engines
   3. Real Git commit progress tracking
   4. Non-repetitive AI engineering strategist & React UI ideation (Groq Llama-3.3)
-  5. Persistent hourly ledger in data/hermes_hourly_history.json
+  5. Persistent hourly ledger in data/super_agent_hourly_history.json
 """
 
 
@@ -47,7 +47,8 @@ REPO_ROOT = Path(__file__).resolve().parent.parent.parent
 DATA_DIR = REPO_ROOT / "data"
 LOGS_DIR = REPO_ROOT / "logs"
 PULSE_STATE_FILE = DATA_DIR / "system_pulse.json"
-HISTORY_FILE = DATA_DIR / "hermes_hourly_history.json"
+HISTORY_FILE = DATA_DIR / "super_agent_hourly_history.json"
+LEGACY_HISTORY_FILE = DATA_DIR / "hermes_hourly_history.json"
 PULSE_INTERVAL_SECONDS = 3600  # 1 hour
 
 _CURATED_REACT_IDEAS = [
@@ -81,13 +82,14 @@ def _save_pulse_state(state: Dict[str, Any]) -> None:
             json.dump(state, f, indent=2, ensure_ascii=False)
         tmp.replace(PULSE_STATE_FILE)
     except Exception as exc:
-        print(f"[PULSE REPORTER] State save error: {exc}")
+        logger.warning('[PULSE REPORTER] State save error: %s', exc)
 
 
 def _load_history() -> List[Dict[str, Any]]:
     try:
-        if HISTORY_FILE.exists():
-            data = json.loads(HISTORY_FILE.read_text(encoding="utf-8"))
+        path = HISTORY_FILE if HISTORY_FILE.exists() else LEGACY_HISTORY_FILE
+        if path.exists():
+            data = json.loads(path.read_text(encoding="utf-8"))
             if isinstance(data, list):
                 return data
     except Exception as exc:
@@ -442,7 +444,7 @@ def format_hourly_pulse_message(stats: Optional[Dict[str, Any]] = None) -> str:
     return "\n".join(lines)
 
 
-def get_hermes_intelligence_history(limit: int = 24) -> List[Dict[str, Any]]:
+def get_super_agent_intelligence_history(limit: int = 24) -> List[Dict[str, Any]]:
     """Returns recent hourly engineering & AI intelligence cycles from disk."""
     return list(reversed(_load_history()[-limit:]))
 

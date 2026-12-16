@@ -56,7 +56,7 @@ async def test_live_ga4_debug_validation_ir():
     svc = GAMeasurementProtocolService()
     result = await svc.send_event_async(
         event_name="test_live_ping_ir",
-        params={"test_run": "hermes_squad_validation", "domain": "ibo-ts.ir"},
+        params={"test_run": "super_agent_validation", "domain": "ibo-ts.ir"},
         domain="ir",
         client_id="test-client-ir-99",
         debug=True,
@@ -76,7 +76,7 @@ async def test_live_ga4_debug_validation_com():
     svc = GAMeasurementProtocolService()
     result = await svc.send_event_async(
         event_name="test_live_ping_com",
-        params={"test_run": "hermes_squad_validation", "domain": "ibo-ts.com"},
+        params={"test_run": "super_agent_validation", "domain": "ibo-ts.com"},
         domain="com",
         client_id="test-client-com-99",
         debug=True,

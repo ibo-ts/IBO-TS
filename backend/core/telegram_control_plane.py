@@ -51,7 +51,7 @@ DEFAULT_CONTROL_JOBS: List[Dict[str, Any]] = [
     {
         "job_key": "super_agent_system",
         "owner_agent": "manager_main",
-        "purpose": "Unified Super-Agent system: debug/security/analytics/ui/affiliate/planner loops with Telegram reporting (real send only when configured)",
+        "purpose": "Unified Super-Agent system: debug/security/analytics/ui/affiliate/planner loops with Telegram reporting (real send only when configured).",
         "trigger_type": "schedule",
         "schedule_or_event": "interval:60s_supervisor+hourly_reports",
         "permission_scope": "read_only_plus_admin_notify",
@@ -173,7 +173,7 @@ async def set_emergency_halt(db: AsyncSession, halted: bool, reason: str, actor:
 
 
 async def seed_default_jobs(db: AsyncSession) -> None:
-    """Ensure baseline Telegram & Hermes job inventory exists without overwriting operator states."""
+    """Ensure baseline Telegram & Super-Agent job inventory exists without overwriting operator states."""
     await get_emergency_state(db)
     for spec in DEFAULT_CONTROL_JOBS:
         existing = (
