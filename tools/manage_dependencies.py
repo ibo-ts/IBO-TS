@@ -21,6 +21,13 @@ def is_venv_active() -> bool:
     """Check if execution is running inside a virtual environment."""
     return hasattr(sys, 'real_prefix') or (hasattr(sys, 'base_prefix') and sys.base_prefix != sys.prefix)
 
+def _find_spec(name: str):
+    """importlib.util.find_spec that treats a missing parent package as 'not found'."""
+    try:
+        return importlib.util.find_spec(name)
+    except (ImportError, ValueError):
+        return None
+
 def check_declared_packages(req_file: Path) -> dict:
     """Parse requirement file and verify availability of packages."""
     if not req_file.exists():
@@ -50,9 +57,28 @@ def check_declared_packages(req_file: Path) -> dict:
                 "psycopg2_binary": "psycopg2",
             }.get(pkg.lower(), pkg.lower())
             
-            spec = importlib.util.find_spec(import_name)
+            # OpenTelemetry distributions install into the dotted
+            # ``opentelemetry.*`` namespace, e.g. ``opentelemetry-instrumentation-fastapi``
+            # -> ``opentelemetry.instrumentation.fastapi``.
+            if pkg.lower().startswith("opentelemetry_"):
+                import_name = pkg.lower().replace("_", ".")
+                if import_name == "opentelemetry.exporter.otlp":
+                    # Meta-package that ships no module of its own; its
+                    # protocol exporters provide the importable code.
+                    import_name = "opentelemetry.exporter.otlp.proto.http"
+
+            spec = _find_spec(import_name)
+            if spec is None and pkg.lower().startswith("opentelemetry_"):
+                # Multi-word suffixes keep their underscore, e.g.
+                # ``opentelemetry.instrumentation.aiohttp_client``.
+                parts = pkg.lower().split("_")
+                for i in range(2, len(parts)):
+                    candidate = ".".join(parts[:i]) + "." + "_".join(parts[i:])
+                    spec = _find_spec(candidate)
+                    if spec is not None:
+                        break
             if spec is None and import_name != pkg:
-                spec = importlib.util.find_spec(pkg)
+                spec = _find_spec(pkg)
             if spec is not None:
                 results["installed"].append(pkg)
             else:
