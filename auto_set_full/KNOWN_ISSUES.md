@@ -3,6 +3,31 @@
 Format: `[ ]` open, `[x]` fixed (keep a one-line note of when/how), `[~]`
 in progress / partially done.
 
+## Railway audit 2026-12-17 (found by Claude chat session)
+- [ ] Railway has a second, ephemeral environment `IBO-TS-pr-12`
+  (id bd620170-2f9a-407a-8409-070171f260d1), auto-created for open PR #12
+  (`audit/opencode-debug-handoff-2026-12-17`, a docs-only OpenCode handoff
+  PR). Its IBO-TS service is CRASHED (cause not read; log query returned
+  nothing). It holds a COPY of production variables (real Telegram bot
+  token, payment keys, TELEGRAM_ENABLED=true, EMBEDDED_SCANNER_ENABLED)
+  plus its own Postgres and a `cloudflared` service. Risks: a second
+  Telegram poller with the same bot token can fight production; a second
+  cloudflared with the same tunnel token can steal tunnel traffic. Needs
+  the owner's decision: close/merge PR #12 (Railway then removes the env)
+  or strip these vars from the PR env. Not deleted by Claude (ROLES.md:
+  destructive ops need a human go).
+- [ ] A short-lived "OpenCode worker scaffold" was deployed and reverted
+  in that PR env on 2026-12-16; nothing of it remains on main.
+- [x] Production env (`production`): IBO-TS, Postgres, cloudflared all
+  SUCCESS, deployment d8b038ab from main c51c0c6 (real-PnL merge).
+- [ ] Old Railway diagnosis-agent tasks (2026-12-10) failed with HTTP 402
+  spend limit on the Claude/Railway link; not an active problem, but
+  automated crash diagnosis will not work until that billing link is fixed.
+- [ ] Google OAuth "Access blocked": add
+  `https://api.ibo-ts.com/api/v1/auth/google/callback` to Authorized
+  redirect URIs in Google Cloud Console (owner-only action). GitHub OAuth
+  app likely needs the same host's `/api/v1/auth/github/callback`.
+
 ## Design-system migration
 - [~] ~38 frontend files still have hand-rolled buttons/cards instead of
   the shared `Button`/`Card` components (`frontend/src/components/
