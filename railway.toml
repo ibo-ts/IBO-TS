@@ -1,0 +1,7 @@
+[deployment]
+healthcheckPath = "/health"
+healthcheckTimeout = 10000
+
+[env]
+APP_ENV = "production"
+LOG_LEVEL = "INFO"
