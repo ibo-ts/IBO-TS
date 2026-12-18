@@ -23,6 +23,7 @@ if config.config_file_name is not None:
 
 # Import models' metadata for autogenerate support
 from core.vault.models import Base
+from core.seo_supervisor import models as seo_models  # noqa: F401  register SEO tables with Base.metadata
 target_metadata = Base.metadata
 
 # Override sqlalchemy.url from environment

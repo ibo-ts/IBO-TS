@@ -1,0 +1,24 @@
+[Unit]
+Description=IBO-TS SEO/GEO/AEO Supervisor Service
+After=network.target postgresql.service
+Wants=postgresql.service
+
+[Service]
+Type=simple
+User=ibots
+Group=ibots
+WorkingDirectory=/var/www/ibo-ts/backend
+EnvironmentFile=/var/www/ibo-ts/backend/.env
+ExecStart=/var/www/ibo-ts/.venv/bin/python seo_supervisor_main.py
+Restart=always
+RestartSec=5
+RestartPreventExitStatus=SIGTERM
+TimeoutStopSec=30
+KillMode=mixed
+
+# Resource limits
+MemoryMax=2G
+CPUQuota=200%
+
+[Install]
+WantedBy=multi-user.target

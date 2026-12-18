@@ -41,3 +41,26 @@ opentelemetry-instrumentation-aiohttp-client>=0.67b0
 opentelemetry-instrumentation-dbapi>=0.67b0
 opentelemetry-instrumentation-logging>=0.67b0
 opentelemetry-instrumentation-threading>=0.67b0
+
+# SEO/GEO/AEO Supervisor — sentinelseo core engine dependencies
+playwright>=1.42.0
+protego>=0.2.0
+tenacity>=8.2.3
+datasketch>=1.6.4
+selectolax>=0.3.0
+lxml>=5.0.0
+pypdf>=4.0.0
+argon2-cffi>=23.1.0
+jinja2>=3.1.0
+requests>=2.32.0
+google-api-python-client>=2.100.0
+fastmcp>=0.1.0
+structlog>=24.1.0
+
+# SEO Supervisor additional dependencies
+croniter>=2.0.0
+google-api-python-client>=2.100.0
+google-auth>=2.23.0
+google-auth-httplib2>=0.1.0
+httplib2>=0.22.0
+google-analytics-data>=0.3.0

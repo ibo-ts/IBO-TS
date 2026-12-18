@@ -95,6 +95,7 @@ async def init_db():
     await _run_alembic_migrations()
 
     from core.vault import models  # noqa: ensure models are imported
+    from core.seo_supervisor import models as seo_models  # noqa: ensure SEO models are imported
     async with engine.begin() as conn:
         await conn.run_sync(Base.metadata.create_all)
 

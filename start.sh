@@ -24,9 +24,7 @@ else
 fi
 
 # Install dependencies only when the requirement files changed since the last
-# successful install.  Reinstalling the (large) dependency set on every boot
-# made startup take minutes and could break a running deployment on a network
-# hiccup.
+# successful install.
 _req_marker="$ROOT_DIR/.venv/.requirements.sha256"
 _req_hash="$(cat "$ROOT_DIR/backend/requirements.txt" "$ROOT_DIR/scanner/requirements.txt" 2>/dev/null | sha256sum | cut -d' ' -f1)"
 if [ "$(cat "$_req_marker" 2>/dev/null || true)" != "$_req_hash" ]; then
@@ -42,8 +40,7 @@ fi
 
 mkdir -p "$ROOT_DIR/data" "$ROOT_DIR/logs" "$ROOT_DIR/scanner_data"
 
-# Rotate oversized logs at boot so a long-running deployment cannot fill the
-# disk.  Keeps one previous generation (app.log -> app.log.1).
+# Rotate oversized logs at boot
 _rotate_logs() {
     local max_bytes=$((50 * 1024 * 1024))
     local f
@@ -62,7 +59,6 @@ _rotate_logs
 export SCANNER_DATA_DIR="$ROOT_DIR/scanner_data"
 
 # ── Duplicate-process guard ───────────────────────────────────────────────────
-# Prevent multiple backend/scanner instances accumulating in memory on the VPS.
 _check_running() {
     local label="$1"; local pattern="$2"; local pidfile="$3"
     if pgrep -f "$pattern" > /dev/null 2>&1; then
@@ -70,7 +66,6 @@ _check_running() {
         echo "    Run ./stop.sh first, or use: pkill -f '$pattern'"
         exit 1
     fi
-    # Also guard against stale PID file pointing to a live process
     if [ -f "$pidfile" ]; then
         local old_pid
         old_pid=$(cat "$pidfile" 2>/dev/null || echo "")
@@ -82,8 +77,9 @@ _check_running() {
         rm -f "$pidfile"
     fi
 }
-_check_running "Backend"  "python3.*backend/main.py"    "$ROOT_DIR/logs/backend.pid"
-_check_running "Scanner"  "python3.*smart_server.py"    "$ROOT_DIR/logs/scanner.pid"
+_check_running "Backend"       "python3.*backend/main.py"          "$ROOT_DIR/logs/backend.pid"
+_check_running "Scanner"       "python3.*smart_server.py"          "$ROOT_DIR/logs/scanner.pid"
+_check_running "SEO Supervisor" "python3.*seo_supervisor_main.py"  "$ROOT_DIR/logs/seo_supervisor.pid"
 # ─────────────────────────────────────────────────────────────────────────────
 
 echo "Starting IBO-TS Backend on port 3001..."
@@ -100,10 +96,17 @@ SCANNER_PID=$!
 echo $SCANNER_PID > "$ROOT_DIR/logs/scanner.pid"
 echo "✓ Scanner started (PID: $SCANNER_PID)"
 
+echo "Starting IBO-TS SEO/GEO/AEO Supervisor on port 8080..."
+cd "$ROOT_DIR/backend"
+nohup python3 seo_supervisor_main.py > "$ROOT_DIR/logs/seo_supervisor.log" 2>&1 &
+SEO_PID=$!
+echo $SEO_PID > "$ROOT_DIR/logs/seo_supervisor.pid"
+echo "✓ SEO Supervisor started (PID: $SEO_PID)"
+
 echo "=============================================="
 echo "IBO-TS running natively (without Docker)!"
-echo "Backend: http://127.0.0.1:3001"
-echo "Scanner: http://127.0.0.1:5500"
-echo "Logs:    $ROOT_DIR/logs/"
+echo "Backend:          http://127.0.0.1:3001"
+echo "Scanner:          http://127.0.0.1:5500"
+echo "SEO Supervisor:   http://127.0.0.1:8080"
+echo "Logs:             $ROOT_DIR/logs/"
 echo "=============================================="
-

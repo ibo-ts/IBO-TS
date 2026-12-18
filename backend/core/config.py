@@ -22,6 +22,25 @@ class Settings:
     DEFAULT_TIMEOUT: float = float(os.getenv("DEFAULT_TIMEOUT", "15.0"))
     ENABLE_SIMULATION_MODE: bool = os.getenv("ENABLE_SIMULATION_MODE", "false").lower() in ("true", "1", "yes")
 
+    # Telegram
+    TELEGRAM_BOT_TOKEN: str = os.getenv("TELEGRAM_BOT_TOKEN", "")
+    TELEGRAM_CHANNEL_ID: str = os.getenv("TELEGRAM_CHANNEL_ID", "")
+    TELEGRAM_ENABLED: bool = os.getenv("TELEGRAM_ENABLED", "false").lower() in ("true", "1", "yes")
+    TELEGRAM_AUTOMATION_ENABLED: bool = os.getenv("TELEGRAM_AUTOMATION_ENABLED", "false").lower() in ("true", "1", "yes")
+
+    # Google Analytics / Search Console
+    GA4_PROPERTY_ID_COM: str = os.getenv("GA4_PROPERTY_ID_COM", "")
+    GA4_PROPERTY_ID_IR: str = os.getenv("GA4_PROPERTY_ID_IR", "")
+    GSC_CREDENTIALS_FILE: str = os.getenv("GSC_CREDENTIALS_FILE", "")
+    GA4_CREDENTIALS_FILE: str = os.getenv("GA4_CREDENTIALS_FILE", "")
+    GSC_SITE_URL: str = os.getenv("GSC_SITE_URL", "")
+
+    # Cloudflare
+    CLOUDFLARE_API_TOKEN: str = os.getenv("CLOUDFLARE_API_TOKEN", "")
+    CLOUDFLARE_ACCOUNT_ID: str = os.getenv("CLOUDFLARE_ACCOUNT_ID", "")
+    CLOUDFLARE_ZONE_ID_COM: str = os.getenv("CLOUDFLARE_ZONE_ID_COM", "")
+    CLOUDFLARE_ZONE_ID_IR: str = os.getenv("CLOUDFLARE_ZONE_ID_IR", "")
+
 
 settings = Settings()
 
