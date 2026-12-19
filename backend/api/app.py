@@ -639,6 +639,7 @@ async def root(request: Request):
 
 
 @app.get("/api/v1/health", include_in_schema=False)
+@app.get("/readyz", include_in_schema=False)
 async def api_health():
     """Real health check for CI and process supervisors.
 
@@ -688,6 +689,17 @@ async def api_health():
             "checks": {"database": "select-1", "scanner": str(signal_file), "token_state": token_state.get("backend")},
         },
     )
+
+
+@app.get("/healthz", include_in_schema=False)
+async def liveness_health():
+    """Cheap process liveness probe for Railway and edge monitors.
+
+    Liveness must not depend on the database, scanner freshness, Redis, or any
+    external service. Readiness is exposed separately through ``/readyz`` and
+    the detailed ``/api/v1/health`` endpoint.
+    """
+    return {"status": "alive", "service": "ibo-ts-api", "version": "2.1.0"}
 
 
 # ── SPA catch-all: every unknown browser URL → React Router ───────────────

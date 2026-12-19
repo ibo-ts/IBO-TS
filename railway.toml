@@ -1,5 +1,5 @@
 [deployment]
-healthcheckPath = "/health"
+healthcheckPath = "/healthz"
 healthcheckTimeout = 10000
 
 [env]

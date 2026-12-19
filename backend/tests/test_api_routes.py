@@ -118,8 +118,22 @@ def test_root_index_endpoint():
     assert data["supported_exchanges"] == 18
 
 
+def test_liveness_health_endpoint_does_not_require_dependencies():
+    response = client.get("/healthz")
+    assert response.status_code == 200
+    assert response.json()["status"] == "alive"
+
+
+def test_readiness_health_endpoint_uses_dependency_checks():
+    response = client.get("/readyz")
+    assert response.status_code in (200, 503)
+    payload = response.json()
+    assert payload["status"] in ("ok", "degraded")
+    assert "db" in payload
+    assert "scanner" in payload
+
+
 def test_pwa_html_endpoint():
     response = client.get("/", headers={"host": "ibo-ts.com"})
     assert response.status_code == 200
     assert "text/html" in response.headers.get("content-type", "")
-

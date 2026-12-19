@@ -146,8 +146,9 @@ jobs:
             healthy=0
             for i in $(seq 1 10); do
               code=$(curl -s -m 15 -o /tmp/ibots-health.json -w '%{http_code}' "$host/api/v1/health" || true)
-              echo "$host real-health attempt $i: $code $(cat /tmp/ibots-health.json 2>/dev/null | head -c 200)"
-              if [ "$code" = "200" ] && grep -q '"status":"ok"' /tmp/ibots-health.json; then
+              live_code=$(curl -s -m 15 -o /tmp/ibots-live.json -w '%{http_code}' "$host/healthz" || true)
+              echo "$host real-health attempt $i: readiness=$code liveness=$live_code $(cat /tmp/ibots-health.json 2>/dev/null | head -c 200)"
+              if [ "$live_code" = "200" ] && [ "$code" = "200" ] && grep -q '"status":"ok"' /tmp/ibots-health.json; then
                 healthy=1
                 break
               fi

@@ -13,7 +13,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: cloudflare-pages-frontend-${{ github.ref }}
+  group: cloudflare-pages-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -56,9 +56,9 @@ jobs:
           test -d pages/dist/assets
           echo "Cloudflare Pages static frontend output is present."
 
-      - name: Deploy to a separate Cloudflare Pages project
+      - name: Deploy to the production Cloudflare Pages project
         uses: cloudflare/wrangler-action@v3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          command: pages deploy pages --project-name=ibo-ts-frontend --branch=main
+          command: pages deploy pages --project-name=ibo-ts --branch=main

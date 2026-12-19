@@ -106,9 +106,12 @@ export default {
       return new Response(body, { status: 200, headers: { 'content-type': 'application/xml; charset=utf-8', 'cache-control': 'public, max-age=3600', 'x-seo-mw': '1' } });
     }
 
-    // API proxy (same-origin /api/* on pages domain)
-    if (path.startsWith('/api/')) {
-      const targetUrl = `https://api.ibo-ts.com${url.pathname}${url.search}`;
+    // API and health proxy (same-origin endpoints on the Pages domains).
+    // Keep .com and .ir on their own backend host so cookies, OAuth callbacks,
+    // CORS and analytics do not silently cross the domain boundary.
+    if (path.startsWith('/api/') || path === '/healthz' || path === '/readyz') {
+      const apiHost = isIr ? 'api.ibo-ts.ir' : 'api.ibo-ts.com';
+      const targetUrl = `https://${apiHost}${url.pathname}${url.search}`;
       const headers = new Headers(request.headers);
       headers.set('X-Forwarded-Host', url.hostname);
       const init = { method: request.method, headers, redirect: 'manual' };
