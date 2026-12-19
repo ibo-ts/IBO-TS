@@ -1,5 +1,18 @@
 # CHANGELOG — newest first. Plain language. Append, don't rewrite history.
 
+## 2026-12-17 - Free hosting research + deploy kit (Cloudflare / Vercel / always-on box)
+Owner wants the backend on a FREE plan, ideally inside Cloudflare. Checked official docs:
+- Cloudflare Workers Free = 10 ms CPU/request, no always-on process; Cloudflare Containers is
+  NOT on the free plan (needs Workers Paid, ~$5/mo). => cannot host this backend free there.
+- Vercel Hobby runs FastAPI (up to 300 s, 500 MB Python bundle) but has no background loops, and
+  live signals are held in the scanner process memory, so an API-only deploy shows empty
+  signals/performance until signals are persisted in Postgres (open task, see KNOWN_ISSUES).
+- Built: `IBOTS_ROLE` (all | worker | api; `VERCEL=1` => api) in `api/app.py`, `backend/index.py`,
+  `backend/vercel.json`, `backend/tools/migrate.py`, and `deploy/free-host/` (Dockerfile, compose:
+  backend + Postgres + cloudflared tunnel, backup.sh, README.fa.md). Tests: `tests/test_runtime_role.py`.
+- Risk noted for the owner: Oracle Always Free (best free always-on VM) may not accept signup from
+  Iran; any always-on Linux box works with the same kit.
+
 ## 2026-12-17 - Super-agents + Telegram admin bot rebuilt from the root
 Problem: 9 agents sent a templated, identical Persian report every hour
 (including a hardcoded fake "next: fix PnL..." line), state lived in an

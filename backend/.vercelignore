@@ -1,0 +1,7 @@
+tests/
+*.db
+*.db-shm
+*.db-wal
+data/
+static/dist/
+__pycache__/

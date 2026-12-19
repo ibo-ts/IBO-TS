@@ -57,8 +57,44 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 STATIC_DIR = BASE_DIR / "static"
 
 
+def resolve_role(env: dict | None = None) -> str:
+    """Which part of the platform this process runs.
+
+    all    - API + every background loop (scanner, Telegram, auto-trader,
+             super-agents, schedulers). The normal always-on deployment.
+    worker - same as `all` (kept as a name for a dedicated background box).
+    api    - request/response only, NO background loops. Used automatically on
+             serverless hosts (Vercel sets VERCEL=1) where a process is frozen
+             between requests and loops cannot live. NOTE: live signals are held
+             in the scanner process's memory, so an `api`-only deployment will
+             show empty signal/performance data until they are DB-backed.
+    """
+    env = os.environ if env is None else env
+    role = (env.get("IBOTS_ROLE") or "").strip().lower()
+    if role in ("all", "worker", "api"):
+        return role
+    return "api" if env.get("VERCEL") else "all"
+
+
+IBOTS_ROLE = resolve_role()
+
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    if IBOTS_ROLE == "api":
+        # Serverless-safe start: no migrations on every cold start (run them
+        # once with `python tools/migrate.py`), no background tasks.
+        if os.getenv("IBOTS_RUN_MIGRATIONS") == "1":
+            await init_db()
+            async with async_session() as session:
+                await seed_default_data(session)
+        await init_rate_limiter()
+        try:
+            yield
+        finally:
+            await close_rate_limiter()
+        return
+
     await init_db()
     async with async_session() as session:
         await seed_default_data(session)

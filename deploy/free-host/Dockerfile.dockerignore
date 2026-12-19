@@ -1,0 +1,15 @@
+.git
+frontend
+pages
+workers
+docs
+staging
+Prompts
+**/node_modules
+**/__pycache__
+**/*.db
+**/*.db-shm
+**/*.db-wal
+backend/tests
+backend/static/dist
+deploy

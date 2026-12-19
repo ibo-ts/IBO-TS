@@ -1,0 +1,59 @@
+# Free always-on stack:  backend (+scanner/agents)  +  Postgres  +  Cloudflare Tunnel.
+# Only the tunnel talks to the internet; no port is opened on the host.
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ibots
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: ibots
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ibots -d ibots"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build:
+      context: ../..
+      dockerfile: deploy/free-host/Dockerfile
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    env_file: .env            # your real secrets (copy of backend.env) - never commit
+    environment:              # these OVERRIDE anything in .env on purpose
+      DATABASE_URL: postgresql+asyncpg://ibots:${POSTGRES_PASSWORD}@db:5432/ibots
+      APP_ENV: production
+      APP_HOST: 0.0.0.0
+      APP_PORT: "8080"        # backend.env says 3001; the tunnel below targets 8080
+      PORT: "8080"
+      IBOTS_ROLE: all
+      EMBEDDED_SCANNER_ENABLED: "1"
+      SCANNER_DATA_DIR: /app/backend/scanner_data
+      SCANNER_SIGNALS_DIR: /app/backend/scanner_data
+      RENDER_SELF_PING_URL: ""  # keep-alive hack for sleeping hosts; not needed here
+    volumes:
+      - scannerdata:/app/backend/scanner_data
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://localhost:8080/api/v1/health', timeout=8).status==200 else 1)"]
+      interval: 60s
+      timeout: 10s
+      retries: 5
+      start_period: 90s
+
+  tunnel:
+    image: cloudflare/cloudflared:latest
+    restart: unless-stopped
+    command: tunnel --no-autoupdate run
+    environment:
+      TUNNEL_TOKEN: ${TUNNEL_TOKEN:?set TUNNEL_TOKEN in .env}
+    depends_on:
+      - backend
+
+volumes:
+  pgdata:
+  scannerdata:

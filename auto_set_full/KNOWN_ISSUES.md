@@ -40,6 +40,13 @@ in progress / partially done.
   targets a SEPARATE experimental Pages project (`ibo-ts-frontend`); see
   `docs/CLOUDFLARE_PAGES_FRONTEND.md`. Its failure does not affect the live domains.
 
+## Hosting (free-tier push)
+- [ ] Persist live signals in Postgres (today: in-memory SignalBus + `detected_signals.json`).
+  Needed before the API can run on serverless (Vercel) separately from the scanner worker.
+- [ ] Owner must pick the always-on host (Oracle Free / own PC / cheap VPS) and run
+  `deploy/free-host/README.fa.md`. Until then production has no confirmed home (Railway trial ended).
+- [ ] Vercel path is prepared but intentionally NOT recommended as primary (see CHANGELOG 2026-12-17).
+
 ## Railway account migration (owner moved the backend to a NEW Railway account, 2026-12-17)
 The old project (`efficient-presence` / `ibo-ts backend`) is no longer reachable
 by Claude's Railway connector (viewer-role error). The trial ended. Checklist
