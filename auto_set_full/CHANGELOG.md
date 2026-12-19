@@ -1,5 +1,30 @@
 # CHANGELOG — newest first. Plain language. Append, don't rewrite history.
 
+## 2026-12-17 - Super-agents + Telegram admin bot rebuilt from the root
+Problem: 9 agents sent a templated, identical Persian report every hour
+(including a hardcoded fake "next: fix PnL..." line), state lived in an
+ephemeral JSON file so every deploy re-sent everything, the bot's agent-status
+button crashed (imported a non-existent object), and there was no way to talk to
+or edit the agents.
+Now (`backend/core/agent_narrator.py`, `agent_store.py`, `agent_admin_bot.py`,
+rewritten tail of `super_agent_system.py`, hooks in `telegram_routes.py`):
+- Each agent speaks Persian in first person from REAL metrics, with honest
+  "data source missing" wording (e.g. no local log files on Railway).
+- A report is sent only if its fingerprint of bucketed metrics changed; an
+  identical one is never sent (memory/CPU jitter is bucketed away). Manager
+  digest only when a peer had news. One boot note max per hour.
+- State persists in Postgres tables `super_agent_state` / `super_agent_chat`
+  (migration `c3d4e5f6a7b8`, also created by `create_all` as a fallback).
+- Bot: `/agents` (+ inline buttons), `/agent`, `/run`, `/chat` mode, `/ask`,
+  reply-to-a-report routing, `/agent_history`, `/agent_pause|resume|interval|
+  task|rules|rule_add|rule_del|reset`. Every chat and edit is logged.
+- Tests: `tests/test_agent_reports.py`, `tests/test_agent_admin_bot.py` (9 pass);
+  51 existing telegram/agent tests still pass.
+- Could NOT verify the live deploy: owner moved the backend to a new Railway
+  account (see KNOWN_ISSUES migration checklist).
+- Also this session: closed PR #12 (crashed PR env holding prod secrets);
+  corrected earlier wrong Google OAuth advice (see KNOWN_ISSUES "Corrections").
+
 ## 2026-12-15 — Critical fix: cross-site login was broken on both domains
 Root cause found: `api.ibo-ts.com` is a different site from both
 `ibo-ts.com` and `ibo-ts.ir` (different hosts = different "site" for

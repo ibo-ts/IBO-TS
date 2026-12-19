@@ -53,3 +53,14 @@ trust this paragraph over your own tool list.
 - Migrating the remaining ~38 frontend files off hand-rolled buttons/
   cards onto the shared components is in progress — see
   KNOWN_ISSUES.md.
+
+## Super-agent system (Telegram admin bot) - how it works
+- Agents are defined in `SQUADS` (`backend/core/super_agent_system.py`); 9 of them,
+  names in Persian in `agent_narrator.FA_TITLES`. Loop ticks every `SA_HEARTBEAT_SEC`
+  (60s); each agent runs on its own interval (admin can override, min 5 min).
+- Add/change an agent's wording: `agent_narrator._facts()`; what counts as "news":
+  `agent_narrator.build_metrics()` (anything in there changes the fingerprint -
+  never put timestamps or raw jittery numbers in it).
+- Owner commands: see `/agents_help` in the bot or `agent_admin_bot.HELP`.
+- Chat answers use `_call_openai_chat` (OPENAI_API_KEY, else the ai_switcher
+  Gemini/Groq fallback); without any AI key the agent answers offline from its last finding.

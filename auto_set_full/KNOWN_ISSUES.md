@@ -23,10 +23,54 @@ in progress / partially done.
 - [ ] Old Railway diagnosis-agent tasks (2026-12-10) failed with HTTP 402
   spend limit on the Claude/Railway link; not an active problem, but
   automated crash diagnosis will not work until that billing link is fixed.
-- [ ] Google OAuth "Access blocked": add
-  `https://api.ibo-ts.com/api/v1/auth/google/callback` to Authorized
-  redirect URIs in Google Cloud Console (owner-only action). GitHub OAuth
-  app likely needs the same host's `/api/v1/auth/github/callback`.
+## Corrections to earlier Claude notes (read this)
+- WRONG earlier claim: "add `https://api.ibo-ts.com/api/v1/auth/google/callback`
+  to Google Console". The worker proxies `/api/*` and sets `X-Forwarded-Host`,
+  so the backend builds `redirect_uri = https://ibo-ts.com/api/v1/auth/google/callback`
+  for BOTH domains (.ir is routed through ibo-ts.com). Verify THAT exact URI is in
+  Google Cloud Console -> Credentials -> the OAuth client's Authorized redirect URIs.
+- "Access blocked" in Google usually means: (a) redirect URI not registered, or
+  (b) OAuth consent screen is in *Testing* mode and the user is not a listed test
+  user, or (c) app unverified/blocked. (b) is the most common once the URI is right
+  - publish the consent screen to *In production*. Owner-only (needs Google login).
+- The `SameSite=None` session-cookie change (2026-12-15) was harmless but NOT the
+  real login cause: through the worker proxy cookies are first-party to ibo-ts.com.
+  Real login causes still open: Google console config above; frontend deploy state.
+- The failing GitHub Actions workflow `Deploy IBO-TS Frontend to Cloudflare Pages`
+  targets a SEPARATE experimental Pages project (`ibo-ts-frontend`); see
+  `docs/CLOUDFLARE_PAGES_FRONTEND.md`. Its failure does not affect the live domains.
+
+## Railway account migration (owner moved the backend to a NEW Railway account, 2026-12-17)
+The old project (`efficient-presence` / `ibo-ts backend`) is no longer reachable
+by Claude's Railway connector (viewer-role error). The trial ended. Checklist
+for whoever (human or AI) finishes the move - tick as done:
+- [ ] New project has 2 services from `ibo-ts/IBO-TS` `main`: backend (start
+  `cd backend && python main.py`, root `requirements.txt` is what installs) + Postgres.
+- [ ] ALL variables copied (values live in the owner's local `backend.env`;
+  never commit them). Beyond that file these were set by Claude and must be
+  set again: `DATABASE_URL` (Railway reference to the new Postgres, driver
+  `postgresql+asyncpg://`), `SCANNER_DATA_DIR=/app/backend/scanner_data`,
+  `SCANNER_SIGNALS_DIR=/app/backend/scanner_data`, `EMBEDDED_SCANNER_ENABLED=1`
+  (the env file says 0 - with 0 there are NO live signals/charts),
+  `ALLOWED_ORIGINS` (both domains), `PUBLIC_BASE_URL=https://ibo-ts.com`.
+- [ ] DATABASE DATA: a fresh Postgres is EMPTY (users, subscriptions, affiliate
+  rows). If a `pg_dump` of the old DB exists, restore it into the new one
+  BEFORE users return. Alembic + startup self-heal will build the schema.
+- [ ] Custom domain `api.ibo-ts.com` re-added on the new service; Railway
+  gives a NEW CNAME target + `_railway-verify` TXT - update both in Cloudflare
+  DNS (DNS-only, not proxied). `pages/_worker.js` proxies `/api/*` to
+  `api.ibo-ts.com`, so no code change is needed once DNS points to the new host.
+- [ ] Telegram webhook keeps working unchanged (`https://ibo-ts.com/api/v1/
+  telegram/webhook` -> worker proxy -> backend) as long as the same
+  `TELEGRAM_WEBHOOK_SECRET` is set. Re-run `tools/deploy/telegram_setup.py` if unsure.
+- [ ] GitHub -> Railway auto-deploy reconnected for branch `main`.
+- [ ] Do NOT enable Railway "PR environments": they copy production secrets
+  (this is what the crashed `IBO-TS-pr-12` env did; PR #12 was closed 2026-12-17).
+- [ ] `cloudflared` service is NOT required by the current architecture
+  (the worker proxy reaches the API over plain HTTPS). Leave it out unless the
+  owner confirms they use a tunnel on purpose.
+- [ ] Claude's Railway connector must be re-authorised against the NEW account
+  before Claude can inspect deploys/logs again.
 
 ## Design-system migration
 - [~] ~38 frontend files still have hand-rolled buttons/cards instead of
