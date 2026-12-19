@@ -55,6 +55,10 @@ def check_declared_packages(req_file: Path) -> dict:
                 "dkimpy": "dkim",
                 "pydantic": "pydantic",
                 "psycopg2_binary": "psycopg2",
+                "argon2_cffi": "argon2",
+                "google_api_python_client": "googleapiclient",
+                "google_auth": "google.auth",
+                "google_analytics_data": "google.analytics.data_v1beta",
             }.get(pkg.lower(), pkg.lower())
             
             # OpenTelemetry distributions install into the dotted
