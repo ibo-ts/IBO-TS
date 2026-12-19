@@ -142,10 +142,12 @@ async def collect_db_metrics() -> Dict[str, Any]:
 def collect_log_metrics() -> Dict[str, Any]:
     errors = 0
     sample = ""
+    found = False
     for name in ("backend.log", "scanner.log"):
         p = LOGS_DIR / name
         if not p.exists():
             continue
+        found = True
         try:
             for ln in p.read_text(errors="replace").splitlines()[-300:]:
                 u = ln.upper()
@@ -154,7 +156,7 @@ def collect_log_metrics() -> Dict[str, Any]:
                     sample = f"{name}: {ln.strip()[:140]}"
         except Exception:
             pass
-    return {"log_errors_recent": errors, "latest_error_sample": sample}
+    return {"log_errors_recent": errors, "latest_error_sample": sample, "log_files_found": found}
 
 
 def collect_resource_metrics() -> Dict[str, Any]:
@@ -244,226 +246,233 @@ def collect_ui_todo_snapshot() -> Dict[str, Any]:
     }
 
 
-def _runtime_place() -> str:
-    return f"service=IBO-TS backend | env={os.getenv('APP_ENV','unknown')} | host={os.getenv('RAILWAY_PUBLIC_DOMAIN') or os.getenv('HOSTNAME','local')}"
+_MIRROR: Dict[str, Dict[str, Any]] = {}  # in-memory view for the sync admin routes
+_HISTORY: List[Dict[str, Any]] = []
+_SPEC_BY_KEY: Dict[str, SquadSpec] = {sp.key: sp for sp in SQUADS}
 
 
-async def _agent_evidence(spec: SquadSpec) -> Dict[str, Any]:
-    dbm = await collect_db_metrics()
-    logs = collect_log_metrics()
-    sec = collect_security_findings()
-    ui = collect_ui_todo_snapshot()
-    resm = collect_resource_metrics()
-    common = {"db_users": dbm.get("users_total", 0), "subs_active": dbm.get("subs_active", 0), "log_errors_recent": logs.get("log_errors_recent", 0)}
-    if spec.key == "debug_loop_1h":
-        return {"summary": f"log_errors={logs.get('log_errors_recent',0)} users={dbm.get('users_total',0)} active_bots={dbm.get('active_bots',0)} pending_subs={dbm.get('subs_pending',0)}", **common}
-    if spec.key == "security_squad":
-        p1 = [x["item"] for x in sec if x.get("severity") in ("P0", "P1")]
-        return {"summary": f"p1_findings={len(p1)}; " + (" | ".join(p1[:2]) if p1 else "no P1 static finding"), **common}
-    if spec.key == "analytics_growth":
-        return {"summary": f"users={dbm.get('users_total',0)} new_24h={dbm.get('users_new_24h',0)} subs_active={dbm.get('subs_active',0)} pending={dbm.get('subs_pending',0)}", **common}
-    if spec.key == "ui_super_squads":
-        return {"summary": f"TODO open={ui.get('open_items',0)} in_progress={ui.get('in_progress_items',0)} done={ui.get('done_items',0)}", **common}
-    if spec.key == "affiliate_super":
-        return {"summary": f"referrals={dbm.get('affiliate_referrals',0)} pending_payouts={dbm.get('affiliate_pending_payouts',0)}", **common}
-    if spec.key == "telegram_control":
-        tg_ok = bool(os.getenv("TELEGRAM_BOT_TOKEN")) and bool(os.getenv("TELEGRAM_ADMIN_CHAT_ID") or os.getenv("ADMIN_TELEGRAM_CHAT_ID"))
-        return {"summary": f"telegram_config_present={tg_ok}; send path=notify_admin_telegram(real API)", **common}
-    if spec.key == "planner_reporter":
-        return {"summary": "next: fix PnL/history source, continue UI TODO (SettingsView), monitor connectors", **common}
-    if spec.key == "resource_guard":
-        flags = resm.get("pressure_flags") or []
-        return {"summary": f"status={resm.get('status')} flags={','.join(flags) if flags else 'none'} mem_used_pct={resm.get('mem_used_pct')} disk_used_pct={resm.get('disk_used_pct')} load1={resm.get('load_1m')}", **common}
-    return {"summary": "manager orchestrating all squads; heartbeat/watchdog active", **common}
+def _tg_configured() -> bool:
+    return bool(os.getenv("TELEGRAM_BOT_TOKEN")) and bool(
+        os.getenv("TELEGRAM_ADMIN_CHAT_ID") or os.getenv("ADMIN_TELEGRAM_CHAT_ID")
+    )
 
 
-def _format_startup(spec: SquadSpec, evidence: Dict[str, Any], next_run_iso: str) -> str:
-    now = _now_iso()
-    return "\n".join([
-        f"🚀 <b>شروع به کار ایجنت | {html.escape(spec.name)}</b>",
-        f"🆔 هویت: <code>{spec.key}</code>",
-        f"🎯 مأموریت: {html.escape(spec.role)}",
-        "✅ وضعیت فعلی: <b>ACTIVE</b>",
-        f"📍 محل اجرا: {html.escape(_runtime_place())}",
-        f"🛠 وظیفه در حال انجام: {html.escape(spec.task)}",
-        f"📌 آخرین عملیات موفق/شواهد: {html.escape(str(evidence.get('summary','ok')))}",
-        f"➡️ وظیفه بعدی: گزارش دوره‌ای ۶۰ دقیقه‌ای + بررسی مجدد همان حوزه",
-        f"💓 آخرین Heartbeat: <code>{now}</code>",
-        f"⏭ اجرای بعدی: <code>{next_run_iso}</code>",
-        f"👤 مدیر: {html.escape(spec.owner)}",
-    ])
+async def _collect_raw() -> Dict[str, Any]:
+    return {
+        "db": await collect_db_metrics(),
+        "logs": collect_log_metrics(),
+        "security": collect_security_findings(),
+        "ui": collect_ui_todo_snapshot(),
+        "res": collect_resource_metrics(),
+        "tg_configured": _tg_configured(),
+    }
 
 
-def _format_periodic(spec: SquadSpec, evidence: Dict[str, Any], next_run_iso: str) -> str:
-    now = _now_iso()
-    return "\n".join([
-        f"⏱ <b>گزارش ۶۰ دقیقه‌ای | {html.escape(spec.name)}</b>",
-        f"🆔 <code>{spec.key}</code> | وضعیت: <b>ACTIVE</b>",
-        f"📍 محل اجرا: {html.escape(_runtime_place())}",
-        f"🛠 کار انجام‌شده/در حال انجام: {html.escape(spec.task)}",
-        f"📌 شواهد: {html.escape(str(evidence.get('summary','ok')))}",
-        f"⚠️ مشکلات/خطا: مورد مسدودکننده جدید ثبت نشده (در صورت خطا در چرخه بعد اعلام می‌شود)",
-        "🔗 ارتباط با Manager-Main: برقرار",
-        "🗓 برنامه ساعت بعد: اجرای همان چرخه + ارسال گزارش بعدی",
-        f"💓 Heartbeat: <code>{now}</code> | اجرای بعدی: <code>{next_run_iso}</code>",
-    ])
+def _note(event: str, key: str, **extra: Any) -> None:
+    _HISTORY.append({"ts": _now_iso(), "event": event, "agent": key, **extra})
+    del _HISTORY[:-300]
 
 
-def _format_manager_summary(state: Dict[str, Any]) -> str:
-    agents = state.get("agents", {})
-    lines = ["📋 <b>گزارش جامع Manager-Main | وضعیت سیستم Super-Agent</b>", f"⏱ <code>{_now_iso()}</code>", f"📍 محل اجرا: {html.escape(_runtime_place())}", ""]
-    for spec in SQUADS:
-        a = agents.get(spec.key, {})
-        lines.append(f"• <b>{html.escape(spec.name)}</b>: {html.escape(a.get('status','UNKNOWN'))} | send_ok={a.get('last_send_ok')} | next: <code>{html.escape(str(a.get('next_run_iso','-')))}</code>")
-    lines += ["", "🔁 ارتباطات داخلی: Manager-Main ↔ همه اسکوادها برقرار (state + heartbeat/watchdog).", "⚙️ زمان‌بندی: گزارش مستقل هر ایجنت هر ۶۰ دقیقه + watchdog هر ۶۰ ثانیه.", "⛔ محدوده: بدون دستکاری موتور سیگنال/اسکنر/منطق معاملاتی."]
-    return "\n".join(lines)
+def _report_keyboard(key: str) -> Dict[str, Any]:
+    return {"inline_keyboard": [[
+        {"text": "💬 گفتگو با این ایجنت", "callback_data": f"sa:chat:{key}"},
+        {"text": "📜 تاریخچه", "callback_data": f"sa:hist:{key}"},
+    ]]}
 
 
-async def _send(text: str) -> bool:
-    return await asyncio.to_thread(notify_admin_telegram, text)
+async def run_one_agent(db, spec: SquadSpec, raw: Dict[str, Any], force: bool = False,
+                        peers: Dict[str, str] | None = None) -> Dict[str, Any]:
+    """One cycle for one agent. Sends to Telegram ONLY if something real changed
+    (or force=True, used when the admin explicitly asks for a fresh report)."""
+    from core import agent_store as store
+    from core import agent_narrator as nar
+
+    st = await store.get_state(db, spec.key)
+    now = datetime.now(timezone.utc)
+    st.last_run_at = now
+    st.cycle_no = int(st.cycle_no or 0) + 1
+    st.status = "ACTIVE"
+    st.last_error = None
+
+    prev = None
+    if st.last_metrics_json:
+        try:
+            prev = json.loads(st.last_metrics_json)
+        except Exception:
+            prev = None
+
+    if spec.key == "manager_main":
+        metrics = nar.build_metrics(spec.key, {"peers": peers or {}})
+        prev_peers = (prev or {}).get("peers") or {}
+        changed_keys = [k for k, v in (peers or {}).items() if prev_peers.get(k) != v]
+        first_run = prev is None
+        fp = nar.fingerprint(metrics)
+        if first_run or (not changed_keys and not force):
+            # Nothing new for the manager to say: record silently.
+            st.last_metrics_json = json.dumps(metrics, ensure_ascii=False)
+            st.last_fingerprint = fp
+            st.unchanged_count = int(st.unchanged_count or 0) + 1
+            return {"sent": False, "reason": "first_run" if first_run else "unchanged"}
+        states = await store.all_states(db)
+        changed = [(k, states[k].last_summary or "تغییر جدید ثبت شد") for k in changed_keys if k in states]
+        text, facts = nar.narrate_manager(changed, [], len(SQUADS) - 1, st.cycle_no)
+    else:
+        metrics = nar.build_metrics(spec.key, raw)
+        fp = nar.fingerprint(metrics)
+        text, facts = nar.narrate(spec.key, metrics, prev, st.cycle_no)
+        if not force and (fp == st.last_fingerprint):
+            st.unchanged_count = int(st.unchanged_count or 0) + 1
+            return {"sent": False, "reason": "unchanged"}
+        if not force and nar.text_hash(facts) == st.last_text_hash:
+            st.last_fingerprint = fp
+            st.unchanged_count = int(st.unchanged_count or 0) + 1
+            return {"sent": False, "reason": "same_text"}
+
+    mid = await store.tg_send(text, reply_markup=_report_keyboard(spec.key))
+    if not mid:
+        st.last_error = "telegram_send_failed"
+        return {"sent": False, "reason": "send_failed"}
+
+    st.last_sent_at = now
+    st.last_fingerprint = fp
+    st.last_text_hash = nar.text_hash(facts)
+    st.last_metrics_json = json.dumps(metrics, ensure_ascii=False, default=str)
+    st.last_summary = nar.one_liner(spec.key, metrics, prev) if spec.key != "manager_main" else "خلاصه‌ی مدیر ارسال شد"
+    st.unchanged_count = 0
+    await store.log_chat(db, spec.key, "agent", text, kind="report", tg_message_id=mid)
+    return {"sent": True, "reason": "changed" if not force else "forced", "message_id": mid}
+
+
+def _due(spec: SquadSpec, st, now: datetime) -> bool:
+    from core import agent_store as store
+    if not st.enabled:
+        return False
+    if not st.last_run_at:
+        return True
+    last = st.last_run_at if st.last_run_at.tzinfo else st.last_run_at.replace(tzinfo=timezone.utc)
+    return (now - last).total_seconds() >= store.interval_of(st, spec.interval_sec)
+
+
+async def _tick() -> None:
+    from core import agent_store as store
+    from core.vault.database import async_session
+
+    now = datetime.now(timezone.utc)
+    raw = await _collect_raw()
+    async with async_session() as db:
+        states = await store.all_states(db)
+        sysrow = await store.get_state(db, "_system")
+
+        # One short boot note, at most once per hour (deploys are frequent).
+        if STARTUP_NOTIFY and not _MIRROR.get("_booted"):
+            _MIRROR["_booted"] = {"at": _now_iso()}
+            last = sysrow.last_sent_at
+            if (not last) or (now - (last if last.tzinfo else last.replace(tzinfo=timezone.utc))).total_seconds() > 3600:
+                await store.tg_send(
+                    "سلام مدیر، سیستم ایجنت‌ها دوباره بالا اومد. هر ایجنت فقط وقتی چیز تازه‌ای ببینه "
+                    "پیام می‌ده و تکراری نمی‌فرسته. برای مدیریت: /agents"
+                )
+                sysrow.last_sent_at = now
+
+        order = [sp for sp in SQUADS if sp.key != "manager_main"] + [_SPEC_BY_KEY["manager_main"]]
+        for spec in order:
+            st = states.get(spec.key) or await store.get_state(db, spec.key)
+            if not _due(spec, st, now):
+                continue
+            peers = None
+            if spec.key == "manager_main":
+                fresh = await store.all_states(db)
+                peers = {k: (v.last_fingerprint or "") for k, v in fresh.items()
+                         if k not in ("manager_main", "_system")}
+            try:
+                res = await run_one_agent(db, spec, raw, peers=peers)
+                _note("cycle", spec.key, **res)
+                if res.get("sent"):
+                    await asyncio.sleep(2)  # gentle pacing against Telegram flood limits
+            except Exception as exc:  # noqa: BLE001
+                st.status = "FAILED"
+                st.last_error = str(exc)[:200]
+                _note("error", spec.key, error=st.last_error)
+                logger.warning("[SUPER-AGENT] %s failed: %s", spec.key, exc)
+
+            _MIRROR[spec.key] = {
+                "status": st.status, "last_run_iso": st.last_run_at.isoformat() if st.last_run_at else None,
+                "last_sent_iso": st.last_sent_at.isoformat() if st.last_sent_at else None,
+                "unchanged_count": st.unchanged_count, "last_summary": st.last_summary,
+                "last_error": st.last_error, "enabled": st.enabled,
+            }
+
+        # Watchdog: alert ONCE per outage, never repeat.
+        for spec in SQUADS:
+            st = states.get(spec.key)
+            if not st or not st.enabled or not st.last_run_at:
+                continue
+            last = st.last_run_at if st.last_run_at.tzinfo else st.last_run_at.replace(tzinfo=timezone.utc)
+            limit = max(store.interval_of(st, spec.interval_sec) * 2, 300) + 120
+            if (now - last).total_seconds() > limit and st.status != "STALE":
+                st.status = "STALE"
+                await store.tg_send(f"🚨 ایجنت <b>{html.escape(spec.name)}</b> مدتیه اجرا نشده و فکر کنم گیر کرده؛ به‌محض اجرای بعدی خودش وضعیت رو اعلام می‌کنه.")
+        await db.commit()
+
+
+async def run_agent_now(key: str) -> Dict[str, Any]:
+    """Admin pressed 'run now': fresh report, always sent, de-dup bypassed."""
+    from core.vault.database import async_session
+    spec = _SPEC_BY_KEY.get(key)
+    if not spec:
+        return {"sent": False, "reason": "unknown_agent"}
+    raw = await _collect_raw()
+    async with async_session() as db:
+        peers = None
+        if key == "manager_main":
+            from core import agent_store as store
+            peers = {k: (v.last_fingerprint or "") for k, v in (await store.all_states(db)).items()
+                     if k not in ("manager_main", "_system")}
+        res = await run_one_agent(db, spec, raw, force=True, peers=peers)
+        await db.commit()
+    return res
 
 
 async def run_super_agent_system() -> None:
-    logger.info("[SUPER-AGENT] system started (squads=%s interval=%ss heartbeat=%ss)", len(SQUADS), INTERVAL_SEC, HEARTBEAT_SEC)
-    state = _load_state()
-    state.setdefault("agents", {})
-    state.setdefault("history", [])
-    state["started_at"] = state.get("started_at") or _now_iso()
-    state["last_boot_iso"] = _now_iso()
-    state["boot_count"] = int(state.get("boot_count") or 0) + 1
-    _save_state(state)
-
-    for spec in SQUADS:
-        next_run = time.time() + spec.interval_sec
-        next_run_iso = datetime.fromtimestamp(next_run, tz=timezone.utc).isoformat()
-        evidence = await _agent_evidence(spec)
-        msg = _format_startup(spec, evidence, next_run_iso)
-        sent = False
-        err = None
-        if STARTUP_NOTIFY:
-            try:
-                sent = await _send(msg)
-            except Exception as e:
-                err = str(e)[:200]
-                logger.warning("[SUPER-AGENT] startup send failed for %s: %s", spec.key, e)
-        else:
-            err = "startup_notify_disabled"
-        state["agents"][spec.key] = {
-            "name": spec.name,
-            "status": "ACTIVE" if err in (None, "startup_notify_disabled") else "FAILED",
-            "last_heartbeat": _now_iso(),
-            "last_run_iso": _now_iso(),
-            "next_run_epoch": next_run,
-            "next_run_iso": next_run_iso,
-            "last_task": spec.task,
-            "last_evidence": evidence.get("summary"),
-            "last_send_ok": bool(sent),
-            "last_error": err,
-        }
-        state["history"].append({"ts": _now_iso(), "event": "startup", "agent": spec.key, "sent": bool(sent), "error": err})
-        logger.info("[SUPER-AGENT] startup agent=%s sent=%s err=%s", spec.key, sent, err)
-        await asyncio.sleep(0.2)
-
-    try:
-        mgr_sent = await _send(_format_manager_summary(state)) if STARTUP_NOTIFY else False
-        state["manager_summary_sent"] = bool(mgr_sent)
-        state["manager_summary_sent_at"] = _now_iso()
-        state["history"].append({"ts": _now_iso(), "event": "manager_summary", "sent": bool(mgr_sent)})
-        logger.info("[SUPER-AGENT] startup manager summary sent=%s", mgr_sent)
-    except Exception as e:
-        state["manager_summary_sent"] = False
-        state["manager_summary_error"] = str(e)[:200]
-        logger.warning("[SUPER-AGENT] manager summary failed: %s", e)
-    state["history"] = state["history"][-500:]
-    _save_state(state)
-
+    """Never dies: every tick is isolated; the loop sleeps HEARTBEAT_SEC between ticks."""
+    await asyncio.sleep(20)  # let the app/DB finish booting
     while True:
         try:
-            now = time.time()
-            for spec in SQUADS:
-                agent = state["agents"].setdefault(spec.key, {})
-                next_run = float(agent.get("next_run_epoch") or 0)
-                if now >= next_run:
-                    evidence = await _agent_evidence(spec)
-                    next_next = now + spec.interval_sec
-                    next_iso = datetime.fromtimestamp(next_next, tz=timezone.utc).isoformat()
-                    sent = False
-                    err = None
-                    try:
-                        sent = await _send(_format_periodic(spec, evidence, next_iso))
-                    except Exception as e:
-                        err = str(e)[:200]
-                    agent.update({
-                        "status": "ACTIVE" if err is None else "FAILED",
-                        "last_heartbeat": _now_iso(),
-                        "last_run_iso": _now_iso(),
-                        "next_run_epoch": next_next,
-                        "next_run_iso": next_iso,
-                        "last_task": spec.task,
-                        "last_evidence": evidence.get("summary"),
-                        "last_send_ok": bool(sent),
-                        "last_error": err,
-                    })
-                    state["history"].append({"ts": _now_iso(), "event": "periodic", "agent": spec.key, "sent": bool(sent), "error": err})
-
-            for spec in SQUADS:
-                agent = state["agents"].get(spec.key, {})
-                last = agent.get("last_run_iso")
-                stale = False
-                if last:
-                    try:
-                        last_dt = datetime.fromisoformat(last.replace('Z','+00:00'))
-                        stale = (datetime.now(timezone.utc) - last_dt).total_seconds() > ALERT_AFTER_SEC
-                    except Exception:
-                        stale = False
-                if stale and not agent.get("alerted_stale"):
-                    agent["status"] = "FAILED"
-                    agent["alerted_stale"] = True
-                    alert = f"🚨 <b>هشدار Manager-Main</b>\nایجنت <b>{html.escape(spec.name)}</b> متوقف/بدون heartbeat تشخیص داده شد.\nآخرین اجرا: <code>{html.escape(str(last))}</code>\nاقدام: auto-rerun در چرخه بعد فعال است."
-                    try:
-                        sent = await _send(alert)
-                        state["history"].append({"ts": _now_iso(), "event": "stale_alert", "agent": spec.key, "sent": bool(sent)})
-                    except Exception:
-                        pass
-                elif not stale:
-                    agent["alerted_stale"] = False
-
-            state["history"] = state["history"][-500:]
-            state["last_watchdog_iso"] = _now_iso()
-            _save_state(state)
-        except Exception as e:
-            logger.warning("[SUPER-AGENT] loop error (auto-rerun): %s", e)
+            await _tick()
+        except asyncio.CancelledError:
+            raise
+        except Exception as exc:  # noqa: BLE001
+            logger.warning("[SUPER-AGENT] tick error (will retry): %s", exc)
         await asyncio.sleep(HEARTBEAT_SEC)
 
 
 def get_super_agent_snapshot() -> Dict[str, Any]:
-    state = _load_state()
     return {
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "squads": [asdict(s) for s in SQUADS],
-        "agents": state.get("agents", {}),
+        "agents": {k: v for k, v in _MIRROR.items() if not k.startswith("_")},
         "logs": collect_log_metrics(),
         "security": collect_security_findings(),
         "ui_todo": collect_ui_todo_snapshot(),
-        "manager_summary_sent": state.get("manager_summary_sent"),
-        "manager_summary_sent_at": state.get("manager_summary_sent_at"),
     }
 
 
 def get_super_agent_history(limit: int = 24) -> List[Dict[str, Any]]:
-    state = _load_state()
-    hist = state.get("history", [])
-    if isinstance(hist, list):
-        return hist[-limit:]
-    return []
+    return _HISTORY[-limit:]
 
 
 async def run_super_agent_report_now(force: bool = True) -> Dict[str, Any]:
+    """Admin route: one manager digest built from every agent's latest real finding."""
+    from core import agent_store as store
+    from core import agent_narrator as nar
+    from core.vault.database import async_session
+
     _ = force
-    state = _load_state()
-    snap = get_super_agent_snapshot()
-    sent = await _send(_format_manager_summary(state))
-    state.setdefault("history", []).append({"ts": _now_iso(), "event": "manual_manager_report", "sent": bool(sent)})
-    state["history"] = state["history"][-500:]
-    _save_state(state)
-    return {"telegram_sent": bool(sent), "snapshot": snap}
+    async with async_session() as db:
+        states = await store.all_states(db)
+        items = [(k, v.last_summary) for k, v in states.items() if v.last_summary and not k.startswith("_")]
+        text, _facts = nar.narrate_manager(items, [], len(SQUADS) - 1, 1)
+        mid = await store.tg_send(text)
+        await store.log_chat(db, "manager_main", "agent", text, kind="report", tg_message_id=mid)
+        await db.commit()
+    return {"telegram_sent": bool(mid), "snapshot": get_super_agent_snapshot()}

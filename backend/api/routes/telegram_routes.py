@@ -397,7 +397,7 @@ def _admin_navbar_markup() -> Dict[str, Any]:
     return {
         "keyboard": [
             [{"text": "🆕 New Session"}, {"text": "🕘 History Session"}],
-            [{"text": "🤖 وضعیت سوپر-ایجنت‌ها"}, {"text": "📊 گزارش وضعیت سرور"}],
+            [{"text": "🤖 مدیریت سوپر-ایجنت‌ها"}, {"text": "📊 گزارش وضعیت سرور"}],
             [{"text": "📬 صندوق تیکت‌ها و پیام‌ها"}, {"text": "🔑 آخرین کدهای تأیید 6 رقمی"}],
             [{"text": "✉️ ارسال ایمیل رسمی"}, {"text": "🌐 وضعیت ایمیل/کلودفلر"}],
             [{"text": "🏠 Main Menu"}]
@@ -554,12 +554,28 @@ async def _handle_admin_message(db: AsyncSession, msg: Dict[str, Any], text: str
         return True
     if clean_text in ("⬅️ Back", "/back"):
         st = await _get_or_create_admin_ui_state(db, chat_id)
-        if st.mode in ("ai_chat", "history"):
+        if st.mode in ("ai_chat", "history") or str(st.mode).startswith("agent_chat:"):
             await _set_admin_ui_state(db, chat_id, mode="menu")
             await _send(chat_id, "به منوی اصلی برگشتید.", _admin_navbar_markup())
         else:
             await _send(chat_id, "در منوی اصلی هستید.", _admin_navbar_markup())
         return True
+    # --- Super-agent management & conversation (replies, /chat mode, /ask, edits) ---
+    try:
+        from core import agent_admin_bot
+        _ui = await _get_or_create_admin_ui_state(db, chat_id)
+        _reply_mid = (msg.get("reply_to_message") or {}).get("message_id")
+        _res = await agent_admin_bot.handle_admin_text(db, clean_text, _reply_mid, str(_ui.mode or "menu"))
+        if _res is not None:
+            if _res.new_mode is not None:
+                await _set_admin_ui_state(db, chat_id, mode=_res.new_mode, active_session_id=None)
+            if not _res.passthrough:
+                return True
+    except Exception as exc:  # noqa: BLE001
+        _log(f"agent admin handler error: {type(exc).__name__}: {exc}")
+        await _send(chat_id, "⚠️ مدیریت ایجنت‌ها این بار خطا داد؛ دوباره امتحان کن یا /agents_help.", _admin_navbar_markup())
+        return True
+
     if clean_text in ("🆕 New Session", "/newsession"):
         sess = await _create_ai_session(db, chat_id)
         await _set_admin_ui_state(db, chat_id, mode="ai_chat", active_session_id=sess.id)
@@ -748,21 +764,6 @@ async def _handle_admin_message(db: AsyncSession, msg: Dict[str, Any], text: str
         await _send(chat_id, status_text, _admin_navbar_markup())
         return True
 
-    elif clean_text in ("🤖 وضعیت سوپر-ایجنت‌ها", "/agents"):
-        try:
-            from core.super_agent_system import super_agent_system
-            st = super_agent_system.status()
-            agents = st.get("agents") or {}
-            lines = ["🤖 <b>وضعیت سوپر-ایجنت‌ها (Super-Agent)</b>\n"]
-            for name, a in list(agents.items())[:12]:
-                icon = "✅" if a.get("ok") else "⚠️"
-                lines.append(f"{icon} <b>{_html.escape(name)}</b> — {_html.escape(str(a.get('last_result') or 'idle')[:120])}")
-            lines.append(f"\n🕒 آخرین تیک: {_html.escape(str(st.get('last_tick_iso') or '-'))}")
-            await _send(chat_id, "\n".join(lines), _admin_navbar_markup())
-        except Exception as e:
-            await _send(chat_id, f"⚠️ خواندن وضعیت Super-Agent ممکن نشد: {_html.escape(type(e).__name__)}", _admin_navbar_markup())
-        return True
-
     elif clean_text in ("📊 گزارش وضعیت سرور", "/stats"):
         from api.routes.auth_routes import User
         from sqlalchemy import func
@@ -834,6 +835,18 @@ async def telegram_webhook(
                 await _discover_channel(chat)
             except Exception as exc:  # noqa: BLE001
                 _log(f"channel discovery error: {exc}")
+    cq = update.get("callback_query")
+    if isinstance(cq, dict):
+        cq_chat = str((((cq.get("message") or {}).get("chat")) or {}).get("id") or "")
+        if cq_chat == ADMIN_CHAT_ID:
+            try:
+                from core import agent_admin_bot
+                new_mode = await agent_admin_bot.handle_callback(db, cq)
+                if new_mode:
+                    await _set_admin_ui_state(db, cq_chat, mode=new_mode, active_session_id=None)
+            except Exception as exc:  # noqa: BLE001
+                _log(f"agent callback error: {type(exc).__name__}: {exc}")
+        return {"ok": True}
     msg = update.get("message")
     if isinstance(msg, dict) and msg.get("from") and not (msg.get("from") or {}).get("is_bot"):
         chat_id = str((msg.get("chat") or {}).get("id") or "")

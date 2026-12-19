@@ -312,6 +312,50 @@ class TelegramAdminUiState(Base):
 
 
 
+class SuperAgentState(Base):
+    """Durable per-agent state (survives deploys, unlike the old JSON file).
+
+    Holds the admin's live edits (pause, interval, task, rules) and the
+    de-duplication memory that decides whether an hourly report is worth
+    sending at all.
+    """
+    __tablename__ = "super_agent_state"
+
+    agent_key = Column(String(48), primary_key=True)
+    enabled = Column(Boolean, default=True, nullable=False)
+    interval_sec = Column(Integer, nullable=True)  # admin override, None = default
+    task_override = Column(Text, nullable=True)
+    rules_override = Column(Text, nullable=True)  # JSON list of strings
+    last_run_at = Column(DateTime(timezone=True), nullable=True)
+    last_sent_at = Column(DateTime(timezone=True), nullable=True)
+    last_fingerprint = Column(String(64), nullable=True)
+    last_text_hash = Column(String(64), nullable=True)
+    last_metrics_json = Column(Text, nullable=True)
+    last_summary = Column(Text, nullable=True)
+    unchanged_count = Column(Integer, default=0, nullable=False)
+    cycle_no = Column(Integer, default=0, nullable=False)
+    status = Column(String(16), default="ACTIVE", nullable=False)
+    last_error = Column(String(240), nullable=True)
+    updated_at = Column(DateTime(timezone=True), default=get_utc_now, onupdate=get_utc_now)
+
+
+class SuperAgentChat(Base):
+    """Every message exchanged with a super-agent through the Telegram admin bot.
+
+    role: admin | agent | system.  tg_message_id lets a Telegram *reply* to an
+    agent's report be routed back to the right agent automatically.
+    """
+    __tablename__ = "super_agent_chat"
+
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    agent_key = Column(String(48), index=True, nullable=False)
+    role = Column(String(12), nullable=False)
+    kind = Column(String(16), default="chat", nullable=False)  # chat | report | edit
+    content = Column(Text, nullable=False)
+    tg_message_id = Column(String(32), index=True, nullable=True)
+    created_at = Column(DateTime(timezone=True), default=get_utc_now, index=True)
+
+
 class OutboundEmailLog(Base):
     """Permanent log of all outbound transactional automated emails (No inbox required)."""
     __tablename__ = "outbound_email_logs"
