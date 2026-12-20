@@ -99,7 +99,7 @@ export const SplashScreen: React.FC<SplashScreenProps> = ({
         <div className="flex items-center justify-center gap-3 text-[11px] font-mono text-slate-400">
           <span>18 EXCHANGES</span>
           <span>•</span>
-          <span>SHARPE: 12.82</span>
+          <span>LIVE DATA</span>
         </div>
       </div>
     </div>

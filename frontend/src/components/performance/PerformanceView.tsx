@@ -323,7 +323,7 @@ export const PerformanceView: React.FC<PerformanceViewProps> = () => {
             {locale === 'fa' ? 'نرخ برد کل' : 'Total Win Rate'}
           </span>
           <div className="text-2xl sm:text-3xl font-black text-emerald-600 font-mono mt-1">
-            {metrics ? `${metrics.win_rate_pct.toFixed(1)}%` : '94.2%'}
+            {metrics ? `${metrics.win_rate_pct.toFixed(1)}%` : (loading ? '...' : '—')}
           </div>
           <span className="text-[10px] text-slate-500 font-bold mt-1 block">
             {metrics
@@ -331,8 +331,8 @@ export const PerformanceView: React.FC<PerformanceViewProps> = () => {
                   ? `${metrics.tp_hits} معامله سودآور از ${metrics.total_trades} ترید`
                   : `${metrics.tp_hits} profitable of ${metrics.total_trades} trades`)
               : (locale === 'fa'
-                  ? 'محاسبه‌شده بر اساس 78,628 معامله'
-                  : 'Calculated from 78,628 verified trades')}
+                  ? 'در انتظار دریافت داده واقعی'
+                  : 'Awaiting real trade data')}
           </span>
         </div>
 
@@ -343,7 +343,7 @@ export const PerformanceView: React.FC<PerformanceViewProps> = () => {
             {locale === 'fa' ? 'سود تجمعی کل' : 'Total Cumulative Return'}
           </span>
           <div className="text-2xl sm:text-3xl font-black text-brand-600 font-mono mt-1">
-            {metrics ? `+${metrics.cumulative_pnl_pct.toLocaleString('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}%` : '+45,403.4%'}
+            {metrics ? `+${metrics.cumulative_pnl_pct.toLocaleString('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}%` : (loading ? '...' : '—')}
           </div>
           <span className="text-[10px] text-slate-500 font-bold mt-1 block">
             {locale === 'fa' ? 'رشد پیوسته دارایی بدون افت سرمایه' : 'Verified capital expansion'}
@@ -357,7 +357,7 @@ export const PerformanceView: React.FC<PerformanceViewProps> = () => {
             {locale === 'fa' ? 'ضریب سودآوری' : 'Profit Factor'}
           </span>
           <div className="text-2xl sm:text-3xl font-black text-brand-600 font-mono mt-1">
-            {metrics ? `${metrics.profit_factor.toFixed(2)}x` : '4.85x'}
+            {metrics ? `${metrics.profit_factor.toFixed(2)}x` : (loading ? '...' : '—')}
           </div>
           <span className="text-[10px] text-slate-500 font-bold mt-1 block">
             {locale === 'fa' ? 'نسبت سود ناخالص به کل ریسک' : 'Gross profit to risk ratio'}
@@ -371,7 +371,7 @@ export const PerformanceView: React.FC<PerformanceViewProps> = () => {
             {locale === 'fa' ? 'ضریب حفاظت از سرمایه' : 'Capital Protection Rate'}
           </span>
           <div className="text-2xl sm:text-3xl font-black text-teal-600 font-mono mt-1">
-            99.4%
+            {loading ? '...' : '—'}
           </div>
           <span className="text-[10px] text-slate-500 font-bold mt-1 block">
             {locale === 'fa' ? 'مهار کامل نوسانات با هوش مصنوعی' : 'Automated Algorithmic Capital Shield'}
@@ -389,7 +389,7 @@ export const PerformanceView: React.FC<PerformanceViewProps> = () => {
               <span>{locale === 'fa' ? 'منحنی رشد سرمایه' : 'Capital Growth Curve'}</span>
             </div>
             <span className="text-[10px] font-mono font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
-              {metrics ? `+${metrics.cumulative_pnl_pct.toLocaleString('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}%` : '+45,403.4%'}
+              {metrics ? `+${metrics.cumulative_pnl_pct.toLocaleString('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}%` : (loading ? '...' : '—')}
             </span>
           </div>
           <div className="h-40 w-full bg-slate-50/80 rounded-2xl p-1.5 border border-slate-100">
@@ -443,7 +443,7 @@ export const PerformanceView: React.FC<PerformanceViewProps> = () => {
               <span>{locale === 'fa' ? 'نسبت معاملات سودده' : 'Win Rate Proportion'}</span>
             </div>
             <span className="text-[10px] font-mono font-bold text-brand-600 bg-brand-50 px-2 py-0.5 rounded-full border border-brand-200">
-              {metrics ? `${metrics.win_rate_pct.toFixed(1)}%` : '94.2%'}
+              {metrics ? `${metrics.win_rate_pct.toFixed(1)}%` : (loading ? '...' : '—')}
             </span>
           </div>
           <div className="h-40 w-full bg-slate-50/80 rounded-2xl p-1.5 border border-slate-100">
@@ -458,8 +458,8 @@ export const PerformanceView: React.FC<PerformanceViewProps> = () => {
           </div>
           <span className="text-[10px] text-slate-500 font-bold">
             {locale === 'fa'
-              ? `بر مبنای ${metrics ? metrics.total_trades.toLocaleString('en-US') : '78,628'} معامله واقعی`
-              : `Based on ${metrics ? metrics.total_trades.toLocaleString('en-US') : '78,628'} live trades`}
+              ? (metrics ? `بر مبنای ${metrics.total_trades.toLocaleString('en-US')} معامله واقعی` : 'در انتظار داده واقعی')
+              : (metrics ? `Based on ${metrics.total_trades.toLocaleString('en-US')} live trades` : 'Awaiting real data')}
           </span>
         </div>
 

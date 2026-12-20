@@ -276,7 +276,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               {loading ? '...' : kpi?.winRate}
             </div>
             <div className="text-xs font-semibold text-slate-500">
-              {kpi?.totalTradesCount || (locale === 'fa' ? 'بیش از 2,800 معامله' : '2,800+ trades')}
+              {loading ? '...' : (kpi?.totalTradesCount || (locale === 'fa' ? 'داده‌ای موجود نیست' : 'No data available'))}
             </div>
           </div>
         </div>
@@ -487,7 +487,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             </div>
           </div>
           <div className="text-2xl font-black text-brand-700 font-mono" dir="ltr">
-            {kpi?.cumulativePnl || '+45,403.4%'}
+            {loading ? '...' : (kpi?.cumulativePnl || '—')}
           </div>
           <div className="text-xs font-semibold text-slate-500">
             {t('dashboard.kpiCumGrowthSub')}
@@ -508,7 +508,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             </div>
           </div>
           <div className="text-2xl font-black text-emerald-700 font-mono" dir="ltr">
-            99.4%
+            {loading ? '...' : '—'}
           </div>
           <div className="text-xs font-semibold text-slate-500">
             {t('dashboard.kpiProtectionSub')}
@@ -529,10 +529,10 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             </div>
           </div>
           <div className="text-2xl font-black text-amber-700 font-mono" dir="ltr">
-            {kpi?.winRate || '94.2%'}
+            {loading ? '...' : (kpi?.winRate || '—')}
           </div>
           <div className="text-xs font-semibold text-slate-500">
-            {kpi?.totalTradesCount || t('dashboard.kpiWinRateSub')}
+            {loading ? '...' : (kpi?.totalTradesCount || t('dashboard.kpiWinRateSub'))}
           </div>
         </div>
 
@@ -550,7 +550,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             </div>
           </div>
           <div className="text-2xl font-black text-brand-700 font-mono" dir="ltr">
-            {kpi?.sharpeRatio || '12.82'}
+            {loading ? '...' : (kpi?.sharpeRatio || '—')}
           </div>
           <div className="text-xs font-semibold text-slate-500">
             {t('dashboard.kpiSharpeSub')}
