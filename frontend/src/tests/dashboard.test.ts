@@ -76,7 +76,31 @@ describe('DashboardService — Real Endpoint Queries without Fake KPI endpoint',
     expect(kpi.winRate).toBe('82.4%');
     expect(kpi.totalTradesCount).toContain('1,250 معامله واقعی');
     expect(kpi.activeSignalsCount).toBe('3');
-    expect(kpi.sharpeRatio).toBe('12.82');
+    // The mock performance response above has no sharpe_ratio field, so the
+    // service must NOT invent one — it should stay null rather than falling
+    // back to a fabricated number.
+    expect(kpi.sharpeRatio).toBeNull();
+    expect(kpi.performanceLoadFailed).toBe(false);
+  });
+
+  it('marks performanceLoadFailed when the performance endpoint fails, and never fabricates numbers', async () => {
+    AuthService.setToken('test_jwt_token');
+
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async (url: RequestInfo | URL) => {
+      const urlStr = url.toString();
+      if (urlStr.includes('/api/v1/signals/performance')) {
+        return { ok: false, json: async () => ({}) } as Response;
+      }
+      return { ok: false, json: async () => ({}) } as Response;
+    });
+
+    const kpi = await DashboardService.getKpiData();
+
+    expect(kpi.performanceLoadFailed).toBe(true);
+    expect(kpi.winRate).toBeNull();
+    expect(kpi.cumulativePnl).toBeNull();
+    expect(kpi.sharpeRatio).toBeNull();
+    expect(kpi.totalTradesCount).toBeNull();
   });
 
   it('triggers emergency kill switch via real endpoint /api/v1/trading/panic-close-all', async () => {

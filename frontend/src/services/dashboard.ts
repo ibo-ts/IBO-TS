@@ -5,11 +5,14 @@ export interface DashboardKpi {
   subscriptionCountdown: string;
   exchangeBalance: string;
   activeSignalsCount: string;
-  winRate: string;
-  totalTradesCount: string;
+  // null means "no real data yet" (still loading or backend unreachable) —
+  // the UI must render a loading/empty state, never a fabricated number.
+  winRate: string | null;
+  totalTradesCount: string | null;
   isPanicStopActive: boolean;
-  cumulativePnl: string;
-  sharpeRatio: string;
+  cumulativePnl: string | null;
+  sharpeRatio: string | null;
+  performanceLoadFailed: boolean;
   equityCurvePoints?: Array<{ trade_index: number; cumulative_equity: number; symbol?: string }>;
 }
 
@@ -32,10 +35,14 @@ export class DashboardService {
     let countdown = token ? (isEn ? 'Activation Required' : 'نیازمند فعال‌سازی') : (isEn ? 'Login Required' : 'نیاز به ورود');
     let balance = token ? (isEn ? 'No Connected Exchange' : 'بدون صرافی متصل') : (isEn ? '— (Login Required)' : '— (نیاز به ورود)');
     let activeSignals = '0';
-    let winRate = '94.2%';
-    let tradesCount = isEn ? 'Based on 2,800 live trades' : 'بر مبنای 2,800 معامله واقعی';
-    let cumulativePnl = '+45,403.4%';
-    let sharpeRatio = '12.82';
+    // No fabricated placeholders: these stay null until a real API response
+    // arrives, so the UI can render an honest loading/empty state instead of
+    // showing invented numbers (see docs/CLOUDFLARE_PAGES_FRONTEND.md).
+    let winRate: string | null = null;
+    let tradesCount: string | null = null;
+    let cumulativePnl: string | null = null;
+    let sharpeRatio: string | null = null;
+    let performanceLoadFailed = false;
     let equityPoints: Array<{ trade_index: number; cumulative_equity: number; symbol?: string }> = [];
 
     // 1. Fetch Subscription Info
@@ -87,6 +94,9 @@ export class DashboardService {
     // 3. Fetch Algorithm Performance & Win Rate (Public Endpoint)
     try {
       const perfRes = await fetch('/api/v1/signals/performance?timeframe=all');
+      if (!perfRes.ok) {
+        performanceLoadFailed = true;
+      }
       if (perfRes.ok) {
         const pData = await perfRes.json();
         if (pData && pData.metrics) {
@@ -114,7 +124,7 @@ export class DashboardService {
         }
       }
     } catch {
-      // silent
+      performanceLoadFailed = true;
     }
 
     // 4. Fetch Active Signals Count
@@ -138,6 +148,7 @@ export class DashboardService {
       activeSignalsCount: activeSignals,
       winRate: winRate,
       totalTradesCount: tradesCount,
+      performanceLoadFailed: performanceLoadFailed,
       isPanicStopActive: false,
       cumulativePnl: cumulativePnl,
       sharpeRatio: sharpeRatio,
