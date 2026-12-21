@@ -107,16 +107,38 @@ export default {
     }
 
     // API and health proxy (same-origin endpoints on the Pages domains).
-    // Keep .com and .ir on their own backend host so cookies, OAuth callbacks,
-    // CORS and analytics do not silently cross the domain boundary.
+    //
+    // Both ibo-ts.com and ibo-ts.ir are served by the SAME single Railway
+    // backend service, so there is only one real upstream here, not two.
+    // We used to split this by domain (api.ibo-ts.ir / api.ibo-ts.com), but
+    // the Railway plan only allows one custom domain per service, so
+    // api.ibo-ts.com was never actually attached to anything -- every
+    // request to ibo-ts.com/api/* (and /healthz, /readyz) was silently
+    // failing at this fetch() because that hostname didn't resolve to the
+    // backend at all. Routing everything through Railway's own generated
+    // domain avoids depending on a second custom-domain slot entirely.
+    // An env var lets this be overridden per Pages environment if that
+    // changes later (e.g. once a higher Railway plan adds a second
+    // per-domain custom domain back).
     if (path.startsWith('/api/') || path === '/healthz' || path === '/readyz') {
-      const apiHost = isIr ? 'api.ibo-ts.ir' : 'api.ibo-ts.com';
-      const targetUrl = `https://${apiHost}${url.pathname}${url.search}`;
+      const backendOrigin = (env && env.BACKEND_API_ORIGIN) || 'https://ibo-ts-production.up.railway.app';
+      const targetUrl = `${backendOrigin}${url.pathname}${url.search}`;
       const headers = new Headers(request.headers);
       headers.set('X-Forwarded-Host', url.hostname);
       const init = { method: request.method, headers, redirect: 'manual' };
       if (!['GET', 'HEAD'].includes(request.method)) init.body = request.body;
-      return fetch(targetUrl, init);
+      try {
+        return await fetch(targetUrl, init);
+      } catch (err) {
+        // Backend unreachable (DNS, TLS, timeout). Return an explicit,
+        // machine-readable failure instead of an opaque edge error, so the
+        // frontend treats this as "no data" rather than hanging or showing
+        // placeholder numbers.
+        return new Response(
+          JSON.stringify({ status: 'error', error: 'backend_unreachable', detail: String(err && err.message ? err.message : err) }),
+          { status: 502, headers: { 'content-type': 'application/json; charset=utf-8' } }
+        );
+      }
     }
 
     // Static assets passthrough
