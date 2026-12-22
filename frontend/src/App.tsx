@@ -368,8 +368,8 @@ const AppContent: React.FC = () => {
   );
 
   return (
-    <div className="min-h-screen bg-base text-primary flex flex-col font-sans pb-16 sm:pb-0">
-      {/* Institutional dark terminal shell */}
+    <div className="min-h-screen bg-white text-slate-900 flex flex-col font-sans">
+      {/* Elevated Floating RGB Glass Header */}
       <Header
         title="IBO-TS Trader"
         systemStatus="online"
@@ -380,12 +380,12 @@ const AppContent: React.FC = () => {
       />
 
       {/* 18 Official Exchanges Live Logo Motion Marquee */}
-      <div className="border-b border-line bg-surface/40 py-2">
+      <div className="my-2">
         <ExchangeMarquee onNavigateTab={(tab) => navigateToTab(tab as any)} />
       </div>
 
       {/* Main Container */}
-      <main className="flex-1 mx-auto max-w-[1440px] w-full px-4 sm:px-6 py-5 space-y-6">
+      <main className="flex-1 mx-auto max-w-7xl w-full px-4 sm:px-6 py-4 space-y-6">
         {/* Elevated Floating Glass User Session Bar */}
         <div className="flex items-center justify-between rounded-3xl border border-slate-200/90 bg-gradient-to-r from-white via-slate-50 to-white p-3.5 sm:p-4 shadow-sm hover:shadow-md transition-shadow">
           <div className="flex items-center gap-3">

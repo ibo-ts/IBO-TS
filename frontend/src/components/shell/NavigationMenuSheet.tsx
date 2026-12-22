@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect } from 'react';
 import {
   X,
   Trophy,
@@ -42,29 +42,12 @@ export const NavigationMenuSheet: React.FC<NavigationMenuSheetProps> = ({
   onOpenAuth,
 }) => {
   const { locale, setLocale, dir, isApk, canAccessAffiliate, t } = useI18n();
-  const dialogRef = useRef<HTMLDivElement | null>(null);
-  const restoreFocusRef = useRef<HTMLElement | null>(null);
 
   // Close on Escape key
   useEffect(() => {
-    if (isOpen) {
-      restoreFocusRef.current = document.activeElement as HTMLElement;
-      requestAnimationFrame(() => dialogRef.current?.focus());
-    } else {
-      restoreFocusRef.current?.focus();
-      restoreFocusRef.current = null;
-    }
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape' && isOpen) {
         onClose();
-      }
-      if (e.key === 'Tab' && isOpen && dialogRef.current) {
-        const focusable = dialogRef.current.querySelectorAll<HTMLElement>('button, a, input, select, textarea, [tabindex]:not([tabindex="-1"])');
-        if (!focusable.length) return;
-        const first = focusable[0];
-        const last = focusable[focusable.length - 1];
-        if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
-        else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
       }
     };
     window.addEventListener('keydown', handleKeyDown);
@@ -149,24 +132,18 @@ export const NavigationMenuSheet: React.FC<NavigationMenuSheetProps> = ({
   ];
 
   return (
-    <div className="fixed inset-0 z-[60] overflow-hidden font-sans" role="presentation">
+    <div className="fixed inset-0 z-[60] overflow-hidden font-sans">
       {/* Blurred Backdrop */}
       <div
         onClick={onClose}
-        aria-hidden="true"
         className="fixed inset-0 bg-slate-950/50 backdrop-blur-md transition-opacity duration-300 animate-fadeIn"
       />
 
       {/* Glass Floating Drawer Container */}
       <div
-        ref={dialogRef}
-        tabIndex={-1}
-        role="dialog"
-        aria-modal="true"
-        aria-label={locale === 'fa' ? 'منوی ناوبری' : 'Navigation menu'}
         className={`fixed inset-y-0 ${
-          dir === 'rtl' ? 'sm:right-0 sm:border-l' : 'sm:left-0 sm:border-r'
-        } inset-x-0 bottom-0 max-h-[88dvh] w-full rounded-t-[20px] border-t border-line bg-surface/95 backdrop-blur-2xl shadow-[0_-25px_60px_rgba(0,0,0,.35)] flex flex-col justify-between transition-transform duration-200 z-[60] sm:inset-y-0 sm:bottom-auto sm:max-h-none sm:max-w-sm sm:rounded-none sm:border-t-0`}
+          dir === 'rtl' ? 'right-0 border-l' : 'left-0 border-r'
+        } max-w-sm w-full bg-white/95 backdrop-blur-2xl border-slate-200/90 shadow-[0_25px_60px_rgba(0,0,0,0.2)] flex flex-col justify-between transition-transform duration-300 z-[60]`}
       >
         {/* Drawer Header with Logo & Close */}
         <div className="flex items-center justify-between p-5 border-b border-slate-100 bg-slate-50/60 backdrop-blur-lg">
@@ -203,7 +180,6 @@ export const NavigationMenuSheet: React.FC<NavigationMenuSheetProps> = ({
 
             <button
               onClick={onClose}
-              aria-label={locale === 'fa' ? 'بستن منو' : 'Close menu'}
               className="rounded-full p-1.5 text-slate-400 hover:bg-slate-200/70 hover:text-slate-800 transition-colors"
             >
               <X className="h-5 w-5" />

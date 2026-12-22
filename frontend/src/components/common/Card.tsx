@@ -9,28 +9,28 @@ export interface CardProps extends React.HTMLAttributes<HTMLDivElement> {
 }
 
 const TONE_CLASSES: Record<Tone, string> = {
-  default: 'border-line bg-surface',
-  brand: 'border-brand/35 bg-[linear-gradient(135deg,rgba(79,140,255,.13),rgba(18,24,32,.96))]',
-  profit: 'border-trade-profit/30 bg-[linear-gradient(135deg,rgba(22,199,132,.11),rgba(18,24,32,.96))]',
-  loss: 'border-trade-loss/30 bg-[linear-gradient(135deg,rgba(234,57,67,.11),rgba(18,24,32,.96))]',
-  warning: 'border-trade-warning/30 bg-[linear-gradient(135deg,rgba(240,180,41,.11),rgba(18,24,32,.96))]',
+  default: 'border-slate-200 bg-white',
+  brand: 'border-brand-200/90 bg-gradient-to-br from-brand-500/10 via-brand-500/5 to-brand-400/15',
+  profit: 'border-emerald-200/90 bg-gradient-to-br from-emerald-500/10 via-teal-500/5 to-green-500/15',
+  loss: 'border-red-200/90 bg-gradient-to-br from-red-500/10 via-rose-500/5 to-red-400/10',
+  warning: 'border-amber-200/90 bg-gradient-to-br from-amber-500/10 via-amber-400/5 to-amber-300/10',
 };
 
-export function Card({ tone = 'default', interactive = false, className, children, onClick, onKeyDown, ...rest }: CardProps) {
-  const isInteractive = interactive || Boolean(onClick);
+/**
+ * The one card/panel shell for the whole product: same radius, border,
+ * padding and shadow everywhere. Compose content inside; use `tone` only
+ * for the handful of places a tint carries real meaning (brand highlight,
+ * profit, loss, warning) rather than decoration.
+ */
+export function Card({ tone = 'default', interactive = false, className, children, ...rest }: CardProps) {
   return (
     <div
-      className={clsx('rounded-[16px] border p-5 shadow-[0_12px_30px_rgba(0,0,0,.16)] transition-[border-color,background-color,transform,box-shadow] duration-150', TONE_CLASSES[tone], isInteractive && 'cursor-pointer hover:-translate-y-px hover:border-brand/60 hover:shadow-[0_16px_36px_rgba(0,0,0,.22)]', className)}
-      role={isInteractive ? 'button' : undefined}
-      tabIndex={isInteractive ? 0 : undefined}
-      onClick={onClick}
-      onKeyDown={(event) => {
-        onKeyDown?.(event);
-        if (isInteractive && onClick && (event.key === 'Enter' || event.key === ' ')) {
-          event.preventDefault();
-          onClick(event as unknown as React.MouseEvent<HTMLDivElement>);
-        }
-      }}
+      className={clsx(
+        'rounded-3xl border p-5 shadow-sm transition-all',
+        TONE_CLASSES[tone],
+        interactive && 'cursor-pointer hover:shadow-md hover:border-brand-400',
+        className
+      )}
       {...rest}
     >
       {children}
