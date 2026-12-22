@@ -1,0 +1,298 @@
+IBO-TS — Nano Banana 3 Flow Visual Asset Prompts
+نسخه: 1.0
+هدف: تولید مرجع‌های تصویری حرفه‌ای برای بازطراحی روشن، fintech و چندسکویی IBO-TS
+زبان محصول: فارسی RTL برای ibo-ts.ir و انگلیسی LTR برای ibo-ts.com
+
+============================================================
+راهنمای استفاده
+============================================================
+
+این فایل باید به‌ترتیب اجرا شود. هر مرحله پس از بررسی تصویر مرحله قبل انجام شود.
+تا وقتی تصویر Master هر مرحله تأیید نشده، برای همان مرحله layerهای جداگانه تولید نشوند.
+
+ترتیب اجرا:
+01. Visual Direction Board
+02. Dashboard Master Scene
+03. Signals Desk Master Scene
+04. Performance Analytics Master Scene
+05. Pricing and Subscription Master Scene
+06. Auth and Onboarding Master Scene
+07. Profile and Exchange Connections Master Scene
+08. Mobile and Android WebView Master Scene
+09. Support, FAQ and AI Guide Master Scene
+10. Admin and CMS Master Scene
+11. Empty, Loading and Error States
+12. Iconography and Financial Illustrations
+13. Motion and Scroll Interaction Reference
+
+تنظیمات عمومی:
+- نسبت تصویر Masterها: 16:9
+- خروجی پیشنهادی: 2720x1530 یا حداقل 1600x900
+- متن قابل‌خواندن داخل تصویر تولید نشود.
+- نام برند، لوگو، ticker واقعی و عدد مالی واقعی داخل تصویر قرار نگیرد.
+- برای کپی فارسی یا انگلیسی فضای خالی مشخص باقی بماند.
+- طراحی اصلی روشن باشد؛ زمینه سیاه یا dark-first ممنوع است.
+- ظاهر محصول باید institutional fintech باشد، نه casino، gaming یا cyberpunk.
+- از شیشه‌گرایی افراطی، glow زیاد، shadow سنگین و gradientهای چندرنگ استفاده نشود.
+- هر تصویر با نسخه فارسی RTL و نسخه انگلیسی LTR از همان composition تولید شود.
+- جهت نمودارها و اعداد مالی LTR بماند؛ فقط متن و navigation بر اساس locale mirror شود.
+
+Negative Prompt عمومی:
+black background, dark-first interface, cyberpunk, neon crypto casino, gaming UI,
+rocket, moon, bull, bear, exploding candlesticks, meme coin, rainbow gradients,
+excessive glassmorphism, excessive blur, unreadable gibberish text, fake Persian text,
+real company logos, competitor branding, copied interface, crowded layout, low contrast,
+plastic 3D icons, random floating cards, decorative elements without product purpose,
+large paragraphs, incorrect RTL typography, distorted charts, fake readable numbers
+
+============================================================
+01 — Visual Direction Board
+============================================================
+
+Prompt:
+Create a premium visual direction board for IBO-TS, a professional trading intelligence
+and algorithmic market analytics platform. Use a bright institutional fintech language:
+warm off-white paper, cool white surfaces, graphite typography, deep navy secondary text,
+restrained cobalt blue as the primary brand accent, emerald green for positive performance,
+and coral red for negative performance. Show a cohesive set of dashboard, analytics,
+signals, pricing, mobile and account fragments. The system must feel precise, calm,
+trustworthy, measurable and mature. Use strong grid alignment, generous whitespace,
+subtle borders, moderate 16px to 24px corner radii, tabular financial numbers and clear
+information hierarchy. Reference the discipline of Bloomberg Terminal, the clarity of
+Linear and the polish of institutional SaaS products without copying any interface.
+Keep the board bright and editorial. Reserve empty zones for later Persian RTL and English
+LTR copy. Use fictional data only. No readable brand or UI text.
+
+تأیید لازم:
+- روشن بودن فضای اصلی
+- حرفه‌ای بودن hierarchy
+- قابل تبدیل بودن به وب، PWA و Android WebView
+- نبودن حس casino یا crypto meme
+
+============================================================
+02 — Dashboard Master Scene
+============================================================
+
+Prompt:
+Create a high-resolution 16:9 master composition for the IBO-TS main dashboard.
+Design a bright professional trading intelligence workspace, not a marketing poster.
+Use a clean off-white background with a pale blue-gray structural grid. Place a large
+primary market overview area on the left and a clear KPI summary rail on the right.
+Show fictional but realistic visualizations: equity curve, win-rate indicator, balance
+trend, active strategy status, risk level and recent signal activity. Use cobalt blue
+for primary actions and neutral navy for structure. Use emerald only for verified positive
+performance and coral only for negative performance. Keep charts visually honest, sparse
+and legible. Use a top status area and a restrained ticker strip. Leave a clean upper-right
+or right-side negative-space region for Persian RTL headline and actions. Do not draw
+readable text, logos or exact numbers. Use realistic product density, alignment and
+spacing. The image must be suitable as a reference for desktop dashboard redesign.
+
+============================================================
+03 — Signals Desk Master Scene
+============================================================
+
+Prompt:
+Create a high-resolution 16:9 master composition for the IBO-TS Signals Desk.
+Show a bright institutional signals-monitoring interface with a strong visual hierarchy.
+The main area contains a structured list of fictional market signals with timestamp,
+asset symbol placeholder, direction, confidence visualization, timeframe and execution
+state. A secondary area shows one selected signal with a clean chart, entry zone,
+stop-loss zone and take-profit zone represented visually without readable labels.
+Use white and light-gray surfaces, navy typography, cobalt active states, emerald buy
+states and restrained coral sell states. Make the difference between information and
+high-impact action obvious. Include a subtle warning/risk area without alarmist styling.
+Leave reserved space for Persian RTL copy on the right in the .ir version and English
+LTR copy on the left in the .com version. No fake text, no real exchange branding and
+no decorative coin imagery.
+
+============================================================
+04 — Performance Analytics Master Scene
+============================================================
+
+Prompt:
+Create a high-resolution 16:9 master composition for IBO-TS Performance Analytics.
+Design a bright, calm and evidence-driven analytics workspace. Feature a dominant equity
+curve, monthly performance distribution, drawdown visualization, win-rate breakdown,
+trade-quality indicators and a compact period selector. Use tabular number styling,
+clear chart axes and honest empty spaces. Use navy and cobalt as structural colors,
+emerald for positive values and coral for negative values. Do not make performance look
+like a casino scoreboard. Show loading and data-quality affordances subtly, including a
+clear distinction between verified data and unavailable data. Preserve a clean text zone
+for a Persian RTL explanation and a separate LTR layout variant. Avoid readable numbers,
+logos and excessive shadows. The result must look like an institutional research terminal,
+not a generic template.
+
+============================================================
+05 — Pricing and Subscription Master Scene
+============================================================
+
+Prompt:
+Create a high-resolution 16:9 master composition for the IBO-TS pricing and subscription
+page. Use a bright editorial fintech layout with a clear plan comparison structure.
+Show three or four plan areas with strong typographic hierarchy, a single recommended
+plan treatment, feature comparison rows, billing-period control, secure payment context
+and a clear call-to-action region. Keep the layout spacious and trustworthy. Use cobalt
+for primary CTA, pale blue for selected states, navy for headings and neutral grays for
+secondary information. Do not use aggressive sales visuals, fake discounts, neon colors,
+coins or reward-game metaphors. Include a small risk/disclaimer area and visible but
+restrained support reassurance. Leave room for Persian RTL copy and an English LTR variant.
+Do not render readable text, real prices or logos.
+
+============================================================
+06 — Auth and Onboarding Master Scene
+============================================================
+
+Prompt:
+Create a high-resolution 16:9 master composition for IBO-TS authentication and onboarding.
+Show a bright, focused, low-anxiety sign-in experience with a clean form surface and a
+secondary contextual panel explaining secure account setup. Include visual placeholders
+for email or phone, verification code, password, GitHub sign-in, exchange connection
+and progress steps, but do not render readable text. Use off-white background, navy type,
+soft blue separators and one cobalt primary action. Add subtle trust and security cues
+without locks everywhere or fear-based imagery. The composition must work as both a web
+page and a mobile WebView screen. Keep enough whitespace for Persian RTL labels and an
+English LTR version. No stock human portrait, no cyber-security cliché, no dark background.
+
+============================================================
+07 — Profile and Exchange Connections Master Scene
+============================================================
+
+Prompt:
+Create a high-resolution 16:9 master composition for the IBO-TS user profile and exchange
+connections area. Use a bright professional account-management layout. Show a clear profile
+header, subscription status, connected exchange list, API connection health, permission
+scope indicators, security settings and disconnect/reconnect actions. Use fictional neutral
+exchange placeholders rather than real logos. Make sensitive actions visually distinct and
+safe. Use white and pale-gray surfaces, navy structure, cobalt active controls, emerald
+healthy connection states and coral only for errors or destructive states. Leave a clean
+copy area for Persian RTL and an LTR counterpart. Avoid gamification, oversized avatars,
+crypto coin art and excessive glass effects. Do not render readable text or real credentials.
+
+============================================================
+08 — Mobile and Android WebView Master Scene
+============================================================
+
+Prompt:
+Create a high-resolution responsive design reference showing the IBO-TS product on three
+mobile portrait screens inside one coherent bright fintech composition. Screen one shows
+the dashboard, screen two shows signals, screen three shows performance. Use a mobile-first
+layout with a compact top bar, safe-area spacing, a five-item bottom navigation dock,
+clear touch targets and carefully prioritized information. The interface must remain light,
+calm and highly readable in an Android WebView. Charts must remain visible without tiny
+labels. Use the same cobalt, navy, emerald and coral system as desktop. Show responsive
+adaptation rather than shrinking a desktop page. Do not use black backgrounds, device-brand
+logos or readable fake text. Leave room for both Persian RTL and English LTR versions.
+
+============================================================
+09 — Support, FAQ and AI Guide Master Scene
+============================================================
+
+Prompt:
+Create a high-resolution 16:9 master composition for IBO-TS support, FAQ and AI Guide.
+Design a bright, calm help center with a strong search area, categorized FAQ groups,
+contextual support entry points, a guided troubleshooting panel and a clear AI-assisted
+explanation area. Make the hierarchy easy to scan. Use soft paper background, navy text,
+blue active controls, restrained card surfaces and generous whitespace. The AI area must
+feel like a transparent assistant with source/context indicators, not a magical chatbot
+or a neon robot. Include empty, loading and error affordance zones without readable text.
+Reserve space for Persian RTL help copy and an English LTR version. No robot illustration,
+no dark mode, no fake paragraphs and no competitor branding.
+
+============================================================
+10 — Admin and CMS Master Scene
+============================================================
+
+Prompt:
+Create a high-resolution 16:9 master composition for the private IBO-TS admin and CMS
+workspace. Use a bright operational control-room layout that prioritizes clarity and
+safety over decoration. Show navigation for users, subscriptions, affiliate accounting,
+content management, scanner jobs, audit logs, system health and permissions. Include
+clear table structures, filters, search, status badges, pagination and confirmation areas.
+Use neutral surfaces, navy text, cobalt primary controls, amber warnings, emerald healthy
+states and coral destructive actions. Sensitive operations must look deliberate and
+confirmable. Do not expose real personal data, tokens, credentials or brand logos. Keep
+the design compatible with desktop and tablet. No cinematic 3D, no dark terminal look,
+no readable fake text.
+
+============================================================
+11 — Empty, Loading and Error States
+============================================================
+
+Prompt:
+Create a cohesive bright fintech state library for IBO-TS containing six visual states:
+empty dashboard with no data yet, loading dashboard with accurate skeletons, unavailable
+market data, failed signal request, expired session and destructive-action confirmation.
+Use the same light visual system throughout. Empty states must explain the next action
+without fake numbers. Loading states must use skeleton structure, not fabricated values.
+Error states must be calm, concise and actionable. Use navy, pale blue, cobalt, amber,
+emerald and coral with accessible contrast. Keep illustrations abstract and minimal,
+using charts, connection lines and data panels instead of mascots. No dark background,
+no decorative blobs, no unreadable text, no false performance values.
+
+============================================================
+12 — Iconography and Financial Illustrations
+============================================================
+
+Prompt:
+Create a clean professional icon and illustration reference sheet for IBO-TS.
+Design a consistent outline icon family for dashboard, signals, performance, pricing,
+profile, settings, support, exchange connection, API key, risk, verified data, retry,
+logout, navigation and menu. Add a small set of custom financial illustrations for a
+candlestick chart, equity curve, signal pulse, panic-stop action and connection health.
+Use a restrained two-tone system: graphite/navy outlines with cobalt accents, plus emerald
+and coral only for semantic states. The icons must be legible at 16px, 20px, 24px and
+32px, with consistent stroke width and rounded joins. Provide mirrored direction-aware
+variants for Persian RTL where necessary. No emoji, no 3D icons, no gradients, no real
+brand marks, no dark canvas and no complex decorative detail.
+
+============================================================
+13 — Motion and Scroll Interaction Reference
+============================================================
+
+Prompt:
+Create a high-resolution visual interaction storyboard for IBO-TS showing a professional
+light fintech application across four interaction moments: dashboard entry, signal detail
+reveal, chart period transition and mobile navigation-sheet opening. The motion must be
+subtle and product-led: fade-and-rise, short crossfade, restrained chart drawing, active
+pill movement and a 220ms bottom-sheet slide-up. Show before-and-after frames in one clean
+bright composition. Use transform and opacity-friendly motion concepts. Do not show heavy
+blur, giant parallax, spinning 3D objects, bouncing cards, excessive particles or neon
+trails. Preserve chart readability, allow prefers-reduced-motion alternatives and keep
+RTL directionality correct. No readable UI text, no dark background and no cinematic
+scroll hijacking.
+
+============================================================
+پس از تأیید تصاویر
+============================================================
+
+1. فقط Masterهای تأییدشده انتخاب شوند.
+2. برای هر Master، layerهای لازم جداگانه تولید شوند: background plate، foreground، chart
+   illustration، decorative line، status marker و هر objectی که واقعاً animated می‌شود.
+3. هر layer باید در همان position، scale، perspective و lighting تصویر Master استخراج شود.
+4. فایل‌های غیرضروری تولید نشوند.
+5. برای هر page یک contact sheet برای QA ساخته شود.
+6. قبل از implementation، wireframe متنی و component map همان صفحه ثبت شود.
+7. سپس redesign در React/Tailwind انجام شود.
+8. تست‌های responsive، RTL/LTR، keyboard، reduced-motion، empty/loading/error و Android
+   WebView اجرا شوند.
+9. build، deploy، cache purge و live verification بعد از هر milestone انجام شود.
+10. هیچ asset یا تصویر جدید بدون تأیید کاربر وارد production نشود.
+
+Prompt isolation عمومی برای layerها:
+
+Isolate only the exact requested element from the approved IBO-TS master image. Preserve
+its exact original position, scale, perspective, lighting, color, edge quality and depth.
+Keep the complete original 16:9 canvas. Make every other area fully transparent.
+Do not crop, zoom, rotate, relight, recolor, redesign or invent any missing part.
+The isolated element must align pixel-perfectly with the approved master composition.
+Export as a high-resolution transparent PNG with clean anti-aliased edges.
+
+Prompt background plate عمومی:
+
+Create a clean background plate from the approved IBO-TS master composition after removing
+all movable foreground objects. Reconstruct the hidden areas naturally with matching light,
+texture, grid, horizon and surface continuity. Do not add new objects. Preserve the exact
+16:9 framing, color temperature and perspective. Keep the result bright, professional,
+and suitable for compositing responsive product UI layers.
+
+پایان فایل
