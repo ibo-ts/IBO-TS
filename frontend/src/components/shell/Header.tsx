@@ -1,9 +1,5 @@
 import React from 'react';
-import {
-  Download,
-  Menu,
-  Globe
-} from '../common/TailwindIcons';
+import { Download, Menu, Globe } from '../common/TailwindIcons';
 import { BackToDashboardButton } from '../common/BackToDashboardButton';
 import { useI18n } from '../../i18n';
 
@@ -17,116 +13,41 @@ export interface HeaderProps {
 }
 
 export const Header: React.FC<HeaderProps> = ({
-  systemStatus = 'online',
-  title = 'IBO-TS',
-  activeTab = 'dashboard',
-  onNavigateTab,
-  onOpenDownload,
-  onOpenMenu,
+  systemStatus = 'online', title = 'IBO-TS', activeTab = 'dashboard',
+  onNavigateTab, onOpenDownload, onOpenMenu,
 }) => {
   const { locale, setLocale, isApk, t } = useI18n();
+  const statusLabel = systemStatus === 'online' ? t('common.online') : locale === 'fa' ? 'در حال اتصال' : 'Checking';
 
   return (
-    <div className="sticky top-3 z-40 w-full px-3 sm:px-6 transition-all duration-300">
-      <header className="mx-auto max-w-7xl rounded-3xl border border-slate-200/80 bg-white/95 backdrop-blur-2xl shadow-[0_10px_35px_rgba(0,0,0,0.05)] transition-all">
-        <div className="flex h-16 items-center justify-between px-4 sm:px-6">
-          {/* Menu Hamburger Button & Floating Back to Dashboard Button */}
-          <div className="flex items-center gap-2 sm:gap-3">
-            <button
-              onClick={onOpenMenu}
-              className="flex items-center justify-center h-10 w-10 rounded-2xl border border-slate-200/90 bg-white text-slate-800 shadow-sm hover:border-brand-500 hover:text-brand-600 hover:bg-slate-50 transition-all transform active:scale-95 cursor-pointer"
-              aria-label={locale === 'fa' ? 'منوی ناوبری' : 'Navigation Menu'}
-              title={locale === 'fa' ? 'منو' : 'Menu'}
-            >
-              <Menu className="h-5 w-5" />
+    <div className="sticky top-0 z-40 w-full px-safe pt-safe">
+      <header className="mx-auto flex h-16 max-w-[1440px] items-center justify-between border-b border-line bg-base/90 px-4 backdrop-blur-xl sm:px-6">
+        <div className="flex items-center gap-2 sm:gap-3">
+          <button onClick={onOpenMenu} className="flex h-10 w-10 items-center justify-center rounded-[10px] border border-line bg-surface text-secondary transition-colors hover:border-brand hover:text-primary" aria-label={locale === 'fa' ? 'منوی ناوبری' : 'Navigation menu'}>
+            <Menu className="h-5 w-5" />
+          </button>
+          {activeTab && activeTab !== 'dashboard' && <BackToDashboardButton onClick={() => onNavigateTab('dashboard')} compactOnMobile />}
+        </div>
+
+        <div className="flex items-center gap-2 sm:gap-3">
+          <div className="hidden items-center gap-2 rounded-full border border-line bg-surface px-3 py-1.5 sm:flex">
+            <span className={`h-2 w-2 rounded-full ${systemStatus === 'online' ? 'bg-trade-profit' : systemStatus === 'degraded' ? 'bg-trade-warning' : 'bg-trade-loss'}`} aria-hidden="true" />
+            <span className="text-[11px] font-medium text-secondary">{statusLabel}</span>
+          </div>
+          {!isApk && (
+            <button onClick={() => setLocale(locale === 'fa' ? 'en' : 'fa')} className="flex h-10 items-center gap-1.5 rounded-[10px] border border-line bg-surface px-3 text-xs font-semibold text-secondary transition-colors hover:border-brand hover:text-primary" title={locale === 'fa' ? 'Switch to English' : 'تغییر به فارسی'}>
+              <Globe className="h-4 w-4 text-brand" /><span className="font-mono">{locale === 'fa' ? 'EN' : 'FA'}</span>
             </button>
-
-            {/* Floating Canary Yellow Back to Dashboard Button (Visible when away from Dashboard) */}
-            {activeTab && activeTab !== 'dashboard' && (
-              <BackToDashboardButton
-                onClick={() => onNavigateTab('dashboard')}
-                compactOnMobile
-              />
-            )}
-          </div>
-
-          {/* Wide Navigation Bar Hidden - Full Minimalist Focus with Menu drawer */}
-          <div className="hidden" />
-
-          {/* Actions & Brand Identity (Relocated to opposite side of Menu icon) */}
-          <div className="flex items-center gap-2 sm:gap-4">
-            {/* Live System Indicator */}
-            <div className="hidden sm:flex items-center gap-2 rounded-full bg-slate-50 border border-slate-200/80 px-3 py-1 shadow-sm">
-              <span
-                className={`h-2.5 w-2.5 rounded-full ${
-                  systemStatus === 'online' ? 'bg-emerald-500 animate-pulse' : 'bg-amber-500'
-                }`}
-              />
-              <span className="text-[11px] font-black text-slate-700">
-                {systemStatus === 'online' ? t('common.online') : (locale === 'fa' ? 'در حال اتصال' : 'Checking')}
-              </span>
-            </div>
-
-            {/* Language Switch Button (FA | EN) with Automatic Domain Redirect */}
-            {/* Language Switcher - strictly hidden inside APK */}
-            {!isApk && (
-              <button
-                onClick={() => setLocale(locale === 'fa' ? 'en' : 'fa')}
-                className="flex items-center gap-1.5 rounded-2xl border border-slate-200/90 bg-gradient-to-r from-white to-slate-50 px-3 py-2 text-xs font-black text-slate-800 shadow-sm hover:border-brand-500 hover:text-brand-600 transition-all cursor-pointer"
-                title={locale === 'fa' ? 'Switch to English (ibo-ts.com)' : 'تغییر به فارسی (ibo-ts.ir)'}
-              >
-                <Globe className="h-4 w-4 text-brand-600" />
-                <span className="font-mono font-black">{locale === 'fa' ? 'EN' : 'FA'}</span>
-              </button>
-            )}
-
-            {/* Android APK Download Button (hidden inside APK) */}
-            {!isApk && (
-              <button
-                onClick={() => (onOpenDownload ? onOpenDownload() : onNavigateTab('download'))}
-                className="hidden sm:inline-flex items-center gap-2 rounded-2xl bg-gradient-to-r from-brand-600 via-brand-600 to-purple-600 animate-gradient-flow text-white px-4 py-2 text-xs font-black shadow-md hover:shadow-lg transition-all transform hover:-translate-y-0.5 cursor-pointer"
-              >
-                <Download className="h-4 w-4" />
-                <span>{t('nav.download')}</span>
-              </button>
-            )}
-
-            {/* Brand & Identity */}
-            <div
-              onClick={() => onNavigateTab('dashboard')}
-              className="flex items-center gap-3 cursor-pointer group"
-            >
-              <div className="text-end">
-                <div className="flex items-center gap-1.5 justify-end">
-                  <span className="text-base font-black text-slate-900 tracking-tight leading-none">
-                    {title}
-                  </span>
-                  <span className="rounded bg-gradient-to-r from-brand-600 via-brand-600 to-purple-600 px-1.5 py-0.5 text-[9px] font-black text-white uppercase tracking-wider shadow-sm animate-gradient-flow">
-                    {locale === 'fa' ? 'نسخه 2.4' : 'V2.4'}
-                  </span>
-                </div>
-                <span className="text-[10px] text-slate-500 font-extrabold tracking-tight block mt-0.5">
-                  {locale === 'fa' ? 'سامانه معاملات الگوریتمی و هوشمند' : 'QUANTITATIVE TRADING PLATFORM'}
-                </span>
-              </div>
-              <div className="relative">
-                <img
-                  src="/assets/ibots_logo_transparent.png"
-                  alt="IBO-TS Logo"
-                  className="h-9 w-9 object-contain transform group-hover:scale-105 transition-transform duration-200"
-                  onError={(e) => {
-                    e.currentTarget.style.display = 'none';
-                    if (e.currentTarget.nextElementSibling) {
-                      (e.currentTarget.nextElementSibling as HTMLElement).style.display = 'flex';
-                    }
-                  }}
-                />
-                <div className="hidden h-9 w-9 items-center justify-center rounded-2xl bg-gradient-to-tr from-brand-700 to-brand-600 text-white shadow-sm font-black text-lg">
-                  IB
-                </div>
-              </div>
-            </div>
-          </div>
+          )}
+          {!isApk && (
+            <button onClick={() => (onOpenDownload ? onOpenDownload() : onNavigateTab('download'))} className="hidden h-10 items-center gap-2 rounded-[10px] bg-brand px-4 text-xs font-semibold text-white transition-colors hover:bg-[#6b9dff] sm:inline-flex">
+              <Download className="h-4 w-4" /><span>{t('nav.download')}</span>
+            </button>
+          )}
+          <button onClick={() => onNavigateTab('dashboard')} className="group flex items-center gap-2 rounded-[10px] text-end" aria-label={locale === 'fa' ? 'بازگشت به داشبورد' : 'Go to dashboard'}>
+            <div className="hidden sm:block"><div className="flex items-center justify-end gap-2"><span className="text-sm font-bold tracking-tight text-primary">{title}</span><span className="rounded-full border border-brand/40 bg-brand/10 px-2 py-0.5 text-[9px] font-bold text-[#9bbcff]">V2.4</span></div><span className="mt-0.5 block text-[10px] text-secondary">{locale === 'fa' ? 'سامانه معاملات الگوریتمی' : 'QUANTITATIVE TRADING PLATFORM'}</span></div>
+            <div className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-[10px] border border-line bg-surface"><img src="/assets/ibots_logo_transparent.png" alt="IBO-TS" className="h-8 w-8 object-contain" /></div>
+          </button>
         </div>
       </header>
     </div>

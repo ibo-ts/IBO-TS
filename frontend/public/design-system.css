@@ -1,0 +1,13 @@
+/* IBO-TS design-system compatibility layer. Core tokens live in src/index.css. */
+:root {
+  --bg-base: #0b0f14;
+  --bg-surface: #121820;
+  --bg-elevated: #1a2230;
+  --border-subtle: #263141;
+  --text-primary: #f4f7fa;
+  --text-secondary: #94a3b8;
+  --accent-brand: #4f8cff;
+  --accent-buy: #16c784;
+  --accent-sell: #ea3943;
+  --accent-warn: #f0b429;
+}
