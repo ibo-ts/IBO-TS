@@ -8,9 +8,8 @@ small on the current Railway plan. Several files there only ever grow
 (scanner.log, rotated history snapshots). Left alone, they would eventually
 fill the volume and could slow down or crash the scanner/backend.
 
-This script runs as its own long-lived background loop, in the SAME
-container as the backend (started alongside it — see backend/Procfile /
-the Railway start command), and periodically:
+This script runs as its own long-lived background process, started by
+start.sh or the ibots-drive-archiver systemd unit, and periodically:
 
   1. Finds "archivable" files under SCANNER_DATA_DIR — anything that is
      safe to move off the volume once it's grown large (currently just
@@ -42,13 +41,15 @@ the dashboard, not just slim the disk.
 
 CONFIGURATION (environment variables)
 --------------------------------------
-SCANNER_DATA_DIR            Directory to watch. Same value the backend
-                            and scanner already use. Required.
+SCANNER_DATA_DIR            Directory to watch. Defaults to the repo's
+                            scanner_data directory.
 GDRIVE_FOLDER_ID            The Google Drive folder to upload into.
                             Required. Share this folder (Editor access)
                             with the service account's client_email.
-GDRIVE_SERVICE_ACCOUNT_JSON Base64-encoded content of the service
-                            account's JSON key file. Required.
+GDRIVE_SERVICE_ACCOUNT_FILE Path to a mounted service-account JSON key.
+                            GOOGLE_APPLICATION_CREDENTIALS is also accepted.
+GDRIVE_SERVICE_ACCOUNT_JSON Raw JSON from a secret manager, or legacy
+                            base64-encoded JSON. Never commit credentials.
 ARCHIVE_THRESHOLD_MB        Size threshold per file, in MB. Default 50.
 ARCHIVE_CHECK_INTERVAL_SEC  How often to check, in seconds. Default 120.
 ARCHIVE_QUIESCENCE_SEC      Minimum seconds since last write before a
@@ -62,6 +63,7 @@ backend/requirements.txt.
 from __future__ import annotations
 
 import base64
+import binascii
 import fnmatch
 import json
 import logging
@@ -71,6 +73,10 @@ import time
 from datetime import datetime, timezone
 from pathlib import Path
 
+from dotenv import load_dotenv
+
+load_dotenv(Path(__file__).resolve().parents[1] / ".env")
+
 logging.basicConfig(
     level=logging.INFO,
     format="%(asctime)s [drive_archiver] %(levelname)s %(message)s",
@@ -79,9 +85,15 @@ log = logging.getLogger("drive_archiver")
 
 # --- configuration -----------------------------------------------------
 
-DATA_DIR = Path(os.environ.get("SCANNER_DATA_DIR", "/data/scanner")).resolve()
+DATA_DIR = Path(
+    os.environ.get("SCANNER_DATA_DIR") or Path(__file__).resolve().parents[2] / "scanner_data"
+).resolve()
 FOLDER_ID = os.environ.get("GDRIVE_FOLDER_ID", "").strip()
-SERVICE_ACCOUNT_JSON_B64 = os.environ.get("GDRIVE_SERVICE_ACCOUNT_JSON", "").strip()
+SERVICE_ACCOUNT_FILE = (
+    os.environ.get("GDRIVE_SERVICE_ACCOUNT_FILE", "").strip()
+    or os.environ.get("GOOGLE_APPLICATION_CREDENTIALS", "").strip()
+)
+SERVICE_ACCOUNT_JSON = os.environ.get("GDRIVE_SERVICE_ACCOUNT_JSON", "").strip()
 
 THRESHOLD_BYTES = int(float(os.environ.get("ARCHIVE_THRESHOLD_MB", "50")) * 1024 * 1024)
 CHECK_INTERVAL_SEC = int(os.environ.get("ARCHIVE_CHECK_INTERVAL_SEC", "120"))
@@ -157,8 +169,27 @@ def _quiescent_candidates() -> list[Path]:
     return out
 
 
+def _load_service_account_info() -> dict | None:
+    if SERVICE_ACCOUNT_FILE:
+        info = json.loads(Path(SERVICE_ACCOUNT_FILE).read_text(encoding="utf-8"))
+    elif SERVICE_ACCOUNT_JSON:
+        raw = SERVICE_ACCOUNT_JSON
+        if not raw.lstrip().startswith("{"):
+            try:
+                raw = base64.b64decode(raw, validate=True).decode("utf-8")
+            except (binascii.Error, UnicodeDecodeError, ValueError) as exc:
+                raise ValueError("credential value is neither JSON nor valid base64 JSON") from exc
+        info = json.loads(raw)
+    else:
+        return None
+
+    if not isinstance(info, dict):
+        raise ValueError("service-account credential must be a JSON object")
+    return info
+
+
 def _build_drive_service():
-    if not FOLDER_ID or not SERVICE_ACCOUNT_JSON_B64:
+    if not FOLDER_ID or not (SERVICE_ACCOUNT_FILE or SERVICE_ACCOUNT_JSON):
         return None
     try:
         from google.oauth2 import service_account
@@ -171,15 +202,19 @@ def _build_drive_service():
         return None
 
     try:
-        key_json = base64.b64decode(SERVICE_ACCOUNT_JSON_B64).decode("utf-8")
-        info = json.loads(key_json)
-    except Exception as exc:
-        log.error("GDRIVE_SERVICE_ACCOUNT_JSON is not valid base64-encoded JSON: %s", exc)
+        info = _load_service_account_info()
+        if info is None:
+            return None
+        creds = service_account.Credentials.from_service_account_info(
+            info, scopes=["https://www.googleapis.com/auth/drive.file"]
+        )
+    except (OSError, ValueError, TypeError):
+        log.error(
+            "Google Drive credentials are unreadable or invalid; provide a "
+            "service-account JSON file or valid JSON secret."
+        )
         return None
 
-    creds = service_account.Credentials.from_service_account_info(
-        info, scopes=["https://www.googleapis.com/auth/drive.file"]
-    )
     return build("drive", "v3", credentials=creds, cache_discovery=False)
 
 
@@ -208,13 +243,27 @@ def _archive_and_upload(service, files: list[Path]) -> int:
     archive_name = f"scanner-archive-{stamp}.tar.gz"
     archive_path = DATA_DIR / archive_name
 
-    total_size = sum(f.stat().st_size for f in files)
+    try:
+        source_stats = {f: f.stat() for f in files}
+    except OSError as exc:
+        log.error("could not inspect source files, leaving them untouched: %s", exc)
+        return 0
+    total_size = sum(st.st_size for st in source_stats.values())
     log.info("archiving %d file(s), %.1f MB total -> %s", len(files), total_size / 1024 / 1024, archive_name)
 
     try:
         with tarfile.open(archive_path, "w:gz") as tar:
             for f in files:
                 tar.add(f, arcname=f.name)
+        if any(
+            (current := f.stat()).st_size != original.st_size
+            or current.st_mtime_ns != original.st_mtime_ns
+            or current.st_ino != original.st_ino
+            for f, original in source_stats.items()
+        ):
+            log.warning("source files changed while being archived; keeping originals")
+            archive_path.unlink(missing_ok=True)
+            return 0
     except Exception as exc:
         log.error("failed to build archive, leaving source files untouched: %s", exc)
         archive_path.unlink(missing_ok=True)
@@ -223,7 +272,7 @@ def _archive_and_upload(service, files: list[Path]) -> int:
     if service is None:
         log.error(
             "Google Drive is not configured (GDRIVE_FOLDER_ID / "
-            "GDRIVE_SERVICE_ACCOUNT_JSON missing) — archive built locally "
+            "service-account credentials missing) — archive built locally "
             "but NOT uploaded, so source files are kept. Set those env "
             "vars to actually offload data."
         )
@@ -244,13 +293,32 @@ def _archive_and_upload(service, files: list[Path]) -> int:
     log.info("upload confirmed (drive file id=%s) — clearing local sources", file_id)
 
     # Only now, with a confirmed successful upload, do we touch the originals.
+    cleared_bytes = 0
     for f in files:
         try:
+            original = source_stats[f]
+            current = f.stat()
+            if (
+                current.st_size != original.st_size
+                or current.st_mtime_ns != original.st_mtime_ns
+                or current.st_ino != original.st_ino
+            ):
+                log.warning("%s changed during upload; keeping the local file", f.name)
+                continue
             # Truncate rather than delete: a process that still holds this
             # path open (e.g. python logging's FileHandler) keeps writing
             # from an empty file instead of writing to a now-missing inode.
             with open(f, "r+b") as fh:
+                opened = os.fstat(fh.fileno())
+                if (
+                    opened.st_size != original.st_size
+                    or opened.st_mtime_ns != original.st_mtime_ns
+                    or opened.st_ino != original.st_ino
+                ):
+                    log.warning("%s changed before truncation; keeping the local file", f.name)
+                    continue
                 fh.truncate(0)
+                cleared_bytes += original.st_size
         except FileNotFoundError:
             pass
         except Exception as exc:
@@ -259,7 +327,7 @@ def _archive_and_upload(service, files: list[Path]) -> int:
     # The local archive itself was only staging; it's safely in Drive now.
     archive_path.unlink(missing_ok=True)
 
-    return total_size
+    return cleared_bytes
 
 
 def run_forever() -> None:
@@ -273,8 +341,8 @@ def run_forever() -> None:
     if service is None:
         log.warning(
             "Google Drive not configured yet — archiver will keep checking "
-            "but will not delete anything until GDRIVE_FOLDER_ID and "
-            "GDRIVE_SERVICE_ACCOUNT_JSON are set."
+            "but will not delete anything until GDRIVE_FOLDER_ID and a "
+            "service-account JSON file or secret are configured."
         )
 
     while True:

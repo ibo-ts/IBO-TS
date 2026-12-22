@@ -80,6 +80,7 @@ _check_running() {
 _check_running "Backend"       "python3.*backend/main.py"          "$ROOT_DIR/logs/backend.pid"
 _check_running "Scanner"       "python3.*smart_server.py"          "$ROOT_DIR/logs/scanner.pid"
 _check_running "SEO Supervisor" "python3.*seo_supervisor_main.py"  "$ROOT_DIR/logs/seo_supervisor.pid"
+_check_running "Drive Archiver" "python3.*drive_archiver.py"       "$ROOT_DIR/logs/drive_archiver.pid"
 # ─────────────────────────────────────────────────────────────────────────────
 
 echo "Starting IBO-TS Backend on port 3001..."
@@ -88,6 +89,13 @@ nohup python3 main.py > "$ROOT_DIR/logs/backend.log" 2>&1 &
 BACKEND_PID=$!
 echo $BACKEND_PID > "$ROOT_DIR/logs/backend.pid"
 echo "✓ Backend started (PID: $BACKEND_PID)"
+
+echo "Starting Google Drive archiver..."
+cd "$ROOT_DIR/backend"
+nohup python3 scripts/drive_archiver.py > "$ROOT_DIR/logs/drive_archiver.log" 2>&1 &
+ARCHIVER_PID=$!
+echo $ARCHIVER_PID > "$ROOT_DIR/logs/drive_archiver.pid"
+echo "✓ Drive archiver started (PID: $ARCHIVER_PID)"
 
 echo "Starting IBO-TS Scanner on port 5500..."
 cd "$ROOT_DIR/scanner"

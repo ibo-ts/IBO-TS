@@ -52,6 +52,7 @@ _stop_service() {
 }
 
 _stop_service "Backend"        "$ROOT_DIR/logs/backend.pid"         "python3.*backend/main.py"
+_stop_service "Drive Archiver" "$ROOT_DIR/logs/drive_archiver.pid"   "python3.*drive_archiver.py"
 _stop_service "Scanner"        "$ROOT_DIR/logs/scanner.pid"         "python3.*smart_server.py"
 _stop_service "SEO Supervisor" "$ROOT_DIR/logs/seo_supervisor.pid"  "python3.*seo_supervisor_main.py"
 

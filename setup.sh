@@ -114,9 +114,10 @@ SYSTEMD_ACTIVE=false
 if [ -d "/etc/systemd/system" ] && [ "$EUID" -eq 0 ]; then
     sed "s|/var/www/ibo-ts|$CURRENT_DIR|g" scripts/systemd/ibots-backend.service > /etc/systemd/system/ibots-backend.service
     sed "s|/var/www/ibo-ts|$CURRENT_DIR|g" scripts/systemd/ibots-scanner.service > /etc/systemd/system/ibots-scanner.service
+    sed "s|/var/www/ibo-ts|$CURRENT_DIR|g" scripts/systemd/ibots-drive-archiver.service > /etc/systemd/system/ibots-drive-archiver.service
     systemctl daemon-reload
-    systemctl enable ibots-backend ibots-scanner
-    systemctl restart ibots-backend ibots-scanner
+    systemctl enable ibots-backend ibots-scanner ibots-drive-archiver
+    systemctl restart ibots-backend ibots-scanner ibots-drive-archiver
     SYSTEMD_ACTIVE=true
     echo -e "${GREEN}✓ Systemd services active and enabled on boot${NC}"
 else

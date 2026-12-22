@@ -1,0 +1,19 @@
+[Unit]
+Description=IBO-TS Google Drive Scanner Log Archiver
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=ibots
+Group=ibots
+WorkingDirectory=/var/www/ibo-ts/backend
+EnvironmentFile=/var/www/ibo-ts/backend/.env
+ExecStart=/var/www/ibo-ts/.venv/bin/python scripts/drive_archiver.py
+Restart=on-failure
+RestartSec=10
+TimeoutStopSec=30
+KillMode=mixed
+
+[Install]
+WantedBy=multi-user.target
