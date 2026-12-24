@@ -115,6 +115,7 @@ const clamp = (value: number, min = 0, max = 1) => Math.min(max, Math.max(min, v
 
 export const IBOTSCinema: React.FC<IBOTSCinemaProps> = ({ locale, onNavigateTab }) => {
   const rootRef = useRef<HTMLElement | null>(null);
+  const metricsRef = useRef({ pageTop: 0, travel: 1 });
   const [progress, setProgress] = useState(0);
   const [reducedMotion, setReducedMotion] = useState(false);
   const acts = ACTS[locale];
@@ -127,17 +128,24 @@ export const IBOTSCinema: React.FC<IBOTSCinemaProps> = ({ locale, onNavigateTab 
     media.addEventListener?.('change', updateMotion);
 
     let raf = 0;
+    let measured = false;
     const measure = () => {
       const root = rootRef.current;
       if (!root) return;
-      const rect = root.getBoundingClientRect();
-      const travel = Math.max(1, root.offsetHeight - window.innerHeight);
-      setProgress(clamp(-rect.top / travel));
+      metricsRef.current = {
+        pageTop: root.offsetTop,
+        travel: Math.max(1, root.offsetHeight - window.innerHeight),
+      };
+      measured = true;
+      const next = clamp((window.scrollY - metricsRef.current.pageTop) / metricsRef.current.travel);
+      setProgress(next);
     };
     const onScroll = () => {
       if (!raf) raf = window.requestAnimationFrame(() => {
         raf = 0;
-        measure();
+        if (!measured) measure();
+        const { pageTop, travel } = metricsRef.current;
+        setProgress(clamp((window.scrollY - pageTop) / travel));
       });
     };
     measure();
