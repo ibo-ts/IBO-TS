@@ -10,6 +10,7 @@ import { ExchangeMarquee } from './components/shell/ExchangeMarquee';
 import { AuthModal } from './components/auth/AuthModal';
 import { SignalsDesk } from './components/signals/SignalsDesk';
 import { DashboardView } from './components/dashboard/DashboardView';
+import { IBOTSCinema } from './components/dashboard/IBOTSCinema';
 import { SettingsView } from './components/settings/SettingsView';
 import { PerformanceView } from './components/performance/PerformanceView';
 import { PricingView } from './components/pricing/PricingView';
@@ -386,6 +387,13 @@ const AppContent: React.FC = () => {
 
       {/* Main Container */}
       <main className="flex-1 mx-auto max-w-7xl w-full px-4 sm:px-6 py-4 space-y-6">
+        {activeTab === 'dashboard' && (
+          <IBOTSCinema
+            locale={locale === 'en' ? 'en' : 'fa'}
+            onNavigateTab={(tab) => navigateToTab(tab as AppTab)}
+          />
+        )}
+
         {/* Elevated Floating Glass User Session Bar */}
         <div className="flex items-center justify-between rounded-3xl border border-slate-200/90 bg-gradient-to-r from-white via-slate-50 to-white p-3.5 sm:p-4 shadow-sm hover:shadow-md transition-shadow">
           <div className="flex items-center gap-3">

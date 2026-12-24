@@ -114,3 +114,311 @@
       font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace !important;
     }
   }
+
+  .ibo-cinema {
+    position: relative;
+    height: 940svh;
+    margin-inline: -1rem;
+    overflow: clip;
+    isolation: isolate;
+    color: #f7fbff;
+    background: #060d1c;
+  }
+
+  .ibo-cinema__pin {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    min-height: 620px;
+    overflow: hidden;
+    contain: layout style paint;
+    background: #060d1c;
+  }
+
+  .ibo-cinema__act {
+    position: absolute;
+    inset: 0;
+    transform-origin: center;
+    transition: opacity 220ms ease-out, transform 700ms cubic-bezier(.16, 1, .3, 1);
+    will-change: opacity, transform;
+  }
+
+  .ibo-cinema__background {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    user-select: none;
+    pointer-events: none;
+  }
+
+  .ibo-cinema__wash {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(90deg, rgba(3, 8, 20, .56), rgba(3, 8, 20, .12) 52%, rgba(3, 8, 20, .1));
+  }
+
+  .ibo-cinema--frost .ibo-cinema__wash,
+  .ibo-cinema--studio .ibo-cinema__wash {
+    background: linear-gradient(90deg, rgba(239, 247, 252, .12), rgba(239, 247, 252, .02) 52%, rgba(239, 247, 252, .18));
+  }
+
+  .ibo-cinema__hero-cluster {
+    position: absolute;
+    inset: 4% 3% 2%;
+    display: grid;
+    place-items: center;
+    pointer-events: none;
+    transition: transform 700ms cubic-bezier(.16, 1, .3, 1);
+  }
+
+  .ibo-cinema__core {
+    width: min(54vw, 760px);
+    max-height: 78svh;
+    object-fit: contain;
+    filter: drop-shadow(0 28px 40px rgba(3, 10, 24, .3));
+    user-select: none;
+  }
+
+  .ibo-cinema__copy {
+    position: absolute;
+    z-index: 2;
+    inset-block-start: 18%;
+    inset-inline-start: 7%;
+    width: min(440px, 42vw);
+    text-align: start;
+    text-shadow: 0 2px 18px rgba(3, 8, 20, .3);
+  }
+
+  [dir="rtl"] .ibo-cinema__copy {
+    inset-inline-start: auto;
+    inset-inline-end: 7%;
+  }
+
+  .ibo-cinema--frost .ibo-cinema__copy,
+  .ibo-cinema--studio .ibo-cinema__copy {
+    color: #10243b;
+    text-shadow: 0 2px 14px rgba(255, 255, 255, .45);
+  }
+
+  .ibo-cinema__eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: .55rem;
+    color: #7fe4c1;
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-size: .7rem;
+    font-weight: 800;
+    letter-spacing: .12em;
+  }
+
+  .ibo-cinema--frost .ibo-cinema__eyebrow,
+  .ibo-cinema--studio .ibo-cinema__eyebrow {
+    color: #0879b8;
+  }
+
+  .ibo-cinema__eyebrow i {
+    width: .45rem;
+    height: .45rem;
+    border-radius: 999px;
+    background: currentColor;
+    box-shadow: 0 0 0 .25rem color-mix(in srgb, currentColor 18%, transparent);
+  }
+
+  .ibo-cinema__copy h2 {
+    max-width: 12ch;
+    margin: 1rem 0 .7rem;
+    font-size: clamp(2.3rem, 5vw, 5.8rem);
+    line-height: 1.02;
+    letter-spacing: -.045em;
+    font-weight: 900;
+  }
+
+  .ibo-cinema__accent {
+    margin: 0;
+    color: #a9f3db;
+    font-size: clamp(1rem, 1.7vw, 1.35rem);
+    font-weight: 800;
+  }
+
+  .ibo-cinema--frost .ibo-cinema__accent,
+  .ibo-cinema--studio .ibo-cinema__accent {
+    color: #0676b3;
+  }
+
+  .ibo-cinema__description {
+    max-width: 34rem;
+    margin: 1rem 0 0;
+    color: rgba(247, 251, 255, .76);
+    font-size: .95rem;
+    line-height: 1.85;
+  }
+
+  .ibo-cinema--frost .ibo-cinema__description,
+  .ibo-cinema--studio .ibo-cinema__description {
+    color: #46627b;
+  }
+
+  .ibo-cinema__cta {
+    display: inline-flex;
+    align-items: center;
+    gap: .55rem;
+    margin-top: 1.5rem;
+    padding: .75rem 1rem;
+    color: #041221;
+    background: #a9f3db;
+    border: 0;
+    border-radius: 999px;
+    box-shadow: 0 14px 35px rgba(39, 205, 164, .2);
+    font-size: .8rem;
+    font-weight: 800;
+    cursor: pointer;
+    transition: transform 180ms ease, box-shadow 180ms ease;
+  }
+
+  .ibo-cinema__cta:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 18px 42px rgba(39, 205, 164, .3);
+  }
+
+  .ibo-cinema__progress {
+    position: absolute;
+    z-index: 5;
+    inset-block-start: 1.25rem;
+    inset-inline: 7%;
+    height: 2px;
+    overflow: hidden;
+    background: rgba(255, 255, 255, .25);
+  }
+
+  .ibo-cinema__progress span {
+    display: block;
+    height: 100%;
+    transform-origin: left center;
+    background: #a9f3db;
+  }
+
+  [dir="rtl"] .ibo-cinema__progress span {
+    transform-origin: right center;
+  }
+
+  .ibo-cinema__act-index {
+    position: absolute;
+    z-index: 5;
+    inset-block-start: 1rem;
+    inset-inline-end: 7%;
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-size: .7rem;
+    font-weight: 800;
+    color: rgba(255, 255, 255, .75);
+  }
+
+  .ibo-cinema__act-index i {
+    width: 2rem;
+    height: 1px;
+    background: currentColor;
+    opacity: .45;
+  }
+
+  .ibo-cinema__hud {
+    position: absolute;
+    z-index: 5;
+    inset-block-end: 1.25rem;
+    inset-inline: 7%;
+    display: flex;
+    justify-content: space-between;
+    color: rgba(255, 255, 255, .72);
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-size: .65rem;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+  }
+
+  .ibo-cinema__hud span {
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+  }
+
+  .ibo-cinema__hint {
+    position: absolute;
+    z-index: 5;
+    inset-block-end: 4.5rem;
+    inset-inline-start: 50%;
+    display: flex;
+    align-items: center;
+    gap: .45rem;
+    transform: translateX(-50%);
+    color: rgba(255, 255, 255, .7);
+    font-size: .7rem;
+    white-space: nowrap;
+  }
+
+  @media (max-width: 767px) {
+    .ibo-cinema {
+      height: 620svh;
+      margin-inline: -1rem;
+    }
+
+    .ibo-cinema__pin {
+      min-height: 610px;
+    }
+
+    .ibo-cinema__background {
+      object-position: 58% center;
+    }
+
+    .ibo-cinema__wash {
+      background: linear-gradient(180deg, rgba(3, 8, 20, .28), rgba(3, 8, 20, .8));
+    }
+
+    .ibo-cinema__hero-cluster {
+      inset: 3% -20% 24%;
+      align-items: start;
+    }
+
+    .ibo-cinema__core {
+      width: 92vw;
+      max-height: 54svh;
+    }
+
+    .ibo-cinema__copy,
+    [dir="rtl"] .ibo-cinema__copy {
+      inset-block-start: auto;
+      inset-block-end: 16%;
+      inset-inline: 7%;
+      width: auto;
+      text-align: center;
+    }
+
+    .ibo-cinema__copy h2 {
+      max-width: 13ch;
+      margin-inline: auto;
+      font-size: clamp(2.2rem, 10vw, 3.6rem);
+    }
+
+    .ibo-cinema__description {
+      max-width: 34ch;
+      margin-inline: auto;
+      font-size: .82rem;
+      line-height: 1.7;
+    }
+
+    .ibo-cinema__hud {
+      display: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ibo-cinema__act,
+    .ibo-cinema__hero-cluster,
+    .ibo-cinema__cta {
+      transition: none !important;
+    }
+  }
