@@ -12,8 +12,8 @@
       "id": "s1",
       "name": "hero-world",
       "tone": "ink",
-      "background": "/scenes/ibots-s1-hero-world.webp",
-      "hero": "/scenes/ibots-s1-hero-core.webp",
+      "background": "/dist/scenes/ibots-s1-hero-world.webp",
+      "hero": "/dist/scenes/ibots-s1-hero-core.webp",
       "layers": ["background", "atmosphere", "hero-core", "foreground-frame"],
       "heroMotion": { "xPercent": 4, "yPercent": -1.5, "scale": 0.035 }
     },
@@ -21,8 +21,8 @@
       "id": "s2",
       "name": "trajectory-world",
       "tone": "frost",
-      "background": "/scenes/ibots-s2-trajectory-world.webp",
-      "hero": "/scenes/ibots-s2-trajectory-core.webp",
+      "background": "/dist/scenes/ibots-s2-trajectory-world.webp",
+      "hero": "/dist/scenes/ibots-s2-trajectory-core.webp",
       "layers": ["background", "trajectory", "hero-core", "deconstruction-modules"],
       "heroMotion": { "xPercent": 4, "yPercent": -1.5, "scale": 0.035 }
     },
@@ -30,8 +30,8 @@
       "id": "s3",
       "name": "full-stage-lineup",
       "tone": "studio",
-      "background": "/scenes/ibots-s3-full-stage-lineup.webp",
-      "hero": "/scenes/ibots-s3-sculptures-group.webp",
+      "background": "/dist/scenes/ibots-s3-full-stage-lineup.webp",
+      "hero": "/dist/scenes/ibots-s3-sculptures-group.webp",
       "layers": ["background", "contact-shadows", "signal-observatory", "performance-landscape", "risk-shield", "execution-gateway"],
       "heroMotion": { "xPercent": 4, "yPercent": -1.5, "scale": 0.035 }
     },
@@ -39,8 +39,8 @@
       "id": "s4",
       "name": "noc-room-finale",
       "tone": "room",
-      "background": "/scenes/ibots-s4-noc-room-finale.webp",
-      "hero": "/scenes/ibots-s4-operator-core.webp",
+      "background": "/dist/scenes/ibots-s4-noc-room-finale.webp",
+      "hero": "/dist/scenes/ibots-s4-operator-core.webp",
       "layers": ["room-background", "telemetry-screens", "console", "operator", "accessories", "foreground-instruments"],
       "heroMotion": { "xPercent": 4, "yPercent": -1.5, "scale": 0.035 }
     }
