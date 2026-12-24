@@ -472,6 +472,26 @@ class TelegramApprovalItem(Base):
     approved_at = Column(DateTime(timezone=True), nullable=True)
 
 
+class NewsArticle(Base):
+    """Bilingual, SEO/AEO/GEO-ready crypto news article auto-published by the editorial pipeline."""
+    __tablename__ = "news_articles"
+
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    slug = Column(String(160), nullable=False, unique=True, index=True)
+    title_fa = Column(String(300), nullable=False)
+    title_en = Column(String(300), nullable=False)
+    body_fa = Column(Text, nullable=False)
+    body_en = Column(Text, nullable=False)
+    hashtags_fa = Column(Text, nullable=True)
+    hashtags_en = Column(Text, nullable=True)
+    pairs = Column(String(400), nullable=True, doc="Comma-separated affected trading pairs, e.g. BTC/USDT, ETH/USDT")
+    trend = Column(String(16), nullable=True, doc="bullish | bearish | neutral")
+    source_name = Column(String(160), nullable=True)
+    source_url = Column(String(600), nullable=True)
+    published_at = Column(DateTime(timezone=True), default=get_utc_now, index=True)
+    created_at = Column(DateTime(timezone=True), default=get_utc_now)
+
+
 class TelegramAuditEvent(Base):
     """Append-only, secret-redacted audit trail for all Telegram automation control actions."""
     __tablename__ = "telegram_audit_events"

@@ -40,7 +40,7 @@ from api.routes import (
     market_routes, telegram_routes, telegram_control_routes, ai_explainer,
     export_routes, affiliate_routes, seo_routes, exchange_seo_routes, admin_affiliate_routes,
     admin_config_routes, admin_users_routes, admin_operations_routes,
-    bazaar_oauth_routes,
+    bazaar_oauth_routes, news_routes,
 )
 
 # Semantic search is an optional capability. A missing local ChromaDB wheel
@@ -385,6 +385,8 @@ app.include_router(admin_operations_routes.router)
 app.include_router(seo_routes.router)
 app.include_router(exchange_seo_routes.router)
 app.include_router(bazaar_oauth_routes.router)
+app.include_router(news_routes.router)
+app.include_router(news_routes.public_router)
 if vector_routes is not None:
     app.include_router(vector_routes.router)
 
