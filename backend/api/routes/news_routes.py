@@ -24,6 +24,8 @@ from pydantic import BaseModel, Field
 from sqlalchemy import select, desc
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from sqlalchemy.exc import ProgrammingError, OperationalError
+
 from core.vault.database import get_db
 from core.vault.models import NewsArticle, get_utc_now
 from core.telegram_control_plane import redact_secrets
@@ -104,7 +106,18 @@ async def ingest_news(
         source_url=payload.source_url,
     )
     db.add(article)
-    await db.commit()
+    try:
+        await db.commit()
+    except (ProgrammingError, OperationalError) as exc:
+        # Self-heal: the news_articles table may not exist yet if this is the
+        # first deploy after adding the model (create_all can race with an
+        # in-flight request on cold start). Create it once, then retry.
+        if "does not exist" not in str(exc).lower():
+            raise
+        await db.rollback()
+        await db.run_sync(lambda sync_session: NewsArticle.__table__.create(bind=sync_session.connection(), checkfirst=True))
+        db.add(article)
+        await db.commit()
     await db.refresh(article)
 
     return {
