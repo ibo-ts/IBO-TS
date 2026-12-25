@@ -3,6 +3,7 @@ import {
   X,
   Trophy,
   LayoutDashboard,
+  Newspaper,
   Gem,
   Sliders,
   Zap,
@@ -57,6 +58,12 @@ export const NavigationMenuSheet: React.FC<NavigationMenuSheetProps> = ({
   if (!isOpen) return null;
 
   const handleItemClick = (tabId: string) => {
+    if (tabId === 'news') {
+      const base = locale === 'fa' ? 'https://ibo-ts.ir' : 'https://ibo-ts.com';
+      window.open(`${base}/news`, '_blank', 'noopener,noreferrer');
+      onClose();
+      return;
+    }
     onNavigateTab(tabId);
   };
 
@@ -68,6 +75,7 @@ export const NavigationMenuSheet: React.FC<NavigationMenuSheetProps> = ({
       items: [
         { id: 'dashboard', label: locale === 'fa' ? 'میز کاربری (داشبورد)' : t('nav.dashboard'), icon: LayoutDashboard },
         { id: 'signals', label: locale === 'fa' ? 'دیده‌بان بازار' : 'Market Radar', icon: Radio },
+        { id: 'news', label: locale === 'fa' ? 'اخبار بازار' : 'Market News', icon: Newspaper },
         { id: 'performance', label: locale === 'fa' ? 'کارنامه و عملکرد' : t('nav.performance'), icon: Trophy },
         { id: 'settings', label: locale === 'fa' ? 'تنظیمات ربات' : t('nav.settings'), icon: Sliders },
         { id: 'features', label: locale === 'fa' ? 'امکانات سامانه' : t('nav.features'), icon: Zap },

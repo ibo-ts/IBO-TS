@@ -206,46 +206,105 @@ async def get_news_article_html(slug: str, request: Request, db: AsyncSession = 
     published_iso = (article.published_at or get_utc_now()).isoformat()
     canonical = f"{_SITE_FA if is_fa else _SITE_EN}/news/{article.slug}"
 
+    # Pairs/trend as a real table (per request: "ساختار و جدول‌بندی IBOTS")
+    pairs_rows = ""
+    if article.pairs:
+        trend_word = (article.trend or "").lower()
+        is_up = trend_word == "bullish"
+        row_icon = "\U0001F7E2\u2b06\ufe0f" if is_up else ("\U0001F534\u2b07\ufe0f" if trend_word == "bearish" else "\u26aa")
+        row_label = ("صعودی" if is_fa else "Bullish") if is_up else (("نزولی" if is_fa else "Bearish") if trend_word == "bearish" else ("خنثی" if is_fa else "Neutral"))
+        for pair in [p.strip() for p in article.pairs.split(",") if p.strip()]:
+            pairs_rows += (
+                f'<tr><td style="padding:.6rem .9rem;font-weight:800;">{pair}</td>'
+                f'<td style="padding:.6rem .9rem;">{row_icon} {row_label}</td></tr>'
+            )
+    pairs_table = (
+        f'''<table style="width:100%;border-collapse:collapse;margin-top:1.5rem;border:1.5px solid var(--border-light,#E5E7EB);border-radius:12px;overflow:hidden;">
+          <thead><tr style="background:var(--canvas-subtle,#F8FAFC);">
+            <th style="text-align:{'right' if is_fa else 'left'};padding:.6rem .9rem;font-size:.82rem;color:var(--text-muted,#64748B);">{'جفت‌ارز' if is_fa else 'Pair'}</th>
+            <th style="text-align:{'right' if is_fa else 'left'};padding:.6rem .9rem;font-size:.82rem;color:var(--text-muted,#64748B);">{'روند' if is_fa else 'Trend'}</th>
+          </tr></thead>
+          <tbody>{pairs_rows}</tbody>
+        </table>''' if pairs_rows else ""
+    )
+
     html = f"""<!DOCTYPE html>
 <html lang="{'fa' if is_fa else 'en'}" dir="{'rtl' if is_fa else 'ltr'}">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>{title} — IBO-TS News</title>
-<meta name="description" content="{(body[:150] + '...') if len(body) > 150 else body}">
-<link rel="canonical" href="{canonical}">
-<link rel="alternate" hreflang="fa-IR" href="{_SITE_FA}/news/{article.slug}">
-<link rel="alternate" hreflang="en" href="{_SITE_EN}/news/{article.slug}">
-<link rel="alternate" hreflang="x-default" href="{_SITE_EN}/news/{article.slug}">
-<meta property="og:type" content="article">
-<meta property="og:title" content="{title}">
-<meta property="og:description" content="{(body[:150] + '...') if len(body) > 150 else body}">
-<meta property="og:url" content="{canonical}">
-<link rel="icon" type="image/png" href="/static/assets/icons/favicon.png">
-<link rel="stylesheet" href="/static/design-system.css">
-<script type="application/ld+json">
-{{
-  "@context": "https://schema.org",
-  "@type": "NewsArticle",
-  "headline": "{title}",
-  "description": "{(body[:200] + '...') if len(body) > 200 else body}",
-  "datePublished": "{published_iso}",
-  "dateModified": "{published_iso}",
-  "author": {{"@type": "Organization", "name": "IBO-TS Editorial Desk"}},
-  "publisher": {{"@type": "Organization", "name": "IBO-TS", "url": "{_SITE_EN}"}}
-}}
-</script>
+  <meta charset="UTF-8">
+  <script>
+(function(){{try{{var s=localStorage.getItem('ibo-theme');var t=s||'light';document.documentElement.setAttribute('data-theme',t);document.documentElement.style.backgroundColor=(t==='dark'?'#0B0E14':'#FFFFFF');document.documentElement.style.colorScheme=t;}}catch(e){{}}}}());
+  </script>
+  <style id="ibo-theme-critical">
+    html{{background-color:#FFFFFF}}
+    html[data-theme="light"],html[data-theme="light"] body{{background-color:#FFFFFF!important;color:#334155}}
+    html[data-theme="dark"],html[data-theme="dark"] body{{background-color:#0B0E14!important;color:#CBD5E1}}
+    body{{opacity:1;transition:opacity .15s}}
+  </style>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+  <title>{title} — IBO-TS News</title>
+  <meta name="description" content="{(body[:150] + '...') if len(body) > 150 else body}">
+  <meta name="keywords" content="{hashtags.replace('#', ' ')}">
+  <link rel="canonical" href="{canonical}">
+  <link rel="alternate" hreflang="fa-IR" href="{_SITE_FA}/news/{article.slug}">
+  <link rel="alternate" hreflang="en" href="{_SITE_EN}/news/{article.slug}">
+  <link rel="alternate" hreflang="x-default" href="{_SITE_EN}/news/{article.slug}">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="{title}">
+  <meta property="og:description" content="{(body[:150] + '...') if len(body) > 150 else body}">
+  <meta property="og:url" content="{canonical}">
+  <link rel="icon" type="image/png" href="/static/assets/icons/favicon.png">
+  <link rel="stylesheet" href="/static/vendor/bootstrap-icons/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="/static/css/fonts.css?v=20261103completev4">
+  <link rel="stylesheet" href="/static/css/style.css?v=20261102g">
+  <link rel="stylesheet" href="/static/css/template.css?v=20261109_rev6">
+  <script type="application/ld+json">
+  {{
+    "@context": "https://schema.org",
+    "@type": "NewsArticle",
+    "headline": "{title}",
+    "description": "{(body[:200] + '...') if len(body) > 200 else body}",
+    "datePublished": "{published_iso}",
+    "dateModified": "{published_iso}",
+    "author": {{"@type": "Organization", "name": "IBO-TS Editorial Desk"}},
+    "publisher": {{"@type": "Organization", "name": "IBO-TS", "url": "{_SITE_EN}", "logo": {{"@type": "ImageObject", "url": "{_SITE_EN}/logo.png"}}}}
+  }}
+  </script>
 </head>
 <body>
-<main style="max-width:760px;margin:0 auto;padding:2.5rem 1.5rem;">
-  <div style="font-size:.85rem;color:var(--brand-indigo,#6366F1);font-weight:700;">IBO-TS NEWS</div>
-  <h1 style="font-size:1.6rem;font-weight:900;margin:.5rem 0 1rem;">{title}</h1>
-  <p style="line-height:2;white-space:pre-wrap;">{body}</p>
-  {f'<p style="margin-top:1rem;font-weight:600;">{pairs_line}</p>' if pairs_line else ''}
-  <p style="font-size:.8rem;color:#888;margin-top:.5rem;">{hashtags}</p>
-  <p style="font-size:.75rem;color:#999;font-style:italic;">{disclaimer}</p>
-  {promo}
-  <p style="margin-top:2rem;"><a href="/news">{'بازگشت به اخبار' if is_fa else 'Back to news'}</a></p>
+<main id="appMain">
+  <section class="container" style="padding-top:6rem; padding-bottom:4rem;">
+    <div style="background:var(--canvas-card); border:1.5px solid var(--border-light); border-radius:24px; padding:2.5rem 2rem; box-shadow:0 20px 40px rgba(0,0,0,0.15);">
+
+      <div style="border-bottom:2px solid var(--border-light); padding-bottom:1.5rem; margin-bottom:1.75rem;">
+        <div style="font-size:.85rem;letter-spacing:1px;color:var(--brand-indigo,#6366F1);font-weight:800;margin-bottom:.5rem;">
+          <i class="bi bi-newspaper"></i> IBO-TS {'اخبار بازار' if is_fa else 'MARKET NEWS'}
+        </div>
+        <h1 style="font-size:1.6rem;font-weight:900;color:var(--text-heading);line-height:1.5;margin:.25rem 0;">{title}</h1>
+      </div>
+
+      <article style="font-size:1.02rem;color:var(--text-body);line-height:2.05;white-space:pre-wrap;">{body}</article>
+
+      {pairs_table}
+
+      <p style="font-size:.85rem;color:var(--brand-indigo,#6366F1);margin-top:1.5rem;font-weight:600;">{hashtags}</p>
+      <p style="font-size:.78rem;color:var(--text-muted,#64748B);font-style:italic;margin-top:.5rem;">
+        <i class="bi bi-info-circle"></i> {disclaimer}
+      </p>
+
+      {promo}
+
+      <div style="margin-top:2.5rem;padding-top:1.5rem;border-top:1.5px solid var(--border-light);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem;">
+        <a href="/news" class="btn btn-outline" style="border-radius:12px;font-weight:800;padding:.5rem 1.25rem;font-size:.9rem;color:var(--brand-indigo);border-color:var(--brand-indigo);text-decoration:none;display:inline-flex;align-items:center;gap:.4rem;">
+          <i class="bi {'bi-arrow-right' if is_fa else 'bi-arrow-left'}"></i> {'بازگشت به اخبار' if is_fa else 'Back to news'}
+        </a>
+        <a href="{_SITE_EN if is_fa else _SITE_FA}/news/{article.slug}" class="btn btn-primary" style="border-radius:12px;font-weight:800;padding:.5rem 1.25rem;font-size:.9rem;text-decoration:none;display:inline-flex;align-items:center;gap:.4rem;">
+          <i class="bi bi-translate"></i> {'English version' if is_fa else 'نسخه فارسی'}
+        </a>
+      </div>
+
+    </div>
+  </section>
 </main>
 </body>
 </html>"""
@@ -265,26 +324,50 @@ async def get_news_list_html(request: Request, db: AsyncSession = Depends(get_db
     site = _SITE_FA if is_fa else _SITE_EN
 
     items_html = "".join(
-        f'<li style="margin-bottom:1.25rem;"><a href="/news/{r.slug}" style="font-weight:700;">'
-        f'{r.title_fa if is_fa else r.title_en}</a></li>'
+        f'''<a href="/news/{r.slug}" style="display:flex;justify-content:space-between;align-items:center;
+             gap:1rem;padding:1rem 1.25rem;border:1.5px solid var(--border-light,#E5E7EB);border-radius:16px;
+             margin-bottom:.9rem;text-decoration:none;color:inherit;">
+          <span style="font-weight:800;">{r.title_fa if is_fa else r.title_en}</span>
+          <i class="bi {'bi-arrow-left' if is_fa else 'bi-arrow-right'}" style="color:var(--brand-indigo,#6366F1);"></i>
+        </a>'''
         for r in rows
     )
-    title = "اخبار کریپتو — IBO-TS" if is_fa else "Crypto News — IBO-TS"
+    title = "اخبار بازار کریپتو — IBO-TS" if is_fa else "Crypto Market News — IBO-TS"
     html = f"""<!DOCTYPE html>
 <html lang="{'fa' if is_fa else 'en'}" dir="{'rtl' if is_fa else 'ltr'}">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>{title}</title>
-<meta name="description" content="{'آخرین اخبار و تحلیل‌های بازار کریپتو، به‌روزرسانی مداوم توسط IBO-TS' if is_fa else 'Latest crypto market news and analysis, continuously updated by IBO-TS'}">
-<link rel="canonical" href="{site}/news">
-<link rel="alternate" hreflang="fa-IR" href="{_SITE_FA}/news">
-<link rel="alternate" hreflang="en" href="{_SITE_EN}/news">
-<link rel="stylesheet" href="/static/design-system.css">
+  <meta charset="UTF-8">
+  <script>
+(function(){{try{{var s=localStorage.getItem('ibo-theme');var t=s||'light';document.documentElement.setAttribute('data-theme',t);document.documentElement.style.backgroundColor=(t==='dark'?'#0B0E14':'#FFFFFF');document.documentElement.style.colorScheme=t;}}catch(e){{}}}}());
+  </script>
+  <style id="ibo-theme-critical">
+    html{{background-color:#FFFFFF}}
+    html[data-theme="light"],html[data-theme="light"] body{{background-color:#FFFFFF!important;color:#334155}}
+    html[data-theme="dark"],html[data-theme="dark"] body{{background-color:#0B0E14!important;color:#CBD5E1}}
+  </style>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+  <title>{title}</title>
+  <meta name="description" content="{'آخرین اخبار و تحلیل‌های بازار کریپتو، به‌روزرسانی مداوم توسط IBO-TS' if is_fa else 'Latest crypto market news and analysis, continuously updated by IBO-TS'}">
+  <link rel="canonical" href="{site}/news">
+  <link rel="alternate" hreflang="fa-IR" href="{_SITE_FA}/news">
+  <link rel="alternate" hreflang="en" href="{_SITE_EN}/news">
+  <link rel="icon" type="image/png" href="/static/assets/icons/favicon.png">
+  <link rel="stylesheet" href="/static/vendor/bootstrap-icons/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="/static/css/fonts.css?v=20261103completev4">
+  <link rel="stylesheet" href="/static/css/style.css?v=20261102g">
+  <link rel="stylesheet" href="/static/css/template.css?v=20261109_rev6">
 </head>
 <body>
-<main style="max-width:760px;margin:0 auto;padding:2.5rem 1.5rem;">
-  <h1 style="font-size:1.6rem;font-weight:900;margin-bottom:1.5rem;">{title}</h1>
-  <ul style="list-style:none;padding:0;">{items_html}</ul>
+<main id="appMain">
+  <section class="container" style="padding-top:6rem; padding-bottom:4rem;">
+    <div style="background:var(--canvas-card); border:1.5px solid var(--border-light); border-radius:24px; padding:2.5rem 2rem; box-shadow:0 20px 40px rgba(0,0,0,0.15);">
+      <div style="font-size:.85rem;letter-spacing:1px;color:var(--brand-indigo,#6366F1);font-weight:800;margin-bottom:.5rem;">
+        <i class="bi bi-newspaper"></i> IBO-TS {'اخبار بازار' if is_fa else 'MARKET NEWS'}
+      </div>
+      <h1 style="font-size:1.6rem;font-weight:900;color:var(--text-heading);margin:.25rem 0 1.75rem;">{title}</h1>
+      {items_html or ('<p>هنوز خبری ثبت نشده.</p>' if is_fa else '<p>No news yet.</p>')}
+    </div>
+  </section>
 </main>
 </body>
 </html>"""
