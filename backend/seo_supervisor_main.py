@@ -21,6 +21,19 @@ if ENV_PATH.exists():
 else:
     load_dotenv()
 
+# Export traces when an OTLP endpoint is configured (Railway sets it for traced
+# services). Must run before the app is imported so FastAPI and the DB/HTTP
+# clients get instrumented.
+if os.getenv("OTEL_EXPORTER_OTLP_ENDPOINT") or os.getenv("OTEL_EXPORTER_OTLP_TRACES_ENDPOINT"):
+    # Railway's receiver accepts traces only.
+    os.environ.setdefault("OTEL_METRICS_EXPORTER", "none")
+    os.environ.setdefault("OTEL_LOGS_EXPORTER", "none")
+    os.environ.setdefault("OTEL_EXPORTER_OTLP_PROTOCOL", "http/protobuf")
+
+    from opentelemetry.instrumentation.auto_instrumentation import initialize
+
+    initialize()
+
 
 if __name__ == "__main__":
     port = int(os.getenv("SEO_SUPERVISOR_PORT", "8080"))
