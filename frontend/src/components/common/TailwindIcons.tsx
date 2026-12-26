@@ -1,5 +1,6 @@
 import {
   XMarkIcon,
+  NewspaperIcon,
   LockClosedIcon,
   ArrowRightIcon,
   ArrowUpRightIcon,
@@ -61,6 +62,7 @@ import {
 
 // ── Official Tailwind CSS Heroicons Mappings ──────────────────────────────────
 export const X = XMarkIcon;
+export const Newspaper = NewspaperIcon;
 export const Lock = LockClosedIcon;
 export const ArrowRight = ArrowRightIcon;
 export const ArrowUpRight = ArrowUpRightIcon;
