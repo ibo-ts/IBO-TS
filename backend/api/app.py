@@ -53,6 +53,16 @@ except ModuleNotFoundError as exc:
     vector_routes = None
     print("[vector] ChromaDB is unavailable; vector endpoints are disabled", flush=True)
 
+# Knowledge RAG (retrieval via core.vector_db + generation via core.ai_switcher)
+# shares the same optional-ChromaDB dependency as vector_routes.
+try:
+    from api.routes import knowledge_routes
+except ModuleNotFoundError as exc:
+    if exc.name != "chromadb":
+        raise
+    knowledge_routes = None
+    print("[knowledge] ChromaDB is unavailable; knowledge RAG endpoints are disabled", flush=True)
+
 BASE_DIR = Path(__file__).resolve().parent.parent
 STATIC_DIR = BASE_DIR / "static"
 
@@ -389,6 +399,8 @@ app.include_router(news_routes.router)
 app.include_router(news_routes.public_router)
 if vector_routes is not None:
     app.include_router(vector_routes.router)
+if knowledge_routes is not None:
+    app.include_router(knowledge_routes.router)
 
 
 @app.exception_handler(ExchangeError)
